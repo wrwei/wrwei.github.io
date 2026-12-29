@@ -3,7 +3,7 @@
 Twelve questions, about 18 minutes, no notes: answer each before opening its explanation, and for every miss go back to the section named in the explanation or the lab that measured it.
 
 ```quiz
-? What does the universal approximation theorem guarantee for a network with one hidden layer and a non-polynomial activation?
+? What does the universal approximation theorem guarantee for a network with one hidden layer, biases, a continuous non-polynomial hidden activation and a linear output?
 - [x] For any continuous function on a compact set and any $\varepsilon > 0$, some finite width achieves error below $\varepsilon$ everywhere on that set.
 - [ ] Gradient descent from a random initialisation reaches any target error if the layer is wide enough.
 - [ ] The width needed grows at most linearly with the input dimension.
@@ -31,12 +31,12 @@ Twelve questions, about 18 minutes, no notes: answer each before opening its exp
 - [x] Its derivative is exactly 1 for positive inputs, so it does not shrink backpropagated errors on the active side.
 > The sigmoid multiplies the error by at most $1/4$ per layer. ReLU has a kink at 0 (GELU and SiLU are the smooth ones), its outputs are non-negative rather than zero-centred, and dead units are precisely its failure mode. See [Section 5](#s5).
 
-? Why does He initialisation use $\operatorname{Var}(w) = 2/n_{\text{in}}$ for ReLU layers, twice the $1/n_{\text{in}}$ used for tanh?
+? For symmetric, zero-centred pre-activations, why does He initialisation use $\operatorname{Var}(w) = 2/n_{\text{in}}$ for ReLU layers, twice the reference variance $1/n_{\text{in}}$?
 - [ ] ReLU outputs have twice the variance of their inputs.
-- [x] A ReLU sets negative pre-activations to zero, so $\mathbb{E}[h^2] = \operatorname{Var}(z)/2$; doubling the weight variance keeps $\operatorname{Var}(z)$ the same from layer to layer.
+- [x] ReLU retains half the second moment, $\mathbb{E}[h^2] = \operatorname{Var}(z)/2$. Doubling the weight variance preserves $\operatorname{Var}(z)$ in expectation.
 - [ ] To balance the forward and backward passes, as Glorot initialisation does.
 - [ ] Because the ReLU's derivative is 2 on its active side.
-> With zero-mean inputs, $\operatorname{Var}(z_{\text{next}}) = n_{\text{in}}\sigma_w^2\,\mathbb{E}[h^2]$, and for a symmetric $z$, $\mathbb{E}[\operatorname{ReLU}(z)^2] = \operatorname{Var}(z)/2$. The first option is false: the output variance is $0.34\operatorname{Var}(z)$, and it is the second moment that halves. The third describes Glorot's compromise $2/(n_{\text{in}} + n_{\text{out}})$. The derivative is 1, not 2. See [Section 6](#s6).
+> With independent zero-mean weights and zero bias, $\operatorname{Var}(z_{\text{next}}) = n_{\text{in}}\sigma_w^2\,\mathbb{E}[h^2]$. For $z$ symmetric about zero, $\mathbb{E}[\operatorname{ReLU}(z)^2] = \operatorname{Var}(z)/2$. The output variance is about $0.34\operatorname{Var}(z)$ for Gaussian inputs. The third option describes Glorot's $2/(n_{\text{in}} + n_{\text{out}})$. The active derivative is 1. See [Section 6](#s6).
 
 ? Heavy-ball momentum updates a velocity $\mathbf{v} \leftarrow \mu\mathbf{v} + \mathbf{g}$ with $\mu = 0.9$. One gradient component is constant from step to step; another flips sign every step. In the steady state the velocity scales them by about:
 - [ ] $0.9$ and $0.9$
@@ -56,10 +56,10 @@ Twelve questions, about 18 minutes, no notes: answer each before opening its exp
 - [ ] They are identical up to a rescaling of $\lambda$, exactly as for SGD.
 - [ ] AdamW decays only the biases.
 - [ ] L2 regularisation is applied only at evaluation time.
-- [x] The L2 term is divided by $\sqrt{\hat v}$ like the rest of the gradient, so parameters with large gradient histories are decayed less; AdamW shrinks every parameter by the same factor.
-> For SGD the two coincide, so the first option is true there but not here. Under Adam the coupled penalty is normalised per parameter, and no single L2 coefficient reproduces uniform decay unless $\hat v$ is the same for every parameter. See [Section 8](#s8).
+- [x] Coupled L2 enters both of Adam's moment estimates. AdamW applies a separate shrinkage factor within each parameter group.
+> With plain SGD and no momentum the two updates coincide for matching coefficients. With Adam, a coupled penalty changes both the numerator and the adaptive denominator involving $\hat v$. AdamW keeps the decay out of both moments. See [Section 8](#s8).
 
-? A network with batch normalisation is evaluated after `model.eval()`. Which statistics normalise a test input?
+? A network uses batch normalisation with default running-statistics tracking. After `model.eval()`, which statistics normalise a test input?
 - [ ] The mean and variance of the current test batch.
 - [x] Running averages of the batch means and variances accumulated during training.
 - [ ] The mean and variance across the test input's own features.

@@ -492,13 +492,13 @@ $\boldsymbol{\delta}^{(l)} \in \mathbb{R}^{32}$，该层每个单元一项；$\p
 
 ### 计算图
 
-**计算图**（computational graph）为每个基本运算（加、乘、矩阵乘积、exp、log、sin、tanh、ReLU）设一个节点，边传递中间值 $v_i$，这些值按一种求值顺序编号，其中每个节点都排在它的输入之后（拓扑序）。每个基本运算都知道自己的局部偏导数：$\partial(uv)/\partial u = v$，$\partial\ln u/\partial u = 1/u$。贯穿本节的例子来自 Baydin 等人（2018）：
+**计算图**（computational graph）为每个基本运算（加、乘、矩阵乘积、exp、log、sin、tanh、ReLU）设一个节点，边传递中间值 $v_i$，这些值按一种求值顺序编号，其中每个节点都排在它的输入之后（拓扑序）。每个基本运算都知道自己的局部偏导数：$\partial(uv)/\partial u = v$，$\partial\ln u/\partial u = 1/u$。本节沿用 Baydin 等人（2018）的例子，在给定点处计算下面这个函数。
 
 $$
-f(x_1, x_2) = \ln x_1 + x_1x_2 - \sin x_2 \quad\text{在}\quad (x_1, x_2) = (2, 5)\ \text{处},
+f(x_1, x_2) = \ln x_1 + x_1x_2 - \sin x_2, \qquad (x_1, x_2) = (2, 5).
 $$
 
-其中 $v_1 = \ln x_1$，$v_2 = x_1x_2$，$v_3 = \sin x_2$，$v_4 = v_1 + v_2$，$f = v_4 - v_3$（图 2.7）。每个输入连到两个节点。
+记 $v_1 = \ln x_1$，$v_2 = x_1x_2$，$v_3 = \sin x_2$，$v_4 = v_1 + v_2$，$f = v_4 - v_3$（图 2.7）。每个输入连到两个节点。
 
 ::: figure id=fig-02-7
 $f(x_1, x_2) = \ln x_1 + x_1x_2 - \sin x_2$ 的计算图：输入节点 $x_1 = 2$ 和 $x_2 = 5$；运算节点 $\ln$、$\times$、$\sin$、$+$ 和 $-$，其前向值用黑色标出（0.693、10、$-0.959$、10.693、11.652）。每个节点旁用红色标出伴随量：输出处和 $+$ 处为 1，$\sin$ 处为 $-1$，$\ln$ 和 $\times$ 处为 1；然后 $x_1$ 处为 $5.5 = 0.5 + 5$，两条红色箭头在此汇合，标注“+=”；$x_2$ 处为 $1.716 = 2 - 0.284$。
@@ -547,13 +547,13 @@ f = 11.6521, df/dx2 = 1.7163
 
 ### 反向模式
 
-反向模式先把程序向前运行一遍并保留各个值，然后从 $\bar f = 1$ 出发，向后传递**伴随量**（adjoint）$\bar v_i = \partial f/\partial v_i$：
+反向模式先把程序正向运行一遍并保留各个值，再从 $\bar f = 1$ 出发，按逆拓扑序传递**伴随量**（adjoint）$\bar v_i = \partial f/\partial v_i$。对从父节点 $j$ 指向子节点 $i$ 的每一条输入边，都要累加一项贡献。
 
 $$
-\bar v_j \mathrel{+}= \bar v_i\,\frac{\partial v_i}{\partial v_j} \qquad \text{对 } j \text{ 的每个子节点 } i.
+\bar v_j \mathrel{+}= \bar v_i\,\frac{\partial v_i}{\partial v_j}.
 $$
 
-“+=”就是多元链式法则：一个变量在多处被使用，就会沿多条路径影响输出，它的伴随量是所有这些路径贡献之和。用 $\mathbf{u}$ 给输出赋初值，一次传播就得到**向量-雅可比积**（vector-Jacobian product，VJP）$\mathbf{u}^\top\mathbf{J}$。对标量损失，$u = 1$，这唯一的一行就是整个梯度。
+这里的“+=”实现了多元链式法则。若同一个变量在一次运算中出现两次，就要分别对两个操作数位置求局部偏导，并把两份贡献都算进去。若输出是向量，用 $\mathbf{u}$ 初始化输出的伴随量，一次反向扫描就得到**向量-雅可比积**（vector-Jacobian product，VJP）$\mathbf{u}^\top\mathbf{J}$。对标量损失，$u = 1$，这唯一的一行就是整个梯度。
 
 ::: worked title="手算两种模式"
 前向值：$v_1 = \ln 2 = 0.6931$，$v_2 = 2\cdot 5 = 10$，$v_3 = \sin 5 = -0.9589$，$v_4 = v_1 + v_2 = 10.6931$，$f = v_4 - v_3 = 11.6521$。

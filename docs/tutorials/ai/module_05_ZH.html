@@ -4,16 +4,18 @@
 <meta name="description" content="自编码器与变分自编码器、生成对抗网络、扩散模型、图神经网络、物理信息神经网络与神经算子、对比学习以及混合专家：每一种在优化什么，推导出它的方程，配一个用数字算出的例题和一个能在笔记本电脑上运行的实验，并说明它如何失效。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,600;0,9..144,700;1,9..144,300&family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.18.10/dist/katex.min.css" integrity="sha384-rdqqrpVNEfmY6hsVFS50HU5L84tWeMdr4XpF+TJPvLR6e8YxPgRyDzzpawPHMQE6" crossorigin="anonymous">
+<link rel="stylesheet" href="assets/katex.min.css">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 </head><body data-module="5">
 <div id="progress-bar"></div>
 <header id="topbar">
   <a href="../../tutorials/" class="brand">Ran <span>Wei</span></a><span class="sep">/</span>
   <a href="index_ZH.html" class="crumb">AI 系列</a><span class="sep">/</span><span class="crumb crumb-now">模块 5</span>
   <div class="module-dropdown" id="moduleDropdown">
-    <button class="badge" type="button" aria-haspopup="true" aria-expanded="false">模块 5 / 10</button>
-    <div class="dropdown-menu">
+    <button class="badge" type="button" aria-controls="moduleMenu" aria-expanded="false">模块 5 / 10</button>
+    <div class="dropdown-menu" id="moduleMenu">
+      <a href="index_ZH.html">系列总览</a>
 <a href="module_01_ZH.html">1 &mdash; 机器学习基础</a>
 <a href="module_02_ZH.html">2 &mdash; 神经网络与反向传播</a>
 <a href="module_03_ZH.html">3 &mdash; 卷积神经网络</a>
@@ -26,13 +28,14 @@
 <a href="module_10_ZH.html">10 &mdash; 推理与部署服务</a>
     </div>
   </div>
+  <button id="contents-toggle" type="button" aria-controls="sidebar" aria-expanded="false">目录</button>
   <a href="module_05_EN.html" class="lang-switch" hreflang="en">English</a>
 </header>
 <div id="layout">
   <aside id="sidebar">
     <div class="side-progress"><div class="side-progress-label">进度: <span class="side-progress-n">0</span>/5 次已完成</div><div class="side-progress-bar"><span></span></div></div>
     <div class="sidebar-label">目录</div>
-    <nav><div class="side-group">概念</div><a href="#s1"><span class="num">1</span><span class="side-t">各模型族的全景图，以及它们共用的工具</span></a><a href="#s2"><span class="num">2</span><span class="side-t">自编码器：瓶颈、去噪与异常检测</span></a><a href="#s3"><span class="num">3</span><span class="side-t">变分自编码器：ELBO 与重参数化技巧</span></a><a href="#s4"><span class="num">4</span><span class="side-t">生成对抗网络</span></a><a href="#s5"><span class="num">5</span><span class="side-t">扩散 I：前向过程与训练目标</span></a><a href="#s6"><span class="num">6</span><span class="side-t">扩散 II：采样、引导、潜在扩散与代价</span></a><a href="#s7"><span class="num">7</span><span class="side-t">图神经网络 I：消息传递与 GCN</span></a><a href="#s8"><span class="num">8</span><span class="side-t">图神经网络 II：注意力、深度的极限与工程中的图</span></a><a href="#s9"><span class="num">9</span><span class="side-t">物理信息神经网络</span></a><a href="#s10"><span class="num">10</span><span class="side-t">神经算子与代理模型</span></a><a href="#s11"><span class="num">11</span><span class="side-t">对比学习与自监督学习</span></a><a href="#s12"><span class="num">12</span><span class="side-t">混合专家</span></a><a href="#s13"><span class="num">13</span><span class="side-t">选择模型家族</span></a><a href="#wrong"><span class="num">14</span><span class="side-t">常见问题与排查</span></a><div class="side-group">实验</div><a href="#lab1"><span class="num">15</span><span class="side-t">实验 1 — 在 8x8 数字图像上实现自编码器、VAE 和异常检测器</span></a><a href="#lab2"><span class="num">16</span><span class="side-t">实验 2 — 双月数据上的扩散模型与无分类器引导</span></a><a href="#lab3"><span class="num">17</span><span class="side-t">实验 3 — 从零实现图卷积网络：故障树中的单点故障</span></a><a href="#lab4"><span class="num">18</span><span class="side-t">实验 4 — 阻尼振子的物理信息神经网络：正问题、失败、修复与反问题</span></a><a href="#lab5"><span class="num">19</span><span class="side-t">实验 5 — 在无标签振动信号上做对比预训练</span></a><div class="side-group">练习</div><a href="#exercises"><span class="num">20</span><span class="side-t">练习</span></a><a href="#quiz"><span class="num">21</span><span class="side-t">自测题</span></a><div class="side-group">总结</div><a href="#reading"><span class="num">22</span><span class="side-t">论文导读</span></a><a href="#summary"><span class="num">23</span><span class="side-t">小结</span></a><a href="#terms"><span class="num">24</span><span class="side-t">关键术语</span></a><a href="#refs"><span class="num">25</span><span class="side-t">参考文献</span></a></nav>
+    <nav aria-label="目录"><a href="#plan">学习计划</a><div class="side-group">概念</div><a href="#s1"><span class="num">1</span><span class="side-t">各模型族的全景图，以及它们共用的工具</span></a><a href="#s2"><span class="num">2</span><span class="side-t">自编码器：瓶颈、去噪与异常检测</span></a><a href="#s3"><span class="num">3</span><span class="side-t">变分自编码器：ELBO 与重参数化技巧</span></a><a href="#s4"><span class="num">4</span><span class="side-t">生成对抗网络</span></a><a href="#s5"><span class="num">5</span><span class="side-t">扩散 I：前向过程与训练目标</span></a><a href="#s6"><span class="num">6</span><span class="side-t">扩散 II：采样、引导、潜在扩散与代价</span></a><a href="#s7"><span class="num">7</span><span class="side-t">图神经网络 I：消息传递与 GCN</span></a><a href="#s8"><span class="num">8</span><span class="side-t">图神经网络 II：注意力、深度的极限与工程中的图</span></a><a href="#s9"><span class="num">9</span><span class="side-t">物理信息神经网络</span></a><a href="#s10"><span class="num">10</span><span class="side-t">神经算子与代理模型</span></a><a href="#s11"><span class="num">11</span><span class="side-t">对比学习与自监督学习</span></a><a href="#s12"><span class="num">12</span><span class="side-t">混合专家</span></a><a href="#s13"><span class="num">13</span><span class="side-t">选择模型家族</span></a><a href="#wrong"><span class="num">14</span><span class="side-t">常见问题与排查</span></a><div class="side-group">实验</div><a href="#lab1"><span class="num">15</span><span class="side-t">实验 1 — 在 8x8 数字图像上实现自编码器、VAE 和异常检测器</span></a><a href="#lab2"><span class="num">16</span><span class="side-t">实验 2 — 双月数据上的扩散模型与无分类器引导</span></a><a href="#lab3"><span class="num">17</span><span class="side-t">实验 3 — 从零实现图卷积网络：故障树中的单点故障</span></a><a href="#lab4"><span class="num">18</span><span class="side-t">实验 4 — 阻尼振子的物理信息神经网络：正问题、失败、修复与反问题</span></a><a href="#lab5"><span class="num">19</span><span class="side-t">实验 5 — 在无标签振动信号上做对比预训练</span></a><div class="side-group">练习</div><a href="#exercises"><span class="num">20</span><span class="side-t">练习</span></a><a href="#quiz"><span class="num">21</span><span class="side-t">自测题</span></a><div class="side-group">总结</div><a href="#reading"><span class="num">22</span><span class="side-t">论文导读</span></a><a href="#summary"><span class="num">23</span><span class="side-t">小结</span></a><a href="#terms"><span class="num">24</span><span class="side-t">关键术语</span></a><a href="#refs"><span class="num">25</span><span class="side-t">参考文献</span></a></nav>
   </aside>
   <main id="main">
     <div class="module-hero">
@@ -44,7 +47,8 @@
 <section class="glance">
 <div class="glance-col"><h3 class="glance-h">学完本模块，你能够</h3><ul class="outcomes"><li>用两种方法推导证据下界，计算高斯分布 KL 散度的闭式解，并根据每个维度的 KL 和活跃单元数发现后验坍塌。</li><li>搭建基于自编码器的异常检测器，在留出的正常数据上设定阈值，并与 PCA 基线对比报告其误报率和检出率。</li><li>推导最优判别器和 Jensen-Shannon 目标，解释非饱和损失和模式坍塌，并说明扩散模型为何在大多数图像任务中取代了生成对抗网络。</li><li>推导扩散模型前向过程的闭式解，分别从证据下界和分数函数解释噪声预测损失，并训练一个二维扩散模型、用无分类器引导从中采样。</li><li>由归一化邻接矩阵手算一层 GCN，从边列表实现消息传递，并用传播矩阵的特征值解释过平滑。</li><li>写出常微分方程或偏微分方程的物理信息神经网络损失，诊断平凡解失效，用无量纲化、加权或硬约束修复它，并求解一个反问题。</li><li>描述 DeepONet 和傅里叶神经算子，并说明代理模型在用于新设计之前需要通过哪些检查。</li><li>把 InfoNCE 推导为带 log N 上界的分类损失，并用线性探测测量在标签稀少时对比预训练带来了什么，以及数据增强如何决定学到的内容。</li><li>计算混合专家模型的总参数量与激活参数量，并解释路由坍塌和负载均衡损失。</li><li>为一个工程问题在这些模型族之间作出选择，并说出每种选择必须击败的基线。</li></ul></div>
 <div class="glance-col"><h3 class="glance-h">预备知识</h3><ul><li>第 1 模块：最大似然与交叉熵，训练/测试集划分，基线与数据泄漏，PCA。</li><li>第 2 模块：MLP，反向传播与反向模式自动微分，Adam，编写 PyTorch 训练循环。</li><li>第 3 模块：卷积与权重共享（与 GCN 的类比）；知道 U-Net 这个名字。</li><li>第 4 模块：作为 softmax 加权平均的注意力（Bahdanau）；基于预测残差的异常检测。</li><li>概率：高斯密度，期望，条件分布，Jensen 不等式。</li><li>微积分与线性代数：链式法则，对称矩阵的特征值与特征向量，二阶线性常微分方程（阻尼振子）。</li></ul>
-<h3 class="glance-h">所需环境</h3><ul><li>Python 3.11 或更高版本。</li><li>PyTorch 2.x（CPU 版本即可；如果想用 GPU，Google Colab 是免费的选择，但没有实验需要它）。</li><li>NumPy。</li><li>scikit-learn（load_digits、make_moons、PCA、LogisticRegression、KNeighborsClassifier、NearestNeighbors、roc_auc_score）。</li><li>SciPy（实验 4 中的 scipy.optimize.curve_fit）。</li><li>matplotlib。</li></ul></div>
+<h3 class="glance-h">所需环境</h3><ul><li>Python 3.11 或更高版本。</li><li>PyTorch 2.x（CPU 版本即可；如果想用 GPU，Google Colab 是免费的选择，但没有实验需要它）。</li><li>NumPy。</li><li>scikit-learn（load_digits、make_moons、PCA、LogisticRegression、KNeighborsClassifier、NearestNeighbors、roc_auc_score）。</li><li>SciPy（实验 4 中的 scipy.optimize.curve_fit）。</li><li>matplotlib。</li></ul>
+<p class="lab-links"><a href="index_ZH.html#setup">配置环境</a> · <a href="ai-labs.zip">下载全部实验代码（ZIP）</a></p></div>
 </section>
 <section class="plan" id="plan"><div class="plan-head"><h2 class="plan-title">学习计划</h2><span class="plan-total">10 小时 12 分钟</span></div><p class="plan-lead">分五次学习，计划活动约十小时。计入推导、重复实验和复习后，请预留 10–15 小时。每完成一次学习就勾选一次；进度保存在本浏览器中。</p><div class="sessions"><div class="session" data-session="1"><div class="session-head"><span class="session-n">第 1 次</span><span class="session-min">1 小时 56 分钟</span></div><div class="session-title">自编码器与变分自编码器</div><ul class="acts"><li class="act act-read"><span class="act-kind">阅读</span><span class="act-what"><a href="#s1">阅读第 1–2 节：各模型族的全景图及其共用工具，然后是自编码器与异常检测。</a></span><span class="act-min">27</span></li><li class="act act-exercises"><span class="act-kind">练习</span><span class="act-what"><a href="#e1">练习 1：不加约束的自编码器学到了什么。</a></span><span class="act-min">5</span></li><li class="act act-read"><span class="act-kind">阅读</span><span class="act-what"><a href="#s3">阅读第 3 节：变分自编码器、证据下界与重参数化技巧。</a></span><span class="act-min">27</span></li><li class="act act-exercises"><span class="act-kind">练习</span><span class="act-what"><a href="#e2">练习 2：用两种方法推导证据下界，以及高斯 KL 散度。</a></span><span class="act-min">12</span></li><li class="act act-lab"><span class="act-kind">实验</span><span class="act-what"><a href="#lab1">实验 1：在 8×8 数字图像上实现自编码器、变分自编码器和异常检测器。</a></span><span class="act-min">40</span></li><li class="act act-exercises"><span class="act-kind">练习</span><span class="act-what"><a href="#e3">练习 3：诊断部分后验坍塌。</a></span><span class="act-min">5</span></li></ul><label class="session-done"><input type="checkbox" data-key="ai-series:m05:s1"> 已完成</label></div>
 <div class="session" data-session="2"><div class="session-head"><span class="session-n">第 2 次</span><span class="session-min">2 小时 8 分钟</span></div><div class="session-title">对抗模型与扩散模型</div><ul class="acts"><li class="act act-read"><span class="act-kind">阅读</span><span class="act-what"><a href="#s4">阅读第 4 节：生成对抗网络。</a></span><span class="act-min">15</span></li><li class="act act-exercises"><span class="act-kind">练习</span><span class="act-what"><a href="#e4">练习 4–5：最优判别器与 Jensen–Shannon 散度，以及如何发现模式坍塌。</a></span><span class="act-min">15</span></li><li class="act act-read"><span class="act-kind">阅读</span><span class="act-what"><a href="#s5">阅读第 5 节并配合扩散探索器：前向过程与训练目标。</a></span><span class="act-min">26</span></li><li class="act act-exercises"><span class="act-kind">练习</span><span class="act-what"><a href="#e6">练习 6：推导前向过程的闭式解。</a></span><span class="act-min">10</span></li><li class="act act-read"><span class="act-kind">阅读</span><span class="act-what"><a href="#s6">阅读第 6 节：采样、引导、潜在扩散与代价。</a></span><span class="act-min">17</span></li><li class="act act-lab"><span class="act-kind">实验</span><span class="act-what"><a href="#lab2">实验 2：在双月数据上训练扩散模型，并使用无分类器引导。</a></span><span class="act-min">45</span></li></ul><label class="session-done"><input type="checkbox" data-key="ai-series:m05:s2"> 已完成</label></div>
@@ -796,7 +800,7 @@
 <h3>异常检测</h3>
 <p>基于重构的<strong>异常检测</strong>（anomaly detection）只在正常运行的数据上训练自编码器，并用重构误差给新输入打分。一个与训练数据中任何东西都不相像的输入，例如一个以新方式表现的传感器通道，或一个超出设计空间的零件，应当重构得很差。真正要紧的决定是阈值。把它设在留出正常数据误差的一个高百分位上，比如第 95 百分位，误报率按构造就约为 5%。检出率无法设定，只能测量，而且只能在你已知的异常上测量，它取决于异常长什么样。</p>
 <div class="worked"><div class="worked-label">例题详解</div><div class="worked-title">数字上的异常阈值</div>
-<p><a href="#lab1">实验 1</a> 只在数字 0–8 上训练 <span class="math-i">d_z = 8</span> 的自编码器，并留出其中 20% 用于验证。验证误差的第 95 百分位是每像素 0.0261。在测试集上，4.0% 的正常数字超过它（误报率，接近预期的 5%），而 9 有 58.3% 超过它（检出率）。对所有阈值取平均的 ROC AUC 为 0.952。</p>
+<p><a href="#lab1">实验 1</a> 只在数字 0–8 上训练 <span class="math-i">d_z = 8</span> 的自编码器，并留出其中 20% 用于验证。验证误差的第 95 百分位是每像素 0.0261。在测试集上，4.0% 的正常数字超过它（误报率，接近预期的 5%），而 9 有 58.3% 超过它（检出率）。ROC 曲线下的面积（AUC） 为 0.952。</p>
 <p>来自过程监控的经典基线是 8 个成分的 PCA，它用平方预测误差给每个输入打分，即 <strong>Q 统计量</strong>（Q statistic）<span class="math-i">\|\mathbf{x} - \mathbf{U}\mathbf{U}^\top\mathbf{x}\|^2</span>。它的 AUC 为 0.791；在它自己的第 95 百分位阈值上，它以 7.7% 的误报率检出 22.2% 的 9。</p>
 <p>两组数都重要。网络明显胜过基线，这证明了使用它的理由；但 0.95 的 AUC 掩盖了一个事实：42% 的异常通过了工作阈值，因为许多 9 看起来像模型能重构得很好的数字。</p>
 </div>
@@ -825,7 +829,7 @@
 <div class="callout tip"><div class="callout-label">提示 — 数学复习</div>
 <p><a href="../ai-maths/module_09_ZH.html#elbo">AI 与大语言模型的数学基础，模块 9</a> 在一个两状态模型上推导这个下界，并精确计算差距。</p>
 </div>
-<p>引入一个近似后验 <span class="math-i">q_\phi(\mathbf{z} \mid \mathbf{x})</span>，它可以是任何我们能采样、能求值的密度，并把它用作重要性分布。在积分内乘上再除以它，然后应用詹森不等式（<a href="#s1">第 1 节</a>）：</p>
+<p>用便于采样和计算密度的近似后验 <span class="math-i">q_\phi(\mathbf{z} \mid \mathbf{x})</span> 作为重要性采样的分布。假设联合密度为正的地方，近似后验密度也为正，且下列对数期望有限。下面的高斯例子满足这些条件。在积分中乘以再除以这个密度，然后应用詹森不等式（<a href="#s1">第 1 节</a>）。</p>
 <div class="math-d">\begin{aligned}
 \log p_\theta(\mathbf{x})
 &amp;= \log \int q_\phi(\mathbf{z} \mid \mathbf{x})\, \frac{p_\theta(\mathbf{x} \mid \mathbf{z})\, p(\mathbf{z})}{q_\phi(\mathbf{z} \mid \mathbf{x})}\, d\mathbf{z}
@@ -3633,30 +3637,30 @@ L 108 36
 = \frac12 \sum_{j=1}^{d_z} \left(\mu_j^2 + \sigma_j^2 - \log \sigma_j^2 - 1\right).</div>
 <div class="worked"><div class="worked-label">例题详解</div><div class="worked-title">二维中的 KL 项</div>
 <p>设 <span class="math-i">\boldsymbol{\mu} = (1.0, -0.5)</span>，<span class="math-i">\boldsymbol{\sigma} = (0.5, 1.0)</span>。</p>
-<p>第 1 维：<span class="math-i">\tfrac12(1 + 0.25 - \log 0.25 - 1) = \tfrac12(0.25 + 1.3863) = 0.8181</span>。</p>
+<p>第 1 维：<span class="math-i">\tfrac12(1 + 0.25 - \log 0.25 - 1) \approx \tfrac12(0.25 + 1.38629) \approx 0.8181</span>。</p>
 <p>第 2 维：<span class="math-i">\tfrac12(0.25 + 1 - 0 - 1) = 0.125</span>。</p>
-<p>合计：0.9431 奈特。第一维主要为它较窄的宽度付费（<span class="math-i">-\log\sigma_1^2 = 1.386</span>），而不是为它的均值；第二维只为它的均值付费。对一个编码确信，与移动它的代价一样高。</p>
+<p>总计 0.9431 奈特。第一维的均值偏移贡献 <span class="math-i">\tfrac12(1.0)^2=0.5</span>，宽度变窄贡献 <span class="math-i">\tfrac12(0.25-\log 0.25-1)\approx0.3181</span>。第二维的代价全来自均值偏移。把这两部分分开算，就能看出对数项本身并不等于宽度变化的代价。</p>
 </div>
 <h3>让梯度穿过采样</h3>
 <div class="callout tip"><div class="callout-label">提示 — 数学复习</div>
 <p><a href="../ai-maths/module_09_ZH.html#reparameterisation">AI 与大语言模型的数学基础，模块 9</a> 把重参数化梯度与精确答案核对。</p>
 </div>
-<p>重构项是 <span class="math-i">q_\phi</span> 下的期望，而 <span class="math-i">q_\phi</span> 依赖于编码器的参数：这正是<a href="#s1">第 1 节</a>留下的问题。它有两种解法。</p>
+<p>重构项是编码器分布 <span class="math-i">q_\phi</span> 下的期望。若 <span class="math-i">q_\phi</span> 本身也随参数变化，如何对这个期望求导？这正是<a href="#s1">第 1 节</a>留下的问题。以下假设分布的支撑集固定，且满足求导与积分可以交换的条件。</p>
 <p><strong>分数函数</strong>（score-function）估计量，即 REINFORCE，利用 <span class="math-i">\nabla_\phi q_\phi = q_\phi \nabla_\phi \log q_\phi</span>：</p>
 <div class="math-d">\nabla_\phi \E_{q_\phi}[f(\mathbf{z})] = \int f(\mathbf{z})\, q_\phi(\mathbf{z})\, \nabla_\phi \log q_\phi(\mathbf{z})\, d\mathbf{z}
 = \E_{q_\phi}\!\left[f(\mathbf{z})\, \nabla_\phi \log q_\phi(\mathbf{z})\right].</div>
-<p>它是无偏的，即使对离散的 <span class="math-i">\mathbf{z}</span> 也适用，但方差很高，因为每个样本都把 <span class="math-i">f</span> 的大小乘上一个随机方向。对 <span class="math-i">f(z) = z^2</span> 和 <span class="math-i">q = \mathcal{N}(\mu, 1)</span>，在 <span class="math-i">\mu = 1</span> 处，单样本估计 <span class="math-i">z^2(z - 1)</span> 的均值为 2，即真实梯度，方差为 30。</p>
-<p><strong>重参数化技巧</strong>（reparameterisation trick）把样本写成参数和一个噪声输入的确定性函数，而噪声的分布不依赖于参数：</p>
+<p>若 <span class="math-i">f</span> 本身不直接依赖于待求导的参数，这个估计量无偏。对离散的 <span class="math-i">\mathbf{z}</span>，把积分换成求和即可。方差可能很大。取 <span class="math-i">f(z) = z^2</span>、<span class="math-i">q = \mathcal{N}(\mu, 1)</span>，在 <span class="math-i">\mu = 1</span> 处，估计量 <span class="math-i">z^2(z - 1)</span> 的均值为 2，等于真实梯度。令 <span class="math-i">u=z-1</span>，则它服从标准正态分布，估计量的二阶矩为 <span class="math-i">\E[(1+u)^4u^2]=1+6\cdot3+15=34</span>，因此方差为 <span class="math-i">34-2^2=30</span>。</p>
+<p><a href="https://arxiv.org/pdf/1312.6114" target="_blank" rel="noopener"><strong>重参数化技巧</strong></a>把样本写成参数和噪声的可微函数，其中噪声从固定分布中抽取。</p>
 <div class="math-d">\mathbf{z} = \boldsymbol{\mu}_\phi(\mathbf{x}) + \boldsymbol{\sigma}_\phi(\mathbf{x}) \odot \boldsymbol{\epsilon},
 \quad \boldsymbol{\epsilon} \sim \mathcal{N}(\mathbf{0}, \mathbf{I}),
 \qquad
 \nabla_\phi \E_{\boldsymbol{\epsilon}}\big[f(\boldsymbol{\mu} + \boldsymbol{\sigma} \odot \boldsymbol{\epsilon})\big]
 = \E_{\boldsymbol{\epsilon}}\big[\nabla_\phi f(\boldsymbol{\mu} + \boldsymbol{\sigma} \odot \boldsymbol{\epsilon})\big].</div>
-<p>梯度能移到期望里面，因为现在期望是对 <span class="math-i">\boldsymbol{\epsilon}</span> 取的，而 <span class="math-i">\phi</span> 不触及 <span class="math-i">\boldsymbol{\epsilon}</span>。逐维看，<span class="math-i">\partial z_j/\partial \mu_j = 1</span>，<span class="math-i">\partial z_j/\partial \sigma_j = \epsilon_j</span>。在同一个例子中，估计为 <span class="math-i">2z</span>，均值为 2，方差为 4，而分数函数估计量为 30。这个技巧要求 <span class="math-i">\mathbf{z}</span> 连续、<span class="math-i">f</span> 可微。</p>
+<p>现在期望是对 <span class="math-i">\boldsymbol{\epsilon}</span> 取的，噪声分布与 <span class="math-i">\phi</span> 无关。求导时固定抽到的 <span class="math-i">\boldsymbol{\epsilon}</span>。逐维看，<span class="math-i">\partial z_j/\partial \mu_j = 1</span>，<span class="math-i">\partial z_j/\partial \sigma_j = \epsilon_j</span>。在同一个例子中，对均值求导得到的估计量为 <span class="math-i">2z</span>，均值为 2，方差为 4，而上面的方差为 30。这种路径导数方法要求经过 <span class="math-i">\mathbf{z}</span> 和 <span class="math-i">f</span> 的路径可微。</p>
 <div class="worked"><div class="worked-label">例题详解</div><div class="worked-title">一个重参数化样本</div>
 <p>取 <span class="math-i">\boldsymbol{\mu} = (1.0, -0.5)</span>、<span class="math-i">\boldsymbol{\sigma} = (0.5, 1.0)</span> 和抽样 <span class="math-i">\boldsymbol{\epsilon} = (0.3, -1.2)</span>：</p>
 <div class="math-d">\mathbf{z} = (1.0 + 0.5 \times 0.3,\ -0.5 + 1.0 \times (-1.2)) = (1.15,\ -1.70).</div>
-<p>局部导数为 <span class="math-i">\partial\mathbf{z}/\partial\boldsymbol{\mu} = (1, 1)</span> 和 <span class="math-i">\partial\mathbf{z}/\partial\boldsymbol{\sigma} = \boldsymbol{\epsilon} = (0.3, -1.2)</span>。从解码器到达 <span class="math-i">\mathbf{z}</span> 的梯度，经过一次普通的乘法和加法到达 <span class="math-i">\boldsymbol{\mu}</span> 和 <span class="math-i">\boldsymbol{\sigma}</span>；<span class="math-i">\boldsymbol{\epsilon}</span> 是一个输入，就像一个数据值一样（图 5.4）。</p>
+<p>两个雅可比矩阵分别为 <span class="math-i">\partial\mathbf{z}/\partial\boldsymbol{\mu} = \mathbf{I}_2</span> 和 <span class="math-i">\partial\mathbf{z}/\partial\boldsymbol{\sigma} = \operatorname{diag}(0.3,-1.2)</span>。所以传入的梯度 <span class="math-i">\mathbf{g}</span> 原样传到均值，传到标准差的梯度为 <span class="math-i">\mathbf{g}\odot\boldsymbol{\epsilon}</span>（图 5.4）。</p>
 </div>
 <figure class="fig" id="fig-05-4"><div class="fig-svg"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 364" width="760" height="364" font-family="DM Sans, PingFang SC, Microsoft YaHei, Noto Sans SC, system-ui, sans-serif">
 <defs><marker id="fig-05-4__ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#475569"/></marker><marker id="fig-05-4__ahr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#DC2626"/></marker><marker id="fig-05-4__ahb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2563EB"/></marker><marker id="fig-05-4__ahg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#94A3B8"/></marker></defs>
@@ -3721,9 +3725,9 @@ L 108 36
 </div><figcaption><span class="fig-num">图 5.4</span> <p>VAE 的计算图：<span class="math-i">\mathbf{x}</span> → 编码器 → <span class="math-i">\boldsymbol{\mu}</span> 和 <span class="math-i">\log\boldsymbol{\sigma}^2</span>；<span class="math-i">\boldsymbol{\epsilon} \sim \mathcal{N}(\mathbf{0}, \mathbf{I})</span> 画成一个外部输入节点；<span class="math-i">\mathbf{z} = \boldsymbol{\mu} + \boldsymbol{\sigma} \odot \boldsymbol{\epsilon}</span> → 解码器 → <span class="math-i">\hat{\mathbf{x}}</span> → 重构项；<span class="math-i">\boldsymbol{\mu}</span> 和 <span class="math-i">\boldsymbol{\sigma}</span> → KL 项；两者相加得到 −ELBO。红色虚线梯度箭头经 <span class="math-i">\mathbf{z}</span> 回流到 <span class="math-i">\boldsymbol{\mu}</span> 和 <span class="math-i">\boldsymbol{\sigma}</span>，并且明显地不进入 <span class="math-i">\boldsymbol{\epsilon}</span>。</p>
 </figcaption></figure>
 <h3>解码器的似然设定了兑换率</h3>
-<p>重构项是一个对数似然，所以必须给解码器一个噪声模型。对 <span class="math-i">[0, 1]</span> 中的强度，<strong>伯努利</strong>（Bernoulli）解码器为每个像素输出一个 logit，<span class="math-i">-\log p_\theta(\mathbf{x} \mid \mathbf{z})</span> 就是对各像素求和的二元交叉熵。<strong>高斯</strong>解码器 <span class="math-i">\mathcal{N}(\hat{\mathbf{x}}, \sigma_x^2\mathbf{I})</span> 给出</p>
+<p>对于<strong>二值</strong>像素，伯努利解码器为每个像素输出一个 logit。给定编码后若各像素条件独立，<span class="math-i">-\log p_\theta(\mathbf{x} \mid \mathbf{z})</span> 就是各像素的二元交叉熵之和。实验 1 使用 <span class="math-i">[0,1]</span> 内的灰度值。目标含小数时，同一个式子是软标签损失，等于在给定 logits 下对随机二值化的结果求期望。<a href="https://arxiv.org/pdf/1907.06845" target="_blank" rel="noopener">连续观测的似然需要归一化的密度</a>。采用<strong>高斯</strong>解码器 <span class="math-i">\mathcal{N}(\hat{\mathbf{x}}, \sigma_x^2\mathbf{I})</span>，得到</p>
 <div class="math-d">-\log p_\theta(\mathbf{x} \mid \mathbf{z}) = \frac{\|\mathbf{x} - \hat{\mathbf{x}}\|^2}{2\sigma_x^2} + \frac{d_x}{2}\log(2\pi\sigma_x^2).</div>
-<p>求和的平方误差，就是这个式子取 <span class="math-i">\sigma_x^2 = 1/2</span> 并丢掉常数。对 <span class="math-i">[0, 1]</span> 中的像素，这相当于 0.71 的噪声标准差，等于说图像几乎不由它的编码决定。<span class="math-i">\sigma_x</span> 的值是重构与 KL 之间的兑换率：小的 <span class="math-i">\sigma_x</span> 让每一单位误差都很昂贵，于是值得为 <span class="math-i">\mathbf{z}</span> 中的信息付费；大的 <span class="math-i">\sigma_x</span> 则让 KL 占主导。<strong>beta-VAE</strong>（Higgins 等人 2017）把这一权衡显式写出，用 <span class="math-i">\beta</span> 给 KL 加权；<span class="math-i">\beta = 1</span> 就是 ELBO。</p>
+<p>取 <span class="math-i">\sigma_x^2 = 1/2</span> 并省略常数，就得到平方误差之和。对应的噪声标准差约为 0.71，对 <span class="math-i">[0,1]</span> 内的像素来说很大。把 <span class="math-i">\sigma_x</span> 固定在较小的值，会提高重构相对于 KL 的权重，使得在 <span class="math-i">\mathbf{z}</span> 中多编码一些信息更划算。把 <span class="math-i">\sigma_x</span> 设得较大则相反。<strong>beta-VAE</strong>（Higgins 等人，2017）显式地用 <span class="math-i">\beta</span> 给 KL 加权。采用真正的似然时，<span class="math-i">\beta=1</span> 对应通常的 ELBO，训练时最小化它的负值。</p>
 <p>下面的类就是<a href="#lab1">实验 1</a> 中使用的紧凑 VAE，并写明了它的似然：</p>
 <pre><code class="language-python">import torch
 import torch.nn as nn
@@ -3735,7 +3739,7 @@ class VAE(nn.Module):
         super().__init__()
         self.enc = nn.Sequential(nn.Linear(d_in, h), nn.GELU(), nn.Linear(h, 2 * d_z))
         self.dec = nn.Sequential(nn.Linear(d_z, h), nn.GELU(), nn.Linear(h, d_in))
-        self.beta = 1.0  # KL weight; 1 gives the ELBO itself
+        self.beta = 1.0  # KL weight; 1 gives the standard weighting
 
     def forward(self, x):
         mu, logvar = self.enc(x).chunk(2, dim=-1)
@@ -3749,14 +3753,14 @@ class VAE(nn.Module):
 
 
 def bernoulli_recon(logits, x):
-    &quot;&quot;&quot;-log p(x|z) for pixels in [0, 1]: decoder outputs are Bernoulli logits.&quot;&quot;&quot;
+    &quot;&quot;&quot;Summed binary cross-entropy per image, with possibly fractional targets.&quot;&quot;&quot;
     return F.binary_cross_entropy_with_logits(logits, x, reduction=&quot;sum&quot;) / len(x)
 </code></pre>
-<p>把 <code>recon</code> 换成 <code>bernoulli_recon(xhat, x)</code>，就得到实验 1 的主要结果所用的伯努利解码器。</p>
+<p>把 <code>recon</code> 换成 <code>bernoulli_recon(xhat, x)</code>，就得到实验 1 主要结果采用的软标签损失。</p>
 <h3>后验坍塌</h3>
 <p><strong>后验坍塌</strong>（posterior collapse）是这样一种状态：对每个 <span class="math-i">\mathbf{x}</span>，<span class="math-i">q_\phi(\mathbf{z} \mid \mathbf{x})</span> 在部分维度或全部维度上都接近先验，而解码器学会忽略这些维度。它有两种成因。一是 KL 的权重相对于重构项可能太大：<span class="math-i">\beta &gt; 1</span>，或者隐含的 <span class="math-i">\sigma_x^2</span> 很大。二是解码器可能不需要 <span class="math-i">\mathbf{z}</span> 就能很好地建模 <span class="math-i">\mathbf{x}</span>，文本 VAE 的自回归解码器就是如此（Bowman 等人 2016）。</p>
 <p>可以用每个维度的 KL 来诊断它，也可以用<strong>活跃单元</strong>（active units，Burda 等人 2016）：若 <span class="math-i">\operatorname{Var}_{\mathbf{x}}\big(\E_{q}[z_j]\big) &gt; 0.01</span>，即它的均值编码随输入变化而移动，则维度 <span class="math-i">j</span> 是活跃的。常用的修正有：KL 预热（把 <span class="math-i">\beta</span> 从 0 逐渐升高）、自由比特（free bits；Kingma 等人 2016：每个维度在一个奈特下限之下不施加 KL 惩罚）、<span class="math-i">\beta \le 1</span>，以及缩放得更好的似然。</p>
-<p><a href="#lab1">实验 1</a> 在测试数字上用 <span class="math-i">d_z = 8</span> 和伯努利解码器测量了这一点：</p>
+<p><a href="#lab1">实验 1</a> 在测试集数字图像上测量这些量，取 <span class="math-i">d_z = 8</span>。前三种设置采用软标签二元交叉熵。</p>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -3769,13 +3773,13 @@ def bernoulli_recon(logits, x):
 <tbody>
 <tr>
 <td><span class="math-i">\beta = 0.5</span></td>
-<td>6.5</td>
+<td>6.51</td>
 <td>8</td>
 <td>18.9</td>
 </tr>
 <tr>
 <td><span class="math-i">\beta = 1</span></td>
-<td>3.6</td>
+<td>3.57</td>
 <td>6</td>
 <td>21.0</td>
 </tr>
@@ -3787,15 +3791,16 @@ def bernoulli_recon(logits, x):
 </tr>
 <tr>
 <td><span class="math-i">\beta = 1</span>，求和的平方误差</td>
-<td>0.5</td>
+<td>0.48</td>
 <td>3</td>
 <td>不可比（另一种似然）</td>
 </tr>
 </tbody>
 </table></div>
-<p>在 <span class="math-i">\beta = 4</span> 时，坍塌是最优解，而不是训练中的偶然结果。<span class="math-i">\beta = 1</span> 的解在 <span class="math-i">\beta = 4</span> 的目标下计分，代价为 <span class="math-i">21.0 + 4 \times 3.6 = 35.4</span> 奈特；坍塌的解代价为 <span class="math-i">27.2 + 4 \times 0 = 27.2</span>。使用编码能省下 6.2 奈特的重构，却要付出 14.4 奈特的加权 KL。这就是预热救不了它的原因：在实验 1 的“动手试试”第 1 项中，预热到 <span class="math-i">\beta = 4</span> 仍会坍塌（KL 0.01 奈特，没有活跃单元），而预热到 <span class="math-i">\beta = 1</span> 则把活跃单元从 6 个提高到 8 个。预热修正的是由优化路径造成的坍塌，而不是目标中内置的坍塌。求和平方误差那一行就是 <span class="math-i">\sigma_x^2 = 1/2</span> 的效应：放弃重构的代价很低，只有三个维度仍在使用。</p>
+<p>用 <span class="math-i">\beta=4</span> 的目标比较两个已经训练好的模型。按表中的测试集均值，<span class="math-i">\beta=1</span> 的模型得分为 <span class="math-i">21.0+4\times3.57=35.28</span> 奈特，坍塌模型的得分为 <span class="math-i">27.2+4\times0=27.2</span>。重构项节省的 6.2 奈特小于加权 KL 的 14.28 奈特。因此在这两个模型中，目标偏向坍塌的那个。这个比较无法证明它是全局最优解。</p>
+<p>在实验 1 的预热实验中，将权重逐渐提高到 <span class="math-i">\beta=4</span> 后，KL 仍只有 0.01 奈特，没有活跃单元。预热到 <span class="math-i">\beta=1</span> 则让活跃单元从 6 个增加到 8 个。取 <span class="math-i">\sigma_x^2=1/2</span> 的平方误差实验只有三个活跃单元。</p>
 <h3>模糊的样本，以及 VAE 的用途</h3>
-<p>VAE 的样本是模糊的。一个编码与许多略有不同的图像都相容，而在高斯或伯努利似然上训练的解码器输出它们的平均，在它们不一致的地方就是平滑的。VAE 的价值反而在于它的潜在空间：平滑，处处接近先验，所以每个点都能解码出看似合理的东西，两个编码之间的直线也是合理的插值。用工程的话说，它是一个潜在设计空间。而一个 VAE 式的自编码器，加上较轻的 KL 惩罚和一个保持清晰度的对抗项，就是潜在扩散（<a href="#s6">第 6 节</a>）内部的压缩器。</p>
+<p>同一个编码可能对应多幅图像。用逐像素独立的高斯或伯努利模型预测时，均值图像可能显得模糊，随机抽取各像素则会增加变化。KL 惩罚鼓励编码接近先验，通常有助于插值，但不能保证每个点都能解码成合理的图像。带有较轻 KL 惩罚和对抗项的 VAE 式自编码器可以为潜在扩散压缩图像（<a href="#s6">第 6 节</a>）。</p>
 <div class="check"><div class="check-label">检验理解</div>
 <p><span class="math-i">\log p_\theta(\mathbf{x})</span> 与 ELBO 之间的差距是什么？</p>
 </div>
@@ -3803,16 +3808,16 @@ def bernoulli_recon(logits, x):
 <p>由恒等式 (5.3)，差距是 <span class="math-i">D_{\KL}\big(q_\phi(\mathbf{z} \mid \mathbf{x}) \,\|\, p_\theta(\mathbf{z} \mid \mathbf{x})\big)</span>，即从近似后验到真实后验的 KL 散度。仅当 <span class="math-i">q</span> 等于真实后验时它才为零。</p>
 </div></details>
 <div class="check"><div class="check-label">检验理解</div>
-<p>为什么不能直接对“从 <span class="math-i">\mathcal{N}(\boldsymbol{\mu}, \boldsymbol{\sigma}^2)</span> 中抽取 <span class="math-i">\mathbf{z}</span>”做反向传播？重参数化改变了什么？</p>
+<p>抽取 <span class="math-i">\mathbf{z} \sim \mathcal{N}(\boldsymbol{\mu}, \boldsymbol{\sigma}^2)</span> 时，重参数化建立了怎样的梯度通路？</p>
 </div>
 <details class="answer"><summary>查看答案</summary><div class="details-body">
-<p>抽取一个样本不是 <span class="math-i">\boldsymbol{\mu}</span> 和 <span class="math-i">\boldsymbol{\sigma}</span> 的可微函数：取出来的那个数不带导数。把 <span class="math-i">\mathbf{z}</span> 写成 <span class="math-i">\mathbf{z} = \boldsymbol{\mu} + \boldsymbol{\sigma} \odot \boldsymbol{\epsilon}</span>，并把 <span class="math-i">\boldsymbol{\epsilon}</span> 作为外部输入，就使 <span class="math-i">\mathbf{z}</span> 成为两者的可微函数，其中 <span class="math-i">\partial z_j/\partial\mu_j = 1</span>，<span class="math-i">\partial z_j/\partial\sigma_j = \epsilon_j</span>。</p>
+<p>如果采样器只返回脱离计算图的数值，通往 <span class="math-i">\boldsymbol{\mu}</span> 和 <span class="math-i">\boldsymbol{\sigma}</span> 的梯度路径就断了。写成 <span class="math-i">\mathbf{z} = \boldsymbol{\mu} + \boldsymbol{\sigma} \odot \boldsymbol{\epsilon}</span>，固定 <span class="math-i">\boldsymbol{\epsilon}</span> 时，<span class="math-i">\mathbf{z}</span> 对两个参数都可微。于是 <span class="math-i">\partial z_j/\partial\mu_j=1</span>，<span class="math-i">\partial z_j/\partial\sigma_j=\epsilon_j</span>。<a href="https://docs.pytorch.org/docs/2.9/distributions.html" target="_blank" rel="noopener">PyTorch</a> 对支持重参数化的分布提供 <code>rsample()</code> 来建立这条路径。</p>
 </div></details>
 <div class="check"><div class="check-label">检验理解</div>
-<p>一个 VAE 的 KL 项在每个维度上都是 0.00 奈特。它的样本是什么样的？为什么？</p>
+<p>每一维的平均 KL 四舍五入后都是 0.00 奈特，接下来应检查什么？</p>
 </div>
 <details class="answer"><summary>查看答案</summary><div class="details-body">
-<p>全都一样，大致是一张平均图像。每个 <span class="math-i">q_\phi(\mathbf{z} \mid \mathbf{x})</span> 都等于先验，所以 <span class="math-i">\mathbf{z}</span> 不携带关于 <span class="math-i">\mathbf{x}</span> 的任何信息，解码器已经学会忽略它；无论抽到什么编码，输出都相同。</p>
+<p>这表明 <span class="math-i">q_\phi(\mathbf{z} \mid \mathbf{x})</span> 平均而言接近先验。抽取多个 <span class="math-i">\mathbf{z}</span>，比较解码器预测的均值。如果解码器忽略编码，均值就几乎不变。只看舍入后的数值，无法证明编码与 <span class="math-i">\mathbf{x}</span> 完全独立。</p>
 </div></details>
 <span class="section-anchor" id="s4"></span>
 <div class="section-header" data-sec="s4"><span class="section-num">4</span><h2>生成对抗网络</h2></div>
@@ -3863,20 +3868,20 @@ def bernoulli_recon(logits, x):
 <h3>这场博弈优化的是什么</h3>
 <p>把第二个期望写成对 <span class="math-i">\mathbf{x} = G(\mathbf{z})</span> 的期望，使两项都成为对 <span class="math-i">\mathbf{x}</span> 的积分：</p>
 <div class="math-d">V(G, D) = \int \Big[p_{\text{data}}(\mathbf{x}) \log D(\mathbf{x}) + p_g(\mathbf{x}) \log\big(1 - D(\mathbf{x})\big)\Big]\, d\mathbf{x}.</div>
-<p>对固定的 <span class="math-i">G</span>，<span class="math-i">D</span> 可以在每个 <span class="math-i">\mathbf{x}</span> 处分别选择自己的取值，所以逐点最大化被积函数。记 <span class="math-i">a = p_{\text{data}}(\mathbf{x})</span>，<span class="math-i">b = p_g(\mathbf{x})</span>，则 <span class="math-i">h(y) = a\log y + b\log(1 - y)</span> 有 <span class="math-i">h'(y) = a/y - b/(1 - y)</span>，它在 <span class="math-i">y = a/(a + b)</span> 处为零；由于 <span class="math-i">h</span> 是凹的，这是极大值点。因此</p>
+<p>固定 <span class="math-i">G</span> 后，若不限制 <span class="math-i">D</span> 的函数形式，就能在每个 <span class="math-i">\mathbf{x}</span> 处分别最大化被积函数。记 <span class="math-i">a = p_{\text{data}}(\mathbf{x})</span>、<span class="math-i">b = p_g(\mathbf{x})</span>。若二者都为正，<span class="math-i">h(y) = a\log y + b\log(1 - y)</span> 严格凹，且 <span class="math-i">h'(y) = a/y - b/(1 - y)</span> 在 <span class="math-i">y = a/(a + b)</span> 处为零。若仅真实数据的密度为正，最优取值为 1，若仅生成数据的密度为正，则为 0。两者都为零时取值任意。因此，只要至少有一个密度为正，<a href="https://arxiv.org/pdf/1406.2661" target="_blank" rel="noopener">最优判别器</a> 就满足</p>
 <div class="math-d">D^*(\mathbf{x}) = \frac{p_{\text{data}}(\mathbf{x})}{p_{\text{data}}(\mathbf{x}) + p_g(\mathbf{x})}.</div>
-<p>最优判别器估计的是一个密度比：<span class="math-i">D^*/(1 - D^*) = p_{\text{data}}/p_g</span>。代入它，并记 <span class="math-i">p_{\text{data}} + p_g = 2m</span>，<span class="math-i">m</span> 为混合分布：</p>
+<p>在 <span class="math-i">p_g &gt; 0</span> 处，最优判别器给出了密度比 <span class="math-i">D^*/(1 - D^*) = p_{\text{data}}/p_g</span>。代入它，并记 <span class="math-i">p_{\text{data}} + p_g = 2m</span>，<span class="math-i">m</span> 为混合分布：</p>
 <div class="math-d">\begin{aligned}
 V(G, D^*) &amp;= \E_{p_{\text{data}}}\!\left[\log \frac{p_{\text{data}}}{2m}\right] + \E_{p_g}\!\left[\log \frac{p_g}{2m}\right]
 = D_{\KL}(p_{\text{data}} \,\|\, m) + D_{\KL}(p_g \,\|\, m) - \log 4 \\
 &amp;= -\log 4 + 2\,\mathrm{JSD}(p_{\text{data}} \,\|\, p_g),
 \end{aligned}</div>
-<p>其中 <strong>Jensen–Shannon 散度</strong>（Jensen–Shannon divergence，JSD）为 <span class="math-i">\mathrm{JSD}(p \,\|\, q) = \tfrac12 D_{\KL}(p \,\|\, m) + \tfrac12 D_{\KL}(q \,\|\, m)</span>。它仅当两个分布相等时为零，所以面对一个完美的判别器，生成器最小化的是 JSD，而博弈的值 <span class="math-i">-\log 4</span> 恰好在 <span class="math-i">p_g = p_{\text{data}}</span> 时达到。</p>
+<p>其中 <strong>Jensen–Shannon 散度</strong>（Jensen–Shannon divergence，JSD）为 <span class="math-i">\mathrm{JSD}(p \,\|\, q) = \tfrac12 D_{\KL}(p \,\|\, m) + \tfrac12 D_{\KL}(q \,\|\, m)</span>。它仅当两个分布相等时为零，所以判别器最优时，原始极小极大目标等价于最小化 JSD，而博弈的值 <span class="math-i">-\log 4</span> 恰好在 <span class="math-i">p_g = p_{\text{data}}</span> 时达到。</p>
 <div class="worked"><div class="worked-label">例题详解</div><div class="worked-title">三个点上的最优判别器</div>
 <p>设在三个点上 <span class="math-i">p_{\text{data}} = (0.5, 0.5, 0)</span>，<span class="math-i">p_g = (0, 0.5, 0.5)</span>。则 <span class="math-i">D^* = \big(0.5/0.5,\ 0.5/1,\ 0/0.5\big) = (1, 0.5, 0)</span>，并且</p>
 <div class="math-d">V = \underbrace{0.5\log 1 + 0.5\log 0.5}_{\text{数据}} + \underbrace{0.5\log 0.5 + 0.5\log 1}_{\text{生成器}} = -0.6931.</div>
 <p>用 JSD 验算：<span class="math-i">m = (0.25, 0.5, 0.25)</span>；<span class="math-i">D_{\KL}(p_{\text{data}} \,\|\, m) = 0.5\log 2 + 0.5\log 1 = 0.3466</span>，<span class="math-i">p_g</span> 的也一样，所以 <span class="math-i">\mathrm{JSD} = 0.3466</span>，而 <span class="math-i">-1.3863 + 2 \times 0.3466 = -0.6931</span>。</p>
-<p>当 <span class="math-i">p_g = p_{\text{data}}</span> 时，<span class="math-i">D^*</span> 处处为 <span class="math-i">1/2</span>，<span class="math-i">V = -\log 4 = -1.3863</span>，即最小值。当两者不相交，<span class="math-i">p_{\text{data}} = (1, 0)</span>、<span class="math-i">p_g = (0, 1)</span> 时，<span class="math-i">D^* = (1, 0)</span>，<span class="math-i">V = 0</span>，<span class="math-i">\mathrm{JSD} = \log 2 = 0.6931</span>，即 JSD 的最大值。</p>
+<p>当 <span class="math-i">p_g = p_{\text{data}}</span> 时，在共同密度为正的地方都有 <span class="math-i">D^* = 1/2</span>，此时 <span class="math-i">V = -\log 4 \approx -1.3863</span>，达到最小值。当两个分布的支撑集不相交，例如 <span class="math-i">p_{\text{data}} = (1, 0)</span>、<span class="math-i">p_g = (0, 1)</span> 时，<span class="math-i">D^* = (1, 0)</span>，<span class="math-i">V = 0</span>，此时 <span class="math-i">\mathrm{JSD} = \log 2 \approx 0.6931</span>，达到最大值。</p>
 </div>
 <h3>饱和与非饱和损失</h3>
 <p>上面的分析假设 <span class="math-i">D</span> 是最优的，但训练是一串梯度步，而原始的生成器损失给出的梯度步很差。训练早期样本很差，<span class="math-i">D</span> 轻易地拒绝它们，<span class="math-i">D(G(\mathbf{z})) = \sigma(a)</span> 接近 0。生成器最小化 <span class="math-i">\log(1 - \sigma(a))</span>，它对 logit 的导数是 <span class="math-i">-\sigma(a)</span>：接近 0，恰恰是在生成器最需要信号的时候。<strong>非饱和</strong>（non-saturating）损失改为让生成器最小化 <span class="math-i">-\log D(G(\mathbf{z}))</span>，其导数为 <span class="math-i">-(1 - \sigma(a))</span>，在同一处接近 <span class="math-i">-1</span>。两种损失都靠骗过 <span class="math-i">D</span> 来最小化，所以不动点相同；不同的是动力学。</p>
@@ -5537,7 +5542,7 @@ L 515.39976 40.11024
 </div><figcaption><span class="fig-num">图 5.6</span> <p>模式坍塌，示意图而非数据（仿照 Metz 等人 2017）：由八个高斯模式组成的一个环。四个训练快照中的 GAN 样本落在一两个模式上，而这些模式在不同快照之间变化。旁边，扩散模型的样本覆盖了全部八个模式。</p>
 </figcaption></figure>
 <h3>不相交的支撑集与 Wasserstein 距离</h3>
-<p>真实数据（例如图像）位于一个巨大空间中某些低维集合的附近，训练早期生成器的样本也是如此。两个这样的集合通常不重叠。此时 <span class="math-i">m</span> 在两者各自的支撑集上都等于它的一半，两者的 <span class="math-i">D_{\KL}(p \,\|\, m)</span> 都是 <span class="math-i">\log 2</span>，无论两个分布相距多远，JSD 都是 <span class="math-i">\log 2</span>。一个在每次微小移动下都保持不变的散度，不给生成器任何方向。</p>
+<p>真实图像与生成图像可能分别集中在不同的低维集合附近。考虑支撑集完全不相交的极端情况。在每个支撑集上，<span class="math-i">m</span> 都是相应密度的一半，所以对两个分布分别计算都有 <span class="math-i">D_{\KL}(p \,\|\, m) = \log 2</span>。无论两个支撑集相距多远，JSD 都等于 <span class="math-i">\log 2</span>。只要两者仍不相交，即使距离缩短，生成器也无法从这个散度获得方向信息。</p>
 <p><strong>Wasserstein-1 距离</strong>，即<strong>推土机距离</strong>（earth mover’s distance），度量概率质量必须移动多远：</p>
 <div class="math-d">W(p, q) = \inf_{\gamma \in \Pi(p, q)} \E_{(\mathbf{x}, \mathbf{y}) \sim \gamma}\,\|\mathbf{x} - \mathbf{y}\|,</div>
 <p>其中 <span class="math-i">\Pi(p, q)</span> 是边缘分布为 <span class="math-i">p</span> 和 <span class="math-i">q</span> 的联合分布（耦合）的集合。对耦合取下确界无法直接计算，但 Kantorovich–Rubinstein 对偶把它变成一个对函数的优化：<span class="math-i">W(p, q) = \sup_{\|f\|_L \le 1} \E_p[f] - \E_q[f]</span>，即对 1-Lipschitz 函数 <span class="math-i">f</span> 取上确界。<strong>Wasserstein GAN</strong>（Arjovsky、Chintala 和 Bottou 2017）训练一个网络 <span class="math-i">f</span>，即评判器（critic），去达到这个上确界，并训练生成器去减小它。难点在于保持 <span class="math-i">f</span> 的 Lipschitz 性。WGAN 把评判器的权重裁剪到一个小方框内，这样做有效，但限制了评判器。WGAN-GP（Gulrajani 等人 2017）在数据与样本之间的随机插值点 <span class="math-i">\hat{\mathbf{x}}</span> 处加入惩罚 <span class="math-i">\lambda\,\E\big[(\|\nabla f(\hat{\mathbf{x}})\| - 1)^2\big]</span>。谱归一化（spectral normalisation，Miyato 等人 2018）把每层的权重除以其最大奇异值，把每层的 Lipschitz 常数限制在 1 以内，是另一种常用的稳定手段。</p>
@@ -5564,9 +5569,9 @@ L 515.39976 40.11024
 <div class="sec-meta">≈ 26 分钟阅读</div>
 <p><a href="#s3">第 3 节</a>的 VAE 一步到位地学习生成器，从简单的潜变量直接到数据，代价是样本模糊。<a href="#s4">第 4 节</a>的 GAN 生成的样本清晰，但训练是一场不稳定的博弈。<strong>扩散模型</strong>（diffusion model）把生成拆成许多小步。破坏数据很容易：加一点高斯噪声，再加一点，直到只剩下噪声。每一小步破坏几乎都是可逆的，而撤销一步是一个去噪问题，也就是一个回归问题。训练一个网络去撤销每一步，然后从纯噪声出发，反复应用它。本节构建这个破坏过程并推导回归损失；<a href="#s6">第 6 节</a>把训练好的网络变成采样器。</p>
 <h3>前向过程</h3>
-<p>固定步数 <span class="math-i">T</span> 和一个<strong>噪声调度</strong>（noise schedule）<span class="math-i">\beta_1, \dots, \beta_T</span>，即一组小的正数。<strong>前向过程</strong>（forward process）每次加一步噪声：</p>
+<p>固定步数 <span class="math-i">T</span> 和一个<strong>噪声调度</strong>（noise schedule）<span class="math-i">\beta_1, \dots, \beta_T</span>，其中每个数都严格介于 0 与 1 之间。<strong>前向过程</strong>（forward process）每次加一步噪声：</p>
 <div class="math-d">q(\mathbf{x}_t \mid \mathbf{x}_{t-1}) = \mathcal{N}\big(\sqrt{1-\beta_t}\,\mathbf{x}_{t-1},\ \beta_t \mathbf{I}\big), \qquad t = 1, \dots, T.</div>
-<p>记 <span class="math-i">\alpha_t = 1 - \beta_t</span>，一步就是 <span class="math-i">\mathbf{x}_t = \sqrt{\alpha_t}\,\mathbf{x}_{t-1} + \sqrt{1-\alpha_t}\,\boldsymbol{\epsilon}_t</span>，其中 <span class="math-i">\boldsymbol{\epsilon}_t \sim \mathcal{N}(\mathbf{0}, \mathbf{I})</span> 每步重新抽取。收缩因子 <span class="math-i">\sqrt{1-\beta_t}</span> 是有原因的。若 <span class="math-i">\mathbf{x}_{t-1}</span> 的某个坐标方差为 1，则 <span class="math-i">\mathbf{x}_t</span> 的方差为 <span class="math-i">(1-\beta_t) \cdot 1 + \beta_t = 1</span>：标准化到单位方差的数据始终保持单位方差，过程收敛到 <span class="math-i">\mathcal{N}(\mathbf{0}, \mathbf{I})</span>，而不像单纯叠加噪声那样漂向越来越大的值。</p>
+<p>记 <span class="math-i">\alpha_t = 1 - \beta_t</span>，一步就是 <span class="math-i">\mathbf{x}_t = \sqrt{\alpha_t}\,\mathbf{x}_{t-1} + \sqrt{1-\alpha_t}\,\boldsymbol{\epsilon}_t</span>，其中 <span class="math-i">\boldsymbol{\epsilon}_t \sim \mathcal{N}(\mathbf{0}, \mathbf{I})</span> 每步重新抽取。收缩因子 <span class="math-i">\sqrt{1-\beta_t}</span> 是有原因的。若 <span class="math-i">\mathbf{x}_{t-1}</span> 的某个坐标方差为 1，则 <span class="math-i">\mathbf{x}_t</span> 的同一个坐标的方差为 <span class="math-i">(1-\beta_t) \cdot 1 + \beta_t = 1</span>：标准化到单位方差的数据始终保持单位方差，当 <span class="math-i">\prod_{s=1}^t\alpha_s\to0</span> 时，分布收敛到 <span class="math-i">\mathcal{N}(\mathbf{0}, \mathbf{I})</span>，而不像单纯叠加噪声那样漂向越来越大的值。</p>
 <p>这里没有任何东西是学出来的。前向过程没有参数；调度是人工选定的。</p>
 <p><strong>闭式解</strong>。训练需要随机 <span class="math-i">t</span> 下的 <span class="math-i">\mathbf{x}_t</span>，为此跑 <span class="math-i">t</span> 步会很浪费。其实也没有必要。利用<a href="#s1">第 1 节</a>的高斯代数，把两步复合起来：</p>
 <div class="math-d">\begin{aligned}
@@ -7379,7 +7384,7 @@ L 532.1 273.5
 </div><figcaption><span class="fig-num">图 5.9</span> <p>实验 2 的反向过程：<span class="math-i">t</span> = 200、150、100、50、20、5 和 0 时的 2,000 个样本，每个面板标注了从样本到数据的平均最近邻距离（0.246、0.234、0.212、0.134、0.057、0.027、0.022）；第八个面板作为参照，显示从数据中新抽取的 2,000 个点（0.013）。双月形状只在最后几个面板中出现：结构出现得很晚。</p>
 </figcaption></figure>
 <p>图 5.9 显示了功夫花在哪里。在实验 2 的 200 步中，前 100 步里距离几乎不动（从 0.246 到 0.212；纯高斯抽样给出 0.242）；双月在最后 50 步才成形，最终为 0.022，而新抽取的数据为 0.013。</p>
-<p><strong>第一步</strong>。更新要除以 <span class="math-i">\sqrt{\alpha_t}</span>，这会放大 <span class="math-i">\boldsymbol{\epsilon}_\theta</span> 中的任何误差；通常 <span class="math-i">\alpha_t</span> 接近 1。余弦调度在 <span class="math-i">\beta_T = 0.999</span> 处的截断使第一步的放大因子为 <span class="math-i">1/\sqrt{0.001} = 31.6</span>。因此实验 2 在 <span class="math-i">T = 200</span> 时把 <span class="math-i">\beta_t</span> 限制在 0.5 以内：<span class="math-i">\bar\alpha_T</span> 仍为 <span class="math-i">6.8 \times 10^{-5}</span>，放大因子为 <span class="math-i">1/\sqrt{0.5} = 1.41</span>。在实验 2 的数据上，0.999 的截断未必有害（用它重新训练的实验副本在 <span class="math-i">w = 7</span> 时给出 0.019 的类精确率距离），但一次原型运行用它时发散了，而这个上限没有任何代价。另一种等价的修正保留原调度：计算 <span class="math-i">\hat{\mathbf{x}}_0</span>，把它截断到数据范围内，然后走到 (5.5) 的后验均值 <span class="math-i">\tilde{\boldsymbol{\mu}}_t(\mathbf{x}_t, \hat{\mathbf{x}}_0)</span>。</p>
+<p><strong>第一步</strong>。更新时整个括号都要除以 <span class="math-i">\sqrt{\alpha_t}</span>。当 <span class="math-i">\beta_T=0.999</span> 时，外层因子为 <span class="math-i">1/\sqrt{0.001}\approx31.6</span>。实验 2 取 <span class="math-i">T=200</span>，将 <span class="math-i">\beta_t</span> 的上限设为 0.5。此时 <span class="math-i">\bar\alpha_T\approx6.8\times10^{-5}</span>，外层因子为 <span class="math-i">1/\sqrt{0.5}\approx1.41</span>。计算 <span class="math-i">\boldsymbol{\epsilon}_\theta</span> 误差的完整系数时还需计入因子 <span class="math-i">\beta_T/\sqrt{1-\bar\alpha_T}</span>。较低的上限能减小对误差的敏感性，但终点会留下更多信号。也可以保留原调度，把 <span class="math-i">\hat{\mathbf{x}}_0</span> 裁剪到数据范围内，用式 (5.5) 的后验均值 <span class="math-i">\tilde{\boldsymbol{\mu}}_t(\mathbf{x}_t,\hat{\mathbf{x}}_0)</span> 作为反向步的均值。</p>
 <h3>更少的步数：DDIM</h3>
 <p>Song、Meng 和 Ermon（2021）注意到，训练损失只约束边缘分布 <span class="math-i">q(\mathbf{x}_t \mid \mathbf{x}_0)</span>，而不约束逐步的过程，因此同一个训练好的网络可以服务于其他采样器。<strong>DDIM</strong> 走一个确定性的步：先估计干净的点，再用预测的噪声而不是新噪声把它重新加噪到更低的水平 <span class="math-i">t' &lt; t</span>，</p>
 <div class="math-d">\hat{\mathbf{x}}_0 = \frac{\mathbf{x}_t - \sqrt{1-\bar\alpha_t}\,\boldsymbol{\epsilon}_\theta(\mathbf{x}_t, t)}{\sqrt{\bar\alpha_t}}, \qquad
@@ -8329,7 +8334,7 @@ class FourierLayer1d(nn.Module):
 </div>
 <p>只有当各类别在增强保持不变的那些方面毫无差别时，增强才会移除任务信息。旋转 180 度会让 6 和 9 成为同一个数字；颜色抖动会移除识别腐蚀所依赖的颜色。在实验 5 中，16 倍的增益范围并没有造成损害（“动手试试”第 1 项：0.956、0.990 和 0.997），因为各类别在谐波比和信噪比上也有差别。要根据任务真实的不变性来选择增强。</p>
 <h3>CLIP、掩码建模，以及其中的教训</h3>
-<p>CLIP（Radford 等人，2021）在 4 亿个图像-说明文字对上同时训练一个图像编码器和一个文本编码器。对一个含 <span class="math-i">B</span> 对的 batch，它构造 <span class="math-i">B \times B</span> 的相似度矩阵，正样本位于对角线上，并对每一行（一张图像对 <span class="math-i">B</span> 条说明文字）和每一列（一条说明文字对 <span class="math-i">B</span> 张图像）应用 InfoNCE，再取两者的平均。零样本分类把“a photo of a {label}”这类提示词嵌入，然后选出最近的那个。这些嵌入为文本到图像模型提供条件，也支撑着许多检索系统；检索增强生成在 <a href="../agent/index.html">AI 智能体</a>系列中讲解。</p>
+<p>CLIP（Radford 等人，2021）在 4 亿个图像-说明文字对上同时训练一个图像编码器和一个文本编码器。对一个含 <span class="math-i">B</span> 对的 batch，它构造 <span class="math-i">B \times B</span> 的相似度矩阵，正样本位于对角线上，并对每一行（一张图像对 <span class="math-i">B</span> 条说明文字）和每一列（一条说明文字对 <span class="math-i">B</span> 张图像）应用 InfoNCE，再取两者的平均。零样本分类把“a photo of a {label}”这类提示词嵌入，然后选出最近的那个。这些嵌入为文本到图像模型提供条件，也支撑着许多检索系统；检索增强生成在 <a href="../agent/index_ZH.html">AI 智能体</a>系列中讲解。</p>
 <p>另一个分支是<strong>掩码建模</strong>（masked modelling）：遮住输入的一部分，再预测它。BERT 预测被掩码的 token（<a href="module_06_ZH.html">模块 06</a>）；掩码自编码器遮住一幅图像 75% 的图像块，再把它们重构出来（He 等人，2022）。下一个 token 预测，即<a href="module_07_ZH.html">模块 07</a> 和 <a href="module_08_ZH.html">08</a> 的目标，在同样的意义上也是自监督的。</p>
 <p>普遍的教训是：一个没有标签的前置任务，可以产生一种能迁移到只有少量标签的任务上的表示。在工程中：先在几个月的无标签传感器日志上做预训练，再在少数几个标注过的故障上拟合分类器；或者把事故报告嵌入，以检索相似的历史案例。</p>
 <div class="check"><div class="check-label">检验理解</div>
@@ -8466,17 +8471,17 @@ class MoE(nn.Module):
 </figcaption></figure>
 <h3>路由坍塌与均衡损失</h3>
 <p>路由中有一个反馈回路。一个专家收到的 token 越多，得到的梯度就越多，于是变得更好，又被更多地选中；挨饿的专家则永远得不到改善。症状是大部分 token 集中在一两个专家上，模型悄然变成了一个小的稠密模型。</p>
-<p>Switch Transformer（Fedus、Zoph 和 Shazeer，2022）加入了一个<strong>负载均衡损失</strong>（load-balancing loss）。在一个 batch 的 token 上，令 <span class="math-i">f_e</span> 为分派给专家 <span class="math-i">e</span> 的比例，<span class="math-i">P_e</span> 为 <span class="math-i">e</span> 的平均路由概率：</p>
+<p><a href="https://arxiv.org/pdf/2101.03961" target="_blank" rel="noopener">Switch Transformer</a>（Fedus、Zoph 和 Shazeer，2022）加入了一个<strong>负载均衡损失</strong>（load-balancing loss）。在一个 batch 的 token 上，令 <span class="math-i">f_e</span> 为在丢弃超出容量的 token 之前首选专家 <span class="math-i">e</span> 的 token 比例，<span class="math-i">P_e</span> 为 <span class="math-i">e</span> 的平均路由概率：</p>
 <div class="math-d">\mathcal{L}_{\text{bal}} = \lambda_{\text{bal}}\, E \sum_{e=1}^{E} f_e P_e .</div>
-<p>当同一批专家既拿到了 token 又拿到了概率时，这个和就很大。当路由遵循概率，即 <span class="math-i">f_e \approx P_e</span> 时，它变成 <span class="math-i">E\sum_e P_e^2</span>；由柯西-施瓦茨不等式，<span class="math-i">1 = \big(\sum_e P_e\big)^2 \le E\sum_e P_e^2</span>，所以它至少为 1，在均匀路由时取等号。<span class="math-i">f_e</span> 来自一个硬选择，没有梯度；这个损失通过 <span class="math-i">P_e</span> 训练路由器，按每个专家已经收到的 token 数成比例地降低它的概率。Switch 使用 <span class="math-i">\lambda_{\text{bal}} = 0.01</span>。</p>
+<p>当 token 和概率质量都集中在同一批专家上时，这个分数就很大。若 <span class="math-i">f=P</span>，未加权的分数为 <span class="math-i">E\sum_e P_e^2</span>。由柯西–施瓦茨不等式，<span class="math-i">1 = \big(\sum_e P_e\big)^2 \le E\sum_e P_e^2</span>，均匀路由时取等号。<strong>这个下界依赖上述假设。</strong> 设有两位专家，两个 token 的路由概率都是 <span class="math-i">(0.51,0.49)</span>，第三个为 <span class="math-i">(0.03,0.97)</span>。此时 <span class="math-i">f=(2/3,1/3)</span>，但 <span class="math-i">P=(0.35,0.65)</span>，所以 <span class="math-i">E\sum_e f_e P_e=0.90</span>。反向传播时，把硬选择得到的比例 <span class="math-i">f_e</span> 视为常量。经由 <span class="math-i">P_e</span> 传回的梯度抑制路由器继续给负载重的专家分配更多概率。Switch 使用 <span class="math-i">\lambda_{\text{bal}} = 0.01</span>。</p>
 <div class="worked"><div class="worked-label">例题详解</div><div class="worked-title">四个专家时的均衡损失</div>
 <p>坍塌的路由：每个 token 都送到专家 1，<span class="math-i">f = (1, 0, 0, 0)</span>，平均路由概率为 <span class="math-i">P = (0.7, 0.1, 0.1, 0.1)</span>。于是 <span class="math-i">E\sum_e f_e P_e = 4 \times (1 \times 0.7) = 2.8</span>。</p>
 <p>均匀路由：<span class="math-i">f = P = (0.25, 0.25, 0.25, 0.25)</span>，所以 <span class="math-i">E\sum_e f_e P_e = 4 \times 4 \times 0.0625 = 1.0</span>。</p>
-<p>坍塌的路由器付出的是最小值的 2.8 倍。损失对 <span class="math-i">P</span> 的梯度为 <span class="math-i">\lambda_{\text{bal}} E f = \lambda_{\text{bal}}(4, 0, 0, 0)</span>：它只压低专家 1 的概率，而 softmax 把这部分概率交给挨饿的专家。</p>
+<p>坍塌的路由器付出的是均匀路由时的 2.8 倍。损失对 <span class="math-i">P</span> 的梯度为 <span class="math-i">\lambda_{\text{bal}} E f = \lambda_{\text{bal}}(4, 0, 0, 0)</span>：它只压低专家 1 的概率，而 softmax 把这部分概率交给挨饿的专家。</p>
 </div>
 <p><strong>容量</strong>（capacity）是另一个控制手段。每个专家在每个 batch 中最多处理 <span class="math-i">\text{容量因子} \times (\text{token 数}/E)</span> 个 token。溢出的 token 被丢弃：它们跳过这一层，经由残差连接继续传下去。什么都不会报错，所以被丢弃的 token 是一种无声的质量损失；要统计它们。</p>
 <h3>其他难点</h3>
-<p>当专家分布在多个加速器上时，每个 MoE 层都要把 token 送到它们的专家那里再送回来，这需要通信开销；训练在早期也容易不稳定。DeepSeek-V3（总参数 671B，每个 token 激活 37B）把许多细粒度专家与每个 token 都会使用的共享专家结合起来，并通过调整路由得分中每个专家的偏置来均衡负载，不需要辅助损失。截至 2026 年，MoE 是公开资料最充分的那些最大语言模型中的一种常见设计；它在这一规模上的工程实现，包括专家并行，属于<a href="module_08_ZH.html">模块 08</a> 的内容。</p>
+<p>当专家分布在多个加速器上时，分发 token 和收回输出都需要通信。<a href="https://arxiv.org/pdf/2412.19437" target="_blank" rel="noopener">DeepSeek-V3</a>（总参数 671B，每个 token 激活 37B）把细粒度的路由专家与每个 token 都会用到的共享专家结合起来。它主要根据批次负载来调整选择各专家时使用的偏置。同时，它仍保留了权重很小的序列级辅助损失，以免单条序列中的负载极度失衡。专家并行的工程实现见<a href="module_08_ZH.html">模块 08</a>。</p>
 <p>专家的专门化并不像名字所暗示的那样有语义：Mixtral 的作者报告，没有发现按主题分配专家的明显规律。而且节省的是计算，不是内存。尽管每个 token 只用其中 <span class="math-i">k</span> 个专家，所有专家都必须加载：Mixtral 的 46.7B 个参数按每个 2 字节计约占 93 GB，而一个 13B 的稠密模型只占 26 GB（<a href="module_10_ZH.html">模块 10</a>）。</p>
 <div class="check"><div class="check-label">检验理解</div>
 <p>一个模型每层有 8 个专家，每个 token 路由到 2 个。它每个 token 的 FFN 计算量与一个 FFN 只有一个专家大小的稠密模型相比如何？</p>
@@ -8485,10 +8490,10 @@ class MoE(nn.Module):
 <p>大约是两倍：每个 token 运行两个专家。它的 FFN 参数则是八倍。</p>
 </div></details>
 <div class="check"><div class="check-label">检验理解</div>
-<p>负载均衡损失衡量的是什么？它的最小值是多少？</p>
+<p>负载均衡损失衡量的是什么？在什么条件下可以用平方和推导出加权前的最小值为 1？</p>
 </div>
 <details class="answer"><summary>查看答案</summary><div class="details-body">
-<p><span class="math-i">E\sum_e f_e P_e</span> 衡量 token 比例和路由概率在多大程度上集中在同一批专家上。它的最小值为 1（再乘以 <span class="math-i">\lambda_{\text{bal}}</span>），在均匀路由时取得。</p>
+<p><span class="math-i">E\sum_e f_e P_e</span> 衡量 token 比例和路由概率在多大程度上集中在同一批专家上。当 <span class="math-i">f=P</span> 时，均匀路由取得最小值 1，此时加权损失为 <span class="math-i">\lambda_{\text{bal}}</span>。硬选择的比例与平均概率可能不同，这时分数可以低于 1。</p>
 </div></details>
 <span class="section-anchor" id="s13"></span>
 <div class="section-header" data-sec="s13"><span class="section-num">13</span><h2>选择模型家族</h2></div>
@@ -8672,11 +8677,11 @@ class MoE(nn.Module):
 <h3>VAE 的样本看起来都一样</h3>
 <p><em>症状：</em>样本是几乎一模一样的模糊图像，每个维度上的 KL 项读数都是 0.00 奈特。<em>原因：</em>后验坍塌：相对于似然项，KL 权重太强（<span class="math-i">\beta &gt; 1</span>，或者在 <span class="math-i">[0, 1]</span> 像素上使用相当于 <span class="math-i">\sigma_x^2 = \tfrac12</span> 的 MSE 求和损失），或者解码器不需要 <span class="math-i">\mathbf{z}</span> 就能建模 <span class="math-i">\mathbf{x}</span>。在<a href="#lab1">实验 1</a> 中，<span class="math-i">\beta = 4</span> 使 8 个维度中活跃的维度为 0 个。<em>修复：</em>使用 <span class="math-i">\beta \le 1</span> 并配以尺度正确的似然，让 KL 权重从 0 开始预热，或使用自由比特（free bits），并监测每个维度的 KL 和活跃单元的数目。</p>
 <h3>AUC 很高却漏掉故障的异常检测器</h3>
-<p><em>症状：</em>一个 AUC 不错的重构误差检测器，投入使用后漏掉了许多真实故障。<em>原因：</em>AUC 是在所有阈值上的平均，而与正常数据相似的异常能被很好地重构。在实验 1 中，AUC 为 0.95，但在 4% 的误报率下只检测出 58% 的异常。<em>修复：</em>报告在工作阈值下的检出率，与 PCA 的 Q 统计量比较，在已知故障上评估，并在运行条件改变时重新校准。</p>
+<p><em>症状：</em>一个 AUC 不错的重构误差检测器，投入使用后漏掉了许多真实故障。<em>原因：</em>AUC 衡量整体排序能力，而与正常数据相似的异常能被很好地重构。在实验 1 中，AUC 为 0.95，但在 4% 的误报率下只检测出 58% 的异常。<em>修复：</em>报告在工作阈值下的检出率，与 PCA 的 Q 统计量比较，在已知故障上评估，并在运行条件改变时重新校准。</p>
 <h3>只会生成同样六张图像的 GAN</h3>
-<p><em>症状：</em>训练“一切顺利”，每个样本都令人信服，但彼此不同的样本很少。<em>原因：</em>模式坍塌：对抗损失中没有任何东西奖励对数据的覆盖。<em>修复：</em>除了质量，还要衡量多样性（覆盖的模式数；从留出数据到样本的、类似召回率的最近邻距离）。用梯度惩罚或谱归一化来稳定训练，或者改用扩散模型。</p>
+<p><em>症状：</em>训练“一切顺利”，每个样本都令人信服，但彼此不同的样本很少。<em>原因：</em>模式坍塌。当前的判别器可能对少数几种逼真的输出始终给出高分。<em>修复：</em>除了质量，还要衡量多样性（覆盖的模式数；从留出数据到样本的、类似召回率的最近邻距离）。用梯度惩罚或谱归一化来稳定训练，或者改用扩散模型。</p>
 <h3>扩散样本颜色发淡，或者第一个反向步骤就爆炸</h3>
-<p><em>症状：</em>样本始终达不到极端值，或者采样一开始就发散。<em>原因：</em>噪声调度的某个端点不对。使用 Ho 等人的 <span class="math-i">\beta_t</span> 范围而 <span class="math-i">T = 200</span> 而不是 1,000 时，<span class="math-i">\bar\alpha_T = 0.13</span>，所以采样从网络从未见过的噪声开始。<span class="math-i">\beta_T</span> 接近 1 时（余弦调度在 0.999 处截断），第一次更新会把误差放大 <span class="math-i">1/\sqrt{\alpha_T} = 31.6</span> 倍，引导又会进一步放大它们。<em>修复：</em>训练前检查 <span class="math-i">\bar\alpha_T</span> 和最大的 <span class="math-i">\beta_t</span>；使用余弦调度或零终端信噪比重缩放；给 <span class="math-i">\beta_t</span> 设上限（<a href="#lab2">实验 2</a> 中为 0.5），或者把 <span class="math-i">\hat{\mathbf{x}}_0</span> 截断到数据范围内。</p>
+<p><strong>症状</strong>。样本达不到极端值，或者采样一开始就发散。<strong>可能的原因</strong>。沿用 Ho 等人线性调度的 <span class="math-i">\beta_t</span> 范围，却把步数从 1,000 改为 <span class="math-i">T=200</span>，得到 <span class="math-i">\bar\alpha_T\approx0.13</span>。训练终点仍有信号，而采样从纯噪声开始。另一个极端是 <span class="math-i">\beta_T=0.999</span>，第一次更新的外层因子为 <span class="math-i">1/\sqrt{\alpha_T}\approx31.6</span>。强引导可能进一步放大预测误差。<strong>修复</strong>。训练前检查 <span class="math-i">\bar\alpha_T</span> 和最大的 <span class="math-i">\beta_t</span>。可尝试<a href="#lab2">实验 2</a>中设有上限的余弦调度，或把 <span class="math-i">\hat{\mathbf{x}}_0</span> 裁剪到数据范围内。若调度让终点信号恰为零，就需要采用能避免除零的更新公式。</p>
 <h3>快速采样器给出模糊的样本，强引导给出千篇一律的样本</h3>
 <p><em>症状：</em>少步数的样本落在数据之外；强引导的样本过饱和且彼此相似。<em>原因：</em>步数太少（实验 2 中 DDIM 类似精确率的距离：200 步时 0.022，5 步时 0.046，1 步时 1.71），或者引导系数太大（类似召回率的距离：<span class="math-i">w = 1</span> 时 0.021，<span class="math-i">w = 7</span> 时 0.043）。<em>修复：</em>使用 20–50 步 DDIM 或蒸馏过的采样器，并且在选择 <span class="math-i">w</span> 时既看外观，也看一个多样性指标。</p>
 <h3>训练样本的近似副本</h3>
@@ -8702,7 +8707,7 @@ class MoE(nn.Module):
 <div class="lab-meta"><span class="chip chip-time">40 分钟</span><span class="chip">CPU 运行 ≈ 2 分钟</span><span class="chip">下载: 无</span></div>
 <p><strong>目标</strong>。你在 8×8 的手写数字图像上构建<a href="#s2">第 2 节</a>和<a href="#s3">第 3 节</a>的三种工具，并把每一种都与一个基线比较。首先，在相同的编码维数下，把一个非线性自编码器与主成分分析（PCA）比较。然后训练<a href="#s3">第 3 节</a>的变分自编码器，画出它的二维潜在空间，并用它的解码器采样和插值。接着故意提高 KL 权重，制造后验坍塌，这样当它意外出现时，你就能认出它的数字特征。最后，构建一个基于重构误差的异常检测器，其阈值在留出的正常数据上选定，并诚实地把它的检出率与经典的 PCA 监测器比较。数据随 scikit-learn 提供，无需下载，本实验在笔记本电脑 CPU 上约需两分钟。你需要 NumPy、scikit-learn、PyTorch 和 matplotlib。打印出的数字可能与你的结果在最后几位上不同。</p>
 <h3>步骤 1：加载数字图像并划分</h3>
-<p><code>load_digits</code> 数据集有 1,797 张 8×8 像素的图像，取值为 0 到 16 的整数。除以 16 后像素落在 <span class="math-i">[0, 1]</span> 内，这正是 sigmoid 输出和伯努利似然所要求的。划分是分层的，所以每个数字在两部分中都保持各自的占比；在模型完成之前，测试集不会被动用。</p>
+<p><code>load_digits</code> 数据集有 1,797 张 8×8 像素的图像，像素值为 0 到 16 的整数。除以 16 后得到 <span class="math-i">[0,1]</span> 内的目标值。保留中间灰度值作为二元交叉熵的软目标。分层划分使每个数字的占比大致不变。每个模型拟合完毕后，在留出的测试集上评估。</p>
 <pre><code class="language-python">import time
 
 import matplotlib.pyplot as plt
@@ -8800,14 +8805,14 @@ AE d_z=8: test MSE per pixel 0.0110 (PCA 0.0246), 10 s
 </code></pre></div>
 <p>自编码器在两种维数下都胜过 PCA。数字图像位于像素空间中一个弯曲的低维曲面上，非线性解码器能沿着它走，而平坦子空间做不到。输出上的 sigmoid 把重构保持在 <span class="math-i">[0, 1]</span> 内。不要把这个差距当作普遍规律：在近似线性的数据上，PCA 一样好，而且几乎没有代价。</p>
 <h3>步骤 4：变分自编码器</h3>
-<p>这里的 VAE 就是<a href="#s3">第 3 节</a>的那个类，只有三处改动。解码器输出<strong>伯努利 logits</strong>，所以重构项是 64 个像素上的二元交叉熵之和。KL 项<strong>按潜在维度</strong>保留，这样就能逐维诊断坍塌。一个 <code>beta</code> 属性乘在 KL 上，由此得到 beta-VAE；<span class="math-i">\beta = 1</span> 就是证据下界（ELBO）本身。两项都以每张图像的奈特数计，在 batch 上取平均，所以损失就是负 ELBO。</p>
-<p>一个报告函数给出关键的四个数：负 ELBO、它的两个组成部分，以及每个维度的 KL。重构项对每张图像用一个 <span class="math-i">\mathbf{z}</span> 样本，以固定的种子抽取。</p>
+<p>修改<a href="#s3">第 3 节</a>的 VAE。解码器对每个像素输出一个 logit，将 64 个像素的二元交叉熵求和。为诊断坍塌，<strong>逐个潜在维度</strong>保留 KL，训练时用 <code>beta</code> 调整它的权重。若观测是二值的且 <span class="math-i">\beta=1</span>，这个损失就是负 ELBO 的估计。这里的灰度值可以是小数，重构项是一个替代损失。它等于固定预测后，将目标随机二值化所得二元损失的期望。</p>
+<p>报告始终给出重构项与<strong>未加权</strong> KL 的和、两项各自的数值，以及各维的 KL。两项都采用自然对数，以每张图像为单位取平均。估计重构项时固定随机种子，每张图像抽取一个 <span class="math-i">\mathbf{z}</span> 样本。</p>
 <pre><code class="language-python">class VAE(nn.Module):
     def __init__(self, d_in=64, d_z=2, h=128, beta=1.0, gaussian=False):
         super().__init__()
         self.enc = nn.Sequential(nn.Linear(d_in, h), nn.GELU(), nn.Linear(h, 2 * d_z))
         self.dec = nn.Sequential(nn.Linear(d_z, h), nn.GELU(), nn.Linear(h, d_in))
-        self.beta = beta          # KL weight; 1 gives the ELBO itself
+        self.beta = beta          # KL weight in the training objective
         self.gaussian = gaussian  # True: summed squared error, i.e. sigma_x^2 = 1/2
 
     def encode(self, x):
@@ -8821,7 +8826,7 @@ AE d_z=8: test MSE per pixel 0.0110 (PCA 0.0246), 10 s
         out = self.dec(z)
         if self.gaussian:
             recon = F.mse_loss(out, x, reduction=&quot;sum&quot;) / len(x)
-        else:  # Bernoulli decoder: out holds logits
+        else:  # soft-target BCE: out holds logits
             recon = F.binary_cross_entropy_with_logits(out, x, reduction=&quot;sum&quot;) / len(x)
         kl_dim = (-0.5 * (1 + logvar - mu**2 - logvar.exp())).mean(0)  # closed form, per dim
         return recon, kl_dim
@@ -8833,7 +8838,7 @@ def vae_loss(model, xb):
 
 
 def vae_report(model, data):
-    &quot;&quot;&quot;Negative ELBO, reconstruction, total KL and KL per dimension on `data`.&quot;&quot;&quot;
+    &quot;&quot;&quot;Sum with unit KL weight, reconstruction, total KL and KL per dimension on `data`.&quot;&quot;&quot;
     torch.manual_seed(1)
     with torch.no_grad():
         recon, kl_dim = model.terms(data)
@@ -8842,14 +8847,14 @@ def vae_report(model, data):
 
 torch.manual_seed(0)
 vae2 = train(VAE(d_z=2), Xtr_t, vae_loss)
-neg_elbo, recon, kl, kl_dim = vae_report(vae2, Xte_t)
-print(f&quot;test -ELBO {neg_elbo:.1f} = reconstruction {recon:.1f} + KL {kl:.1f} nats&quot;)
+report_total, recon, kl, kl_dim = vae_report(vae2, Xte_t)
+print(f&quot;test total {report_total:.1f} = reconstruction {recon:.1f} + KL {kl:.1f} nats&quot;)
 print(&quot;KL per dimension:&quot;, np.round(kl_dim, 2))
 </code></pre>
-<div class="output"><div class="output-label">输出</div><pre><code>test -ELBO 24.9 = reconstruction 22.6 + KL 2.3 nats
+<div class="output"><div class="output-label">输出</div><pre><code>test total 24.9 = reconstruction 22.6 + KL 2.3 nats
 KL per dimension: [1.09 1.18]
 </code></pre></div>
-<p>把这些数字当作信息量来读。KL 是编码平均携带的关于一张图像的信息，以奈特计；除以 <span class="math-i">\ln 2</span> 就得到比特数。这里的 2.3 奈特就是 3.3 比特，相当于在十个等可能的选项中做一次选择所含的信息（<span class="math-i">\ln 10 = 2.30</span>）：大约是一个类别标签所携带的信息，不多不少。重构项是解码器从这个编码仍然无法预测的部分。两个维度都在使用，KL 相近。KL 为 0.00 的维度就是坍塌了。</p>
+<p>平均 KL 给出了<a href="https://arxiv.org/pdf/1711.00464" target="_blank" rel="noopener">编码所含信息量的上界</a>。它等于图像与编码之间的互信息，加上聚合后验相对于先验的 KL。将奈特数除以 <span class="math-i">\ln 2</span> 就得到比特数。这里 2.3 奈特给出的上界约为 3.3 比特，与十个等可能标签的熵相当（<span class="math-i">\ln 10 \approx 2.30</span> 奈特）。编码未必记录了类别标签。这里两维的 KL 接近。若某维四舍五入后为 0.00，就值得检查是否发生坍塌。</p>
 <h3>步骤 5：并排比较潜在空间</h3>
 <p>评判一个潜在空间，要看它保留了什么，以及它的点与点之间是什么。第一个检验是<strong>近邻可分性</strong>：在训练集的编码上拟合一个 5 近邻分类器，在测试集的编码上评分。对 VAE，编码取均值 <span class="math-i">\boldsymbol{\mu}(\mathbf{x})</span>。原始的 64 个像素给出上限。第二个检验是可视化的：解码一个 10 × 10 的编码网格。对 VAE，网格覆盖 <span class="math-i">[-2.5, 2.5]^2</span>，先验几乎把全部概率质量都放在这里。普通自编码器没有先验，所以它的网格覆盖它自己训练编码的包围盒。</p>
 <pre><code class="language-python">def codes_ae(model, data):
@@ -8986,7 +8991,7 @@ beta=1, squared error  KL  0.48  active 3  reconstruction   4.3
                        KL per dim [0.1  0.   0.   0.21 0.16 0.   0.   0.  ]
 </code></pre></div>
 <figure class="lab-plot"><img src="assets/plots/m05-lab1-b7-3.png" alt="上方代码生成的图" loading="lazy"><figcaption>上方代码生成的图</figcaption></figure>
-<p>KL 权重决定了编码可以携带多少信息。<span class="math-i">\beta = 0.5</span> 时，编码携带 6.5 奈特，八个维度全都在用。<span class="math-i">\beta = 1</span> 时，也就是真正的 ELBO，编码携带 3.6 奈特，其中几乎全部由五个维度承担（3.57 奈特中的 3.55）；另外三个维度停在先验附近，其中一个仍随输入略有变化，这就是为什么有六个单元算作活跃。<span class="math-i">\beta = 4</span> 时，每个维度的 KL 都是零：编码器对每张图像都输出先验，解码器无论 <span class="math-i">\mathbf{z}</span> 是什么都产生同一个平均数字。这就是后验坍塌，而在这里它不是训练中的意外。是目标函数本身偏好它：使用编码带来的重构收益小于其 KL 代价的四倍（<a href="#s3">第 3 节</a>给出了具体数字）。平方误差损失出于同样的原因、以较温和的形式让大多数维度坍塌，因为 <span class="math-i">\sigma_x^2 = 1/2</span> 使得放弃重构的代价很小。</p>
+<p>当 <span class="math-i">\beta=0.5</span> 时，KL 为 6.51 奈特，八个单元都算活跃。当 <span class="math-i">\beta=1</span> 时，3.57 奈特中约有 3.55 来自五个维度，但活跃的单元有六个，因为判据看的是均值的方差。当 <span class="math-i">\beta=4</span> 时，各维 KL 四舍五入后都为 0.00，没有活跃单元。这强烈提示后验坍塌，此时无论 <span class="math-i">\mathbf{z}</span> 取何值，解码器都倾向于输出平均数字图像。<a href="#s3">第 3 节</a>按这个目标比较了训练出的模型。采用平方误差的实验取 <span class="math-i">\sigma_x^2=1/2</span>，留下三个活跃单元。</p>
 <p>要根据每个维度的 KL 来诊断坍塌，如上所示，而不是根据损失：坍塌的模型损失非常平稳。</p>
 <h3>步骤 8：阈值选得诚实的异常检测器</h3>
 <p>最后一项任务是<a href="#s2">第 2 节</a>中的用途。检测器只在<strong>正常</strong>数据（数字 0 到 8）上训练，数字 9 扮演一个未曾预料的故障。训练用的数字再划分一次：80% 用来拟合自编码器，20% 留出作为正常数据的验证集，阈值就从验证集读出。阈值取验证误差的第 95 百分位数，所以按照构造，正常数据上的误报率应当接近 5%。数字 9 上的检出率不由任何东西设定，而是测出来的。测试集只在最后使用一次。</p>
@@ -9041,18 +9046,18 @@ autoencoder      threshold 0.0261  false alarms 0.040  9s detected 0.583  AUC 0.
 PCA Q statistic  threshold 0.0395  false alarms 0.077  9s detected 0.222  AUC 0.791
 </code></pre></div>
 <figure class="lab-plot"><img src="assets/plots/m05-lab1-b8-4.png" alt="上方代码生成的图" loading="lazy"><figcaption>上方代码生成的图</figcaption></figure>
-<p>这张表要按顺序读出三点。正常测试数字上的误报率接近阈值所设定的 5%，这证实验证集划分起了作用（正常测试图像只有 324 张，差一两个百分点只是噪声）。检出率是异常本身的性质，而不是阈值的性质：尽管 AUC 为 0.95，数字 9 也只有约 58% 被捕获。AUC 是在所有阈值上的平均，包括那些没人会用的阈值，它对你选定的那个阈值什么也没说。而 PCA 监测器明显更差，这正是证明网络有其价值的比较。直方图显示了造成漏检的重叠：许多 9 的误差落在正常范围之内，因为它们与模型能重构得很好的数字相似。</p>
+<p>阈值按验证集上 5% 的目标误报率设定。对 324 张正常测试图像，自编码器误报 13 张（4.0%），PCA 误报 25 张（7.7%）。在各自阈值下，两者分别检出 36 张数字 9 中的 21 张和 8 张。检出率既取决于异常的类型，也取决于阈值。自编码器的 AUC 为 0.952，衡量的是随机选一张数字 9 和一张正常图像时，前者得分更高的频率，平局计一半。这并不代表在该阈值下能检出 95.2% 的异常。直方图说明了漏检的原因，部分数字 9 的误差与正常数字的误差重叠。</p>
 <p>如果你在测试误差上选阈值以捕获更多的 9，报告的检出率就只是这一选择的产物。在验证数据上选择，在测试数据上报告。</p>
 <h3>你应该看到什么</h3>
 <ul>
-<li>在相同编码维数下，自编码器胜过 PCA：<span class="math-i">d_z = 2</span> 时约好 30%，<span class="math-i">d_z = 8</span> 时好一倍以上，因为数字图像位于一个弯曲的流形上。</li>
-<li>VAE 的二维编码比自编码器的重叠更多（5 近邻准确率约 0.75，对比 0.84），因为 KL 项把每个编码都拉向 <span class="math-i">\mathcal{N}(0, \mathbf{I})</span>。作为交换，VAE 网格的每一点都解码为一个像样的数字，而自编码器的网格在簇与簇之间有不合理的区域。</li>
-<li>KL 权重控制坍塌。<span class="math-i">\beta = 4</span> 时每个维度的 KL 都是 0.00，解码器输出一个平均数字。平方误差之和的损失（<span class="math-i">\sigma_x^2 = 1/2</span>）只让八个维度中约三个保持活跃。</li>
-<li>AUC 为 0.95 并不意味着 95% 的检出率。在误报约 5% 的阈值下，约 58% 的 9 被捕获。PCA 监测器在这两方面都更差。</li>
+<li>在相同编码维数下，自编码器胜过 PCA：<span class="math-i">d_z = 2</span> 时约好 30%，<span class="math-i">d_z = 8</span> 时好一倍以上，这与非线性特征有帮助的解释一致。</li>
+<li>VAE 的二维编码比自编码器的重叠更多（5 近邻准确率约 0.75，对比 0.84），因为 KL 项把每个编码都拉向 <span class="math-i">\mathcal{N}(0, \mathbf{I})</span>。VAE 网格中数字的笔画逐渐变化，而自编码器的网格在簇与簇之间有不合理的区域。</li>
+<li>KL 权重控制坍塌。<span class="math-i">\beta = 4</span> 时每个维度的 KL 四舍五入后都是 0.00，解码器输出一个平均数字。平方误差之和的损失（<span class="math-i">\sigma_x^2 = 1/2</span>）只让八个维度中约三个保持活跃。</li>
+<li>AUC 为 0.95 并不意味着 95% 的检出率。在按验证集 5% 目标误报率设定的阈值下，约 58% 的 9 被捕获。PCA 监测器在这两方面都更差。</li>
 </ul>
 <h3>动手试试</h3>
 <ol>
-<li><strong>KL 预热</strong>。在 <span class="math-i">d_z = 8</span> 的 VAE 中，让 <span class="math-i">\beta</span> 在前 50 个轮次内从 0 线性升到 1，并统计活跃单元：预计会从 6 个升到 8 个，多出的两个只携带很少的 KL（这一扩展的一次运行得到 8 个活跃单元，KL 为 3.48 奈特，两个新维度分别为 0.01 和 0.04）。若改为升到 <span class="math-i">\beta = 4</span>，模型仍然坍塌（KL 0.01，没有活跃单元）。预热能修复由优化路径造成的坍塌，却修复不了作为目标函数最优解的坍塌。</li>
+<li><strong>KL 预热</strong>。在 <span class="math-i">d_z = 8</span> 的 VAE 中，让 <span class="math-i">\beta</span> 在前 50 个轮次内从 0 线性升到 1，并统计活跃单元：预计会从 6 个升到 8 个，多出的两个只携带很少的 KL（这一扩展的一次运行得到 8 个活跃单元，KL 为 3.48 奈特，两个新维度分别为 0.01 和 0.04）。若改为升到 <span class="math-i">\beta = 4</span>，模型仍然坍塌（KL 0.01，没有活跃单元）。预热可以改变优化路径。单凭这几次实验无法确定哪种解是全局最优的。</li>
 <li><strong>二维中的簇</strong>。从三个二维高斯簇生成 3,000 个点，均值为 <span class="math-i">(-2, 0)</span>、<span class="math-i">(2, 0)</span>、<span class="math-i">(0, 2.5)</span>，标准差为 0.3。用 <span class="math-i">d_x = 2</span>、<span class="math-i">d_z = 2</span> 和高斯解码器训练 VAE，画出按簇着色的潜在均值。然后设 <span class="math-i">d_z = 1</span>，看各个簇是否仍然分开。</li>
 <li><strong>另一种异常</strong>。改为留出数字 8 而不是 9，再改为留出数字 0，阈值规则不变。其中一个的检出率会急剧上升。对这个模型来说，哪些数字是难以检出的异常？为什么这取决于正常类中剩下了哪些数字？</li>
 </ol>
@@ -9067,7 +9072,7 @@ PCA Q statistic  threshold 0.0395  false alarms 0.077  9s detected 0.222  AUC 0.
 <span class="math-i">\cos^2\!\big(\tfrac{t/T + s}{1 + s}\cdot\tfrac{\pi}{2}\big)</span>，其中 <span class="math-i">s = 0.008</span>，并归一化使
 <span class="math-i">\bar\alpha_0 = 1</span>，每个 <span class="math-i">\beta_t = 1 - \bar\alpha_t/\bar\alpha_{t-1}</span>。本实验用
 <span class="math-i">T = 200</span>，而不是论文中的 1,000，因为双月数据需要的步数少得多。</p>
-<p>与论文唯一的不同是一个上限：<span class="math-i">\beta_t \le 0.5</span>，而不是 0.999。不设上限的调度以 <span class="math-i">\beta_T = 1</span> 和 <span class="math-i">\bar\alpha_T = 0</span> 结束。反向步要除以 <span class="math-i">\sqrt{\alpha_t}</span>，所以在最后一步，<span class="math-i">\alpha_T = 1 - \beta_T</span> 极小，网络犯下的任何误差都会被乘以 <span class="math-i">1/\sqrt{\alpha_T}</span>。<span class="math-i">\beta_T = 0.999</span> 时这个因子是 31.6，有上限时是 1.41。第一个代码块打印了两种情况下的因子，让你看到这一影响有多大。上限使 <span class="math-i">\bar\alpha_T</span> 停在一个很小的正数上，而采样器从 <span class="math-i">\mathcal{N}(0, \mathbf{I})</span> 出发，这样起始分布就有了极其微小的偏差；对这份数据，这一误差看不出来。</p>
+<p><a href="https://github.com/openai/improved-diffusion/blob/main/improved_diffusion/gaussian_diffusion.py" target="_blank" rel="noopener">参考实现的余弦调度</a>把 <span class="math-i">\beta_t</span> 的上限设为 0.999，这里设为 0.5。若不设上限，最后一步会有 <span class="math-i">\beta_T=1</span>、<span class="math-i">\bar\alpha_T=0</span>，此时不能再除以 <span class="math-i">\sqrt{\alpha_T}</span>。第一个反向步的外层因子为 <span class="math-i">1/\sqrt{\alpha_T}</span>，在两个上限下分别约为 31.6 和 1.41。噪声预测误差的完整系数的绝对值为 <span class="math-i">\beta_T/\sqrt{\alpha_T(1-\bar\alpha_T)}</span>，分别约为 31.6 和 0.707。代码打印的是外层因子。两个上限都会在终点留下少量信号，因此从 <span class="math-i">\mathcal{N}(0,\mathbf{I})</span> 出发是一种近似。</p>
 <pre><code class="language-python">import time
 
 import matplotlib.pyplot as plt
@@ -9102,7 +9107,7 @@ alpha_bar = np.concatenate([[1.0], np.cumprod(alpha)])  # alpha_bar[t] for t = 0
 print(f&quot;alpha_bar_1 {alpha_bar[1]:.5f}  alpha_bar_100 {alpha_bar[100]:.4f}  &quot;
       f&quot;alpha_bar_200 {alpha_bar[200]:.2e}&quot;)
 print(&quot;last three uncapped betas:&quot;, np.round(beta_uncapped[-3:], 4))
-print(f&quot;error factor 1/sqrt(alpha_T): capped {1 / np.sqrt(alpha[-1]):.2f}, &quot;
+print(f&quot;outer factor 1/sqrt(alpha_T): capped {1 / np.sqrt(alpha[-1]):.2f}, &quot;
       f&quot;beta_T = 0.999 gives {1 / np.sqrt(1 - 0.999):.1f}&quot;)
 
 plt.figure(figsize=(6, 3.5))
@@ -9114,12 +9119,12 @@ plt.show()
 </code></pre>
 <div class="output"><div class="output-label">输出</div><pre><code>alpha_bar_1 0.99975  alpha_bar_100 0.4938  alpha_bar_200 6.83e-05
 last three uncapped betas: [0.5555 0.75   1.    ]
-error factor 1/sqrt(alpha_T): capped 1.41, beta_T = 0.999 gives 31.6
+outer factor 1/sqrt(alpha_T): capped 1.41, beta_T = 0.999 gives 31.6
 </code></pre></div>
 <figure class="lab-plot"><img src="assets/plots/m05-lab2-b1-1.png" alt="上方代码生成的图" loading="lazy"><figcaption>上方代码生成的图</figcaption></figure>
 <p>信号起初下降得慢，后来下降得快：<span class="math-i">t = 50</span> 时还剩 0.85 的方差，<span class="math-i">t = 100</span> 时剩一半，<span class="math-i">t = 150</span> 时剩 0.14，最后五十步把剩下的部分降到几乎为零。选用余弦调度正是为了这种形状：它在中等噪声水平上花很多步，此时数据的结构部分可见，而不是一冲而过。下面的训练和采样始终使用设了上限的值，所以前向过程与反向过程彼此一致。</p>
 <h3>步骤 2：画出前向过程</h3>
-<p>闭式解让你可以直接跳到任意一步。每个点用一次固定的噪声抽样 <span class="math-i">\boldsymbol\epsilon</span>，并在每个 <span class="math-i">t</span> 上重复使用，这样每个点都沿着一条直线从原处滑向噪声，各个子图之间也可以比较。数据先做标准化，使每个坐标的均值为零、方差为一，这样终态 <span class="math-i">\mathcal{N}(0, \mathbf{I})</span> 与数据的尺度相同。标准化使用训练集自身的均值和标准差；同样的数值也会用于评估集。</p>
+<p>闭式解让你可以直接跳到任意一步。每个点用一次固定的噪声抽样 <span class="math-i">\boldsymbol\epsilon</span>，并在每个 <span class="math-i">t</span> 上重复使用，便于比较各个子图。系数 <span class="math-i">\sqrt{\bar\alpha_t}</span> 和 <span class="math-i">\sqrt{1-\bar\alpha_t}</span> 沿着四分之一圆弧变化，所以数据空间中的路径通常是弯曲的。各幅图给出了正确的边缘分布，但并不构成前向马尔可夫链的一条样本路径。数据先做标准化，使每个坐标的均值为零、方差为一，这样参考噪声 <span class="math-i">\mathcal{N}(0, \mathbf{I})</span> 与数据的尺度相同。标准化使用训练集自身的均值和标准差；同样的数值也会用于评估集。</p>
 <pre><code class="language-python">X_raw, y_raw = make_moons(n_samples=10000, noise=0.05, random_state=0)
 mean, std = X_raw.mean(0), X_raw.std(0)
 data = torch.tensor((X_raw - mean) / std, dtype=torch.float32)
@@ -9330,7 +9335,7 @@ w = 3: fraction on moon 0 1.00   precision-like 0.013   recall-like (class-0 poi
 w = 7: fraction on moon 0 1.00   precision-like 0.020   recall-like (class-0 points) 0.043
 </code></pre></div>
 <figure class="lab-plot"><img src="assets/plots/m05-lab2-b6-4.png" alt="上方代码生成的图" loading="lazy"><figcaption>上方代码生成的图</figcaption></figure>
-<p><span class="math-i">w = 0</span> 时条件被忽略，一半样本落在每个月牙上：这就是无条件模型。它到类别 0 各点的类召回率距离较高（0.032），因为它只有一半样本靠近这些点。<span class="math-i">w = 1</span> 时，每个样本都落在所要求的月牙上，类召回率距离也达到最好，为 0.021。落在月牙上的比例不可能超过 1.00，但其他数字还在变化。类召回率距离随 <span class="math-i">w</span> 增大（<span class="math-i">w = 3</span> 时为 0.029，<span class="math-i">w = 7</span> 时为 0.043），因为样本集中到月牙最密的部分，它的两端无人问津，如图所示。<span class="math-i">w = 7</span> 时类精确率距离也变大了（0.020，而 <span class="math-i">w = 3</span> 时为 0.013），因为更强的推力冲过了头：有些样本越过月牙的左上端，离开了月牙。这是引导最纯粹形式的权衡。对条件的保真度是用多样性换来的，而超过某个强度后，代价还包括更差的拟合。</p>
+<p><span class="math-i">w = 0</span> 时条件被忽略，一半样本落在每个月牙上：这就是无条件模型。它到类别 0 各点的类召回率距离较高（0.032），因为它只有一半样本靠近这些点。<span class="math-i">w = 1</span> 时，落在所要求月牙上的比例四舍五入后为 1.00，类召回率距离也达到最好，为 0.021。落在月牙上的比例不可能超过 1.00，但其他数字还在变化。类召回率距离随 <span class="math-i">w</span> 增大（<span class="math-i">w = 3</span> 时为 0.029，<span class="math-i">w = 7</span> 时为 0.043），因为样本集中到月牙最密的部分，它的两端无人问津，如图所示。<span class="math-i">w = 7</span> 时类精确率距离也变大了（0.020，而 <span class="math-i">w = 3</span> 时为 0.013），因为更强的推力冲过了头：有些样本越过月牙的左上端，离开了月牙。这是引导最纯粹形式的权衡。对条件的保真度是用多样性换来的，而超过某个强度后，代价还包括更差的拟合。</p>
 <h3>步骤 7：DDIM 与步数的代价</h3>
 <p>祖先采样每个样本需要 200 次网络计算。DDIM（Song 等人）复用同一个训练好的网络，采用一种可以跳步的确定性更新。每一步它先由噪声预测估计干净的点，</p>
 <div class="math-d">\hat{\mathbf{x}}_0 = \frac{\mathbf{x}_t - \sqrt{1 - \bar\alpha_t}\,\boldsymbol\epsilon_\theta}{\sqrt{\bar\alpha_t}},</div>
@@ -9386,13 +9391,13 @@ plt.show()
 <ul>
 <li>结构在反向过程的后期才出现。中间样本直到约 <span class="math-i">t = 50</span> 都没有形状（类精确率距离 0.134，而噪声为 0.246），月牙在 <span class="math-i">t = 50</span> 到 <span class="math-i">t = 5</span> 之间形成。</li>
 <li>无条件样本与数据的接近程度几乎与新抽取的数据相当（约 0.022，对比 0.013），并覆盖了两个月牙（类召回率距离 0.022，对比 0.021）。</li>
-<li>引导以多样性换取保真度。<span class="math-i">w = 1</span> 已经让每个样本都落在所要求的月牙上。<span class="math-i">w = 3</span> 和 <span class="math-i">w = 7</span> 把样本挤向月牙最密的部分，到 <span class="math-i">w = 7</span> 时类召回率距离翻了一倍；<span class="math-i">w = 7</span> 时，由于样本冲过了头，类精确率距离开始变差。</li>
+<li>引导以多样性换取保真度。<span class="math-i">w = 1</span> 时落在所要求月牙上的样本比例已显示为 1.00。<span class="math-i">w = 3</span> 和 <span class="math-i">w = 7</span> 把样本挤向月牙最密的部分，到 <span class="math-i">w = 7</span> 时类召回率距离翻了一倍；<span class="math-i">w = 7</span> 时，由于样本冲过了头，类精确率距离开始变差。</li>
 <li>20 到 50 步的 DDIM 接近 200 步的祖先采样器。少于约 10 步时质量迅速下降，而单步只返回一个远离数据、被抹开的估计。</li>
-<li><span class="math-i">\beta_t</span> 的上限是一道保险。按论文的上限 0.999，第一个反向步会把网络的误差乘以 31.6，而上限为 0.5 时只乘以 1.41。这是否造成损害取决于具体的运行：在规划本模块时做的一个原型中，<span class="math-i">w = 7</span> 的样本发散了（类精确率距离 1.34），而在当前环境中用 0.999 上限重新训练的本实验副本，在 <span class="math-i">w = 7</span> 时得到 0.019，与设了上限的模型一样好。上限以零代价消除了这一风险。</li>
+<li><span class="math-i">\beta_t</span> 的上限是一道保险。按论文的上限 0.999，第一个反向步的外层因子为 31.6，而上限为 0.5 时只乘以 1.41。这是否造成损害取决于具体的运行：在规划本模块时做的一个原型中，<span class="math-i">w = 7</span> 的样本发散了（类精确率距离 1.34），而在当前环境中用 0.999 上限重新训练的本实验副本，在 <span class="math-i">w = 7</span> 时得到 0.019，与上限为 0.5 的模型接近。降低上限可以减小对误差的敏感性，但终点会留下更多信号。</li>
 </ul>
 <h3>动手试试</h3>
 <ol>
-<li><strong>恢复原上限</strong>。把上限设为 0.999，重复步骤 6。然后保持 0.999 的上限，但计算 <span class="math-i">\hat{\mathbf{x}}_0</span>，把它裁剪到 <span class="math-i">[-3, 3]</span>，再改用由 <span class="math-i">\hat{\mathbf{x}}_0</span> 得到的后验均值更新 <span class="math-i">\tilde\mu_t</span>。最初的实现正是这样在不设上限的调度下存活下来的。</li>
+<li><strong>恢复原上限</strong>。把上限设为 0.999，重复步骤 6。然后保持 0.999 的上限，但计算 <span class="math-i">\hat{\mathbf{x}}_0</span>，把它裁剪到 <span class="math-i">[-3, 3]</span>，再改用由 <span class="math-i">\hat{\mathbf{x}}_0</span> 得到的后验均值更新 <span class="math-i">\tilde\mu_t</span>。这里的裁剪区间是为标准化月牙数据选取的。噪声调度仍然设有上限。</li>
 <li><strong>同一数据上的 GAN</strong>。在同样标准化的月牙数据上，把<a href="#s4">第 4 节</a>的非饱和 GAN（生成器和判别器：三个 128 单元隐藏层的多层感知机，Adam，学习率 <span class="math-i">10^{-3}</span>，<span class="math-i">\beta = (0.5, 0.999)</span>）训练 6,000 步。把它的类精确率和类召回率距离与扩散模型比较。它每个样本只需一次前向传播；扩散模型需要 200 次。</li>
 <li><strong>线性调度</strong>。把调度换成 Ho 等人的线性范围，<span class="math-i">\beta_t</span> 从 <span class="math-i">10^{-4}</span> 到 0.02，仍取 <span class="math-i">T = 200</span>，它结束于 <span class="math-i">\bar\alpha_T = 0.13</span>（用它重新训练的本实验副本得到类精确率距离 0.020、类召回率距离 0.022）。在这些二维标准化数据上，损害很小。解释为什么二维标准化数据掩盖了一个对图像很重要的问题：<span class="math-i">\bar\alpha_T = 0.13</span> 在起始样本中留下了什么？</li>
 </ol>
@@ -10136,7 +10141,7 @@ PINN:      zeta = 0.0987
 <div class="lab-meta"><span class="chip chip-time">30 分钟</span><span class="chip">CPU 运行 ≈ 2 分钟</span><span class="chip">下载: 无</span></div>
 <p><strong>目标。</strong> 你在机器振动窗口上用<a href="#s11">第 11 节</a>的 InfoNCE 损失预训练一个编码器，训练中从不向它展示这些窗口的标签，然后用线性探测（linear probe）衡量预训练带来了什么：一个只用每类 5、20 或 100 个有标签窗口训练的逻辑回归。比较对象是工程师首先会尝试的两样东西，即原始波形及其频谱幅值，以及一个从未训练过的编码器。随后你逐一去掉数据增强，看着表示变差，这正是本实验的要点：在对比学习中，数据增强就是监督。振动数据在实验中生成（四个类别，随机相位），所以无需下载，整个实验在笔记本电脑的 CPU 上运行一到两分钟。你需要 NumPy、scikit-learn、PyTorch 和 matplotlib。打印出的数字与你的结果在最后几位上可能不同。</p>
 <h3>步骤 1：振动窗口生成器</h3>
-<p>真实的旋转机械会用加速度计记录。这里一个窗口是以 256 Hz 采样的一秒钟，即 256 个样本，对应一根以转速 <span class="math-i">f_r</span> 旋转的轴，<span class="math-i">f_r</span> 在 9 到 11 Hz 之间均匀抽取。四个类别的区别在于它们包含 <span class="math-i">f_r</span> 的哪些谐波：</p>
+<p>测量真实旋转机械的振动时可以使用加速度计。这里以 256 Hz 的采样率记录一秒，每个窗口有 256 个样本。轴的转动频率 <span class="math-i">f_r</span> 从 9 到 11 Hz 之间均匀抽取。四类信号的区别在于 <span class="math-i">f_r</span> 各次谐波的幅度，以及是否出现冲击。</p>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -10305,7 +10310,7 @@ print(f&quot;untrained encoder, h (128):    {fmt(acc_untrained)}&quot;)
 FFT magnitude (129 features):  0.850  0.899  0.974
 untrained encoder, h (128):    0.532  0.738  0.895
 </code></pre></div>
-<p>可以看出三个事实。原始波形远远落后于其他两者：在相位随机时，256 个样本的任何固定线性组合都无法识别类别，这正是上面陈述的问题。FFT 幅值要好得多，因为幅值不依赖于相位，但在每类 5 个标签时，它们只达到约 0.85，与步骤 6 中最好的表示之间的差距也在这里最大。未训练的网络已经优于原始波形，因为信号的随机非线性特征在一定程度上对相位不敏感；但在每类 5 个标签时它仍远低于 FFT（0.53 对 0.85），而它就是训练后的编码器必须越过的门槛。</p>
+<p>每类有 5 个标签时，线性探针在原始波形上得到 0.371，在 FFT 幅值上得到 0.850。随机相位使固定的波形模板不可靠。窗口做循环移位时，FFT 幅值严格不变，谐波峰也更便于比较。但各分量的相位独立变化时，幅值仍可能改变，尤其是频率落在两个频点之间时。未训练的编码器得到 0.532。随机非线性特征本身就有帮助，因此训练后的编码器还需要超过这条基线。</p>
 <h3>步骤 4：损失</h3>
 <p>损失是 InfoNCE 的 NT-Xent 形式（<a href="#s11">第 11 节</a>）。一个含 <span class="math-i">B</span> 个窗口的 batch 给出 <span class="math-i">2B</span> 个视图，即每个窗口的两个增强版本。设 <span class="math-i">\mathbf{z}_1, \dots, \mathbf{z}_{2B}</span> 是它们经过 L2 归一化的嵌入，于是点积就是余弦相似度。对于视图 <span class="math-i">i</span>，设其孪生视图为 <span class="math-i">j(i)</span>，损失为</p>
 <div class="math-d">\ell_i = -\log\frac{\exp(\mathbf{z}_i^\top\mathbf{z}_{j(i)}/\tau)}
@@ -10514,13 +10519,13 @@ bearing defect predicted as healthy: 13 of 490
 </div>
 <details class="solution"><summary>查看解答</summary><div class="details-body">
 <p>以下用 <span class="math-i">q</span> 表示 <span class="math-i">q_\phi(\mathbf{z}\mid\mathbf{x})</span>，并假设凡是 <span class="math-i">p_\theta(\mathbf{x}\mid\mathbf{z})p(\mathbf{z})</span> 为正的地方 <span class="math-i">q</span> 也为正，使下面的除法有定义。</p>
-<p><strong>(a) 由詹森不等式得到下界</strong>。乘以再除以 <span class="math-i">q</span> 不改变任何东西，却把积分变成了在 <span class="math-i">q</span> 下的期望，而 <span class="math-i">q</span> 是我们能够采样的分布：</p>
+<p><strong>(a) 由詹森不等式得到下界</strong>。在上述支撑集假设下，同时乘以和除以 <span class="math-i">q</span> 不改变积分值，却能把积分写成在 <span class="math-i">q</span> 下的期望。</p>
 <div class="math-d">\log p_\theta(\mathbf{x}) = \log \int q\,\frac{p_\theta(\mathbf{x}\mid\mathbf{z})\,p(\mathbf{z})}{q}\,d\mathbf{z}
 = \log \mathbb{E}_q\!\left[\frac{p_\theta(\mathbf{x}\mid\mathbf{z})\,p(\mathbf{z})}{q}\right].</div>
 <p>对数是凹函数，所以对正随机变量 <span class="math-i">Y</span>，詹森不等式给出 <span class="math-i">\log \mathbb{E}[Y] \ge \mathbb{E}[\log Y]</span>。取 <span class="math-i">Y</span> 为方括号内的比值，</p>
 <div class="math-d">\log p_\theta(\mathbf{x}) \ge \mathbb{E}_q\big[\log p_\theta(\mathbf{x}\mid\mathbf{z}) + \log p(\mathbf{z}) - \log q\big]
 = \mathbb{E}_q\big[\log p_\theta(\mathbf{x}\mid\mathbf{z})\big] - \mathbb{E}_q\!\left[\log\frac{q}{p(\mathbf{z})}\right].</div>
-<p>按定义，最后一个期望就是 <span class="math-i">D_{\KL}(q \,\|\, p(\mathbf{z}))</span>，于是得到所述的证据下界（ELBO）。我们把对数移进了期望里面，正是这一步让我们失去了等号：它把一个无法无偏估计的量，换成了一个可以用 <span class="math-i">\mathbf{z}</span> 的样本来估计的量。</p>
+<p>按定义，最后一个期望就是 <span class="math-i">D_{\KL}(q \,\|\, p(\mathbf{z}))</span>，于是得到题设的证据下界（ELBO）。对权重的样本均值取对数，一般得到的是对数证据的有偏估计。把对数移入期望后得到一个下界，对 <span class="math-i">\mathbf{z}</span> 样本的对数权重求平均就能无偏估计这个下界。</p>
 <p><strong>(b) 精确的差距</strong>。模型的贝叶斯公式 <span class="math-i">p_\theta(\mathbf{x}) = p_\theta(\mathbf{x}\mid\mathbf{z})\,p(\mathbf{z})\,/\,p_\theta(\mathbf{z}\mid\mathbf{x})</span> 对每个 <span class="math-i">\mathbf{z}</span> 都成立。取对数，并通过乘以再除以 <span class="math-i">q</span>，把右边写成两个比值之积：</p>
 <div class="math-d">\log p_\theta(\mathbf{x}) = \log\frac{p_\theta(\mathbf{x}\mid\mathbf{z})\,p(\mathbf{z})}{q} + \log\frac{q}{p_\theta(\mathbf{z}\mid\mathbf{x})}.</div>
 <p>左边不依赖于 <span class="math-i">\mathbf{z}</span>，所以它在任何 <span class="math-i">q</span> 下的期望就是它自己。对两边取 <span class="math-i">\mathbb{E}_q</span>：</p>
@@ -10548,7 +10553,7 @@ bearing defect predicted as healthy: 13 of 490
 <th>维度</th>
 <th>均值部分</th>
 <th>宽度部分</th>
-<th>它对 <span class="math-i">\mathbf{x}</span> 说明了什么</th>
+<th>对这个输入 <span class="math-i">\mathbf{x}</span> 的偏离情况</th>
 </tr>
 </thead>
 <tbody>
@@ -10556,13 +10561,13 @@ bearing defect predicted as healthy: 13 of 490
 <td>1</td>
 <td>0.0450</td>
 <td>0.0431</td>
-<td>很少：接近先验，略窄一些</td>
+<td>接近先验，略窄一些</td>
 </tr>
 <tr>
 <td>2</td>
 <td>1.1250</td>
 <td>0</td>
-<td>很多，体现在位置上：均值离 0 有 1.5 个先验标准差</td>
+<td>只有位置：均值离 0 有 1.5 个先验标准差</td>
 </tr>
 <tr>
 <td>3</td>
@@ -10572,18 +10577,18 @@ bearing defect predicted as healthy: 13 of 490
 </tr>
 </tbody>
 </table></div>
-<p>第 2 维是典型的携带信息的坐标：它为把均值从先验移开而付出代价。第 3 维出人意料。比先验更宽的后验，其均值不携带关于 <span class="math-i">\mathbf{x}</span> 的任何信息，却要付出 0.81 奈特，因为 KL 惩罚任何偏离 <span class="math-i">\mathcal{N}(0, 1)</span> 的情形，而非常弥散的 <span class="math-i">q</span> 也是一种偏离。实践中，编码器会把每个它不需要的坐标推向 <span class="math-i">\sigma \approx 1</span> 和 <span class="math-i">\mu \approx 0</span>，这就是后验坍塌在数字上的样子。</p>
+<p>对这个输入，第 2 维的代价完全来自均值偏移。第 3 维的均值为零，但宽度与 <span class="math-i">\mathcal{N}(0, 1)</span> 不同，仍然要付出 0.81 奈特。只看一个输入，无法判断编码器给出的均值或宽度是否随 <span class="math-i">\mathbf{x}</span> 变化。对于无助于重构的坐标，KL 惩罚会促使 <span class="math-i">\sigma \approx 1</span>、<span class="math-i">\mu \approx 0</span>。</p>
 </div></details>
 <div class="exercise" id="e3"><div class="exercise-head"><span class="exercise-n">练习 3</span><span class="stars" title="level 1">★<span class="stars-off">★★</span></span><span class="exercise-kind">概念</span><span class="exercise-time">5 分钟</span></div>
-<p>一个 <span class="math-i">d_z = 8</span> 的 VAE 在测试集上报告了以下各维的 KL 值（单位为奈特）：<span class="math-i">(2.1, 1.7, 0.003, 0.002, 1.2, 0.001, 0.004, 0.002)</span>。有多少个潜在维度携带关于 <span class="math-i">\mathbf{x}</span> 的信息？解码器如何处理其余的维度？如果任务需要更多携带信息的维度，举出两种你会尝试的改动。</p>
+<p>一个 <span class="math-i">d_z = 8</span> 的 VAE 在测试集上报告了以下各维的 KL 值（单位为奈特）：<span class="math-i">(2.1, 1.7, 0.003, 0.002, 1.2, 0.001, 0.004, 0.002)</span>。哪些维度看起来活跃？KL 值能否证明它们携带关于 <span class="math-i">\mathbf{x}</span> 的信息？你预计解码器会怎样处理其他维度？如果任务需要更多携带信息的维度，举出两种你会尝试的改动。</p>
 </div>
 <details class="solution"><summary>查看解答</summary><div class="details-body">
-<p><strong>三个维度携带信息：第 1、2、5 维</strong>。单维的 KL 是 <span class="math-i">q(z_j\mid\mathbf{x})</span> 偏离先验 <span class="math-i">\mathcal{N}(0, 1)</span> 的代价，以奈特计，并在测试输入上取平均（<a href="#e2">练习 2</a> 给出了单个坐标的代价）。0.001 到 0.004 奈特的代价意味着，对每个输入，<span class="math-i">q(z_j\mid\mathbf{x})</span> 本质上都是 <span class="math-i">\mathcal{N}(0, 1)</span>：均值不随 <span class="math-i">\mathbf{x}</span> 移动，宽度保持为 1。三个活跃维度共用掉 <span class="math-i">2.1 + 1.7 + 1.2 = 5.0</span> 奈特，而另外五个只有 0.012 奈特，所以编码把 99.8% 的预算花在了三个坐标上。作为量级参考，5.0 奈特是 7.2 比特，这是平均输入的编码最多能告诉解码器的关于该输入的信息量（平均 KL 是编码所携带的关于 <span class="math-i">\mathbf{x}</span> 的信息的上界）。</p>
-<p><strong>解码器如何处理其余维度</strong>。在那五个坐标上，无论输入是什么，<span class="math-i">z_j</span> 都是从先验中新抽取的一个值：纯噪声，与 <span class="math-i">\mathbf{x}</span> 无关。噪声只会损害重建，所以解码器学会忽略这些输入，来自它们的权重向零收缩。这就是<strong>部分后验坍塌</strong>：坐标存在，但没有被使用。可以直接检验：用一个不活跃坐标的不同取值去解码同一个活跃编码，输出应当不变。</p>
+<p><strong>第 1、2、5 维最突出</strong>。每个数都衡量 <span class="math-i">q(z_j\mid\mathbf{x})</span> 偏离 <span class="math-i">\mathcal{N}(0,1)</span> 的程度，并对测试输入取平均（见<a href="#e2">练习 2</a>）。这三维共占 <span class="math-i">2.1+1.7+1.2=5.0</span> 奈特，即总量的 99.8%。其余五维贡献 0.012 奈特。总计 5.012 奈特（约 7.23 比特），这是<a href="https://arxiv.org/pdf/1711.00464" target="_blank" rel="noopener">互信息的上界</a>。即使 KL 很大，也可能只是所有输入的均值都发生了相同的偏移，这种偏移不传递关于 <span class="math-i">\mathbf{x}</span> 的信息。</p>
+<p><strong>解码器可能如何处理其余维度</strong>。另外五维的平均值很小，提示可能出现了<strong>部分后验坍塌</strong>。平均而言，各维的 <span class="math-i">z_j</span> 都接近从先验抽取的噪声，但个别输入 <span class="math-i">\mathbf{x}</span> 可能例外。解码器可能学会忽略这些坐标。检验时可固定其他坐标，从先验中重新抽取某一维的值，在多个输入上测量重构结果的变化。</p>
 <p><strong>这是否成问题取决于任务</strong>。如果数据确实沿三个因素变化，三个活跃维度就是一个好的答案，另外五个是空闲的容量。只有当重建或采样质量差，而且更多信息能够改善时，这才是问题。可以尝试两种改动，按代价从低到高：</p>
 <ol>
-<li><em>减弱 KL 项的压力</em>：KL 权重小于 1，或者用预热在前几个轮次里把它从 0 逐渐升到 1，使解码器在惩罚生效之前就开始使用编码。一种相关的手段是<strong>自由比特</strong>（free bits），它给每个坐标设一个以奈特计的下限，低于这个下限的 KL 不计入惩罚。</li>
-<li><em>让重建更值钱，或者让解码器不那么自给自足</em>。方差相对于数据较大的高斯解码器，会让误差变得便宜而信息变得昂贵；求和的平方误差就是 <span class="math-i">\sigma_x^2 = \tfrac12</span> 时的这种似然（<a href="#s3">第 3 节</a>），所以更小的方差（或者对 <span class="math-i">[0, 1]</span> 中的像素使用伯努利似然）会把兑换比率调向有利于重建的一方。另一方面，较小的或自回归程度较低的解码器离开编码就无法对 <span class="math-i">\mathbf{x}</span> 建模，所以它必须使用编码。</li>
+<li><em>减轻 KL 惩罚</em>。尝试小于 1 的权重，或者在前几个轮次内把权重从 0 逐渐升至 1。相关的做法是使用<strong>自由比特</strong>（free bits），即为 KL 惩罚设定下限。降到这个下限后，进一步减小 KL 就不会再带来收益。</li>
+<li><em>提高重构误差的代价</em>。对高斯解码器，忽略加性常数，平方误差之和对应 <span class="math-i">\sigma_x^2=\tfrac12</span>（见<a href="#s3">第 3 节</a>）。降低这个方差，同一误差的权重就会增大。对于 <span class="math-i">[0,1]</span> 内的像素强度，还可尝试实验中采用的软目标二元交叉熵。减弱解码器自身的建模能力也可能让它更有动力使用编码来重构 <span class="math-i">\mathbf{x}</span>。</li>
 </ol>
 <p>两者都不能保证一个未被使用的坐标会变得有用。衡量结果要看你最初需要什么，例如留出数据上的证据下界，或在编码上训练的探测器的精度，而不是看活跃维度的个数。</p>
 </div></details>
@@ -10595,7 +10600,7 @@ bearing defect predicted as healthy: 13 of 490
 <details class="solution"><summary>查看解答</summary><div class="details-body">
 <p><strong>(a) 最优判别器</strong>。这个积分是彼此独立的被积函数之和，每个 <span class="math-i">\mathbf{x}</span> 一个，而 <span class="math-i">D</span> 是一个自由函数，所以对 <span class="math-i">D</span> 的最大值可以通过对每个被积函数分别关于数 <span class="math-i">y = D(\mathbf{x}) \in (0, 1)</span> 求最大来得到。记 <span class="math-i">a = p_{\text{data}}(\mathbf{x})</span> 和 <span class="math-i">b = p_g(\mathbf{x})</span>，二者都为正，并记 <span class="math-i">f(y) = a\log y + b\log(1 - y)</span>。于是</p>
 <div class="math-d">f'(y) = \frac{a}{y} - \frac{b}{1-y} = 0 \;\Longrightarrow\; a(1 - y) = b\,y \;\Longrightarrow\; y^* = \frac{a}{a + b}.</div>
-<p>二阶导数 <span class="math-i">f''(y) = -a/y^2 - b/(1-y)^2</span> 为负，所以 <span class="math-i">f</span> 是凹的，驻点就是它的最大值点。因此</p>
+<p>二阶导数 <span class="math-i">f''(y) = -a/y^2 - b/(1-y)^2</span> 为负，故驻点是最大值点。若只有一个密度为正，允许取端点时，仅有真实数据处取 1，仅有生成数据处取 0。两者均为零时取值任意。因此在 <span class="math-i">a+b&gt;0</span> 的地方有</p>
 <div class="math-d">D^*(\mathbf{x}) = \frac{p_{\text{data}}(\mathbf{x})}{p_{\text{data}}(\mathbf{x}) + p_g(\mathbf{x})}.</div>
 <p>这是在真实点和生成点一比一混合的情况下，<span class="math-i">\mathbf{x}</span> 为真实样本的后验概率：贝叶斯最优分类器。</p>
 <p><strong>(b) 最优处的值</strong>。代入，利用 <span class="math-i">1 - D^* = p_g/(p_{\text{data}} + p_g)</span>，并记 <span class="math-i">p = p_{\text{data}}</span>，<span class="math-i">q = p_g</span>：</p>
@@ -10603,7 +10608,7 @@ bearing defect predicted as healthy: 13 of 490
 <p>令 <span class="math-i">m = (p + q)/2</span>，则 <span class="math-i">p + q = 2m</span>，所以 <span class="math-i">\log\frac{p}{p+q} = \log\frac{p}{m} - \log 2</span>，<span class="math-i">q</span> 的情形同理。常数可以从期望中提出来（<span class="math-i">\mathbb{E}_p[1] = \mathbb{E}_q[1] = 1</span>）：</p>
 <div class="math-d">V = \underbrace{\mathbb{E}_{p}\!\left[\log\frac{p}{m}\right]}_{D_{\KL}(p\|m)} + \underbrace{\mathbb{E}_{q}\!\left[\log\frac{q}{m}\right]}_{D_{\KL}(q\|m)} - 2\log 2
 = D_{\KL}(p\,\|\,m) + D_{\KL}(q\,\|\,m) - \log 4.</div>
-<p>按 JSD 的定义，两个 KL 项之和为 <span class="math-i">2\,\mathrm{JSD}(p\,\|\,q)</span>，所以 <span class="math-i">V(G, D^*) = -\log 4 + 2\,\mathrm{JSD}(p_{\text{data}}\,\|\,p_g)</span>。JSD 非负，且只有在两个分布相等时为零，所以生成器的最好值是 <span class="math-i">-\log 4 = -1.3863</span>，在 <span class="math-i">p_g = p_{\text{data}}</span> 时取到。在这个意义上，配有完美判别器的 GAN 是在最小化一种散度。而这个前提条件就是 GAN 训练困难的全部故事：判别器从来不是完美的，而当它接近完美时，它传给生成器的梯度会消失（<a href="#s4">第 4 节</a>）。</p>
+<p>按 JSD 的定义，两个 KL 项之和为 <span class="math-i">2\,\mathrm{JSD}(p\,\|\,q)</span>，所以 <span class="math-i">V(G, D^*) = -\log 4 + 2\,\mathrm{JSD}(p_{\text{data}}\,\|\,p_g)</span>。JSD 非负，且只有在两个分布相等时为零，所以生成器的最好值是 <span class="math-i">-\log 4 \approx -1.3863</span>，在 <span class="math-i">p_g = p_{\text{data}}</span> 时取到。这一计算采用极小极大目标，且假设判别器最优。判别器若十分确信生成样本是假的，原始生成器损失给出的梯度可能很小。非饱和更新改变了这一损失（<a href="#s4">第 4 节</a>）。</p>
 <p><strong>(c) 核对</strong>。</p>
 <p><em>最优判别器</em>。<span class="math-i">D^* = \big(\tfrac{0.6}{0.8}, \tfrac{0.3}{0.6}, \tfrac{0.1}{0.6}\big) = (0.75, 0.5, 0.1667)</span>。</p>
 <p><em>值</em>。数据项为 <span class="math-i">0.6\log 0.75 + 0.3\log 0.5 + 0.1\log 0.1667 = -0.1726 - 0.2079 - 0.1792 = -0.5597</span>。生成器项，利用 <span class="math-i">1 - D^* = (0.25, 0.5, 0.8333)</span>，为 <span class="math-i">0.2\log 0.25 + 0.3\log 0.5 + 0.5\log 0.8333 = -0.2773 - 0.2079 - 0.0912 = -0.5764</span>。所以 <span class="math-i">V = -1.1361</span>。</p>
@@ -10670,7 +10675,7 @@ covering generator: sample-&gt;real 0.016, real-&gt;sample 0.016, uncovered real
 collapsed generator: sample-&gt;real 0.016, real-&gt;sample 1.141, uncovered real sections 0.621
 </code></pre></div>
 <p>坍塌的生成器和覆盖全部的生成器同样真实（都是 0.016），但 62% 的真实截面离每个样本的距离都超过了参照距离；这正是 <span class="math-i">5/8 = 62.5\%</span>，即它从未访问的五个簇。真实到样本距离的中位数从 0.016 跳到 1.141，仅仅是因为一半以上的数据没有被覆盖：如果坍塌只遗漏了三分之一的数据，中位数就不会变，这就是为什么未覆盖比例是更好的汇总量。同样的样本到训练集的距离也能揭示相反的失败：近乎复制训练图像。</p>
-<p><strong>为什么 50% 的判别器精度什么也证明不了</strong>。判别器被训练来<em>在样本所在之处</em>区分样本和数据。生成器从未访问的 <span class="math-i">p_{\text{data}}</span> 区域对生成器的损失没有任何贡献，因为生成器只因它生成的样本而得到奖励；判别器在那里也看不到可供区分的生成样本。接近 50% 意味着在生成器访问的地方它与数据无法区分，对它没有访问的地方则什么也没说。此外，两个网络进行的是一场博弈，而不是一个优化问题：一个周期性振荡、总在追逐生成器当前偏爱的模式的判别器，平均精度会在 50% 附近，而生成器则从一个模式跳到下一个模式（<a href="#s4">第 4 节</a>）。这个精度是两个参与者之间平衡的表征，而不是覆盖度的表征。</p>
+<p><strong>为什么 50% 的准确率不足以下结论</strong>。在真假样本各半的评估集上，即使生成器反复输出同一张图像，总是预测为真的判别器也能拿到 50% 的准确率。判别器能力不足或训练滞后时，可能察觉不到生成样本完全缺席的某些 <span class="math-i">p_{\text{data}}</span> 区域。最优判别器可以利用这种差异，但仅凭测得的准确率无法断定判别器已达到最优（<a href="#s4">第 4 节</a>）。还要直接检查覆盖度。</p>
 </div></details>
 <div class="exercise" id="e6"><div class="exercise-head"><span class="exercise-n">练习 6</span><span class="stars" title="level 2">★★<span class="stars-off">★</span></span><span class="exercise-kind">推导</span><span class="exercise-time">10 分钟</span></div>
 <p>证明逐步前向过程 <span class="math-i">q(\mathbf{x}_t\mid\mathbf{x}_{t-1}) = \mathcal{N}\big(\sqrt{1-\beta_t}\,\mathbf{x}_{t-1},\ \beta_t\mathbf{I}\big)</span> 给出 <span class="math-i">q(\mathbf{x}_t\mid\mathbf{x}_0) = \mathcal{N}\big(\sqrt{\bar\alpha_t}\,\mathbf{x}_0,\ (1-\bar\alpha_t)\mathbf{I}\big)</span>，其中 <span class="math-i">\bar\alpha_t = \prod_{s\le t}(1-\beta_s)</span>。写出 <span class="math-i">\mathbf{x}_t = \sqrt{\alpha_t}\,\mathbf{x}_{t-1} + \sqrt{1-\alpha_t}\,\boldsymbol{\epsilon}_t</span>，假设结论对 <span class="math-i">t - 1</span> 成立，并利用这样一个事实：独立的零均值高斯变量之和是高斯变量，其方差为各方差之和。</p>
@@ -11145,15 +11150,17 @@ exact u(0.5, 0.2) = 0.139
 <p>一个有 8 个专家的 top-1 混合专家层在没有负载均衡损失的情况下训练。2,000 步之后，71% 的 token 被送往专家 3，有两个专家一个 token 也没有收到。解释产生这种情况的反馈回路；如果路由器的平均概率等于 token 比例 <span class="math-i">f = (0.05, 0.08, 0.71, 0.06, 0.05, 0.05, 0, 0)</span>，计算 Switch 式的均衡项 <span class="math-i">E\sum_e f_e P_e</span>；并说明这一项的梯度起什么作用。</p>
 </div>
 <details class="solution"><summary>查看解答</summary><div class="details-body">
-<p><strong>反馈回路（路由坍塌）</strong>。收到更多 token 的专家得到更多梯度，因而在更多数据上训练，所以进步得更快。更好的专家对送给它的 token 产生更低的损失，而被训练成把每个 token 送往损失最低之处的路由器，就学会给它更高的分数，于是送给它更多的 token。起步稍稍落后的专家收到更少的 token，进步更慢，被选中的次数也就更少。语言建模损失中没有任何东西抵消这一点：从损失的角度看，一个好专家和八个一样好，这一层退化为一个只有八分之一大小的稠密层，七个闲置专家的参数被浪费。这个回路是对一个微小初始不平衡的正反馈，它开始得越早，就越难逆转。</p>
-<p><strong>这些数字下的均衡项</strong>。取 <span class="math-i">P = f</span>，该项为 <span class="math-i">E\sum_e f_e^2</span>：</p>
+<p><strong>正反馈与路由坍塌</strong>。初期的微小优势可能让某位专家接收更多 token，得到更多训练样本。若它进步更快，路由器可能进一步偏向它。语言建模目标本身未必奖励均匀分工。这里仍有六位专家接收 token，但有两位无法直接从路由给自己的样本中学习。</p>
+<p><strong>均衡项的数值</strong>。计算这个分数时，按题设采用 <span class="math-i">P=f</span> 的理想化假设。实际上，只要 logit 有限，即使某位专家从未胜出，softmax 仍会给它正概率。在题设假设下，分数为 <span class="math-i">E\sum_e f_e^2</span>。</p>
 <div class="math-d">\sum_e f_e^2 = 0.05^2 + 0.08^2 + 0.71^2 + 0.06^2 + 0.05^2 + 0.05^2 + 0 + 0 = 0.0025 + 0.0064 + 0.5041 + 0.0036 + 0.0025 + 0.0025 = 0.5216.</div>
-<p>（各比例之和为 <span class="math-i">1.00</span>，理应如此。）乘以 <span class="math-i">E = 8</span> 得 <span class="math-i">8 \times 0.5216 = 4.17</span>。最小值为 <span class="math-i">1.0</span>，在均匀路由 <span class="math-i">f_e = P_e = 1/E</span> 时取到，此时该项为 <span class="math-i">E\cdot E\cdot(1/E)^2 = 1</span>（<a href="#s12">第 12 节</a>的柯西-施瓦茨论证）。4.17 这个值意味着负载的集中程度是可能的最小值的四倍多；如果所有 token 都在一个专家上，它会达到 8。训练损失加上该项的 <span class="math-i">\lambda_{\text{bal}}</span> 倍，Switch 使用的是 <span class="math-i">\lambda_{\text{bal}} = 0.01</span>。</p>
-<p><strong>它的梯度起什么作用</strong>。比例 <span class="math-i">f_e</span> 来自硬性的 top-1 选择，是一个计数，没有梯度。路由器概率 <span class="math-i">P_e</span>，即 softmax 在该 batch 的 token 上的均值，则有梯度。所以 <span class="math-i">\partial\mathcal{L}_{\text{bal}}/\partial P_e = \lambda_{\text{bal}}\,E\,f_e</span>：每个专家的概率被按它已经收到的 token 比例压低。对专家 3 这是 <span class="math-i">8 \times 0.71 = 5.68</span>（乘以 <span class="math-i">\lambda_{\text{bal}}</span>）；对专家 1 是 <span class="math-i">8 \times 0.05 = 0.4</span>。</p>
-<p>要看路由器 logits <span class="math-i">\ell_j</span> 的变化，应用 softmax 的雅可比矩阵 <span class="math-i">\partial p_e/\partial\ell_j = p_e(\delta_{ej} - p_j)</span>。在路由器给每个 token 相同概率 <span class="math-i">p = P</span> 的简化下，</p>
-<div class="math-d">\frac{\partial}{\partial\ell_j}\,E\sum_e f_e p_e = E\,p_j\Big(f_j - \sum_e f_e p_e\Big) = E\,f_j\,(f_j - 0.5216)\quad\text{当 } p = f \text{ 时}.</div>
-<p>括号把专家 <span class="math-i">j</span> 的负载与按负载加权的平均 <span class="math-i">\sum_e f_e p_e = 0.5216</span> 作比较。对专家 3，<span class="math-i">8 \times 0.71 \times (0.71 - 0.5216) = +1.07</span>；梯度下降减去它，所以专家 3 的 logit 下降。对每个负载低于平均的专家，梯度为负，例如专家 1、5 和 6 为 <span class="math-i">8 \times 0.05 \times (0.05 - 0.5216) = -0.19</span>，所以它们的 logits 上升。（对两个饿死的专家，在这种理想化下 <span class="math-i">p_j = f_j = 0</span>，所以在这个精确点上梯度为零；在真实的 softmax 中，它们的概率小而为正，也会通过归一化被抬高：压低专家 3 的 logit，会把它的概率质量转移给所有其他专家。）</p>
-<p>因此，梯度的作用就像负载上的一根弹簧：它把 token 从过载的专家推向利用不足的专家，并在负载均匀时消失。它是一种<em>软</em>修正，这就是为什么 <span class="math-i">\lambda_{\text{bal}}</span> 很小：太大的话，路由器会被迫以把 token 送给不那么合适的专家为代价来实现均衡。DeepSeek-V3 用一种无辅助损失的方案避免了这种权衡，它转而调整路由分数中每个专家的偏置（<a href="#s12">第 12 节</a>）。</p>
+<p>各比例之和为 <span class="math-i">1.00</span>。代入 <span class="math-i">E=8</span>，得到分数 <span class="math-i">8\times0.5216=4.1728</span>，均匀路由时则为 1。由<a href="#s12">第 12 节</a>可知，后者是 <span class="math-i">P=f</span> 条件下的最小值。取 Switch 的权重 <span class="math-i">\lambda_{\text{bal}}=0.01</span>，这一项对损失的贡献为 <span class="math-i">0.041728</span>。</p>
+<p><strong>梯度的作用</strong>。估算数值时用的等式不能当作恒等式求导。把硬选择的比例 <span class="math-i">f_e</span> 视为常量，对批次平均概率 <span class="math-i">P_e</span> 求导，得到 <span class="math-i">\partial\mathcal{L}_{\text{bal}}/\partial P_e=\lambda_{\text{bal}} E f_e</span>。其中 <span class="math-i">\lambda_{\text{bal}}</span> 的系数对专家 3 为 <span class="math-i">8\times0.71=5.68</span>，对专家 1 为 <span class="math-i">8\times0.05=0.4</span>。</p>
+<p>对含 <span class="math-i">B</span> 个 token 的批次，记 <span class="math-i">P_e=B^{-1}\sum_t p_{te}</span>。对第 <span class="math-i">t</span> 个 token，softmax 的雅可比矩阵为 <span class="math-i">\partial p_{te}/\partial\ell_{tj}=p_{te}(\delta_{ej}-p_{tj})</span>。因此，损失对该 token 分配给专家 <span class="math-i">j</span> 的 logit 的导数为</p>
+<div class="math-d">\frac{\partial\mathcal{L}_{\text{bal}}}{\partial\ell_{tj}}
+= \frac{\lambda_{\text{bal}} E}{B}\,p_{tj}
+\left(f_j-\sum_e f_e p_{te}\right).</div>
+<p>仅凭批次均值无法确定这个导数。保持题设的硬选择计数，考虑一个满足 <span class="math-i">p_t=(0.05,0.08,0.69,0.06,0.05,0.05,0.01,0.01)</span> 的 token。它对应的加权负载为 <span class="math-i">\sum_e f_e p_{te}=0.5074</span>。以 <span class="math-i">\lambda_{\text{bal}}/B</span> 为单位，专家 3 对应的导数为 <span class="math-i">8(0.69)(0.71-0.5074)\approx 1.12</span>，专家 1 为 <span class="math-i">8(0.05)(0.05-0.5074)\approx-0.18</span>，两位未被选中的专家各为 <span class="math-i">8(0.01)(0-0.5074)\approx-0.041</span>。</p>
+<p>直接对这些 logit 做梯度下降，会降低专家 3 的 logit，抬高未被选中的两位专家的 logit。硬选择的负载均匀时，修正项为零。权重过大则可能为了均衡而牺牲 token 与专家的匹配度。DeepSeek-V3 主要调整各专家的偏置，同时保留一个很小的序列级惩罚项（<a href="#s12">第 12 节</a>）。</p>
 </div></details>
 <span class="section-anchor" id="quiz"></span>
 <div class="section-header" data-sec="quiz"><span class="section-num">21</span><h2>自测题</h2></div>
@@ -11161,8 +11168,8 @@ exact u(0.5, 0.2) = 0.139
 <div class="quiz" data-n="12">
 <div class="quiz-q" data-answer="3"><div class="quiz-stem"><span class="quiz-n">1</span><div>关于 KL 散度 <span class="math-i">D_{\KL}(q \,\|\, p)</span>，下列哪个说法正确？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">它是对称的：<span class="math-i">D_{\KL}(q \,\|\, p) = D_{\KL}(p \,\|\, q)</span>。</button></li><li><button type="button" class="quiz-opt" data-i="1">它满足三角不等式，因此是一种距离。</button></li><li><button type="button" class="quiz-opt" data-i="2">它的上界是 <span class="math-i">\log 2</span>。</button></li><li><button type="button" class="quiz-opt" data-i="3">它非负，且仅当 <span class="math-i">q = p</span> 时为零。</button></li></ol><div class="quiz-expl" hidden>由詹森不等式得 <span class="math-i">D_{\KL} \ge 0</span>，当且仅当 <span class="math-i">q = p</span> 时取等号。它不是对称的（<a href="#s1">第 1 节</a>的例子在一个方向上是 1.153 奈特，在另一个方向上是 0.597 奈特），也不是度量。以 <span class="math-i">\log 2</span> 为上界的是 Jensen-Shannon 散度，而不是 KL 散度。</div></div>
 <div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">2</span><div>在 VAE 中，<span class="math-i">\log p_\theta(\mathbf{x}) - \text{ELBO}</span> 等于：</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">重构误差</button></li><li><button type="button" class="quiz-opt" data-i="1"><span class="math-i">D_{\KL}\big(q_\phi(\mathbf{z}\mid\mathbf{x}) \,\|\, p(\mathbf{z})\big)</span></button></li><li><button type="button" class="quiz-opt" data-i="2"><span class="math-i">D_{\KL}\big(q_\phi(\mathbf{z}\mid\mathbf{x}) \,\|\, p_\theta(\mathbf{z}\mid\mathbf{x})\big)</span></button></li><li><button type="button" class="quiz-opt" data-i="3">只要解码器是高斯的，就为零</button></li></ol><div class="quiz-expl" hidden>恒等式 <span class="math-i">\log p_\theta(\mathbf{x}) = \text{ELBO} + D_{\KL}\big(q_\phi \,\|\, p_\theta(\mathbf{z}\mid\mathbf{x})\big)</span> 表明，这个差值就是到真实后验的 KL 散度。到先验的 KL 散度是 ELBO 内部的一项，而不是这个差值；重构项是 ELBO 的另一项；而无论解码器属于哪一族，只有当 <span class="math-i">q_\phi</span> 等于真实后验时，差值才为零。</div></div>
-<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">3</span><div>VAE 为什么需要重参数化技巧？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">因为抽样 <span class="math-i">\mathbf{z} \sim \mathcal{N}(\boldsymbol\mu, \boldsymbol\sigma^2)</span> 不是 <span class="math-i">\boldsymbol\mu</span> 和 <span class="math-i">\boldsymbol\sigma</span> 的可微函数；写成 <span class="math-i">\mathbf{z} = \boldsymbol\mu + \boldsymbol\sigma \odot \boldsymbol\epsilon</span> 并把 <span class="math-i">\boldsymbol\epsilon</span> 当作输入，它就成了可微函数。</button></li><li><button type="button" class="quiz-opt" data-i="1">因为两个高斯分布之间的 KL 散度没有闭式解。</button></li><li><button type="button" class="quiz-opt" data-i="2">因为解码器不能接受随机输入。</button></li><li><button type="button" class="quiz-opt" data-i="3">为了迫使近似后验等于先验。</button></li></ol><div class="quiz-expl" hidden>梯度必须从重构项出发，经过样本流回编码器，而一次单纯的随机抽样会把梯度挡住；这个技巧把随机性移到了 <span class="math-i">\boldsymbol\epsilon</span> 中。高斯分布的 KL 散度确实有闭式解；解码器在采样时本来就接受随机输入；而把后验压到先验上，正是称为后验坍塌的失败，并不是这个技巧的目的。</div></div>
-<div class="quiz-q" data-answer="3"><div class="quiz-stem"><span class="quiz-n">4</span><div>为什么用非饱和的生成器损失 <span class="math-i">-\log D(G(\mathbf{z}))</span>，而不用 <span class="math-i">\log\big(1 - D(G(\mathbf{z}))\big)</span>？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">它有不同的最优点，从而能防止模式坍塌。</button></li><li><button type="button" class="quiz-opt" data-i="1">它让判别器训练得更快。</button></li><li><button type="button" class="quiz-opt" data-i="2">它把 Jensen-Shannon 散度变成了 Wasserstein 距离。</button></li><li><button type="button" class="quiz-opt" data-i="3">训练初期 <span class="math-i">D(G(\mathbf{z}))</span> 接近 0，此时 <span class="math-i">\log(1-D)</span> 对 <span class="math-i">D</span> 的 logit 几乎没有梯度，而 <span class="math-i">-\log D</span> 的梯度接近 <span class="math-i">-1</span>。</button></li></ol><div class="quiz-expl" hidden>设 <span class="math-i">D = \sigma(a)</span>，<span class="math-i">a</span> 为 logit，则 <span class="math-i">\partial_a \log(1-D) = -D</span>，<span class="math-i">\partial_a(-\log D) = -(1-D)</span>。当 <span class="math-i">D(G(\mathbf{z})) = 0.01</span> 时，二者分别为 <span class="math-i">-0.01</span> 和 <span class="math-i">-0.99</span>。两种损失有相同的不动点 <span class="math-i">p_g = p_{\text{data}}</span>，所以这一改动影响的是训练动态，而不是最优点。它不能防止模式坍塌，不改变被最小化的散度，而且它关系到的是生成器的更新，而不是判别器的更新。</div></div>
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">3</span><div>高斯 VAE 如何借助重参数化技巧让梯度穿过采样步骤？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">对于 <span class="math-i">\mathbf{z} \sim \mathcal{N}(\boldsymbol\mu, \boldsymbol\sigma^2)</span>，要对 <span class="math-i">\boldsymbol\mu</span> 和 <span class="math-i">\boldsymbol\sigma</span> 求导，可以写成 <span class="math-i">\mathbf{z} = \boldsymbol\mu + \boldsymbol\sigma \odot \boldsymbol\epsilon</span>，并在求导时固定 <span class="math-i">\boldsymbol\epsilon</span>。</button></li><li><button type="button" class="quiz-opt" data-i="1">因为两个高斯分布之间的 KL 散度没有闭式解。</button></li><li><button type="button" class="quiz-opt" data-i="2">因为解码器不能接受随机输入。</button></li><li><button type="button" class="quiz-opt" data-i="3">为了迫使近似后验等于先验。</button></li></ol><div class="quiz-expl" hidden>梯度必须从重构项出发，经过样本流回编码器，而一次单纯的随机抽样会把梯度挡住；这个技巧把随机性移到了 <span class="math-i">\boldsymbol\epsilon</span> 中。高斯分布的 KL 散度确实有闭式解；解码器在采样时本来就接受随机输入；而把后验压到先验上，正是称为后验坍塌的失败，并不是这个技巧的目的。</div></div>
+<div class="quiz-q" data-answer="3"><div class="quiz-stem"><span class="quiz-n">4</span><div>为什么用非饱和的生成器损失 <span class="math-i">-\log D(G(\mathbf{z}))</span>，而不用 <span class="math-i">\log\big(1 - D(G(\mathbf{z}))\big)</span>？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">它有不同的最优点，从而能防止模式坍塌。</button></li><li><button type="button" class="quiz-opt" data-i="1">它让判别器训练得更快。</button></li><li><button type="button" class="quiz-opt" data-i="2">它把 Jensen-Shannon 散度变成了 Wasserstein 距离。</button></li><li><button type="button" class="quiz-opt" data-i="3">训练初期 <span class="math-i">D(G(\mathbf{z}))</span> 接近 0，此时 <span class="math-i">\log(1-D)</span> 对 <span class="math-i">D</span> 的 logit 几乎没有梯度，而 <span class="math-i">-\log D</span> 的梯度接近 <span class="math-i">-1</span>。</button></li></ol><div class="quiz-expl" hidden>设 <span class="math-i">D = \sigma(a)</span>，<span class="math-i">a</span> 为 logit，则 <span class="math-i">\partial_a \log(1-D) = -D</span>，<span class="math-i">\partial_a(-\log D) = -(1-D)</span>。当 <span class="math-i">D(G(\mathbf{z})) = 0.01</span> 时，二者分别为 <span class="math-i">-0.01</span> 和 <span class="math-i">-0.99</span>。两种损失有相同的不动点 <span class="math-i">p_g = p_{\text{data}}</span>，但生成器目标不同。JSD 的推导适用于原始的极小极大博弈。改变生成器的更新既不能保证覆盖每个模式，也不会改变判别器的目标。</div></div>
 <div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">5</span><div>在 DDPM 训练中，对随机抽取的 <span class="math-i">t</span>，带噪输入 <span class="math-i">\mathbf{x}_t</span> 是如何得到的？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">必须从 <span class="math-i">\mathbf{x}_0</span> 出发依次执行 <span class="math-i">t</span> 个加噪步骤来计算。</button></li><li><button type="button" class="quiz-opt" data-i="1">一步得到：<span class="math-i">\mathbf{x}_t = \sqrt{\bar\alpha_t}\,\mathbf{x}_0 + \sqrt{1-\bar\alpha_t}\,\boldsymbol\epsilon</span>。</button></li><li><button type="button" class="quiz-opt" data-i="2"><span class="math-i">\mathbf{x}_t = \mathbf{x}_0 + \beta_t\,\boldsymbol\epsilon</span>。</button></li><li><button type="button" class="quiz-opt" data-i="3"><span class="math-i">\mathbf{x}_t = (1-\bar\alpha_t)\,\mathbf{x}_0 + \bar\alpha_t\,\boldsymbol\epsilon</span>。</button></li></ol><div class="quiz-expl" hidden>高斯步骤的复合仍是高斯的，所以一次抽样就能精确得到 <span class="math-i">\mathbf{x}_t</span>，无需逐步执行；这正是训练代价低的原因。<span class="math-i">\beta_t</span> 是单步的方差，不是累积的尺度。最后一个公式把信号和噪声对调了，并且用线性权重代替了平方根权重，所以它的方差是错的。</div></div>
 <div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">6</span><div>对于无分类器引导 <span class="math-i">\tilde{\boldsymbol\epsilon} = \boldsymbol\epsilon_\theta(\mathbf{x}_t, \varnothing) + w\,\big[\boldsymbol\epsilon_\theta(\mathbf{x}_t, c) - \boldsymbol\epsilon_\theta(\mathbf{x}_t, \varnothing)\big]</span>，哪个说法正确？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0"><span class="math-i">w = 0</span> 给出条件模型。</button></li><li><button type="button" class="quiz-opt" data-i="1">引导需要一个单独训练的、针对带噪图像的分类器。</button></li><li><button type="button" class="quiz-opt" data-i="2"><span class="math-i">w = 1</span> 给出条件模型；<span class="math-i">w &gt; 1</span> 以多样性为代价提高对 <span class="math-i">c</span> 的忠实度。</button></li><li><button type="button" class="quiz-opt" data-i="3">引导使每一步的网络计算次数减半。</button></li></ol><div class="quiz-expl" hidden><span class="math-i">w = 0</span> 是无条件模型，<span class="math-i">w = 1</span> 是条件模型；大于 1 时，预测从无条件预测出发，朝 <span class="math-i">c</span> 的方向外推。在<a href="#lab2">实验 2</a> 中，随着样本挤到一起，类似召回率的距离从 <span class="math-i">w = 1</span> 时的 0.021 增大到 <span class="math-i">w = 7</span> 时的 0.043。无分类器引导不需要分类器，这正是它的意义所在；它使每一步的计算次数加倍，一次有条件，一次无条件。</div></div>
 <div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">7</span><div>在带自环的 GCN 中，对于一个有 3 个邻居的节点与一个有 1 个邻居的节点之间的边，<span class="math-i">\hat{A}_{ij}</span> 是多少？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0"><span class="math-i">1/\sqrt{4 \times 2} = 0.354</span></button></li><li><button type="button" class="quiz-opt" data-i="1"><span class="math-i">1/\sqrt{3 \times 1} = 0.577</span></button></li><li><button type="button" class="quiz-opt" data-i="2"><span class="math-i">1/4 = 0.25</span></button></li><li><button type="button" class="quiz-opt" data-i="3"><span class="math-i">1</span></button></li></ol><div class="quiz-expl" hidden>自环使每个度加 1，得到 <span class="math-i">\tilde d_i = 4</span> 和 <span class="math-i">\tilde d_j = 2</span>，于是 <span class="math-i">\hat{A}_{ij} = 1/\sqrt{\tilde d_i \tilde d_j} = 1/\sqrt 8 = 0.354</span>。0.577 忘了自环；0.25 是从枢纽节点看过去的随机游走权重；1 是未归一化的邻接矩阵元素。</div></div>
@@ -11433,7 +11440,7 @@ exact u(0.5, 0.2) = 0.139
   </main>
 </div>
 <footer class="site-footer"><p>&copy; Ran Wei &middot; 许可协议 <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a></p></footer>
-<script src="https://cdn.jsdelivr.net/npm/katex@0.18.10/dist/katex.min.js" integrity="sha384-oeXTyN/gxEn/v98/oDFW+7XVfZrp59R6Tporzsg2uNs9g+G9Xel/Afxdamc4Mags" crossorigin="anonymous" defer></script>
+<script src="assets/katex.min.js" defer></script>
 <script src="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.11.1/build/highlight.min.js" integrity="sha384-RH2xi4eIQ/gjtbs9fUXM68sLSi99C7ZWBRX1vDrVv6GQXRibxXLbwO2NGZB74MbU" crossorigin="anonymous" defer></script>
 <script src="assets/widgets.js" defer></script>
 <script src="assets/tutorial.js" defer></script>

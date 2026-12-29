@@ -408,7 +408,7 @@ u_i \leftarrow (1 - \eta\lambda_i)\,u_i .
 $$
 
 Coordinate $i$ shrinks if and only if $|1 - \eta\lambda_i| < 1$, so all of them shrink if and only
-if $\eta < 2/\lambda_{\max}$. The slowest coordinate sets the rate, $\max_i|1 - \eta\lambda_i|$,
+if $0 < \eta < 2/\lambda_{\max}$. The slowest coordinate sets the rate, $\max_i|1 - \eta\lambda_i|$,
 and only the two extreme eigenvalues compete. Balancing them, $1 - \eta\lambda_{\min} = -(1 - \eta\lambda_{\max})$,
 gives $\eta = 2/(\lambda_{\max} + \lambda_{\min})$ and the best rate
 
@@ -417,20 +417,22 @@ $$
 \qquad \kappa = \frac{\lambda_{\max}}{\lambda_{\min}} .
 $$
 
-For large $\kappa$, $\ln\rho_{\text{GD}} \approx -2/\kappa$: about $\kappa/2$ steps per factor $e$.
-The steep direction fixes the step size; the shallow direction sets the time.
+For large $\kappa$, $\ln\rho_{\text{GD}} \approx -2/\kappa$. At this optimal fixed step size,
+the worst-case error norm falls to $1/e$ of its previous value in about $\kappa/2$ steps.
 
-Near a minimum $\theta^*$, where the gradient vanishes, the second-order Taylor expansion of a
-network's loss is $\mathcal{L}(\theta^*) + \tfrac12(\theta - \theta^*)^\top\mathbf{H}(\theta - \theta^*)$,
-with the Hessian $\mathbf{H}$ in place of $\mathbf{A}$. The same limit $\eta < 2/\lambda_{\max}(\mathbf{H})$
-applies locally. In full-batch training $\lambda_{\max}(\mathbf{H})$ tends to rise until it
-reaches about $2/\eta$ and then hovers there while the loss keeps falling, unevenly: the **edge of
-stability** (Cohen et al. 2021). The learning rate does not only have to respect the curvature;
-it shapes the curvature the network ends up in.
+Near a smooth minimum $\theta^*$, where the gradient vanishes, the quadratic approximation is
+$\mathcal{L}(\theta^*) + \tfrac12(\theta - \theta^*)^\top\mathbf{H}(\theta - \theta^*)$.
+With a positive definite Hessian $\mathbf{H}$ in place of $\mathbf{A}$, the linearised update
+contracts for $0 < \eta < 2/\lambda_{\max}(\mathbf{H})$. A flat direction needs separate analysis.
+In [full-batch experiments](https://arxiv.org/pdf/2103.00065) Cohen et al. (2021) observed
+$\lambda_{\max}(\mathbf{H})$ rising towards $2/\eta$ and hovering near it while the loss
+continued to fall unevenly. They called this the **edge of stability**.
 
-With mini-batches the gradient is the full gradient plus zero-mean noise whose covariance falls as
-$1/B$ ([Module 01, Section 4](module_01_EN.html#s4)). The noise makes the loss non-monotone and
-leaves a noise floor proportional to $\eta$, which [Section 9](#s9) measures and schedules remove.
+With independent, uniformly sampled examples, averaging a mini-batch gives an unbiased
+gradient estimate with noise covariance proportional to $1/B$
+([Module 01, Section 4](module_01_EN.html#s4)). In the simple model in [Section 9](#s9),
+a small constant step size leaves an excess loss approximately proportional to $\eta$.
+Reducing the step size lowers this noise floor.
 
 ### Heavy-ball momentum
 
@@ -485,59 +487,65 @@ $\mu = 0$, 0.5 and 0.9. The endpoints for $\mu = 0.9$ are labelled: 10 at $\omeg
 ("consistent direction") and 0.53 at $\omega = \pi$ ("sign flips every step").
 :::
 
-On the quadratic the analysis is exact. Along an eigenvector with curvature $\lambda$ the
-equivalent form reads $u_{t+1} = (1 + \mu - \eta\lambda)u_t - \mu u_{t-1}$, a linear recurrence
-whose solutions are $u_t = r^t$ with
+On the quadratic the analysis is exact. Along an eigenvector with curvature $\lambda$, the
+equivalent form reads $u_{t+1} = (1 + \mu - \eta\lambda)u_t - \mu u_{t-1}$.
+Trying a solution $u_t = r^t$ gives the characteristic equation
 
 $$
 r^2 - (1 + \mu - \eta\lambda)\,r + \mu = 0 .
 $$
 
-The two roots multiply to $\mu$, so when they are complex both have modulus $\sqrt\mu$: the error
-contracts by $\sqrt\mu$ per step whatever $\lambda$ is. Both roots lie inside the unit circle if
-and only if the polynomial is positive at $r = 1$ and $r = -1$ (with $\mu < 1$): at $r = 1$ it is
-$\eta\lambda > 0$, at $r = -1$ it is $2(1 + \mu) - \eta\lambda > 0$. Heavy ball is therefore stable
-for $\eta\lambda_{\max} < 2(1 + \mu)$, which is 3.8 for $\mu = 0.9$ against 2 for gradient
-descent. Choosing $\eta = 4/(\sqrt{\lambda_{\max}} + \sqrt{\lambda_{\min}})^2$ and
-$\mu = \big((\sqrt\kappa - 1)/(\sqrt\kappa + 1)\big)^2$ puts both extreme eigenvalues at the edge
-of the complex region (the algebra is in Polyak 1964) and gives the rate
-$(\sqrt\kappa - 1)/(\sqrt\kappa + 1)$: about $\sqrt\kappa/2$ steps per factor $e$ instead of
-$\kappa/2$.
+The two roots multiply to $\mu$. A complex conjugate pair gives oscillations whose envelope
+decays by a factor of $\sqrt\mu$ per step. The absolute error can increase on individual steps.
+For $0 \le \mu < 1$, both roots lie inside the unit circle exactly when the polynomial is positive
+at $r = 1$ and $r = -1$. Its values there are $\eta\lambda$ and $2(1 + \mu) - \eta\lambda$.
+Thus heavy ball is stable for $0 < \eta\lambda_{\max} < 2(1 + \mu)$. At $\mu = 0.9$ the upper
+limit is 3.8, compared with 2 for gradient descent.
+
+Polyak's choice (1964) of $\eta = 4/(\sqrt{\lambda_{\max}} + \sqrt{\lambda_{\min}})^2$ and
+$\mu = \big((\sqrt\kappa - 1)/(\sqrt\kappa + 1)\big)^2$ gives a repeated root at each extreme
+eigenvalue. The optimal asymptotic rate is $(\sqrt\kappa - 1)/(\sqrt\kappa + 1)$. For large
+$\kappa$, its exponential part falls to $1/e$ in about $\sqrt\kappa/2$ steps, compared with
+$\kappa/2$ for gradient descent. Repeated roots can delay the initial progress.
 
 ### Nesterov momentum
 
 **Nesterov momentum** evaluates the gradient at the point the velocity is about to carry the
 parameters to: $\mathbf{v} \leftarrow \mu\mathbf{v} + \nabla\mathcal{L}(\theta - \eta\mu\mathbf{v})$,
-$\theta \leftarrow \theta - \eta\mathbf{v}$. PyTorch's `SGD(nesterov=True)` uses an equivalent
-rewrite that evaluates the gradient at the stored parameters, $\mathbf{v} \leftarrow \mu\mathbf{v} + \mathbf{g}$,
-$\theta \leftarrow \theta - \eta(\mathbf{g} + \mu\mathbf{v})$. The look-ahead corrects the velocity
-before it overshoots, and at moderate $\eta$ Nesterov is faster. It is not more stable. Its
-characteristic equation is $r^2 - (1+\mu)(1-\eta\lambda)\,r + \mu(1-\eta\lambda) = 0$, and the
-same test at $r = -1$ gives $\eta\lambda_{\max} < 2(1+\mu)/(1+2\mu)$: 1.36 for $\mu = 0.9$, below
-gradient descent's 2 and heavy ball's 3.8.
+$\theta \leftarrow \theta - \eta\mathbf{v}$. For fixed step size and momentum, zero initial
+velocity and no dampening, [PyTorch](https://docs.pytorch.org/docs/2.16/generated/torch.optim.SGD.html)
+uses an equivalent update in `SGD(nesterov=True)` with positive momentum. The stored parameters
+represent the look-ahead point. Compute the gradient there, then update
+$\mathbf{v} \leftarrow \mu\mathbf{v} + \mathbf{g}$ and
+$\theta \leftarrow \theta - \eta(\mathbf{g} + \mu\mathbf{v})$.
+This can speed convergence at moderate $\eta$. On the quadratic its characteristic equation is
+$r^2 - (1+\mu)(1-\eta\lambda)\,r + \mu(1-\eta\lambda) = 0$. The test at $r = -1$
+gives the upper bound $\eta\lambda_{\max} < 2(1+\mu)/(1+2\mu)$, or 1.36 for $\mu = 0.9$,
+below gradient descent's 2 and heavy ball's 3.8.
 
 ::: worked title="Three methods on a ravine with κ = 100"
 $\mathcal{L} = \tfrac12(\theta_1^2 + 100\theta_2^2)$, so $\lambda_{\min} = 1$, $\lambda_{\max} = 100$.
 Start at $\theta = (1, 1)$ and count steps until $\|\theta\| < 10^{-3}\|\theta_0\|$.
 
-Gradient descent at the best fixed $\eta = 2/101 = 0.0198$: the coordinates are multiplied by
-$1 - 0.0198 = 0.980$ and $1 - 1.98 = -0.980$, rate $99/101$. Predicted steps
-$\ln 10^{-3}/\ln 0.980 = 345$; simulated, 346. At $\eta = 0.0201$, $\eta\lambda_{\max} = 2.01$:
-the steep coordinate is multiplied by $-1.01$ every step and diverges.
+At the optimal fixed step $\eta = 2/101 \approx 0.0198$, gradient descent multiplies the two
+coordinates by $99/101$ and $-99/101$. Use the exact rate to count steps.
+Since $\ln(10^{-3})/\ln(99/101) \approx 345.38$, the first step below the threshold is 346,
+as in the simulation. At $\eta = 0.0201$, $\eta\lambda_{\max} = 2.01$ and the steep coordinate
+is multiplied by $-1.01$ every step, so it diverges.
 
-Heavy ball, $\mu = 0.9$, same $\eta$: for $\lambda = 1$ the discriminant is
-$(1.9 - 0.0198)^2 - 3.6 = -0.065$ and for $\lambda = 100$ it is $(1.9 - 1.98)^2 - 3.6 = -3.59$; both
-negative, so both modes contract by $\sqrt{0.9} = 0.949$ per step. The envelope predicts 131
-steps; the simulation needs 125, because the oscillating error crosses the threshold a little
-before its envelope does.
+Heavy ball with $\mu = 0.9$ and the same $\eta$ gives negative discriminants.
+For $\lambda = 1$ we get $(1.9 - 2/101)^2 - 3.6 \approx -0.065$ and for $\lambda = 100$
+we get $(1.9 - 200/101)^2 - 3.6 \approx -3.59$. Both envelopes decay by
+$\sqrt{0.9} \approx 0.949$ per step. That rate alone suggests about 131 steps.
+The oscillating norm first crosses the threshold at step 125.
 
-Heavy ball at the optimum: $\eta = 4/(10 + 1)^2 = 0.0331$, $\mu = (9/11)^2 = 0.669$, rate
-$9/11 = 0.818$, which predicts $\ln 10^{-3}/\ln 0.818 = 34$ steps. The simulation needs 56. At the
-optimum the roots for both extreme eigenvalues coincide, and a double root makes the error behave
-like $t\cdot 0.818^t$ rather than $0.818^t$ for a while.
+At the heavy-ball optimum, $\eta = 4/(10 + 1)^2 \approx 0.0331$, $\mu = (9/11)^2 \approx 0.669$
+and the rate is $9/11 \approx 0.818$. The exponential part suggests
+$\ln(10^{-3})/\ln(9/11) \approx 34.4$ steps. The simulation needs 56 because a repeated root
+introduces a term proportional to $t(9/11)^t$ in the error envelope.
 
-Nesterov, $\mu = 0.9$: its limit is $1.357/100 = 0.0136$, so at $\eta = 0.0198$ it diverges. At
-$\eta = 0.01$ it needs 62 steps where heavy ball needs 124.
+With $\mu = 0.9$, Nesterov's upper limit is $3.8/(2.8\cdot100) \approx 0.0136$,
+so at $\eta = 0.0198$ it diverges. At $\eta = 0.01$ it needs 62 steps, where heavy ball needs 124.
 :::
 
 ::: widget name=optimiser-paths
@@ -562,9 +570,10 @@ convolutional networks ([Module 03](module_03_EN.html#s10)); the adaptive method
 are the default for transformers.
 
 ::: keyidea
-Gradient descent's step is capped by the steepest curvature, $\eta < 2/\lambda_{\max}$, and its
-speed is set by the shallowest, about $\kappa/2$ steps per factor $e$; momentum low-pass filters
-the gradient and cuts this to about $\sqrt\kappa/2$.
+On a positive definite quadratic, gradient descent needs $0 < \eta < 2/\lambda_{\max}$.
+For large condition numbers, optimally tuned gradient descent needs about $\kappa/2$ steps
+to reduce the worst-case error norm to $1/e$. For optimally tuned heavy ball,
+the asymptotic exponential term takes about $\sqrt\kappa/2$ steps for the same reduction.
 :::
 
 ::: check
@@ -804,28 +813,30 @@ finds its scale, and gradient clipping caps the occasional huge gradient.
 
 ### Why decay
 
-[Module 01, Section 4](module_01_EN.html#s4) derived the reason. On one quadratic direction with
-curvature $\lambda$ and mini-batch gradient noise of variance $s^2/B$, a constant step leaves the
-iterate hovering around the minimum with stationary variance
+[Module 01, Section 4](module_01_EN.html#s4) considers plain SGD on a quadratic direction of
+curvature $\lambda$, with independent, zero-mean gradient noise of variance $s^2/B$.
+For $0 < \eta\lambda < 2$ the stationary variance is
 
 $$
 V = \frac{\eta s^2}{B\lambda(2 - \eta\lambda)} \approx \frac{\eta s^2}{2B\lambda},
 $$
 
-an excess loss $\tfrac12\lambda V$ proportional to $\eta/B$. A constant learning rate therefore
-leaves the final model at a random point of a band whose width $\eta$ sets; decaying $\eta$
-shrinks the band.
+where the approximation assumes $\eta\lambda \ll 1$. The expected excess loss
+$\tfrac12\lambda V$ is then approximately proportional to $\eta/B$. Lowering $\eta$
+reduces the stationary fluctuations, though convergence to that regime can take longer.
 
 ::: worked title="The noise floor, predicted and measured"
-With $\lambda = 1$ and $s^2/B = 1$, as in Module 01's example, the excess loss is $\tfrac12 V = \eta/(2(2-\eta))$: at
-$\eta = 0.1$, $0.1/3.8 = 0.0263$; at $\eta = 0.01$, $0.01/3.98 = 0.0025$. Ten times smaller
-$\eta$, ten times lower floor. [Lab 3](#lab3) measures it on a network fitted to $y = \sin 3x$
-plus Gaussian noise of standard deviation 0.1, whose validation MSE for the true function, the
-floor no model can beat, is 0.0104. SGD with momentum at a constant $\eta = 0.05$ ends at a
-validation MSE of 0.0130, 26% above the floor, and its last five epochs scatter with a standard
-deviation of 0.0007; step decay ends at 0.01041 and warmup plus cosine at 0.01043, both within
-half a per cent of the floor. One run per schedule: the size of the constant schedule's excess is
-one point of a jittering curve, but its sign and its jitter are the effect predicted above.
+With $\lambda = 1$ and $s^2/B = 1$, the expected excess loss is $\tfrac12 V = \eta/(2(2-\eta))$.
+At $\eta = 0.1$ this gives $0.1/3.8 \approx 0.0263$. At $\eta = 0.01$ it gives
+$0.01/3.98 \approx 0.0025$, about a tenfold reduction.
+
+[Lab 3](#lab3) illustrates a related effect on a network fitted to $y = \sin 3x$ plus Gaussian
+noise of standard deviation 0.1. The true function gives a validation MSE of 0.0104 on that
+sample. Its expected MSE on fresh examples is 0.01. A finite validation score can fall below
+either number. With momentum and a constant $\eta = 0.05$, SGD ends at 0.01305,
+25.7% above the measured reference, with a standard deviation of 0.00074 over the last five epochs.
+Step decay ends at 0.01041 and warmup plus cosine at 0.01043.
+One run per schedule illustrates the fluctuations but cannot establish a consistent ranking.
 :::
 
 ### Schedules
@@ -860,9 +871,10 @@ $T_w = 500$, so the cosine runs over 9,500 steps with progress $p = (t - 500)/9{
 :::
 
 ::: figure id=fig-02-14
-Three schedules over 10,000 steps on one set of axes, $\eta$ on a linear y-axis: step decay from
-$3\times 10^{-3}$ with $\times 0.1$ at steps 5,000 and 7,500; cosine from $3\times 10^{-3}$ to
-$3\times 10^{-5}$ without warmup; a 500-step linear warmup followed by cosine to $3\times 10^{-5}$.
+Three schedules over 10,000 steps share a linear vertical axis for $\eta$.
+Step decay starts at $3\times 10^{-3}$ and multiplies the rate by $0.1$ at steps 5,000 and 7,500.
+Cosine decay goes from $3\times 10^{-3}$ to $3\times 10^{-5}$ without warmup.
+The third schedule uses a 500-step linear warmup followed by cosine decay to $3\times 10^{-5}$.
 The worked example's values at steps 250, 5,250 and 10,000 are marked.
 :::
 

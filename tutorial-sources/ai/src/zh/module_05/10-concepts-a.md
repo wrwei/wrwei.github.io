@@ -187,7 +187,7 @@ $$
 基于重构的**异常检测**（anomaly detection）只在正常运行的数据上训练自编码器，并用重构误差给新输入打分。一个与训练数据中任何东西都不相像的输入，例如一个以新方式表现的传感器通道，或一个超出设计空间的零件，应当重构得很差。真正要紧的决定是阈值。把它设在留出正常数据误差的一个高百分位上，比如第 95 百分位，误报率按构造就约为 5%。检出率无法设定，只能测量，而且只能在你已知的异常上测量，它取决于异常长什么样。
 
 ::: worked title="数字上的异常阈值"
-[实验 1](#lab1) 只在数字 0–8 上训练 $d_z = 8$ 的自编码器，并留出其中 20% 用于验证。验证误差的第 95 百分位是每像素 0.0261。在测试集上，4.0% 的正常数字超过它（误报率，接近预期的 5%），而 9 有 58.3% 超过它（检出率）。对所有阈值取平均的 ROC AUC 为 0.952。
+[实验 1](#lab1) 只在数字 0–8 上训练 $d_z = 8$ 的自编码器，并留出其中 20% 用于验证。验证误差的第 95 百分位是每像素 0.0261。在测试集上，4.0% 的正常数字超过它（误报率，接近预期的 5%），而 9 有 58.3% 超过它（检出率）。ROC 曲线下的面积（AUC） 为 0.952。
 
 来自过程监控的经典基线是 8 个成分的 PCA，它用平方预测误差给每个输入打分，即 **Q 统计量**（Q statistic）$\|\mathbf{x} - \mathbf{U}\mathbf{U}^\top\mathbf{x}\|^2$。它的 AUC 为 0.791；在它自己的第 95 百分位阈值上，它以 7.7% 的误报率检出 22.2% 的 9。
 
@@ -232,7 +232,7 @@ $$
 [AI 与大语言模型的数学基础，模块 9](../ai-maths/module_09_ZH.html#elbo) 在一个两状态模型上推导这个下界，并精确计算差距。
 :::
 
-引入一个近似后验 $q_\phi(\mathbf{z} \mid \mathbf{x})$，它可以是任何我们能采样、能求值的密度，并把它用作重要性分布。在积分内乘上再除以它，然后应用詹森不等式（[第 1 节](#s1)）：
+用便于采样和计算密度的近似后验 $q_\phi(\mathbf{z} \mid \mathbf{x})$ 作为重要性采样的分布。假设联合密度为正的地方，近似后验密度也为正，且下列对数期望有限。下面的高斯例子满足这些条件。在积分中乘以再除以这个密度，然后应用詹森不等式（[第 1 节](#s1)）。
 
 $$
 \begin{aligned}
@@ -291,11 +291,11 @@ $$
 ::: worked title="二维中的 KL 项"
 设 $\boldsymbol{\mu} = (1.0, -0.5)$，$\boldsymbol{\sigma} = (0.5, 1.0)$。
 
-第 1 维：$\tfrac12(1 + 0.25 - \log 0.25 - 1) = \tfrac12(0.25 + 1.3863) = 0.8181$。
+第 1 维：$\tfrac12(1 + 0.25 - \log 0.25 - 1) \approx \tfrac12(0.25 + 1.38629) \approx 0.8181$。
 
 第 2 维：$\tfrac12(0.25 + 1 - 0 - 1) = 0.125$。
 
-合计：0.9431 奈特。第一维主要为它较窄的宽度付费（$-\log\sigma_1^2 = 1.386$），而不是为它的均值；第二维只为它的均值付费。对一个编码确信，与移动它的代价一样高。
+总计 0.9431 奈特。第一维的均值偏移贡献 $\tfrac12(1.0)^2=0.5$，宽度变窄贡献 $\tfrac12(0.25-\log 0.25-1)\approx0.3181$。第二维的代价全来自均值偏移。把这两部分分开算，就能看出对数项本身并不等于宽度变化的代价。
 :::
 
 ### 让梯度穿过采样
@@ -304,7 +304,7 @@ $$
 [AI 与大语言模型的数学基础，模块 9](../ai-maths/module_09_ZH.html#reparameterisation) 把重参数化梯度与精确答案核对。
 :::
 
-重构项是 $q_\phi$ 下的期望，而 $q_\phi$ 依赖于编码器的参数：这正是[第 1 节](#s1)留下的问题。它有两种解法。
+重构项是编码器分布 $q_\phi$ 下的期望。若 $q_\phi$ 本身也随参数变化，如何对这个期望求导？这正是[第 1 节](#s1)留下的问题。以下假设分布的支撑集固定，且满足求导与积分可以交换的条件。
 
 **分数函数**（score-function）估计量，即 REINFORCE，利用 $\nabla_\phi q_\phi = q_\phi \nabla_\phi \log q_\phi$：
 
@@ -313,9 +313,9 @@ $$
 = \E_{q_\phi}\!\left[f(\mathbf{z})\, \nabla_\phi \log q_\phi(\mathbf{z})\right].
 $$
 
-它是无偏的，即使对离散的 $\mathbf{z}$ 也适用，但方差很高，因为每个样本都把 $f$ 的大小乘上一个随机方向。对 $f(z) = z^2$ 和 $q = \mathcal{N}(\mu, 1)$，在 $\mu = 1$ 处，单样本估计 $z^2(z - 1)$ 的均值为 2，即真实梯度，方差为 30。
+若 $f$ 本身不直接依赖于待求导的参数，这个估计量无偏。对离散的 $\mathbf{z}$，把积分换成求和即可。方差可能很大。取 $f(z) = z^2$、$q = \mathcal{N}(\mu, 1)$，在 $\mu = 1$ 处，估计量 $z^2(z - 1)$ 的均值为 2，等于真实梯度。令 $u=z-1$，则它服从标准正态分布，估计量的二阶矩为 $\E[(1+u)^4u^2]=1+6\cdot3+15=34$，因此方差为 $34-2^2=30$。
 
-**重参数化技巧**（reparameterisation trick）把样本写成参数和一个噪声输入的确定性函数，而噪声的分布不依赖于参数：
+[**重参数化技巧**](https://arxiv.org/pdf/1312.6114)把样本写成参数和噪声的可微函数，其中噪声从固定分布中抽取。
 
 $$
 \mathbf{z} = \boldsymbol{\mu}_\phi(\mathbf{x}) + \boldsymbol{\sigma}_\phi(\mathbf{x}) \odot \boldsymbol{\epsilon},
@@ -325,7 +325,7 @@ $$
 = \E_{\boldsymbol{\epsilon}}\big[\nabla_\phi f(\boldsymbol{\mu} + \boldsymbol{\sigma} \odot \boldsymbol{\epsilon})\big].
 $$
 
-梯度能移到期望里面，因为现在期望是对 $\boldsymbol{\epsilon}$ 取的，而 $\phi$ 不触及 $\boldsymbol{\epsilon}$。逐维看，$\partial z_j/\partial \mu_j = 1$，$\partial z_j/\partial \sigma_j = \epsilon_j$。在同一个例子中，估计为 $2z$，均值为 2，方差为 4，而分数函数估计量为 30。这个技巧要求 $\mathbf{z}$ 连续、$f$ 可微。
+现在期望是对 $\boldsymbol{\epsilon}$ 取的，噪声分布与 $\phi$ 无关。求导时固定抽到的 $\boldsymbol{\epsilon}$。逐维看，$\partial z_j/\partial \mu_j = 1$，$\partial z_j/\partial \sigma_j = \epsilon_j$。在同一个例子中，对均值求导得到的估计量为 $2z$，均值为 2，方差为 4，而上面的方差为 30。这种路径导数方法要求经过 $\mathbf{z}$ 和 $f$ 的路径可微。
 
 ::: worked title="一个重参数化样本"
 取 $\boldsymbol{\mu} = (1.0, -0.5)$、$\boldsymbol{\sigma} = (0.5, 1.0)$ 和抽样 $\boldsymbol{\epsilon} = (0.3, -1.2)$：
@@ -334,7 +334,7 @@ $$
 \mathbf{z} = (1.0 + 0.5 \times 0.3,\ -0.5 + 1.0 \times (-1.2)) = (1.15,\ -1.70).
 $$
 
-局部导数为 $\partial\mathbf{z}/\partial\boldsymbol{\mu} = (1, 1)$ 和 $\partial\mathbf{z}/\partial\boldsymbol{\sigma} = \boldsymbol{\epsilon} = (0.3, -1.2)$。从解码器到达 $\mathbf{z}$ 的梯度，经过一次普通的乘法和加法到达 $\boldsymbol{\mu}$ 和 $\boldsymbol{\sigma}$；$\boldsymbol{\epsilon}$ 是一个输入，就像一个数据值一样（图 5.4）。
+两个雅可比矩阵分别为 $\partial\mathbf{z}/\partial\boldsymbol{\mu} = \mathbf{I}_2$ 和 $\partial\mathbf{z}/\partial\boldsymbol{\sigma} = \operatorname{diag}(0.3,-1.2)$。所以传入的梯度 $\mathbf{g}$ 原样传到均值，传到标准差的梯度为 $\mathbf{g}\odot\boldsymbol{\epsilon}$（图 5.4）。
 :::
 
 ::: figure id=fig-05-4
@@ -343,13 +343,13 @@ VAE 的计算图：$\mathbf{x}$ → 编码器 → $\boldsymbol{\mu}$ 和 $\log\b
 
 ### 解码器的似然设定了兑换率
 
-重构项是一个对数似然，所以必须给解码器一个噪声模型。对 $[0, 1]$ 中的强度，**伯努利**（Bernoulli）解码器为每个像素输出一个 logit，$-\log p_\theta(\mathbf{x} \mid \mathbf{z})$ 就是对各像素求和的二元交叉熵。**高斯**解码器 $\mathcal{N}(\hat{\mathbf{x}}, \sigma_x^2\mathbf{I})$ 给出
+对于**二值**像素，伯努利解码器为每个像素输出一个 logit。给定编码后若各像素条件独立，$-\log p_\theta(\mathbf{x} \mid \mathbf{z})$ 就是各像素的二元交叉熵之和。实验 1 使用 $[0,1]$ 内的灰度值。目标含小数时，同一个式子是软标签损失，等于在给定 logits 下对随机二值化的结果求期望。[连续观测的似然需要归一化的密度](https://arxiv.org/pdf/1907.06845)。采用**高斯**解码器 $\mathcal{N}(\hat{\mathbf{x}}, \sigma_x^2\mathbf{I})$，得到
 
 $$
 -\log p_\theta(\mathbf{x} \mid \mathbf{z}) = \frac{\|\mathbf{x} - \hat{\mathbf{x}}\|^2}{2\sigma_x^2} + \frac{d_x}{2}\log(2\pi\sigma_x^2).
 $$
 
-求和的平方误差，就是这个式子取 $\sigma_x^2 = 1/2$ 并丢掉常数。对 $[0, 1]$ 中的像素，这相当于 0.71 的噪声标准差，等于说图像几乎不由它的编码决定。$\sigma_x$ 的值是重构与 KL 之间的兑换率：小的 $\sigma_x$ 让每一单位误差都很昂贵，于是值得为 $\mathbf{z}$ 中的信息付费；大的 $\sigma_x$ 则让 KL 占主导。**beta-VAE**（Higgins 等人 2017）把这一权衡显式写出，用 $\beta$ 给 KL 加权；$\beta = 1$ 就是 ELBO。
+取 $\sigma_x^2 = 1/2$ 并省略常数，就得到平方误差之和。对应的噪声标准差约为 0.71，对 $[0,1]$ 内的像素来说很大。把 $\sigma_x$ 固定在较小的值，会提高重构相对于 KL 的权重，使得在 $\mathbf{z}$ 中多编码一些信息更划算。把 $\sigma_x$ 设得较大则相反。**beta-VAE**（Higgins 等人，2017）显式地用 $\beta$ 给 KL 加权。采用真正的似然时，$\beta=1$ 对应通常的 ELBO，训练时最小化它的负值。
 
 下面的类就是[实验 1](#lab1) 中使用的紧凑 VAE，并写明了它的似然：
 
@@ -364,7 +364,7 @@ class VAE(nn.Module):
         super().__init__()
         self.enc = nn.Sequential(nn.Linear(d_in, h), nn.GELU(), nn.Linear(h, 2 * d_z))
         self.dec = nn.Sequential(nn.Linear(d_z, h), nn.GELU(), nn.Linear(h, d_in))
-        self.beta = 1.0  # KL weight; 1 gives the ELBO itself
+        self.beta = 1.0  # KL weight; 1 gives the standard weighting
 
     def forward(self, x):
         mu, logvar = self.enc(x).chunk(2, dim=-1)
@@ -378,11 +378,11 @@ class VAE(nn.Module):
 
 
 def bernoulli_recon(logits, x):
-    """-log p(x|z) for pixels in [0, 1]: decoder outputs are Bernoulli logits."""
+    """Summed binary cross-entropy per image, with possibly fractional targets."""
     return F.binary_cross_entropy_with_logits(logits, x, reduction="sum") / len(x)
 ```
 
-把 `recon` 换成 `bernoulli_recon(xhat, x)`，就得到实验 1 的主要结果所用的伯努利解码器。
+把 `recon` 换成 `bernoulli_recon(xhat, x)`，就得到实验 1 主要结果采用的软标签损失。
 
 ### 后验坍塌
 
@@ -390,20 +390,22 @@ def bernoulli_recon(logits, x):
 
 可以用每个维度的 KL 来诊断它，也可以用**活跃单元**（active units，Burda 等人 2016）：若 $\operatorname{Var}_{\mathbf{x}}\big(\E_{q}[z_j]\big) > 0.01$，即它的均值编码随输入变化而移动，则维度 $j$ 是活跃的。常用的修正有：KL 预热（把 $\beta$ 从 0 逐渐升高）、自由比特（free bits；Kingma 等人 2016：每个维度在一个奈特下限之下不施加 KL 惩罚）、$\beta \le 1$，以及缩放得更好的似然。
 
-[实验 1](#lab1) 在测试数字上用 $d_z = 8$ 和伯努利解码器测量了这一点：
+[实验 1](#lab1) 在测试集数字图像上测量这些量，取 $d_z = 8$。前三种设置采用软标签二元交叉熵。
 
 | 设置 | 总 KL（奈特） | 活跃单元 | 重构（奈特） |
 |---|---|---|---|
-| $\beta = 0.5$ | 6.5 | 8 | 18.9 |
-| $\beta = 1$ | 3.6 | 6 | 21.0 |
+| $\beta = 0.5$ | 6.51 | 8 | 18.9 |
+| $\beta = 1$ | 3.57 | 6 | 21.0 |
 | $\beta = 4$ | 0.00 | 0 | 27.2 |
-| $\beta = 1$，求和的平方误差 | 0.5 | 3 | 不可比（另一种似然） |
+| $\beta = 1$，求和的平方误差 | 0.48 | 3 | 不可比（另一种似然） |
 
-在 $\beta = 4$ 时，坍塌是最优解，而不是训练中的偶然结果。$\beta = 1$ 的解在 $\beta = 4$ 的目标下计分，代价为 $21.0 + 4 \times 3.6 = 35.4$ 奈特；坍塌的解代价为 $27.2 + 4 \times 0 = 27.2$。使用编码能省下 6.2 奈特的重构，却要付出 14.4 奈特的加权 KL。这就是预热救不了它的原因：在实验 1 的“动手试试”第 1 项中，预热到 $\beta = 4$ 仍会坍塌（KL 0.01 奈特，没有活跃单元），而预热到 $\beta = 1$ 则把活跃单元从 6 个提高到 8 个。预热修正的是由优化路径造成的坍塌，而不是目标中内置的坍塌。求和平方误差那一行就是 $\sigma_x^2 = 1/2$ 的效应：放弃重构的代价很低，只有三个维度仍在使用。
+用 $\beta=4$ 的目标比较两个已经训练好的模型。按表中的测试集均值，$\beta=1$ 的模型得分为 $21.0+4\times3.57=35.28$ 奈特，坍塌模型的得分为 $27.2+4\times0=27.2$。重构项节省的 6.2 奈特小于加权 KL 的 14.28 奈特。因此在这两个模型中，目标偏向坍塌的那个。这个比较无法证明它是全局最优解。
+
+在实验 1 的预热实验中，将权重逐渐提高到 $\beta=4$ 后，KL 仍只有 0.01 奈特，没有活跃单元。预热到 $\beta=1$ 则让活跃单元从 6 个增加到 8 个。取 $\sigma_x^2=1/2$ 的平方误差实验只有三个活跃单元。
 
 ### 模糊的样本，以及 VAE 的用途
 
-VAE 的样本是模糊的。一个编码与许多略有不同的图像都相容，而在高斯或伯努利似然上训练的解码器输出它们的平均，在它们不一致的地方就是平滑的。VAE 的价值反而在于它的潜在空间：平滑，处处接近先验，所以每个点都能解码出看似合理的东西，两个编码之间的直线也是合理的插值。用工程的话说，它是一个潜在设计空间。而一个 VAE 式的自编码器，加上较轻的 KL 惩罚和一个保持清晰度的对抗项，就是潜在扩散（[第 6 节](#s6)）内部的压缩器。
+同一个编码可能对应多幅图像。用逐像素独立的高斯或伯努利模型预测时，均值图像可能显得模糊，随机抽取各像素则会增加变化。KL 惩罚鼓励编码接近先验，通常有助于插值，但不能保证每个点都能解码成合理的图像。带有较轻 KL 惩罚和对抗项的 VAE 式自编码器可以为潜在扩散压缩图像（[第 6 节](#s6)）。
 
 ::: check
 $\log p_\theta(\mathbf{x})$ 与 ELBO 之间的差距是什么？
@@ -414,19 +416,19 @@ $\log p_\theta(\mathbf{x})$ 与 ELBO 之间的差距是什么？
 :::
 
 ::: check
-为什么不能直接对“从 $\mathcal{N}(\boldsymbol{\mu}, \boldsymbol{\sigma}^2)$ 中抽取 $\mathbf{z}$”做反向传播？重参数化改变了什么？
+抽取 $\mathbf{z} \sim \mathcal{N}(\boldsymbol{\mu}, \boldsymbol{\sigma}^2)$ 时，重参数化建立了怎样的梯度通路？
 :::
 
 ::: answer
-抽取一个样本不是 $\boldsymbol{\mu}$ 和 $\boldsymbol{\sigma}$ 的可微函数：取出来的那个数不带导数。把 $\mathbf{z}$ 写成 $\mathbf{z} = \boldsymbol{\mu} + \boldsymbol{\sigma} \odot \boldsymbol{\epsilon}$，并把 $\boldsymbol{\epsilon}$ 作为外部输入，就使 $\mathbf{z}$ 成为两者的可微函数，其中 $\partial z_j/\partial\mu_j = 1$，$\partial z_j/\partial\sigma_j = \epsilon_j$。
+如果采样器只返回脱离计算图的数值，通往 $\boldsymbol{\mu}$ 和 $\boldsymbol{\sigma}$ 的梯度路径就断了。写成 $\mathbf{z} = \boldsymbol{\mu} + \boldsymbol{\sigma} \odot \boldsymbol{\epsilon}$，固定 $\boldsymbol{\epsilon}$ 时，$\mathbf{z}$ 对两个参数都可微。于是 $\partial z_j/\partial\mu_j=1$，$\partial z_j/\partial\sigma_j=\epsilon_j$。[PyTorch](https://docs.pytorch.org/docs/2.9/distributions.html) 对支持重参数化的分布提供 `rsample()` 来建立这条路径。
 :::
 
 ::: check
-一个 VAE 的 KL 项在每个维度上都是 0.00 奈特。它的样本是什么样的？为什么？
+每一维的平均 KL 四舍五入后都是 0.00 奈特，接下来应检查什么？
 :::
 
 ::: answer
-全都一样，大致是一张平均图像。每个 $q_\phi(\mathbf{z} \mid \mathbf{x})$ 都等于先验，所以 $\mathbf{z}$ 不携带关于 $\mathbf{x}$ 的任何信息，解码器已经学会忽略它；无论抽到什么编码，输出都相同。
+这表明 $q_\phi(\mathbf{z} \mid \mathbf{x})$ 平均而言接近先验。抽取多个 $\mathbf{z}$，比较解码器预测的均值。如果解码器忽略编码，均值就几乎不变。只看舍入后的数值，无法证明编码与 $\mathbf{x}$ 完全独立。
 :::
 
 ## 生成对抗网络 {#s4}
@@ -452,13 +454,13 @@ $$
 V(G, D) = \int \Big[p_{\text{data}}(\mathbf{x}) \log D(\mathbf{x}) + p_g(\mathbf{x}) \log\big(1 - D(\mathbf{x})\big)\Big]\, d\mathbf{x}.
 $$
 
-对固定的 $G$，$D$ 可以在每个 $\mathbf{x}$ 处分别选择自己的取值，所以逐点最大化被积函数。记 $a = p_{\text{data}}(\mathbf{x})$，$b = p_g(\mathbf{x})$，则 $h(y) = a\log y + b\log(1 - y)$ 有 $h'(y) = a/y - b/(1 - y)$，它在 $y = a/(a + b)$ 处为零；由于 $h$ 是凹的，这是极大值点。因此
+固定 $G$ 后，若不限制 $D$ 的函数形式，就能在每个 $\mathbf{x}$ 处分别最大化被积函数。记 $a = p_{\text{data}}(\mathbf{x})$、$b = p_g(\mathbf{x})$。若二者都为正，$h(y) = a\log y + b\log(1 - y)$ 严格凹，且 $h'(y) = a/y - b/(1 - y)$ 在 $y = a/(a + b)$ 处为零。若仅真实数据的密度为正，最优取值为 1，若仅生成数据的密度为正，则为 0。两者都为零时取值任意。因此，只要至少有一个密度为正，[最优判别器](https://arxiv.org/pdf/1406.2661) 就满足
 
 $$
 D^*(\mathbf{x}) = \frac{p_{\text{data}}(\mathbf{x})}{p_{\text{data}}(\mathbf{x}) + p_g(\mathbf{x})}.
 $$
 
-最优判别器估计的是一个密度比：$D^*/(1 - D^*) = p_{\text{data}}/p_g$。代入它，并记 $p_{\text{data}} + p_g = 2m$，$m$ 为混合分布：
+在 $p_g > 0$ 处，最优判别器给出了密度比 $D^*/(1 - D^*) = p_{\text{data}}/p_g$。代入它，并记 $p_{\text{data}} + p_g = 2m$，$m$ 为混合分布：
 
 $$
 \begin{aligned}
@@ -468,7 +470,7 @@ V(G, D^*) &= \E_{p_{\text{data}}}\!\left[\log \frac{p_{\text{data}}}{2m}\right] 
 \end{aligned}
 $$
 
-其中 **Jensen–Shannon 散度**（Jensen–Shannon divergence，JSD）为 $\mathrm{JSD}(p \,\|\, q) = \tfrac12 D_{\KL}(p \,\|\, m) + \tfrac12 D_{\KL}(q \,\|\, m)$。它仅当两个分布相等时为零，所以面对一个完美的判别器，生成器最小化的是 JSD，而博弈的值 $-\log 4$ 恰好在 $p_g = p_{\text{data}}$ 时达到。
+其中 **Jensen–Shannon 散度**（Jensen–Shannon divergence，JSD）为 $\mathrm{JSD}(p \,\|\, q) = \tfrac12 D_{\KL}(p \,\|\, m) + \tfrac12 D_{\KL}(q \,\|\, m)$。它仅当两个分布相等时为零，所以判别器最优时，原始极小极大目标等价于最小化 JSD，而博弈的值 $-\log 4$ 恰好在 $p_g = p_{\text{data}}$ 时达到。
 
 ::: worked title="三个点上的最优判别器"
 设在三个点上 $p_{\text{data}} = (0.5, 0.5, 0)$，$p_g = (0, 0.5, 0.5)$。则 $D^* = \big(0.5/0.5,\ 0.5/1,\ 0/0.5\big) = (1, 0.5, 0)$，并且
@@ -479,7 +481,7 @@ $$
 
 用 JSD 验算：$m = (0.25, 0.5, 0.25)$；$D_{\KL}(p_{\text{data}} \,\|\, m) = 0.5\log 2 + 0.5\log 1 = 0.3466$，$p_g$ 的也一样，所以 $\mathrm{JSD} = 0.3466$，而 $-1.3863 + 2 \times 0.3466 = -0.6931$。
 
-当 $p_g = p_{\text{data}}$ 时，$D^*$ 处处为 $1/2$，$V = -\log 4 = -1.3863$，即最小值。当两者不相交，$p_{\text{data}} = (1, 0)$、$p_g = (0, 1)$ 时，$D^* = (1, 0)$，$V = 0$，$\mathrm{JSD} = \log 2 = 0.6931$，即 JSD 的最大值。
+当 $p_g = p_{\text{data}}$ 时，在共同密度为正的地方都有 $D^* = 1/2$，此时 $V = -\log 4 \approx -1.3863$，达到最小值。当两个分布的支撑集不相交，例如 $p_{\text{data}} = (1, 0)$、$p_g = (0, 1)$ 时，$D^* = (1, 0)$，$V = 0$，此时 $\mathrm{JSD} = \log 2 \approx 0.6931$，达到最大值。
 :::
 
 ### 饱和与非饱和损失
@@ -508,7 +510,7 @@ $$
 
 ### 不相交的支撑集与 Wasserstein 距离
 
-真实数据（例如图像）位于一个巨大空间中某些低维集合的附近，训练早期生成器的样本也是如此。两个这样的集合通常不重叠。此时 $m$ 在两者各自的支撑集上都等于它的一半，两者的 $D_{\KL}(p \,\|\, m)$ 都是 $\log 2$，无论两个分布相距多远，JSD 都是 $\log 2$。一个在每次微小移动下都保持不变的散度，不给生成器任何方向。
+真实图像与生成图像可能分别集中在不同的低维集合附近。考虑支撑集完全不相交的极端情况。在每个支撑集上，$m$ 都是相应密度的一半，所以对两个分布分别计算都有 $D_{\KL}(p \,\|\, m) = \log 2$。无论两个支撑集相距多远，JSD 都等于 $\log 2$。只要两者仍不相交，即使距离缩短，生成器也无法从这个散度获得方向信息。
 
 **Wasserstein-1 距离**，即**推土机距离**（earth mover's distance），度量概率质量必须移动多远：
 

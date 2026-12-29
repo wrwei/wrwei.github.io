@@ -85,13 +85,12 @@ Query $\mathbf{q} = (1, 1)$. Keys $\mathbf{k}_1 = (1, 0)$ ('pump'), $\mathbf{k}_
 $\mathbf{v}_2 = (0, 2)$ and $\mathbf{v}_3 = (3, 3)$.
 
 1. Scores $\mathbf{q}\cdot\mathbf{k}_j$: $1 + 0 = 1$, $0 + 1 = 1$ and $1 + 1 = 2$, so $(1, 1, 2)$.
-2. Divide by $\sqrt{d_k} = \sqrt 2 = 1.414$ ([Section 2](#s2) gives the reason):
+2. Divide by $\sqrt{d_k} = \sqrt 2 \approx 1.414$ ([Section 2](#s2) gives the reason):
    $(0.707, 0.707, 1.414)$.
-3. Exponentiate: $e^{0.707} = 2.028$ (twice) and $e^{1.414} = 4.113$; the sum is 8.169.
-4. Normalise: $(2.028, 2.028, 4.113)/8.169 = (0.248, 0.248, 0.503)$.
+3. Exponentiate: $e^{1/\sqrt{2}}\approx 2.028$ (twice) and $e^{\sqrt{2}}\approx 4.113$; the sum is 8.169.
+4. Normalise: $(2.028, 2.028, 4.113)/8.169 \approx (0.248, 0.248, 0.503)$.
 5. Average the values, carrying a fourth decimal of the weights (0.2483 and 0.5035):
-   $0.2483\,(1, 0) + 0.2483\,(0, 2) + 0.5035\,(3, 3) = (0.2483 + 1.5105,\ 0.4966 + 1.5105)
-   = (1.759, 2.007)$.
+   $0.2483\,(1, 0) + 0.2483\,(0, 2) + 0.5035\,(3, 3) = (0.2483 + 1.5105,\ 0.4966 + 1.5105) \approx (1.759, 2.007)$.
 
 With the weights rounded to three decimals the last sum drifts to $(1.757, 2.005)$, which is why
 step 5 keeps four. A hard lookup with the same query returns $\mathbf{v}_3 = (3, 3)$ exactly;
@@ -451,7 +450,7 @@ $$
 \mathbf{V} = \begin{pmatrix}1&0\\0&2\\3&3\end{pmatrix}.
 $$
 
-The scores, and the scores divided by $\sqrt 2 = 1.414$:
+The scores, and the scores divided by $\sqrt 2 \approx 1.414$:
 
 $$
 \mathbf{Q}\mathbf{K}^\top = \begin{pmatrix}1&0&1\\0&1&1\\1&1&2\end{pmatrix},
@@ -460,8 +459,7 @@ $$
 \begin{pmatrix}0.707&0&0.707\\0&0.707&0.707\\0.707&0.707&1.414\end{pmatrix}.
 $$
 
-Only three distinct scaled scores occur, so three exponentials serve for everything that
-follows: $e^{0} = 1$, $e^{0.707} = 2.028$ and $e^{1.414} = 4.113$.
+Only three scaled scores occur. Their exponentials are $e^0=1$, $a=e^{1/\sqrt 2}\approx 2.028$ and $a^2=e^{\sqrt 2}\approx 4.113$. The intermediate values below are rounded for display. Keep full precision until the final step when checking the arithmetic.
 
 ### The causal case
 
@@ -473,9 +471,7 @@ With a causal mask, row 1 sees only column 1, row 2 sees columns 1–2, and row 
 - **Row 2.** Scores $(0, 0.707)$, exponentials $(1, 2.028)$, sum 3.028. Weights
   $(0.330, 0.670, 0)$. Output $0.330\,(1, 0) + 0.670\,(0, 2) = (0.330, 1.340)$.
 - **Row 3.** Scores $(0.707, 0.707, 1.414)$, exponentials $(2.028, 2.028, 4.113)$, sum 8.169.
-  Weights $(0.248, 0.248, 0.503)$. For the output, keep the exponentials unnormalised and divide
-  once at the end: $[2.028\,(1, 0) + 2.028\,(0, 2) + 4.113\,(3, 3)]/8.169 =
-  (2.028 + 12.339,\ 4.056 + 12.339)/8.169 = (14.367, 16.395)/8.169 = (1.759, 2.007)$.
+  Weights $(0.248, 0.248, 0.503)$. Weight the values first and divide by the sum of the weights at the end. $\mathbf{o}_3=[a(1,0)+a(0,2)+a^2(3,3)]/(2a+a^2)=(1+3a,2+3a)/(2+a)\approx(1.759,2.007)$.
 
 So
 
@@ -504,9 +500,9 @@ sharpen; push the sharpness slider to 20 for the hard lookup of [Section 1](#s1)
 ::: worked title="Unmasked: every row sees every key"
 - **Row 1.** Scores $(0.707, 0, 0.707)$, exponentials $(2.028, 1, 2.028)$, sum 5.056. Weights
   $(0.401, 0.198, 0.401)$. Output $[2.028\,(1, 0) + 1\,(0, 2) + 2.028\,(3, 3)]/5.056 =
-  (8.112, 8.084)/5.056 = (1.604, 1.599)$.
+  (8.112, 8.084)/5.056 \approx (1.604, 1.599)$.
 - **Row 2.** Scores $(0, 0.707, 0.707)$, weights $(0.198, 0.401, 0.401)$. Output
-  $[1\,(1, 0) + 2.028\,(0, 2) + 2.028\,(3, 3)]/5.056 = (7.084, 10.140)/5.056 = (1.401, 2.006)$.
+  $[1\,(1, 0) + 2.028\,(0, 2) + 2.028\,(3, 3)]/5.056 = (7.084, 10.140)/5.056 \approx (1.401, 2.006)$.
 - **Row 3.** Unchanged: weights $(0.248, 0.248, 0.503)$, output $(1.759, 2.007)$.
 :::
 
@@ -522,8 +518,7 @@ from the last row, which already sees every key.
 - **Row 2.** Scores $(0, 1)$, exponentials $(1, 2.718)$, sum 3.718. Weights $(0.269, 0.731, 0)$;
   output $(0.269, 1.462)$.
 - **Row 3.** Scores $(1, 1, 2)$, exponentials $(2.718, 2.718, 7.389)$, sum 12.826. Weights
-  $(0.212, 0.212, 0.576)$; output $[2.718\,(1, 0) + 2.718\,(0, 2) + 7.389\,(3, 3)]/12.826 =
-  (24.885, 27.603)/12.826 = (1.940, 2.152)$.
+  $(0.212, 0.212, 0.576)$. Replace $a$ by $e$ in the earlier calculation to get $\mathbf{o}_3=(1+3e,2+3e)/(2+e)\approx(1.940,2.152)$.
 :::
 
 Without the scale every score gap is $\sqrt 2$ times larger (in row 3, key 3 now leads the

@@ -95,13 +95,13 @@ PyTorch's `nn.RNN(1, 32)` reports 1,120 because it keeps two bias vectors that s
 
 ### Two inductive biases
 
-Recurrence builds in **stationarity**: one update rule at every step, so weights are shared
-across time, the analogue of a convolution's translation equivariance in
-[Module 03](module_03_EN.html). It also builds in a **state**, a fixed-size summary
-$\mathbf{h}_t$ of everything seen so far. A 1D convolution shares weights across time too, but
-each output sees a fixed window that grows only with depth; a recurrence's receptive field is
-unbounded in principle. Whether training can use it is the subject of [Sections 3](#s3) and
-[4](#s4).
+Recurrence builds in **weight sharing across time**. The same update rule applies at
+every step, much as a convolution reuses a filter across positions
+([Module 03](module_03_EN.html)). This does not require the data to be statistically stationary.
+The second bias is a **state**, a fixed-size summary $\mathbf{h}_t$ of the history.
+A 1D convolution has a finite receptive field set by kernel size, dilation and depth.
+A recurrence can in principle reach arbitrarily far back. Whether training can use that
+reach is the subject of [Sections 3](#s3) and [4](#s4).
 
 Read as an engineer, $\mathbf{h}_t = f(\mathbf{h}_{t-1}, \mathbf{x}_t)$,
 $\mathbf{y}_t = g(\mathbf{h}_t)$ is the discrete-time nonlinear state-space model of control,
@@ -110,9 +110,9 @@ input $\mathbf{x}$. Anyone who has written a Kalman filter has written a recurre
 a known model; a recurrent network learns $f$ and $g$ from data and gives up the guarantees of
 the known linear-Gaussian model. [Section 12](#s12) completes this comparison:
 
-| Model | Receptive field | Shares weights across time | Sequential steps |
+| Model | Receptive field | Sharing across positions | Sequential steps |
 |---|---|---|---|
-| Window MLP | fixed, $w$ | no | 1 |
+| Window MLP | fixed, $w$ | distinct weights for each lag, same MLP across windows | 1 |
 | 1D CNN / TCN | grows with depth and dilation | yes | 1 per layer |
 | RNN | unbounded in principle | yes | $T$ |
 | Attention | whole sequence | yes | 1 per layer ([Section 12](#s12)) |
@@ -513,8 +513,7 @@ memory is $O(B \cdot T \cdot H)$: proportional to the sequence length.
 
 There is a forward-mode alternative. **Real-time recurrent learning** (Williams and Zipser 1989)
 carries the sensitivity $\partial\mathbf{h}_t/\partial\mathbf{W}_h$ forward with the state and
-updates it at every step, so it stores nothing from the past and gives a gradient at every step,
-online. The sensitivity is an $H \times H^2$ array, and updating it needs the product of an
+updates it at every step, so it gives a gradient online without storing the full trajectory. The sensitivity is an $H \times H^2$ array, and updating it needs the product of an
 $H \times H$ matrix with it: $O(H^4)$ work per step, against BPTT's $O(H^2)$. At $H = 128$ that
 is $2.7 \times 10^8$ multiply-adds per step per sequence, and 2.1 million numbers of storage per
 sequence, which is why RTRL is not used at scale.
@@ -770,11 +769,13 @@ gradient step leaps far off the plot, while a clipped step of bounded length in 
 direction stays in the valley. After the picture in Pascanu, Mikolov and Bengio (2013).
 :::
 
-**Gradient clipping** by the global norm replaces $\mathbf{g}$ by
-$(c/\lVert\mathbf{g}\rVert)\,\mathbf{g}$ whenever $\lVert\mathbf{g}\rVert > c$: the direction is
-kept, the step bounded. For recurrent networks $c$ from 1 to 5 is usual
-([Module 02](module_02_EN.html) gives the general rule). Clipping each component separately,
-**value clipping**, changes the direction.
+For a positive threshold $c$, **global-norm clipping** replaces $\mathbf{g}$ by
+$(c/\lVert\mathbf{g}\rVert)\,\mathbf{g}$ whenever $\lVert\mathbf{g}\rVert > c$. It preserves
+the gradient's direction and bounds the gradient norm. This also bounds a plain SGD step
+at a fixed learning rate. Momentum and adaptive updates need separate analysis.
+For recurrent networks a common starting range is 1 to 5
+([Module 02](module_02_EN.html)). **Value clipping** limits each component separately and
+can change the direction.
 
 ::: worked title="Norm clipping against value clipping"
 $\mathbf{g} = (3, 4)$ has norm 5; clipping to $c = 1$ gives $(0.6, 0.8)$, same direction.
@@ -783,8 +784,7 @@ to $[-1, 1]$ gives $(1, 0.4)$, at $\arctan 0.4 = 21.8^\circ$. Norm clipping divi
 gives $(0.99991, 0.01333)$, still $0.8^\circ$.
 :::
 
-Clipping cures exploding gradients and does nothing for vanishing ones: it never enlarges a
-gradient.
+Clipping limits large finite gradients. It cannot recover lost signal or undo numerical overflow.
 
 ### Initialisation, and the structural fix
 
@@ -819,7 +819,7 @@ Which of gradient clipping and orthogonal initialisation addresses which failure
 :::
 
 ::: answer
-Clipping bounds every update: exploding gradients. Orthogonal initialisation starts the singular
+Clipping limits the norm of a large gradient before the update. Orthogonal initialisation starts the singular
 values at 1, which helps against vanishing early in training. Neither fixes vanishing once tanh
 saturates.
 :::

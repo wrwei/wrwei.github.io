@@ -1,45 +1,37 @@
 <!-- Created by Ran Wei · Licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/) -->
 <!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>From Machine Learning to Large Language Models — Tutorial Series</title>
-<meta name="description" content="Ten complete modules that take an engineer who knows calculus, linear algebra and basic probability from a first loss function to training, aligning and serving a language model.">
+<meta name="description" content="Fit a line to noisy data, trace a gradient through a network and follow a language model from pretraining to its first generated token.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,600;0,9..144,700;1,9..144,300&family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.18.10/dist/katex.min.css" integrity="sha384-rdqqrpVNEfmY6hsVFS50HU5L84tWeMdr4XpF+TJPvLR6e8YxPgRyDzzpawPHMQE6" crossorigin="anonymous">
+<link rel="stylesheet" href="assets/katex.min.css">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 </head><body class="index-page">
-<nav class="site-nav"><a class="nav-brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="nav-sep">/</span><a class="nav-crumb" href="index.html">AI Series</a><a class="lang-switch" href="index_ZH.html">中文</a></nav>
+<nav class="site-nav"><a class="nav-brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="nav-sep">/</span><a class="nav-crumb" href="../artificial-intelligence/">Artificial Intelligence</a><a class="lang-switch" hreflang="zh-CN" href="index_ZH.html">中文</a></nav>
 <div class="index-hero">
   <h1>From <em>Machine Learning</em> to <em>Large Language Models</em></h1>
-  <p class="lead">Ten complete modules that take an engineer who knows calculus, linear algebra and basic probability from a first loss function to training, aligning and serving a language model.</p>
+  <p class="lead">Fit a line to noisy data, trace a gradient through a network and follow a language model from pretraining to its first generated token.</p>
   <div class="hero-tags"><span class="tag tag-module">AI · Deep learning · LLMs</span><span class="tag tag-theme">10 modules · 100–150 hours</span><span class="tag tag-time">EN / 中文</span></div>
 </div>
 <div class="index-body">
 <h2 id="how">How the series works</h2>
-<p>All ten modules are available in English and Simplified Chinese. Each is a self-contained
-unit with five study sessions and about ten hours of scheduled activities. Allow 10–15 hours
-per module, depending on time spent on derivations, lab reruns and review. A session mixes
-reading with doing.</p>
+<p>Start with <a href="module_01_EN.html#s1">the learning problem</a>. In <a href="module_01_EN.html#lab1">the first lab</a> you fit the same 200 observations three ways. Before running the code, predict which methods should agree. Then change the learning rate until one method fails.</p>
+<p><a href="#path">Choose a route</a> · <a href="#setup">Set up Python</a> · <a href="ai-labs.zip">Download all 55 labs (ZIP)</a> · <a href="#notation">Review the notation</a></p>
+<p>Each module has five study sessions with about ten hours of scheduled work. Allow 10–15 hours including derivations, reruns and review. Tick completed sessions in the study plan. Both languages share your progress in the same browser.</p>
 <ul>
-<li><strong>Concepts.</strong> The ideas with the mathematics written out, worked examples with real numbers,
-figures, and interactive demos to push around. Each section closes with a short question that
-checks you understood it.</li>
-<li><strong>Labs.</strong> Four to six hands-on labs per module in Python, NumPy and PyTorch. Every lab runs on
-a laptop CPU in minutes, and every output printed on the page was produced by running its code.</li>
-<li><strong>Practice.</strong> Fifteen to twenty exercises, graded ★ to ★★★, each with a full worked solution,
-and a self-check quiz.</li>
-<li><strong>Guided reading.</strong> Two or three of the papers that matter, with what to read, what to skip
-and the questions to answer while reading.</li>
+<li>Work through the examples and two interactive demonstrations in each module.</li>
+<li>Run five or six CPU labs. Change one assumption and explain what changes in the output.</li>
+<li>Try 15 exercises with worked solutions, then take the 12-question quiz.</li>
+<li>Follow the reading guide into two or three research papers.</li>
 </ul>
-<p>A study plan at the top of every module lists its sessions with their timings. Tick them off as
-you go; your progress is kept in your browser.</p>
 <h2 id="modules">The modules</h2>
 
 </div>
 <div class="index-grid"><a class="module-card" href="module_01_EN.html"><div class="card-num">Module 01</div><div class="card-title">Machine learning foundations</div><div class="card-desc">What learning from data is, written out as mathematics you can compute: a model, a loss derived from a noise model, an optimiser whose behaviour an eigenvalue predicts, and the habit that separates a model that works from one that only looks as if it does, which is evaluating it honestly.</div><div class="card-meta">10–15 h · 5 labs · 15 exercises</div><div class="card-footer"><span class="card-theme theme-foundations">Foundations</span><span class="card-lang">EN &middot; 中文</span></div></a><a class="module-card" href="module_02_EN.html"><div class="card-num">Module 02</div><div class="card-title">Neural networks and backpropagation</div><div class="card-desc">How a stack of linear maps and nonlinearities learns its own features, how reverse-mode differentiation delivers the whole gradient for at most two more forward passes, and why training is mostly a matter of keeping numbers in range: initialisation, optimisers, normalisation, regularisation and numerical stability, each with the check that shows when it has failed.</div><div class="card-meta">10–15 h · 5 labs · 15 exercises</div><div class="card-footer"><span class="card-theme theme-foundations">Foundations</span><span class="card-lang">EN &middot; 中文</span></div></a><a class="module-card" href="module_03_EN.html"><div class="card-num">Module 03</div><div class="card-title">Convolutional networks</div><div class="card-desc">The convolutional network built from the operation up: a convolution computed by hand and in code, the cost of every layer counted, the residual connection that made depth trainable, and the same machinery used to detect objects, to segment images and volumes into measured surfaces, and to check what a classifier is actually looking at.</div><div class="card-meta">10–15 h · 6 labs · 15 exercises</div><div class="card-footer"><span class="card-theme theme-architectures">Architectures</span><span class="card-lang">EN &middot; 中文</span></div></a><a class="module-card" href="module_04_EN.html"><div class="card-num">Module 04</div><div class="card-title">Recurrent networks and sequences</div><div class="card-desc">Recurrent networks built from the equations up: the state, backpropagation through time and why its gradients vanish, the LSTM and GRU that fixed it, honest forecasting and monitoring of engineering sensor streams, the encoder–decoder whose bottleneck produced attention, and why the transformer replaced recurrence before linear recurrences and state-space models brought it back.</div><div class="card-meta">10–15 h · 5 labs · 15 exercises</div><div class="card-footer"><span class="card-theme theme-architectures">Architectures</span><span class="card-lang">EN &middot; 中文</span></div></a><a class="module-card" href="module_05_EN.html"><div class="card-num">Module 05</div><div class="card-title">Other networks worth knowing</div><div class="card-desc">Autoencoders and VAEs, GANs, diffusion models, graph networks, physics-informed networks and neural operators, contrastive learning and mixture of experts: what each one optimises, its equations derived, a worked example in numbers, a lab that runs on a laptop, and how each one fails.</div><div class="card-meta">10–15 h · 5 labs · 15 exercises</div><div class="card-footer"><span class="card-theme theme-architectures">Architectures</span><span class="card-lang">EN &middot; 中文</span></div></a><a class="module-card" href="module_06_EN.html"><div class="card-num">Module 06</div><div class="card-title">The transformer</div><div class="card-desc">This module takes attention apart until you can compute it by hand, differentiate it, tile it the way FlashAttention does and rotate it with RoPE; then it assembles the modern decoder-only block, counts its parameters and FLOPs against published models, and trains a small GPT on a laptop CPU whose loss curve and attention heads you can read.</div><div class="card-meta">10–15 h · 6 labs · 15 exercises</div><div class="card-footer"><span class="card-theme theme-architectures">Architectures</span><span class="card-lang">EN &middot; 中文</span></div></a><a class="module-card" href="module_07_EN.html"><div class="card-num">Module 07</div><div class="card-title">Large language models</div><div class="card-desc">What a large language model computes and how to reason about it with numbers: the next-token objective and its units, tokens, the scaling laws, prompting and decoding, the context window, the ways it fails, how to judge a claim about one, and what it costs to run. A hypothetical bilingual model of about 9.5B parameters, adapted to draft and check safety-case arguments, runs through the module and into Modules 08 to 10.</div><div class="card-meta">10–15 h · 6 labs · 15 exercises</div><div class="card-footer"><span class="card-theme theme-llm">Large language models</span><span class="card-lang">EN &middot; 中文</span></div></a><a class="module-card" href="module_08_EN.html"><div class="card-num">Module 08</div><div class="card-title">LLM pretraining</div><div class="card-desc">Everything between a pile of text and a base model: the compute budget, the data pipeline, the architecture and optimiser settings that hold at scale, the memory and parallelism arithmetic that decides what fits where, what breaks in a long run, and the two cheaper relatives an organisation actually runs, mid-training and continued pretraining. You work out on paper how a 9.5B-parameter base like the case study’s is made and what continuing its pretraining would cost, then build a deduplication pass and pretrain, destabilise and adapt small GPTs on your own laptop.</div><div class="card-meta">10–15 h · 5 labs · 15 exercises</div><div class="card-footer"><span class="card-theme theme-llm">Large language models</span><span class="card-lang">EN &middot; 中文</span></div></a><a class="module-card" href="module_09_EN.html"><div class="card-num">Module 09</div><div class="card-title">LLM post-training</div><div class="card-desc">Turns a base model into an assistant: supervised fine-tuning and its mechanics, low-rank adapters, reward models and RLHF, DPO derived in full, and reinforcement learning with verifiable rewards, together with the evaluation that decides whether any of it worked.</div><div class="card-meta">10–15 h · 6 labs · 15 exercises</div><div class="card-footer"><span class="card-theme theme-llm">Large language models</span><span class="card-lang">EN &middot; 中文</span></div></a><a class="module-card" href="module_10_EN.html"><div class="card-num">Module 10</div><div class="card-title">Inference and serving</div><div class="card-desc">Derive latency and capacity from first principles: prefill, decode, the roofline model, KV cache, continuous batching and paging, quantisation and speculative decoding. Test the mechanisms in runnable CPU labs, then account for the case study’s service objectives, cost and reliability.</div><div class="card-meta">10–15 h · 6 labs · 15 exercises</div><div class="card-footer"><span class="card-theme theme-llm">Large language models</span><span class="card-lang">EN &middot; 中文</span></div></a></div>
 <div class="index-body">
 <h2 id="path">Learning path</h2>
-<p>Read the modules in order. Module 06 needs 02 and 04; Modules 08 and 09 need 06 and 07.
-Module 10 builds on 06–09, including formats, the running case and the merged post-trained model.</p>
+<p>For a first pass, follow Modules 01–10 in order. For a shorter route, use the prerequisites below to decide what to revisit.</p>
 <figure class="fig" id="fig-00-1"><div class="fig-svg"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 736 372" width="736" height="372" font-family="DM Sans, system-ui, -apple-system, Segoe UI, sans-serif">
 <defs><marker id="fig-00-1__ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#475569"/></marker></defs>
 <rect x="2" y="2" width="135" height="338" rx="12" fill="#F1F5F9"/>
@@ -93,71 +85,59 @@ Module 10 builds on 06–09, including formats, the running case and the merged 
 <text x="626" y="331" font-size="13" font-weight="600" fill="#1A2E4A">serving</text>
 <text x="8" y="360" font-size="12" fill="#475569">Arrows point from a module to the modules that build on it. Dashed: readable any time after Module 07.</text>
 </svg>
-</div><figcaption><span class="fig-num">Figure 0.1</span> <p>The ten modules and what each depends on. Foundations (01–02) lead to the architectures (03–06);
-the transformer (06) leads to large language models (07), which branch into pretraining (08),
-post-training (09) and inference (10).</p>
+</div><figcaption><span class="fig-num">Figure 0.1</span> <p>The arrows show where an idea is used again. The dashed route from 07 to 10 lets you preview <a href="module_10_EN.html#s1">prefill and decoding</a>. To follow the full serving case study, work through 08 and 09 first.</p>
 </figcaption></figure>
 <h3>Suggested schedules</h3>
 <ul>
-<li><strong>Ten weeks, part time.</strong> One module a week: five evenings, allowing two to three hours each.</li>
-<li><strong>Five weeks, intensive.</strong> Two modules a week.</li>
-<li><strong>The language-model track</strong> (about 60–90 hours): Module 02 (backpropagation and optimisers), then
-06, 07, 08, 09 and 10.</li>
-<li><strong>The foundations track</strong> (about 50–75 hours): Modules 01 to 05, for engineers who need machine
-learning and deep learning but not language models.</li>
+<li><strong>Full series, 100–150 hours.</strong> Study one module a week for ten weeks or two a week for five weeks.</li>
+<li><strong>Foundations, 50–75 hours.</strong> Modules 01–05 cover model fitting, backpropagation, convolutions, recurrent networks and other architectures.</li>
+<li><strong>Language models, 60–90 hours plus any review.</strong> If you already understand <a href="module_01_EN.html#s5">losses</a> and <a href="module_01_EN.html#s10">evaluation</a>, take 02, then 06–10. Before 06, review <a href="module_04_EN.html#s10">sequence-to-sequence models</a> and <a href="module_04_EN.html#s11">attention</a>. Before 08, review <a href="module_05_EN.html#s12">mixtures of experts</a>.</li>
 </ul>
-<h2 id="rules">Two rules the series keeps</h2>
-<p><strong>Every number comes from somewhere.</strong> When a module says a method reaches an accuracy, costs a
-number of FLOPs or needs a number of gigabytes, it says how that number was obtained, so you can
-redo it.</p>
-<p><strong>Every method can fail, and the text says how.</strong> A technique explained without its failure mode
-is advertising. Every module has a section on what goes wrong, because that is the section an
-engineer needs at three in the morning.</p>
+<h2 id="rules">Two checks to make as you read</h2>
+<p><strong>Reproduce a number.</strong> When you see a cost estimate, identify the units and what is counted. In <a href="module_10_EN.html#s2">the roofline example</a>, keeping the operation count fixed while changing memory traffic can change the predicted bottleneck.</p>
+<p><strong>Look for a failure case.</strong> In <a href="module_01_EN.html#lab4">the leakage lab</a>, ask which information the model could actually have seen when it made its prediction. A high test score alone cannot answer that question.</p>
 <h2 id="audience">Who it is for</h2>
-<p>Engineers and postgraduate students who are comfortable with calculus, linear algebra and basic
-probability but have not worked in machine learning. The aim is not a survey. It is to leave you
-able to read a modern model paper, understand what a training run is doing to a model, and make
-engineering decisions about models with judgement rather than by recipe.</p>
+<p>You should be able to write a Python function, work with NumPy arrays and use the chain rule, matrix multiplication and expectation. No previous machine learning course is assumed. To prepare, review <a href="../linear-algebra/index.html">linear algebra</a>, <a href="../ai-maths/module_05_EN.html">gradients</a>, <a href="../ai-maths/module_01_EN.html">probability</a> or <a href="../ai-maths/module_03_EN.html">cross-entropy</a>.</p>
 <h2 id="setup">Setting up</h2>
-<p>Python 3.11 or later and a virtual environment are enough for every lab. A GPU is optional;
-<a href="https://colab.research.google.com/" target="_blank" rel="noopener">Google Colab</a> is a free alternative to a local install.</p>
-<pre><code class="language-bash">python -m venv .venv
-source .venv/bin/activate          # on Windows: .venv\Scripts\activate
-pip install torch numpy scipy scikit-learn matplotlib
-pip install transformers datasets tokenizers tiktoken huggingface_hub pandas pyarrow   # Modules 07 to 10
+<p>Extract the <a href="ai-labs.zip">lab scripts</a> and open a terminal inside the <code>ai-labs</code> directory. Use Python 3.12 for the commands below. On macOS or Linux, create and activate a virtual environment.</p>
+<pre><code class="language-bash">python3.12 -m venv .venv
+source .venv/bin/activate
 </code></pre>
-<p>Modules 07 to 10 download small open models from Hugging Face, the largest about one gigabyte;
-each lab states its download size.</p>
+<p>On Windows, use these commands in <strong>Command Prompt</strong> instead.</p>
+<pre><code class="language-text">py -3.12 -m venv .venv
+.venv\Scripts\activate.bat
+</code></pre>
+<p>On either system, install the packages for Module 01 and run its first lab. Close each plot window to continue.</p>
+<pre><code class="language-bash">python -m pip install numpy scipy scikit-learn matplotlib
+python module_01/lab1.py
+</code></pre>
+<p>Each script runs the main code blocks of one lab in order. Start a new Python process for each lab. Optional extensions and exercises stay on the page. The core labs run on a CPU. Timings, generated text and some numerical results can vary with software versions and hardware.</p>
+<p>For Modules 02–06, add PyTorch. Module 06 uses <code>nn.RMSNorm</code>, introduced in <a href="https://github.com/pytorch/pytorch/releases/tag/v2.4.0" target="_blank" rel="noopener">PyTorch 2.4</a>.</p>
+<pre><code class="language-bash">python -m pip install &quot;torch&gt;=2.4,&lt;3&quot;
+</code></pre>
+<p>For Modules 07–10, add the model, tokenizer and data libraries. Module 07 Lab 4 uses <a href="https://huggingface.co/docs/transformers/en/chat_templating" target="_blank" rel="noopener">chat templates</a> from Transformers. Transformers is also used in an optional check in <a href="module_06_EN.html#lab4">Module 06</a>.</p>
+<pre><code class="language-bash">python -m pip install &quot;transformers&gt;=5,&lt;6&quot; tokenizers huggingface_hub pandas pyarrow
+</code></pre>
+<p>The archive contains code only. Some later labs download model weights, tokenizers or datasets on first use. For example, <a href="module_07_EN.html#lab4">Module 07 Lab 4</a> uses about 988 MB of weights, while <a href="module_08_EN.html#lab1">Module 08 Lab 1</a> downloads about 10 MB of data. Allow extra space for cached files and working memory.</p>
 <h2 id="notation">Notation</h2>
-<p>Vectors are bold lower case, <span class="math-i">\mathbf{x}</span>; matrices are bold upper case, <span class="math-i">\mathbf{W}</span>; scalars
-are italic, <span class="math-i">y</span>. A dataset is <span class="math-i">\mathcal{D} = \{(\mathbf{x}_i, y_i)\}_{i=1}^{N}</span>. Model
-parameters are collected in <span class="math-i">\theta</span>. A loss is <span class="math-i">\mathcal{L}(\theta)</span> and its gradient is
-<span class="math-i">\nabla_\theta \mathcal{L}</span>. Expectation over data is <span class="math-i">\mathbb{E}_{(\mathbf{x},y)\sim\mathcal{D}}</span>.
-Logarithms are natural unless written <span class="math-i">\log_2</span>. Tensor shapes are written <span class="math-i">(B, T, d)</span> for batch,
-sequence length and width. Code is Python with PyTorch, kept short enough to type.</p>
-<p>Every module ends with its key terms in English and Chinese, for readers who read papers in
-English and discuss them in Chinese.</p>
+<p>Vectors use bold lower case, <span class="math-i">\mathbf{x}</span>, matrices use bold upper case, <span class="math-i">\mathbf{W}</span>, and scalars use italic letters, <span class="math-i">y</span>. A dataset <span class="math-i">\mathcal{D}=\{(\mathbf{x}_i,y_i)\}_{i=1}^{N}</span> has <span class="math-i">N</span> examples. The loss <span class="math-i">\mathcal{L}(\theta)</span> depends on parameters <span class="math-i">\theta</span> and has gradient <span class="math-i">\nabla_\theta\mathcal{L}</span>.</p>
+<p>Unless a base is given, logarithms are natural. In a tensor of shape <span class="math-i">(B,T,d)</span>, the dimensions are batch size, sequence length and width. Each module includes a bilingual glossary of key terms.</p>
 <h2 id="related">Related series</h2>
 <ul>
-<li><a href="../agent/index.html">AI Agents</a> — building applications on top of language models: prompting,
-the agent loop, tool use, memory, retrieval-augmented generation, MCP, multi-agent systems,
-guardrails and evaluation. This series explains the models; that one explains how to build
-with them.</li>
+<li>Find the next problem to tackle on the <a href="../artificial-intelligence/study-path/#learn">AI study path</a>.</li>
+<li>Revisit the <a href="../ai-maths/index.html">mathematics of language models</a> or practise <a href="../pretrain/index.html">pretraining on one machine</a>.</li>
+<li><a href="../ai-systems/module_08_EN.html#layouts">Compare training layouts</a> or <a href="../agent/index.html">build an agent</a> around a language model.</li>
 </ul>
 <h2 id="further">Further reading for the series</h2>
 <ul>
-<li>Goodfellow, Bengio and Courville, <em>Deep Learning</em>, MIT Press, 2016. The reference for Modules 01
-to 05.</li>
-<li>Bishop, <em>Pattern Recognition and Machine Learning</em>, Springer, 2006. The probabilistic view of
-Module 01.</li>
-<li>Jurafsky and Martin, <em>Speech and Language Processing</em>, 3rd edition draft. Sequences, attention
-and language models.</li>
-<li>Zhang, Lipton, Li and Smola, <em>Dive into Deep Learning</em>. Code-first, kept current.</li>
-<li>The papers named at the end of each module. Read the original before the summary of it.</li>
+<li>Goodfellow, Bengio and Courville, <em>Deep Learning</em>, MIT Press, 2016. Background for Modules 01–05.</li>
+<li>Bishop, <em>Pattern Recognition and Machine Learning</em>, Springer, 2006. A probabilistic view of Module 01.</li>
+<li>Jurafsky and Martin, <em>Speech and Language Processing</em>, third edition draft. Sequences, attention and language models.</li>
+<li>Zhang, Lipton, Li and Smola, <em>Dive into Deep Learning</em>. Worked implementations.</li>
 </ul>
 
 </div>
 <footer class="site-footer"><p>&copy; Ran Wei &middot; Licensed under <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a></p></footer>
-<script src="https://cdn.jsdelivr.net/npm/katex@0.18.10/dist/katex.min.js" integrity="sha384-oeXTyN/gxEn/v98/oDFW+7XVfZrp59R6Tporzsg2uNs9g+G9Xel/Afxdamc4Mags" crossorigin="anonymous" defer></script>
+<script src="assets/katex.min.js" defer></script>
 <script src="assets/tutorial.js" defer></script>
 </body></html>

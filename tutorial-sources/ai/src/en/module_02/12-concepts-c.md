@@ -565,9 +565,12 @@ $\pm\delta_{\text{H}}$ and is the usual compromise: with $\delta_{\text{H}} = 1$
 `delta`) a residual of 3 costs 2.5 instead of 4.5. Absolute error corresponds
 to Laplace noise.
 
-The **reduction** matters too. A mean over the batch keeps the gradient's scale independent of
-$B$; a sum multiplies the gradient, and so the effective learning rate, by $B$. PyTorch's default
-is the mean; stay consistent when changing the batch size.
+The **reduction** matters too. For $B$ equally weighted scalar losses, the gradient of their
+sum is $B$ times the gradient of their mean. In a plain SGD update on that same batch, switching
+from the mean to the sum thus multiplies the effective learning rate by $B$. The mean avoids
+this explicit scaling, though its direction and variability can change with the batch.
+[PyTorch's cross-entropy](https://docs.pytorch.org/docs/2.16/generated/torch.nn.CrossEntropyLoss.html)
+defaults to a mean. Check its denominator if you weight classes or ignore targets.
 
 ### Mixed precision, and variances
 

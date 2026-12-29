@@ -3,7 +3,9 @@
 How to continue the tutorial series **From Machine Learning to Large Language Models** from where
 it stands. Read this first, then `PLAN.md`.
 
-**Current status (5 October 2026):** All ten modules are published in English and
+For the December 2026 bilingual review, current build commands, downloadable labs and CPU replay limits, see the [maintenance guide](README.md).
+
+**Release status (5 October 2026):** All ten modules are published in English and
 Simplified Chinese at <https://wrwei.github.io/tutorials/ai/>. Module 10 is complete
 with six executed CPU labs, full technical/editorial review, 18 figure pairs, two
 widgets and translation/publication QA. [PR #9](https://github.com/wrwei/wrwei.github.io/pull/9) is merged;
@@ -213,9 +215,7 @@ For each module, in this order. Each step names the guide that governs it.
    - Exercise solutions' output fences are not executed by `labrun.py`; re-check them by hand after a
      package upgrade.
    - `plan/module_05.json` still has outdated planning numbers in fields the build does not display.
-   - The strengthened math-parity checker identifies pre-existing English/Chinese differences
-     in Modules 01, 02 and 05. Review those older translations separately; Modules 06–08
-     match all 2,518 expressions, allowing translated words inside `\text{}`.
+   - The December review resolved the formula differences in Modules 01–05. The current checker also compares the rendered metadata, section-level notation and quiz keys across editions.
    - Mamba (Gu and Dao) is cited by its arXiv number; its COLM 2024 publication was not confirmed.
    - Many figure captions describe the drawing's layout as well as its content; a style choice,
      left as is.
@@ -283,8 +283,7 @@ All ten modules, both indexes, navigation and the complete-series card are publi
 The final report records the content PR, deployment workflows, live browser checks for
 all 22 course pages and exact served-content/asset comparisons:
 `notes/task-reports/m10-review-translation-publication-2026-10-05.json`.
-Optional future work is the older translation/math audit and environment refresh
-described in section 7. No remaining module production or publication.
+The later bilingual audit and environment checks are described in [README.md](README.md).
 
 Module 10 uses pinned model/dataset revisions and actual sequential CPU outputs. Its
 GPU capacities and cost comparisons are explicitly modelled or assumed. Lab 3's

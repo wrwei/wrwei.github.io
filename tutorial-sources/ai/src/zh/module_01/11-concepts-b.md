@@ -79,7 +79,7 @@ $$
 
 （中间一步用到：$\mathbf{I} - \mathbf{P}$ 对称且幂等，所以 $\lVert(\mathbf{I} - \mathbf{P})\boldsymbol{\varepsilon}\rVert^2 = \boldsymbol{\varepsilon}^\top(\mathbf{I} - \mathbf{P})\boldsymbol{\varepsilon}$；还用到：对方差为 $\sigma^2$ 的独立噪声，$\E[\boldsymbol{\varepsilon}^\top\mathbf{A}\boldsymbol{\varepsilon}] = \sigma^2\operatorname{tr}\mathbf{A}$。）
 
-残差落在模型够不到的 $N - p$ 个维度里，只有这些维度上的噪声才会体现在残差中。因此无偏估计要除以 $N - p$。这正是第 2 节中残差均方根 0.1000（即极大似然估计的 $\hat\sigma$）与 $\sqrt{\text{RSS}/(N-4)} = 0.1010$ 之间的差别。
+残差落在模型够不到的 $N - p$ 个维度里，只有这些维度上的噪声才会体现在残差中。因此残差平方和除以 $N - p$ 得到的是方差的无偏估计。开平方后得到的标准差估计仍略微偏低。这正是第 2 节中残差均方根 0.1000（即极大似然估计的 $\hat\sigma$）与 $\sqrt{\text{RSS}/(N-4)} = 0.1010$ 之间的差别。
 
 ::: worked title="高斯分布下的三个残差"
 某模型在三个点上留下的残差为 $\mathbf{r} = (0.1, -0.2, 0.3)$，并假设噪声的 $\sigma = 0.2$。
@@ -88,14 +88,14 @@ $$
 - 数据项：$0.01 + 0.04 + 0.09 = 0.14$，而 $0.14/(2\times 0.04) = 1.75$。
 - 对数似然：$2.0715 - 1.75 = 0.3215$。
 
-它是正的，因为三个密度值 1.760、1.210 和 0.648 大多高于 1；峰值为 $1/(\sqrt{2\pi}\times 0.2) = 1.995$。对数似然为正并不是 bug。
+三个密度值约为 1.760、1.210 和 0.648。它们的乘积大于 1，所以对数似然为正。概率密度可以超过 1，这里的峰值为 $1/(\sqrt{2\pi}\times 0.2) \approx 1.995$。
 
-极大似然的噪声水平为 $\hat\sigma^2 = 0.14/3 = 0.0467$，所以 $\hat\sigma = 0.216$。代入，并利用 $\sum_i r_i^2 = N\hat\sigma^2$，对数似然变为 $-\tfrac{3}{2}\ln(2\pi\times 0.0467) - \tfrac{3}{2} = 1.8403 - 1.5 = 0.3403$：比 $\sigma = 0.2$ 时更高，这正是最大值应有的表现。
+噪声方差的极大似然估计为 $\hat\sigma^2 = 0.14/3 \approx 0.0467$，所以 $\hat\sigma \approx 0.216$。利用 $\sum_i r_i^2 = N\hat\sigma^2$，代入未舍入的方差，得到对数似然 $-\tfrac{3}{2}\ln(2\pi\times 0.14/3) - \tfrac{3}{2} \approx 1.8403 - 1.5 = 0.3403$，比 $\sigma = 0.2$ 时更高。
 :::
 
 ### 拉普拉斯噪声给出绝对误差
 
-如果 $\varepsilon$ 服从拉普拉斯密度，那么单个样本的负对数似然为 $\ln(2b) + \lvert y - f_\theta(\mathbf{x})\rvert/b$，极大似然最小化的是 $\sum_i \lvert y_i - f_\theta(\mathbf{x}_i)\rvert$，即绝对误差。这两种损失的差别，在最简单的模型，即常数预测 $c$ 上看得最清楚。对平方误差，$\sum_i (y_i - c)^2$ 的导数为 $-2\sum_i (y_i - c)$，在均值处为零。对绝对误差，$\sum_i \lvert y_i - c\rvert$ 的导数为 $-\sum_i \operatorname{sign}(y_i - c)$，当高于 $c$ 的点与低于 $c$ 的点一样多时为零：即在中位数处。均值对每个点的响应与其距离成正比；中位数只数两侧各有多少个点。这就是绝对误差拟合对离群值（outlier）稳健、而平方误差拟合不稳健的原因。
+假设各个噪声项 $\varepsilon$ 相互独立，服从尺度参数均为 $b>0$ 的拉普拉斯分布。单个观测的负对数似然为 $\ln(2b) + \lvert y - f_\theta(\mathbf{x})\rvert/b$，所以极大似然最小化的是 $\sum_i \lvert y_i - f_\theta(\mathbf{x}_i)\rvert$。考虑常数预测 $c$。平方误差和 $\sum_i (y_i - c)^2$ 的导数为 $-2\sum_i (y_i - c)$，在均值处为零。对于绝对误差和 $\sum_i \lvert y_i - c\rvert$，在相邻的不同读数之间，斜率为 $-\sum_i \operatorname{sign}(y_i - c)$，即低于 $c$ 的读数个数减去高于它的个数。在读数处斜率发生跳变，因此最小值点处未必可导。任何中位数都使绝对误差和最小，严格低于它和严格高于它的读数各不超过一半。把最大读数再调高，通常不会改变中间位置的读数，所以中位数对单个离群值（outlier）较稳健。
 
 ::: worked title="一次传感器故障读数，以及离群值的代价"
 五个读数 $y = (1.0, 1.2, 0.9, 1.1, 5.0)$，最后一个是故障读数。
@@ -103,7 +103,7 @@ $$
 - 平方误差选择均值：$(1.0 + 1.2 + 0.9 + 1.1 + 5.0)/5 = 9.2/5 = 1.84$，比五个读数中的四个都高。
 - 绝对误差选择中位数，即排序后 $(0.9, 1.0, 1.1, 1.2, 5.0)$ 的中间值：$1.1$。
 
-若没有这个故障读数，两者都是 1.05。故障读数使均值移动了 0.79，使中位数只移动了 0.05。
+去掉故障读数，均值为 1.05，且 1.0 到 1.1 之间的任何值都使绝对误差和最小。按惯例取中点 1.05 作为样本中位数，那么故障读数使均值移动了 0.79，中位数只移动了 0.05。
 
 再看一个离群值对两种模型的代价：噪声方差为 1，残差 $r = 5$。高斯负对数似然去掉常数项后为 $r^2/(2\sigma^2) = 25/2 = 12.5$。方差相同的拉普拉斯分布有 $2b^2 = 1$，所以 $b = 1/\sqrt2$，它的代价为 $\lvert r\rvert/b = 5\sqrt2 = 7.07$。二次代价随残差增长得更快，所以一个坏点就能拉动最小二乘拟合。
 :::
@@ -142,7 +142,8 @@ $$
 $$
 \E_{y\sim p_\text{data}}\big[-\ln p_\theta(y)\big]
 = \underbrace{\E\big[-\ln p_\text{data}(y)\big]}_{H(p_\text{data})}
-+ \underbrace{\E\left[\ln\frac{p_\text{data}(y)}{p_\theta(y)}\right]}_{\KL(p_\text{data}\,\|\,p_\theta)} .
++ \underbrace{\E\left[\ln\frac{p_\text{data}(y)}{p_\theta(y)}\right]}
+_{\KL(p_\text{data}\,\|\,p_\theta)} .
 $$
 
 左边是**交叉熵** $H(p_\text{data}, p_\theta)$。它分成两部分：数据的熵，任何 $\theta$ 的选择都无法改变它；以及 **Kullback–Leibler 散度**（KL 散度），它永不为负，仅当 $p_\theta = p_\text{data}$ 时为零。因此最大化似然会把模型的分布推向数据的分布。[模块 07 第 1 节](module_07_ZH.html#s1)用困惑度（perplexity）报告语言模型的质量，它正是这个交叉熵（对留出文本、按每个 token 计算）的 $\exp$。
@@ -239,15 +240,13 @@ $$
 对任意 $\mathbf{v}$，$\mathbf{v}^\top\mathbf{H}\mathbf{v} = \frac{1}{N}\sum_i
 \hat p_i(1-\hat p_i)(\mathbf{x}_i^\top\mathbf{v})^2 \ge 0$，所以 $\mathbf{H}$ 半正定，损失是凸的：每个极小点都是全局极小点。但梯度关于 $\mathbf{w}$ 是非线性的，令它为零没有闭式解。可选的办法有：梯度下降；牛顿法，在这里称为迭代重加权最小二乘（iteratively reweighted least squares），因为每一步牛顿迭代都在解一个以 $\mathbf{S}$ 加权的最小二乘问题；或者拟牛顿法。scikit-learn 的默认求解器是 L-BFGS，一种拟牛顿法。
 
-第 3 节的稳定性分析只需做一处改动就能沿用。由于 $\hat p(1-\hat p) \le \tfrac14$，在 $\hat p = \tfrac12$ 处取等号，所以最大曲率满足 $\lambda_{\max}(\mathbf{H})
-\le \lambda_{\max}(\mathbf{X}^\top\mathbf{X}/N)/4$，梯度下降在下式成立时可保证稳定：
+海森矩阵随权重而变化。对不加惩罚项的逻辑回归，$\hat p(1-\hat p) \le \tfrac14$，在 $\hat p = \tfrac12$ 处取等号。因此可以得到全局曲率上界
 
 $$
-\eta < \frac{2}{\lambda_{\max}(\mathbf{H})}, \quad\text{只要}\quad
-\eta < \frac{8}{\lambda_{\max}(\mathbf{X}^\top\mathbf{X}/N)}
+\lambda_{\max}(\mathbf{H}) \le L = \tfrac14\lambda_{\max}(\mathbf{X}^\top\mathbf{X}/N).
 $$
 
-这个界是充分条件，不是必要条件。只有当每个 $\hat p_i$ 都接近 $\tfrac12$ 时，曲率才达到最坏情形；随着拟合改善，大多数 $\hat p_i$ 趋向 0 或 1，曲率远低于这个界。[实验 2](#lab2) 算出其数据的界为 $\eta < 0.59$，而在它的扩展部分中，损失在 $\eta = 5$ 时仍在下降。
+记当前梯度为 $\mathbf{g}$。沿 $-\eta\mathbf{g}$ 更新，损失的一阶变化为 $-\eta\|\mathbf{g}\|^2$。由泰勒定理，曲率带来的增量至多为 $L\eta^2\|\mathbf{g}\|^2/2$。因此只要 $0<\eta<2/L=8/\lambda_{\max}(\mathbf{X}^\top\mathbf{X}/N)$，梯度非零时损失就一定下降。更大的步长也可能有效。权重全为零时，曲率达到上界，训练后期则可能小得多。[实验 2](#lab2) 计入惩罚项后得到的步长上限约为 0.59，扩展练习还会比较更大的步长，包括 $\eta = 5$。
 
 ### 为什么不用平方误差
 
@@ -312,8 +311,7 @@ z =  40.0, y = 0:  naive   inf  stable  40.0
 
 ### 决策边界
 
-把截距再单独写出来，$z = \mathbf{w}^\top\mathbf{x} + b$。概率通过阈值 $t$ 变成决策：当 $\hat p \ge t$ 时预测 1。因为 $\sigma$ 是递增的，$\hat p \ge t$ 等价于 $z \ge \ln\big(t/(1-t)\big)$。在 $t = 0.5$ 时，条件为 $\mathbf{w}^\top\mathbf{x} + b \ge 0$，而**决策边界**（decision boundary）$\mathbf{w}^\top\mathbf{x} +
-b = 0$ 是以 $\mathbf{w}$ 为法向量的超平面。点到它的有符号距离为 $(\mathbf{w}^\top\mathbf{x} + b)/\lVert\mathbf{w}\rVert$，所以 logit 等于 $\lVert\mathbf{w}\rVert$ 乘以这个距离：$\lVert\mathbf{w}\rVert$ 决定了点远离边界时概率变化的快慢。换一个阈值，边界会平行于自身移动，变为 $\mathbf{w}^\top\mathbf{x} + b = \ln\big(t/(1-t)\big)$。
+把截距再单独写出来，$z = \mathbf{w}^\top\mathbf{x} + b$。假设 $\mathbf{w} \ne \mathbf{0}$，这样 logit 就会随特征变化。取阈值 $0 < t < 1$，当 $\hat p \ge t$ 时预测 1。因为 $\sigma$ 是递增的，$\hat p \ge t$ 等价于 $z \ge \ln\big(t/(1-t)\big)$。在 $t = 0.5$ 时，条件为 $\mathbf{w}^\top\mathbf{x} + b \ge 0$，而**决策边界**（decision boundary）$\mathbf{w}^\top\mathbf{x} + b = 0$ 是以 $\mathbf{w}$ 为法向量的超平面。点到它的有符号距离为 $(\mathbf{w}^\top\mathbf{x} + b)/\lVert\mathbf{w}\rVert$，所以 logit 等于 $\lVert\mathbf{w}\rVert$ 乘以这个距离：$\lVert\mathbf{w}\rVert$ 决定了点远离边界时概率变化的快慢。换一个阈值，边界会平行于自身移动，变为 $\mathbf{w}^\top\mathbf{x} + b = \ln\big(t/(1-t)\big)$。
 
 无论给模型什么特征，边界在这些特征里都是平的。弯曲的边界需要弯曲的特征：加入 $x_1^2$、$x_2^2$ 和 $x_1x_2$ 后，边界可以是任意圆锥曲线，椭圆也在其中。[模块 02 第 1 节](module_02_ZH.html#s1)中的同心圆就需要这样的特征，或者一个能学出这些特征的网络。
 
@@ -460,7 +458,8 @@ RMSE 的单位与 $y$ 相同，并由最大的误差主导。MAE 单位相同，
 $$
 \text{精确率} = P(\text{阳性} \mid \text{被标记})
 = \frac{P(\text{被标记} \mid \text{阳性})\,P(\text{阳性})}{P(\text{被标记})}
-= \frac{\text{TPR}\cdot\pi}{\text{TPR}\cdot\pi + \text{FPR}\cdot(1 - \pi)} .
+= \frac{\text{TPR}\cdot\pi}
+{\text{TPR}\cdot\pi + \text{FPR}\cdot(1 - \pi)} .
 $$
 
 分母是被标记的概率，标记既可能来自阳性样本，也可能来自阴性样本。当 $\pi$ 很小时，即使 FPR 很小，假标记 $\text{FPR}\cdot(1-\pi)$ 也会在分母中占主导。对罕见事件而言，一个好的检测器会让使用者淹没在误报里。
@@ -468,7 +467,7 @@ $$
 ::: worked title="罕见事件上的好检测器"
 TPR 0.95，FPR 0.05，阳性率 1%。每个样本上的真标记：$0.95\times0.01 = 0.0095$。假标记：$0.05\times0.99 = 0.0495$。精确率 $= 0.0095/(0.0095 + 0.0495) = 0.161$：每六个警报中有五个是假的。
 
-阳性率 0.1%，TPR 0.90，FPR 0.01：$0.0009/(0.0009 + 0.00999) = 0.083$，误报与真报之比为 $0.00999/0.0009 = 11$ 比 1。
+阳性率 0.1%，TPR 0.90，FPR 0.01：$0.0009/(0.0009 + 0.00999) \approx 0.083$，误报与真报之比为 $0.00999/0.0009 = 11.1$ 比 1。
 :::
 
 ### 排序：ROC 曲线与精确率-召回率曲线
@@ -512,13 +511,15 @@ $$
 **可靠性图**（reliability diagram）按 $\hat p$ 把预测分到各个分箱里，并对每个分箱画出阳性的观测比例对平均预测概率的曲线；校准良好的模型落在对角线上（图 1.12 画的是实验 2 的）。**期望校准误差**（expected calibration error）概括了这张图。设分箱等宽，第 $b$ 个分箱含有 $N$ 个预测中的 $n_b$ 个，平均预测概率为 $\text{conf}_b$，阳性比例为 $\text{freq}_b$，则
 
 $$
-\text{ECE} = \sum_{b} \frac{n_b}{N}\,\big\lvert \text{freq}_b - \text{conf}_b \big\rvert .
+\text{ECE} = \sum_{b} \frac{n_b}{N}\,
+\big\lvert \text{freq}_b - \text{conf}_b \big\rvert .
 $$
 
 对于 $K$ 个类别，或者对模型对问题的回答，常用的形式是对预测类别的置信度（即其最大概率）分箱，并把它与箱内的准确率比较：
 
 $$
-\text{ECE} = \sum_{b} \frac{n_b}{N}\,\big\lvert \text{acc}_b - \text{conf}_b \big\rvert .
+\text{ECE} = \sum_{b} \frac{n_b}{N}\,
+\big\lvert \text{acc}_b - \text{conf}_b \big\rvert .
 $$
 
 这是 Guo et al. (2017) 的 top-label 形式；模块 02、07 和 09 使用它，并回头引用此处。
@@ -630,7 +631,7 @@ $\varepsilon \sim \mathcal{N}(0, 0.3^2)$，$N = 20$ 个训练点位于等间距�
 
 ### 偏差-方差分解
 
-验证误差为什么呈 U 形，可由一个恒等式得出。固定一个输入 $\mathbf{x}$。那里的一个新观测为 $y = f^\ast(\mathbf{x}) + \varepsilon$，其中 $\E[\varepsilon] = 0$，$\operatorname{Var}(\varepsilon) = \sigma^2$，且 $\varepsilon$ 与训练集 $\mathcal{D}$ 独立。拟合出的模型依赖于 $\mathcal{D}$，而 $\mathcal{D}$ 是随机的。记 $\hat f = \hat f_{\mathcal{D}}(\mathbf{x})$ 为它在 $\mathbf{x}$ 处的预测，$\bar f = \E_{\mathcal{D}}[\hat f]$ 为对各训练集取平均的预测。加上再减去 $\bar f$ 和 $f^\ast$：
+下面的恒等式有助于解释验证误差为什么可能呈 U 形。固定一个输入 $\mathbf{x}$。那里的一个新观测为 $y = f^\ast(\mathbf{x}) + \varepsilon$，其中 $\E[\varepsilon] = 0$，$\operatorname{Var}(\varepsilon) = \sigma^2$，且 $\varepsilon$ 与训练集 $\mathcal{D}$ 独立。拟合出的模型随随机抽取的训练集 $\mathcal{D}$ 而变。记 $\hat f = \hat f_{\mathcal{D}}(\mathbf{x})$ 为它在 $\mathbf{x}$ 处的预测，$\bar f = \E_{\mathcal{D}}[\hat f]$ 为对各训练集取平均的预测。加上再减去 $\bar f$ 和 $f^\ast$：
 
 $$
 \hat f - y = (\hat f - \bar f) + (\bar f - f^\ast) - \varepsilon .
@@ -696,9 +697,9 @@ $$
 
 ### k 折交叉验证
 
-当数据稀缺时，单个验证集会浪费数据，而且它的结论取决于它碰巧拿到了哪些点。**$k$ 折交叉验证**（$k$-fold cross-validation）把数据分成 $k$ 个大小几乎相等的折（fold），用其中 $k - 1$ 折训练，在剩下的一折上验证，轮流遍历全部 $k$ 种选择，并对 $k$ 个验证误差取平均。每个点用于验证一次，用于训练 $k - 1$ 次。常用的选择：$k = 5$ 或 10，这样每次拟合能看到 80–90% 的数据，代价是要拟合 $k$ 次；分类时用分层折，使每一折保持类别比例；对非常小的数据集用留一法（$k = N$）。
+数据很少时，单独留出验证集会减少可用于训练的数据，而且结论受这次划分的影响。**$k$ 折交叉验证**（k-fold cross-validation）把数据分成 $k$ 个大小几乎相等的折（fold），用其中 $k - 1$ 折训练，在剩下的一折上验证，轮流遍历全部 $k$ 种选择，并对 $k$ 个验证误差取平均。每个点用于验证一次，用于训练 $k - 1$ 次。常用的选择：$k = 5$ 或 10，这样每次拟合能看到 80–90% 的数据，代价是要拟合 $k$ 次；分类时用分层折，使每一折保持类别比例；对非常小的数据集用留一法（$k = N$）。
 
-$k$ 个折误差还给出了一个离散程度。它们的均值带有标准误 $\text{sd}/\sqrt{k}$，其中 sd 是折误差的标准差。这个标准误是近似的，并且偏乐观：任意两折的训练集会重叠（$k = 5$ 时它们共享四分之三的点），所以折误差是正相关的，它们的均值比 $\text{sd}/\sqrt{k}$ 所暗示的波动更大。即便如此，要说明一种设置比另一种好的幅度小于噪声，这仍是唯一诚实的办法。
+可以考察 $k$ 个折误差的离散程度。把它们的样本标准差除以 $\sqrt{k}$，得到误差相互独立时常用的标准误估计 $\text{sd}/\sqrt{k}$。但以 $k = 5$ 个等大的折为例，任意两次拟合的训练集都共享四分之三的样本。各折误差可能相关，这个估计可能严重低估不确定性，只宜作为粗略参考。比较两种设置时，可以在相同的折上计算配对差值。[Bengio 和 Grandvalet（2004）](https://www.jmlr.org/papers/v5/grandvalet04a.html)讨论了用一次交叉验证估计方差的局限。
 
 ::: worked title="二十个点上的五折"
 实验 3 的 20 个训练点，分成实验 3 的五折，每折四个点，在 3 次和 5 次下拟合。各折的均方误差：
@@ -706,7 +707,7 @@ $k$ 个折误差还给出了一个离散程度。它们的均值带有标准误 
 - 3 次：0.094，0.057，0.173，0.066，0.032；均值 0.084，sd 0.054，标准误 $0.054/\sqrt5 = 0.024$；
 - 5 次：0.060，0.102，0.094，0.028，0.030；均值 0.063，sd 0.035，标准误 0.016。
 
-交叉验证偏好 5 次，领先 0.021，约为逐折差值的一个标准误（五个差值的标准误为 0.021），而 1,000 点的验证集偏好 3 次。二十个点无法区分这两者，标准误也是这样说的。精确的期望误差 0.1113 和 0.1136 证实，这个选择几乎无关紧要。
+交叉验证偏好 5 次，领先 0.021，约为逐折差值的一个标准误（五个差值的标准误为 0.021），而 1,000 点的验证集偏好 3 次。仅凭这点差距，很难断定哪种次数更好。精确的期望误差 0.1113 和 0.1136 证实，这个选择几乎无关紧要。
 :::
 
 ### 双下降

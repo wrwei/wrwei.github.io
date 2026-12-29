@@ -796,13 +796,13 @@ A **computational graph** has a node for each primitive operation (add, multiply
 exp, log, sin, tanh, ReLU) and edges that carry the intermediate values $v_i$, numbered in an
 evaluation order in which every node comes after its inputs (a topological order). Each primitive
 knows its local partial derivatives: $\partial(uv)/\partial u = v$, $\partial\ln u/\partial u = 1/u$.
-The running example, from Baydin et al. (2018), is
+We use the example from Baydin et al. (2018), evaluating the function at the indicated point.
 
 $$
-f(x_1, x_2) = \ln x_1 + x_1x_2 - \sin x_2 \quad\text{at}\quad (x_1, x_2) = (2, 5),
+f(x_1, x_2) = \ln x_1 + x_1x_2 - \sin x_2, \qquad (x_1, x_2) = (2, 5).
 $$
 
-with $v_1 = \ln x_1$, $v_2 = x_1x_2$, $v_3 = \sin x_2$, $v_4 = v_1 + v_2$ and $f = v_4 - v_3$
+Write $v_1 = \ln x_1$, $v_2 = x_1x_2$, $v_3 = \sin x_2$, $v_4 = v_1 + v_2$ and $f = v_4 - v_3$
 (Figure 2.7). Each input feeds two nodes.
 
 ::: figure id=fig-02-7
@@ -862,17 +862,18 @@ f = 11.6521, df/dx2 = 1.7163
 
 ### Reverse mode
 
-Reverse mode first runs the program forward, keeping the values, then carries **adjoints**
-$\bar v_i = \partial f/\partial v_i$ backwards from $\bar f = 1$:
+Reverse mode first runs the program forward, keeping the values. Starting from $\bar f = 1$,
+it propagates **adjoints** $\bar v_i = \partial f/\partial v_i$ in reverse topological order.
+For every input edge from a parent $j$ to a child $i$, add the contribution
 
 $$
-\bar v_j \mathrel{+}= \bar v_i\,\frac{\partial v_i}{\partial v_j} \qquad \text{for every child } i \text{ of } j.
+\bar v_j \mathrel{+}= \bar v_i\,\frac{\partial v_i}{\partial v_j}.
 $$
 
-The "+=" is the multivariable chain rule: a variable used in several places influences the output
-along several paths, and its adjoint is the sum of the contributions of all of them. Seeding the
-output with $\mathbf{u}$ gives, in one pass, the **vector-Jacobian product** (VJP)
-$\mathbf{u}^\top\mathbf{J}$. For a scalar loss, $u = 1$ and that single row is the whole gradient.
+The “+=” implements the multivariable chain rule. If a variable appears twice in one operation,
+count both uses, taking each local partial with respect to the corresponding operand slot.
+For a vector output, seeding its adjoints with $\mathbf{u}$ gives the **vector-Jacobian product**
+(VJP) $\mathbf{u}^\top\mathbf{J}$ in one sweep. For a scalar loss, $u = 1$ and that single row is the whole gradient.
 
 ::: worked title="Both modes by hand"
 Forward values: $v_1 = \ln 2 = 0.6931$, $v_2 = 2\cdot 5 = 10$, $v_3 = \sin 5 = -0.9589$,

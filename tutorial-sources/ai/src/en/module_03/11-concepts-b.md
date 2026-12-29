@@ -27,8 +27,8 @@ followed every spatial convolution with a stack of such layers, a small MLP at e
 
 At a fixed output size a $k \times k$ convolution costs
 $k^2 C_{\text{in}} C_{\text{out}} H_{\text{out}} W_{\text{out}}$ MACs, proportional to the product
-of its two channel counts. Divide both counts by $r$ and the cost falls by $r^2$. A **bottleneck**
-exploits this: a 1 × 1 convolution reduces the channels before the expensive $k \times k$ one and,
+of its two channel counts. Divide both counts by $r$ and the MAC count falls to $1/r^2$ of its original value. A **bottleneck**
+uses this saving. A 1 × 1 convolution reduces the channels before the expensive $k \times k$ one and,
 where the width must be restored, a second 1 × 1 expands them after it. Inception used bottlenecks
 to afford 5 × 5 branches; ResNet-50 and its deeper relatives use one in every block
 ([Section 8](#s8)).
@@ -64,7 +64,9 @@ multiply-adds.
 A **grouped convolution** splits the $C_{\text{in}}$ input channels into $g$ groups and gives each
 group its own $C_{\text{out}}/g$ filters, which read only that group's channels. Each filter now
 spans $C_{\text{in}}/g$ channels, so the layer has $k^2 C_{\text{in}} C_{\text{out}}/g$ weights and
-costs $g$ times less than the full layer. AlexNet's grouped layers were a hardware split: half of
+uses $1/g$ of the MACs of the full convolution at the same output size. Both channel counts
+must be divisible by the [number of groups](https://docs.pytorch.org/docs/2.16/generated/torch.nn.Conv2d.html).
+In AlexNet, grouping reflected the hardware split. Half of
 the filters lived on each of two GPUs and read only the maps on their own GPU
 ([Section 7](#s7)). ResNeXt (Xie et al. 2017) made the number of groups a design dimension in its
 own right.
@@ -648,13 +650,14 @@ d = \alpha^\phi, \quad w = \beta^\phi, \quad r = \gamma^\phi
 \text{FLOPs} \propto \left(\alpha\beta^2\gamma^2\right)^\phi,
 $$
 
-and the constraint $\alpha\beta^2\gamma^2 \approx 2$ makes each unit of $\phi$ double the FLOPs. A
-grid search on the small baseline B0 at $\phi = 1$ chose $\alpha = 1.2$, $\beta = 1.1$,
-$\gamma = 1.15$; B1 to B7 scale B0 with larger $\phi$. EfficientNet-B0 has 5.3 million parameters
-and costs 0.39 billion FLOPs. The paper does not define the term, but the same table lists
-ResNet-152 at 11 billion, the ResNet paper's multiply-add count, so these FLOPs are multiply-adds.
-B0 reaches 76.3% top-1 in Table 2 of the ICML paper. A later arXiv revision reports 77.1%, so
-quote the version you cite.
+and the constraint $\alpha\beta^2\gamma^2 \approx 2$ means each unit of $\phi$ roughly doubles
+the compute. A grid search on B0 at $\phi = 1$ chose $\alpha = 1.2$, $\beta = 1.1$,
+$\gamma = 1.15$. B1 to B7 scale B0 with larger $\phi$.
+[Table 2 of the ICML paper](https://proceedings.mlr.press/v97/tan19a/tan19a.pdf) lists
+5.3 million parameters, 0.39 billion FLOPs and 76.3% top-1 accuracy for EfficientNet-B0.
+Here we interpret a FLOP in that table as a multiply-add. Its 11 billion for ResNet-152
+is consistent with the 11.3 billion count in the [ResNet paper](https://arxiv.org/pdf/1512.03385).
+A [later revision](https://arxiv.org/pdf/1905.11946) reports 77.1% for B0. Specify the version.
 
 ::: worked title="EfficientNet's constraint"
 $\alpha\beta^2\gamma^2 = 1.2 \times 1.1^2 \times 1.15^2 = 1.2 \times 1.21 \times 1.3225 = 1.92$,

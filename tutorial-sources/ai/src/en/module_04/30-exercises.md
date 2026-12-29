@@ -196,13 +196,13 @@ The term that does not pass through $\mathbf{h}_{t-1}$ is $\operatorname{diag}(\
 | 4.5 | 0.9890 | 0.515 | 62.7 | 0.96 |
 | vanilla, factor 0.7 | 0.7 | $5.1\times10^{-10}$ | 1.9 | 31 |
 
-Only the largest bias passes a usable gradient to a lag of 60: $b_f = 4.5$ delivers about half of it, since 60 steps is about one half-life (0.96 of one). The other two deliver a millionth and a hundredth. Against the vanilla factor, $b_f = 4.5$ is $0.515/5.1\times10^{-10} \approx 10^{9}$ times larger. The caveat is the one in the prompt: this is the product along the cell path only, with gates held fixed. In a trained network the gates move with the input, so $f^{60}$ is the gradient a unit would keep if it held its forget gate near $f$ for 60 steps.
+At $b_f = 4.5$ the direct path retains about half the gradient over 60 steps, or 0.96 half-lives. At the two smaller biases the factors are about 5.6 millionths and 0.88%. The ratio for $b_f = 4.5$ against the vanilla factor is $0.515/(5.1\times10^{-10}) \approx 10^{9}$. This compares only the cell path with fixed gates. The product is $f^{60}$ when the forget gate stays at $f$ throughout.
 
 **(c)** Solve $f^{250} = 0.5$: $f = 0.5^{1/250} = e^{-\ln 2/250} = e^{-0.002773} = 0.99723$. Invert the sigmoid: $b_f = \ln\dfrac{f}{1-f} = \ln\dfrac{0.99723}{0.00277} = \ln 360.2 = 5.887$. For long half-lives $1 - f \approx \ln 2/t_{1/2}$, which gives the shortcut
 
 $$b_f \approx \ln\frac{t_{1/2}}{\ln 2} = \ln 360.7 = 5.888,$$
 
-the same to three digits. This is the logic of chrono initialisation ([Section 5](#s5)): the time constant $1/(1-f) = 1 + e^{b_f}$ grows by a factor $e$ for each unit of bias, so a bias of about 6 sets a memory of a few hundred steps. The step is taken because the bias is the only parameter that sets the gate value at initialisation, when the weights are small.
+the same to three significant figures. This motivates chrono initialisation ([Section 5](#s5)). With a large positive bias, the memory scale $1/(1-f) = 1 + e^{b_f}$ grows by approximately a factor of $e$ per unit increase in bias. The bias sets the starting scale when input and recurrent contributions to the gate are small.
 
 **(d)** PyTorch stacks the four gates in the order $i, f, g, o$, where $g$ is the candidate, so the forget gate is the *second* block of rows. For layer 0 that is the slice `[H:2*H]` of both bias vectors, `bias_ih_l0` and `bias_hh_l0`. The two biases are added inside the gate, so set one to the value and zero the other (or account for both). The script below checks the recipe and (b) together. It zeroes every parameter so that each gate depends on its bias alone; the input gate is then $\sigma(0) = 0.5$ and the candidate is $\tanh(0) = 0$, so $c_t = f\,c_{t-1}$ exactly. Starting from $c_0 = 1$, the final cell state is the memory $f^{n}$.
 
@@ -377,15 +377,15 @@ Four leaks, in the terms of [Section 8](#s8).
 :::
 
 ::: exercise id=e8 level=2 kind=calculation minutes=10
-The one-step residuals of a forecaster on held-out normal data have standard deviation $\sigma = 0.2$ and are roughly Gaussian; the sensor samples at 10 Hz.
+The one-step residuals on held-out normal data have standard deviation $\sigma = 0.2$. Model them as zero-mean Gaussian residuals. The sensor samples at 10 Hz.
 
 (a) Compute the expected false alarms per day for a two-sided threshold at $3.5\sigma$, $4.5\sigma$ and $5.5\sigma$.
 
 (b) If residuals were independent, how many consecutive $3.5\sigma$ exceedances would you require to get fewer than one false alarm a month?
 
-(c) Give two reasons the real false-alarm rate will be higher than (a) predicts, and say how to set the threshold instead.
+(c) Give two reasons the actual point alarm rate could exceed the estimate in (a). What affects the run calculation in (b)? How would you set and check the threshold?
 
-(d) A sensor offset of $+1.2$ appears and stays. With a forecaster that subtracts each window's last value, how many samples will a $4\sigma$ point test flag, and what would you add?
+(d) A sensor offset of $+1.2$ appears and stays. If the forecaster subtracts each window's last value, what pattern of alarms do you expect from a $4\sigma$ point test? Can you predict the exact count? What would you add?
 :::
 
 ::: solution
@@ -397,18 +397,18 @@ The one-step residuals of a forecaster on held-out normal data have standard dev
 | $4.5\sigma$ | $6.80\times10^{-6}$ | 5.87 |
 | $5.5\sigma$ | $3.80\times10^{-8}$ | 0.033 (about one a month) |
 
-The values of $p$ come from the normal tail (tables or `scipy.stats.norm.sf`). Each step of 1 in $k$ cuts the false-alarm rate by a factor of about 70 to 180, which is why the threshold is cheap to raise.
+These are two-sided normal tails (double `scipy.stats.norm.sf`). Each increase of 1 in $k$ cuts the expected count by a factor of about 70 to 180 in this range. A higher threshold may also miss smaller faults.
 
-**(b)** A run of $n$ consecutive exceedances starts at a given sample with probability $p^{n}$ if the residuals are independent, so the expected number of runs is $864{,}000\,p^{n}$ a day (runs overlap rarely enough for this to count them well). With $p = 4.65\times10^{-4}$:
+**(b)** Under independence, a window of $n$ consecutive samples contains only exceedances with probability $p^n$. Counting one window ending at each sample in a continuous stream gives $864{,}000\,p^n$ expected flagged windows per day. Overlapping flags for a single event are rare here. Use the unrounded tail probability $p \approx 4.65\times10^{-4}$.
 
-- $n = 2$: $p^2 = 2.17\times10^{-7}$, so $0.187$ a day, or $5.6$ a month: too many;
-- $n = 3$: $p^3 = 1.01\times10^{-10}$, so $8.7\times10^{-5}$ a day, or $0.0026$ a month: well under one.
+- $n = 2$: $p^2 \approx 2.16\times10^{-7}$, so $0.187$ a day, or $5.6$ a month: too many;
+- $n = 3$: $p^3 \approx 1.01\times10^{-10}$, so $8.7\times10^{-5}$ a day, or $0.0026$ a month: well under one.
 
-Three consecutive exceedances is the answer. The price is a delay of two samples (0.2 s at 10 Hz), which is nothing here, and the loss of any fault shorter than three samples, so a one-sample spike is no longer caught by this rule. That is why each fault type needs its own detector ([Section 9](#s9)).
+Require three consecutive exceedances. Even if every sample exceeds the threshold from onset, the first qualifying window ends two samples later (0.2 s at 10 Hz). An isolated spike cannot trigger this rule by itself. Choose the detector to suit the fault type ([Section 9](#s9)).
 
-**(c)** Two reasons, both from [Section 9](#s9). Residuals are **autocorrelated**: a forecaster that is wrong at one step tends to be wrong the same way at the next, so exceedances arrive in runs and $p^n$ is far too optimistic. And residuals are **heavy-tailed**: normal operation contains rare transients (start-ups, load changes) that a Gaussian tail does not describe. A third is that $\sigma$ itself changes with the operating state. Set the threshold instead from the **empirical quantiles of residuals on a long held-out normal record**, with the persistence rule applied, and *measure* the false alarms per day on that record. A rate of one a month at 10 Hz is one in $30\times864{,}000 = 25.9$ million samples, so it takes about a month of normal data, and preferably several, to measure it at all: a day of data cannot tell $10^{-8}$ from $10^{-6}$.
+**(c)** Heavy tails and changes in $\sigma$ across operating states can both increase the point alarm rate. With the same marginal distribution, autocorrelation alone leaves the expected point count unchanged, but clustered extremes can make $p^n$ a severe underestimate for runs. As in [Section 9](#s9), set the threshold and persistence rule on held-out normal data. Measure alarms on a separate normal period. At 10 Hz there are $30\times864{,}000 = 25{,}920{,}000$ samples per 30 days. A day is too short to distinguish rates of $10^{-8}$ and $10^{-6}$ per sample reliably.
 
-**(d)** The jump is $1.2/0.2 = 6\sigma$, so the onset sample is flagged by the $4\sigma$ test, and so is the end when the offset disappears. After the jump the forecaster has *re-centred*: it predicts the next value as the last value plus a forecast of the change, so the level error is gone after one step and the offset is never seen again as a level. What remains is an echo, because the window now contains a step that the model never met in training. The answer is therefore "one at the onset, plus a few more while the step crosses the window", not a sustained alarm. For scale, [Lab 3](#lab3) injects an offset of $+0.8$, again about $6\sigma$ there ($\sigma = 0.131$), and its $4\sigma$ point test raises 3 alarms, at the onset, 4 samples later and at the end of the offset, and none in between. The point test sees only the edges.
+**(d)** The offset adds $1.2/0.2 = 6$ standard deviations to the first residual, so a $4\sigma$ alarm is likely. The next forecast already uses a shifted reference. The jump can still affect the predicted change until it leaves the window. Once the whole window has shifted, subtracting its last value cancels the offset. The precise alarm count depends on the model and the noise. In [Lab 3](#lab3) a *temporary* offset of $+0.8$ (about $6\sigma$ for $\sigma \approx 0.131$) generated three point alarms, at onset, four samples later and on recovery. A permanent shift has no recovery edge.
 
 What to add: a **level check against an independent reference**, which does not move with the sensor: a redundant sensor, the physics prediction of a twin, or a range check against the known operating envelope. Alternatively a CUSUM over residuals from a model that does not re-centre (a longer-horizon forecaster, or one without per-window normalisation) accumulates the evidence that the level is wrong.
 

@@ -13,10 +13,7 @@ matplotlib. Printed numbers may differ from yours in the last digits.
 
 ### Step 1: load the digits and split them
 
-The `load_digits` set has 1,797 images of 8×8 pixels with integer values 0 to 16. Dividing by 16
-puts the pixels in $[0, 1]$, which is what a sigmoid output and a Bernoulli likelihood expect.
-The split is stratified, so each digit keeps its share in both parts, and the test set is not
-touched until a model is finished.
+The `load_digits` set has 1,797 images of 8×8 pixels with integer values from 0 to 16. Dividing by 16 gives targets in $[0,1]$. We keep the intermediate intensities as soft targets for binary cross-entropy. The stratified split keeps each digit's share approximately constant. Evaluate each fitted model on the held-out test set.
 
 ```python
 import time
@@ -148,16 +145,9 @@ nearly linear, PCA is as good and costs nothing.
 
 ### Step 4: the variational autoencoder
 
-The VAE is the class of [Section 3](#s3) with three changes. The decoder outputs **Bernoulli
-logits**, so the reconstruction term is the binary cross-entropy summed over the 64 pixels. The
-KL term is kept **per latent dimension**, so that collapse can be diagnosed dimension by
-dimension. And a `beta` attribute multiplies the KL, which gives the beta-VAE; $\beta = 1$ is the
-ELBO itself. Both terms are in nats per image, averaged over the batch, so the loss is the
-negative ELBO.
+Adapt the VAE from [Section 3](#s3). The decoder outputs one logit per pixel and we sum binary cross-entropy over the 64 pixels. Keep the KL **per latent dimension** to diagnose collapse, and give it a weight `beta` in training. For binary observations with $\beta=1$ this would estimate the negative ELBO. For fractional intensities, the reconstruction term is a surrogate loss. It gives the expected binary loss under random binarisation of the targets with the prediction held fixed.
 
-A report function gives the four numbers that matter: the negative ELBO, its two parts, and the KL
-per dimension. The reconstruction term uses one sample of $\mathbf{z}$ per image, drawn with a
-fixed seed.
+The report always gives reconstruction plus **unweighted** KL, their separate values and KL per dimension. Both terms use natural logarithms and are averaged per image. For reconstruction we draw one sample of $\mathbf{z}$ per image using a fixed seed.
 
 ```python
 class VAE(nn.Module):
@@ -165,7 +155,7 @@ class VAE(nn.Module):
         super().__init__()
         self.enc = nn.Sequential(nn.Linear(d_in, h), nn.GELU(), nn.Linear(h, 2 * d_z))
         self.dec = nn.Sequential(nn.Linear(d_z, h), nn.GELU(), nn.Linear(h, d_in))
-        self.beta = beta          # KL weight; 1 gives the ELBO itself
+        self.beta = beta          # KL weight in the training objective
         self.gaussian = gaussian  # True: summed squared error, i.e. sigma_x^2 = 1/2
 
     def encode(self, x):
@@ -179,7 +169,7 @@ class VAE(nn.Module):
         out = self.dec(z)
         if self.gaussian:
             recon = F.mse_loss(out, x, reduction="sum") / len(x)
-        else:  # Bernoulli decoder: out holds logits
+        else:  # soft-target BCE: out holds logits
             recon = F.binary_cross_entropy_with_logits(out, x, reduction="sum") / len(x)
         kl_dim = (-0.5 * (1 + logvar - mu**2 - logvar.exp())).mean(0)  # closed form, per dim
         return recon, kl_dim
@@ -191,7 +181,7 @@ def vae_loss(model, xb):
 
 
 def vae_report(model, data):
-    """Negative ELBO, reconstruction, total KL and KL per dimension on `data`."""
+    """Sum with unit KL weight, reconstruction, total KL and KL per dimension on `data`."""
     torch.manual_seed(1)
     with torch.no_grad():
         recon, kl_dim = model.terms(data)
@@ -200,21 +190,17 @@ def vae_report(model, data):
 
 torch.manual_seed(0)
 vae2 = train(VAE(d_z=2), Xtr_t, vae_loss)
-neg_elbo, recon, kl, kl_dim = vae_report(vae2, Xte_t)
-print(f"test -ELBO {neg_elbo:.1f} = reconstruction {recon:.1f} + KL {kl:.1f} nats")
+report_total, recon, kl, kl_dim = vae_report(vae2, Xte_t)
+print(f"test total {report_total:.1f} = reconstruction {recon:.1f} + KL {kl:.1f} nats")
 print("KL per dimension:", np.round(kl_dim, 2))
 ```
 
 ```output
-test -ELBO 24.9 = reconstruction 22.6 + KL 2.3 nats
+test total 24.9 = reconstruction 22.6 + KL 2.3 nats
 KL per dimension: [1.09 1.18]
 ```
 
-Read the numbers as information. The KL is the average information the code carries about an
-image, in nats; divide by $\ln 2$ for bits. Here 2.3 nats is 3.3 bits, which is the information in
-a choice among ten equally likely things ($\ln 10 = 2.30$): about what a class label carries, and
-no more. The reconstruction term is what the decoder still cannot predict from that code. Both
-dimensions are in use, with similar KL. A dimension at 0.00 would be collapsed.
+The average KL is an [upper bound on the information in the code](https://arxiv.org/pdf/1711.00464). It equals the mutual information between image and code plus the KL from the aggregate posterior to the prior. Divide by $\ln 2$ to convert nats to bits. Here 2.3 nats gives a bound of about 3.3 bits, comparable to the entropy of ten equally likely labels ($\ln 10 \approx 2.30$ nats). The code need not encode the label. The two KL values are similar. A value rounded to 0.00 would be a reason to check for collapse.
 
 ### Step 5: the latent spaces side by side
 
@@ -395,17 +381,7 @@ beta=1, squared error  KL  0.48  active 3  reconstruction   4.3
                        KL per dim [0.1  0.   0.   0.21 0.16 0.   0.   0.  ]
 ```
 
-The KL weight sets how much information the code may carry. At $\beta = 0.5$ the code carries
-6.5 nats and all eight dimensions are used. At $\beta = 1$, the true ELBO, it carries 3.6 nats
-and five dimensions hold nearly all of it (3.55 of the 3.57 nats); the other three sit near the
-prior, and one of them still varies a little with the input, which is why six units count as
-active. At $\beta = 4$ every dimension has a KL of zero: the encoder outputs the
-prior for every image and the decoder produces one average digit, whatever $\mathbf{z}$ is. This is
-posterior collapse, and here it is not a training accident. The objective itself prefers it: the
-reconstruction gain from using the code is smaller than four times its KL cost
-([Section 3](#s3) works through the numbers). The squared-error loss collapses most of the
-dimensions for the same reason in a milder form, because $\sigma_x^2 = 1/2$ makes reconstruction
-cheap to give up.
+At $\beta=0.5$ the KL is 6.51 nats and all eight units count as active. At $\beta=1$, five coordinates account for about 3.55 of the 3.57 nats, but six units count as active because the criterion uses the variance of the means. At $\beta=4$, every KL rounds to 0.00 and no unit is active. This is strong evidence for posterior collapse, with the decoder tending towards an average digit regardless of $\mathbf{z}$. [Section 3](#s3) compares the fitted models under this objective. The squared-error run uses $\sigma_x^2=1/2$ and leaves three active units.
 
 Diagnose collapse from the KL per dimension, as above, and not from the loss: a collapsed model
 has a perfectly steady loss.
@@ -476,28 +452,21 @@ autoencoder      threshold 0.0261  false alarms 0.040  9s detected 0.583  AUC 0.
 PCA Q statistic  threshold 0.0395  false alarms 0.077  9s detected 0.222  AUC 0.791
 ```
 
-Three things are read from this table, in order. The false-alarm rate on normal test digits is
-close to the 5% the threshold was set for, which confirms that the validation split did its job
-(with only 324 normal test images a gap of a point or two is noise). The detection rate is a
-property of the anomaly, not of the threshold: only about 58% of the 9s are caught, even though the
-AUC is 0.95. An AUC averages over every threshold, including ones nobody would run, and says
-nothing about the one you chose. And the PCA monitor is clearly worse, which is the comparison
-that justifies the network. The histogram shows the overlap that causes the misses: many 9s have
-errors inside the normal range because they resemble digits the model reconstructs well.
+The thresholds target 5% false alarms on validation data. On 324 normal test images the autoencoder flags 13 (4.0%) and PCA flags 25 (7.7%). At those thresholds they detect 21 and 8 of the 36 nines respectively. Detection depends on both the anomaly and the threshold. The autoencoder's AUC of 0.952 measures how often a randomly chosen nine scores above a normal image, counting ties as half. It does not imply 95.2% detection at this threshold. The histogram shows why some nines are missed. Their errors overlap those of normal digits.
 
 If you had chosen the threshold on the test errors, to catch more 9s, the reported detection rate
 would be an artefact of the choice. Choose on validation data, report on test data.
 
 ### What you should see
 
-- The autoencoder beats PCA at equal code size, by about 30% at $d_z = 2$ and by more than a factor of two at $d_z = 8$, because digits lie on a curved manifold.
-- The VAE's two-dimensional codes overlap more than the autoencoder's (5-NN accuracy about 0.75 against 0.84), because the KL term pulls every code toward $\mathcal{N}(0, \mathbf{I})$. In exchange every point of the VAE's grid decodes to a plausible digit, while the autoencoder's grid has implausible regions between clusters.
-- The KL weight controls collapse. At $\beta = 4$ every dimension has a KL of 0.00 and the decoder outputs an average digit. The summed-squared-error loss, with $\sigma_x^2 = 1/2$, leaves only about three of eight dimensions active.
-- An AUC of 0.95 does not mean 95% detection. At a threshold that gives about 5% false alarms, about 58% of the 9s are caught. The PCA monitor is worse on both counts.
+- The autoencoder beats PCA at equal code size, by about 30% at $d_z = 2$ and by more than a factor of two at $d_z = 8$, consistent with a benefit from nonlinear features.
+- The VAE's two-dimensional codes overlap more than the autoencoder's (5-NN accuracy about 0.75 against 0.84), because the KL term pulls every code toward $\mathcal{N}(0, \mathbf{I})$. The VAE grid shows gradual changes in digit-like strokes, while the autoencoder's grid has implausible regions between clusters.
+- The KL weight controls collapse. At $\beta = 4$ every dimension has a KL that rounds to 0.00 and the decoder outputs an average digit. The summed-squared-error loss, with $\sigma_x^2 = 1/2$, leaves only about three of eight dimensions active.
+- An AUC of 0.95 does not mean 95% detection. At the threshold targeting 5% validation false alarms, about 58% of the 9s are caught. The PCA monitor is worse on both counts.
 
 ### Try this
 
-1. **KL warm-up.** Ramp $\beta$ linearly from 0 to 1 over the first 50 epochs in the $d_z = 8$ VAE and count active units: expect them to rise from 6 to 8, the two extra carrying little KL (a run of this extension gave 8 active units and a KL of 3.48 nats, the two new dimensions at 0.01 and 0.04). Ramp to $\beta = 4$ instead and the model still collapses (KL 0.01, no active units). Warm-up repairs collapse that comes from the path of optimisation, not collapse that is the optimum of the objective.
+1. **KL warm-up.** Ramp $\beta$ linearly from 0 to 1 over the first 50 epochs in the $d_z = 8$ VAE and count active units: expect them to rise from 6 to 8, the two extra carrying little KL (a run of this extension gave 8 active units and a KL of 3.48 nats, the two new dimensions at 0.01 and 0.04). Ramp to $\beta = 4$ instead and the model still collapses (KL 0.01, no active units). Warm-up can change the optimisation path. These runs alone cannot establish which solution is globally optimal.
 2. **Clusters in two dimensions.** Generate 3,000 points from three 2D Gaussian clusters with means $(-2, 0)$, $(2, 0)$, $(0, 2.5)$ and standard deviation 0.3. Train the VAE with $d_x = 2$, $d_z = 2$ and a Gaussian decoder, and plot the latent means coloured by cluster. Then set $d_z = 1$ and see whether the clusters stay apart.
 3. **Another anomaly.** Hold out the digit 8 instead of 9, then the digit 0, with the same threshold rule. Detection rises sharply for one of them. Which digits are hard anomalies for this model, and why does it depend on which digits remain in the normal class?
 
@@ -526,13 +495,7 @@ $\cos^2\!\big(\tfrac{t/T + s}{1 + s}\cdot\tfrac{\pi}{2}\big)$ with $s = 0.008$, 
 $\bar\alpha_0 = 1$, and each $\beta_t = 1 - \bar\alpha_t/\bar\alpha_{t-1}$. This lab uses
 $T = 200$, not the 1,000 of the paper, because two moons need far less.
 
-The one change from the paper is a cap: $\beta_t \le 0.5$ instead of 0.999. The uncapped schedule
-ends with $\beta_T = 1$ and $\bar\alpha_T = 0$. The reverse step divides by $\sqrt{\alpha_t}$, so
-the last step, where $\alpha_T = 1 - \beta_T$ is tiny, multiplies whatever error the network made
-by $1/\sqrt{\alpha_T}$. With $\beta_T = 0.999$ that is 31.6, with the cap 1.41. The first block
-prints the factor for both so that you can see the size of the effect. The cap leaves
-$\bar\alpha_T$ at a small positive number, and the sampler starts from $\mathcal{N}(0, \mathbf{I})$,
-which is then a very slightly wrong starting distribution; for this data the error is invisible.
+The [reference cosine schedule](https://github.com/openai/improved-diffusion/blob/main/improved_diffusion/gaussian_diffusion.py) caps $\beta_t$ at 0.999. We use 0.5. Without a cap the last step would give $\beta_T=1$ and $\bar\alpha_T=0$, making division by $\sqrt{\alpha_T}$ undefined. The first reverse update has outer factor $1/\sqrt{\alpha_T}$, about 31.6 or 1.41 respectively. The full multiplier on a noise-prediction error has magnitude $\beta_T/\sqrt{\alpha_T(1-\bar\alpha_T)}$, about 31.6 or 0.707. The code prints the outer factor. Both caps leave some signal at the endpoint, so starting from $\mathcal{N}(0,\mathbf{I})$ is an approximation.
 
 ```python
 import time
@@ -569,7 +532,7 @@ alpha_bar = np.concatenate([[1.0], np.cumprod(alpha)])  # alpha_bar[t] for t = 0
 print(f"alpha_bar_1 {alpha_bar[1]:.5f}  alpha_bar_100 {alpha_bar[100]:.4f}  "
       f"alpha_bar_200 {alpha_bar[200]:.2e}")
 print("last three uncapped betas:", np.round(beta_uncapped[-3:], 4))
-print(f"error factor 1/sqrt(alpha_T): capped {1 / np.sqrt(alpha[-1]):.2f}, "
+print(f"outer factor 1/sqrt(alpha_T): capped {1 / np.sqrt(alpha[-1]):.2f}, "
       f"beta_T = 0.999 gives {1 / np.sqrt(1 - 0.999):.1f}")
 
 plt.figure(figsize=(6, 3.5))
@@ -583,7 +546,7 @@ plt.show()
 ```output
 alpha_bar_1 0.99975  alpha_bar_100 0.4938  alpha_bar_200 6.83e-05
 last three uncapped betas: [0.5555 0.75   1.    ]
-error factor 1/sqrt(alpha_T): capped 1.41, beta_T = 0.999 gives 31.6
+outer factor 1/sqrt(alpha_T): capped 1.41, beta_T = 0.999 gives 31.6
 ```
 
 The signal falls slowly at first and faster later: 0.85 of its variance is left at $t = 50$, half
@@ -596,9 +559,8 @@ other.
 ### Step 2: the forward process, drawn
 
 The closed form lets you jump straight to any step. One fixed noise draw $\boldsymbol\epsilon$ per
-point is reused at every $t$, so that each point slides along a single straight line from its
-origin toward noise and the panels are comparable. The data are standardised first, to zero mean
-and unit variance in each coordinate, so that the end state $\mathcal{N}(0, \mathbf{I})$ has the
+point is reused at every $t$, making the panels comparable. The coefficients $\sqrt{\bar\alpha_t}$ and $\sqrt{1-\bar\alpha_t}$ trace a quarter circle, so the path in data space generally curves. These panels show the correct marginals, not a sample path of the forward Markov chain. The data are standardised first, to zero mean
+and unit variance in each coordinate, so that the reference noise $\mathcal{N}(0, \mathbf{I})$ has the
 same scale as the data. Standardisation uses the mean and standard deviation of the training set
 itself; the same numbers will be applied to the evaluation set.
 
@@ -908,7 +870,7 @@ w = 7: fraction on moon 0 1.00   precision-like 0.020   recall-like (class-0 poi
 
 With $w = 0$ the condition is ignored and half the samples fall on each moon: the unconditional
 model. Its recall-like distance to the class-0 points is high (0.032) because only half of its
-samples are near them. At $w = 1$ every sample is on the requested moon and the recall-like
+samples are near them. At $w = 1$ the reported fraction on the requested moon rounds to 1.00 and the recall-like
 distance is at its best, 0.021. The fraction on the moon cannot improve beyond 1.00, but the other
 numbers keep moving. The recall-like distance grows with $w$ (0.029 at $w = 3$, 0.043 at $w = 7$),
 because the samples concentrate on the densest part of the moon and its two tips go unvisited, as
@@ -1000,13 +962,13 @@ steps buy is the gradual commitment to structure that you saw in Step 5.
 
 - Structure appears late in the reverse process. The intermediate samples are shapeless until about $t = 50$ (precision-like distance 0.134, against 0.246 for noise), and the crescents form between $t = 50$ and $t = 5$.
 - The unconditional samples are almost as close to the data as fresh data are (about 0.022 against 0.013) and cover both moons (recall-like distance 0.022 against 0.021).
-- Guidance trades diversity for fidelity. $w = 1$ already puts every sample on the requested moon. $w = 3$ and $w = 7$ squeeze the samples toward the densest part of the moon, the recall-like distance doubling by $w = 7$, and at $w = 7$ the precision-like distance starts to worsen as samples overshoot.
+- Guidance trades diversity for fidelity. $w = 1$ already gives a reported fraction of 1.00 on the requested moon. $w = 3$ and $w = 7$ squeeze the samples toward the densest part of the moon, the recall-like distance doubling by $w = 7$, and at $w = 7$ the precision-like distance starts to worsen as samples overshoot.
 - DDIM with 20 to 50 steps is close to the 200-step ancestral sampler. Below about 10 steps quality falls quickly, and a single step returns a smeared estimate far from the data.
-- The cap on $\beta_t$ is a safeguard. With the paper's cap of 0.999 the first reverse step multiplies the network's error by 31.6, against 1.41 with the cap at 0.5. Whether that hurts depends on the run: in a prototype made when the module was planned the $w = 7$ samples diverged (a precision-like distance of 1.34), while a copy of this lab retrained with the 0.999 cap in the current environment gave 0.019 at $w = 7$, as good as the capped model. The cap removes the risk at no cost.
+- The cap on $\beta_t$ is a safeguard. With the paper's cap of 0.999 the first reverse step has an outer factor of 31.6, against 1.41 with the cap at 0.5. Whether that hurts depends on the run: in a prototype made when the module was planned the $w = 7$ samples diverged (a precision-like distance of 1.34), while a copy of this lab retrained with the 0.999 cap in the current environment gave 0.019 at $w = 7$, close to the model with the 0.5 cap. A tighter cap reduces sensitivity but leaves more signal at the endpoint.
 
 ### Try this
 
-1. **Restore the cap.** Set the cap to 0.999 and repeat Step 6. Then keep the 0.999 cap but compute $\hat{\mathbf{x}}_0$, clip it to $[-3, 3]$, and use the posterior-mean update $\tilde\mu_t$ from $\hat{\mathbf{x}}_0$ instead. This is how the original implementations survive the uncapped schedule.
+1. **Restore the cap.** Set the cap to 0.999 and repeat Step 6. Then keep the 0.999 cap but compute $\hat{\mathbf{x}}_0$, clip it to $[-3, 3]$, and use the posterior-mean update $\tilde\mu_t$ from $\hat{\mathbf{x}}_0$ instead. Here the clipping range is chosen for standardised moons. The schedule still has a cap.
 2. **A GAN on the same data.** Train the non-saturating GAN of [Section 4](#s4) (generator and discriminator: MLPs with three hidden layers of 128, Adam with learning rate $10^{-3}$ and $\beta = (0.5, 0.999)$) on the same standardised moons for 6,000 steps. Compare its precision-like and recall-like distances with the diffusion model's. It needs one forward pass per sample; the diffusion model needs 200.
 3. **The linear schedule.** Replace the schedule by the linear range of Ho et al., $\beta_t$ from $10^{-4}$ to 0.02, kept at $T = 200$, which ends at $\bar\alpha_T = 0.13$ (a copy of this lab retrained with it gave a precision-like distance of 0.020 and a recall-like distance of 0.022). On these 2D standardised data the damage is small. Explain why two-dimensional standardised data hide a problem that matters for images: what does $\bar\alpha_T = 0.13$ leave in the starting sample?
 

@@ -4,16 +4,18 @@
 <meta name="description" content="从运算本身搭建卷积神经网络：手算并用代码实现一次卷积，逐层计算每一层的代价，讲清让深度变得可训练的残差连接，再把同一套机制用于目标检测、把图像和体数据分割成可测量的表面，以及检查分类器究竟在看什么。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,600;0,9..144,700;1,9..144,300&family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.18.10/dist/katex.min.css" integrity="sha384-rdqqrpVNEfmY6hsVFS50HU5L84tWeMdr4XpF+TJPvLR6e8YxPgRyDzzpawPHMQE6" crossorigin="anonymous">
+<link rel="stylesheet" href="assets/katex.min.css">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 </head><body data-module="3">
 <div id="progress-bar"></div>
 <header id="topbar">
   <a href="../../tutorials/" class="brand">Ran <span>Wei</span></a><span class="sep">/</span>
   <a href="index_ZH.html" class="crumb">AI 系列</a><span class="sep">/</span><span class="crumb crumb-now">模块 3</span>
   <div class="module-dropdown" id="moduleDropdown">
-    <button class="badge" type="button" aria-haspopup="true" aria-expanded="false">模块 3 / 10</button>
-    <div class="dropdown-menu">
+    <button class="badge" type="button" aria-controls="moduleMenu" aria-expanded="false">模块 3 / 10</button>
+    <div class="dropdown-menu" id="moduleMenu">
+      <a href="index_ZH.html">系列总览</a>
 <a href="module_01_ZH.html">1 &mdash; 机器学习基础</a>
 <a href="module_02_ZH.html">2 &mdash; 神经网络与反向传播</a>
 <a href="module_03_ZH.html" class="active">3 &mdash; 卷积神经网络</a>
@@ -26,13 +28,14 @@
 <a href="module_10_ZH.html">10 &mdash; 推理与部署服务</a>
     </div>
   </div>
+  <button id="contents-toggle" type="button" aria-controls="sidebar" aria-expanded="false">目录</button>
   <a href="module_03_EN.html" class="lang-switch" hreflang="en">English</a>
 </header>
 <div id="layout">
   <aside id="sidebar">
     <div class="side-progress"><div class="side-progress-label">进度: <span class="side-progress-n">0</span>/5 次已完成</div><div class="side-progress-bar"><span></span></div></div>
     <div class="sidebar-label">目录</div>
-    <nav><div class="side-group">概念</div><a href="#s1"><span class="num">1</span><span class="side-t">图像不是向量</span></a><a href="#s2"><span class="num">2</span><span class="side-t">卷积运算</span></a><a href="#s3"><span class="num">3</span><span class="side-t">输出尺寸、填充、步长、空洞与感受野</span></a><a href="#s4"><span class="num">4</span><span class="side-t">通道、参数与 FLOPs</span></a><a href="#s5"><span class="num">5</span><span class="side-t">池化、下采样与不变性</span></a><a href="#s6"><span class="num">6</span><span class="side-t">更廉价的卷积：1 × 1、分组与深度可分离</span></a><a href="#s7"><span class="num">7</span><span class="side-t">经典架构：LeNet、AlexNet、VGG 与 Inception</span></a><a href="#s8"><span class="num">8</span><span class="side-t">残差网络</span></a><a href="#s9"><span class="num">9</span><span class="side-t">高效与现代 CNN，以及视觉 Transformer 的位置</span></a><a href="#s10"><span class="num">10</span><span class="side-t">训练 CNN：数据增强、归一化与迁移学习</span></a><a href="#s11"><span class="num">11</span><span class="side-t">目标检测：边界框、锚框、IoU 与 NMS</span></a><a href="#s12"><span class="num">12</span><span class="side-t">分割：FCN、转置卷积、U-Net 与 Dice</span></a><a href="#s13"><span class="num">13</span><span class="side-t">信号与体数据：一维和三维卷积，以及从掩码到曲面</span></a><a href="#s14"><span class="num">14</span><span class="side-t">看进网络内部：滤波器、显著图与 Grad-CAM</span></a><a href="#wrong"><span class="num">15</span><span class="side-t">常见问题与排查</span></a><div class="side-group">实验</div><a href="#lab1"><span class="num">16</span><span class="side-t">实验 1 — 从零实现卷积</span></a><a href="#lab2"><span class="num">17</span><span class="side-t">实验 2 — CNN 对 MLP：归纳偏置换来了什么</span></a><a href="#lab3"><span class="num">18</span><span class="side-t">实验 3 — ResNet 内部：计数、感受野与深度</span></a><a href="#lab4"><span class="num">19</span><span class="side-t">实验 4 — 逐层看迁移学习</span></a><a href="#lab5"><span class="num">20</span><span class="side-t">实验 5 — 合成图像上的 U-Net 分割，以及从掩码到测量</span></a><a href="#lab6"><span class="num">21</span><span class="side-t">实验 6 — Grad-CAM 识破捷径</span></a><div class="side-group">练习</div><a href="#exercises"><span class="num">22</span><span class="side-t">练习</span></a><a href="#quiz"><span class="num">23</span><span class="side-t">自测题</span></a><div class="side-group">总结</div><a href="#reading"><span class="num">24</span><span class="side-t">论文导读</span></a><a href="#summary"><span class="num">25</span><span class="side-t">小结</span></a><a href="#terms"><span class="num">26</span><span class="side-t">关键术语</span></a><a href="#refs"><span class="num">27</span><span class="side-t">参考文献</span></a></nav>
+    <nav aria-label="目录"><a href="#plan">学习计划</a><div class="side-group">概念</div><a href="#s1"><span class="num">1</span><span class="side-t">图像不是向量</span></a><a href="#s2"><span class="num">2</span><span class="side-t">卷积运算</span></a><a href="#s3"><span class="num">3</span><span class="side-t">输出尺寸、填充、步长、空洞与感受野</span></a><a href="#s4"><span class="num">4</span><span class="side-t">通道、参数与 FLOPs</span></a><a href="#s5"><span class="num">5</span><span class="side-t">池化、下采样与不变性</span></a><a href="#s6"><span class="num">6</span><span class="side-t">更廉价的卷积：1 × 1、分组与深度可分离</span></a><a href="#s7"><span class="num">7</span><span class="side-t">经典架构：LeNet、AlexNet、VGG 与 Inception</span></a><a href="#s8"><span class="num">8</span><span class="side-t">残差网络</span></a><a href="#s9"><span class="num">9</span><span class="side-t">高效与现代 CNN，以及视觉 Transformer 的位置</span></a><a href="#s10"><span class="num">10</span><span class="side-t">训练 CNN：数据增强、归一化与迁移学习</span></a><a href="#s11"><span class="num">11</span><span class="side-t">目标检测：边界框、锚框、IoU 与 NMS</span></a><a href="#s12"><span class="num">12</span><span class="side-t">分割：FCN、转置卷积、U-Net 与 Dice</span></a><a href="#s13"><span class="num">13</span><span class="side-t">信号与体数据：一维和三维卷积，以及从掩码到曲面</span></a><a href="#s14"><span class="num">14</span><span class="side-t">看进网络内部：滤波器、显著图与 Grad-CAM</span></a><a href="#wrong"><span class="num">15</span><span class="side-t">常见问题与排查</span></a><div class="side-group">实验</div><a href="#lab1"><span class="num">16</span><span class="side-t">实验 1 — 从零实现卷积</span></a><a href="#lab2"><span class="num">17</span><span class="side-t">实验 2 — CNN 对 MLP：归纳偏置换来了什么</span></a><a href="#lab3"><span class="num">18</span><span class="side-t">实验 3 — ResNet 内部：计数、感受野与深度</span></a><a href="#lab4"><span class="num">19</span><span class="side-t">实验 4 — 逐层看迁移学习</span></a><a href="#lab5"><span class="num">20</span><span class="side-t">实验 5 — 合成图像上的 U-Net 分割，以及从掩码到测量</span></a><a href="#lab6"><span class="num">21</span><span class="side-t">实验 6 — Grad-CAM 识破捷径</span></a><div class="side-group">练习</div><a href="#exercises"><span class="num">22</span><span class="side-t">练习</span></a><a href="#quiz"><span class="num">23</span><span class="side-t">自测题</span></a><div class="side-group">总结</div><a href="#reading"><span class="num">24</span><span class="side-t">论文导读</span></a><a href="#summary"><span class="num">25</span><span class="side-t">小结</span></a><a href="#terms"><span class="num">26</span><span class="side-t">关键术语</span></a><a href="#refs"><span class="num">27</span><span class="side-t">参考文献</span></a></nav>
   </aside>
   <main id="main">
     <div class="module-hero">
@@ -44,7 +47,8 @@
 <section class="glance">
 <div class="glance-col"><h3 class="glance-h">学完本模块，你能够</h3><ul class="outcomes"><li>在一张小图像上手算二维卷积（在深度学习中实为互相关），用显式循环和 im2col 在 NumPy 中实现它，并与 <code>torch.nn.functional.conv2d</code> 的结果在浮点舍入误差内一致。</li><li>对任意填充、步长和空洞推导输出尺寸 <span class="math-i">\lfloor (H + 2p - d(k-1) - 1)/s \rfloor + 1</span>，逐层计算网络的感受野，并解释为什么有效感受野更小。</li><li>计算标准卷积、<span class="math-i">1 \times 1</span> 卷积、分组卷积和深度可分离卷积的参数量、乘加运算次数、FLOPs 与激活内存，并判断一篇论文的“FLOPs”采用的是哪种约定。</li><li>推导恒等捷径为何能让深层网络中的梯度不消失，并复现 55 层朴素网络的退化现象及其残差修复。</li><li>说出 LeNet、AlexNet、VGG、Inception、ResNet、DenseNet、MobileNet、EfficientNet 和 ConvNeXt 各自贡献的那一个核心思想，核对它们的标志性参数量，并说明视觉 Transformer 与它们的相对位置。</li><li>为小数据集选择保持标签不变的数据增强、适合 batch 大小的归一化方式以及迁移策略（保留哪些层，线性探测还是微调），并用测量结果说明每一项选择的理由。</li><li>手算交并比、非极大值抑制和平均精度，并解释锚框、焦点损失以及单阶段与两阶段检测器的区别。</li><li>训练一个 U-Net，用 Dice 系数和交并比（<span class="math-i">D = 2J/(1 + J)</span>）评估它，并把预测掩码转换成面积、周长、体积和表面积的测量值，同时说明这些测量的偏差。</li><li>按定义计算 Grad-CAM，用它揭示一个依赖虚假线索的分类器，并说明这类图无法说明什么。</li><li>估算一维和三维卷积网络的参数量、计算量与内存，包括三维模型为什么要在图像块上训练并使用组归一化。</li></ul></div>
 <div class="glance-col"><h3 class="glance-h">预备知识</h3><ul><li>第 1 模块：监督学习的设定，由最大似然得到的交叉熵，训练/验证/测试集划分与数据泄漏，以及偏差-方差分解。</li><li>第 2 模块：MLP，矩阵形式的反向传播，He 初始化，Adam 与 AdamW 及学习率调度，批归一化与层归一化，以及先让模型过拟合一个 batch 的调试习惯。</li><li>线性代数：矩阵-向量乘积，转置，以及稀疏矩阵和带状矩阵。</li><li>微积分：偏导数，以及对带下标求和的链式法则。</li><li>Python：NumPy 切片与广播，PyTorch 的 <code>nn.Module</code>，以及第 2 模块第 13 节的训练循环。</li></ul>
-<h3 class="glance-h">所需环境</h3><ul><li>Python 3.11 或更高版本。</li><li>PyTorch 2.x；CPU 版本即可。</li><li>NumPy。</li><li>SciPy（<code>scipy.signal</code>、<code>scipy.ndimage</code>、<code>scipy.special</code>）。</li><li>scikit-learn，用于 <code>load_digits</code> 和 <code>train_test_split</code>；无需下载任何数据。</li><li>matplotlib，以及随其安装的 <code>contourpy</code>（用于 marching squares）。</li><li>可选：scikit-image，用于练习 14 中的移动立方体算法步骤。</li><li>可选，用于实验 4 中一个只展示、不运行的扩展：<code>torchvision</code>，以及 44.7 MB 的 ResNet-18 权重下载。</li><li>可选，用于实验 3 中一个只展示、不运行的扩展：CIFAR-10 数据集（约 170 MB，通过 <code>torchvision</code> 获取）以及 Google Colab 上的免费 GPU。</li></ul></div>
+<h3 class="glance-h">所需环境</h3><ul><li>Python 3.11 或更高版本。</li><li>PyTorch 2.x；CPU 版本即可。</li><li>NumPy。</li><li>SciPy（<code>scipy.signal</code>、<code>scipy.ndimage</code>、<code>scipy.special</code>）。</li><li>scikit-learn，用于 <code>load_digits</code> 和 <code>train_test_split</code>；无需下载任何数据。</li><li>matplotlib，以及随其安装的 <code>contourpy</code>（用于 marching squares）。</li><li>可选：scikit-image，用于练习 14 中的移动立方体算法步骤。</li><li>可选，用于实验 4 中一个只展示、不运行的扩展：<code>torchvision</code>，以及 44.7 MB 的 ResNet-18 权重下载。</li><li>可选，用于实验 3 中一个只展示、不运行的扩展：CIFAR-10 数据集（约 170 MB，通过 <code>torchvision</code> 获取）以及 Google Colab 上的免费 GPU。</li></ul>
+<p class="lab-links"><a href="index_ZH.html#setup">配置环境</a> · <a href="ai-labs.zip">下载全部实验代码（ZIP）</a></p></div>
 </section>
 <section class="plan" id="plan"><div class="plan-head"><h2 class="plan-title">学习计划</h2><span class="plan-total">10 小时 16 分钟</span></div><p class="plan-lead">分五次学习，计划活动约十小时。计入推导、重复实验和复习后，请预留 10–15 小时。每完成一次学习就勾选一次；进度保存在本浏览器中。</p><div class="sessions"><div class="session" data-session="1"><div class="session-head"><span class="session-n">第 1 次</span><span class="session-min">2 小时 8 分钟</span></div><div class="session-title">动手算卷积</div><ul class="acts"><li class="act act-read"><span class="act-kind">阅读</span><span class="act-what"><a href="#s1">阅读第 1–2 节并配合卷积探索器：为什么图像需要专门的架构，以及卷积运算。</a></span><span class="act-min">33</span></li><li class="act act-lab"><span class="act-kind">实验</span><span class="act-what"><a href="#lab1">实验 1，步骤 1–4：用显式循环实现卷积，手工核对，与 SciPy 对照，并检验平移等变性。</a></span><span class="act-min">12</span></li><li class="act act-read"><span class="act-kind">阅读</span><span class="act-what"><a href="#s3">阅读第 3 节并配合感受野构建器：输出尺寸、填充、步长、空洞与感受野。</a></span><span class="act-min">18</span></li><li class="act act-exercises"><span class="act-kind">练习</span><span class="act-what"><a href="#e1">练习 1：输出尺寸，以及窗口永远读不到的那些行。</a></span><span class="act-min">10</span></li><li class="act act-read"><span class="act-kind">阅读</span><span class="act-what"><a href="#s4">阅读第 4 节：通道、参数、MAC 与 FLOPs。</a></span><span class="act-min">17</span></li><li class="act act-lab"><span class="act-kind">实验</span><span class="act-what"><a href="#lab1">实验 1，步骤 5–8：逐一对照 PyTorch 检验各种填充、步长和空洞，im2col，以及循环实现的代价。</a></span><span class="act-min">18</span></li><li class="act act-exercises"><span class="act-kind">练习</span><span class="act-what"><a href="#e2">练习 2–3：得到 <span class="math-i">9 \times 9</span> 感受野的三种方式，以及 ResNet-18 的感受野。</a></span><span class="act-min">20</span></li></ul><label class="session-done"><input type="checkbox" data-key="ai-series:m03:s1"> 已完成</label></div>
 <div class="session" data-session="2"><div class="session-head"><span class="session-n">第 2 次</span><span class="session-min">1 小时 55 分钟</span></div><div class="session-title">池化、更廉价的卷积与经典网络</div><ul class="acts"><li class="act act-read"><span class="act-kind">阅读</span><span class="act-what"><a href="#s5">阅读第 5–6 节：池化与不变性，然后是 <span class="math-i">1 \times 1</span> 卷积、分组卷积和深度可分离卷积。</a></span><span class="act-min">27</span></li><li class="act act-exercises"><span class="act-kind">练习</span><span class="act-what"><a href="#e5">练习 5：深度可分离层的代价比，以及为什么更大的逐通道卷积核很便宜。</a></span><span class="act-min">10</span></li><li class="act act-lab"><span class="act-kind">实验</span><span class="act-what"><a href="#lab2">实验 2：参数量相同的 CNN 与 MLP 对比，使用像素置换、平移和整体移位后的数字图像。</a></span><span class="act-min">30</span></li><li class="act act-exercises"><span class="act-kind">练习</span><span class="act-what"><a href="#e4">练习 4：为什么在实验 2 中全局平均池化优于展平输出头。</a></span><span class="act-min">5</span></li><li class="act act-read"><span class="act-kind">阅读</span><span class="act-what"><a href="#s7">阅读第 7–8 节：从 LeNet 到 Inception 的经典架构，然后是残差网络。</a></span><span class="act-min">33</span></li><li class="act act-exercises"><span class="act-kind">练习</span><span class="act-what"><a href="#e6">练习 6：原始残差块中的梯度。</a></span><span class="act-min">10</span></li></ul><label class="session-done"><input type="checkbox" data-key="ai-series:m03:s2"> 已完成</label></div>
@@ -1507,22 +1511,22 @@ MACs: convolutions 15.35 G, dense 0.12 G
 <p>这就是<strong>混叠</strong>（aliasing），与信号处理中的情形一样：对包含高于新采样率一半的频率的信号做子采样，会把这些频率折叠成虚假的低频，因此结果取决于采样点落在哪里。经典的补救办法是在子采样之前做低通滤波。Zhang（2019）在每个步长运算之前做模糊（“抗混叠”池化），并报告输出对平移更稳定；Azulay 和 Weiss（2019）记录了现代 CNN 的预测会在一个像素的平移下发生变化。</p>
 <p><a href="#lab2">实验 2</a> 在 8 × 8 的数字上测量了这一效应。带有两个 2 × 2 最大池化和展平加全连接头部的 CNN，在居中的测试图像上得分约为 98.4%，在它们向右移动一个像素后约为 66%；同样大小的 MLP 则从约 97% 降到 44%。在随机放置于 16 × 16 画布上的数字上，同样的卷积加上第三层，用 GAP 时达到约 93%，用展平头部时为 89%（图 3.6 对比了这两种头部）。等变的层本身并不能造出不变的分类器：由头部和训练数据决定。</p>
 <h3>为什么要下采样</h3>
-<p>每次把 <span class="math-i">H</span> 和 <span class="math-i">W</span> 减半，之后每一层的 FLOPs 都减少为 1/4（<a href="#s4">第 4 节</a>）。它使跳距加倍，所以后面的层让感受野增长得快一倍（<a href="#s3">第 3 节</a>）。此外，通常的做法是在 <span class="math-i">H</span> 和 <span class="math-i">W</span> 减半的同时把 <span class="math-i">C</span> 加倍，这使各阶段每层的计算量大致保持不变，因为 <span class="math-i">C</span> 加倍使 <span class="math-i">C_{\text{in}} C_{\text{out}}</span> 乘以 4，而特征图减半使 <span class="math-i">H_{\text{out}} W_{\text{out}}</span> 除以 4。</p>
-<div class="worked"><div class="worked-label">例题详解</div><div class="worked-title">各阶段计算量不变</div>
+<p>把 <span class="math-i">H</span> 和 <span class="math-i">W</span> 减半，若卷积核尺寸和通道数保持不变，稠密卷积的 MAC 次数就降为原来的四分之一（<a href="#s4">第 4 节</a>）。跳距加倍，后续卷积在卷积核和空洞率不变时，对感受野的增量也加倍（<a href="#s3">第 3 节</a>）。常见的设计是在把 <span class="math-i">H</span> 和 <span class="math-i">W</span> 减半的同时把 <span class="math-i">C</span> 加倍。对阶段内部的卷积，<span class="math-i">C_{\text{in}} C_{\text{out}}</span> 乘以 4，<span class="math-i">H_{\text{out}} W_{\text{out}}</span> 除以 4。</p>
+<div class="worked"><div class="worked-label">例题详解</div><div class="worked-title">各阶段的第二个卷积计算量相同</div>
 <p>SmallResNet（<a href="#s8">第 8 节</a>）在 32 × 32 输入上的各个阶段为：32 × 32 配 32 个通道，16 × 16 配 64 个，8 × 8 配 128 个，4 × 4 配 256 个。每个阶段的第二个卷积，即从 <span class="math-i">C</span> 到 <span class="math-i">C</span> 通道的 3 × 3 卷积，代价为</p>
 <div class="math-d">9 \cdot 32 \cdot 32 \cdot 32 \cdot 32 = 9 \cdot 64 \cdot 64 \cdot 16 \cdot 16
 = 9 \cdot 128 \cdot 128 \cdot 8 \cdot 8 = 9 \cdot 256 \cdot 256 \cdot 4 \cdot 4
-= 9{,}437{,}184 \text{ 次 MAC。}</div>
-<p>VGG-16 呈现同样的规律：conv1_2、conv2_2、conv3_2 和 conv4_2 的代价都是 1.85 G 次 MAC。</p>
+= 9{,}437{,}184 \text{ 次 MAC}.</div>
+<p>VGG-16 的前四个阶段也有同样的规律。<code>conv1_2</code>、<code>conv2_2</code>、<code>conv3_2</code> 和 <code>conv4_2</code> 各需约 18.5 亿次 MAC。一个阶段的总计算量还取决于过渡层和层数。</p>
 </div>
 <div class="callout keyidea"><div class="callout-label">核心思想</div>
-<p>池化和跨步换来计算量和感受野；平移不变性它们只能近似地换来，换来多少由头部和数据决定。</p>
+<p>池化和带步长的下采样让后续卷积能用更少的空间位置覆盖更大范围。平移不变性还取决于输出头和训练数据。</p>
 </div>
 <div class="check"><div class="check-label">检验理解</div>
 <p>在 2 × 2 最大池化的反向传播中，梯度去了哪里？</p>
 </div>
 <details class="answer"><summary>查看答案</summary><div class="details-body">
-<p>完全送到持有每个窗口最大值的位置；其余三个位置得到零。</p>
+<p>若最大值唯一，这个窗口的全部上游梯度都会传给最大值所在的位置。若有并列，记录单个索引的最大池化会把梯度传给选中的位置。来自重叠窗口的贡献要相加。</p>
 </div></details>
 <div class="check"><div class="check-label">检验理解</div>
 <p>一个以全局平均池化结尾的网络在 32 × 32 的图像上训练，现在输入 48 × 48 的图像。它能运行吗？你能相信它的答案吗？</p>
@@ -1539,7 +1543,7 @@ MACs: convolutions 15.35 G, dense 0.12 G
 <div class="math-d">Y_{c,i,j} = b_c + \sum_{c'=1}^{C_{\text{in}}} W_{c,c'}\, X_{c',i,j}.</div>
 <p>在每个位置上，长度为 <span class="math-i">C_{\text{in}}</span> 的通道向量都乘以同一个 <span class="math-i">C_{\text{out}} \times C_{\text{in}}</span> 矩阵 <span class="math-i">\mathbf{W}</span>。<strong>1 × 1 卷积</strong>（1 × 1 convolution）就是在每个像素上独立应用的全连接层，有 <span class="math-i">C_{\text{in}} C_{\text{out}} + C_{\text{out}}</span> 个参数，而且从不看邻居。它有两个用处：以很低的代价改变通道数；后接 ReLU 时，再给每个像素增加一次非线性。Lin 等人（2014）在每个空间卷积之后接一叠这样的层，也就是每个像素上的一个小 MLP（“Network in Network”）；同一篇论文还提出了全局平均池化。</p>
 <h3>瓶颈结构</h3>
-<p>在输出尺寸固定时，<span class="math-i">k \times k</span> 卷积的开销为 <span class="math-i">k^2 C_{\text{in}} C_{\text{out}} H_{\text{out}} W_{\text{out}}</span> 次 MAC，与两个通道数的乘积成正比。把两个通道数都除以 <span class="math-i">r</span>，开销就降为原来的 <span class="math-i">1/r^2</span>。<strong>瓶颈结构</strong>（bottleneck）正是利用了这一点：先用 1 × 1 卷积减少通道，再做昂贵的 <span class="math-i">k \times k</span> 卷积；如果需要恢复宽度，再用第二个 1 × 1 卷积在其后扩张通道。Inception 用瓶颈结构来负担 5 × 5 分支；ResNet-50 及更深的变体在每个块中都用了一个（<a href="#s8">第 8 节</a>）。</p>
+<p>在输出尺寸固定时，<span class="math-i">k \times k</span> 卷积的开销为 <span class="math-i">k^2 C_{\text{in}} C_{\text{out}} H_{\text{out}} W_{\text{out}}</span> 次 MAC，与两个通道数的乘积成正比。把两个通道数都除以 <span class="math-i">r</span>，这个卷积的 MAC 次数就降为原来的 <span class="math-i">1/r^2</span>。<strong>瓶颈结构</strong>（bottleneck）正是利用了这一点：先用 1 × 1 卷积减少通道，再做昂贵的 <span class="math-i">k \times k</span> 卷积；如果需要恢复宽度，再用第二个 1 × 1 卷积在其后扩张通道。Inception 用瓶颈结构降低 5 × 5 分支的代价。ResNet-50 及更深的变体在每个块中都用了一个（<a href="#s8">第 8 节</a>）。</p>
 <div class="worked"><div class="worked-label">例题详解</div><div class="worked-title">inception（3a）的 5 × 5 分支</div>
 <p>GoogLeNet 的模块（3a）读取 192 通道的 28 × 28 特征图，其 5 × 5 分支写出 32 个通道。输出位置共有 <span class="math-i">28 \cdot 28 = 784</span> 个。</p>
 <p>直接计算：<span class="math-i">5 \cdot 5 \cdot 192 \cdot 32 = 153{,}600</span> 个权重，<span class="math-i">153{,}600 \times 784 = 120{,}422{,}400</span> 次 MAC，即 120.4 M。</p>
@@ -1604,7 +1608,7 @@ MACs: convolutions 15.35 G, dense 0.12 G
 </div><figcaption><span class="fig-num">图 3.7</span> <p>inception（3a）模块。四条并行分支从 28 × 28 × 192 的输入出发：一个 1 × 1 卷积到 64 个通道；一个 1 × 1 降维到 96 个通道，再接 3 × 3 卷积到 128 个通道；一个 1 × 1 降维到 16 个通道，再接 5 × 5 卷积到 32 个通道；一个 3 × 3 最大池化，再接 1 × 1 投影到 32 个通道。四路输出沿通道轴拼接成 28 × 28 × 256（64 + 128 + 32 + 32）。图中突出显示了 1 × 1 降维层，并在 5 × 5 分支上标注了降维前后的开销：120.4 M 对 12.4 M 次乘加。</p>
 </figcaption></figure>
 <h3>分组卷积与逐通道卷积</h3>
-<p><strong>分组卷积</strong>（grouped convolution）把 <span class="math-i">C_{\text{in}}</span> 个输入通道分成 <span class="math-i">g</span> 组，给每组配备各自的 <span class="math-i">C_{\text{out}}/g</span> 个滤波器，这些滤波器只读取本组的通道。每个滤波器现在只跨越 <span class="math-i">C_{\text{in}}/g</span> 个通道，所以该层有 <span class="math-i">k^2 C_{\text{in}} C_{\text{out}}/g</span> 个权重，开销是完整层的 <span class="math-i">1/g</span>。AlexNet 的分组层其实是硬件上的拆分：一半滤波器放在两块 GPU 的一块上，只读取同一块 GPU 上的特征图（<a href="#s7">第 7 节</a>）。ResNeXt（Xie 等人，2017）则把分组数本身作为一个设计维度。</p>
+<p><strong>分组卷积</strong>（grouped convolution）把 <span class="math-i">C_{\text{in}}</span> 个输入通道分成 <span class="math-i">g</span> 组，给每组配备各自的 <span class="math-i">C_{\text{out}}/g</span> 个滤波器，这些滤波器只读取本组的通道。每个滤波器现在只跨越 <span class="math-i">C_{\text{in}}/g</span> 个通道，所以该层有 <span class="math-i">k^2 C_{\text{in}} C_{\text{out}}/g</span> 个权重，在输出尺寸相同时，MAC 次数为普通卷积的 <span class="math-i">1/g</span>。输入和输出通道数都必须能被<a href="https://docs.pytorch.org/docs/2.16/generated/torch.nn.Conv2d.html" target="_blank" rel="noopener">分组数</a>整除。AlexNet 的分组反映了硬件分工，两块 GPU 各存放一半滤波器，只读取本机上的特征图（<a href="#s7">第 7 节</a>）。ResNeXt（Xie 等人，2017）则把分组数本身作为一个设计维度。</p>
 <p>在极端情形 <span class="math-i">g = C_{\text{in}} = C_{\text{out}} = C</span> 下，每组只有一个通道。这就是<strong>逐通道卷积</strong>（depthwise convolution）：每个通道一个 <span class="math-i">k \times k</span> 滤波器，共 <span class="math-i">k^2 C</span> 个权重，完全不混合通道。</p>
 <h3>深度可分离卷积</h3>
 <p><strong>深度可分离卷积</strong>（depthwise-separable convolution）把两件事依次完成：先用逐通道 <span class="math-i">k \times k</span> 卷积在空间上对每个通道滤波，再用逐点（1 × 1）卷积混合通道（图 3.8）。把步长放在逐通道层，使两种版本产生相同的输出尺寸，然后数每个输出位置的 MAC：</p>
@@ -2109,7 +2113,7 @@ torch.Size([1, 10])
 <div class="math-d">d = \alpha^\phi, \quad w = \beta^\phi, \quad r = \gamma^\phi
 \qquad\Longrightarrow\qquad
 \text{FLOPs} \propto \left(\alpha\beta^2\gamma^2\right)^\phi,</div>
-<p>约束 <span class="math-i">\alpha\beta^2\gamma^2 \approx 2</span> 使 <span class="math-i">\phi</span> 每增加一个单位，FLOPs 就翻倍。在小的基线 B0 上、<span class="math-i">\phi = 1</span> 时做网格搜索，选定 <span class="math-i">\alpha = 1.2</span>、<span class="math-i">\beta = 1.1</span>、<span class="math-i">\gamma = 1.15</span>；B1 到 B7 以更大的 <span class="math-i">\phi</span> 缩放 B0。EfficientNet-B0 有 530 万个参数，开销 3.9 亿次 FLOPs（在这篇论文中指乘加），它在 ICML 论文的表 2 中达到 76.3% 的 top-1。后来的 arXiv 修订版报告为 77.1%，所以请引用你所引的那个版本的数字。</p>
+<p>约束 <span class="math-i">\alpha\beta^2\gamma^2 \approx 2</span> 意味着 <span class="math-i">\phi</span> 每增加一个单位，计算量大约翻倍。在 B0 上取 <span class="math-i">\phi = 1</span> 做网格搜索，选定 <span class="math-i">\alpha = 1.2</span>、<span class="math-i">\beta = 1.1</span>、<span class="math-i">\gamma = 1.15</span>。B1 到 B7 以更大的 <span class="math-i">\phi</span> 缩放 B0。<a href="https://proceedings.mlr.press/v97/tan19a/tan19a.pdf" target="_blank" rel="noopener">ICML 论文表 2</a> 列出 EfficientNet-B0 有 530 万个参数，开销为 3.9 亿 FLOPs，top-1 准确率为 76.3%。这里把表中一次 FLOP 理解为一次乘加，因为表中 ResNet-152 的 110 亿与 <a href="https://arxiv.org/pdf/1512.03385" target="_blank" rel="noopener">ResNet 论文</a>中的 113 亿相符。<a href="https://arxiv.org/pdf/1905.11946" target="_blank" rel="noopener">后来的修订版</a>报告 B0 的准确率为 77.1%。引用时要注明版本。</p>
 <div class="worked"><div class="worked-label">例题详解</div><div class="worked-title">EfficientNet 的约束</div>
 <p><span class="math-i">\alpha\beta^2\gamma^2 = 1.2 \times 1.1^2 \times 1.15^2 = 1.2 \times 1.21 \times 1.3225 = 1.92</span>，约为 2。在 <span class="math-i">\phi = 3</span> 时，该规则规定深度 <span class="math-i">\times 1.2^3 = 1.73</span>、宽度 <span class="math-i">\times 1.1^3 = 1.33</span>、分辨率 <span class="math-i">\times 1.15^3 = 1.52</span>（224 像素变为约 341），FLOPs 约为 B0 的 <span class="math-i">1.92^3 = 7.1</span> 倍。</p>
 </div>
@@ -2602,9 +2606,9 @@ t_w &amp;= \ln(40/32) = \ln 1.25 = 0.223, &amp; t_h &amp;= \ln(24/32) = \ln 0.75
 </div><figcaption><span class="fig-num">图 3.13</span> <p>三种检测流程的框图。单阶段：骨干网络，在每个锚框上输出类别和框的稠密检测头，NMS。两阶段：骨干网络，区域提议网络，RoI 池化或对齐，分类与框修正，NMS。DETR：骨干网络，Transformer，N 个框预测，以及只在训练中使用的、与真实框之间的匈牙利匹配。</p>
 </figcaption></figure>
 <h3>非极大值抑制</h3>
-<p>检测器会在每个目标周围的许多锚框上触发。<strong>非极大值抑制</strong>（non-maximum suppression，NMS）只保留一个（图 3.12，右）：把框按得分排序；保留得分最高的；删除其余与它同类别且 IoU 超过阈值（常用 0.5）的所有框；再对剩下的最佳框重复这一过程。</p>
+<p>检测器可能在同一目标周围输出多个框。<strong>非极大值抑制</strong>（non-maximum suppression，NMS）用来筛除重叠的检测框（图 3.12，右）。对每个类别，保留得分最高的框，删除其余与它的 IoU 超过阈值的框，再对剩下的框重复操作。同一目标可能仍有多个框保留下来，两个相邻的目标也可能相互抑制。</p>
 <div class="worked"><div class="worked-label">例题详解</div><div class="worked-title">四个框上的 NMS</div>
-<p><span class="math-i">A</span>（得分 0.9）、<span class="math-i">B</span>（0.8）、<span class="math-i">C = (20, 20, 30, 30)</span>（0.7）和 <span class="math-i">D</span>（0.6），其中 <span class="math-i">A</span>、<span class="math-i">B</span>、<span class="math-i">D</span> 同上。阈值为 0.5 时：保留 <span class="math-i">A</span>；删除 <span class="math-i">B</span>（与 <span class="math-i">A</span> 的 IoU 为 0.681）；保留 <span class="math-i">C</span>（与 <span class="math-i">A</span> 的 IoU 为 0）；保留 <span class="math-i">D</span>（与 <span class="math-i">A</span> 为 0.143；<span class="math-i">B</span> 已被删除，所以它与 <span class="math-i">D</span> 的 0.220 不起作用）。结果：<span class="math-i">A</span>、<span class="math-i">C</span>、<span class="math-i">D</span>。阈值为 0.1 时，<span class="math-i">D</span> 与 <span class="math-i">A</span> 的 0.143 超过了阈值，它也被删除：<span class="math-i">A</span>、<span class="math-i">C</span>。</p>
+<p>考虑四个同类框。取 <span class="math-i">A</span>（得分 0.9）、<span class="math-i">B</span>（0.8）、<span class="math-i">C = (20, 20, 30, 30)</span>（0.7）和 <span class="math-i">D</span>（0.6），其中 <span class="math-i">A</span>、<span class="math-i">B</span>、<span class="math-i">D</span> 同上。阈值为 0.5 时，保留 <span class="math-i">A</span>，删除 <span class="math-i">B</span>（与 <span class="math-i">A</span> 的 IoU 为 0.681）。保留 <span class="math-i">C</span>（与 <span class="math-i">A</span> 的 IoU 为 0）和 <span class="math-i">D</span>（与 <span class="math-i">A</span> 的 IoU 为 0.143，与 <span class="math-i">C</span> 的 IoU 为 0）。由于第二个框已被删除，<span class="math-i">B</span> 与 <span class="math-i">D</span> 的 IoU 虽为 0.220，也不影响结果。最终保留 <span class="math-i">A</span>、<span class="math-i">C</span>、<span class="math-i">D</span>。若阈值为 0.1，<span class="math-i">D</span> 与 <span class="math-i">A</span> 的 IoU 也超过阈值，只剩 <span class="math-i">A</span>、<span class="math-i">C</span>。</p>
 </div>
 <p>NMS 在拥挤场景中会失效：如果两个真实框的重叠超过阈值，得分较低的那个会被删掉。<strong>Soft-NMS</strong>（Bodla 等人，2017）不删除重叠的框，而是把它们的得分乘以一个随 IoU 增大而减小的因子。</p>
 <h3>平均精度</h3>
@@ -3014,20 +3018,19 @@ t_w &amp;= \ln(40/32) = \ln 1.25 = 0.223, &amp; t_h &amp;= \ln(24/32) = \ln 0.75
 <div class="math-d">D = \frac{2|P \cap G|}{|P| + |G|} = \frac{2\,\mathrm{TP}}{2\,\mathrm{TP} + \mathrm{FP} + \mathrm{FN}},
 \qquad
 J = \frac{\mathrm{TP}}{\mathrm{TP} + \mathrm{FP} + \mathrm{FN}}.</div>
-<p>二者是绑定在一起的。由第二式，<span class="math-i">\mathrm{TP} + \mathrm{FP} + \mathrm{FN} = \mathrm{TP}/J</span>，所以
-<span class="math-i">2\mathrm{TP} + \mathrm{FP} + \mathrm{FN} = \mathrm{TP}(1 + J)/J</span>，于是</p>
+<p>假设并集非空，记 <span class="math-i">U = \mathrm{TP} + \mathrm{FP} + \mathrm{FN}</span>。Dice 的分母是 <span class="math-i">U + \mathrm{TP}</span>。分子分母同时除以 <span class="math-i">U</span>，即便交集为空也能得到</p>
 <div class="math-d">D = \frac{2J}{1 + J}.</div>
-<p><span class="math-i">D \ge J</span>，而且由于 <span class="math-i">D</span> 随 <span class="math-i">J</span> 单调递增，二者对模型的排序完全相同。只报告其中一个，并说明是哪一个。</p>
+<p><span class="math-i">D \ge J</span>，且 <span class="math-i">D</span> 随 <span class="math-i">J</span> 严格递增。因此对单对掩码或一张合并计数表，两者给出的排序一致。若先逐图打分再取平均，排序却可能逆转。例如，一组 IoU 为 1 和 0，均值 0.5，高于另一组的 0.4 和 0.4。但对应的 Dice 均值分别为 0.5 和约 0.571。报告结果时应同时说明指标和汇总方式。</p>
 <p>要直接以 Dice 为目标训练，把集合换成概率 <span class="math-i">p_i \in [0, 1]</span> 和二值目标 <span class="math-i">g_i</span>。记 <span class="math-i">I = \sum_i p_i g_i</span>，<span class="math-i">P = \sum_i p_i</span>，<span class="math-i">G = \sum_i g_i</span>，<strong>软 Dice 损失</strong>（soft Dice loss）为</p>
-<div class="math-d">\mathcal{L}_{\text{Dice}} = 1 - \frac{2I + \epsilon}{P + G + \epsilon}.</div>
-<p>（Milletari 等人 2016 把分母中的各项取了平方。）由商的求导法则，利用 <span class="math-i">\partial I/\partial p_i = g_i</span> 和 <span class="math-i">\partial P/\partial p_i = 1</span>，</p>
-<div class="math-d">\frac{\partial D}{\partial p_i} = \frac{2 g_i (P + G) - 2I}{(P + G)^2},</div>
-<p>在前景像素上为正，在背景像素上为负。每个梯度都依赖全局的总和，所以这个损失按目标大小做了归一化。Dice 加交叉熵是常用的组合。</p>
+<div class="math-d">\mathcal{L}_{\text{Dice}} = 1-D,\qquad D = \frac{2I + \epsilon}{P + G + \epsilon}.</div>
+<p>取 <span class="math-i">\epsilon &gt; 0</span> 做平滑。<a href="https://arxiv.org/pdf/1606.04797" target="_blank" rel="noopener">Milletari 等人（2016）</a>采用了另一种分母，将各预测值与目标值分别平方后求和。对本课的公式，利用 <span class="math-i">\partial I/\partial p_i = g_i</span> 和 <span class="math-i">\partial P/\partial p_i = 1</span> 应用商的求导法则。</p>
+<div class="math-d">\frac{\partial D}{\partial p_i} = \frac{2 g_i (P + G + \epsilon) - (2I + \epsilon)}{(P + G + \epsilon)^2}.</div>
+<p>平滑项为正时，分数对前景像素的导数为正，对背景像素的导数为负。损失的导数符号恰好相反。每个导数都依赖全局总和。Dice 损失常与交叉熵组合使用。</p>
 <div class="worked"><div class="worked-label">例题详解</div><div class="worked-title">硬 Dice 与软 Dice，以及 IoU</div>
-<p>硬计数 <span class="math-i">\mathrm{TP} = 80</span>，<span class="math-i">\mathrm{FP} = 20</span>，<span class="math-i">\mathrm{FN} = 20</span>：<span class="math-i">D = 160/200 = 0.80</span>，<span class="math-i">J = 80/120 = 0.667</span>，而 <span class="math-i">2(0.667)/1.667 = 0.80</span>，与恒等式一致。</p>
-<p>软的情形，在四个像素上取 <span class="math-i">\mathbf{p} = (0.9, 0.8, 0.3, 0.1)</span>、<span class="math-i">\mathbf{g} = (1, 1, 0, 0)</span>：<span class="math-i">I = 0.9 + 0.8 = 1.7</span>，<span class="math-i">P = 2.1</span>，<span class="math-i">G = 2</span>，所以 <span class="math-i">D = 3.4/4.1 = 0.829</span>，损失为 0.171。<span class="math-i">D</span> 在前景像素上的梯度为 <span class="math-i">(2 \cdot 4.1 - 3.4)/4.1^2 = 4.8/16.81 = +0.286</span>；在背景像素上为 <span class="math-i">-3.4/16.81 = -0.202</span>。</p>
+<p>硬计数取 <span class="math-i">\mathrm{TP} = 80</span>、<span class="math-i">\mathrm{FP} = 20</span>、<span class="math-i">\mathrm{FN} = 20</span>，得 <span class="math-i">D = 160/200 = 0.80</span>、<span class="math-i">J = 80/120 = 2/3</span>，代入恒等式得 <span class="math-i">2J/(1+J) = 0.80</span>，符合预期。</p>
+<p>对软分数，在这个非空例子中取 <span class="math-i">\epsilon = 0</span>。四个像素的预测值和真值为 <span class="math-i">\mathbf{p} = (0.9, 0.8, 0.3, 0.1)</span> 和 <span class="math-i">\mathbf{g} = (1, 1, 0, 0)</span>。由 <span class="math-i">I = 0.9 + 0.8 = 1.7</span>、<span class="math-i">P = 2.1</span>、<span class="math-i">G = 2</span> 得 <span class="math-i">D = 3.4/4.1 \approx 0.829</span>，损失约为 0.171。<span class="math-i">D</span> 对前景像素的导数为 <span class="math-i">(2 \cdot 4.1 - 3.4)/4.1^2 = 4.8/16.81 \approx +0.286</span>，对背景像素的导数为 <span class="math-i">-3.4/16.81 \approx -0.202</span>。</p>
 </div>
-<p>背景通常占绝大多数。256 × 256 图像中一个 20 × 20 的目标只占像素的 <span class="math-i">400/65{,}536 = 0.61\%</span>，所以全部预测为背景能得到 99.4% 的像素精度，而 Dice 为 0。应当按类别报告 Dice 或 IoU。空掩码带来相反的问题：预测和真值中都没有前景时，Dice 为 <span class="math-i">0/0</span>。<span class="math-i">\epsilon</span> 项把它定义为 1，在整个 batch 上计算 Dice 则能避开它；无论哪种做法，都要说明没有目标的图像是如何计分的。</p>
+<p>背景通常占绝大多数。256 × 256 图像中一个 20 × 20 的目标只占像素的 <span class="math-i">400/65{,}536 = 0.61\%</span>，所以全部预测为背景能得到 99.4% 的像素精度，而 Dice 为 0。应当按类别报告 Dice 或 IoU。预测和真值中都没有前景时，硬 Dice 的公式给出 <span class="math-i">0/0</span>。在分子分母中同时加上 <span class="math-i">\epsilon</span>，会把分数定义为 1。只有批次里至少有一处预测或标注的前景时，合并批次内的计数才能避免分母为零。应说明如何处理空掩码。</p>
 <p>U-Net 是生物医学分割的标准架构。它的输出是一张标签掩码，正是网格化步骤所需要的输入：等值面算法把它变成一个曲面，就可以测量体积和面积，<a href="#s13">第 13 节</a>就是这样做的，并给出了它的误差预算。</p>
 <div class="callout keyidea"><div class="callout-label">核心思想</div>
 <p>分割就是为了上下文而下采样、为了位置而上采样；U-Net 的跳跃连接恢复边界，而说明目标是否被找到的是 Dice，不是像素精度。</p>
@@ -8051,13 +8054,14 @@ plain networks at the lower peaks, seed 0: final train loss / test accuracy
 peak 0.03:   19 layers 0.93 / 0.64   55 layers 1.66 / 0.32
 peak 0.02:   19 layers 0.88 / 0.68   55 layers 1.91 / 0.27
 </code></pre></div>
-<p>峰值为 0.05 时，三个种子的最终训练损失为 0.1 到 0.3；在 0.03 和 0.02 时，三个都在 0.04 到 0.09 之间，测试精度为 96% 到 98%，与较浅的残差网络处于同一水平。降低学习率救不了朴素网络：在第二个循环中，峰值为 0.03 和 0.02 时，它们 19 层的训练损失仍约为 0.9，55 层的为 1.7 到 1.9，测试精度为 0.27 到 0.68。退化是架构的属性，而不是某一个学习率的属性。捷径使深度变得可训练；适中的峰值学习率、预热或零初始化的分支缩放因子（动手试试第 2 项）使很深的网络变得稳定。</p>
+<p>在上面这次实验中，峰值学习率为 0.05 时，三个种子下残差网络的最终训练损失在 0.105 到 0.322 之间。将峰值降至 0.03 或 0.02，六次运行的损失都落在 0.044 到 0.084 之间，测试准确率约为 96% 到 98%。对朴素网络，第二个循环只测试了种子 0。在这两个较低的峰值下，19 层网络的训练损失约为 0.9，55 层网络的为 1.66 和 1.91。可见在这些设置下，仅降低学习率仍未解决深层朴素网络的优化困难。</p>
+<p>不妨把<strong>模型结构</strong>和<strong>峰值学习率</strong>作为两个独立因素来比较。在 macOS 上用 PyTorch 2.16.0 重跑实验，峰值为 0.03、种子为 0 时，55 层朴素网络的训练损失为 2.02，残差网络为 0.058。两次实验都显示出明显差距，但具体数值会变。要判断预热或分支缩放参数的零初始化有何作用，需要分别改变这些因素（见下文拓展练习 2）。</p>
 <h3>你应该看到什么</h3>
 <ul>
 <li>每个钩子计数都与<a href="#s4">第 4 节</a>的公式和<a href="#s8">第 8 节</a>的示例一致：1,228,970 个参数和 63,801,856 次 MAC。当手算的计数与记住的数字不一致时，以代码打印的计数为准。</li>
 <li>递推式给出的 49 恰好是非零梯度的范围。大部分梯度集中在中间，所以有效感受野远小于理论感受野。</li>
 <li>不做归一化时，朴素网络的梯度随深度几何级数地消失。只加批归一化时，深的朴素网络的梯度反而爆炸。恒等捷径在两种情况下都使它保持在 1 的量级。</li>
-<li>更深的朴素网络训练损失更高，这是优化的失败而不是过拟合；在 55 层时，它几乎没有离开随机猜测水平（ln 10 = 2.30）。残差版本在 7 层和 19 层时达到约 0.04；在 55 层时，它们需要更低的峰值学习率（0.03 或 0.02）才能降到 0.04–0.08，而所试的任何学习率都救不了朴素网络。</li>
+<li>更深的朴素网络训练损失更高，这是优化的失败而不是过拟合；在 55 层时，它几乎没有离开随机猜测水平（ln 10 = 2.30）。残差版本在 7 层和 19 层时达到约 0.04；在 55 层时，在上表所示的实验中，把峰值学习率降至 0.03 或 0.02 后，残差网络的训练损失降到 0.044–0.084。朴素网络在这两种设置下的训练损失都更高。</li>
 </ul>
 <h3>动手试试</h3>
 <ol>
@@ -8698,11 +8702,11 @@ fig.suptitle(&quot;Validation images: input, target and the two U-Nets' predicti
 plt.tight_layout()
 plt.show()
 </code></pre>
-<h3>步骤 6：Dice 与 IoU 给出相同的排序</h3>
-<p>对单张图像，记 <span class="math-i">a = |P \cap T|</span>，则 <span class="math-i">|P| + |T| = a + u</span>，其中 <span class="math-i">u = |P \cup T|</span>（因为
+<h3>步骤 6：Dice 与 IoU 何时给出相同的排序</h3>
+<p>对并集非空的单张图像，记 <span class="math-i">a = |P \cap T|</span>，则 <span class="math-i">|P| + |T| = a + u</span>，其中 <span class="math-i">u = |P \cup T|</span>（因为
 <span class="math-i">|P| + |T| = |P \cup T| + |P \cap T|</span>），所以 <span class="math-i">\text{Dice} = 2a/(a + u)</span>，<span class="math-i">\text{IoU} = a/u</span>。代入 <span class="math-i">a = \text{IoU} \cdot u</span> 得</p>
 <div class="math-d">\text{Dice} = \frac{2\,\text{IoU}\cdot u}{\text{IoU}\cdot u + u} = \frac{2\,\text{IoU}}{1 + \text{IoU}}.</div>
-<p>这一关系是单调的，所以两个指标对任何一组模型的排序都完全相同；它们只在尺度上不同，Dice 较大。下面的检查在逐张图像上以及对汇总的那一对数值，用数值验证这个恒等式。报告其中一个即可，要说明是哪一个，并且不要把一篇论文的 Dice 和另一篇论文的 IoU 相比较。</p>
+<p>该变换严格递增，所以在单张图像上或合并计数后，Dice 和 IoU 给出的排序相同。下面的代码检验这两种情形，跳过并集为空的图像。Dice 不小于 IoU。若对逐图分数求平均，排序可能改变（<a href="#s12">第 12 节</a>）。报告时应说明指标和汇总方式。</p>
 <figure class="lab-plot"><img src="assets/plots/m03-lab5-b7-2.png" alt="上方代码生成的图" loading="lazy"><figcaption>上方代码生成的图</figcaption></figure>
 <pre><code class="language-python">pred = predict(models[True], Xva) &gt; 0.5
 per_image = []
@@ -8721,7 +8725,7 @@ print(f&quot;pooled: Dice {d_all:.4f}, IoU {j_all:.4f}, &quot;
 pooled: Dice 0.9651, IoU 0.9325, 2 IoU/(1+IoU) = 0.9651
 </code></pre></div>
 <h3>步骤 7：连通分量与孤立圆</h3>
-<p>为了测量物体，用 <code>ndi.label</code> 把二值预测分成若干<strong>连通分量</strong>（connected components），它给每一组相互接触的前景像素分配一个整数。对验证集中的每个孤立真实圆，与之匹配的预测是包含该圆中心像素的那个连通分量。如果圆的中心在预测中是背景，就记为漏检。接着做两项测量，每项都除以真实圆的精确值，所以 1.0 表示无偏：</p>
+<p>为了测量物体，用 <code>ndi.label</code> 把二值预测分成若干<strong>连通分量</strong>（connected components），它给每一组相互接触的前景像素分配一个整数。对验证集中的每个孤立真实圆，与之匹配的预测是包含该圆中心像素的那个连通分量。如果圆的中心在预测中是背景，就记为漏检。接着做两项测量，每项都除以真实圆的精确值。比值为 1.0 表示这一次测量与真值恰好相同。</p>
 <ul>
 <li><strong>面积</strong>是连通分量的像素数，与 <span class="math-i">\pi r^2</span> 比较。</li>
 <li><strong>周长</strong>用两种方式测量。(a) 前景与背景之间的像素边的数目，这是测量掩码边界最粗糙的方法。(b) <em>预测概率</em>在 0.5 处的等值线长度，由 <code>contourpy</code> 用移动正方形算法（marching squares）计算，它是移动立方体算法的二维版本：沿每个格子的边插值，找出概率穿过 0.5 的位置，再把这些交点连成折线。在连通分量周围两像素宽的边缘之外，概率图被置零，使等值线只属于这一个连通分量。两者都与 <span class="math-i">2\pi r</span> 比较。</li>
@@ -8771,9 +8775,9 @@ pixel-edge perimeter / (2 pi r)    mean 1.266  sd 0.035
 iso-contour perimeter / (2 pi r)   mean 1.033  sd 0.017
 </code></pre></div>
 <figure class="lab-plot"><img src="assets/plots/m03-lab5-b9-3.png" alt="上方代码生成的图" loading="lazy"><figcaption>上方代码生成的图</figcaption></figure>
-<p>面积比的标准差只有百分之几，这是测量的<em>方差</em>：一个圆的预测面积与另一个圆相差多少。周长比的均值则是<em>偏差</em>：对像素边周长，偏差约为 27%，网络做什么都改变不了它。这是模块 01 的误差分解以一种可测量的形式出现，也是第 8 步的由来。</p>
+<p>标准差 0.029 描述面积比的离散程度，方差则是它的平方。对检测到的 160 个圆，面积比的均值为 0.999，接近 1。像素边周长比的均值为 1.266，对应的平均相对误差为 26.6%。这个数字混合了分割误差和测量误差。为了区分两者，第 8 步直接测量理想圆盘。</p>
 <h3>步骤 8：为什么像素边周长长了 27%</h3>
-<p>取任何网络所能给出的最好掩码：一个理想的数字圆盘，即中心落在半径为 <span class="math-i">r</span> 的圆内的所有像素。它的像素边周长是一段阶梯的长度。逼近一条曲线的阶梯，覆盖的水平和垂直范围与曲线相同，所以它的长度是这些范围之和，而不是弧长：在四分之一圆上是 <span class="math-i">2r</span>，在整个圆上是 <span class="math-i">8r</span>，而弧长是 <span class="math-i">2\pi r</span>。比值在每个半径下都是 <span class="math-i">4/\pi = 1.273</span>，无论网格多细。因此在<em>任何</em>分辨率下，数边都有 27% 的偏差；这是度量本身的性质，而不是图像的性质。</p>
+<p>理想的数字圆盘包含中心落在半径为 <span class="math-i">r</span> 的圆内的像素。每个被占据的行贡献两条竖直边，每个被占据的列贡献两条水平边。若圆盘没有被裁切，占据 <span class="math-i">R</span> 行、<span class="math-i">C</span> 列，则以像素为单位的边长总和为 <span class="math-i">2(R+C)</span>。分辨率足够高时，<span class="math-i">R</span> 和 <span class="math-i">C</span> 都接近 <span class="math-i">2r</span>。将由此得到的 <span class="math-i">8r</span> 与真实周长 <span class="math-i">2\pi r</span> 相比，随着分辨率提高，比值趋于 <span class="math-i">4/\pi \approx 1.273</span>。在有限分辨率下，计数可能随圆心位置和半径变化。下面四个例子的行数和列数都恰好等于直径。</p>
 <p>下面的测试使用半径为 4、8、16 和 24、带亚像素偏移的圆盘，以及三种边界度量：像素边，二值掩码上的移动正方形算法（水平 0.5），以及在用标准差为 1 的高斯核模糊后的掩码上的移动正方形算法，网络输出的平滑概率图就是这个样子。</p>
 <pre><code class="language-python">def disc(r, size=128, offset=(0.3, 0.4)):
     c = size / 2 + np.array(offset)
@@ -8810,8 +8814,8 @@ for r in (4, 8, 16, 24):
 <ul>
 <li><strong>阈值做不了这项任务。</strong> 最佳全局阈值（0.40）在验证图像上达到 Dice 0.641、IoU 0.471，它的训练 Dice（0.662）也好不到哪去，所以这是方法本身的极限，而不是过拟合。像素的强度无法说明它所属的物体是不是圆的。U-Net 达到 Dice 0.965，是因为它的瓶颈单元各自看到的图像区域比一个物体还大，所以能计算形状。</li>
 <li><strong>跳跃连接对边界的影响大于对整体的影响。</strong> 有跳跃连接时：Dice 0.965，IoU 0.933，边界带准确率 0.950。没有时：0.952、0.908、0.920。整体 Dice 变化 1.3 个点，边界带准确率变化 3.0 个点；边界带上的差距在每个报告的轮次都可见，而汇总的 Dice 并非如此（带跳跃连接的模型在第 6 轮甚至跌到 0.836，当时学习率仍很高，之后又恢复了）。Dice 被物体内部所主导，而两个模型在内部都是对的。单靠解码器无法恢复在 8 × 8 瓶颈中丢失的细节。每个模型只运行了一次：边界带上的排序在每个报告的轮次都成立，但一个 Dice 点的差异需要多个随机种子才值得相信。在 QUICK 模式下差距预计会更大，因为没有跳跃连接的解码器用来弥补的时间更少。</li>
-<li><strong>Dice 与 IoU 是同一个排序。</strong> 恒等式 <span class="math-i">\text{Dice} = 2\,\text{IoU}/(1 + \text{IoU})</span> 在每张图像上以及对汇总的那一对数值都在舍入误差（<span class="math-i">10^{-16}</span>）内成立（两种算法都是 0.9651）。无论用哪一个，模型的排序都相同。</li>
-<li><strong>像素计数无偏；像素边周长有偏。</strong> 在 161 个孤立圆中的 160 个上（漏检一个），面积比的均值为 0.999，标准差为 0.029。像素边周长比的均值为 1.266，接近 <span class="math-i">4/\pi = 1.273</span>，标准差为 0.035：偏差几乎就是全部误差。预测概率的等值线给出 1.033，标准差为 0.017，偏差为 3%，离散程度减半。第 8 步说明，在理想圆盘上，像素边比值在每个半径下都恰好是 1.273，二值掩码上的移动正方形算法偏高 4% 到 6%，而在模糊后的掩码上，<span class="math-i">r \geq 8</span> 时误差在 1% 以内。</li>
+<li><strong>合并计数后，Dice 与 IoU 给出的排序相同。</strong> 恒等式 <span class="math-i">\text{Dice} = 2\,\text{IoU}/(1 + \text{IoU})</span> 在逐张检验的图像上和合并计数后都在舍入误差（<span class="math-i">10^{-16}</span>）内成立（合并后两种算法均为 0.9651）。这并不意味着逐图分数取平均后排序仍然相同。</li>
+<li><strong>面积和周长要分别检验。</strong> 在 161 个孤立圆中检测到了 160 个，面积比的均值为 0.999，标准差为 0.029。像素边周长比的均值为 1.266，接近 <span class="math-i">4/\pi \approx 1.273</span>，标准差为 0.035。预测概率的等值线给出 1.033，标准差为 0.017。第 8 步的四个理想圆盘上，像素边比值舍入后均为 1.273。移动正方形算法在二值掩码上偏高 4% 至 6%，在模糊掩码上，对本次测试的 <span class="math-i">r \geq 8</span>，误差在 1% 以内。</li>
 <li><strong>这对体积和表面意味着什么。</strong> 同样的规律在三维中也成立（<a href="#s13">第 13 节</a>）：体素计数给出的体积偏差很小，面计数会以一个依赖于朝向的常数因子高估表面积，而平滑场的等值面才是准确的度量。好的 Dice 分数对其中第二点几乎说明不了什么。</li>
 </ul>
 <h3>动手试试</h3>
@@ -9256,7 +9260,7 @@ four 3x3: field 9, weights 576, per C^2 36
 <p>三种设计都看到 <span class="math-i">9 \times 9</span>，每 <span class="math-i">C^2</span> 的权重数（这些堆叠的 <span class="math-i">C = 4</span>，所以 <span class="math-i">C^2 = 16</span>）为 81、50 和 36，与推导一致。</p>
 </div></details>
 <div class="exercise" id="e3"><div class="exercise-head"><span class="exercise-n">练习 3</span><span class="stars" title="level 2">★★<span class="stars-off">★</span></span><span class="exercise-kind">计算</span><span class="exercise-time">10 分钟</span></div>
-<p><strong>ResNet-18 的感受野</strong>。224 × 224 输入下的 ResNet-18 以<a href="#s3">第 3 节</a>例题中的 stem 开始（一个步长为 2、填充为 3 的 <span class="math-i">7 \times 7</span> 卷积，接着一个步长为 2、填充为 1 的 <span class="math-i">3 \times 3</span> 最大池化），之后是四个阶段，每个阶段两个基本块。一个基本块是两个填充为 1 的 <span class="math-i">3 \times 3</span> 卷积；第 2、3、4 阶段的第一个卷积步长为 2，所在块的捷径是步长为 2 的 <span class="math-i">1 \times 1</span> 投影；其余每个卷积的步长都为 1。</p>
+<p><strong>ResNet-18 的感受野</strong>。<span class="math-i">224 \times 224</span> 输入下的 ResNet-18 以<a href="#s3">第 3 节</a>例题中的 stem 开始（一个步长为 2、填充为 3 的 <span class="math-i">7 \times 7</span> 卷积，接着一个步长为 2、填充为 1 的 <span class="math-i">3 \times 3</span> 最大池化），之后是四个阶段，每个阶段两个基本块。一个基本块是两个填充为 1 的 <span class="math-i">3 \times 3</span> 卷积；第 2、3、4 阶段的第一个卷积步长为 2，所在块的捷径是步长为 2 的 <span class="math-i">1 \times 1</span> 投影；其余每个卷积的步长都为 1。</p>
 <p>(a) 计算池化之后以及每个阶段之后的感受野和跳距。</p>
 <p>(b) 最后一张特征图有多大？它每个单元的理论感受野是多少？感受野怎么会超过 224？</p>
 <p>(c) 在第 2 阶段的第一个块中，比较经由主路径达到的感受野与经由投影捷径达到的感受野。一条走遍所有捷径的路径能看到什么？</p>
@@ -9481,7 +9485,7 @@ depthwise share of the separable block: 0.115
 <p>把它展开。每个因子 <span class="math-i">(\mathbf{I} + \mathbf{J}_i)</span> 贡献 <span class="math-i">\mathbf{I}</span> 或 <span class="math-i">\mathbf{J}_i</span> 之一，所以乘积是 <span class="math-i">2^{L-l}</span> 项之和，每一项对应路径所经过的分支的一个子集。不经过任何分支的那一项只是各个 <span class="math-i">\mathbf{D}_i</span> 之积：</p>
 <div class="math-d">\mathbf{D}_{L-1} \cdots \mathbf{D}_{l} ,</div>
 <p>这是一个对角矩阵：若单元 <span class="math-i">m</span> 在从块 <span class="math-i">l</span> 到块 <span class="math-i">L - 1</span> 的<em>每一次</em>加法之后都为正，它的第 <span class="math-i">m</span> 个对角元为 1，否则为 0。它取代了<a href="#s8">第 8 节</a>方程中的单位矩阵。梯度仍有一条高速通道，但这条通道在每个块的每个单元上都设了一道门，一个单元只要在途中任何一处被关掉，就失去了它的通道。对始终保持打开的单元，这条通道与恒等映射一样好。预激活形式在加法之后不放任何操作，恢复了纯粹的 <span class="math-i">\mathbf{I}</span>（He 等人 2016b）。原始设计在 ResNet-50 到 152 的深度上训练得很好；门控在非常深时影响最大，He 等人也正是在那种深度上报告预激活形式有所帮助。</p>
-<p>下面的代码在一个由四个宽为 6 的块构成的玩具堆叠上核对这段代数（使用双精度，使比较足够精确）：它比较 autograd 算出的雅可比矩阵与 <span class="math-i">\mathbf{D}_i(\mathbf{I} + \mathbf{J}_i)</span> 之积，打印高速通道项，然后在第三个块中关掉一个单元，表明它在 <span class="math-i">\partial \mathbf{h}_L / \partial \mathbf{h}_0</span> 中的对角元从约 1 塌缩为 0。</p>
+<p>下面的代码用双精度在四个宽度为 6 的块上验证推导，比较 autograd 算出的雅可比矩阵 <span class="math-i">\partial \mathbf{h}_L / \partial \mathbf{h}_0</span> 与 <span class="math-i">\mathbf{D}_i(\mathbf{I} + \mathbf{J}_i)</span> 之积。高速通道项只计算直连路径。观察第三个块关闭一个单元时，这一项会发生什么变化。</p>
 <pre><code class="language-python">import torch
 
 torch.manual_seed(0)
@@ -9531,7 +9535,7 @@ diagonal of dh_L/dh_0: ['1.035', '0.977', '0.957', '1.000', '0.992', '1.042']
 highway diagonal, unit 2 off in block 3: [1.0, 1.0, 0.0, 1.0, 1.0, 1.0]
 diagonal of dh_L/dh_0: ['1.035', '0.977', '-0.000', '1.000', '0.992', '1.042']
 </code></pre></div>
-<p>两个雅可比矩阵在舍入误差范围内一致。关掉单元之前，<span class="math-i">\partial \mathbf{h}_L / \partial \mathbf{h}_0</span> 的对角元与 1 相差不过百分之几，即恒等项加上较小的分支贡献。第三个块的分支把单元 2 推到零以下之后，它的对角元变为 0，而其余对角元不受影响：只有这个单元的高速通道关闭了。</p>
+<p>两个雅可比矩阵在舍入误差范围内一致。起初，<span class="math-i">\partial \mathbf{h}_L / \partial \mathbf{h}_0</span> 的对角元接近 1。改动后，单元 2 的直连路径导数恰好为零，完整雅可比矩阵中的对应元素打印为 <code>-0.000</code>。经过分支的其他路径仍可能有贡献。其余对角元保留三位小数时看不出变化。</p>
 <p><strong>(b) 标量因子</strong>。把每个雅可比矩阵看作标量。数值如下：</p>
 <div class="table-wrap"><table>
 <thead>
@@ -9569,8 +9573,10 @@ diagonal of dh_L/dh_0: ['1.035', '0.977', '-0.000', '1.000', '0.992', '1.042']
 </tr>
 </tbody>
 </table></div>
-<p>朴素网络与残差网络各行的算术是一样的：每层增益为 <span class="math-i">0.98</span> 的朴素网络，经过 100 层同样只让 0.133 通过。区别在于这个数从何而来，以及它有多大可能接近 1。朴素层的增益由它的权重决定，没有任何东西让它保持在 1 附近：在不加归一化、采用 PyTorch 默认初始化的朴素网络中，它约为每层 0.4（<a href="#s8">第 8 节</a>），而 <span class="math-i">0.05</span> 的偏差只是寻常的失准。残差块的增益是 <span class="math-i">1 + \epsilon</span>，其中 <span class="math-i">\epsilon</span> 是分支的导数；分支一开始就很小，若它最后一个批归一化的缩放因子初始化为 0，则 <span class="math-i">\epsilon</span> 恰好为 0。这个 1 是内置的。符号混杂时，偏差大多相互抵消：对随机的符号，<span class="math-i">\ln \prod (1 + \epsilon_i)</span> 是 100 个约为 <span class="math-i">\pm 0.02</span> 的项之和，标准差为 <span class="math-i">0.02\sqrt{100} = 0.2</span>，所以向任一方向偏离一个标准差，对应的因子在 <span class="math-i">e^{-0.2} = 0.82</span> 到 <span class="math-i">e^{0.2} = 1.22</span> 之间。</p>
-<p><strong>(c) 怎样才会消失</strong>。因子 <span class="math-i">(1 + \epsilon_i)</span> 之积必须趋于 0，所以必须有某个因子接近 0：在某个块上，分支的导数接近 <span class="math-i">-1</span>，从而抵消恒等项，而且对每个样本都如此。对矩阵而言，条件是 <span class="math-i">\mathbf{I} + \mathbf{J}_i</span> 接近奇异，即 <span class="math-i">\mathbf{J}_i</span> 在梯度传来的方向上有一个接近 <span class="math-i">-1</span> 的特征值。这不是一般的情形，也不是训练开始时的情形，因为分支一开始很小。残差网络并非不会漂移：如果各个 <span class="math-i">\epsilon_i</span> 符号相同，乘积仍会按几何级数偏离 1（(b) 中的 7.24 和 0.133），只是比朴素堆叠慢得多。<a href="#s8">第 8 节</a>中带批归一化的 55 层网络展示了这种对比：朴素网络的 stem 梯度约为 190，有捷径时为 0.8。</p>
+<p>朴素网络若每层增益为 <span class="math-i">0.98</span>，经过 100 层也只剩 0.133。门打开时，残差块的增益是 <span class="math-i">1 + \epsilon</span>，其中 <span class="math-i">\epsilon</span> 是分支导数。将分支末尾的批归一化缩放参数初始化为零，就有 <span class="math-i">\epsilon = 0</span>，此时梯度可沿恒等路径无衰减地传递。</p>
+<p>若正负号相互独立、等概率出现，<span class="math-i">\ln \prod (1 + \epsilon_i)</span> 就是 100 项之和，每项为 <span class="math-i">\ln 1.02</span> 或 <span class="math-i">\ln 0.98</span>。其均值为 <span class="math-i">50\ln(0.9996) \approx -0.020</span>，标准差为 <span class="math-i">5\ln(1.02/0.98) \approx 0.200</span>。均值上下一个标准差对应的增益约为 0.80 至 1.20。</p>
+<p><strong>(c) 怎样才会消失。</strong> 门都打开时，如果某个分支的导数为 <span class="math-i">-1</span>，恰好抵消恒等项，有限个标量因子的乘积就为零。很多次温和的收缩也能使乘积极小。例如 <span class="math-i">0.98^{1000} \approx 1.68\times10^{-9}</span>，尽管每个因子都远离零。ReLU 关闭也能阻断一条路径。</p>
+<p>对矩阵而言，若 <span class="math-i">\mathbf{I} + \mathbf{J}_i</span> 有很小的奇异值，那么反向传播时沿相应左奇异向量的梯度就会衰减。多个块的收缩效应也能累积。恒等路径常能改善梯度传播，但不能保证梯度畅通。<a href="#s8">第 8 节</a>中带批归一化的 55 层网络就是一个例子，朴素网络的 stem 梯度范数约为 190，带捷径时约为 0.8。</p>
 </div></details>
 <div class="exercise" id="e7"><div class="exercise-head"><span class="exercise-n">练习 7</span><span class="stars" title="level 1">★<span class="stars-off">★★</span></span><span class="exercise-kind">概念</span><span class="exercise-time">5 分钟</span></div>
 <p><strong>保持标签不变的数据增强</strong>。对下面每个数据集，以下哪些数据增强能保持标签不变：水平翻转、垂直翻转、90 度旋转、<span class="math-i">\pm 10^\circ</span> 以内的旋转、亮度与对比度抖动、mixup？(a) 手写数字。(b) 按作物分类的农田航拍图像。(c) 标注是否患有肺炎的胸部 X 光片。(d) 分割为细胞核与细胞质的细胞显微图像。</p>
@@ -9811,19 +9817,19 @@ without NMS: order ['A', 'B', 'C', 'D'] TP flags [1, 0, 1, 0]
 <p><strong>三维 U-Net 的激活内存</strong>。一个三维 U-Net 的编码器有四个层级，通道数分别为 32、64、128 和 256。第一层级在图像块的全分辨率上工作，之后每深一个层级，每个空间维度都减半。训练时每个层级要为反向传播保留六个张量（两个卷积输出、两个归一化输出、两个激活），均为 float32。</p>
 <p>(a) 对由 4 个 <span class="math-i">96^3</span> 体素的图像块组成的 batch，计算编码器的激活内存。</p>
 <p>(b) 解码器的开销与编码器大致相当。如果权重和优化器状态占 0.5 GiB，训练能放进 8 GiB 的 GPU 吗？</p>
-<p>(c) 用两种方式把激活内存减半：通过 batch；以及在 batch 为 4 时，改用一个有三次池化的网络能够接受的立方体图像块尺寸。你会选哪一种？为什么？</p>
+<p>(c) 分别通过减小批大小和减小图像块，把激活内存降到原来的一半或更低。后一种方案保持批大小为 4，要求立方体图像块的边长能连续三次整除 2。你会选哪种方案？为什么？</p>
 <p>(d) 比较 <span class="math-i">96^3</span> 图像块的一张 32 通道特征图与 <span class="math-i">1{,}024 \times 1{,}024</span> 二维切片的一张 32 通道特征图。</p>
 </div>
 <details class="solution"><summary>查看解答</summary><div class="details-body">
-<p><strong>(a) 编码器</strong>。一个 float32 值占 4 字节。层级 0 的一个张量，每个图像块为 <span class="math-i">96^3 \cdot 32 \cdot 4\ \text{B} = 113{,}246{,}208\ \text{B} = 108\ \text{MiB}</span>，共有六个：648 MiB。每深一个层级，体素数变为 <span class="math-i">1/8</span>（每条边减半），通道数加倍，所以内存变为 <span class="math-i">1/4</span>：162、40.5 和 10.1 MiB。编码器每个图像块占 <span class="math-i">648 + 162 + 40.5 + 10.1 = 860.6</span> MiB，4 个图像块的 batch 占 <span class="math-i">4 \cdot 860.6 = 3{,}442.5</span> MiB，即 3.36 GiB。仅第一层级就占了四分之三，这就是全分辨率层级占主导、而图像块尺寸是关键杠杆的原因。</p>
-<p><strong>(b) 整个网络</strong>。加上同样大的解码器，激活约为 <span class="math-i">2 \cdot 3.36 = 6.72</span> GiB，再加上权重和优化器状态的 0.5 GiB，共 7.22 GiB。纸面上它能放进 8 GiB，还余 0.78 GiB。这个余量很薄。估计中没有计入解码器拼接进来的跳跃连接输入和上采样后的特征图（它们是额外的张量，不是上面那些张量）、卷积库所需的工作空间、分配器因碎片化而损失的内存，以及 CUDA 上下文本身，后者通常要占几百 MiB。在相信这个估计之前，先用 <code>torch.cuda.max_memory_allocated()</code> 测出真实的峰值，并做好把 batch 降到 3 或 2 的准备。</p>
-<p><strong>(c) 减半的两种方式</strong>。</p>
+<p><strong>(a) 编码器。</strong> 一个 float32 值占 4 字节。层级 0 的一个张量，每个图像块为 <span class="math-i">96^3 \cdot 32 \cdot 4\ \text{B} = 113{,}246{,}208\ \text{B} = 108\ \text{MiB}</span>，六个共 648 MiB。每深一个层级，体素数变为 <span class="math-i">1/8</span>，通道数加倍，所以内存变为 <span class="math-i">1/4</span>，依次为 162、40.5 和 10.125 MiB。编码器每个图像块占 <span class="math-i">648 + 162 + 40.5 + 10.125 = 860.625</span> MiB，4 个图像块占 <span class="math-i">4 \cdot 860.625 = 3{,}442.5</span> MiB，即 3.36 GiB。仅第一层级就占了约四分之三。</p>
+<p><strong>(b) 整个网络。</strong> 加上同样大的解码器，激活约为 <span class="math-i">2 \cdot 3.36 = 6.72</span> GiB，再加上权重和优化器状态的 0.5 GiB，共 7.22 GiB。纸面上能放进 8 GiB，还剩 0.78 GiB。这个余量不大。估算未计入梯度、跳跃连接拼接后的输入、上采样后的特征图、库的工作空间、分配器开销与 CUDA 上下文。<a href="https://docs.pytorch.org/docs/2.16/generated/torch.cuda.memory.max_memory_allocated.html" target="_blank" rel="noopener">PyTorch 的</a> <code>torch.cuda.max_memory_allocated()</code> 测量张量占用的峰值显存。判断完整训练步能否放下，还要单独检查设备的总显存用量。</p>
+<p><strong>(c) 两种降低开销的方案。</strong></p>
 <ul>
-<li><em>batch</em>。内存与 batch 成线性关系，所以 batch 为 2 时恰好减半：编码器 1,721 MiB，整个网络连同权重约 3.9 GiB。</li>
-<li><em>图像块</em>。内存与边长成立方关系。在 batch 为 4 时，满足 <span class="math-i">s^3 = 96^3/2</span> 的边长为 <span class="math-i">s = 96 \cdot 0.5^{1/3} = 76.2</span>。为了做三次池化，边长必须能被 <span class="math-i">2^3 = 8</span> 整除，所以可选的是 80（保留 58% 的内存）和 72（保留 42%）。</li>
+<li><em>批大小</em>。改为每批 2 个样本，编码器的激活内存恰好减半至 1,721.25 MiB。加上解码器和本题估算中的固定开销，总计约 3.86 GiB。</li>
+<li><em>图像块</em>。保持每批 4 个样本，要使内存恰好减半，边长 <span class="math-i">s</span> 应满足 <span class="math-i">s^3 = 96^3/2</span>，解得 <span class="math-i">s = 96 \cdot 0.5^{1/3} \approx 76.2</span>。为了连续三次精确减半，边长必须是 <span class="math-i">2^3 = 8</span> 的整数倍。边长 80 保留 58% 的内存，未达到目标。应选边长 72，保留 42%。</li>
 </ul>
-<p>选较小的 batch。使用组归一化时，没有任何东西依赖于 batch 大小（<a href="#e12">练习 12</a>），所以 batch 为 2 只会多一些梯度噪声，而把梯度在两步上累积就能消除这些噪声，代价是时间而不是内存。较小的图像块则会改变网络看到的东西：每个预测得到的上下文更少，边界体素在输出中所占的比例更大，推理时还需要更多相互重叠的分块（<a href="#s13">第 13 节</a>）。（在反向传播时重新计算激活，即“激活检查点”，是第三个杠杆，它用大约多三分之一的计算量换回大部分激活内存。）</p>
-<p><strong>(d) 与二维的比较</strong>。一张 <span class="math-i">96^3</span> 体素、32 通道的特征图占 <span class="math-i">96^3 \cdot 32 \cdot 4\ \text{B} = 108</span> MiB。一张 <span class="math-i">1{,}024 \times 1{,}024</span> 切片、32 通道的特征图占 <span class="math-i">1{,}024^2 \cdot 32 \cdot 4\ \text{B} = 128</span> MiB。一个很小的 <span class="math-i">96^3</span> 图像块，每张特征图的开销就与一张一百万像素的切片相当，而三维网络在每个层级都保留这样的特征图，且每个层级六个张量，这就是三维训练受内存限制、而二维情形不受限制的原因。</p>
+<p>我会先尝试减小批大小。组归一化在单个样本内计算统计量（<a href="#e12">练习 12</a>）。若损失是各样本损失的等权平均，可累积两批各 2 个样本的梯度，每批反向传播前先把本批的平均损失除以二。样本和随机选择一致时，除舍入误差外，优化器这一次更新使用的平均梯度就与每批 4 个样本时相同。减小图像块则会减少上下文，提高边界体素的占比，推理时可能还需要更多重叠分块（<a href="#s13">第 13 节</a>）。也可以用激活检查点以额外计算换取内存。</p>
+<p><strong>(d) 与二维比较。</strong> 一张 <span class="math-i">96^3</span> 体素、32 通道的特征图占 <span class="math-i">96^3 \cdot 32 \cdot 4\ \text{B} = 108</span> MiB。一张 <span class="math-i">1{,}024 \times 1{,}024</span> 切片、32 通道的特征图占 <span class="math-i">1{,}024^2 \cdot 32 \cdot 4\ \text{B} = 128</span> MiB。按单张特征图计算，一个 <span class="math-i">96^3</span> 图像块与一张百万像素切片的开销已经相近。若通道数固定、边长加倍，三维特征图的内存变为八倍，二维特征图则变为四倍。</p>
 <pre><code class="language-python">MIB = 2**20
 CHANNELS = (32, 64, 128, 256)
 TENSORS_PER_LEVEL = 6                      # 2 convolutions, 2 norms, 2 activations
@@ -10075,7 +10081,7 @@ boundary +0.25 um: volume 1859.6 (+11.0%)
 <details class="solution"><summary>查看解答</summary><div class="details-body">
 <p><strong>不能</strong>。它是这样一个证据：在所展示的图像上、在粗略的尺度上，分类器<em>除其他东西之外</em>找到了裂纹。共有四个局限（作答时给出两个即可）：</p>
 <ol>
-<li><em>分辨率</em>。Grad-CAM 的分辨率就是最后一个卷积层的分辨率。对 <span class="math-i">224 \times 224</span> 输入下的 ResNet-50，这是 <span class="math-i">7 \times 7</span>，一个格子覆盖 <span class="math-i">32 \times 32</span> 像素，而几个像素宽的裂纹完全可以落在一个格子里。这张图说明证据是在那个区域找到的，而不是在裂纹本身上找到的。</li>
+<li><em>分辨率</em>。<a href="https://arxiv.org/pdf/1610.02391" target="_blank" rel="noopener">Grad-CAM</a> 的原始分辨率取决于选定的特征图。标准 ResNet-50 在 <span class="math-i">224 \times 224</span> 输入下，最后一个阶段的特征图是 <span class="math-i">7 \times 7</span>，相邻中心在输入中相隔 32 个像素。相邻感受野相互重叠，可以远大于 <span class="math-i">32 \times 32</span>。即使把热图上采样，也不能据此断定证据就位于仅几像素宽的裂纹上。</li>
 <li><em>它显示的是哪里，而不是什么</em>。裂纹总是伴随着沿其分布的污渍、阴影、剥落的边缘和水渍。依据污渍做判断的分类器会点亮同一个格子。一张图无法区分裂纹与随裂纹一起出现的东西，而捷径通常就是这样隐藏起来的（<a href="#s14">第 14 节</a>）。</li>
 <li><em>挑选</em>。展示出来的图可能都是成功的例子。有信息量的是误报和漏报的图，以及没有裂纹的图像上的图。</li>
 <li><em>看似合理不等于忠实</em>。某些显著性方法即使对权重随机化的网络，也会生成看上去合理的图（Adebayo 等人 2018），所以一张看上去正确的图，并不能证明它依赖于模型学到的东西。</li>
@@ -10095,7 +10101,7 @@ boundary +0.25 um: volume 1859.6 (+11.0%)
 <div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">2</span><div>输入宽度 64，卷积核大小 3，空洞 2，填充 1，步长 1。输出宽度是多少？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">64</button></li><li><button type="button" class="quiz-opt" data-i="1">60</button></li><li><button type="button" class="quiz-opt" data-i="2">62</button></li><li><button type="button" class="quiz-opt" data-i="3">63</button></li></ol><div class="quiz-expl" hidden>输出宽度为 <span class="math-i">\lfloor (64 + 2\cdot 1 - 2\cdot(3-1) - 1)/1 \rfloor + 1 = 62</span>。带空洞的卷积核跨越 <span class="math-i">d(k-1) + 1 = 5</span> 个输入，所以“same”填充需要 <span class="math-i">p = 2</span>，得到 64（忽略空洞时也得到 64，即 <span class="math-i">64 + 2 - 2 - 1 + 1</span>）；60 是不填充的结果；63 既忽略了空洞，又丢掉了最后的 <span class="math-i">+1</span>，即 <span class="math-i">64 + 2 - 2 - 1 = 63</span>。</div></div>
 <div class="quiz-q" data-answer="3"><div class="quiz-stem"><span class="quiz-n">3</span><div>在循环填充下，下列哪种运算对输入的一个像素的循环平移是严格等变的？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">步长为 2 的 2 × 2 最大池化</button></li><li><button type="button" class="quiz-opt" data-i="1">步长为 2 的 3 × 3 卷积</button></li><li><button type="button" class="quiz-opt" data-i="2">展平后接一个全连接层</button></li><li><button type="button" class="quiz-opt" data-i="3">步长为 1 的 3 × 3 卷积</button></li></ol><div class="quiz-expl" hidden>步长为 1 的卷积与每一个整数平移都可交换。步长为 2 的运算（池化和步长卷积）只对 2 的倍数的平移是等变的：一个像素的平移会改变被采样的窗口，这正是<a href="#s5">第 5 节</a>所讨论的混叠的来源。展平特征图上的全连接层对每个位置都有单独的权重，完全没有等变性。</div></div>
 <div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">4</span><div>堆叠四个 3 × 3 卷积。第二个的步长为 2，其余的步长为 1，都不带空洞。最后一层输出的感受野是多少？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">9</button></li><li><button type="button" class="quiz-opt" data-i="1">11</button></li><li><button type="button" class="quiz-opt" data-i="2">13</button></li><li><button type="button" class="quiz-opt" data-i="3">17</button></li></ol><div class="quiz-expl" hidden>第一层之后感受野为 3，第二层之后为 5；第二层的步长使跳距变为 2，所以第三层和第四层各增加 <span class="math-i">(3-1) \times 2 = 4</span>，依次得到 9 和 13。如果所有步长都为 1，答案是 9（3、5、7、9）；17 要求第三层的步长也为 2（3、5、9、17）；11 只在第三层用了加倍的跳距，又让第四层只增加 2（3、5、9、11），忘了跳距对之后的每一层都保持加倍。</div></div>
-<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">5</span><div>把一个输入和输出均为 256 通道的标准 3 × 3 卷积，替换为逐通道 3 × 3 卷积再接一个 1 × 1 卷积。乘加次数大约降低多少倍？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">2</button></li><li><button type="button" class="quiz-opt" data-i="1">256</button></li><li><button type="button" class="quiz-opt" data-i="2">8.7</button></li><li><button type="button" class="quiz-opt" data-i="3">恰好 9</button></li></ol><div class="quiz-expl" hidden>开销比为 <span class="math-i">1/C_{\text{out}} + 1/k^2 = 1/256 + 1/9 = 0.115</span>，即 8.7 倍。只有当 <span class="math-i">C_{\text{out}}</span> 无限增大时它才趋近 9，所以对任何真实的层，“恰好 9”都是错的。256 倍要求通道混合不花任何代价，而 2 倍只对通道很少的层成立。</div></div>
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">5</span><div>把一个输入和输出均为 256 通道的标准 3 × 3 卷积，替换为逐通道 3 × 3 卷积再接一个 1 × 1 卷积。乘加次数大约降低多少倍？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">2</button></li><li><button type="button" class="quiz-opt" data-i="1">256</button></li><li><button type="button" class="quiz-opt" data-i="2">8.7</button></li><li><button type="button" class="quiz-opt" data-i="3">恰好 9</button></li></ol><div class="quiz-expl" hidden>保留的 MAC 比例为 <span class="math-i">1/C_{\text{out}} + 1/k^2 = 1/256 + 1/9 \approx 0.115</span>，其倒数约为 8.7。卷积核为 3 × 3 时，随着 <span class="math-i">C_{\text{out}}</span> 增大，节省计算的倍数趋近 9，但只要输出通道数有限，就小于 9。只计算逐通道卷积会漏掉混合通道的开销。</div></div>
 <div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">6</span><div>在由残差块 <span class="math-i">\mathbf{h}_{l+1} = \mathbf{h}_l + F(\mathbf{h}_l)</span> 组成的网络中，为什么即使网络很深，梯度也能到达早期的层？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">残差分支是线性的，所以它们的雅可比矩阵是单位矩阵</button></li><li><button type="button" class="quiz-opt" data-i="1">批归一化在每个块上重新缩放梯度，所以梯度不会消失</button></li><li><button type="button" class="quiz-opt" data-i="2">每个块的雅可比矩阵是 <span class="math-i">\mathbf{I} + \partial F/\partial \mathbf{h}</span>，所以梯度中有一项原封不动地穿过每个块</button></li><li><button type="button" class="quiz-opt" data-i="3">捷径减少了参数量，所以每个参数分到更大份额的梯度</button></li></ol><div class="quiz-expl" hidden>展开递推式得到 <span class="math-i">\partial \mathcal{L}/\partial \mathbf{h}_l = \partial \mathcal{L}/\partial \mathbf{h}_L\,(\mathbf{I} + \partial/\partial \mathbf{h}_l \sum_i F_i)</span>：无论分支做什么，恒等项都把顶层梯度送到每一层。分支是非线性的，它们的雅可比矩阵也不是单位矩阵。在<a href="#lab3">实验 3</a> 中，单靠批归一化并没有挽救朴素网络：在 55 层时，它的 stem 梯度不是消失，而是爆炸（约 190）。参数量与此无关。</div></div>
 <div class="quiz-q" data-answer="3"><div class="quiz-stem"><span class="quiz-n">7</span><div>你用 <code>requires_grad=False</code> 冻结了预训练的骨干网络，在整个模型处于 <code>train()</code> 模式时训练新的分类头，结果发现骨干网络的输出发生了漂移。原因是什么？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">优化器仍对被冻结的权重施加权重衰减</button></li><li><button type="button" class="quiz-opt" data-i="1">学习率调度重新初始化了骨干网络</button></li><li><button type="button" class="quiz-opt" data-i="2">dropout 掩码存储在权重中</button></li><li><button type="button" class="quiz-opt" data-i="3">无论 <code>requires_grad</code> 如何，批归一化的滑动均值和方差在 train 模式下都会更新</button></li></ol><div class="quiz-expl" hidden><code>requires_grad=False</code> 阻止了梯度更新，但处于 train 模式的批归一化层会用你的 batch 的统计量覆盖它的滑动统计量，从而改变它在评估模式下的输出。每次调用 <code>model.train()</code> 之后，都要把被冻结的块重新设为 <code>eval()</code> 模式。PyTorch 的优化器会跳过没有梯度的参数（而且被冻结的参数通常根本不会传给优化器），dropout 不在权重中保存任何状态，而学习率调度改变的是学习率，不是权重。</div></div>
 <div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">8</span><div>两个 10 × 10 的框相互重叠，其中一个相对另一个在 <span class="math-i">x</span> 方向偏移 5 个像素，在 <span class="math-i">y</span> 方向偏移 5 个像素。它们的 IoU 是多少？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">0.25</button></li><li><button type="button" class="quiz-opt" data-i="1">0.5</button></li><li><button type="button" class="quiz-opt" data-i="2">0.143</button></li><li><button type="button" class="quiz-opt" data-i="3">0.125</button></li></ol><div class="quiz-expl" hidden>交集为 <span class="math-i">5 \times 5 = 25</span>，并集为 <span class="math-i">100 + 100 - 25 = 175</span>，IoU 为 <span class="math-i">25/175 = 0.143</span>。0.25 是用交集除以一个框的面积，而不是除以并集；0.5 是每条边重叠的比例；0.125 是除以两个面积之和 <span class="math-i">200</span>，忘了减去一次交集。</div></div>
@@ -10355,7 +10361,7 @@ boundary +0.25 um: volume 1859.6 (+11.0%)
   </main>
 </div>
 <footer class="site-footer"><p>&copy; Ran Wei &middot; 许可协议 <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a></p></footer>
-<script src="https://cdn.jsdelivr.net/npm/katex@0.18.10/dist/katex.min.js" integrity="sha384-oeXTyN/gxEn/v98/oDFW+7XVfZrp59R6Tporzsg2uNs9g+G9Xel/Afxdamc4Mags" crossorigin="anonymous" defer></script>
+<script src="assets/katex.min.js" defer></script>
 <script src="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.11.1/build/highlight.min.js" integrity="sha384-RH2xi4eIQ/gjtbs9fUXM68sLSi99C7ZWBRX1vDrVv6GQXRibxXLbwO2NGZB74MbU" crossorigin="anonymous" defer></script>
 <script src="assets/widgets.js" defer></script>
 <script src="assets/tutorial.js" defer></script>

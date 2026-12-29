@@ -50,8 +50,8 @@ Pretraining is this one loss, minimised over trillions of tokens.
 
 ### The floor under the loss
 
-Let $p_{\text{data}}$ be the distribution the training text is drawn from. Adding and subtracting
-$\log p_{\text{data}}(x)$ inside the expected loss splits it in two:
+Fix a context. Let $p_{\text{data}}$ be the true distribution of its next token $x$.
+Add and subtract $\log p_{\text{data}}(x)$ inside the expected loss:
 
 $$
 \begin{aligned}
@@ -61,11 +61,12 @@ $$
 \end{aligned}
 $$
 
-The inequality holds because a KL divergence is never negative and is zero only when the two
-distributions agree. The loss therefore has a floor: the entropy of text under the tokenisation.
-Training changes only $p_\theta$, so it can shrink the KL term and nothing else, and natural text has
-positive entropy, because a context admits many continuations. No model, however large, reaches
-zero loss. The floor returns in [Section 4](#s4) as the constant $E$ of the scaling law.
+KL divergence is nonnegative and vanishes only when the distributions agree.
+Averaging over contexts gives a lower bound on expected token loss, the conditional
+entropy of the source under this tokenisation. Training changes $p_\theta$ and so can
+reduce the KL term. If some contexts have genuinely uncertain continuations with
+positive probability, the expected loss stays positive, even if training loss on
+a memorised sample approaches zero. This motivates the fitted $E$ in [Section 4](#s4).
 
 ### Nats, bits and perplexity
 
@@ -80,13 +81,13 @@ $$
 where $p_t$ is the probability the model gave the token that actually came. Perplexity is one over
 the geometric mean of those probabilities. A uniform choice among $k$ options gives each the
 probability $1/k$ and so has perplexity exactly $k$; hence the reading of perplexity as an
-effective number of choices. A perplexity of 8 means the model is, on average, as uncertain as a
-fair eight-sided die.
+effective number of choices. A perplexity of 8 means the observed tokens cost three
+bits each on average, as for a fair eight-sided die. The predictions need not be uniform.
 
 The same argument gives the baseline. An untrained model with nearly equal logits gives every
 token about $1/V$, a loss of $\ln V$: 8.3 nats for the 4,096-token vocabulary of
 [Module 06, Section 12](module_06_EN.html#s12), and $\ln 49{,}152 = 10.80$ nats for SmolLM2, the
-labs' model. Every loss between $\ln V$ and the floor measures what the model has learned.
+labs' model. A poorly matched prediction can even cost more than $\ln V$ on average.
 
 ::: worked title="The loss of four tokens"
 A model gives the actual next tokens of a short text the probabilities 0.50, 0.25, 0.125 and 0.80.
@@ -117,14 +118,14 @@ of choices per token from 49,152 to about 26.
 
 ### Bits per byte
 
-A per-token loss has a hidden unit, the token, and different tokenizers cut the same text into
-different numbers of tokens. A tokenizer with longer tokens makes each prediction harder, since each
-token carries more text, and raises the per-token loss without the model being any worse. The fix
-is to divide by something that belongs to the text alone. Summed over a text, the per-token losses
-give $-\sum_t \ln p_\theta(x_t \mid x_{<t}) = -\ln p_\theta(\text{text})$: the model's probability of
-the whole string, in nats. Two models with different tokenizers both assign a probability to the
-same string, so this total compares fairly between them; dividing it by each model's own token count
-is what breaks the comparison. Dividing by the number of UTF-8 bytes instead gives **bits per byte**:
+Different tokenizers split the same text into different numbers of predictions.
+A longer token can cost more bits while encoding more text. To compare models, score
+the same bytes with consistent context and boundary rules, as in [Lab 1](#lab1).
+For the tokenizer's chosen sequence, the chain rule gives
+$-\sum_t \ln p_\theta(x_t \mid x_{<t}) = -\ln p_\theta(x_1,\ldots,x_T)$ nats.
+This scores one encoding. Other token sequences may decode to the same string, and
+the lab does not charge for an end token. Convert to bits and divide by the original
+UTF-8 byte count to obtain **bits per byte**:
 
 $$
 \text{BPB} = \frac{\sum_{t} \mathcal{L}_t}{n_{\text{bytes}} \cdot \ln 2},
@@ -140,8 +141,8 @@ and model B scores 2.3 nats per token at 4.8 bytes per token.
 - Per byte: $\text{BPB}_A = 2.0/(4.0 \times 0.693) = 0.721$ and
   $\text{BPB}_B = 2.3/(4.8 \times 0.693) = 0.691$.
 
-B needs fewer bits for this text, so B models this example better. Its per-token numbers are worse only
-because each of its tokens carries 20% more text.
+B needs fewer bits per byte on this example. Each of its tokens carries 20% more
+text on average, more than offsetting the higher cost per token.
 :::
 
 ### What the numbers mean
@@ -189,12 +190,12 @@ A model's test loss is 2.3 nats per token. What is it in bits, and what is the p
 :::
 
 ::: answer
-$2.3/0.693 = 3.32$ bits per token, and the perplexity is $e^{2.3} = 10.0$: the model is as
-uncertain as a uniform choice among ten tokens.
+$2.3/0.693 = 3.32$ bits per token and a perplexity of $e^{2.3} = 10.0$.
+The average coding cost is about that of a uniform choice among ten tokens.
 :::
 
 ::: check
-Why can no model reach zero loss on natural text, however large it is?
+Why can expected loss stay positive even if a model memorises its training text?
 :::
 
 ::: answer
@@ -209,8 +210,8 @@ text. Which is the better model?
 :::
 
 ::: answer
-These numbers cannot tell. B's tokens are longer, so each of its predictions covers more text and
-is harder. Compare bits per byte on the same text.
+Vocabulary size alone does not determine how many tokens either model needs.
+Compare bits per byte on the same text with consistent scoring rules.
 :::
 
 ## Tokens: byte-pair encoding, step by step {#s2}
@@ -225,19 +226,18 @@ tokens and back decides what the model can see and how many steps a text costs.
 
 ### Why subwords
 
-A vocabulary of words cannot represent a word it has not seen (a new part number, a misspelling, a
-compound), and covering a language's inflections and names takes millions of entries. Characters or
-bytes are the opposite extreme: nothing is unknown, but sequences become four to five times longer
-(the module's English paragraph is 463 bytes and 89 tokens), and length is expensive, because
-attention costs grow with the square of the sequence length $T$ and generation takes one forward
-pass per token. Subword vocabularies sit between: frequent words become single tokens, rare words
-split into pieces, and any string can still be written. Current models use vocabularies of tens of
-thousands to about 150,000 entries.
+A word-only vocabulary needs a fallback for unseen words such as new part numbers.
+A fixed character vocabulary can also miss a character. A full byte alphabet covers
+any UTF-8 text, at the cost of longer sequences. This module's English paragraph
+takes 463 byte tokens versus 89 subword tokens, a factor of 5.2. Length matters
+because dense attention work grows quadratically with sequence length $T$ and
+autoregressive generation adds a step per token. Subword vocabularies combine
+common sequences into single tokens while leaving rarer words in pieces.
 
 ### Training byte-pair encoding
 
-**Byte-pair encoding** (BPE; Sennrich, Haddow and Birch 2016) learns its vocabulary by repeated
-merging:
+The version of **byte-pair encoding** (BPE) used for subwords by Sennrich,
+Haddow and Birch (2016) learns a vocabulary by repeated merging.
 
 1. Pre-tokenise the corpus into words and count each word.
 2. Write each word as base symbols followed by an end-of-word marker, written `_` here.
@@ -464,7 +464,7 @@ its parameters and a fourteenth of its arithmetic.
 ### The same content in English and Chinese
 
 [Lab 2](#lab2) tokenizes the module's 80-word paragraph about the relief valve and its 119-character
-Chinese translation:
+Chinese translation. The character count includes 111 Han characters and 8 punctuation marks.
 
 | Tokenizer | Vocabulary | English tokens | Chinese tokens | Tokens per Chinese character |
 |---|---|---|---|---|
@@ -473,9 +473,9 @@ Chinese translation:
 | Qwen2.5 | 151,665 | 89 | 71 | 0.60 |
 
 English costs 89 tokens with all three, 1.11 tokens per word; 1.3 tokens per word remains a fair
-rule of thumb for general English text. The Chinese counts differ 3.6-fold: the tokenizer's training
-mixture, not the model, decides what Chinese costs. A language that a tokenizer serves poorly pays
-more per request, fits less into the context and waits for more decode steps. Petrov et al. (2023)
+rule of thumb for general English text. Chinese token counts differ by a factor of 3.6.
+Tokenizer training data, vocabulary size and splitting rules all contribute. More tokens
+can raise the bill at a fixed price per token and leave less context. Petrov et al. (2023)
 measure such disparities across many languages and argue that they are unfair to the languages'
 speakers.
 
@@ -530,13 +530,13 @@ $2^{17} = 131{,}072$ tokens; at 1.3 tokens per word that is about 100,000 Englis
 with the deployed model's own tokenizer, never in characters or words.
 
 ::: check
-Why does a larger vocabulary cost parameters but save compute per character?
+How can a larger vocabulary cost parameters yet save compute per character?
 :::
 
 ::: answer
-The embedding matrices grow as $Vd$, but each token covers more text, so fewer forward passes are
-needed per character. In a large model the extra $2Vd$ FLOPs that each pass spends on the output
-layer are a small share of the pass.
+The embedding matrices grow as $Vd$. If tokens get longer on average, fewer forward passes
+are needed per character. The net saving depends on how much of each pass is spent
+on the output layer, which costs about $2Vd$ FLOPs per token.
 :::
 
 ::: check
@@ -552,13 +552,13 @@ them.
 
 ## Scaling laws: from Kaplan to Chinchilla {#s4}
 
-The observation that has defined the field since 2020 is that pretraining loss falls predictably,
-as a power law, in the number of parameters $N$, the number of training tokens $D$ and the training
-compute $C$, over many orders of magnitude. Small runs therefore predict large ones, and a budget
-can be planned before it is spent.
+Pretraining loss often follows approximate power laws in parameter count $N$,
+training tokens $D$ and compute $C$ over several orders of magnitude. Within a
+consistent training setup, small runs can help plan larger ones. Predicting far
+outside the fitted range is particularly sensitive to the estimated exponents.
 
 ::: tip title="Foundation-model refresher"
-[Foundation Models and Pre-training, Module 10](../llm/module_10_EN.html#chinchilla) simulates isoFLOP runs from the refitted Chinchilla law, recovers the optimum both ways the paper did, and shows how counting only non-embedding parameters steepens the trend.
+[Foundation Models and Pre-training, Module 10](../llm/module_10_EN.html#chinchilla) simulates isoFLOP runs from the refitted Chinchilla law, recovers the optimum by two of the paper’s methods, and shows how counting only non-embedding parameters steepens the trend.
 :::
 
 ### Kaplan's power laws
@@ -605,7 +605,7 @@ count and no attention term.
 
 ### Chinchilla: three ways to the optimum
 
-Hoffmann et al. (2022) trained over 400 models, from 70M to over 16B parameters, on 5B to 500B
+[Hoffmann et al. (2022)](https://arxiv.org/abs/2203.15556) trained over 400 models, from 70M to over 16B parameters, on 5B to 500B
 tokens, and estimated the best split of a budget in three ways:
 
 1. **The envelope of training curves.** Train each size for several token budgets and, at every
@@ -626,9 +626,9 @@ in nats per token on their corpus with their tokenizer. $E$ is the **fitted asym
 motivated by the irreducible uncertainty of Section 1. Its fitted value does not establish the
 corpus's exact entropy. $A/N^{\alpha}$ is the cost of finite capacity,
 which vanishes as the model grows; $B/D^{\beta}$ is the cost of finite data, which vanishes as
-training lengthens. The constants keep the paper's names $E$, $A$, $B$, $\alpha$ and $\beta$ in the
-scaling-law material (this section, [Section 5](#s5), Lab 3 and Exercises 6 and 7); everywhere else
-in the series $B$ is the batch size.
+training lengthens. This section, [Section 5](#s5) and Exercises 6 and 7 use
+$E$, $A$, $B$, $\alpha$ and $\beta$ as in the paper. Lab 3 adds a subscript
+to the data coefficient to distinguish it from batch size $B$.
 
 ::: worked title="The case-study model on the law"
 Module 08's plan pretrains the case-study model on $D = 2 \times 10^{12}$ tokens, about 210 per
@@ -637,11 +637,11 @@ $C = 6 \times 9.55 \times 10^9 \times 2 \times 10^{12} = 1.15 \times 10^{23}$ FL
 matrix-multiply weights and attention at $T = 8{,}192$ it is $1.22 \times 10^{23}$;
 [Module 08, Section 1](module_08_EN.html#s1)). The predicted loss:
 
-- capacity term: $406.4/(9.55 \times 10^9)^{0.34} = 406.4/2{,}472 = 0.164$;
-- data term: $410.7/(2 \times 10^{12})^{0.28} = 410.7/2{,}780 = 0.148$;
+- capacity term: $406.4/(9.55 \times 10^9)^{0.34} \approx 406.4/2{,}473 \approx 0.164$;
+- data term: $410.7/(2 \times 10^{12})^{0.28} \approx 410.7/2{,}782 \approx 0.148$;
 - loss: $1.69 + 0.164 + 0.148 = 2.002$ nats per token.
 
-That is ten times the rule of thumb's 20 tokens per parameter; [Section 5](#s5) explains why a team
+That is roughly ten times the rule of thumb's 20 tokens per parameter; [Section 5](#s5) explains why a team
 would do it.
 :::
 
@@ -670,8 +670,8 @@ $$
 \alpha A N^{-\alpha} = \beta B D^{-\beta}. \tag{4.1}
 $$
 
-Read (4.1) as a balance: at the optimum, a 1% larger model and 1% more data lower the loss by the
-same amount. To solve it for $N$, write its right side as $\beta B (C/6)^{-\beta} N^{\beta}$ and
+At the optimum, increasing either input by 1% with the other fixed gives the same
+loss reduction to first order. To solve (4.1) for $N$, write its right side as $\beta B (C/6)^{-\beta} N^{\beta}$ and
 collect the powers of $N$: $N^{\alpha+\beta} = (\alpha A/\beta B)\,(C/6)^{\beta}$. Hence
 
 $$
@@ -693,14 +693,12 @@ coefficients, which is convex, so its one stationary point is its global minimum
 ::: worked title="The allocation at Chinchilla's budget"
 Take $C = 5.76 \times 10^{23}$ FLOPs and the published constants.
 
-1. $a = 0.28/0.62 = 0.452$ and $b = 0.34/0.62 = 0.548$.
-2. $G = \big(0.34 \times 406.4/(0.28 \times 410.7)\big)^{1/0.62} = (138.2/115.0)^{1.613} = 1.2016^{1.613} = 1.345$.
-3. $C/6 = 9.6 \times 10^{22}$, so $N_{\text{opt}} = 1.345 \times (9.6 \times 10^{22})^{0.452} = 1.345 \times 2.39 \times 10^{10} = 3.2 \times 10^{10}$.
-4. $D_{\text{opt}} = 9.6 \times 10^{22}/(3.2 \times 10^{10}) = 3.0 \times 10^{12}$, about 93 tokens
-   per parameter.
-5. At the optimum the parameter term is $406.4/(3.22 \times 10^{10})^{0.34} = 0.109$ and the data
-   term $410.7/(2.98 \times 10^{12})^{0.28} = 0.132$. Their ratio is $0.82 = \beta/\alpha$, and the
-   predicted loss is $1.69 + 0.109 + 0.132 = 1.931$ nats.
+1. $a = 0.28/0.62 \approx 0.452$ and $b = 0.34/0.62 \approx 0.548$. Keep the fractions in the calculation.
+2. $G = \big(0.34 \times 406.4/(0.28 \times 410.7)\big)^{1/0.62} \approx 1.34471$.
+3. $C/6 = 9.6 \times 10^{22}$, so $N_{\text{opt}} = G (9.6 \times 10^{22})^{0.28/0.62} \approx 3.219 \times 10^{10}$.
+4. $D_{\text{opt}} = (9.6 \times 10^{22})/N_{\text{opt}} \approx 2.982 \times 10^{12}$, about 92.6 tokens per parameter.
+5. The capacity term is about 0.1087 and the data term about 0.1320. Their ratio is
+   $\beta/\alpha \approx 0.82$, and the predicted loss is about 1.931 nats per token.
 :::
 
 ### Reading the fit honestly
@@ -711,7 +709,7 @@ parameters and 20 tokens per parameter of the Chinchilla model. The familiar 20 
 Approaches 1 and 2, which give $a \approx 0.50$: the paper's Table 3, from Approach 1, pairs 1B
 parameters with 20.2B tokens, 10B with 205.1B and 67B with 1.5T. The parametric exponents are poorly
 determined. Unrounded, they are $\alpha = 0.3392$ and $\beta = 0.2849$ (the paper prints 0.34 and
-0.28; Besiroglu et al. (2024) recovered the full values from its source files), which give
+0.28; [Besiroglu et al. (2024)](https://arxiv.org/abs/2404.10102) recovered the full values from its source files), which give
 $4.0 \times 10^{10}$ parameters and 59 tokens per parameter at the same budget. Besiroglu et al.
 also reconstructed the paper's data, found the published Approach-3 estimates inconsistent with
 it, and judged the paper's interval for $a$ (0.454 to 0.455, in its Table 2) implausibly narrow for
@@ -721,8 +719,8 @@ with Approaches 1 and 2. The conclusion that survives is the qualitative one: gr
 together, roughly in proportion. "20 tokens per parameter" is a rule of thumb with an error bar.
 
 ::: worked title="Ten times the compute"
-With the published exponents, tenfold compute multiplies $N_{\text{opt}}$ by $10^{0.452} = 2.83$
-and $D_{\text{opt}}$ by $10^{0.548} = 3.53$; the product is $2.83 \times 3.53 = 10$, as it must be.
+Tenfold compute multiplies $N_{\text{opt}}$ by $10^{0.28/0.62} \approx 2.83$
+and $D_{\text{opt}}$ by $10^{0.34/0.62} \approx 3.53$. Before rounding, $10^{a+b}=10$.
 With $a = b = 0.5$, each grows $\sqrt{10} = 3.16$ times. Kaplan's allocation grows $N$ by
 $10^{0.73} = 5.4$ and leaves $D$ only $10^{0.27} = 1.9$ times more.
 :::
@@ -748,25 +746,25 @@ The paper tested its conclusion by training Chinchilla, 70B parameters on 1.4T t
 compute budget as DeepMind's earlier Gopher, 280B parameters on 300B tokens: $5.76 \times 10^{23}$
 FLOPs by the paper's accounting. ($6ND$ gives $5.0 \times 10^{23}$ for Gopher and
 $5.9 \times 10^{23}$ for Chinchilla.) The comparison was at the same compute, not at less. Chinchilla
-was better on nearly every evaluation, and with a quarter of the parameters it costs a quarter as
-much per token to serve.
+scored higher on nearly every evaluation. A quarter of the parameters implies roughly
+a quarter of the weight arithmetic per token. Actual serving cost also depends on
+context, hardware and batching.
 
 ::: worked title="Gopher against Chinchilla on the law"
-- Gopher: $1.69 + 406.4/(2.8 \times 10^{11})^{0.34} + 410.7/(3 \times 10^{11})^{0.28} = 1.69 + 0.052 + 0.251 = 1.993$ nats.
-- Chinchilla: $1.69 + 406.4/(7 \times 10^{10})^{0.34} + 410.7/(1.4 \times 10^{12})^{0.28} = 1.69 + 0.083 + 0.163 = 1.937$ nats.
+- Gopher: $1.69 + 406.4/(2.8 \times 10^{11})^{0.34} + 410.7/(3 \times 10^{11})^{0.28} \approx 1.69 + 0.0521 + 0.2511 \approx 1.993$ nats.
+- Chinchilla: $1.69 + 406.4/(7 \times 10^{10})^{0.34} + 410.7/(1.4 \times 10^{12})^{0.28} \approx 1.69 + 0.0835 + 0.1632 \approx 1.937$ nats.
 
-Gopher's size makes its capacity term small, but its 300B tokens leave a data term of 0.251, half as
-large again as Chinchilla's 0.163: Gopher was starved of data. Moving compute from parameters to
-tokens bought 0.056 nats.
+Gopher's smaller capacity term is outweighed by its larger data term. Using unrounded
+values, the law predicts a gap of about 0.0566 nats per token in Chinchilla's favour.
+Both predictions extrapolate beyond the fitted range.
 :::
 
 ### What the law is for
 
-The law plans runs ([Module 08](module_08_EN.html)): it says what loss a budget should buy and how to
-split the budget between parameters and tokens. It also detects broken runs: a loss curve that sits
-above the prediction for its $N$ and $D$ points to a fault in the data, the optimiser or the code.
-The constants belong to one corpus and one tokenizer, though, and do not transfer. Refit them on
-your own small runs, as [Lab 3](#lab3) does.
+Use the law to plan a training budget ([Module 08](module_08_EN.html)) and split it between
+parameters and tokens. A loss well above the prediction for $N$ and $D$ warrants checking
+the data, optimiser and code, along with the fit itself. Calibrate on your own small
+runs before extrapolating. [Lab 3](#lab3) illustrates the procedure on synthetic data.
 
 ::: check
 If compute grows a hundredfold, how much should $N$ and $D$ grow when $a = b = 0.5$?

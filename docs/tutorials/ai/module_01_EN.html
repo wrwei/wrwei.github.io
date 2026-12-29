@@ -4,16 +4,18 @@
 <meta name="description" content="What learning from data is, written out as mathematics you can compute: a model, a loss derived from a noise model, an optimiser whose behaviour an eigenvalue predicts, and the habit that separates a model that works from one that only looks as if it does, which is evaluating it honestly.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,600;0,9..144,700;1,9..144,300&family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.18.10/dist/katex.min.css" integrity="sha384-rdqqrpVNEfmY6hsVFS50HU5L84tWeMdr4XpF+TJPvLR6e8YxPgRyDzzpawPHMQE6" crossorigin="anonymous">
+<link rel="stylesheet" href="assets/katex.min.css">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 </head><body data-module="1">
 <div id="progress-bar"></div>
 <header id="topbar">
   <a href="../../tutorials/" class="brand">Ran <span>Wei</span></a><span class="sep">/</span>
   <a href="index.html" class="crumb">AI Series</a><span class="sep">/</span><span class="crumb crumb-now">Module 1</span>
   <div class="module-dropdown" id="moduleDropdown">
-    <button class="badge" type="button" aria-haspopup="true" aria-expanded="false">Module 1 of 10</button>
-    <div class="dropdown-menu">
+    <button class="badge" type="button" aria-controls="moduleMenu" aria-expanded="false">Module 1 of 10</button>
+    <div class="dropdown-menu" id="moduleMenu">
+      <a href="index.html">Series overview</a>
 <a href="module_01_EN.html" class="active">1 &mdash; Machine learning foundations</a>
 <a href="module_02_EN.html">2 &mdash; Neural networks and backpropagation</a>
 <a href="module_03_EN.html">3 &mdash; Convolutional networks</a>
@@ -26,13 +28,14 @@
 <a href="module_10_EN.html">10 &mdash; Inference and serving</a>
     </div>
   </div>
+  <button id="contents-toggle" type="button" aria-controls="sidebar" aria-expanded="false">Contents</button>
   <a href="module_01_ZH.html" class="lang-switch" hreflang="zh-CN">中文</a>
 </header>
 <div id="layout">
   <aside id="sidebar">
     <div class="side-progress"><div class="side-progress-label">Progress: <span class="side-progress-n">0</span>/5 sessions done</div><div class="side-progress-bar"><span></span></div></div>
     <div class="sidebar-label">Contents</div>
-    <nav><div class="side-group">Concepts</div><a href="#s1"><span class="num">1</span><span class="side-t">The learning problem</span></a><a href="#s2"><span class="num">2</span><span class="side-t">Least squares and its geometry</span></a><a href="#s3"><span class="num">3</span><span class="side-t">Gradient descent on a quadratic</span></a><a href="#s4"><span class="num">4</span><span class="side-t">Stochastic and mini-batch gradient descent</span></a><a href="#s5"><span class="num">5</span><span class="side-t">Where losses come from: maximum likelihood</span></a><a href="#s6"><span class="num">6</span><span class="side-t">Logistic and softmax regression</span></a><a href="#s7"><span class="num">7</span><span class="side-t">Measuring a model: metrics, thresholds and calibration</span></a><a href="#s8"><span class="num">8</span><span class="side-t">Generalisation: capacity, bias–variance and cross-validation</span></a><a href="#s9"><span class="num">9</span><span class="side-t">Regularisation as prior knowledge: ridge, lasso and MAP</span></a><a href="#s10"><span class="num">10</span><span class="side-t">Evaluating honestly: leakage, selection and intervals</span></a><a href="#s11"><span class="num">11</span><span class="side-t">Beyond linear: the methods you will meet</span></a><a href="#s12"><span class="num">12</span><span class="side-t">Engineering case: fitting a hyperelastic material model</span></a><a href="#wrong"><span class="num">13</span><span class="side-t">What goes wrong</span></a><div class="side-group">Labs</div><a href="#lab1"><span class="num">14</span><span class="side-t">Lab 1 — Linear regression three ways: closed form, gradient descent and SGD</span></a><a href="#lab2"><span class="num">15</span><span class="side-t">Lab 2 — Logistic regression from scratch, and the metrics a decision needs</span></a><a href="#lab3"><span class="num">16</span><span class="side-t">Lab 3 — Polynomials: capacity, bias–variance and the ridge path</span></a><a href="#lab4"><span class="num">17</span><span class="side-t">Lab 4 — The leakage clinic</span></a><a href="#lab5"><span class="num">18</span><span class="side-t">Lab 5 — Fitting a hyperelastic material model</span></a><div class="side-group">Practice</div><a href="#exercises"><span class="num">19</span><span class="side-t">Exercises</span></a><a href="#quiz"><span class="num">20</span><span class="side-t">Self-check quiz</span></a><div class="side-group">Wrap-up</div><a href="#reading"><span class="num">21</span><span class="side-t">Guided reading</span></a><a href="#summary"><span class="num">22</span><span class="side-t">Summary</span></a><a href="#terms"><span class="num">23</span><span class="side-t">Key terms</span></a><a href="#refs"><span class="num">24</span><span class="side-t">References</span></a></nav>
+    <nav aria-label="Contents"><a href="#plan">Study plan</a><div class="side-group">Concepts</div><a href="#s1"><span class="num">1</span><span class="side-t">The learning problem</span></a><a href="#s2"><span class="num">2</span><span class="side-t">Least squares and its geometry</span></a><a href="#s3"><span class="num">3</span><span class="side-t">Gradient descent on a quadratic</span></a><a href="#s4"><span class="num">4</span><span class="side-t">Stochastic and mini-batch gradient descent</span></a><a href="#s5"><span class="num">5</span><span class="side-t">Where losses come from: maximum likelihood</span></a><a href="#s6"><span class="num">6</span><span class="side-t">Logistic and softmax regression</span></a><a href="#s7"><span class="num">7</span><span class="side-t">Measuring a model: metrics, thresholds and calibration</span></a><a href="#s8"><span class="num">8</span><span class="side-t">Generalisation: capacity, bias–variance and cross-validation</span></a><a href="#s9"><span class="num">9</span><span class="side-t">Regularisation as prior knowledge: ridge, lasso and MAP</span></a><a href="#s10"><span class="num">10</span><span class="side-t">Evaluating honestly: leakage, selection and intervals</span></a><a href="#s11"><span class="num">11</span><span class="side-t">Beyond linear: the methods you will meet</span></a><a href="#s12"><span class="num">12</span><span class="side-t">Engineering case: fitting a hyperelastic material model</span></a><a href="#wrong"><span class="num">13</span><span class="side-t">What goes wrong</span></a><div class="side-group">Labs</div><a href="#lab1"><span class="num">14</span><span class="side-t">Lab 1 — Linear regression three ways: closed form, gradient descent and SGD</span></a><a href="#lab2"><span class="num">15</span><span class="side-t">Lab 2 — Logistic regression from scratch, and the metrics a decision needs</span></a><a href="#lab3"><span class="num">16</span><span class="side-t">Lab 3 — Polynomials: capacity, bias–variance and the ridge path</span></a><a href="#lab4"><span class="num">17</span><span class="side-t">Lab 4 — The leakage clinic</span></a><a href="#lab5"><span class="num">18</span><span class="side-t">Lab 5 — Fitting a hyperelastic material model</span></a><div class="side-group">Practice</div><a href="#exercises"><span class="num">19</span><span class="side-t">Exercises</span></a><a href="#quiz"><span class="num">20</span><span class="side-t">Self-check quiz</span></a><div class="side-group">Wrap-up</div><a href="#reading"><span class="num">21</span><span class="side-t">Guided reading</span></a><a href="#summary"><span class="num">22</span><span class="side-t">Summary</span></a><a href="#terms"><span class="num">23</span><span class="side-t">Key terms</span></a><a href="#refs"><span class="num">24</span><span class="side-t">References</span></a></nav>
   </aside>
   <main id="main">
     <div class="module-hero">
@@ -44,7 +47,8 @@
 <section class="glance">
 <div class="glance-col"><h3 class="glance-h">By the end you can</h3><ul class="outcomes"><li>State any learning method as its five ingredients (data, model, loss, optimiser, evaluation) and name the assumption each one carries.</li><li>Derive the gradient and the normal equations of least squares, and explain the solution as an orthogonal projection onto the column space of <span class="math-i">\mathbf{X}</span>.</li><li>Predict from the Hessian’s eigenvalues whether gradient descent converges at a given learning rate (<span class="math-i">\eta &lt; 2/\lambda_{\max}</span>) and roughly how many steps it needs (in proportion to <span class="math-i">\kappa</span>), and repair a stalled run by centring and standardising the features.</li><li>Derive squared error, absolute error and cross-entropy as negative log-likelihoods, and ridge and lasso as MAP estimates under Gaussian and Laplace priors, with <span class="math-i">\lambda = \sigma^2/(N\tau^2)</span> for ridge.</li><li>Derive the gradients of logistic and softmax regression, implement logistic regression in NumPy and check it against scikit-learn.</li><li>Derive the bias–variance decomposition and use validation curves, learning curves and <span class="math-i">k</span>-fold cross-validation to choose model capacity and regularisation strength.</li><li>Design an evaluation free of the common leaks (preprocessing fitted inside the folds, group- and time-aware splits, nested selection, a test set opened once), attach a standard error or bootstrap interval to every reported number, and compare two models on one test set with a paired bootstrap and McNemar’s exact test.</li><li>Choose and compute the metric a decision needs (precision, recall, F1, ROC AUC, average precision, expected calibration error, Brier score), including the effect of the base rate and a cost-based threshold.</li><li>Fit a physical model by weighted and nonlinear least squares, read its normalised residuals and <span class="math-i">\chi^2_\nu</span>, quantify the uncertainty of its parameters and state the range outside which its predictions are unsupported.</li><li>Say what <span class="math-i">k</span>-NN, decision trees, random forests, gradient boosting, kernel methods and SVMs, Gaussian processes, <span class="math-i">k</span>-means and PCA do, and which to try first as a baseline.</li></ul></div>
 <div class="glance-col"><h3 class="glance-h">Before you start</h3><ul><li>No earlier module: this is the first module of the series.</li><li>Calculus: partial derivatives, the chain rule and the gradient of a function of several variables.</li><li>Linear algebra: matrix products and transposes, inverse and rank, eigenvalues and eigenvectors of a symmetric matrix, and orthogonality (the SVD is introduced where it is used).</li><li>Probability: random variables, expectation, variance and independence (Section 5 opens with a refresher on the Gaussian, Laplace, Bernoulli and categorical distributions).</li><li>Python: functions, loops and NumPy arrays; no experience of a machine-learning library is assumed.</li></ul>
-<h3 class="glance-h">You will need</h3><ul><li>Python 3.11 or later.</li><li>NumPy.</li><li>SciPy (<code>scipy.optimize.least_squares</code>, <code>scipy.stats</code>, <code>scipy.special</code>).</li><li>scikit-learn, using only its built-in datasets (<code>load_breast_cancer</code>, <code>load_diabetes</code>, <code>make_friedman1</code>, <code>make_moons</code>), so nothing is downloaded.</li><li>matplotlib.</li><li>Jupyter or any Python REPL (optional); Google Colab is a free alternative, and no GPU is needed.</li><li>PyTorch is not used in this module; it enters in Module 02.</li></ul></div>
+<h3 class="glance-h">You will need</h3><ul><li>Python 3.11 or later.</li><li>NumPy.</li><li>SciPy (<code>scipy.optimize.least_squares</code>, <code>scipy.stats</code>, <code>scipy.special</code>).</li><li>scikit-learn, using only its built-in datasets (<code>load_breast_cancer</code>, <code>load_diabetes</code>, <code>make_friedman1</code>, <code>make_moons</code>), so nothing is downloaded.</li><li>matplotlib.</li><li>Jupyter or any Python REPL (optional); Google Colab is a free alternative, and no GPU is needed.</li><li>PyTorch is not used in this module; it enters in Module 02.</li></ul>
+<p class="lab-links"><a href="index.html#setup">Set up Python</a> · <a href="ai-labs.zip">Download all labs (ZIP)</a></p></div>
 </section>
 <section class="plan" id="plan"><div class="plan-head"><h2 class="plan-title">Study plan</h2><span class="plan-total">10 h 28 min</span></div><p class="plan-lead">Five study sessions, with about ten hours of scheduled activities. Allow 10–15 hours including derivations, reruns and review. Tick a session when you finish it; your progress is kept in this browser.</p><div class="sessions"><div class="session" data-session="1"><div class="session-head"><span class="session-n">Session 1</span><span class="session-min">2 h 02 min</span></div><div class="session-title">Least squares and gradient descent</div><ul class="acts"><li class="act act-read"><span class="act-kind">Read</span><span class="act-what"><a href="#s1">Read Sections 1–2: the learning problem, and least squares with its geometry.</a></span><span class="act-min">35</span></li><li class="act act-exercises"><span class="act-kind">Exercises</span><span class="act-what"><a href="#e1">Exercise 1: the five ingredients of two methods.</a></span><span class="act-min">5</span></li><li class="act act-read"><span class="act-kind">Read</span><span class="act-what"><a href="#s3">Read Sections 3–4 with the gradient-descent widget: gradient descent on a quadratic, then stochastic and mini-batch gradient descent.</a></span><span class="act-min">37</span></li><li class="act act-lab"><span class="act-kind">Lab</span><span class="act-what"><a href="#lab1">Lab 1: linear regression by the closed form, gradient descent and SGD, with the learning-rate cliff and feature scaling.</a></span><span class="act-min">35</span></li><li class="act act-exercises"><span class="act-kind">Exercises</span><span class="act-what"><a href="#e3">Exercise 3: step sizes and step counts from eigenvalues.</a></span><span class="act-min">10</span></li></ul><label class="session-done"><input type="checkbox" data-key="ai-series:m01:s1"> Done</label></div>
 <div class="session" data-session="2"><div class="session-head"><span class="session-n">Session 2</span><span class="session-min">2 h 10 min</span></div><div class="session-title">Likelihood, classification and metrics</div><ul class="acts"><li class="act act-read"><span class="act-kind">Read</span><span class="act-what"><a href="#s5">Read Sections 5–6: maximum likelihood, then logistic and softmax regression.</a></span><span class="act-min">39</span></li><li class="act act-exercises"><span class="act-kind">Exercises</span><span class="act-what"><a href="#e4">Exercise 4: why cross-entropy and not squared error.</a></span><span class="act-min">10</span></li><li class="act act-read"><span class="act-kind">Read</span><span class="act-what"><a href="#s7">Read Section 7: metrics, thresholds and calibration.</a></span><span class="act-min">21</span></li><li class="act act-lab"><span class="act-kind">Lab</span><span class="act-what"><a href="#lab2">Lab 2: logistic regression from scratch against scikit-learn on the breast-cancer data, with the metrics a decision needs.</a></span><span class="act-min">40</span></li><li class="act act-exercises"><span class="act-kind">Exercises</span><span class="act-what"><a href="#e5">Exercises 5–6: the base rate in odds form, and the AUC by counting pairs.</a></span><span class="act-min">20</span></li></ul><label class="session-done"><input type="checkbox" data-key="ai-series:m01:s2"> Done</label></div>
@@ -55,19 +59,18 @@
 <span class="section-anchor" id="s1"></span>
 <div class="section-header" data-sec="s1"><span class="section-num">1</span><h2>The learning problem</h2></div>
 <div class="sec-meta">≈ 15 min read</div>
-<p>An engineer has a function in mind and cannot write it down. The sag of a scaffold as a function
-of its material and geometry can be computed by a solver, but the solver took a person-year to
-build. The probability that a hazard is controllable, as a function of the situation, cannot be
-computed at all; it is estimated by people. <strong>Machine learning</strong> is the practice of obtaining
-such a function from examples of its inputs and outputs, when the examples are cheaper than the
-theory.</p>
-<p>Formally, there is an unknown function <span class="math-i">f^\ast</span> and a data distribution <span class="math-i">P</span> over pairs
-<span class="math-i">(\mathbf{x}, y)</span> of inputs <span class="math-i">\mathbf{x} \in \R^d</span> and outputs <span class="math-i">y</span>. The function <span class="math-i">f^\ast</span> is the
-best possible prediction of <span class="math-i">y</span> from <span class="math-i">\mathbf{x}</span>; the outputs scatter around it because the
-inputs do not determine them completely. We see a sample
-<span class="math-i">\mathcal{D} = \{(\mathbf{x}_i, y_i)\}_{i=1}^{N}</span> drawn from <span class="math-i">P</span>, and we want a function <span class="math-i">f</span> that
-predicts <span class="math-i">y</span> from <span class="math-i">\mathbf{x}</span> well <strong>on inputs we have not seen</strong>. The last clause is the whole
-subject. Predicting the examples we already have is a lookup table.</p>
+<p>Suppose an engineer needs to estimate the sag of a scaffold from its material and geometry.
+A numerical solver can do the calculation, but running it for every candidate design may be
+expensive. The engineer already has inputs and results for thousands of designs. <strong>Machine
+learning</strong> offers a way to fit a function to those examples and test how well it predicts
+the solver’s output for new designs.</p>
+<p>Consider a distribution <span class="math-i">P</span> over pairs <span class="math-i">(\mathbf{x}, y)</span> of inputs <span class="math-i">\mathbf{x} \in \R^d</span>
+and outputs <span class="math-i">y</span>. For a chosen measure of error, let <span class="math-i">f^\ast</span> be an optimal predictor of
+<span class="math-i">y</span> from <span class="math-i">\mathbf{x}</span>. With squared error it is the conditional mean, assuming finite
+second moments. Different outputs can occur at the same input. We see a sample
+<span class="math-i">\mathcal{D} = \{(\mathbf{x}_i, y_i)\}_{i=1}^{N}</span> drawn from <span class="math-i">P</span>, and want a function <span class="math-i">f</span>
+that predicts <span class="math-i">y</span> from <span class="math-i">\mathbf{x}</span> well <strong>on inputs we have not seen</strong>. Memorising the
+training examples alone gives us no such guarantee.</p>
 <h3>Expected risk and empirical risk</h3>
 <p>A <strong>loss</strong> <span class="math-i">\ell(f(\mathbf{x}), y) \ge 0</span> says how wrong one prediction is, for example the
 squared error <span class="math-i">(f(\mathbf{x}) - y)^2</span>. What we want small is the <strong>expected risk</strong>, the average
@@ -76,23 +79,25 @@ loss over the distribution the inputs will come from:</p>
 <p>It cannot be computed, because <span class="math-i">P</span> is unknown. What can be computed, for a model <span class="math-i">f_\theta</span> with
 parameters <span class="math-i">\theta</span>, is the <strong>empirical risk</strong>, the average loss over the sample:</p>
 <div class="math-d">\mathcal{L}(\theta) = \frac{1}{N}\sum_{i=1}^{N} \ell\big(f_\theta(\mathbf{x}_i), y_i\big).</div>
-<p>For parameters fixed before the sample is drawn, <span class="math-i">\mathcal{L}(\theta)</span> is an unbiased estimate of
-<span class="math-i">R(f_\theta)</span>: each term has expectation <span class="math-i">R(f_\theta)</span>. Fitting destroys that property. The
-optimiser chooses <span class="math-i">\hat\theta</span> to make <span class="math-i">\mathcal{L}</span> small on these <span class="math-i">N</span> examples, noise included,
-so the training loss at <span class="math-i">\hat\theta</span> is <strong>biased low</strong>. For an optimiser that finds the minimum
-the argument takes three steps. Write <span class="math-i">R(\theta)</span> for <span class="math-i">R(f_\theta)</span> and let <span class="math-i">\theta^\circ</span>
-minimise it over the model family. Then <span class="math-i">\mathcal{L}(\hat\theta) \le \mathcal{L}(\theta^\circ)</span>
-for every sample, because <span class="math-i">\hat\theta</span> minimises <span class="math-i">\mathcal{L}</span>;
-<span class="math-i">\E[\mathcal{L}(\theta^\circ)] = R(\theta^\circ)</span>, because <span class="math-i">\theta^\circ</span> does not depend on the
-sample; and <span class="math-i">R(\theta^\circ) \le R(\hat\theta)</span>, because <span class="math-i">\theta^\circ</span> is the best. Chained:</p>
-<div class="math-d">\E\big[\mathcal{L}(\hat\theta)\big] \;\le\; R(\theta^\circ) \;\le\; \E\big[R(\hat\theta)\big].</div>
+<p>For parameters fixed before sampling, <span class="math-i">\mathcal{L}(\theta)</span> is unbiased for <span class="math-i">R(f_\theta)</span>
+because every summand has expectation <span class="math-i">R(f_\theta)</span>. A fitted parameter <span class="math-i">\hat\theta</span>
+depends on the sample. Suppose it minimises <span class="math-i">\mathcal{L}</span> on these <span class="math-i">N</span> examples. Then the
+training loss at <span class="math-i">\hat\theta</span> is <strong>optimistic on average</strong>, with equality possible.
+Write <span class="math-i">R(\theta)</span> for <span class="math-i">R(f_\theta)</span> and let <span class="math-i">\theta^\circ</span> minimise it over the model family.
+For every sample, <span class="math-i">\mathcal{L}(\hat\theta) \le \mathcal{L}(\theta^\circ)</span> because
+<span class="math-i">\hat\theta</span> minimises <span class="math-i">\mathcal{L}</span>. Also,
+<span class="math-i">\E[\mathcal{L}(\theta^\circ)] = R(\theta^\circ)</span> because <span class="math-i">\theta^\circ</span> is fixed, and
+<span class="math-i">R(\theta^\circ) \le R(\hat\theta)</span> by optimality. Taking expectations gives</p>
+<div class="math-d">\E\big[\mathcal{L}(\hat\theta)\big]
+\;\le\; R(\theta^\circ)
+\;\le\; \E\big[R(\hat\theta)\big].</div>
 <p>The gap between the training loss and the expected risk is the subject of <a href="#s8">Section 8</a>,
 which measures how it grows with the flexibility of the model, and of <a href="#s10">Section 10</a>, which
 estimates the expected risk without fooling yourself.</p>
 <h3>Three settings</h3>
 <ul>
 <li><strong>Supervised learning.</strong> <span class="math-i">y</span> is given for every example: <strong>regression</strong> when <span class="math-i">y</span> is
-continuous, <strong>classification</strong> when it is one of <span class="math-i">K</span> labels. Most of this series.</li>
+continuous, <strong>classification</strong> when <span class="math-i">y</span> is one of <span class="math-i">K</span> labels. These settings cover most of the series.</li>
 <li><strong>Unsupervised learning.</strong> No <span class="math-i">y</span>. The task is to find structure: clusters, low-dimensional
 coordinates, densities. k-means and principal component analysis appear in
 <a href="#s11">Section 11</a>; the neural forms are in <a href="module_05_EN.html">Module 05</a>.</li>
@@ -260,7 +265,9 @@ it as given.</p>
 <h3>The gradient, derived</h3>
 <p>Expand the squared norm as an inner product:</p>
 <div class="math-d">\|\mathbf{X}\mathbf{w} - \mathbf{y}\|^2 = (\mathbf{X}\mathbf{w} - \mathbf{y})^\top(\mathbf{X}\mathbf{w} - \mathbf{y})
-= \mathbf{w}^\top\mathbf{X}^\top\mathbf{X}\mathbf{w} - 2\,\mathbf{y}^\top\mathbf{X}\mathbf{w} + \mathbf{y}^\top\mathbf{y}.</div>
+= \mathbf{w}^\top\mathbf{X}^\top\mathbf{X}\mathbf{w}
+- 2\,\mathbf{y}^\top\mathbf{X}\mathbf{w}
++ \mathbf{y}^\top\mathbf{y}.</div>
 <p>The two cross terms <span class="math-i">\mathbf{w}^\top\mathbf{X}^\top\mathbf{y}</span> and <span class="math-i">\mathbf{y}^\top\mathbf{X}\mathbf{w}</span>
 are the same scalar, one the transpose of the other, which is where the 2 comes from. Two
 identities differentiate the pieces. For a symmetric matrix <span class="math-i">\mathbf{A}</span>,
@@ -269,7 +276,8 @@ sum out, <span class="math-i">\partial_{w_k}\sum_{j,l}w_jA_{jl}w_l = \sum_l A_{k
 the last step by symmetry. For a constant vector <span class="math-i">\mathbf{c}</span>,
 <span class="math-i">\nabla_{\mathbf{w}}(\mathbf{c}^\top\mathbf{w}) = \mathbf{c}</span>. With
 <span class="math-i">\mathbf{A} = \mathbf{X}^\top\mathbf{X}</span> and <span class="math-i">\mathbf{c} = \mathbf{X}^\top\mathbf{y}</span>,</p>
-<div class="math-d">\nabla_{\mathbf{w}}\mathcal{L} = \frac{1}{N}\big(2\mathbf{X}^\top\mathbf{X}\mathbf{w} - 2\mathbf{X}^\top\mathbf{y}\big)
+<div class="math-d">\nabla_{\mathbf{w}}\mathcal{L} = \frac{1}{N}\big(2\mathbf{X}^\top\mathbf{X}\mathbf{w}
+- 2\mathbf{X}^\top\mathbf{y}\big)
 = \frac{2}{N}\mathbf{X}^\top(\mathbf{X}\mathbf{w} - \mathbf{y}).</div>
 <p>The gradient is the residual vector <span class="math-i">\mathbf{X}\mathbf{w} - \mathbf{y}</span> mapped back to parameter
 space by <span class="math-i">\mathbf{X}^\top</span>. Differentiating once more gives the Hessian
@@ -288,11 +296,11 @@ vanishes is a global minimum.</p>
 parameters. The formula is for reading; how to compute <span class="math-i">\mathbf{w}^\ast</span> comes below.</p>
 <h3>The geometry: an orthogonal projection</h3>
 <p>As <span class="math-i">\mathbf{w}</span> varies, <span class="math-i">\mathbf{X}\mathbf{w}</span>, a linear combination of the columns of
-<span class="math-i">\mathbf{X}</span>, sweeps out the <strong>column space</strong> of <span class="math-i">\mathbf{X}</span>, a subspace of dimension <span class="math-i">d + 1</span>
-inside <span class="math-i">\R^N</span>. Least squares picks the point of that subspace closest to <span class="math-i">\mathbf{y}</span>. With the
+<span class="math-i">\mathbf{X}</span>, sweeps out the <strong>column space</strong> of <span class="math-i">\mathbf{X}</span>, a subspace of <span class="math-i">\R^N</span> with dimension
+<span class="math-i">\operatorname{rank}(\mathbf{X})</span>. For full column rank this is <span class="math-i">d + 1</span>. Least squares picks the point of that subspace closest to <span class="math-i">\mathbf{y}</span>. With the
 residual <span class="math-i">\mathbf{r} = \mathbf{y} - \mathbf{X}\mathbf{w}^\ast</span>, the normal equations read</p>
-<div class="math-d">\mathbf{X}^\top\mathbf{r} = \mathbf{0}:</div>
-<p>each column of <span class="math-i">\mathbf{X}</span> has zero inner product with the residual. The residual is
+<div class="math-d">\mathbf{X}^\top\mathbf{r} = \mathbf{0}.</div>
+<p>Each column of <span class="math-i">\mathbf{X}</span> has zero inner product with the residual. The residual is
 perpendicular, or <em>normal</em>, to the column space, which is where the equations get their name, and
 <span class="math-i">\hat{\mathbf{y}} = \mathbf{X}\mathbf{w}^\ast</span> is the <strong>orthogonal projection</strong> of <span class="math-i">\mathbf{y}</span>
 onto it: the foot of the perpendicular from <span class="math-i">\mathbf{y}</span>, which is the closest point
@@ -328,7 +336,7 @@ The data vector <span class="math-i">\mathbf{y}</span> rises above the plane; it
 is a dashed segment that meets the plane at a right angle. <span class="math-i">\mathbf{X}^\top\mathbf{r} = \mathbf{0}</span>
 are the normal equations.</p>
 </figcaption></figure>
-<p>The projection is linear: <span class="math-i">\hat{\mathbf{y}} = \mathbf{P}\mathbf{y}</span> with</p>
+<p>With full column rank we can write the linear projection as <span class="math-i">\hat{\mathbf{y}} = \mathbf{P}\mathbf{y}</span> with</p>
 <div class="math-d">\mathbf{P} = \mathbf{X}(\mathbf{X}^\top\mathbf{X})^{-1}\mathbf{X}^\top,</div>
 <p>the <strong>hat matrix</strong>, so called because it puts the hat on <span class="math-i">\mathbf{y}</span>. (Statistics texts write it
 <span class="math-i">\mathbf{H}</span>; this module keeps <span class="math-i">\mathbf{H}</span> for the Hessian.) It is symmetric and
@@ -347,9 +355,9 @@ splits the centred data into a part inside the column space and a part perpendic
 Pythagoras gives</p>
 <div class="math-d">\underbrace{\|\mathbf{y} - \bar y\mathbf{1}\|^2}_{\text{TSS}}
 = \underbrace{\|\hat{\mathbf{y}} - \bar y\mathbf{1}\|^2}_{\text{ESS}}
-+ \underbrace{\|\mathbf{r}\|^2}_{\text{RSS}}:</div>
-<p>the total sum of squares is the explained plus the residual sum of squares. It defines the
-<strong>coefficient of determination</strong></p>
++ \underbrace{\|\mathbf{r}\|^2}_{\text{RSS}}.</div>
+<p>The total sum of squares is the explained plus the residual sum of squares.
+For a nonconstant response this gives the <strong>coefficient of determination</strong></p>
 <div class="math-d">R^2 = 1 - \frac{\text{RSS}}{\text{TSS}} = \frac{\text{ESS}}{\text{TSS}},</div>
 <p>the fraction of the variance of <span class="math-i">\mathbf{y}</span> about its mean that the fit explains; on the training
 data it lies between 0 and 1. Predicting the mean everywhere is the model with only an intercept,
@@ -472,7 +480,7 @@ freedom following it; <a href="#s5">Section 5</a> derives the correction.</p>
 </div>
 <p>The term <span class="math-i">0.1\cdot\mathcal{N}(0, 1)</span> in the data is the <strong>irreducible error</strong>: no function of
 <span class="math-i">\mathbf{x}</span> predicts it, so no model can bring the expected squared error on new data below its
-variance, 0.01. A residual RMS equal to the noise level says that nothing recoverable is left. A
+variance, 0.01. A matching training RMS alone cannot rule out remaining predictable structure. A
 model whose training residuals fall well below the noise level is fitting the noise, which new
 data will not share. That is the first appearance of the central problem of
 <a href="#s8">Section 8</a>.</p>
@@ -520,10 +528,15 @@ ill-conditioned problem, rescale the features first (below).</p>
 Put <span class="math-i">\mathbf{w} = \mathbf{w}^\ast + \mathbf{e}</span> in the loss and expand:</p>
 <div class="math-d">\begin{aligned}
 N\mathcal{L}(\mathbf{w}^\ast + \mathbf{e}) &amp;= \|(\mathbf{X}\mathbf{w}^\ast - \mathbf{y}) + \mathbf{X}\mathbf{e}\|^2 \\
-&amp;= \|\mathbf{X}\mathbf{w}^\ast - \mathbf{y}\|^2 + 2\,\mathbf{e}^\top\mathbf{X}^\top(\mathbf{X}\mathbf{w}^\ast - \mathbf{y}) + \mathbf{e}^\top\mathbf{X}^\top\mathbf{X}\mathbf{e}.
+&amp;= \|\mathbf{X}\mathbf{w}^\ast - \mathbf{y}\|^2
++ 2\,\mathbf{e}^\top\mathbf{X}^\top
+(\mathbf{X}\mathbf{w}^\ast - \mathbf{y})
++ \mathbf{e}^\top\mathbf{X}^\top\mathbf{X}\mathbf{e}.
 \end{aligned}</div>
 <p>The middle term vanishes by the normal equations. Dividing by <span class="math-i">N</span>,</p>
-<div class="math-d">\mathcal{L}(\mathbf{w}) = \mathcal{L}(\mathbf{w}^\ast) + \tfrac{1}{2}(\mathbf{w} - \mathbf{w}^\ast)^\top\mathbf{H}\,(\mathbf{w} - \mathbf{w}^\ast), \tag{3.1}</div>
+<div class="math-d">\mathcal{L}(\mathbf{w}) = \mathcal{L}(\mathbf{w}^\ast)
++ \tfrac{1}{2}(\mathbf{w} - \mathbf{w}^\ast)^\top
+\mathbf{H}\,(\mathbf{w} - \mathbf{w}^\ast), \tag{3.1}</div>
 <p>and its gradient is <span class="math-i">\nabla\mathcal{L}(\mathbf{w}) = \mathbf{H}(\mathbf{w} - \mathbf{w}^\ast)</span>. The
 loss is its minimum plus a bowl whose shape is <span class="math-i">\mathbf{H}</span>. Follow the error
 <span class="math-i">\mathbf{e}_t = \mathbf{w}_t - \mathbf{w}^\ast</span>: subtracting <span class="math-i">\mathbf{w}^\ast</span> from both sides of
@@ -545,7 +558,7 @@ is <span class="math-i">0 &lt; \eta\lambda_i &lt; 2</span>. The steepest directi
 <p>Follow the factor <span class="math-i">1 - \eta\lambda_{\max}</span> of the steepest direction as <span class="math-i">\eta</span> grows (Figure 1.2
 shows the first, third and fifth regimes on one problem):</p>
 <ul>
-<li><span class="math-i">\eta &lt; 1/\lambda_{\max}</span>: every factor lies between 0 and 1, and every component shrinks
+<li><span class="math-i">0 &lt; \eta &lt; 1/\lambda_{\max}</span>: every factor lies between 0 and 1, and every component shrinks
 monotonically, without changing sign.</li>
 <li><span class="math-i">\eta = 1/\lambda_{\max}</span>: the steepest factor is 0, and that component is solved in one step.</li>
 <li><span class="math-i">1/\lambda_{\max} &lt; \eta &lt; 2/\lambda_{\max}</span>: the steepest factor is negative, between −1 and 0.
@@ -2431,29 +2444,37 @@ while converging; at <span class="math-i">\eta = 2.1/\lambda_{\max}</span> (fact
 diverges. The legend gives each <span class="math-i">\eta</span> with its two factors.</p>
 </figcaption></figure>
 <h3>Speed</h3>
-<p>Stability is set by the steepest direction; speed is set by the flattest. The error norm shrinks
-per step by at most <span class="math-i">\rho(\eta) = \max_i|1 - \eta\lambda_i|</span>, the largest factor in absolute value
-(the rotation <span class="math-i">\mathbf{Q}</span> preserves norms). Since <span class="math-i">|1 - \eta\lambda|</span> is a V in <span class="math-i">\lambda</span>, its
-largest value over the eigenvalues is at one of the two ends:
-<span class="math-i">\rho = \max(|1 - \eta\lambda_{\min}|, |1 - \eta\lambda_{\max}|)</span>. Raising <span class="math-i">\eta</span> shrinks the first
-term and, beyond <span class="math-i">1/\lambda_{\max}</span>, grows the second. The best fixed step makes them equal:</p>
+<p>The steepest direction limits stability. Which direction limits speed depends on the step.
+The error norm after one step is at most <span class="math-i">\rho(\eta) = \max_i|1 - \eta\lambda_i|</span> times
+its previous value because the orthogonal transformation <span class="math-i">\mathbf{Q}</span> preserves norms.
+The V-shaped function <span class="math-i">|1 - \eta\lambda|</span> of <span class="math-i">\lambda</span> reaches its maximum over the
+eigenvalues at an endpoint, so
+<span class="math-i">\rho = \max(|1 - \eta\lambda_{\min}|, |1 - \eta\lambda_{\max}|)</span>.
+Between <span class="math-i">1/\lambda_{\max}</span> and <span class="math-i">1/\lambda_{\min}</span> the first term decreases as
+<span class="math-i">\eta</span> increases, while the second increases. The best fixed step for the worst-case
+error makes the two terms equal.</p>
 <div class="math-d">1 - \eta\lambda_{\min} = \eta\lambda_{\max} - 1
 \;\;\Rightarrow\;\; \eta^\ast = \frac{2}{\lambda_{\max} + \lambda_{\min}},
-\qquad \rho^\ast = 1 - \frac{2\lambda_{\min}}{\lambda_{\max} + \lambda_{\min}} = \frac{\kappa - 1}{\kappa + 1},</div>
+\qquad \rho^\ast = 1 - \frac{2\lambda_{\min}}{\lambda_{\max} + \lambda_{\min}}
+= \frac{\kappa - 1}{\kappa + 1},</div>
 <p>where <span class="math-i">\kappa = \lambda_{\max}/\lambda_{\min}</span> is the <strong>condition number</strong> of <span class="math-i">\mathbf{H}</span> (for
 <span class="math-i">\mathbf{H} \propto \mathbf{X}^\top\mathbf{X}</span> it is <span class="math-i">\kappa(\mathbf{X})^2</span> in the notation of
-Section 2). Reducing the error by a factor <span class="math-i">\epsilon</span> takes <span class="math-i">\rho^t \le \epsilon</span>, that is</p>
-<div class="math-d">t = \frac{\ln(1/\epsilon)}{-\ln\rho} \;\approx\; \frac{\kappa}{2}\,\ln\frac{1}{\epsilon}
-\quad\text{for large } \kappa,</div>
-<p>using <span class="math-i">-\ln\rho^\ast = \ln(1 + 1/\kappa) - \ln(1 - 1/\kappa) \approx 2/\kappa</span>. By (3.1) the excess
-loss is quadratic in the error, so it shrinks as <span class="math-i">\rho^{2t}</span>. Even at the best fixed step, the
-number of steps grows in proportion to <span class="math-i">\kappa</span>: that is the cost of ill-conditioning.
-<a href="module_02_EN.html#s7">Module 02, Section 7</a> shows how momentum reduces it to about
-<span class="math-i">\sqrt{\kappa}</span>.</p>
+Section 2). Let <span class="math-i">0 &lt; \epsilon &lt; 1</span>. At the optimal step with <span class="math-i">\kappa&gt;1</span>,
+the smallest integer step count guaranteeing <span class="math-i">(\rho^\ast)^t \le \epsilon</span> is</p>
+<div class="math-d">t_{\min} = \left\lceil\frac{\ln(1/\epsilon)}{-\ln\rho^\ast}\right\rceil
+\;\approx\; \frac{\kappa}{2}\,\ln\frac{1}{\epsilon}
+\qquad (\kappa \gg 1).</div>
+<p>The approximation uses <span class="math-i">-\ln\rho^\ast = \ln(1 + 1/\kappa) - \ln(1 - 1/\kappa) \approx 2/\kappa</span>.
+If <span class="math-i">\kappa=1</span>, the optimal step solves the problem in one update. By (3.1) the excess
+loss weights the squared error in each eigendirection, so the worst-case fraction remaining
+after <span class="math-i">t</span> steps is <span class="math-i">\rho^{2t}</span>. Even at the best fixed step, the worst-case step count
+for a fixed reduction grows in proportion to <span class="math-i">\kappa</span> for large <span class="math-i">\kappa</span>.
+<a href="module_02_EN.html#s7">Module 02, Section 7</a> shows how momentum reduces this dependence
+to about <span class="math-i">\sqrt{\kappa}</span>.</p>
 <div class="worked"><div class="worked-label">Worked example</div><div class="worked-title">Four step sizes on a diagonal Hessian</div>
 <p>Take <span class="math-i">\mathbf{H} = \operatorname{diag}(1, 10)</span>: <span class="math-i">\lambda_{\min} = 1</span>, <span class="math-i">\lambda_{\max} = 10</span>,
-<span class="math-i">\kappa = 10</span>, and stability needs <span class="math-i">\eta &lt; 2/10 = 0.2</span>. Count the steps that reduce the error by
-<span class="math-i">10^6</span>, <span class="math-i">t = \ln(10^6)/(-\ln\rho) = 13.82/(-\ln\rho)</span>, rounded up:</p>
+<span class="math-i">\kappa = 10</span>, and stability needs <span class="math-i">0&lt;\eta &lt; 2/10 = 0.2</span>. Count the steps that reduce the error by
+<span class="math-i">10^6</span>, <span class="math-i">\ln(10^6)/(-\ln\rho) \approx 13.82/(-\ln\rho)</span>, rounded up:</p>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -2523,7 +2544,9 @@ one up and the other down by 100 times as much, which is a long, flat valley. Ce
 it: subtract the mean and the matrix becomes the identity.</p>
 <p><strong>Correlation.</strong> Two standardised features with correlation <span class="math-i">r</span> give the correlation matrix
 <span class="math-i">\begin{bmatrix} 1 &amp; r \\ r &amp; 1 \end{bmatrix}</span>, whose eigenvalues are <span class="math-i">1 + r</span> along <span class="math-i">(1, 1)</span> and
-<span class="math-i">1 - r</span> along <span class="math-i">(1, -1)</span>, so <span class="math-i">\kappa = (1 + r)/(1 - r)</span>: 19 at <span class="math-i">r = 0.9</span> and 199 at <span class="math-i">r = 0.99</span>.
+<span class="math-i">1 - r</span> along <span class="math-i">(1, -1)</span>, so for <span class="math-i">\lvert r\rvert&lt;1</span>,
+<span class="math-i">\kappa = (1 + \lvert r\rvert)/(1 - \lvert r\rvert)</span>. It is 19 at <span class="math-i">r = 0.9</span> and 199
+at <span class="math-i">r = 0.99</span>. Perfect correlation of either sign makes the matrix singular.
 Standardisation fixes units; it does not fix correlation.</p>
 <p>The remedy for units and offsets is to <strong>standardise</strong> each feature, <span class="math-i">x'_j = (x_j - \mu_j)/s_j</span>,
 with the mean <span class="math-i">\mu_j</span> and standard deviation <span class="math-i">s_j</span> computed on the training set only and applied
@@ -2563,12 +2586,14 @@ crawls. Then keep <span class="math-i">\eta = 1.8</span> and raise <span class="
 2,386. The preset with correlated features shows a narrow valley in standardised units.</p>
 </div></div>
 <div class="check"><div class="check-label">Check your understanding</div>
-<p>With <span class="math-i">\mathbf{H} = \operatorname{diag}(2, 200)</span>, what is the largest stable learning rate, and
-which coordinate limits the speed?</p>
+<p>For <span class="math-i">\mathbf{H} = \operatorname{diag}(2, 200)</span>, what is the stability interval? Which
+coordinate limits speed at the midpoint of that interval?</p>
 </div>
 <details class="answer"><summary>Show answer</summary><div class="details-body">
-<p><span class="math-i">\eta &lt; 2/200 = 0.01</span>. Even at that limit the <span class="math-i">\lambda = 2</span> coordinate keeps a fraction
-<span class="math-i">1 - 0.01\cdot2 = 0.98</span> of its error per step, so it sets the pace: <span class="math-i">\kappa = 100</span>.</p>
+<p><span class="math-i">0 &lt; \eta &lt; 2/200 = 0.01</span>. At <span class="math-i">\eta = 0.005</span> the steep component vanishes in one step.
+The <span class="math-i">\lambda = 2</span> component retains <span class="math-i">1 - 0.005\cdot2 = 0.99</span> of its error each step,
+so it sets the worst-case pace. At the excluded endpoint 0.01 the steep component flips
+sign without shrinking.</p>
 </div></details>
 <div class="check"><div class="check-label">Check your understanding</div>
 <p>Why does standardising features not fix ill-conditioning caused by correlated features?</p>
@@ -2593,21 +2618,22 @@ costs a pass over the data per step. <strong>Stochastic gradient descent</strong
 average over a random <strong>mini-batch</strong> <span class="math-i">\mathcal{B}</span> of <span class="math-i">B</span> examples:</p>
 <div class="math-d">\theta \leftarrow \theta - \eta\,\mathbf{g}_{\mathcal{B}}, \qquad
 \mathbf{g}_{\mathcal{B}} = \frac{1}{B}\sum_{i\in\mathcal{B}}\nabla_\theta\,\ell_i(\theta),</div>
-<p>where <span class="math-i">\ell_i(\theta) = \ell(f_\theta(\mathbf{x}_i), y_i)</span>. <span class="math-i">B = N</span> is the full-batch gradient
-descent of <a href="#s3">Section 3</a>; <span class="math-i">B = 1</span> is SGD in its original form.</p>
+<p>where <span class="math-i">\ell_i(\theta) = \ell(f_\theta(\mathbf{x}_i), y_i)</span>. Using each example once in a single batch of size <span class="math-i">B = N</span> gives full-batch gradient descent of <a href="#s3">Section 3</a>; <span class="math-i">B = 1</span> is SGD in its original form.</p>
 <h3>Unbiased, with variance falling as 1/B</h3>
 <p>Draw the <span class="math-i">B</span> indices independently and uniformly from <span class="math-i">1, \dots, N</span> (with replacement). Each
 drawn gradient <span class="math-i">\nabla\ell_{i_k}</span> is then a random vector with mean
 <span class="math-i">\frac{1}{N}\sum_i\nabla\ell_i = \nabla\mathcal{L}</span> and covariance</p>
-<div class="math-d">\boldsymbol{\Sigma}_g = \frac{1}{N}\sum_{i=1}^{N}\big(\nabla\ell_i - \nabla\mathcal{L}\big)\big(\nabla\ell_i - \nabla\mathcal{L}\big)^\top,</div>
+<div class="math-d">\boldsymbol{\Sigma}_g = \frac{1}{N}\sum_{i=1}^{N}
+\big(\nabla\ell_i - \nabla\mathcal{L}\big)
+\big(\nabla\ell_i - \nabla\mathcal{L}\big)^\top,</div>
 <p>the spread of the per-example gradients. Linearity of expectation gives
 <span class="math-i">\E[\mathbf{g}_{\mathcal{B}}] = \nabla\mathcal{L}</span>: the mini-batch gradient is <strong>unbiased</strong>.
 Independence makes the covariances of the <span class="math-i">B</span> terms add, while the factor <span class="math-i">1/B</span> enters squared:</p>
 <div class="math-d">\operatorname{Cov}(\mathbf{g}_{\mathcal{B}}) = \frac{1}{B^2}\cdot B\,\boldsymbol{\Sigma}_g = \frac{\boldsymbol{\Sigma}_g}{B}.</div>
-<p>A batch four times larger halves the noise’s standard deviation at four times the cost. Sampling
-without replacement, as a shuffled pass through the data does, multiplies the covariance by
-<span class="math-i">(N - B)/(N - 1)</span>: slightly less, and exactly zero at <span class="math-i">B = N</span>, where the batch is the whole
-dataset.</p>
+<p>Quadrupling <span class="math-i">B</span> halves the noise standard deviation with independent draws. For a fixed
+parameter and a uniformly chosen batch without replacement from <span class="math-i">N&gt;1</span> examples,
+multiply the covariance by <span class="math-i">(N - B)/(N - 1)</span>. It vanishes at <span class="math-i">B = N</span>.
+Successive batches from a shuffled epoch are dependent.</p>
 <p>One pass over the data, an <strong>epoch</strong>, is <span class="math-i">\lceil N/B\rceil</span> updates instead of one, each costing
 about <span class="math-i">Bd</span> operations for a linear model instead of <span class="math-i">Nd</span>. Far from the minimum the per-example
 gradients largely agree, so a mini-batch step makes nearly the progress of a full step at a
@@ -2635,12 +2661,11 @@ print(np.round(w, 3), f&quot;excess loss {excess:.1e}&quot;)
 </code></pre>
 <div class="output"><div class="output-label">Output</div><pre><code>[ 1.489 -2.016  0.507  0.688] excess loss 1.3e-04
 </code></pre></div>
-<p>After 350 updates the weights are close to the least-squares solution but not on it, and more
-epochs at the same step would not bring them closer. The reason is the subject of the rest of
+<p>After 350 updates the weights are close to the least-squares solution but not on it, and further epochs at the same step give no guarantee of getting closer. The reason is the subject of the rest of
 this section.</p>
 <h3>The noise floor</h3>
-<p>At the minimum the full gradient is zero, but the per-example gradients are not, so the
-mini-batch gradient is not zero either and the iterate keeps moving. Take a one-dimensional
+<p>At the minimum the full gradient is zero, but per-example gradients can differ from zero.
+A mini-batch update can therefore move the iterate away again. Take a one-dimensional
 quadratic, <span class="math-i">\mathcal{L}(\theta) = \mathcal{L}(\theta^\ast) + \frac{1}{2}\lambda(\theta - \theta^\ast)^2</span>,
 and model the mini-batch gradient as the true gradient <span class="math-i">\lambda(\theta - \theta^\ast)</span> plus noise
 <span class="math-i">\xi_t</span>, drawn afresh at each step, with mean zero and variance <span class="math-i">s^2/B</span>, where <span class="math-i">s^2</span> is the
@@ -2654,10 +2679,11 @@ independent of <span class="math-i">\theta_t</span>, which earlier batches decid
 <span class="math-i">(1 - \eta\lambda)^2</span> per step, so <span class="math-i">V_t</span> converges to the <span class="math-i">V</span> that solves
 <span class="math-i">V = (1 - \eta\lambda)^2V + \eta^2s^2/B</span>. Using <span class="math-i">1 - (1 - \eta\lambda)^2 = \eta\lambda(2 - \eta\lambda)</span>:</p>
 <div class="math-d">V = \frac{\eta\,s^2}{B\lambda(2 - \eta\lambda)} \;\approx\; \frac{\eta\,s^2}{2B\lambda}
-\quad\text{for } \eta\lambda \ll 1. \tag{4.1}</div>
-<p>A constant step does not converge. The iterate hovers around <span class="math-i">\theta^\ast</span> with variance <span class="math-i">V</span>, and
-the expected excess loss is <span class="math-i">\frac{1}{2}\lambda V = \eta s^2/\big(2B(2 - \eta\lambda)\big)</span>: a
-<strong>noise floor</strong> proportional to <span class="math-i">\eta/B</span>.</p>
+\qquad(\eta\lambda \ll 1). \tag{4.1}</div>
+<p>With persistent noise and a stable constant step, the mean approaches <span class="math-i">\theta^\ast</span> but
+the variance tends to <span class="math-i">V&gt;0</span>. The limiting expected excess loss is
+<span class="math-i">\frac{1}{2}\lambda V = \eta s^2/\big(2B(2 - \eta\lambda)\big)</span>.
+This <strong>noise floor</strong> is approximately proportional to <span class="math-i">\eta/B</span> for small steps.</p>
 <div class="worked"><div class="worked-label">Worked example</div><div class="worked-title">The floor in numbers</div>
 <p>Take <span class="math-i">\lambda = 1</span> and <span class="math-i">s^2 = 1</span>. With <span class="math-i">B = 1</span> and <span class="math-i">\eta = 0.1</span>,
 <span class="math-i">V = 0.1/(1\cdot1\cdot1.9) = 0.0526</span>, and the excess loss is <span class="math-i">\frac{1}{2}\cdot0.0526 = 0.0263</span>; a
@@ -2668,9 +2694,9 @@ tenfold lower floor: the smaller step pays with slower progress, the larger batc
 the cost per update.</p>
 </div>
 <h3>Getting below the floor</h3>
-<p>There are two ways down. Enlarge the batch, which divides the floor by <span class="math-i">B</span> at a proportional cost
-per update; or let the step decay. Robbins and Monro (1951) gave the conditions on a schedule
-<span class="math-i">\eta_t</span> under which the iterate converges:</p>
+<p>In this noisy quadratic model, increasing <span class="math-i">B</span> lowers the floor at a proportional cost per
+update. Alternatively, decay the step. For this model the following Robbins–Monro (1951)
+conditions on positive steps <span class="math-i">\eta_t</span> suffice for convergence.</p>
 <div class="math-d">\sum_{t=0}^{\infty}\eta_t = \infty, \qquad \sum_{t=0}^{\infty}\eta_t^2 &lt; \infty.</div>
 <p>The first lets the steps add up to any distance, so the iterate can reach the minimum from any
 start. The second bounds the noise the steps inject, whose variance enters as <span class="math-i">\eta_t^2s^2/B</span> in
@@ -2685,8 +2711,8 @@ falls as before, then flattens at the dashed line of the predicted floor. With <
 <div class="worked"><div class="worked-label">Worked example</div><div class="worked-title">Lab 1’s floors, measured and predicted</div>
 <p>For least squares the per-example gradient at the optimum is
 <span class="math-i">2\mathbf{x}_i(\mathbf{x}_i^\top\mathbf{w}^\ast - y_i) = -2\mathbf{x}_ir_i</span>, with <span class="math-i">r_i</span> the
-residual. If the residuals are independent of the inputs and have variance <span class="math-i">\sigma^2</span>, its
-covariance is <span class="math-i">4\sigma^2\cdot\frac{1}{N}\mathbf{X}^\top\mathbf{X} = 2\sigma^2\mathbf{H}</span>: along the
+residual. For a rough prediction, replace the squared residual in each gradient outer product by
+the same variance <span class="math-i">\sigma^2</span>. The approximate covariance is <span class="math-i">4\sigma^2\cdot\frac{1}{N}\mathbf{X}^\top\mathbf{X} = 2\sigma^2\mathbf{H}</span>: along the
 eigenvector of <span class="math-i">\mathbf{H}</span> with eigenvalue <span class="math-i">\lambda_i</span> the gradient-noise variance is
 <span class="math-i">2\sigma^2\lambda_i</span>. Applying (4.1) along each eigenvector and summing the excess losses
 <span class="math-i">\frac{1}{2}\lambda_iV_i</span>,</p>
@@ -2738,7 +2764,7 @@ training loss averaged over the second half of 50 epochs:</p>
 <p>The prediction holds within a factor of about two and gets the scaling with <span class="math-i">\eta/B</span> right. Most
 floors sit below it because each shuffled epoch uses every example exactly once, which cancels
 part of the noise; with independently drawn batches the same runs land at or above the
-prediction, by up to about half again (2.0 against <span class="math-i">1.4\times10^{-4}</span> at <span class="math-i">B = 32</span>). At <span class="math-i">B = 1</span> and <span class="math-i">\eta = 0.1</span> the measurement is twice the prediction, because the
+prediction, by up to about half again (<span class="math-i">2.0\times10^{-4}</span> against <span class="math-i">1.4\times10^{-4}</span> at <span class="math-i">B = 32</span>). At <span class="math-i">B = 1</span> and <span class="math-i">\eta = 0.1</span> the measurement is twice the prediction, because the
 model ignores the part of the gradient noise that grows with the distance from the optimum, and
 that distance is largest here. With the decaying step <span class="math-i">\eta_t = 0.1/(1 + t/200)</span> at <span class="math-i">B = 1</span>, the
 excess after the last of 10,000 updates is <span class="math-i">3\times10^{-6}</span>, and about <span class="math-i">2\times10^{-5}</span> averaged
@@ -10372,7 +10398,8 @@ because <span class="math-i">(\mathbf{I} - \mathbf{P})\mathbf{X} = \mathbf{0}</s
 and that <span class="math-i">\E[\boldsymbol{\varepsilon}^\top\mathbf{A}\boldsymbol{\varepsilon}] = \sigma^2\operatorname{tr}\mathbf{A}</span>
 for independent noise of variance <span class="math-i">\sigma^2</span>.)</p>
 <p>The residual lives in the <span class="math-i">N - p</span> dimensions the model cannot reach, and only noise in those
-dimensions shows in it. The unbiased estimate therefore divides by <span class="math-i">N - p</span>. That is the
+dimensions shows in it. Dividing the residual sum of squares by <span class="math-i">N - p</span> gives an unbiased variance estimate.
+Its square root is still slightly biased downwards. That is the
 difference between Section 2’s residual RMS of 0.1000, which is the maximum-likelihood
 <span class="math-i">\hat\sigma</span>, and its <span class="math-i">\sqrt{\text{RSS}/(N-4)} = 0.1010</span>.</p>
 <div class="worked"><div class="worked-label">Worked example</div><div class="worked-title">Three residuals under a Gaussian</div>
@@ -10383,24 +10410,26 @@ assumed to have <span class="math-i">\sigma = 0.2</span>.</p>
 <li>Data term: <span class="math-i">0.01 + 0.04 + 0.09 = 0.14</span>, and <span class="math-i">0.14/(2\times 0.04) = 1.75</span>.</li>
 <li>Log-likelihood: <span class="math-i">2.0715 - 1.75 = 0.3215</span>.</li>
 </ul>
-<p>It is positive because the three densities, 1.760, 1.210 and 0.648, are mostly above 1; the
-peak is <span class="math-i">1/(\sqrt{2\pi}\times 0.2) = 1.995</span>. A positive log-likelihood is not a bug.</p>
-<p>The maximum-likelihood noise level is <span class="math-i">\hat\sigma^2 = 0.14/3 = 0.0467</span>, so <span class="math-i">\hat\sigma = 0.216</span>.
-Substituting, and using <span class="math-i">\sum_i r_i^2 = N\hat\sigma^2</span>, the log-likelihood becomes
-<span class="math-i">-\tfrac{3}{2}\ln(2\pi\times 0.0467) - \tfrac{3}{2} = 1.8403 - 1.5 = 0.3403</span>: higher than at
-<span class="math-i">\sigma = 0.2</span>, as a maximum must be.</p>
+<p>The densities are approximately 1.760, 1.210 and 0.648. Their product exceeds 1,
+so the log-likelihood is positive. A density can exceed 1. Here the peak is
+<span class="math-i">1/(\sqrt{2\pi}\times 0.2) \approx 1.995</span>.</p>
+<p>The maximum-likelihood noise variance is <span class="math-i">\hat\sigma^2 = 0.14/3 \approx 0.0467</span>,
+so <span class="math-i">\hat\sigma \approx 0.216</span>. Using <span class="math-i">\sum_i r_i^2 = N\hat\sigma^2</span> and keeping the
+unrounded variance, the log-likelihood is
+<span class="math-i">-\tfrac{3}{2}\ln(2\pi\times 0.14/3) - \tfrac{3}{2} \approx 1.8403 - 1.5 = 0.3403</span>,
+higher than at <span class="math-i">\sigma = 0.2</span>.</p>
 </div>
 <h3>Laplace noise gives absolute error</h3>
-<p>If instead <span class="math-i">\varepsilon</span> has the Laplace density, the negative log-likelihood of one example is
-<span class="math-i">\ln(2b) + \lvert y - f_\theta(\mathbf{x})\rvert/b</span>, and maximum likelihood minimises
-<span class="math-i">\sum_i \lvert y_i - f_\theta(\mathbf{x}_i)\rvert</span>, the absolute error. The two losses differ
-most clearly for the simplest model, a constant prediction <span class="math-i">c</span>. Under squared error the
-derivative of <span class="math-i">\sum_i (y_i - c)^2</span> is <span class="math-i">-2\sum_i (y_i - c)</span>, which is zero at the mean. Under
-absolute error the derivative of <span class="math-i">\sum_i \lvert y_i - c\rvert</span> is
-<span class="math-i">-\sum_i \operatorname{sign}(y_i - c)</span>, which is zero when as many points lie above <span class="math-i">c</span> as
-below it: at the median. The mean responds to every point in proportion to its distance; the
-median only counts how many points lie on each side. That is why an absolute-error fit is
-robust to outliers and a squared-error fit is not.</p>
+<p>For independent Laplace noise <span class="math-i">\varepsilon</span> with a common scale <span class="math-i">b&gt;0</span>, one observation
+contributes <span class="math-i">\ln(2b) + \lvert y - f_\theta(\mathbf{x})\rvert/b</span> to the negative log-likelihood.
+Maximum likelihood thus minimises <span class="math-i">\sum_i \lvert y_i - f_\theta(\mathbf{x}_i)\rvert</span>.
+Consider a constant prediction <span class="math-i">c</span>. The derivative of <span class="math-i">\sum_i (y_i - c)^2</span> is
+<span class="math-i">-2\sum_i (y_i - c)</span>, zero at the mean. Between consecutive distinct readings, the slope
+of <span class="math-i">\sum_i \lvert y_i - c\rvert</span> is <span class="math-i">-\sum_i \operatorname{sign}(y_i - c)</span>.
+It is the number below <span class="math-i">c</span> minus the number above. At a reading the slope jumps, so the
+derivative need not exist at the minimum. Any median minimises the sum. At most half
+the readings lie strictly on either side of a median. Moving the largest reading farther
+out usually leaves the middle unchanged, making the median robust to an isolated outlier.</p>
 <div class="worked"><div class="worked-label">Worked example</div><div class="worked-title">A sensor glitch, and what an outlier costs</div>
 <p>Five readings <span class="math-i">y = (1.0, 1.2, 0.9, 1.1, 5.0)</span>, the last a glitch.</p>
 <ul>
@@ -10409,7 +10438,9 @@ the five readings.</li>
 <li>Absolute error picks the median, the middle of the sorted values <span class="math-i">(0.9, 1.0, 1.1, 1.2, 5.0)</span>:
 <span class="math-i">1.1</span>.</li>
 </ul>
-<p>Without the glitch both would be 1.05. The glitch moved the mean by 0.79 and the median by 0.05.</p>
+<p>Without the glitch the mean is 1.05 and every value from 1.0 to 1.1 minimises the
+absolute error. Taking the midpoint 1.05 as the sample median, the glitch moves the
+mean by 0.79 and the median by 0.05.</p>
 <p>What one outlier costs each model, for a residual <span class="math-i">r = 5</span> when the noise has unit variance: the
 Gaussian negative log-likelihood, with its constant dropped, is <span class="math-i">r^2/(2\sigma^2) = 25/2 = 12.5</span>.
 A Laplace with the same variance has <span class="math-i">2b^2 = 1</span>, so <span class="math-i">b = 1/\sqrt2</span>, and charges
@@ -10474,7 +10505,8 @@ distribution <span class="math-i">p_\text{data}</span> and a model distribution 
 <span class="math-i">\ln p_\text{data}</span> inside the expectation gives</p>
 <div class="math-d">\E_{y\sim p_\text{data}}\big[-\ln p_\theta(y)\big]
 = \underbrace{\E\big[-\ln p_\text{data}(y)\big]}_{H(p_\text{data})}
-+ \underbrace{\E\left[\ln\frac{p_\text{data}(y)}{p_\theta(y)}\right]}_{\KL(p_\text{data}\,\|\,p_\theta)} .</div>
++ \underbrace{\E\left[\ln\frac{p_\text{data}(y)}{p_\theta(y)}\right]}
+_{\KL(p_\text{data}\,\|\,p_\theta)} .</div>
 <p>The left side is the <strong>cross-entropy</strong> <span class="math-i">H(p_\text{data}, p_\theta)</span>. It splits into the entropy
 of the data, which no choice of <span class="math-i">\theta</span> can change, and the <strong>Kullback–Leibler divergence</strong>,
 which is never negative and is zero only when <span class="math-i">p_\theta = p_\text{data}</span>. Maximising likelihood
@@ -10563,19 +10595,22 @@ semidefinite and the loss is convex: every minimum is global. But the gradient i
 descent; Newton’s method, which here is called iteratively reweighted least squares because each
 Newton step solves a least-squares problem weighted by <span class="math-i">\mathbf{S}</span>; or a quasi-Newton method.
 scikit-learn’s default solver is L-BFGS, a quasi-Newton method.</p>
-<p>Section 3’s stability analysis carries over with one change. Since <span class="math-i">\hat p(1-\hat p) \le \tfrac14</span>,
-with equality at <span class="math-i">\hat p = \tfrac12</span>, the largest curvature satisfies <span class="math-i">\lambda_{\max}(\mathbf{H})
-\le \lambda_{\max}(\mathbf{X}^\top\mathbf{X}/N)/4</span>, and gradient descent is guaranteed stable for</p>
-<div class="math-d">\eta &lt; \frac{2}{\lambda_{\max}(\mathbf{H})}, \quad\text{which holds whenever}\quad
-\eta &lt; \frac{8}{\lambda_{\max}(\mathbf{X}^\top\mathbf{X}/N)} .</div>
-<p>This bound is sufficient, not necessary. The curvature reaches its worst case only where every
-<span class="math-i">\hat p_i</span> is near <span class="math-i">\tfrac12</span>; as the fit improves most <span class="math-i">\hat p_i</span> move towards 0 or 1 and the
-curvature falls far below the bound. <a href="#lab2">Lab 2</a> computes the bound for its data as
-<span class="math-i">\eta &lt; 0.59</span>, and in its extension the loss still falls at <span class="math-i">\eta = 5</span>.</p>
+<p>The Hessian changes with the weights. For unpenalised logistic regression,
+<span class="math-i">\hat p(1-\hat p) \le \tfrac14</span> with equality at <span class="math-i">\hat p = \tfrac12</span>, so a global
+curvature bound is</p>
+<div class="math-d">\lambda_{\max}(\mathbf{H}) \le L = \tfrac14\lambda_{\max}(\mathbf{X}^\top\mathbf{X}/N).</div>
+<p>Along the step <span class="math-i">-\eta\mathbf{g}</span>, with <span class="math-i">\mathbf{g}</span> the current gradient, the linear
+change in loss is <span class="math-i">-\eta\|\mathbf{g}\|^2</span>. The curvature can add back at most
+<span class="math-i">L\eta^2\|\mathbf{g}\|^2/2</span> by Taylor’s theorem. Thus
+<span class="math-i">0&lt;\eta&lt;2/L=8/\lambda_{\max}(\mathbf{X}^\top\mathbf{X}/N)</span> guarantees a decrease
+whenever the gradient is nonzero. Larger steps can still work. The curvature bound
+is attained at zero weights, and curvature can be much smaller later in training.
+<a href="#lab2">Lab 2</a> includes a penalty and obtains a step limit of about 0.59.
+Its extension compares larger steps, including <span class="math-i">\eta = 5</span>.</p>
 <h3>Why not squared error</h3>
-<p>Squared error through a sigmoid, <span class="math-i">\tfrac12(\hat p - y)^2</span>, has gradient</p>
-<div class="math-d">\frac{d}{dz}\,\tfrac12(\hat p - y)^2 = (\hat p - y)\,\hat p(1 - \hat p)</div>
-<p>with respect to the logit. The extra factor <span class="math-i">\hat p(1-\hat p)</span> vanishes as <span class="math-i">\hat p</span> approaches 0
+<p>Squared error through a sigmoid, <span class="math-i">\tfrac12(\hat p - y)^2</span>, has gradient with respect to the logit</p>
+<div class="math-d">\frac{d}{dz}\,\tfrac12(\hat p - y)^2 = (\hat p - y)\,\hat p(1 - \hat p).</div>
+<p>The extra factor <span class="math-i">\hat p(1-\hat p)</span> vanishes as <span class="math-i">\hat p</span> approaches 0
 or 1, and that includes the case where the model is confidently wrong, <span class="math-i">\hat p</span> near 1 for
 <span class="math-i">y = 0</span>. There, cross-entropy’s gradient <span class="math-i">\hat p - y</span> is close to its largest value, while the
 squared-error gradient is close to zero: the model learns slowest exactly where it is most wrong
@@ -11400,8 +11435,8 @@ z = -40.0, y = 1:  naive  40.0  stable  40.0
 z =  40.0, y = 0:  naive   inf  stable  40.0
 </code></pre></div>
 <h3>The decision boundary</h3>
-<p>Write the intercept separately again, <span class="math-i">z = \mathbf{w}^\top\mathbf{x} + b</span>. A probability becomes a
-decision through a threshold <span class="math-i">t</span>: predict 1 when <span class="math-i">\hat p \ge t</span>. Because <span class="math-i">\sigma</span> is increasing,
+<p>Write the intercept separately again, <span class="math-i">z = \mathbf{w}^\top\mathbf{x} + b</span>. Assume <span class="math-i">\mathbf{w} \ne \mathbf{0}</span>,
+so the logit varies with the features. For a threshold <span class="math-i">0 &lt; t &lt; 1</span>, predict 1 when <span class="math-i">\hat p \ge t</span>. Because <span class="math-i">\sigma</span> is increasing,
 <span class="math-i">\hat p \ge t</span> is the same as <span class="math-i">z \ge \ln\big(t/(1-t)\big)</span>. At <span class="math-i">t = 0.5</span> the condition is
 <span class="math-i">\mathbf{w}^\top\mathbf{x} + b \ge 0</span>, and the <strong>decision boundary</strong> <span class="math-i">\mathbf{w}^\top\mathbf{x} +
 b = 0</span> is a hyperplane with normal vector <span class="math-i">\mathbf{w}</span>. The signed distance of a point from it is
@@ -15989,7 +16024,8 @@ gives recall 1 and precision 0.05: their arithmetic mean, 0.525, would reward it
 the prevalence, the fraction of cases that are positive. Then</p>
 <div class="math-d">\text{precision} = P(\text{positive} \mid \text{flagged})
 = \frac{P(\text{flagged} \mid \text{positive})\,P(\text{positive})}{P(\text{flagged})}
-= \frac{\text{TPR}\cdot\pi}{\text{TPR}\cdot\pi + \text{FPR}\cdot(1 - \pi)} .</div>
+= \frac{\text{TPR}\cdot\pi}
+{\text{TPR}\cdot\pi + \text{FPR}\cdot(1 - \pi)} .</div>
 <p>The denominator is the probability of a flag, from a positive case or from a negative one. When
 <span class="math-i">\pi</span> is small, the false flags <span class="math-i">\text{FPR}\cdot(1-\pi)</span> dominate it even for a small FPR. A good
 detector of a rare event floods its users with false alarms.</p>
@@ -15997,8 +16033,8 @@ detector of a rare event floods its users with false alarms.</p>
 <p>TPR 0.95, FPR 0.05, prevalence 1%. True flags per case: <span class="math-i">0.95\times0.01 = 0.0095</span>. False flags:
 <span class="math-i">0.05\times0.99 = 0.0495</span>. Precision <span class="math-i">= 0.0095/(0.0095 + 0.0495) = 0.161</span>: five of every six
 alarms are false.</p>
-<p>Prevalence 0.1%, TPR 0.90, FPR 0.01: <span class="math-i">0.0009/(0.0009 + 0.00999) = 0.083</span>, and false alarms
-outnumber true ones by <span class="math-i">0.00999/0.0009 = 11</span> to one.</p>
+<p>Prevalence 0.1%, TPR 0.90, FPR 0.01: <span class="math-i">0.0009/(0.0009 + 0.00999) \approx 0.083</span>, and false alarms
+outnumber true ones by <span class="math-i">0.00999/0.0009 = 11.1</span> to one.</p>
 </div>
 <h3>Ranking: ROC and precision–recall curves</h3>
 <p>A classifier that outputs a score can be used at any threshold. Sweeping the threshold from high
@@ -16059,10 +16095,12 @@ the observed fraction of positives against the mean predicted probability; a cal
 lies on the diagonal (Figure 1.6 draws Lab 2’s). The <strong>expected calibration error</strong> summarises the diagram. With equal-width
 bins, bin <span class="math-i">b</span> holding <span class="math-i">n_b</span> of the <span class="math-i">N</span> predictions, mean predicted probability <span class="math-i">\text{conf}_b</span>
 and fraction of positives <span class="math-i">\text{freq}_b</span>,</p>
-<div class="math-d">\text{ECE} = \sum_{b} \frac{n_b}{N}\,\big\lvert \text{freq}_b - \text{conf}_b \big\rvert .</div>
+<div class="math-d">\text{ECE} = \sum_{b} \frac{n_b}{N}\,
+\big\lvert \text{freq}_b - \text{conf}_b \big\rvert .</div>
 <p>For <span class="math-i">K</span> classes, or for a model’s answers to questions, the usual form bins the confidence of
 the predicted class, its largest probability, and compares it with the accuracy in the bin:</p>
-<div class="math-d">\text{ECE} = \sum_{b} \frac{n_b}{N}\,\big\lvert \text{acc}_b - \text{conf}_b \big\rvert .</div>
+<div class="math-d">\text{ECE} = \sum_{b} \frac{n_b}{N}\,
+\big\lvert \text{acc}_b - \text{conf}_b \big\rvert .</div>
 <p>This is the top-label form of Guo et al. (2017); Modules 02, 07 and 09 use it and refer back
 here.</p>
 <p>Three cautions. First, state the binning, 10 or 15 equal-width bins as usual or 5 for a test set
@@ -18016,7 +18054,7 @@ validation is U-shaped with its minimum at degree 3–4; a dashed horizontal lin
 <span class="math-i">\sigma = 0.3</span>, and the underfitting and overfitting regions are shaded.</p>
 </figcaption></figure>
 <h3>The bias–variance decomposition</h3>
-<p>Why validation error is U-shaped follows from an identity. Fix an input <span class="math-i">\mathbf{x}</span>. A new
+<p>An identity helps explain why validation error can be U-shaped. Fix an input <span class="math-i">\mathbf{x}</span>. A new
 observation there is <span class="math-i">y = f^\ast(\mathbf{x}) + \varepsilon</span>, with <span class="math-i">\E[\varepsilon] = 0</span>,
 <span class="math-i">\operatorname{Var}(\varepsilon) = \sigma^2</span>, and <span class="math-i">\varepsilon</span> independent of the training set
 <span class="math-i">\mathcal{D}</span>. The fitted model depends on <span class="math-i">\mathcal{D}</span>, which is random. Write
@@ -18797,12 +18835,13 @@ nearly equal size, trains on <span class="math-i">k - 1</span> of them, validate
 validation once and for training <span class="math-i">k - 1</span> times. The usual choices: <span class="math-i">k = 5</span> or 10, so each fit
 sees 80–90% of the data at the cost of <span class="math-i">k</span> fits; stratified folds for classification, so each
 fold keeps the class proportions; and leave-one-out (<span class="math-i">k = N</span>) for very small datasets.</p>
-<p>The <span class="math-i">k</span> fold errors also give a spread. Their mean comes with a standard error
-<span class="math-i">\text{sd}/\sqrt{k}</span>, where sd is the standard deviation of the fold errors. It is approximate
-and optimistic: the training sets of any two folds overlap (with <span class="math-i">k = 5</span> they share three
-quarters of their points), so the fold errors are positively correlated and their mean varies
-more than <span class="math-i">\text{sd}/\sqrt{k}</span> suggests. It is still the only honest way to say that one setting
-beats another by less than the noise.</p>
+<p>The spread of the <span class="math-i">k</span> fold errors is informative. Dividing their sample standard deviation
+by <span class="math-i">\sqrt{k}</span> gives the familiar estimate <span class="math-i">\text{sd}/\sqrt{k}</span> for independent errors.
+But with <span class="math-i">k = 5</span> equal folds, two training sets share three quarters of their examples.
+The fold errors can therefore be correlated, and this estimate can seriously understate
+uncertainty. Use it as a rough guide. For a comparison, look at paired differences on
+the same folds. <a href="https://www.jmlr.org/papers/v5/grandvalet04a.html" target="_blank" rel="noopener">Bengio and Grandvalet (2004)</a>
+explain the limits of variance estimation from a single cross-validation run.</p>
 <div class="worked"><div class="worked-label">Worked example</div><div class="worked-title">Five folds on twenty points</div>
 <p>Lab 3’s 20 training points, split into Lab 3’s five folds of four points, fitted at degrees 3
 and 5. Fold mean squared errors:</p>
@@ -18813,8 +18852,7 @@ and 5. Fold mean squared errors:</p>
 </ul>
 <p>Cross-validation prefers degree 5 by 0.021, which is about one standard error of the fold-wise
 difference (the five differences have a standard error of 0.021), while the 1,000-point
-validation set prefers degree 3. Twenty points cannot separate the two, and the standard error
-says so. The exact expected errors, 0.1113 and 0.1136, confirm that the choice hardly matters.</p>
+validation set prefers degree 3. This small difference is weak evidence for preferring one degree. The exact expected errors, 0.1113 and 0.1136, confirm that the choice hardly matters.</p>
 </div>
 <h3>Double descent</h3>
 <p>The U-shaped curve is the classical expectation, and for the models of this module it is the
@@ -19085,7 +19123,8 @@ the eigenvalues of <span class="math-i">\mathbf{X}^\top\mathbf{X}</span> are wri
 <p>The <strong>prior</strong> <span class="math-i">p(\theta)</span> says which parameters are plausible before the data, the likelihood of
 <a href="#s5">Section 5</a> how well each explains the data. The <strong>maximum a posteriori</strong> (MAP) estimate
 maximises the posterior’s logarithm:</p>
-<div class="math-d">\hat\theta_\text{MAP} = \argmax_\theta \big[\ln p(\mathcal{D} \mid \theta) + \ln p(\theta)\big].</div>
+<div class="math-d">\hat\theta_\text{MAP} = \argmax_\theta
+\big[\ln p(\mathcal{D} \mid \theta) + \ln p(\theta)\big].</div>
 <p>Maximum likelihood is MAP with a flat prior. Any other prior adds <span class="math-i">-\ln p(\theta)</span> to the
 negative log-likelihood: the prior is the regulariser.</p>
 <h3>Ridge as MAP, constants kept</h3>
@@ -19111,14 +19150,14 @@ evidence outweighs the prior, and with enough data MAP and maximum likelihood ag
 <div class="math-d">\frac{2}{N}\mathbf{X}^\top(\mathbf{X}\mathbf{w} - \mathbf{y}) + 2\lambda\mathbf{w} = \mathbf{0}
 \quad\Longrightarrow\quad
 (\mathbf{X}^\top\mathbf{X} + \lambda N\mathbf{I})\,\mathbf{w} = \mathbf{X}^\top\mathbf{y}.</div>
-<p><span class="math-i">\mathbf{X}^\top\mathbf{X}</span> has eigenvalues <span class="math-i">s_i^2 \ge 0</span>, the squared singular values of
-<span class="math-i">\mathbf{X}</span>. Adding <span class="math-i">\lambda N\mathbf{I}</span> adds <span class="math-i">\lambda N</span> to each, so every eigenvalue is at
-least <span class="math-i">\lambda N &gt; 0</span> and the system is solvable with a duplicated column, with more columns
-than rows, with any data.</p>
+<p>The eigenvalues of <span class="math-i">\mathbf{X}^\top\mathbf{X}</span> are the squared singular values
+<span class="math-i">s_i^2 \ge 0</span> of <span class="math-i">\mathbf{X}</span>, padded with zeros when there are more columns than rows.
+For <span class="math-i">\lambda&gt;0</span>, adding <span class="math-i">\lambda N\mathbf{I}</span> shifts all eigenvalues up by <span class="math-i">\lambda N</span>.
+The system therefore has a unique solution even with duplicated columns.</p>
 <h3>Each direction shrunk by its own factor</h3>
-<p>With the thin singular value decomposition <span class="math-i">\mathbf{X} = \mathbf{U}\boldsymbol{\Sigma}\mathbf{V}^\top</span>
-(orthonormal columns <span class="math-i">\mathbf{u}_i</span> and <span class="math-i">\mathbf{v}_i</span>, singular values <span class="math-i">s_i</span>),
-<span class="math-i">\mathbf{X}^\top\mathbf{X} = \mathbf{V}\boldsymbol{\Sigma}^2\mathbf{V}^\top</span>, the solution is
+<p>Keeping only positive singular values, write the compact singular value decomposition
+of <span class="math-i">\mathbf{X}</span> as <span class="math-i">\mathbf{X} = \mathbf{U}\boldsymbol{\Sigma}\mathbf{V}^\top</span>
+(orthonormal columns <span class="math-i">\mathbf{u}_i</span> and <span class="math-i">\mathbf{v}_i</span>, singular values <span class="math-i">s_i</span>). Then <span class="math-i">\mathbf{X}^\top\mathbf{X} = \mathbf{V}\boldsymbol{\Sigma}^2\mathbf{V}^\top</span>, the solution is
 <span class="math-i">\mathbf{w}_\lambda = \mathbf{V}(\boldsymbol{\Sigma}^2 + \lambda N\mathbf{I})^{-1}\boldsymbol{\Sigma}\mathbf{U}^\top\mathbf{y}</span>,
 and the fitted values are</p>
 <div class="math-d">\hat{\mathbf{y}} = \mathbf{X}\mathbf{w}_\lambda
@@ -19131,8 +19170,7 @@ the data vary strongly and near 0 where they barely vary.</p>
 the data barely constrain is set by noise divided by a small number. The ridge coefficient,
 <span class="math-i">s_i\,\mathbf{u}_i^\top\mathbf{y}/(s_i^2 + \lambda N)</span>, has variance
 <span class="math-i">\sigma^2 s_i^2/(s_i^2 + \lambda N)^2</span>, which peaks at <span class="math-i">s_i^2 = \lambda N</span> and never exceeds
-<span class="math-i">\sigma^2/(4\lambda N)</span>. Ridge caps the variance in every direction and pays with bias only
-where the data had little to say.</p>
+<span class="math-i">\sigma^2/(4\lambda N)</span>. Ridge caps the variance in every direction and shrinks even well-measured components slightly towards zero.</p>
 <p>The sum of the factors, <span class="math-i">\operatorname{df}(\lambda) = \sum_i s_i^2/(s_i^2 + \lambda N)</span>, is the
 <strong>effective degrees of freedom</strong>. It equals the number of columns at <span class="math-i">\lambda = 0</span> when they are
 independent (the trace of the hat matrix, <a href="#s2">Section 2</a>) and falls smoothly to 0 as <span class="math-i">\lambda</span>
@@ -25609,11 +25647,11 @@ prediction, evaluated at <span class="math-i">F_{m-1}</span>. For squared error 
 each tree is fitted to the current <strong>residuals</strong> <span class="math-i">y_i - F_{m-1}(\mathbf{x}_i)</span>. It is gradient
 descent in function space: the learning rate <span class="math-i">\nu</span> is traded against the number of trees <span class="math-i">M</span>,
 which early stopping on validation data chooses. XGBoost, LightGBM and scikit-learn’s
-<code>HistGradientBoosting</code> estimators are the common implementations (as of 2026). Boosting needs no
-scaling and handles missing values natively. On tabular data of up to a few hundred thousand rows
-it is very often the best method and the first thing to try; Grinsztajn et al. (2022) give
-benchmark evidence that tree ensembles still beat deep networks on typical tabular data. “Very
-often” is not “always”: <a href="#e13">Exercise 13</a> tests the claim on two datasets, and on one of them
+<code>HistGradientBoosting</code> estimators are the common implementations (as of 2026). Tree splits generally need no feature scaling. Missing-value support depends on the
+implementation. <a href="https://scikit-learn.org/stable/modules/generated/sklearn.ensemble.HistGradientBoostingClassifier.html" target="_blank" rel="noopener">Histogram-based boosting in scikit-learn</a>
+can learn where to send missing values. <a href="https://arxiv.org/abs/2207.08815" target="_blank" rel="noopener">Grinsztajn et al. (2022)</a>
+found tree ensembles competitive with or better than deep networks on many medium-sized
+tabular datasets. <a href="#e13">Exercise 13</a> tests the claim on two datasets, and on one of them
 ridge regression wins.</p>
 <h3>Kernels and support vector machines</h3>
 <p>Replace <span class="math-i">\mathbf{x}</span> by a feature map <span class="math-i">\phi(\mathbf{x})</span>, possibly of very high dimension, and
@@ -25621,7 +25659,8 @@ stack the mapped inputs as the rows of <span class="math-i">\boldsymbol{\Phi}</s
 <span class="math-i">\mathbf{w} = (\boldsymbol{\Phi}^\top\boldsymbol{\Phi} + \lambda N\mathbf{I})^{-1}\boldsymbol{\Phi}^\top\mathbf{y}</span>.
 Multiplying out shows the <strong>push-through identity</strong>,</p>
 <div class="math-d">(\boldsymbol{\Phi}^\top\boldsymbol{\Phi} + \lambda N\mathbf{I})\,\boldsymbol{\Phi}^\top
-= \boldsymbol{\Phi}^\top\boldsymbol{\Phi}\boldsymbol{\Phi}^\top + \lambda N\boldsymbol{\Phi}^\top
+= \boldsymbol{\Phi}^\top\boldsymbol{\Phi}\boldsymbol{\Phi}^\top
++ \lambda N\boldsymbol{\Phi}^\top
 = \boldsymbol{\Phi}^\top(\boldsymbol{\Phi}\boldsymbol{\Phi}^\top + \lambda N\mathbf{I}),</div>
 <p>and multiplying on the left by <span class="math-i">(\boldsymbol{\Phi}^\top\boldsymbol{\Phi} + \lambda N\mathbf{I})^{-1}</span>
 and on the right by <span class="math-i">(\boldsymbol{\Phi}\boldsymbol{\Phi}^\top + \lambda N\mathbf{I})^{-1}</span> turns it
@@ -25684,12 +25723,13 @@ is in <a href="module_05_EN.html#s2">Module 05, Section 2</a>.</p>
 <p>Averaged over all possible problems, no learning method beats any other (Wolpert, 1996). A
 method wins on a problem because its assumptions match that problem, which is why the
 evaluation of Sections 7 to 10 matters more than the choice of method.</p>
-<div class="worked"><div class="worked-label">Worked example</div><div class="worked-title">Four classifiers on two moons</div>
-<p><code>make_moons</code> with 300 points and noise 0.25 (<code>random_state=0</code>), five-fold stratified
-cross-validation (shuffled, <code>random_state=0</code>), every model at scikit-learn’s defaults apart from
-the settings named and <code>random_state=0</code> where it takes one: logistic regression 0.827, depth-4 tree 0.887, gradient boosting
-(<code>HistGradientBoostingClassifier</code>) 0.947, 15-NN (scaled) 0.957, random forest 0.960. The curved boundary punishes the linear model, and in two dimensions k-NN is as
-good as anything (Figure 1.15).</p>
+<div class="worked"><div class="worked-label">Worked example</div><div class="worked-title">Five classifiers on two moons</div>
+<p>Generate 300 points using <code>make_moons</code> with noise 0.25 and <code>random_state=0</code>.
+Use stratified five-fold cross-validation with shuffling and <code>random_state=0</code>. Set
+<code>random_state=0</code> for estimators that accept it and keep other scikit-learn defaults
+unless specified. Mean accuracies were 0.827 for logistic regression, 0.887 for a depth-4
+tree, 0.947 for gradient boosting (<code>HistGradientBoostingClassifier</code>), 0.957 for scaled
+15-NN and 0.960 for a random forest. Figure 1.15 shows the first four decision boundaries.</p>
 </div>
 <figure class="fig" id="fig-01-23"><div class="fig-svg"><svg xmlns:xlink="http://www.w3.org/1999/xlink" width="518.4pt" height="360pt" viewBox="0 0 518.4 360" xmlns="http://www.w3.org/2000/svg" version="1.1">
  <defs>
@@ -38228,10 +38268,11 @@ The intercept is handled by appending a column of ones to the inputs, which give
 <span class="math-i">\mathbf{X}^\top\mathbf{X}\,\mathbf{w} = \mathbf{X}^\top\mathbf{y}</span> are solved twice: directly, and
 with <code>np.linalg.lstsq</code>, which uses an SVD and never forms <span class="math-i">\mathbf{X}^\top\mathbf{X}</span>. On a
 well-conditioned problem the two agree to many digits.</p>
-<p>Two noise estimates follow. The root mean square of the residuals is biased low as an estimate of
-the noise level, because the fit has used four degrees of freedom to make the residuals small.
-Dividing the residual sum of squares by <span class="math-i">N - 4</span> instead of <span class="math-i">N</span> corrects this, as
-<a href="#s5">Section 5</a> derives.</p>
+<p>Fitting four coefficients uses four degrees of freedom. Under this linear model, dividing
+the residual sum of squares by <span class="math-i">N</span> underestimates the noise variance on average. Dividing
+by <span class="math-i">N - 4</span> gives an unbiased estimate of the <strong>variance</strong>, as <a href="#s5">Section 5</a> shows.
+The code prints the square roots. The square root is concave, so even the second estimate
+of the noise standard deviation is slightly biased downwards.</p>
 <pre><code class="language-python">import numpy as np
 import matplotlib.pyplot as plt
 
@@ -38262,17 +38303,19 @@ lstsq:            [ 1.491 -2.01   0.505  0.696]
 residual RMS          = 0.1000
 sqrt(RSS / (N - 4))   = 0.1010
 </code></pre></div>
-<p>The weights are close to the truth, <span class="math-i">(1.5, -2.0, 0.5, 0.7)</span>, within the sampling error that
-<a href="#s2">Section 2</a> predicts, about <span class="math-i">\sigma/\sqrt{N} = 0.007</span> per coefficient. The residual RMS is the
-noise level of the data, which was put there at 0.1. Nothing recoverable is left in the residuals.</p>
+<p>The weights are close to <span class="math-i">(1.5, -2.0, 0.5, 0.7)</span>. Their errors are of the order of
+the sampling standard deviation predicted in <a href="#s2">Section 2</a>, about
+<span class="math-i">\sigma/\sqrt{N} \approx 0.007</span> per coefficient. Both residual estimates are close
+to the noise standard deviation of 0.1 used to generate the data.</p>
 <h3>Step 2: the Hessian, its eigenvalues and the two critical step sizes</h3>
 <p>For the mean squared error <span class="math-i">\mathcal{L}(\mathbf{w}) = \frac{1}{N}\lVert\mathbf{X}_b\mathbf{w} -
 \mathbf{y}\rVert^2</span> the gradient is <span class="math-i">\frac{2}{N}\mathbf{X}_b^\top(\mathbf{X}_b\mathbf{w} -
 \mathbf{y})</span> and the Hessian is <span class="math-i">\mathbf{H} = \frac{2}{N}\mathbf{X}_b^\top\mathbf{X}_b</span>, constant.
-<a href="#s3">Section 3</a> showed that gradient descent converges if and only if <span class="math-i">\eta &lt; 2/\lambda_{\max}</span>,
+<a href="#s3">Section 3</a> showed that gradient descent converges from every start precisely when
+<span class="math-i">0 &lt; \eta &lt; 2/\lambda_{\max}</span>,
 and that the fastest fixed step is <span class="math-i">\eta^\ast = 2/(\lambda_{\max} + \lambda_{\min})</span>. Both come
 from the eigenvalues, so compute them. The condition number <span class="math-i">\kappa = \lambda_{\max}/\lambda_{\min}</span>
-says how much slower the worst direction is than the best.</p>
+is the ratio of the largest curvature to the smallest.</p>
 <pre><code class="language-python">H = (2 / N) * Xb.T @ Xb
 lam = np.linalg.eigvalsh(H)                   # ascending order
 lam_min, lam_max = lam[0], lam[-1]
@@ -38353,7 +38396,9 @@ print(f&quot;{'f':&gt;5} {'final MSE':&gt;12} {'|w - w*|':&gt;12}&quot;)
 for f in [0.5, 0.9, 0.99, 1.01, 1.1, 1.5]:
     p = gradient_descent(Xb, y, eta=f * eta_max, steps=200)
     runs[f] = np.array([mse(w) for w in p])
-    print(f&quot;{f:5.2f} {runs[f][-1]:12.4g} {np.linalg.norm(p[-1] - w_lstsq):12.3g}&quot;)
+    err = np.linalg.norm(p[-1] - w_lstsq)
+    shown = &quot;&lt;1e-12&quot; if err &lt; 1e-12 else f&quot;{err:.3g}&quot;
+    print(f&quot;{f:5.2f} {runs[f][-1]:12.4g} {shown:&gt;12}&quot;)
 
 fig, ax = plt.subplots(figsize=(6.5, 4))
 for f in [0.5, 0.99, 1.01]:
@@ -38365,23 +38410,24 @@ ax.legend()
 plt.show()
 </code></pre>
 <div class="output"><div class="output-label">Output</div><pre><code>    f    final MSE     |w - w*|
- 0.50         0.01      2.4e-15
- 0.90         0.01     2.73e-15
+ 0.50         0.01       &lt;1e-12
+ 0.90         0.01       &lt;1e-12
  0.99      0.01043       0.0196
  1.01         3782         58.5
  1.10    6.458e+31     7.65e+15
  1.50   3.545e+120     1.79e+60
 </code></pre></div>
 <figure class="lab-plot"><img src="assets/plots/m01-lab1-b4-1.png" alt="Plot produced by the code above" loading="lazy"><figcaption>Plot produced by the code above</figcaption></figure>
-<p>For <span class="math-i">f</span> up to 0.9 the final MSE is the noise floor, 0.0100 (the noise variance <span class="math-i">\sigma^2</span>, less
-the small fraction the fit absorbs), and the distance to the optimum is at rounding error. The
-<span class="math-i">f = 0.99</span> run is still ringing after 200 steps, at 0.0104 and a distance of 0.020. Just over the boundary the loss grows instead of falling,
-and by <span class="math-i">f = 1.5</span> it is astronomically large. A divergence at 1.01 times a threshold computed from
-the eigenvalues is the cleanest evidence in this module that the theory describes the machine.</p>
+<p>For <span class="math-i">f</span> up to 0.9 the final MSE is the least-squares training loss, 0.0100,
+close to the noise variance <span class="math-i">\sigma^2</span>. We report distances below <span class="math-i">10^{-12}</span>
+as a bound because the last digits depend on the numerical library. At <span class="math-i">f = 0.99</span>
+the steep component still oscillates after 200 steps. The MSE is 0.0104 and the
+distance is 0.020. Just beyond the stability limit, at <span class="math-i">f=1.01</span>, the MSE reaches
+3,782. At <span class="math-i">f = 1.5</span> it already exceeds <span class="math-i">10^{120}</span>.</p>
 <div class="callout pitfall"><div class="callout-label">Pitfall</div>
-<p>A loss that becomes <code>inf</code> or <code>nan</code> is nearly always a step size above <span class="math-i">2/\lambda_{\max}</span>. Before
-touching anything else, halve <span class="math-i">\eta</span> and look at the first ten losses. If they now fall, the cause
-was the step.</p>
+<p>If the loss becomes <code>inf</code> or <code>nan</code>, compare the step with <span class="math-i">2/\lambda_{\max}</span> for this
+quadratic. Try halving <span class="math-i">\eta</span> and inspecting the first ten losses. Also check the
+inputs and gradients for non-finite values.</p>
 </div>
 <h3>Step 5: bad units</h3>
 <p>Now break the problem without changing the model. Copy <span class="math-i">\mathbf{X}</span>, multiply the first column by
@@ -38455,13 +38501,13 @@ w_orig = np.append(w_z[:3] / s, w_z[3] - np.sum(mu * w_z[:3] / s))
 show = lambda v: np.array2string(v, precision=5, suppress_small=True)
 print(&quot;GD weights, original units:&quot;, show(w_orig))
 print(&quot;lstsq on the bad data     :&quot;, show(w_bad_lstsq))
-print(f&quot;largest difference        : {np.max(np.abs(w_orig - w_bad_lstsq)):.1e}&quot;)
+print(&quot;largest difference &lt; 1e-8 :&quot;, np.max(np.abs(w_orig - w_bad_lstsq)) &lt; 1e-8)
 </code></pre>
 <div class="output"><div class="output-label">Output</div><pre><code>kappa after standardising = 1.22
 steps to 1e-6 at eta*     : 6
 GD weights, original units: [  0.00149  -2.00962   0.5053  201.65791]
 lstsq on the bad data     : [  0.00149  -2.00962   0.5053  201.65791]
-largest difference        : 7.1e-13
+largest difference &lt; 1e-8 : True
 </code></pre></div>
 <p>The condition number returns to about 1, convergence takes a handful of steps, and the mapped-back
 weights agree with the SVD solution. The first weight, in original units, is about <span class="math-i">1.5\times10^{-3}</span>:
@@ -38470,9 +38516,9 @@ the true 1.5 divided by the factor of 1,000. The intercept is about 201.7, which
 algorithm. Keep the training mean and standard deviation: any new input must be transformed with
 <em>these</em> numbers, and <a href="#lab4">Lab 4</a> shows what happens when it is not.</p>
 <h3>Step 7: stochastic gradient descent and its noise floor</h3>
-<p><a href="#s4">Section 4</a> predicts that constant-step SGD does not converge but hovers at a floor, the
-excess training loss <span class="math-i">\mathcal{L}(\mathbf{w}_t) - \mathcal{L}(\mathbf{w}^\ast)</span>, which for least
-squares is</p>
+<p>The additive-noise model in <a href="#s4">Section 4</a> predicts a floor for constant-step SGD
+with persistent gradient noise. For least squares the approximate long-run mean of
+the excess training loss <span class="math-i">\mathcal{L}(\mathbf{w}_t) - \mathcal{L}(\mathbf{w}^\ast)</span> is</p>
 <div class="math-d">\text{floor} = \sum_i \frac{\eta\,\sigma^2\lambda_i}{B\,(2 - \eta\lambda_i)}, \qquad \sigma^2 = 0.0100,</div>
 <p>with <span class="math-i">\sigma^2</span> the residual variance (the code’s <code>s2</code>), as derived in the worked example of that section. The code runs
 seven configurations on the original, well-scaled data, each for 50 epochs. Each epoch draws a fresh
@@ -38481,8 +38527,8 @@ into mini-batches of <span class="math-i">B</span>, and takes one step per batch
 loss, using the identity <span class="math-i">\mathcal{L}(\mathbf{w}) - \mathcal{L}(\mathbf{w}^\ast) = \frac{1}{2}
 (\mathbf{w} - \mathbf{w}^\ast)^\top\mathbf{H}(\mathbf{w} - \mathbf{w}^\ast)</span>, exact for a
 quadratic. The last configuration decays the step as <span class="math-i">\eta_t = 0.1/(1 + t/200)</span>, with <span class="math-i">t</span> the
-update count. The measured floor is the mean excess over the second half of the updates, when the
-transient has gone.</p>
+update count. The measured column averages excess loss over the second half of the updates.
+It estimates a floor only for runs that have reached a steady regime.</p>
 <pre><code class="language-python">def sgd(B, eta, epochs=50, decay_tau=None, seed=1):
     &quot;&quot;&quot;Mini-batch SGD with per-epoch shuffling; returns the excess loss after every update.&quot;&quot;&quot;
     gen = np.random.default_rng(seed)
@@ -38535,12 +38581,12 @@ at <span class="math-i">B = 10</span>, in units of <span class="math-i">10^{-4}<
 The full-batch row is not a floor: with <span class="math-i">B = N</span> there is no sampling noise, the run is plain
 gradient descent, and the number is the mean of a transient that is still shrinking geometrically.
 The formula does not apply to it, and its closeness to the printed prediction is a coincidence. The
-decaying step ends at <span class="math-i">3\times10^{-6}</span> after the last update, far below every constant-step floor.</p>
+excess loss with step decay reaches <span class="math-i">3\times10^{-6}</span> after the last update, far below every constant-step floor.</p>
 <h3>Step 8: the plot</h3>
 <p>The plot puts four runs on log-log axes: full batch, <span class="math-i">B = 32</span>, <span class="math-i">B = 1</span> and <span class="math-i">B = 1</span> with decay, each
 against its own update count. The predicted floors of the two constant-step runs are dashed.
-Full-batch gradient descent makes one update per epoch, so it has only 50 points; its straight
-descent is the geometric convergence of <a href="#s3">Section 3</a>. This is Figure 1.3.</p>
+Full-batch gradient descent makes one update per epoch, so it has only 50 points; its geometric
+decay from <a href="#s3">Section 3</a> curves downward on log-log axes. This is Figure 1.3.</p>
 <pre><code class="language-python">fig, ax = plt.subplots(figsize=(7, 4.5))
 spec = [((200, 0.1, None), &quot;full batch, $\\eta = 0.1$&quot;, &quot;C0&quot;),
         ((32, 0.1, None), &quot;$B = 32$, $\\eta = 0.1$&quot;, &quot;C1&quot;),
@@ -38576,13 +38622,15 @@ within about a factor of two. A decaying step goes below every floor.</li>
 </ul>
 <h3>Try this</h3>
 <ol>
-<li>Add a fifth column equal to <span class="math-i">0.99\times</span> column 0 plus <span class="math-i">0.01\times</span> noise, standardise everything
-and watch <span class="math-i">\kappa</span> and the gradient descent step count grow. This is conditioning from
+<li>Add a feature <span class="math-i">x_{\rm new}=0.99x_0+0.01\varepsilon</span>, where <span class="math-i">x_0</span> is column 0 and
+<span class="math-i">\varepsilon</span> is independent standard normal noise. Standardise only the feature columns,
+leave the intercept at 1 and watch <span class="math-i">\kappa</span> and the gradient descent step count grow. This is conditioning from
 correlation, which no rescaling removes.</li>
 <li>Replace the fixed step by backtracking: halve <span class="math-i">\eta</span> until the loss decreases, and compare the
 number of steps with those at <span class="math-i">\eta^\ast</span>.</li>
 <li>Time <code>np.linalg.lstsq</code> against 100 gradient descent steps for <span class="math-i">N = 10^6</span>, <span class="math-i">d = 100</span>, and decide
-which you would use. Then decide which you would use for <span class="math-i">d = 10^5</span>.</li>
+which you would use. For <span class="math-i">d = 10^5</span> estimate memory use on paper first. A dense float64
+matrix alone would need 800 GB at the same sample count.</li>
 <li>Run SGD with indices drawn independently with replacement instead of shuffled epochs, and
 compare the floors with the table: the worked example in <a href="#s4">Section 4</a> says what to expect.</li>
 </ol>
@@ -38643,10 +38691,11 @@ the exponential. The mean loss adds the penalty <span class="math-i">\lambda\lVe
 weights, not on the intercept, with <span class="math-i">\lambda = 1/(2NC)</span> so that it matches scikit-learn’s
 <span class="math-i">C = 1</span>. The gradient is <span class="math-i">\frac{1}{N}\mathbf{A}^\top(\hat{\mathbf{p}} - \mathbf{y}) + 2\lambda
 \mathbf{w}</span> with the penalty term zero for the intercept.</p>
-<p>The Hessian of the data term is <span class="math-i">\frac{1}{N}\mathbf{A}^\top\mathrm{diag}(\hat p(1 - \hat p))
-\mathbf{A}</span>, and <span class="math-i">\hat p(1 - \hat p) \le \frac{1}{4}</span>, so its largest eigenvalue is at most
-<span class="math-i">L = \lambda_{\max}(\mathbf{A}^\top\mathbf{A}/N)/4</span>. Gradient descent with <span class="math-i">\eta &lt; 2/L</span> is then safe.
-Print the bound.</p>
+<p>The data term has Hessian <span class="math-i">\frac{1}{N}\mathbf{A}^\top\mathrm{diag}(\hat p(1 - \hat p))\mathbf{A}</span>.
+Since <span class="math-i">\hat p(1 - \hat p) \le \frac{1}{4}</span>, its largest eigenvalue is bounded by
+<span class="math-i">L_0 = \lambda_{\max}(\mathbf{A}^\top\mathbf{A}/N)/4</span>. The penalty adds <span class="math-i">2\lambda</span>
+to each feature diagonal and zero to the intercept diagonal. For the full objective use
+<span class="math-i">L=L_0+2\lambda</span> and choose <span class="math-i">0&lt;\eta&lt;2/L</span> to guarantee descent away from stationary points.</p>
 <pre><code class="language-python">C = 1.0
 lam_reg = 1.0 / (2 * N * C)                  # ridge strength matching scikit-learn's C
 mask = np.r_[np.ones(30), 0.0]               # the intercept is not penalised
@@ -38659,14 +38708,14 @@ def grad_fn(w, A=A_tr, y=y_tr, lam=lam_reg):
     p = expit(A @ w)
     return A.T @ (p - y) / len(y) + 2 * lam * mask * w
 
-L = np.linalg.eigvalsh(A_tr.T @ A_tr / N)[-1] / 4
-print(f&quot;curvature bound L = {L:.2f}; GD is safe for eta &lt; 2/L = {2 / L:.2f}&quot;)
+L_data = np.linalg.eigvalsh(A_tr.T @ A_tr / N)[-1] / 4
+L = L_data + 2 * lam_reg
+print(f&quot;data bound {L_data:.2f}, penalised step limit 2/L about {2 / L:.2f}&quot;)
 </code></pre>
-<div class="output"><div class="output-label">Output</div><pre><code>curvature bound L = 3.39; GD is safe for eta &lt; 2/L = 0.59
+<div class="output"><div class="output-label">Output</div><pre><code>data bound 3.39, penalised step limit 2/L about 0.59
 </code></pre></div>
-<p>The step <span class="math-i">\eta = 0.5</span> is used below. The bound is for a loss that curves as sharply as it ever can;
-near the minimum it curves much less, which is why the bound is sufficient but not necessary for
-this non-quadratic loss, as <a href="#s6">Section 6</a> notes.</p>
+<p>The step <span class="math-i">\eta = 0.5</span> is below the unrounded limit. As <a href="#s6">Section 6</a> explains, the
+bound is sufficient. Larger steps can work along a particular trajectory.</p>
 <h3>Step 3: check the gradient</h3>
 <p>A hand-written gradient is the most likely place for a silent bug, and a wrong gradient does not
 crash: it makes training slow or wrong. The check compares it with central differences,
@@ -39757,13 +39806,18 @@ for ki, li, pi, si in zip(k, lam, p_meas, sigma):
 uncertainty grows with it. That is why the fit must be weighted: an unweighted fit would let the
 large-stress points, which have the largest absolute noise, dominate.</p>
 <h3>Step 2: refuse what cannot be honoured</h3>
-<p>A fitting routine that always returns a number is dangerous, because a number looks like a result.
-Before fitting, <code>check_inputs</code> rejects a missing or non-positive uncertainty (weighted least
-squares has no meaning without one), stretches on the wrong side of 1 for the declared loading
-direction, and stresses whose sign contradicts that direction. After fitting, the routine also
-refuses a non-positive stiffness, since that is not a material. Each refusal says why.</p>
+<p>These synthetic data have a known loading direction and a recorded uncertainty per point.
+Before fitting, <code>check_inputs</code> checks that the arrays match, all values are finite and
+stretches and uncertainties are positive. It also checks which side of 1 each stretch
+falls on and whether the stress has the expected sign. This strict sign check suits
+these data. Near zero load, measurement noise can reverse a sign, so applying the same
+filter indiscriminately could bias the fit. The fit also requires positive stiffness.</p>
 <pre><code class="language-python">def check_inputs(lam, p, sigma, direction):
     lam, p = np.asarray(lam, float), np.asarray(p, float)
+    if lam.ndim != 1 or p.shape != lam.shape or lam.size &lt; 2:
+        raise ValueError(&quot;need matching vectors with at least two observations&quot;)
+    if not np.all(np.isfinite(lam) &amp; (lam &gt; 0)) or not np.all(np.isfinite(p)):
+        raise ValueError(&quot;need finite positive stretches and finite stresses&quot;)
     if direction not in (&quot;compression&quot;, &quot;tension&quot;):
         raise ValueError(f&quot;direction must be compression or tension, got {direction!r}&quot;)
     if sigma is None:
@@ -39776,6 +39830,7 @@ refuses a non-positive stiffness, since that is not a material. Each refusal say
         raise ValueError(f&quot;declared {direction}, but some stretches are on the wrong side of 1&quot;)
     if np.any(-sign * p &lt;= 0):
         raise ValueError(f&quot;declared {direction}, but some stresses have the wrong sign&quot;)
+    return lam, p, sigma
 
 cases = {
     &quot;no uncertainty&quot;: (lam, p_meas, None, &quot;compression&quot;),
@@ -39812,12 +39867,12 @@ the fitted range, a convention that makes fits to different specimens comparable
 strain range fitted over). A call to <code>scipy.optimize.least_squares</code> on the weighted residuals should
 give the same <span class="math-i">c_1</span>.</p>
 <pre><code class="language-python">def fit_neo_hookean(lam, p, sigma, direction=&quot;compression&quot;):
-    check_inputs(lam, p, sigma, direction)
+    lam, p, sigma = check_inputs(lam, p, sigma, direction)
     w, gg = 1.0 / sigma ** 2, g(lam)
     s_gg = np.sum(w * gg ** 2)
     c1 = np.sum(w * p * gg) / (2.0 * s_gg)
-    if c1 &lt;= 0:
-        raise ValueError(f&quot;fitted stiffness c1 = {c1:.3f} is not positive: not a material&quot;)
+    if not np.isfinite(c1) or c1 &lt;= 0:
+        raise ValueError(&quot;need finite positive fitted stiffness&quot;)
     resid = p - p_neo_hookean(lam, c1)
     return {
         &quot;c1&quot;: c1,
@@ -39926,7 +39981,9 @@ of the weighted residuals with respect to the parameters, <span class="math-i">\
 in place of the design matrix. We fit the full range and the 20% range, and check the standard
 errors by Monte Carlo.</p>
 <pre><code class="language-python">def fit_gent(lam, p, sigma):
-    check_inputs(lam, p, sigma, &quot;compression&quot;)
+    lam, p, sigma = check_inputs(lam, p, sigma, &quot;compression&quot;)
+    if len(p) &lt;= 2 or np.unique(lam).size &lt; 2:
+        raise ValueError(&quot;need more than two points at two or more stretches&quot;)
     beta_max = (1.0 - 1e-6) / np.max(i1_minus_3(lam))
 
     def weighted_resid(theta):
@@ -39934,6 +39991,8 @@ errors by Monte Carlo.</p>
 
     sol = least_squares(weighted_resid, x0=[5.0, 0.0],
                         bounds=([0.0, 0.0], [np.inf, beta_max]), x_scale=&quot;jac&quot;)
+    if not sol.success or sol.x[0] &lt;= 0 or np.linalg.matrix_rank(sol.jac) &lt; 2:
+        raise ValueError(&quot;need a converged, positive-stiffness fit of full rank&quot;)
     cov = np.linalg.inv(sol.jac.T @ sol.jac)
     se = np.sqrt(np.diag(cov))
     return {&quot;theta&quot;: sol.x, &quot;se&quot;: se, &quot;cov&quot;: cov,
@@ -40244,9 +40303,10 @@ also shrinks the fit slightly.</li>
 </ol>
 </div></details>
 <div class="exercise" id="e3"><div class="exercise-head"><span class="exercise-n">Exercise 3</span><span class="stars" title="level 2">★★<span class="stars-off">★</span></span><span class="exercise-kind">calculation</span><span class="exercise-time">10 min</span></div>
-<p><strong>Step sizes and step counts from eigenvalues.</strong> The least-squares Hessian of a two-feature
-problem has eigenvalues 1 and 25.</p>
-<p>(a) What is the largest stable learning rate?</p>
+<p><strong>Step sizes and step counts from eigenvalues.</strong> Use half the mean squared error on two
+centred features, with no intercept. The Hessian has eigenvalues 1 and 25.
+Give worst-case step counts, valid for every initial error.</p>
+<p>(a) What is the interval of stable learning rates?</p>
 <p>(b) What is the best fixed learning rate, and the error contraction per step it gives?</p>
 <p>(c) How many steps reduce the error by a factor of <span class="math-i">10^6</span> at the best rate, and at
 <span class="math-i">\eta = 1/\lambda_{\max}</span>?</p>
@@ -40262,32 +40322,32 @@ per step is <span class="math-i">\rho(\eta) = \max_i |1 - \eta\lambda_i|</span>.
 <p><strong>(a) Stability.</strong> Every component must shrink, so <span class="math-i">|1 - \eta\lambda_i| &lt; 1</span> for every <span class="math-i">i</span>. For a
 positive <span class="math-i">\lambda_i</span> this means <span class="math-i">0 &lt; \eta &lt; 2/\lambda_i</span>, and all of them hold when
 <span class="math-i">\eta &lt; 2/\lambda_{\max}</span>:</p>
-<div class="math-d">\eta &lt; \frac{2}{25} = 0.08.</div>
-<p>At exactly 0.08 the fast component is multiplied by <span class="math-i">1 - 0.08 \cdot 25 = -1</span>: it flips sign and
-neither grows nor shrinks, so the iteration never converges.</p>
+<div class="math-d">0 &lt; \eta &lt; \frac{2}{25} = 0.08.</div>
+<p>At 0.08 the steep component is multiplied by <span class="math-i">1 - 0.08 \cdot 25 = -1</span>. A nonzero
+component in this direction changes sign without shrinking.</p>
 <p><strong>(b) The best fixed rate.</strong> Two terms compete: <span class="math-i">|1 - \eta\lambda_{\min}|</span> falls as <span class="math-i">\eta</span> grows
 (the slow direction wants a large step) and <span class="math-i">|1 - \eta\lambda_{\max}|</span> is what the fast direction
 suffers once <span class="math-i">\eta</span> passes <span class="math-i">1/\lambda_{\max}</span> (it overshoots, with a negative factor). The best
 <span class="math-i">\eta</span> is where the two are equal in magnitude and opposite in sign:</p>
 <div class="math-d">1 - \eta\lambda_{\min} = -(1 - \eta\lambda_{\max}) \;\Longrightarrow\; \eta^\ast =
-\frac{2}{\lambda_{\min} + \lambda_{\max}} = \frac{2}{1 + 25} = 0.0769.</div>
-<p>Then <span class="math-i">\rho = 1 - \eta^\ast\lambda_{\min} = 1 - 0.0769 = 0.9231</span>, and in general</p>
-<div class="math-d">\rho = \frac{\kappa - 1}{\kappa + 1} = \frac{24}{26} = 0.9231, \qquad \kappa =
+\frac{2}{\lambda_{\min} + \lambda_{\max}} = \frac{2}{1 + 25} \approx 0.0769.</div>
+<p>Then <span class="math-i">\rho = 1 - \eta^\ast\lambda_{\min} = 1 - 1/13 \approx 0.9231</span>, and in general</p>
+<div class="math-d">\rho = \frac{\kappa - 1}{\kappa + 1} = \frac{24}{26} \approx 0.9231, \qquad \kappa =
 \frac{\lambda_{\max}}{\lambda_{\min}} = 25.</div>
 <p>Both components now contract by the same factor in magnitude: the slow one by <span class="math-i">+0.9231</span> and the
-fast one by <span class="math-i">1 - 0.0769\cdot 25 = -0.9231</span>.</p>
+fast one by <span class="math-i">1 - 25/13 \approx -0.9231</span>.</p>
 <p><strong>(c) Step counts.</strong> To reduce the error by <span class="math-i">10^6</span> we need <span class="math-i">\rho^t \le 10^{-6}</span>, that is,
 <span class="math-i">t \ge \ln 10^6/(-\ln\rho)</span>. With <span class="math-i">\ln 10^6 = 13.816</span>:</p>
 <ul>
-<li>At the best rate, <span class="math-i">-\ln 0.9231 = 0.0800</span>, so <span class="math-i">t \ge 13.816/0.0800 = 172.6</span>: <strong>173 steps</strong>.</li>
-<li>At <span class="math-i">\eta = 1/\lambda_{\max} = 0.04</span>, the factors are <span class="math-i">1 - 0.04\cdot 1 = 0.96</span> for the slow
-component and <span class="math-i">1 - 0.04 \cdot 25 = 0</span> for the fast one. The slow one decides:
-<span class="math-i">-\ln 0.96 = 0.0408</span>, so <span class="math-i">t \ge 13.816/0.0408 = 338.4</span>: <strong>339 steps</strong>.</li>
+<li>At the best rate the threshold is <span class="math-i">\ln(10^6)/\ln(13/12)\approx 172.6</span>, so take <strong>173 steps</strong>.</li>
+<li>At <span class="math-i">\eta = 1/\lambda_{\max} = 0.04</span>, the factors are <span class="math-i">1 - 0.04\cdot 1 = 0.96</span> and
+<span class="math-i">1 - 0.04\cdot 25 = 0</span>. The threshold is <span class="math-i">\ln(10^6)/(-\ln 0.96)\approx 338.4</span>,
+so take <strong>339 steps</strong>.</li>
 </ul>
 <p>The best rate roughly halves the count, by giving up the instant convergence of the fast
 direction in return for a faster slow one. Neither escapes the fact that the count is of order
 <span class="math-i">\kappa</span>: for large <span class="math-i">\kappa</span>, <span class="math-i">-\ln\rho = \ln\frac{\kappa+1}{\kappa-1} \approx 2/\kappa</span>, so
-<span class="math-i">t \approx (\kappa/2)\ln 10^6</span> (here <span class="math-i">12.5 \times 13.8 = 173</span>). A direct simulation of the two
+<span class="math-i">t \approx (\kappa/2)\ln 10^6</span> (here <span class="math-i">12.5 \times 13.8 = 172.5</span>). A direct simulation of the two
 components confirms 173 and 339.</p>
 <p><strong>(d) After standardisation.</strong> Now <span class="math-i">\kappa = 1.2/0.8 = 1.5</span>.</p>
 <ul>
@@ -40296,9 +40356,10 @@ components confirms 173 and 339.</p>
 agrees with <span class="math-i">(\kappa - 1)/(\kappa + 1) = 0.5/2.5 = 0.2</span>.</li>
 <li><span class="math-i">t \ge 13.816/(-\ln 0.2) = 13.816/1.609 = 8.58</span>: <strong>9 steps</strong>.</li>
 </ul>
-<p>Standardising took the count from 173 to 9, about twenty times fewer, with no change of method
-and no change in what the model can represent. This is why centring and scaling the features is
-the cheapest optimisation improvement there is.</p>
+<p>At <span class="math-i">\eta=1/\lambda_{\max}=1/1.2</span>, the factors are <span class="math-i">1-0.8/1.2=1/3</span> and 0.
+The count is <span class="math-i">\lceil\ln(10^6)/\ln 3\rceil=13</span> steps. Standardising reduced the count
+from 173 to 9 at the optimal step and from 339 to 13 at the reciprocal of the largest
+eigenvalue.</p>
 </div></details>
 <div class="exercise" id="e4"><div class="exercise-head"><span class="exercise-n">Exercise 4</span><span class="stars" title="level 2">★★<span class="stars-off">★</span></span><span class="exercise-kind">derivation</span><span class="exercise-time">10 min</span></div>
 <p><strong>Cross-entropy against squared error through a sigmoid.</strong></p>
@@ -40388,7 +40449,8 @@ does the second stage inspect?</p>
 <p>Fewer than four alarms in ten are real. False alarms per true alarm: <span class="math-i">0.0294/0.0180 = 1.63</span>.</p>
 <p><strong>(b)</strong> By Bayes’ rule,</p>
 <div class="math-d">\frac{P(\text{crack}\mid\text{alarm})}{P(\text{good}\mid\text{alarm})} =
-\frac{\text{TPR}\cdot\pi}{\text{FPR}\cdot(1-\pi)} = \frac{\pi}{1-\pi}\cdot\frac{\text{TPR}}{\text{FPR}}.</div>
+\frac{\text{TPR}\cdot\pi}{\text{FPR}\cdot(1-\pi)}
+= \frac{\pi}{1-\pi}\cdot\frac{\text{TPR}}{\text{FPR}}.</div>
 <p>The two probabilities share the denominator <span class="math-i">P(\text{alarm})</span>, which cancels in the ratio. So the
 posterior odds are the prior odds multiplied by the <strong>likelihood ratio</strong> TPR/FPR, which here is
 <span class="math-i">0.90/0.03 = 30</span>. Check on (a): prior odds <span class="math-i">0.02/0.98 = 0.0204</span>, times 30 gives <span class="math-i">0.612</span>, and odds
@@ -40420,8 +40482,7 @@ raise false alarms on the same awkward but sound parts, the second stage removes
 than the factor of 30 suggests, and the real precision is lower than 0.948. Measure the
 correlation on real data before relying on the products.</p>
 <p><strong>(d)</strong> Two numbers hide it. <em>Accuracy</em>: <span class="math-i">0.0180 + 0.97\times0.98 = 0.9686</span>, which sounds
-excellent, and is lower than the 0.98 achieved by a “detector” that never raises an alarm. The
-accuracy is dominated by the 98% of good parts that are correctly passed. <em>ROC AUC</em>, and any
+excellent, and is lower than the 0.98 achieved by a “detector” that never raises an alarm. Good parts make up 98% of all parts, and 97% of those pass. <em>ROC AUC</em>, and any
 curve plotted against TPR and FPR, because neither depends on prevalence: a brochure that reports
 them says nothing about how many alarms will be false in your population. A brochure
 benchmarked on a balanced test set (half cracked) would also show precision <span class="math-i">0.90/0.93 = 0.97</span>
@@ -41127,18 +41188,18 @@ protection the next user has.</p>
 <div class="section-header" data-sec="quiz"><span class="section-num">20</span><h2>Self-check quiz</h2></div>
 <p>Twelve questions, about 90 seconds each; answer before opening the explanation, and re-read the section named in any explanation you got wrong.</p>
 <div class="quiz" data-n="12">
-<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">1</span><div>The normal equations <span class="math-i">\mathbf{X}^\top(\mathbf{y} - \mathbf{X}\mathbf{w}) = \mathbf{0}</span> say that, at the least-squares solution,</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">the residuals are all zero</button></li><li><button type="button" class="quiz-opt" data-i="1">the weight vector is orthogonal to <span class="math-i">\mathbf{y}</span></button></li><li><button type="button" class="quiz-opt" data-i="2">the residual vector is orthogonal to every column of <span class="math-i">\mathbf{X}</span></button></li><li><button type="button" class="quiz-opt" data-i="3"><span class="math-i">\mathbf{X}^\top\mathbf{X}</span> is the identity matrix</button></li></ol><div class="quiz-expl" hidden><span class="math-i">\mathbf{X}^\top\mathbf{r} = \mathbf{0}</span> means each column of <span class="math-i">\mathbf{X}</span> has zero inner product with the residual <span class="math-i">\mathbf{r}</span>, so <span class="math-i">\hat{\mathbf{y}}</span> is the orthogonal projection of <span class="math-i">\mathbf{y}</span> onto the column space. The residuals vanish only if <span class="math-i">\mathbf{y}</span> already lies in that space, which noisy data never does. Nothing makes <span class="math-i">\mathbf{w}</span> orthogonal to <span class="math-i">\mathbf{y}</span>. <span class="math-i">\mathbf{X}^\top\mathbf{X}</span> is the identity only when the columns are orthonormal.</div></div>
-<div class="quiz-q" data-answer="3"><div class="quiz-stem"><span class="quiz-n">2</span><div>Gradient descent runs on <span class="math-i">\mathcal{L}(\mathbf{w}) = \tfrac12\mathbf{w}^\top\mathbf{H}\mathbf{w}</span>, where <span class="math-i">\mathbf{H}</span> has eigenvalues 0.5 and 8. Which learning rate diverges?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">0.10</button></li><li><button type="button" class="quiz-opt" data-i="1">0.20</button></li><li><button type="button" class="quiz-opt" data-i="2">0.24</button></li><li><button type="button" class="quiz-opt" data-i="3">0.26</button></li></ol><div class="quiz-expl" hidden>Stability needs <span class="math-i">\eta &lt; 2/\lambda_{\max} = 2/8 = 0.25</span>. At 0.26 the steep mode is multiplied by <span class="math-i">1 - 0.26\times8 = -1.08</span> each step, so it grows while flipping sign. At 0.24 the factor is <span class="math-i">-0.92</span>: the iterate oscillates but shrinks. At 0.10 and 0.20 the steep-mode factors are 0.2 and <span class="math-i">-0.6</span>, and the flat mode’s factors (0.95 and 0.90) show why the flat direction is the slow one.</div></div>
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">1</span><div>The normal equations <span class="math-i">\mathbf{X}^\top(\mathbf{y} - \mathbf{X}\mathbf{w}) = \mathbf{0}</span> say that, at the least-squares solution,</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">the residuals are all zero</button></li><li><button type="button" class="quiz-opt" data-i="1">the weight vector is orthogonal to <span class="math-i">\mathbf{y}</span></button></li><li><button type="button" class="quiz-opt" data-i="2">the residual vector is orthogonal to every column of <span class="math-i">\mathbf{X}</span></button></li><li><button type="button" class="quiz-opt" data-i="3"><span class="math-i">\mathbf{X}^\top\mathbf{X}</span> is the identity matrix</button></li></ol><div class="quiz-expl" hidden><span class="math-i">\mathbf{X}^\top\mathbf{r} = \mathbf{0}</span> means each column of <span class="math-i">\mathbf{X}</span> has zero inner product with the residual <span class="math-i">\mathbf{r}</span>, so <span class="math-i">\hat{\mathbf{y}}</span> is the orthogonal projection of <span class="math-i">\mathbf{y}</span> onto the column space. The residuals vanish exactly when <span class="math-i">\mathbf{y}</span> lies in that space. This can happen even for noisy data if the columns span the whole observation space. Nothing makes <span class="math-i">\mathbf{w}</span> orthogonal to <span class="math-i">\mathbf{y}</span>. <span class="math-i">\mathbf{X}^\top\mathbf{X}</span> is the identity only when the columns are orthonormal.</div></div>
+<div class="quiz-q" data-answer="3"><div class="quiz-stem"><span class="quiz-n">2</span><div>Gradient descent runs on <span class="math-i">\mathcal{L}(\mathbf{w}) = \tfrac12\mathbf{w}^\top\mathbf{H}\mathbf{w}</span>, where <span class="math-i">\mathbf{H}</span> has eigenvalues 0.5 and 8. The initial error has a nonzero component in the direction with eigenvalue 8. Which learning rate causes divergence?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">0.10</button></li><li><button type="button" class="quiz-opt" data-i="1">0.20</button></li><li><button type="button" class="quiz-opt" data-i="2">0.24</button></li><li><button type="button" class="quiz-opt" data-i="3">0.26</button></li></ol><div class="quiz-expl" hidden>Stability needs <span class="math-i">\eta &lt; 2/\lambda_{\max} = 2/8 = 0.25</span>. At 0.26 the steep mode is multiplied by <span class="math-i">1 - 0.26\times8 = -1.08</span> each step, so it grows while flipping sign. At 0.24 the factor is <span class="math-i">-0.92</span>: the iterate oscillates but shrinks. At 0.10 and 0.20 the steep-mode factors are 0.2 and <span class="math-i">-0.6</span>, and the flat mode’s factors (0.95 and 0.90) show why the flat direction is the slow one.</div></div>
 <div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">3</span><div>Two centred, uncorrelated features have standard deviations 1 and 100. The condition number of <span class="math-i">\mathbf{X}^\top\mathbf{X}/N</span> is about</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">10</button></li><li><button type="button" class="quiz-opt" data-i="1">100</button></li><li><button type="button" class="quiz-opt" data-i="2">10,000</button></li><li><button type="button" class="quiz-opt" data-i="3">1,000,000</button></li></ol><div class="quiz-expl" hidden><span class="math-i">\mathbf{X}^\top\mathbf{X}/N = \operatorname{diag}(1^2, 100^2)</span>, so <span class="math-i">\kappa = 100^2/1^2 = 10^4</span>: the condition number is the square of the ratio of standard deviations. 100 is the ratio itself, forgetting the square. 10 is its square root. <span class="math-i">10^6</span> would be the ratio cubed and has no basis.</div></div>
-<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">4</span><div>Constant-step SGD has reached its noise floor near a minimum. Halving the learning rate will, approximately,</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">leave the floor unchanged</button></li><li><button type="button" class="quiz-opt" data-i="1">halve the stationary excess loss, and slow the approach to it</button></li><li><button type="button" class="quiz-opt" data-i="2">double the floor</button></li><li><button type="button" class="quiz-opt" data-i="3">make the iterate converge exactly to the minimum</button></li></ol><div class="quiz-expl" hidden>The stationary variance is <span class="math-i">\eta s^2/\big(B\lambda(2 - \eta\lambda)\big) \approx \eta s^2/(2B\lambda)</span>, proportional to <span class="math-i">\eta</span>, so the floor halves; the contraction per step, <span class="math-i">1 - \eta\lambda</span>, weakens, so the approach slows. The floor does not stay put and does not double. It never reaches zero at a constant step: exact convergence needs a step that decays (the Robbins–Monro conditions) or a growing batch.</div></div>
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">4</span><div>SGD with a small constant step and persistent gradient noise has reached its noise floor near a minimum. Halving the learning rate will, approximately,</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">leave the floor unchanged</button></li><li><button type="button" class="quiz-opt" data-i="1">halve the stationary excess loss, and slow the approach to it</button></li><li><button type="button" class="quiz-opt" data-i="2">double the floor</button></li><li><button type="button" class="quiz-opt" data-i="3">make the iterate converge exactly to the minimum</button></li></ol><div class="quiz-expl" hidden>The stationary variance is <span class="math-i">\eta s^2/\big(B\lambda(2 - \eta\lambda)\big) \approx \eta s^2/(2B\lambda)</span>, proportional to <span class="math-i">\eta</span>, so the floor halves; the contraction per step, <span class="math-i">1 - \eta\lambda</span>, weakens, so the approach slows. The floor does not stay put and does not double. It never reaches zero at a constant step: exact convergence needs a step that decays (the Robbins–Monro conditions) or a growing batch.</div></div>
 <div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">5</span><div>If the noise in <span class="math-i">y</span> follows a Laplace distribution, maximum likelihood fits the model with which loss, and what is the best constant prediction?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">Squared error; the mean</button></li><li><button type="button" class="quiz-opt" data-i="1">Cross-entropy; the mode</button></li><li><button type="button" class="quiz-opt" data-i="2">Absolute error; the median</button></li><li><button type="button" class="quiz-opt" data-i="3">Absolute error; the mean</button></li></ol><div class="quiz-expl" hidden>The Laplace negative log-likelihood is <span class="math-i">|y - f(\mathbf{x})|/b</span> plus a constant, so the loss is absolute error, and the constant that minimises the sum of absolute deviations is the median. Squared error with the mean is the Gaussian case. Cross-entropy belongs to Bernoulli or categorical outcomes, not to a real-valued target. “Absolute error; the mean” pairs the right loss with the wrong summary: the mean minimises squared, not absolute, deviations.</div></div>
 <div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">6</span><div>For binary cross-entropy with <span class="math-i">\hat p = \sigma(z)</span>, the derivative of the loss with respect to the logit <span class="math-i">z</span> is</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0"><span class="math-i">(\hat p - y)\,\hat p(1 - \hat p)</span></button></li><li><button type="button" class="quiz-opt" data-i="1"><span class="math-i">\hat p - y</span></button></li><li><button type="button" class="quiz-opt" data-i="2"><span class="math-i">y - \hat p</span></button></li><li><button type="button" class="quiz-opt" data-i="3"><span class="math-i">-\log\hat p</span></button></li></ol><div class="quiz-expl" hidden>The sigmoid’s derivative <span class="math-i">\hat p(1 - \hat p)</span> cancels against the derivative of the logarithm, leaving <span class="math-i">\hat p - y</span>, which is large exactly when the model is confidently wrong. <span class="math-i">(\hat p - y)\hat p(1 - \hat p)</span> is the gradient of <span class="math-i">\tfrac12(\hat p - y)^2</span> through the sigmoid; it vanishes when <span class="math-i">\hat p</span> saturates at the wrong end, which is why that loss trains badly. <span class="math-i">y - \hat p</span> has the wrong sign (it is the negative gradient). <span class="math-i">-\log\hat p</span> is the loss itself for <span class="math-i">y = 1</span>, not its derivative.</div></div>
-<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">7</span><div>A test has recall 0.8 and false-positive rate 0.01. The condition it detects has prevalence 0.2%. The fraction of positive results that are true is about</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">80%</button></li><li><button type="button" class="quiz-opt" data-i="1">50%</button></li><li><button type="button" class="quiz-opt" data-i="2">14%</button></li><li><button type="button" class="quiz-opt" data-i="3">1%</button></li></ol><div class="quiz-expl" hidden>Precision <span class="math-i">= 0.8\times0.002\,/\,(0.8\times0.002 + 0.01\times0.998) = 0.0016/0.0116 = 0.14</span>. False alarms outnumber true detections about six to one, because negatives are 499 times more common than positives. 80% reads the recall as if it were precision, ignoring the base rate. 1% is the false-positive rate, a different quantity. 50% would need a prevalence of about 1.2%, six times higher than here.</div></div>
-<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">8</span><div>A degree-15 polynomial fitted to 20 noisy points has training RMSE 0.11 and validation RMSE 0.72, against a noise level of 0.3. Which term of the bias–variance decomposition dominates its expected error?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">Bias squared</button></li><li><button type="button" class="quiz-opt" data-i="1">Variance</button></li><li><button type="button" class="quiz-opt" data-i="2">The noise <span class="math-i">\sigma^2</span></button></li><li><button type="button" class="quiz-opt" data-i="3">None: the decomposition only holds for linear models</button></li></ol><div class="quiz-expl" hidden>The flexible model follows the noise of its particular training set, so its predictions change a great deal from sample to sample: variance is 0.87 of the expected test MSE of 0.96 in <a href="#s8">Section 8</a>. Its bias squared is near zero, because degree 15 can represent the target. The noise contributes 0.09 whatever the model. The decomposition is an identity for squared error and holds for any model.</div></div>
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">7</span><div>A test has recall 0.8 and false-positive rate 0.01. The condition it detects has prevalence 0.2%. The fraction of positive results that are true is about</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">80%</button></li><li><button type="button" class="quiz-opt" data-i="1">50%</button></li><li><button type="button" class="quiz-opt" data-i="2">14%</button></li><li><button type="button" class="quiz-opt" data-i="3">1%</button></li></ol><div class="quiz-expl" hidden>Precision <span class="math-i">= 0.8\times0.002\,/\,(0.8\times0.002 + 0.01\times0.998) = 0.0016/0.01158 \approx 0.14</span>. False alarms outnumber true detections about six to one, because negatives are 499 times more common than positives. 80% reads the recall as if it were precision, ignoring the base rate. 1% is the false-positive rate, a different quantity. 50% would need a prevalence of about 1.2%, six times higher than here.</div></div>
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">8</span><div>In the fixed-design sine example, a degree-15 polynomial fitted to 20 noisy points has training RMSE 0.11 and validation RMSE 0.72, against a noise level of 0.3. Which term of the bias–variance decomposition dominates its expected error?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">Bias squared</button></li><li><button type="button" class="quiz-opt" data-i="1">Variance</button></li><li><button type="button" class="quiz-opt" data-i="2">The noise <span class="math-i">\sigma^2</span></button></li><li><button type="button" class="quiz-opt" data-i="3">None: the decomposition only holds for linear models</button></li></ol><div class="quiz-expl" hidden>The flexible model follows the noise of its particular training set, so its predictions change a great deal from sample to sample: variance is 0.87 of the expected test MSE of 0.96 in <a href="#s8">Section 8</a>. Its bias squared is near zero, because a degree-15 polynomial can approximate this sine curve closely. The noise contributes 0.09 whatever the model. The decomposition is an identity for squared error and holds for any model.</div></div>
 <div class="quiz-q" data-answer="3"><div class="quiz-stem"><span class="quiz-n">9</span><div>Ridge regression is the MAP estimate under which prior on the weights?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">A zero-mean Laplace distribution</button></li><li><button type="button" class="quiz-opt" data-i="1">A uniform distribution</button></li><li><button type="button" class="quiz-opt" data-i="2">No prior: ridge is a maximum-likelihood estimate</button></li><li><button type="button" class="quiz-opt" data-i="3">A zero-mean Gaussian</button></li></ol><div class="quiz-expl" hidden>A Gaussian prior adds <span class="math-i">\lVert\mathbf{w}\rVert^2/(2\tau^2)</span> to the negative log-posterior, which gives ridge with <span class="math-i">\lambda = \sigma^2/(N\tau^2)</span>. A Laplace prior adds an L1 term and gives the lasso. A uniform prior adds a constant and returns plain maximum likelihood. Ridge is not maximum likelihood: the penalty is the prior.</div></div>
 <div class="quiz-q" data-answer="3"><div class="quiz-stem"><span class="quiz-n">10</span><div>Which of these is NOT leakage?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">Selecting the 20 features most correlated with the label on all the data, then cross-validating</button></li><li><button type="button" class="quiz-opt" data-i="1">Splitting repeated measurements of the same specimens by row</button></li><li><button type="button" class="quiz-opt" data-i="2">Shuffling a time series before cross-validation</button></li><li><button type="button" class="quiz-opt" data-i="3">Fitting a <code>StandardScaler</code> on the training folds only, inside a <code>Pipeline</code></button></li></ol><div class="quiz-expl" hidden>Preprocessing fitted only on the training folds never sees the validation data, which is the correct way to do it. The other three let validation information into training: selection on all the data (0.87 accuracy on pure noise in <a href="#lab4">Lab 4</a>), group leakage between rows of one specimen, and temporal leakage, in which the model trains on the future of the points it is scored on.</div></div>
-<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">11</span><div>For which model would rescaling one feature from millimetres to metres leave the fitted predictions unchanged?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">A gradient-boosted tree ensemble</button></li><li><button type="button" class="quiz-opt" data-i="1"><span class="math-i">k</span>-nearest neighbours</button></li><li><button type="button" class="quiz-opt" data-i="2">An RBF-kernel SVM</button></li><li><button type="button" class="quiz-opt" data-i="3">Ridge regression</button></li></ol><div class="quiz-expl" hidden>Trees split on one feature at a time by thresholds, which move with the rescaling, so the partitions and predictions are unchanged. <span class="math-i">k</span>-NN and RBF kernels use distances that mix the features, so a feature in metres all but vanishes beside one in millimetres. Ridge penalises coefficients, whose size depends on the units, so the penalty weighs the features differently after rescaling.</div></div>
-<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">12</span><div>A neo-Hookean fit over 0–20% strain has a 95% interval of about <span class="math-i">\pm2\%</span> on <span class="math-i">c_1</span>, yet its prediction at 40% strain is 13% low. The best explanation is</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">The interval was computed wrongly</button></li><li><button type="button" class="quiz-opt" data-i="1">The interval quantifies noise assuming the model is right; it does not include model error outside the fitted range</button></li><li><button type="button" class="quiz-opt" data-i="2">More data inside 0–20% would fix the extrapolation</button></li><li><button type="button" class="quiz-opt" data-i="3">The noise is larger at 40% strain</button></li></ol><div class="quiz-expl" hidden>The interval in <a href="#lab5">Lab 5</a> agrees with a Monte Carlo check, so it is not wrong; it is conditional on the model. The material stiffens beyond 20% (it is a Gent solid), and no amount of small-strain data can reveal that. More data inside the range would only narrow the interval further. Larger noise at 40% would widen the band, not shift the prediction by 13%.</div></div>
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">11</span><div>With several features, fixed settings and no standardisation, which model is invariant to changing one feature from millimetres to metres in exact arithmetic?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">A gradient-boosted tree ensemble</button></li><li><button type="button" class="quiz-opt" data-i="1"><span class="math-i">k</span>-nearest neighbours</button></li><li><button type="button" class="quiz-opt" data-i="2">An RBF-kernel SVM</button></li><li><button type="button" class="quiz-opt" data-i="3">Ridge regression</button></li></ol><div class="quiz-expl" hidden>Trees split on one feature at a time by thresholds, which move with the rescaling, so the partitions and predictions are unchanged. <span class="math-i">k</span>-NN and RBF kernels use distances that mix the features, so a feature in metres all but vanishes beside one in millimetres. Ridge penalises coefficients, whose size depends on the units, so the penalty weighs the features differently after rescaling.</div></div>
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">12</span><div>A neo-Hookean fit over 0–20% strain has a 95% interval of about <span class="math-i">\pm2\%</span> on <span class="math-i">c_1</span>, yet its prediction at 40% strain is 13% low. The best explanation is</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">The interval was computed wrongly</button></li><li><button type="button" class="quiz-opt" data-i="1">The interval quantifies noise assuming the model is right; it does not include model error outside the fitted range</button></li><li><button type="button" class="quiz-opt" data-i="2">More data inside 0–20% would fix the extrapolation</button></li><li><button type="button" class="quiz-opt" data-i="3">The noise is larger at 40% strain</button></li></ol><div class="quiz-expl" hidden>The interval in <a href="#lab5">Lab 5</a> agrees with a Monte Carlo check, so it is not wrong; it is conditional on the model. The synthetic Gent solid stiffens more than the fitted model predicts. More small-strain measurements could tighten the interval or help expose a mismatch, but the neo-Hookean model still lacks the extra stiffening term. Larger noise at 40% would widen the band, not shift the prediction by 13%.</div></div>
 <div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">Try again</button></div></div>
 <span class="section-anchor" id="reading"></span>
 <div class="section-header" data-sec="reading"><span class="section-num">21</span><h2>Guided reading</h2></div>
@@ -41147,7 +41208,10 @@ protection the next user has.</p>
 <p><strong>Second pass, the remaining time.</strong> Read the sections the guide below names and skip the rest. Read the method until you could reproduce the central figure from its description. For each result, ask the questions of this module: what is the baseline, how was the number measured, on which split, with what interval, and what would change it? Read the experimental setup before the results, because it tells you which comparisons are fair. Skip the proofs on a first reading unless a question asks about one; check instead that you can say what each theorem assumes.</p>
 <p>Keep a page of notes with the reading questions below as headings, and write each answer in a sentence or two. A paper you have read is one whose claims you can restate and criticise, not one you have seen. The times are budgets for a first reading; the questions repay a second.</p>
 <div class="paper"><div class="paper-label">Paper · 15 min</div>
-<p>Belkin, M., Hsu, D., Ma, S., Mandal, S. “Reconciling modern machine-learning practice and the classical bias–variance trade-off.” <em>Proceedings of the National Academy of Sciences (PNAS)</em>, 2019.</p>
+<p>Belkin, M., Hsu, D., Ma, S., Mandal, S.
+“Reconciling modern machine-learning practice
+and the classical bias–variance trade-off.”
+<em>Proceedings of the National Academy of Sciences (PNAS)</em>, 2019.</p>
 <p><strong>Why read it.</strong> The paper that named double descent. It shows where the classical U-shaped validation curve of <a href="#s8">Section 8</a> stops being the whole story, and why the decomposition itself still holds.</p>
 <p><strong>What to read and skip.</strong> Read the abstract, the introduction up to and including Figure 1, and the part on random Fourier features in the section on neural networks, with its figure of test risk, coefficient norm and training risk against the number of features. Skip the theoretical analysis and the supplementary material.</p>
 <p><strong>Questions to answer while reading</strong></p>
@@ -41160,7 +41224,9 @@ protection the next user has.</p>
 <p><strong>After reading.</strong> Compare the paper’s curve with the numbers of <a href="#s8">Section 8</a>’s double-descent paragraph, which apply the minimum-norm fit past degree 19 to <a href="#lab3">Lab 3</a>’s design. There the second descent does not go below the classical minimum; check whether the paper claims otherwise for its experiments, and what the answer says about when to trust either shape.</p>
 </div>
 <div class="paper"><div class="paper-label">Paper · 15 min</div>
-<p>Kapoor, S., Narayanan, A. “Leakage and the reproducibility crisis in machine-learning-based science.” <em>Patterns</em>, 2023.</p>
+<p>Kapoor, S., Narayanan, A.
+“Leakage and the reproducibility crisis in machine-learning-based science.”
+<em>Patterns</em>, 2023.</p>
 <p><strong>Why read it.</strong> A survey of leakage in published machine-learning-based science, with a taxonomy that turns <a href="#lab4">Lab 4</a>’s three cases into a checklist, and a case study in which a celebrated advantage of complex models disappears once leakage is fixed.</p>
 <p><strong>What to read and skip.</strong> Read the introduction, the taxonomy of eight leakage types (the definition of each type, and the survey table whose columns are the types) and the civil-war prediction case study. Skim the field-by-field survey and the model info sheet.</p>
 <p><strong>Questions to answer while reading</strong></p>
@@ -41173,7 +41239,9 @@ protection the next user has.</p>
 <p><strong>After reading.</strong> Take a model evaluation you have done or reviewed and fill in the taxonomy as a checklist, one line per leakage type: “excluded, because ...” or “possible, because ...”. The answers you cannot give are where the evaluation is weakest.</p>
 </div>
 <div class="paper"><div class="paper-label">Paper · 15 min</div>
-<p>Domingos, P. “A few useful things to know about machine learning.” <em>Communications of the ACM</em>, 2012.</p>
+<p>Domingos, P.
+“A few useful things to know about machine learning.”
+<em>Communications of the ACM</em>, 2012.</p>
 <p><strong>Why read it.</strong> A practitioner’s summary of lessons this module derives formally. Reading it last tests whether the formal versions stuck, and it is the article to hand a colleague who asks what this module was about.</p>
 <p><strong>What to read and skip.</strong> Read the sections on learning as representation plus evaluation plus optimisation, on generalisation, on overfitting (with the dartboard figure), on intuition failing in high dimensions, and on more data beating a cleverer algorithm. Skim the rest.</p>
 <p><strong>Questions to answer while reading</strong></p>
@@ -41384,7 +41452,7 @@ protection the next user has.</p>
   </main>
 </div>
 <footer class="site-footer"><p>&copy; Ran Wei &middot; Licensed under <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a></p></footer>
-<script src="https://cdn.jsdelivr.net/npm/katex@0.18.10/dist/katex.min.js" integrity="sha384-oeXTyN/gxEn/v98/oDFW+7XVfZrp59R6Tporzsg2uNs9g+G9Xel/Afxdamc4Mags" crossorigin="anonymous" defer></script>
+<script src="assets/katex.min.js" defer></script>
 <script src="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.11.1/build/highlight.min.js" integrity="sha384-RH2xi4eIQ/gjtbs9fUXM68sLSi99C7ZWBRX1vDrVv6GQXRibxXLbwO2NGZB74MbU" crossorigin="anonymous" defer></script>
 <script src="assets/widgets.js" defer></script>
 <script src="assets/tutorial.js" defer></script>

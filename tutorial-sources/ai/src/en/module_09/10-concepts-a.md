@@ -314,7 +314,7 @@ update the token rows.
 
 Write the complete training sequence as $z_1,\ldots,z_T$. Let $m_t=1$ for a
 target assistant token, including its end-of-turn marker, and zero elsewhere.
-The token-mean SFT loss for a batch is
+For a batch with at least one unmasked target, the token-mean SFT loss is
 
 $$
 \mathcal{L}_{\mathrm{SFT}}(\theta)
@@ -331,8 +331,8 @@ p_\theta(y\mid x)=\prod_{t=1}^{L}p_\theta(y_t\mid x,y_{<t}),
 $$
 
 Training the assistant portion is therefore conditional maximum likelihood.
-The prompt remains in the input and receives gradients through its effect on
-later hidden states. Masking its *targets* does not remove the prompt from
+The prompt remains in the input. Gradients can reach the parameters that
+encode it through its effect on later hidden states. Masking its *targets* does not remove the prompt from
 attention, detach its representations, or freeze the input embeddings. It only
 removes terms that ask the model to predict the system and user turns.
 
@@ -385,10 +385,12 @@ the same accounting across workers, with the framework's gradient averaging
 taken into account.
 :::
 
-In the QUICK training set, $9.929\%$ of shifted positions carry assistant loss.
+In the QUICK training set, $9.929\%$ of unpadded, shifted target positions
+carry assistant loss.
 The other positions still cost forward computation. This is why a budget based
 only on response tokens can substantially undercount SFT training work. Lab 1
-prints a complete token table to make that fraction reproducible.
+prints the token table for one conversation. The fraction comes from
+summing target counts over the entire training set.
 
 Padding and packing address a different inefficiency. Suppose three conversations
 have lengths 700, 900 and 400. Padding each to 2,048 uses $3\times2{,}048=6{,}144$

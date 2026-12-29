@@ -38,12 +38,14 @@ elementwise activation in a different decomposition would generally change the
 function: $\phi(a+b)$ need not equal $\phi(a)+\phi(b)$.
 :::
 
-At the case-study shape, one bf16 residual tensor for micro-batch one and length
-8192 contains $8192(4096)(2)=67{,}108{,}864$ bytes. Four such payloads per layer
-across 36 layers total 9.66 GB. At an assumed effective payload rate of 450 GB/s,
-the idealised transfer time is 21.5 ms; at 50 GB/s it is 193 ms. Ring factors,
-latency and collective contention require a more exact model. The comparison still
-explains why frequent layer-level communication should use fast intra-node links.
+For one sequence of length 8,192, the case study's bf16 residual tensor
+contains $8192(4096)(2)=67{,}108{,}864$ bytes. Four reductions across each
+of 36 layers total 9.66 GB of logical payload per micro-batch. For a ring
+of $p$ TP ranks, each rank sends $2(p-1)/p$ times that amount
+([Section 9](#s9)). With two ranks the factor is 1. At assumed one-way rates
+of 450 and 50 GB/s the ideal transfer times are 21.5 and 193 ms. With eight
+ranks the factor is 1.75, giving about 16.91 GB sent per rank. These times
+ignore latency, contention and overlap with computation.
 
 KV heads must be partitionable at the chosen TP degree or replicated with the
 corresponding memory and communication costs. A model with eight KV heads cannot
@@ -118,8 +120,7 @@ selected tokens between expert owners.
 For the hypothetical 80-GPU base plan, plain replicated AdamW needs 152.8 GB of model
 states per GPU and cannot fit an 80 GB allocation. ZeRO-1 over 80 GPUs needs about
 39.6 GB of states; adding 42.9 GB activations and 5.0 GB logits also exceeds 80 GB.
-Sharding over all 80 ranks reduces state storage, but repeated weight gathers must
-cross nodes. A candidate alternative shards over each eight-GPU node and replicates
+With 80-way ZeRO-3, permanent states fall to 1.9 GB per GPU, but repeated weight gathers cross nodes. A hybrid candidate shards over each eight-GPU node and replicates
 across ten nodes, with checkpointing for headroom. Its 19.1 GB permanent state shard
 does not include peak gathered weights and communication buffers. Measure that candidate
 and alternatives instead of declaring a topology optimal from these component counts.
@@ -180,7 +181,7 @@ does not make checkpointing correct. Complete checkpoints need a durable complet
 record and a recovery rule that ignores unfinished writes.
 
 The case-study master weights and Adam moments take roughly twelve bytes per parameter:
-$12(9{,}550{,}729{,}216)=114.6$ GB. Adding bf16 model weights gives about 133.7 GB.
+$12(9{,}550{,}729{,}216)/10^9\approx114.6$ GB. Adding bf16 model weights gives about 133.7 GB.
 At an assumed aggregate write rate of 2 GB/s, the data alone takes about 57–67 seconds.
 Metadata, synchronisation and storage variability can add time.
 
@@ -372,19 +373,20 @@ The exact component arithmetic is checked in [Lab 4](#lab4).
 
 ### Tokens, steps and time
 
-At 524,288 tokens per optimiser step, 2.5 billion tokens require approximately 4768.4
-full steps. Choose either a partial final batch or a rounded token budget and record
-what was actually consumed. A scheduler based on 5000 steps changes the final-token
-budget unless that difference is accounted for.
+At 524,288 tokens per step, 2.5 billion tokens require 4,768 full steps
+plus 194,816 tokens. Record whether the last batch is partial or the budget
+is rounded. Running 5,000 full steps would consume 2,621,440,000 tokens,
+about 4.86% over budget. A scheduler with that horizon would not complete
+its decay if training stopped at 2.5 billion tokens.
 
-Under the series convention, the tied vocabulary remains in the matrix-multiply
-count. Training costs approximately
-$(6N+6LdT)D=1.93\times10^{18}$ FLOPs at $T=2048$ and $D=2.5\times10^9$.
-The shortcut $6ND$ gives $1.64\times10^{18}$. If sustained throughput were an assumed
-40% of a 989 TFLOP/s peak, the model-compute time would be about 1.36 hours; at 25%,
-about 2.18 hours. Small matrices, evaluation and pipeline overhead can make the actual
-run longer. Measure a representative pilot rather than committing a schedule from
-peak arithmetic alone.
+Under the series convention the tied embedding counts once because it
+also serves as the output projection. At $T=2048$ and $D=2.5\times10^9$,
+$(6N+6LdT)D\approx1.926\times10^{18}$ FLOPs ([Lab 4](#lab4)).
+The shortcut $6ND$ gives $1.64\times10^{18}$. Using the unrounded
+architecture-aware estimate and a 989 TFLOP/s peak, the training time
+is about 1.35 hours at 40% MFU or 2.16 hours at 25%. Small matrices
+may limit achievable MFU. Time a representative pilot and budget
+separately for evaluation and checkpoint writes.
 
 A loss of three nats per token would imply perplexity $e^3=20.1$ on the evaluated
 tokenizer and corpus. It is an illustrative scale, not a predicted outcome for this
@@ -490,8 +492,7 @@ margin. An observed point estimate alone is insufficient when its uncertainty is
 
 ::: worked title="Cost the hypothetical adaptation, not a new base"
 The global batch contains $128(8192)=1{,}048{,}576$ tokens. Two billion tokens are
-1907.35 such batches: 1907 complete steps undershoot slightly, while 1908 steps
-overshoot unless the last batch is shortened. At $6.0815\times10^{10}$ FLOPs per
+1,907 full batches plus 365,568 tokens. Taking 1,908 full steps instead would exceed the budget by 683,008 tokens. At $6.0815\times10^{10}$ FLOPs per
 token, model compute is $1.2163\times10^{20}$ FLOPs. At an assumed sustained
 $4\times10^{14}$ FLOP/s per GPU, that is 84.5 GPU-hours or 10.6 idealised hours on
 eight GPUs. At an assumed USD 2.50 per GPU-hour, the compute-only charge is about

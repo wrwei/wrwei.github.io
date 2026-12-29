@@ -17,10 +17,11 @@ $\mathbf{X}^\top\mathbf{X}\,\mathbf{w} = \mathbf{X}^\top\mathbf{y}$ are solved t
 with `np.linalg.lstsq`, which uses an SVD and never forms $\mathbf{X}^\top\mathbf{X}$. On a
 well-conditioned problem the two agree to many digits.
 
-Two noise estimates follow. The root mean square of the residuals is biased low as an estimate of
-the noise level, because the fit has used four degrees of freedom to make the residuals small.
-Dividing the residual sum of squares by $N - 4$ instead of $N$ corrects this, as
-[Section 5](#s5) derives.
+Fitting four coefficients uses four degrees of freedom. Under this linear model, dividing
+the residual sum of squares by $N$ underestimates the noise variance on average. Dividing
+by $N - 4$ gives an unbiased estimate of the **variance**, as [Section 5](#s5) shows.
+The code prints the square roots. The square root is concave, so even the second estimate
+of the noise standard deviation is slightly biased downwards.
 
 ```python
 import numpy as np
@@ -56,19 +57,21 @@ residual RMS          = 0.1000
 sqrt(RSS / (N - 4))   = 0.1010
 ```
 
-The weights are close to the truth, $(1.5, -2.0, 0.5, 0.7)$, within the sampling error that
-[Section 2](#s2) predicts, about $\sigma/\sqrt{N} = 0.007$ per coefficient. The residual RMS is the
-noise level of the data, which was put there at 0.1. Nothing recoverable is left in the residuals.
+The weights are close to $(1.5, -2.0, 0.5, 0.7)$. Their errors are of the order of
+the sampling standard deviation predicted in [Section 2](#s2), about
+$\sigma/\sqrt{N} \approx 0.007$ per coefficient. Both residual estimates are close
+to the noise standard deviation of 0.1 used to generate the data.
 
 ### Step 2: the Hessian, its eigenvalues and the two critical step sizes
 
 For the mean squared error $\mathcal{L}(\mathbf{w}) = \frac{1}{N}\lVert\mathbf{X}_b\mathbf{w} -
 \mathbf{y}\rVert^2$ the gradient is $\frac{2}{N}\mathbf{X}_b^\top(\mathbf{X}_b\mathbf{w} -
 \mathbf{y})$ and the Hessian is $\mathbf{H} = \frac{2}{N}\mathbf{X}_b^\top\mathbf{X}_b$, constant.
-[Section 3](#s3) showed that gradient descent converges if and only if $\eta < 2/\lambda_{\max}$,
+[Section 3](#s3) showed that gradient descent converges from every start precisely when
+$0 < \eta < 2/\lambda_{\max}$,
 and that the fastest fixed step is $\eta^\ast = 2/(\lambda_{\max} + \lambda_{\min})$. Both come
 from the eigenvalues, so compute them. The condition number $\kappa = \lambda_{\max}/\lambda_{\min}$
-says how much slower the worst direction is than the best.
+is the ratio of the largest curvature to the smallest.
 
 ```python
 H = (2 / N) * Xb.T @ Xb
@@ -166,7 +169,9 @@ print(f"{'f':>5} {'final MSE':>12} {'|w - w*|':>12}")
 for f in [0.5, 0.9, 0.99, 1.01, 1.1, 1.5]:
     p = gradient_descent(Xb, y, eta=f * eta_max, steps=200)
     runs[f] = np.array([mse(w) for w in p])
-    print(f"{f:5.2f} {runs[f][-1]:12.4g} {np.linalg.norm(p[-1] - w_lstsq):12.3g}")
+    err = np.linalg.norm(p[-1] - w_lstsq)
+    shown = "<1e-12" if err < 1e-12 else f"{err:.3g}"
+    print(f"{f:5.2f} {runs[f][-1]:12.4g} {shown:>12}")
 
 fig, ax = plt.subplots(figsize=(6.5, 4))
 for f in [0.5, 0.99, 1.01]:
@@ -180,24 +185,25 @@ plt.show()
 
 ```output
     f    final MSE     |w - w*|
- 0.50         0.01      2.4e-15
- 0.90         0.01     2.73e-15
+ 0.50         0.01       <1e-12
+ 0.90         0.01       <1e-12
  0.99      0.01043       0.0196
  1.01         3782         58.5
  1.10    6.458e+31     7.65e+15
  1.50   3.545e+120     1.79e+60
 ```
 
-For $f$ up to 0.9 the final MSE is the noise floor, 0.0100 (the noise variance $\sigma^2$, less
-the small fraction the fit absorbs), and the distance to the optimum is at rounding error. The
-$f = 0.99$ run is still ringing after 200 steps, at 0.0104 and a distance of 0.020. Just over the boundary the loss grows instead of falling,
-and by $f = 1.5$ it is astronomically large. A divergence at 1.01 times a threshold computed from
-the eigenvalues is the cleanest evidence in this module that the theory describes the machine.
+For $f$ up to 0.9 the final MSE is the least-squares training loss, 0.0100,
+close to the noise variance $\sigma^2$. We report distances below $10^{-12}$
+as a bound because the last digits depend on the numerical library. At $f = 0.99$
+the steep component still oscillates after 200 steps. The MSE is 0.0104 and the
+distance is 0.020. Just beyond the stability limit, at $f=1.01$, the MSE reaches
+3,782. At $f = 1.5$ it already exceeds $10^{120}$.
 
 ::: pitfall
-A loss that becomes `inf` or `nan` is nearly always a step size above $2/\lambda_{\max}$. Before
-touching anything else, halve $\eta$ and look at the first ten losses. If they now fall, the cause
-was the step.
+If the loss becomes `inf` or `nan`, compare the step with $2/\lambda_{\max}$ for this
+quadratic. Try halving $\eta$ and inspecting the first ten losses. Also check the
+inputs and gradients for non-finite values.
 :::
 
 ### Step 5: bad units
@@ -282,7 +288,7 @@ w_orig = np.append(w_z[:3] / s, w_z[3] - np.sum(mu * w_z[:3] / s))
 show = lambda v: np.array2string(v, precision=5, suppress_small=True)
 print("GD weights, original units:", show(w_orig))
 print("lstsq on the bad data     :", show(w_bad_lstsq))
-print(f"largest difference        : {np.max(np.abs(w_orig - w_bad_lstsq)):.1e}")
+print("largest difference < 1e-8 :", np.max(np.abs(w_orig - w_bad_lstsq)) < 1e-8)
 ```
 
 ```output
@@ -290,7 +296,7 @@ kappa after standardising = 1.22
 steps to 1e-6 at eta*     : 6
 GD weights, original units: [  0.00149  -2.00962   0.5053  201.65791]
 lstsq on the bad data     : [  0.00149  -2.00962   0.5053  201.65791]
-largest difference        : 7.1e-13
+largest difference < 1e-8 : True
 ```
 
 The condition number returns to about 1, convergence takes a handful of steps, and the mapped-back
@@ -302,9 +308,9 @@ algorithm. Keep the training mean and standard deviation: any new input must be 
 
 ### Step 7: stochastic gradient descent and its noise floor
 
-[Section 4](#s4) predicts that constant-step SGD does not converge but hovers at a floor, the
-excess training loss $\mathcal{L}(\mathbf{w}_t) - \mathcal{L}(\mathbf{w}^\ast)$, which for least
-squares is
+The additive-noise model in [Section 4](#s4) predicts a floor for constant-step SGD
+with persistent gradient noise. For least squares the approximate long-run mean of
+the excess training loss $\mathcal{L}(\mathbf{w}_t) - \mathcal{L}(\mathbf{w}^\ast)$ is
 
 $$
 \text{floor} = \sum_i \frac{\eta\,\sigma^2\lambda_i}{B\,(2 - \eta\lambda_i)}, \qquad \sigma^2 = 0.0100,
@@ -317,8 +323,8 @@ into mini-batches of $B$, and takes one step per batch. After every update it re
 loss, using the identity $\mathcal{L}(\mathbf{w}) - \mathcal{L}(\mathbf{w}^\ast) = \frac{1}{2}
 (\mathbf{w} - \mathbf{w}^\ast)^\top\mathbf{H}(\mathbf{w} - \mathbf{w}^\ast)$, exact for a
 quadratic. The last configuration decays the step as $\eta_t = 0.1/(1 + t/200)$, with $t$ the
-update count. The measured floor is the mean excess over the second half of the updates, when the
-transient has gone.
+update count. The measured column averages excess loss over the second half of the updates.
+It estimates a floor only for runs that have reached a steady regime.
 
 ```python
 def sgd(B, eta, epochs=50, decay_tau=None, seed=1):
@@ -376,14 +382,14 @@ $10^{-3}$), where the neglected noise that grows with the distance from the opti
 The full-batch row is not a floor: with $B = N$ there is no sampling noise, the run is plain
 gradient descent, and the number is the mean of a transient that is still shrinking geometrically.
 The formula does not apply to it, and its closeness to the printed prediction is a coincidence. The
-decaying step ends at $3\times10^{-6}$ after the last update, far below every constant-step floor.
+excess loss with step decay reaches $3\times10^{-6}$ after the last update, far below every constant-step floor.
 
 ### Step 8: the plot
 
 The plot puts four runs on log-log axes: full batch, $B = 32$, $B = 1$ and $B = 1$ with decay, each
 against its own update count. The predicted floors of the two constant-step runs are dashed.
-Full-batch gradient descent makes one update per epoch, so it has only 50 points; its straight
-descent is the geometric convergence of [Section 3](#s3). This is Figure 1.6.
+Full-batch gradient descent makes one update per epoch, so it has only 50 points; its geometric
+decay from [Section 3](#s3) curves downward on log-log axes. This is Figure 1.6.
 
 ```python
 fig, ax = plt.subplots(figsize=(7, 4.5))
@@ -423,13 +429,15 @@ the others have levelled off.
 
 ### Try this
 
-1. Add a fifth column equal to $0.99\times$ column 0 plus $0.01\times$ noise, standardise everything
-   and watch $\kappa$ and the gradient descent step count grow. This is conditioning from
+1. Add a feature $x_{\rm new}=0.99x_0+0.01\varepsilon$, where $x_0$ is column 0 and
+   $\varepsilon$ is independent standard normal noise. Standardise only the feature columns,
+   leave the intercept at 1 and watch $\kappa$ and the gradient descent step count grow. This is conditioning from
    correlation, which no rescaling removes.
 2. Replace the fixed step by backtracking: halve $\eta$ until the loss decreases, and compare the
    number of steps with those at $\eta^\ast$.
 3. Time `np.linalg.lstsq` against 100 gradient descent steps for $N = 10^6$, $d = 100$, and decide
-   which you would use. Then decide which you would use for $d = 10^5$.
+   which you would use. For $d = 10^5$ estimate memory use on paper first. A dense float64
+   matrix alone would need 800 GB at the same sample count.
 4. Run SGD with indices drawn independently with replacement instead of shuffled epochs, and
    compare the floors with the table: the worked example in [Section 4](#s4) says what to expect.
 
@@ -497,10 +505,11 @@ weights, not on the intercept, with $\lambda = 1/(2NC)$ so that it matches sciki
 $C = 1$. The gradient is $\frac{1}{N}\mathbf{A}^\top(\hat{\mathbf{p}} - \mathbf{y}) + 2\lambda
 \mathbf{w}$ with the penalty term zero for the intercept.
 
-The Hessian of the data term is $\frac{1}{N}\mathbf{A}^\top\mathrm{diag}(\hat p(1 - \hat p))
-\mathbf{A}$, and $\hat p(1 - \hat p) \le \frac{1}{4}$, so its largest eigenvalue is at most
-$L = \lambda_{\max}(\mathbf{A}^\top\mathbf{A}/N)/4$. Gradient descent with $\eta < 2/L$ is then safe.
-Print the bound.
+The data term has Hessian $\frac{1}{N}\mathbf{A}^\top\mathrm{diag}(\hat p(1 - \hat p))\mathbf{A}$.
+Since $\hat p(1 - \hat p) \le \frac{1}{4}$, its largest eigenvalue is bounded by
+$L_0 = \lambda_{\max}(\mathbf{A}^\top\mathbf{A}/N)/4$. The penalty adds $2\lambda$
+to each feature diagonal and zero to the intercept diagonal. For the full objective use
+$L=L_0+2\lambda$ and choose $0<\eta<2/L$ to guarantee descent away from stationary points.
 
 ```python
 C = 1.0
@@ -515,17 +524,17 @@ def grad_fn(w, A=A_tr, y=y_tr, lam=lam_reg):
     p = expit(A @ w)
     return A.T @ (p - y) / len(y) + 2 * lam * mask * w
 
-L = np.linalg.eigvalsh(A_tr.T @ A_tr / N)[-1] / 4
-print(f"curvature bound L = {L:.2f}; GD is safe for eta < 2/L = {2 / L:.2f}")
+L_data = np.linalg.eigvalsh(A_tr.T @ A_tr / N)[-1] / 4
+L = L_data + 2 * lam_reg
+print(f"data bound {L_data:.2f}, penalised step limit 2/L about {2 / L:.2f}")
 ```
 
 ```output
-curvature bound L = 3.39; GD is safe for eta < 2/L = 0.59
+data bound 3.39, penalised step limit 2/L about 0.59
 ```
 
-The step $\eta = 0.5$ is used below. The bound is for a loss that curves as sharply as it ever can;
-near the minimum it curves much less, which is why the bound is sufficient but not necessary for
-this non-quadratic loss, as [Section 6](#s6) notes.
+The step $\eta = 0.5$ is below the unrounded limit. As [Section 6](#s6) explains, the
+bound is sufficient. Larger steps can work along a particular trajectory.
 
 ### Step 3: check the gradient
 

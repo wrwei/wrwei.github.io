@@ -36,7 +36,7 @@ Twelve questions, one correct answer each; attempt them without looking back, th
 - [ ] 256
 - [x] 8.7
 - [ ] Exactly 9
-> The cost ratio is $1/C_{\text{out}} + 1/k^2 = 1/256 + 1/9 = 0.115$, a factor of 8.7. It approaches 9 only as $C_{\text{out}}$ grows without bound, so "exactly 9" is wrong for any real layer. A factor of 256 would require the channel mixing to cost nothing, and a factor of 2 would hold only for a layer with very few channels.
+> The fraction of MACs retained is $1/C_{\text{out}} + 1/k^2 = 1/256 + 1/9 \approx 0.115$. Its reciprocal is about 8.7. With a 3 × 3 kernel this reduction factor approaches 9 as $C_{\text{out}}$ grows. It stays below 9 for every finite output width. Counting the depthwise stage alone would omit channel mixing.
 
 ? In a network of residual blocks $\mathbf{h}_{l+1} = \mathbf{h}_l + F(\mathbf{h}_l)$, why can the gradient reach the early layers even when the network is very deep?
 - [ ] The residual branches are linear, so their Jacobians are identity matrices

@@ -371,12 +371,7 @@ and learned position tables are lookup-only and excluded from $N_{\text{matmul}}
 The shortcuts $2N_{\text{total}}$ and $6N_{\text{total}}$ must be labelled estimates.
 :::
 
-For the worked shape at $T=4096$, training costs $6N_{\text{matmul}}+6LdT
-=39.64+3.22=42.87$ GFLOP per token. The shortcut $6N_{\text{total}}=40.43$ is
-5.7% low. It incorrectly charges 0.79 GFLOP for the input embedding and omits
-3.22 GFLOP for attention. Those opposite errors do not cancel. Multiply the per-token
-cost by training tokens for model compute; [Module 08](module_08_EN.html) turns that
-into a run budget and adds execution overhead.
+For the worked shape at $T=4096$, use $6N_{\text{matmul}}+6LdT$. The weight term contributes 39.6441 GFLOP and attention adds 3.2212 GFLOP per token. Rounding **after** addition gives 42.87 GFLOP. The shortcut $6N_{\text{total}}$ gives 40.43 GFLOP, 5.7% low. It counts the input lookup as about 0.79 GFLOP of matrix multiplication and omits about 3.22 GFLOP of attention. These errors cancel only in part. Multiply by the number of training tokens to estimate model compute. [Module 08](module_08_EN.html) uses that estimate to budget a run and account for execution overhead.
 
 ::: check
 Why does tying the output head to the input embedding not remove its $2Vd$ FLOPs?

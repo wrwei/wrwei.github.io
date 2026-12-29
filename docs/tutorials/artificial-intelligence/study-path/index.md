@@ -24,7 +24,7 @@ There are 15 false alarms and five misses, for a total of 40 minutes. The origin
 
 </details>
 
-In [AI: From Machine Learning to Large Language Models](../../ai/index.html), start with [model fitting](../../ai/module_01_EN.html) and [backpropagation](../../ai/module_02_EN.html). Compare the assumptions behind [convolutions](../../ai/module_03_EN.html) and [sequence models](../../ai/module_04_EN.html) before studying [attention](../../ai/module_06_EN.html).
+In [AI: From Machine Learning to Large Language Models](../../ai/index.html), start with [model fitting](../../ai/module_01_EN.html) and [backpropagation](../../ai/module_02_EN.html). Compare the assumptions behind [convolutions](../../ai/module_03_EN.html) and [sequence models](../../ai/module_04_EN.html) before studying [attention](../../ai/module_06_EN.html). Try the [leakage lab](../../ai/module_01_EN.html#lab4). Can you trust the score if the test set influenced feature selection?
 
 For a small dataset, fit [a predictor of print time](../../tabular-learning/index.html) in Supervised Learning for Tabular Data. If there are no labels, try [Unsupervised Learning](../../unsupervised-learning/index.html) and check what changes when you rescale one measurement. Follow the library decision all the way to a [branch audit](../../model-evaluation/module_07_EN.html) in [Evaluating Machine Learning Models](../../model-evaluation/index.html).
 

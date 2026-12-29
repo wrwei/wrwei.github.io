@@ -6,6 +6,7 @@
 //                                  skips the others, and links into the others become plain text
 // Output: out/ai/ under the series root, or --out <dir> (e.g. --out ../../docs/tutorials/ai to publish)
 import fs from 'node:fs'
+import { execFileSync } from 'node:child_process'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { makeMd, newEnv, escapeHtml, LABELS, flushPlots } from './md.mjs'
@@ -15,8 +16,6 @@ const ROOT = process.env.AIS_ROOT || path.resolve(path.dirname(fileURLToPath(imp
 const OUT_ARG = process.argv.indexOf('--out')
 const OUT = OUT_ARG > 0 ? path.resolve(process.argv[OUT_ARG + 1]) : (process.env.AIS_OUT || path.join(ROOT, 'out', 'ai'))
 const CDN = {
-  katexCss: 'https://cdn.jsdelivr.net/npm/katex@0.18.10/dist/katex.min.css',
-  katexJs: 'https://cdn.jsdelivr.net/npm/katex@0.18.10/dist/katex.min.js',
   hljs: 'https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.11.1/build/highlight.min.js',
 }
 // Modules being published; null means all. Set by --modules.
@@ -25,6 +24,7 @@ const isPublished = n => !PUBLISHED || PUBLISHED.includes(n)
 // Links into modules that are not published become plain text, so no page links to a missing file.
 function unlinkUnpublished(html) {
   if (!PUBLISHED) return html
+  if (PUBLISHED.length !== 10) html = html.replace(/<a href="ai-labs\.zip">([^<]+)<\/a>/g, '$1')
   return html.replace(/<a href="module_(\d\d)_(?:EN|ZH)\.html[^"]*"[^>]*>([\s\S]*?)<\/a>/g,
     (all, nn, text) => isPublished(Number(nn)) ? all : `<span class="xref-pending">${text}</span>`)
 }
@@ -200,7 +200,8 @@ export function renderModule(n, lang, { write = true } = {}) {
   const glance = `<section class="glance">
 <div class="glance-col"><h3 class="glance-h">${ui.outcomes}</h3><ul class="outcomes">${(meta.outcomes || []).map(o => `<li>${md.renderInline(outcome(o), newEnv())}</li>`).join('')}</ul></div>
 <div class="glance-col"><h3 class="glance-h">${ui.prereq}</h3><ul>${(meta.prerequisites || []).map(o => `<li>${md.renderInline(o, newEnv())}</li>`).join('')}</ul>
-<h3 class="glance-h">${ui.software}</h3><ul>${(meta.software || []).map(o => `<li>${md.renderInline(o, newEnv())}</li>`).join('')}</ul></div>
+<h3 class="glance-h">${ui.software}</h3><ul>${(meta.software || []).map(o => `<li>${md.renderInline(o, newEnv())}</li>`).join('')}</ul>
+<p class="lab-links"><a href="${lang === 'zh' ? 'index_ZH.html' : 'index.html'}#setup">${lang === 'zh' ? '配置环境' : 'Set up Python'}</a> · <a href="ai-labs.zip">${lang === 'zh' ? '下载全部实验代码（ZIP）' : 'Download all labs (ZIP)'}</a></p></div>
 </section>`
 
   const totalMin = (meta.sessions || []).reduce((a, s) => a + s.activities.reduce((b, x) => b + x.minutes, 0), 0)
@@ -234,26 +235,29 @@ export function renderModule(n, lang, { write = true } = {}) {
 <meta name="description" content="${escapeHtml(meta.lead || '')}">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="${FONTS}" rel="stylesheet">
-<link rel="stylesheet" href="${CDN.katexCss}" integrity="sha384-rdqqrpVNEfmY6hsVFS50HU5L84tWeMdr4XpF+TJPvLR6e8YxPgRyDzzpawPHMQE6" crossorigin="anonymous">
+<link rel="stylesheet" href="assets/katex.min.css">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 </head><body data-module="${n}">
 <div id="progress-bar"></div>
 <header id="topbar">
   <a href="../../tutorials/" class="brand">Ran <span>Wei</span></a><span class="sep">/</span>
   <a href="${lang === 'zh' ? 'index_ZH.html' : 'index.html'}" class="crumb">${ui.crumb}</a><span class="sep">/</span><span class="crumb crumb-now">${ui.module} ${n}</span>
   <div class="module-dropdown" id="moduleDropdown">
-    <button class="badge" type="button" aria-haspopup="true" aria-expanded="false">${lang === 'zh' ? `${ui.module} ${n} / 10` : `${ui.module} ${n} ${ui.of} 10`}</button>
-    <div class="dropdown-menu">
+    <button class="badge" type="button" aria-controls="moduleMenu" aria-expanded="false">${lang === 'zh' ? `${ui.module} ${n} / 10` : `${ui.module} ${n} ${ui.of} 10`}</button>
+    <div class="dropdown-menu" id="moduleMenu">
+      <a href="${lang === 'zh' ? 'index_ZH.html' : 'index.html'}">${ui.index}</a>
 ${dropdown}
     </div>
   </div>
+  <button id="contents-toggle" type="button" aria-controls="sidebar" aria-expanded="false">${ui.contents}</button>
   <a href="${fileFor(n, other)}" class="lang-switch" hreflang="${UI[other].htmlLang}">${ui.switchTo}</a>
 </header>
 <div id="layout">
   <aside id="sidebar">
     <div class="side-progress"><div class="side-progress-label">${ui.progress}: <span class="side-progress-n">0</span>/${stats.sessions} ${ui.sessionsDone}</div><div class="side-progress-bar"><span></span></div></div>
     <div class="sidebar-label">${ui.contents}</div>
-    <nav>${side}</nav>
+    <nav aria-label="${ui.contents}"><a href="#plan">${ui.plan}</a>${side}</nav>
   </aside>
   <main id="main">
     <div class="module-hero">
@@ -271,7 +275,7 @@ ${body}
   </main>
 </div>
 <footer class="site-footer"><p>&copy; Ran Wei &middot; ${ui.footer} <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a></p></footer>
-<script src="${CDN.katexJs}" integrity="sha384-oeXTyN/gxEn/v98/oDFW+7XVfZrp59R6Tporzsg2uNs9g+G9Xel/Afxdamc4Mags" crossorigin="anonymous" defer></script>
+<script src="assets/katex.min.js" defer></script>
 <script src="${CDN.hljs}" integrity="sha384-RH2xi4eIQ/gjtbs9fUXM68sLSi99C7ZWBRX1vDrVv6GQXRibxXLbwO2NGZB74MbU" crossorigin="anonymous" defer></script>
 <script src="assets/widgets.js" defer></script>
 <script src="assets/tutorial.js" defer></script>
@@ -288,6 +292,12 @@ export function copyAssets() {
   const ad = path.join(OUT, 'assets')
   fs.mkdirSync(path.join(ad, 'plots'), { recursive: true })
   for (const f of ['style.css', 'tutorial.js']) fs.copyFileSync(path.join(ROOT, 'src', 'assets', f), path.join(ad, f))
+  fs.copyFileSync(path.join(ROOT, '..', 'calculus', 'src', 'assets', 'favicon.svg'), path.join(ad, 'favicon.svg'))
+  // Keep the renderer, stylesheet and fonts together, at the same version as the checks.
+  const dist = path.join(path.dirname(fileURLToPath(import.meta.url)), 'node_modules', 'katex', 'dist')
+  for (const f of ['katex.min.js', 'katex.min.css']) fs.copyFileSync(path.join(dist, f), path.join(ad, f))
+  fs.cpSync(path.join(dist, 'fonts'), path.join(ad, 'fonts'), { recursive: true })
+  fs.copyFileSync(path.join(dist, '..', 'LICENSE'), path.join(ad, 'KATEX-LICENSE.txt'))
   // widgets bundle: the core first, then every widget
   const wd = path.join(ROOT, 'src', 'widgets')
   const parts = [fs.readFileSync(path.join(ROOT, 'src', 'assets', 'widgets-core.js'), 'utf8')]
@@ -299,7 +309,7 @@ export function copyAssets() {
 }
 
 // ---------- index pages ----------
-export function renderIndex(lang) {
+export function renderIndex(lang, { write = true } = {}) {
   const ui = UI[lang]
   const p = path.join(ROOT, 'src', lang, 'index.md')
   if (!fs.existsSync(p)) return null
@@ -340,10 +350,11 @@ export function renderIndex(lang) {
 <meta name="description" content="${escapeHtml(head.lead || '')}">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="${FONTS}" rel="stylesheet">
-<link rel="stylesheet" href="${CDN.katexCss}" integrity="sha384-rdqqrpVNEfmY6hsVFS50HU5L84tWeMdr4XpF+TJPvLR6e8YxPgRyDzzpawPHMQE6" crossorigin="anonymous">
+<link rel="stylesheet" href="assets/katex.min.css">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 </head><body class="index-page">
-<nav class="site-nav"><a class="nav-brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="nav-sep">/</span><a class="nav-crumb" href="${lang === 'zh' ? 'index_ZH.html' : 'index.html'}">${ui.crumb}</a><a class="lang-switch" href="${lang === 'zh' ? 'index.html' : 'index_ZH.html'}">${ui.switchTo}</a></nav>
+<nav class="site-nav"><a class="nav-brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="nav-sep">/</span><a class="nav-crumb" href="../artificial-intelligence/${lang === 'zh' ? 'zh/' : ''}">${lang === 'zh' ? '人工智能' : 'Artificial Intelligence'}</a><a class="lang-switch" hreflang="${lang === 'zh' ? 'en' : 'zh-CN'}" href="${lang === 'zh' ? 'index.html' : 'index_ZH.html'}">${ui.switchTo}</a></nav>
 <div class="index-hero">
   <h1>${head.title_html || escapeHtml(ui.series)}</h1>
   <p class="lead">${md.renderInline(head.lead || '', newEnv())}</p>
@@ -357,12 +368,14 @@ ${cards}
 ${md.render(after || '', env)}
 </div>
 <footer class="site-footer"><p>&copy; Ran Wei &middot; ${ui.footer} <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a></p></footer>
-<script src="${CDN.katexJs}" integrity="sha384-oeXTyN/gxEn/v98/oDFW+7XVfZrp59R6Tporzsg2uNs9g+G9Xel/Afxdamc4Mags" crossorigin="anonymous" defer></script>
+<script src="assets/katex.min.js" defer></script>
 <script src="assets/tutorial.js" defer></script>
 </body></html>
 `
-  fs.mkdirSync(OUT, { recursive: true })
-  fs.writeFileSync(path.join(OUT, lang === 'zh' ? 'index_ZH.html' : 'index.html'), unlinkUnpublished(html))
+  if (write) {
+    fs.mkdirSync(OUT, { recursive: true })
+    fs.writeFileSync(path.join(OUT, lang === 'zh' ? 'index_ZH.html' : 'index.html'), unlinkUnpublished(html))
+  }
   return { html, env }
 }
 
@@ -374,6 +387,10 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   const mods = get('--module') ? [Number(get('--module'))] : (PUBLISHED || [1, 2, 3, 4, 5, 6, 7, 8, 9, 10])
   const langs = get('--lang') ? [get('--lang')] : ['en', 'zh']
   copyAssets()
+  if (!PUBLISHED || PUBLISHED.length === 10) {
+    const python = process.env.AIS_PYTHON || (process.platform === 'win32' ? 'python' : 'python3')
+    execFileSync(python, ['-B', path.join(ROOT, 'tools', 'package_labs.py'), path.join(OUT, 'ai-labs.zip')], {stdio:'inherit'})
+  }
   for (const n of mods) for (const lang of langs) {
     const r = renderModule(n, lang)
     if (r) console.log(`built ${fileFor(n, lang)}  sections=${r.env.sections.length} math=${r.env.math.length} quiz=${r.env.counts.quiz} exercises=${r.env.counts.exercise} figures=${r.env.counts.figure} widgets=${r.env.counts.widget}`)

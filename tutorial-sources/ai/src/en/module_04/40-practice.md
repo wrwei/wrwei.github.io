@@ -17,12 +17,12 @@ Twelve questions, one correct answer each; attempt them without looking back, th
 - [ ] It oscillates without growing
 > The two eigen-components scale as $0.95^{100} = 0.0059$ and $1.05^{100} = 131.5$. The second dominates, so the gradient grows about 130-fold and aligns with its eigenvector ([Section 4](#s4)). Averaging eigenvalues means nothing here, because each component is multiplied by its own eigenvalue and the powers do not average. The size does not stay the same for the same reason. Oscillation without growth would need complex eigenvalues of modulus 1, and these are real.
 
-? Global-norm gradient clipping with threshold $c$:
-- [ ] sets every gradient component larger than $c$ to $c$
-- [ ] adds noise of size $c$ to small gradients to stop them vanishing
-- [ ] divides the learning rate by $c$ whenever the loss rises
-- [x] rescales the whole gradient to norm $c$ when its norm exceeds $c$, keeping its direction
-> Norm clipping bounds the step length and keeps the direction, which is why it helps at a cliff of the loss surface ([Section 4](#s4)). Setting components to $c$ is value clipping, which changes the direction. Adding noise to small gradients is not clipping and would not recover a lost signal. Dividing the learning rate is a schedule, not clipping. Clipping never enlarges a small gradient, so it does nothing for vanishing gradients.
+? What does global-norm gradient clipping with positive threshold $c$ do?
+- [ ] It sets every gradient component larger than $c$ to $c$.
+- [ ] It adds noise of size $c$ to small gradients to stop them vanishing.
+- [ ] It divides the learning rate by $c$ whenever the loss rises.
+- [x] It rescales the whole gradient to norm $c$ when its norm exceeds $c$, keeping its direction.
+> Norm clipping limits the gradient fed to the optimiser ([Section 4](#s4)). Clamping individual components to $[-c,c]$ can change the direction. Clipping neither adds noise nor changes the learning-rate schedule. It leaves small gradients alone and cannot recover a vanished signal.
 
 ? In an LSTM, the derivative of $\mathbf{c}_t$ with respect to $\mathbf{c}_{t-1}$ along the direct (cell) path is:
 - [ ] $\mathbf{W}_f$, the forget gate's weight matrix

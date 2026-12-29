@@ -19,7 +19,8 @@ $$
 **最大后验**（maximum a posteriori，MAP）估计最大化后验的对数：
 
 $$
-\hat\theta_\text{MAP} = \argmax_\theta \big[\ln p(\mathcal{D} \mid \theta) + \ln p(\theta)\big].
+\hat\theta_\text{MAP} = \argmax_\theta
+\big[\ln p(\mathcal{D} \mid \theta) + \ln p(\theta)\big].
 $$
 
 极大似然估计就是先验平坦时的 MAP。任何其他先验都会在负对数似然上加一项 $-\ln p(\theta)$：先验就是正则项。
@@ -59,12 +60,11 @@ $$
 (\mathbf{X}^\top\mathbf{X} + \lambda N\mathbf{I})\,\mathbf{w} = \mathbf{X}^\top\mathbf{y}.
 $$
 
-$\mathbf{X}^\top\mathbf{X}$ 的特征值 $s_i^2 \ge 0$ 是 $\mathbf{X}$ 奇异值的平方。加上 $\lambda N\mathbf{I}$ 相当于给每个特征值加上 $\lambda N$，
-于是每个特征值至少为 $\lambda N > 0$，方程组总是可解的：有重复列、列数多于行数，任何数据都不例外。
+$\mathbf{X}^\top\mathbf{X}$ 的特征值是 $\mathbf{X}$ 的奇异值的平方 $s_i^2 \ge 0$，列数大于行数时还要补零。若 $\lambda>0$，加上 $\lambda N\mathbf{I}$ 就会把所有特征值提高 $\lambda N$。因此即使有重复列，方程组也有唯一解。
 
 ### 每个方向按各自的因子收缩
 
-对 $\mathbf{X}$ 做瘦奇异值分解 $\mathbf{X} = \mathbf{U}\boldsymbol{\Sigma}\mathbf{V}^\top$
+只保留正奇异值，将 $\mathbf{X}$ 的紧致奇异值分解写成 $\mathbf{X} = \mathbf{U}\boldsymbol{\Sigma}\mathbf{V}^\top$
 （列 $\mathbf{u}_i$ 与 $\mathbf{v}_i$ 标准正交，奇异值为 $s_i$），
 $\mathbf{X}^\top\mathbf{X} = \mathbf{V}\boldsymbol{\Sigma}^2\mathbf{V}^\top$，解为
 $\mathbf{w}_\lambda = \mathbf{V}(\boldsymbol{\Sigma}^2 + \lambda N\mathbf{I})^{-1}\boldsymbol{\Sigma}\mathbf{U}^\top\mathbf{y}$，
@@ -82,7 +82,7 @@ $s_i^2/(s_i^2 + \lambda N)$：数据变化强的方向接近 1，数据几乎不
 所以一个数据几乎不约束的方向，其取值由噪声除以一个很小的数决定。岭回归系数
 $s_i\,\mathbf{u}_i^\top\mathbf{y}/(s_i^2 + \lambda N)$ 的方差为
 $\sigma^2 s_i^2/(s_i^2 + \lambda N)^2$，在 $s_i^2 = \lambda N$ 处达到峰值，且不会超过
-$\sigma^2/(4\lambda N)$。岭回归在每个方向上都给方差设了上限，只在数据本来说不出什么的方向上付出偏差的代价。
+$\sigma^2/(4\lambda N)$。岭回归在每个方向上都给方差设了上限，即使是数据能精确确定的分量，也会稍微向零收缩。
 
 这些因子之和 $\operatorname{df}(\lambda) = \sum_i s_i^2/(s_i^2 + \lambda N)$ 是**有效自由度**（effective degrees of freedom）。
 当各列线性无关时，它在 $\lambda = 0$ 处等于列数（即帽子矩阵的迹，[第 2 节](#s2)），随着 $\lambda$ 增大平滑地降到 0：
@@ -374,7 +374,7 @@ $n_{10} = 24$，$n_{01} = 12$：$(24 - 12)^2/36 = 4.0 > 3.84$，$p = 0.046$，�
 精确检验给出 $p = 0.065$，校正后的统计量 $11^2/36 = 3.36$ 给出 $p = 0.067$。
 :::
 
-基于语言模型的应用有它们自己的评估问题；[AI Agents 系列](../agent/index.html)中有一个模块专门讲这些。
+基于语言模型的应用有它们自己的评估问题；[AI Agents 系列](../agent/index_ZH.html)中有一个模块专门讲这些。
 
 ::: check
 你在交叉验证之前用整个数据集的均值和方差做标准化。这是泄漏吗？有影响吗？
@@ -459,10 +459,8 @@ $\sigma^2 = 1$，$\rho = 0.3$。$M = 10$：$0.3 + 0.7/10 = 0.37$。$M = 100$：$
 
 **梯度提升**（gradient boosting）由小树 $h_m$ 构建加法模型 $F_m(\mathbf{x}) = F_{m-1}(\mathbf{x}) + \nu\,h_m(\mathbf{x})$，
 每棵树拟合损失对预测值的负梯度，在 $F_{m-1}$ 处取值。对平方误差 $\tfrac12(y - F)^2$，这个负梯度就是 $y - F$，
-所以每棵树拟合的是当前的**残差** $y_i - F_{m-1}(\mathbf{x}_i)$。这是函数空间中的梯度下降：学习率 $\nu$ 与树的数量 $M$ 此消彼长，
-$M$ 由在验证数据上的早停来选定。XGBoost、LightGBM 和 scikit-learn 的 `HistGradientBoosting` 估计器是常用的实现（截至 2026 年）。
-提升不需要缩放，原生支持缺失值。在最多几十万行的表格数据上，它往往是最好的方法，也是最先该尝试的；
-Grinsztajn 等（2022）给出了基准证据，表明在典型的表格数据上，树集成仍然胜过深度网络。“往往”不等于“总是”：
+所以每棵树拟合的是当前的**残差** $y_i - F_{m-1}(\mathbf{x}_i)$。这是函数空间中的梯度下降：较小的学习率 $\nu$ 往往需要更多棵树，可以根据验证误差提前停止训练，选定树的数量 $M$。XGBoost、LightGBM 和 scikit-learn 的 `HistGradientBoosting` 估计器是常用的实现（截至 2026 年）。
+树的分裂通常无须缩放特征。能否直接处理缺失值取决于实现，例如 [scikit-learn 的直方图梯度提升](https://scikit-learn.org/stable/modules/generated/sklearn.ensemble.HistGradientBoostingClassifier.html)可以学会把缺失值分到哪一侧。[Grinsztajn 等（2022）](https://arxiv.org/abs/2207.08815)发现，在很多中等规模的表格数据集上，树集成的表现与深度网络相当或更好。
 [练习 13](#e13) 在两个数据集上检验这一说法，其中一个数据集上岭回归获胜。
 
 ### 核函数与支持向量机
@@ -473,7 +471,8 @@ Grinsztajn 等（2022）给出了基准证据，表明在典型的表格数据�
 
 $$
 (\boldsymbol{\Phi}^\top\boldsymbol{\Phi} + \lambda N\mathbf{I})\,\boldsymbol{\Phi}^\top
-= \boldsymbol{\Phi}^\top\boldsymbol{\Phi}\boldsymbol{\Phi}^\top + \lambda N\boldsymbol{\Phi}^\top
+= \boldsymbol{\Phi}^\top\boldsymbol{\Phi}\boldsymbol{\Phi}^\top
++ \lambda N\boldsymbol{\Phi}^\top
 = \boldsymbol{\Phi}^\top(\boldsymbol{\Phi}\boldsymbol{\Phi}^\top + \lambda N\mathbf{I}),
 $$
 
@@ -541,11 +540,8 @@ $(4.0 + 1.0)/6.0 = 83.3\%$：五个特征压缩为两个，代价是损失六分
 对所有可能的问题取平均，没有任何学习方法优于其他方法（Wolpert，1996）。一种方法在某个问题上获胜，
 是因为它的假设与该问题相符，这就是为什么第 7 到 10 节的评估比方法的选择更重要。
 
-::: worked title="双月数据上的四种分类器"
-`make_moons`，300 个点，噪声 0.25（`random_state=0`），五折分层交叉验证（打乱，`random_state=0`），
-除所列设置外所有模型都用 scikit-learn 的默认值，凡接受 `random_state` 的都设为 0：逻辑回归 0.827，4 层深的树 0.887，梯度提升
-（`HistGradientBoostingClassifier`）0.947，15-NN（已缩放）0.957，随机森林 0.960。弯曲的边界让线性模型吃亏，
-而在二维中，k-NN 与任何方法一样好（图 1.23）。
+::: worked title="双月数据上的五种分类器"
+用 `make_moons` 生成 300 个点，噪声取 0.25，设置 `random_state=0`。采用打乱顺序的分层五折交叉验证，划分时设置 `random_state=0`。支持随机种子的模型也设置 `random_state=0`，其余未注明的参数沿用 scikit-learn 的默认值。平均准确率依次为逻辑回归 0.827、深度为 4 的树 0.887、梯度提升（`HistGradientBoostingClassifier`）0.947、缩放特征后的 15-NN 0.957、随机森林 0.960。图 1.23 展示了前四种分类器的决策边界。
 :::
 
 ::: figure id=fig-01-23

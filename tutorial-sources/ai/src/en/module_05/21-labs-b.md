@@ -510,9 +510,7 @@ from yours in the last digits.
 
 ### Step 1: a generator of vibration windows
 
-A real rotating machine would be recorded with an accelerometer. Here a window is one second at
-256 Hz, so 256 samples, of a shaft turning at a speed $f_r$ drawn uniformly from 9 to 11 Hz.
-The four classes differ in the harmonics of $f_r$ they contain:
+A real rotating machine would be recorded with an accelerometer. Here each window contains 256 samples taken over one second at 256 Hz. We draw the shaft frequency $f_r$ uniformly between 9 and 11 Hz. The classes differ in the amplitudes of harmonics of $f_r$ and in the presence of impulses.
 
 | class | signal (before noise) |
 |---|---|
@@ -702,14 +700,7 @@ FFT magnitude (129 features):  0.850  0.899  0.974
 untrained encoder, h (128):    0.532  0.738  0.895
 ```
 
-Three facts are visible. The raw waveform is far below the others: with random phases no fixed
-linear combination of the 256 samples identifies a class, which is the problem stated above.
-The FFT magnitudes are far better, because the magnitude does not depend on the phase, but with
-five labels per class they reach only about 0.85, and the gap to the best representation of Step 6
-is largest there. And the untrained network is
-already better than the raw waveform, because random nonlinear features of a signal are partly
-phase-insensitive; it is still far below the FFT at 5 labels per class (0.53 against 0.85), and
-it is the bar the trained encoder must clear.
+With five labels per class, the linear probe scores 0.371 on raw waveforms and 0.850 on FFT magnitudes. Random phases make a fixed waveform template unreliable. The FFT magnitude is exactly invariant to circular shifts of a window, and it makes the harmonic peaks easier to compare. Independent phase changes can still affect magnitudes, especially when frequencies fall between bins. The untrained encoder scores 0.532, so the trained encoder must also beat a baseline that already benefits from random nonlinear features.
 
 ### Step 4: the loss
 

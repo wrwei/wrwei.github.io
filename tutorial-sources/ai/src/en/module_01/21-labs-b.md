@@ -514,15 +514,20 @@ large-stress points, which have the largest absolute noise, dominate.
 
 ### Step 2: refuse what cannot be honoured
 
-A fitting routine that always returns a number is dangerous, because a number looks like a result.
-Before fitting, `check_inputs` rejects a missing or non-positive uncertainty (weighted least
-squares has no meaning without one), stretches on the wrong side of 1 for the declared loading
-direction, and stresses whose sign contradicts that direction. After fitting, the routine also
-refuses a non-positive stiffness, since that is not a material. Each refusal says why.
+These synthetic data have a known loading direction and a recorded uncertainty per point.
+Before fitting, `check_inputs` checks that the arrays match, all values are finite and
+stretches and uncertainties are positive. It also checks which side of 1 each stretch
+falls on and whether the stress has the expected sign. This strict sign check suits
+these data. Near zero load, measurement noise can reverse a sign, so applying the same
+filter indiscriminately could bias the fit. The fit also requires positive stiffness.
 
 ```python
 def check_inputs(lam, p, sigma, direction):
     lam, p = np.asarray(lam, float), np.asarray(p, float)
+    if lam.ndim != 1 or p.shape != lam.shape or lam.size < 2:
+        raise ValueError("need matching vectors with at least two observations")
+    if not np.all(np.isfinite(lam) & (lam > 0)) or not np.all(np.isfinite(p)):
+        raise ValueError("need finite positive stretches and finite stresses")
     if direction not in ("compression", "tension"):
         raise ValueError(f"direction must be compression or tension, got {direction!r}")
     if sigma is None:
@@ -535,6 +540,7 @@ def check_inputs(lam, p, sigma, direction):
         raise ValueError(f"declared {direction}, but some stretches are on the wrong side of 1")
     if np.any(-sign * p <= 0):
         raise ValueError(f"declared {direction}, but some stresses have the wrong sign")
+    return lam, p, sigma
 
 cases = {
     "no uncertainty": (lam, p_meas, None, "compression"),
@@ -580,12 +586,12 @@ give the same $c_1$.
 
 ```python
 def fit_neo_hookean(lam, p, sigma, direction="compression"):
-    check_inputs(lam, p, sigma, direction)
+    lam, p, sigma = check_inputs(lam, p, sigma, direction)
     w, gg = 1.0 / sigma ** 2, g(lam)
     s_gg = np.sum(w * gg ** 2)
     c1 = np.sum(w * p * gg) / (2.0 * s_gg)
-    if c1 <= 0:
-        raise ValueError(f"fitted stiffness c1 = {c1:.3f} is not positive: not a material")
+    if not np.isfinite(c1) or c1 <= 0:
+        raise ValueError("need finite positive fitted stiffness")
     resid = p - p_neo_hookean(lam, c1)
     return {
         "c1": c1,
@@ -723,7 +729,9 @@ errors by Monte Carlo.
 
 ```python
 def fit_gent(lam, p, sigma):
-    check_inputs(lam, p, sigma, "compression")
+    lam, p, sigma = check_inputs(lam, p, sigma, "compression")
+    if len(p) <= 2 or np.unique(lam).size < 2:
+        raise ValueError("need more than two points at two or more stretches")
     beta_max = (1.0 - 1e-6) / np.max(i1_minus_3(lam))
 
     def weighted_resid(theta):
@@ -731,6 +739,8 @@ def fit_gent(lam, p, sigma):
 
     sol = least_squares(weighted_resid, x0=[5.0, 0.0],
                         bounds=([0.0, 0.0], [np.inf, beta_max]), x_scale="jac")
+    if not sol.success or sol.x[0] <= 0 or np.linalg.matrix_rank(sol.jac) < 2:
+        raise ValueError("need a converged, positive-stiffness fit of full rank")
     cov = np.linalg.inv(sol.jac.T @ sol.jac)
     se = np.sqrt(np.diag(cov))
     return {"theta": sol.x, "se": se, "cov": cov,

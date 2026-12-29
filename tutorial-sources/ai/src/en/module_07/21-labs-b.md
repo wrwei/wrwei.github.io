@@ -300,17 +300,19 @@ The rendered template supplies more tokens than the message bodies and can inser
 a default system message when one is omitted. Templated generation and raw
 continuation have different behaviour with the same weights.
 
-Classification depends on demonstration count, selection, order and label meaning.
-A model can prefer one label without learning the desired distinction. Report the
-fraction predicted claim beside accuracy: 50% on this balanced set can mean that
-every item received the same label. One item changes accuracy by 6.25 percentage
-points, and the statements share writing conventions. Even a high score would be
-weak evidence about classifying unfamiliar real assurance documents.
+The zero-shot A/B condition predicts A on every item. Its 50% accuracy conceals
+this bias. The three eight-example prompts score 14, 11 and 14 correct out of the
+**same** 16 items. Each changed answer shifts accuracy by 6.25 percentage points.
+The spread is evidence of prompt sensitivity on these items. The prompts do not
+supply 48 independent tests of performance on unfamiliar assurance documents.
 
-The cache and full prompt should agree closely. A large discrepancy is a prompt,
-position or mask bug, not an effect of in-context learning. Prefix caching is useful
-because the demonstrations stay fixed within each condition; changing their order
-requires rebuilding the cache.
+The semantic condition also changes the instruction and uses only the first token
+of each label. `CLAIM` is one token, while `EVIDENCE` is three. Comparing their
+first logits cannot isolate the effect of label meaning. The cache check compares
+only the first item's label margin in each condition. The largest absolute
+difference is 0.00000954. Investigate larger discrepancies by checking the prompt,
+positions, mask and numerical precision. Reordering demonstrations changes the
+prefix and requires rebuilding its cache.
 
 ### Try this
 
@@ -391,9 +393,10 @@ token                 logit probability
 Full entropy (nats): 5.6912
 ```
 
-The widget renormalises over twelve displayed candidates. Their entropy differs
-from the full vocabulary's entropy because thousands of tail candidates have
-been excluded. Do not read the widget's twelve-token entropy as a model-wide value.
+The twelve displayed probabilities sum to about 0.326. Renormalising within
+that set gives the first token about 0.230 instead of 0.075. Preset A in the widget
+uses the rounded candidate logits and has entropy 3.312 bits. The full vocabulary
+has entropy 5.6912 **nats**, or about 8.21 bits. Check both support and units.
 
 ### Implement and verify sequential filters
 
@@ -482,8 +485,10 @@ boundary cases even when the mathematical filter is the same.
 Use a private seeded generator for each condition. The loop always emits the stated
 number of tokens, including any special tokens; it deliberately has no early-stop
 policy. This makes sample lengths comparable. A production generator would normally
-stop at an end marker. Entropy is measured *after* filtering. Distinct-2 counts
-unique adjacent ID pairs across all continuations divided by their total count.
+stop at an end marker. The code averages the entropy in nats of each filtered
+distribution over steps and sequences. Greedy decoding gives zero entropy for the
+decision rule even when the underlying model is uncertain. Distinct-2 counts unique
+adjacent ID pairs pooled over continuations divided by 8 × 29 = 232 pairs.
 
 ```python
 @torch.inference_mode()
@@ -574,11 +579,13 @@ step: divide a positive logit by the penalty, multiply a negative one. Multiplyi
 every logit by the same factor would merely change temperature. This implementation
 penalises generated tokens only, not prompt tokens.
 
-For the severity choice, sum the log-probabilities of each complete candidate
-continuation. This teacher-forced score differs from sampling the next token and
-hoping that the resulting text remains inside the allowed set. It gives a relative
-distribution conditional on choosing one of these four strings, not a calibrated
-hazard classification. No incident facts have been supplied to determine severity.
+For the severity choice, sum each candidate's conditional token log-probabilities,
+including the leading space in the candidate text. The code checks that the prompt's
+token boundary is preserved. No end token is scored, so the scores concern prefixes.
+The softmax over four scores gives `critical` a relative weight of 0.4599.
+The unconstrained next token with highest probability is ` a` at 0.2713. These
+numbers refer to different sets of alternatives. Neither estimates the probability
+of the actual severity, for which the prompt supplies no incident facts.
 
 ```python
 def repeated_fourgrams(sequence):
@@ -689,9 +696,11 @@ Float64 sum: 50027.622247
 
 ### What you should see
 
-The reference filters agree on the tested supports, and temperature-only entropy
-increases monotonically. At high temperature the unfiltered tail can produce
-incoherent text; truncation removes much of that tail while retaining alternatives.
+The reference filters agree on the tested inputs. The twelve-candidate entropy
+curve holds the logits fixed, so it increases with temperature. The generation
+table instead averages over different sampled histories. Its rising temperature-only
+values are observations for these draws, not a monotonicity guarantee. High
+temperatures can produce incoherent text, even when Distinct-2 reaches 1.000.
 The base model can repeat under greedy decoding. A penalty can reduce repetition
 while damaging grammar or factual content, so it needs task-specific evaluation.
 
@@ -705,7 +714,7 @@ The simple sums show why a fixed seed alone cannot control reduction order.
 1. Draw twenty continuations at temperatures 0.2, 0.7 and 1.5. Score each under
    the original temperature-one model and compare diversity with model likelihood.
 2. Add typical or epsilon sampling and compare its kept support with top-p.
-3. Use greedy beam search with four beams. Measure repetition and inspect its text
+3. Use deterministic beam search with four beams. Measure repetition and inspect its text
    before deciding whether a higher sequence score is useful for this task.
 
 
@@ -762,16 +771,17 @@ total         9,550,729,216
 matmul        8,927,875,072
 ```
 
-`matmul` excludes the untied input lookup table. The output head still multiplies every
-hidden state by a vocabulary matrix. See [Module 06, Section 11](module_06_EN.html#s11)
-for the counting convention and its approximations.
+`matmul` is a proxy. It excludes the untied input lookup table and includes the
+output head. For simplicity it also counts the small normalisation vectors
+(36 × 8192 + 4096 = 299,008 parameters) as if they were matrix weights.
+See [Module 06, Section 11](module_06_EN.html#s11) for this approximation.
 
 ### Step 2: bytes and explicit assumptions
 
 The simplified quantised file stores block weights at four bits plus one fp16 scale
-per 128 weights: 4.125 bits per weight. Vocabulary matrices use eight bits. Norms
-are negligible at this precision, and this estimate applies the block rate to them
-as well; an actual file includes tensor metadata, alignment and format-specific overhead.
+per 128 weights, or 4.125 bits per weight. Vocabulary matrices use eight bits per
+weight. The estimate includes in-block norms at the block rate and the final norm
+at two bytes per parameter. Real files also include metadata and alignment overhead.
 
 ```python
 GB = 1e9

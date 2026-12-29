@@ -4,13 +4,13 @@
 
 ### 前向过程
 
-固定步数 $T$ 和一个**噪声调度**（noise schedule）$\beta_1, \dots, \beta_T$，即一组小的正数。**前向过程**（forward process）每次加一步噪声：
+固定步数 $T$ 和一个**噪声调度**（noise schedule）$\beta_1, \dots, \beta_T$，其中每个数都严格介于 0 与 1 之间。**前向过程**（forward process）每次加一步噪声：
 
 $$
 q(\mathbf{x}_t \mid \mathbf{x}_{t-1}) = \mathcal{N}\big(\sqrt{1-\beta_t}\,\mathbf{x}_{t-1},\ \beta_t \mathbf{I}\big), \qquad t = 1, \dots, T.
 $$
 
-记 $\alpha_t = 1 - \beta_t$，一步就是 $\mathbf{x}_t = \sqrt{\alpha_t}\,\mathbf{x}_{t-1} + \sqrt{1-\alpha_t}\,\boldsymbol{\epsilon}_t$，其中 $\boldsymbol{\epsilon}_t \sim \mathcal{N}(\mathbf{0}, \mathbf{I})$ 每步重新抽取。收缩因子 $\sqrt{1-\beta_t}$ 是有原因的。若 $\mathbf{x}_{t-1}$ 的某个坐标方差为 1，则 $\mathbf{x}_t$ 的方差为 $(1-\beta_t) \cdot 1 + \beta_t = 1$：标准化到单位方差的数据始终保持单位方差，过程收敛到 $\mathcal{N}(\mathbf{0}, \mathbf{I})$，而不像单纯叠加噪声那样漂向越来越大的值。
+记 $\alpha_t = 1 - \beta_t$，一步就是 $\mathbf{x}_t = \sqrt{\alpha_t}\,\mathbf{x}_{t-1} + \sqrt{1-\alpha_t}\,\boldsymbol{\epsilon}_t$，其中 $\boldsymbol{\epsilon}_t \sim \mathcal{N}(\mathbf{0}, \mathbf{I})$ 每步重新抽取。收缩因子 $\sqrt{1-\beta_t}$ 是有原因的。若 $\mathbf{x}_{t-1}$ 的某个坐标方差为 1，则 $\mathbf{x}_t$ 的同一个坐标的方差为 $(1-\beta_t) \cdot 1 + \beta_t = 1$：标准化到单位方差的数据始终保持单位方差，当 $\prod_{s=1}^t\alpha_s\to0$ 时，分布收敛到 $\mathcal{N}(\mathbf{0}, \mathbf{I})$，而不像单纯叠加噪声那样漂向越来越大的值。
 
 这里没有任何东西是学出来的。前向过程没有参数；调度是人工选定的。
 
@@ -260,7 +260,7 @@ def ddpm_sample(eps_model, shape, alpha_bar):
 
 图 5.13 显示了功夫花在哪里。在实验 2 的 200 步中，前 100 步里距离几乎不动（从 0.246 到 0.212；纯高斯抽样给出 0.242）；双月在最后 50 步才成形，最终为 0.022，而新抽取的数据为 0.013。
 
-**第一步**。更新要除以 $\sqrt{\alpha_t}$，这会放大 $\boldsymbol{\epsilon}_\theta$ 中的任何误差；通常 $\alpha_t$ 接近 1。余弦调度在 $\beta_T = 0.999$ 处的截断使第一步的放大因子为 $1/\sqrt{0.001} = 31.6$。因此实验 2 在 $T = 200$ 时把 $\beta_t$ 限制在 0.5 以内：$\bar\alpha_T$ 仍为 $6.8 \times 10^{-5}$，放大因子为 $1/\sqrt{0.5} = 1.41$。在实验 2 的数据上，0.999 的截断未必有害（用它重新训练的实验副本在 $w = 7$ 时给出 0.019 的类精确率距离），但一次原型运行用它时发散了，而这个上限没有任何代价。另一种等价的修正保留原调度：计算 $\hat{\mathbf{x}}_0$，把它截断到数据范围内，然后走到 (5.5) 的后验均值 $\tilde{\boldsymbol{\mu}}_t(\mathbf{x}_t, \hat{\mathbf{x}}_0)$。
+**第一步**。更新时整个括号都要除以 $\sqrt{\alpha_t}$。当 $\beta_T=0.999$ 时，外层因子为 $1/\sqrt{0.001}\approx31.6$。实验 2 取 $T=200$，将 $\beta_t$ 的上限设为 0.5。此时 $\bar\alpha_T\approx6.8\times10^{-5}$，外层因子为 $1/\sqrt{0.5}\approx1.41$。计算 $\boldsymbol{\epsilon}_\theta$ 误差的完整系数时还需计入因子 $\beta_T/\sqrt{1-\bar\alpha_T}$。较低的上限能减小对误差的敏感性，但终点会留下更多信号。也可以保留原调度，把 $\hat{\mathbf{x}}_0$ 裁剪到数据范围内，用式 (5.5) 的后验均值 $\tilde{\boldsymbol{\mu}}_t(\mathbf{x}_t,\hat{\mathbf{x}}_0)$ 作为反向步的均值。
 
 ### 更少的步数：DDIM
 

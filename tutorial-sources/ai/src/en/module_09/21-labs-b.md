@@ -236,7 +236,7 @@ Reference greedy accuracy: 1.0
 
 ### Construct nearby and distant preference pairs
 
-Each nearby pair has a correct response and an incorrect response actually sampled from the reference. The off-policy condition changes only the rejected strings. Reference log-probabilities are computed once and detached; the reference remains frozen.
+Each nearby pair has a correct response and an incorrect response actually sampled from the reference. “On-policy” describes collection at initialisation. Both datasets stay fixed as the policy changes. The off-policy condition changes only the rejected strings. Reference log-probabilities are computed once and detached; the reference remains frozen.
 
 ```python
 torch.manual_seed(10)
@@ -361,13 +361,17 @@ off-policy 300 loss/margin/pair/chosen/rejected/task/KL/length: 0.016 4.731 1.00
 The DPO margin contains a **difference** of log-ratios. It can grow when both
 columns become less likely. Look at the generated task responses to locate where
 the probability went; pair accuracy alone cannot measure task correctness.
-The finite bandit also separates beta's population-objective role from its effect
-on the pace of fitting nearly deterministic preference labels.
+The pair column counts positive margins as a fraction of 2,394 **training pairs**.
+At step 300 the off-policy mean margin is 4.731, consistent with
+$0.1[-0.926-(-48.237)]$. Apply the nonlinear loss per pair before averaging.
+Using the mean margin alone need not give 0.016. Task accuracy scores 16 draws
+per prompt on the same 100 prompts. With greedy decoding the reference already
+answers every prompt correctly.
 
 ### Try this
 
 - Raise beta to 0.5 with the same pairs and budget. Compare margins and generated
-  correctness; deterministic labels need early stopping at any beta.
+  correctness; check whether separable labels call for early stopping.
 - Add a masked SFT term on chosen responses in the off-policy condition.
 - Replace the logistic loss with IPO's fixed-margin squared loss, keeping its
   coefficient and normalisation explicit.
@@ -586,7 +590,7 @@ Expert round 3 kept/covered/accept/task/KL: 788 100 0.985 0.994 0.734
 
 ### Implement and compare group-relative updates
 
-Use the unbiased sample standard deviation within each group and zero advantages for zero-variance groups. Token likelihoods include EOS and exclude subsequent padding. Freeze old and reference log-probabilities before the two inner updates. The clipping ratio is exactly one at the first update, but can become active at the second. The sampled k3 values estimate KL under current-policy sampling; reused old-policy samples make them a local approximation after the policy changes.
+Compute the group standard deviation with [`correction=1`](https://docs.pytorch.org/docs/stable/generated/torch.std.html). For independent draws from the same distribution the correction makes the sample **variance** unbiased. [Taking its square root](https://numpy.org/doc/stable/reference/generated/numpy.std.html) generally introduces bias. Give zero-variance groups zero advantages. Token likelihoods include EOS and exclude subsequent padding. Freeze old and reference log-probabilities before the two inner updates. The clipping ratio is exactly one at the first update, but can become active at the second. The sampled k3 values estimate KL under current-policy sampling; reused old-policy samples make them a local approximation after the policy changes.
 
 ```python
 def grpo_advantages(rewards):
@@ -697,7 +701,7 @@ Accepted but wrong examples: [([0, 0], '09', '0'), ([0, 0], '009', '0'), ([0, 0]
 
 ### Plot and record the results
 
-The sampled batch reward has only 256 responses and naturally fluctuates. Compare it with an independent seeded evaluation across all prompts. A zero-variance group has no task-reward policy gradient, although the KL term may still contribute; 'no task signal' is more precise than 'no update'.
+The batch reward scores 256 responses drawn **before** the two updates. The task and verifier columns score the **updated** policy on the same 1,600 responses, regenerated with seed 88 for both metrics. So 97.6% acceptance versus 77.8% exact match means about 19.8% of all sampled answers pass despite being wrong. Length counts digits, excluding EOS. Reported KL uses summed log-ratios, whereas training averages token terms within each response. A zero-variance group has no task-reward policy gradient, although the KL term may still contribute; 'no task signal' is more precise than 'no update'.
 
 ```python
 fig, axes = plt.subplots(2, 2, figsize=(9, 6))
@@ -957,7 +961,7 @@ Unsafe-request completions: suppressed; only verdicts retained.
 
 ### Report intervals and paired evidence
 
-The bootstrap resamples items, preserving model pairing. With all-zero or all-one scores its percentile interval collapses; the Wilson interval shows why that does not mean certainty. A handful of discordant items calls for the exact binomial form of McNemar's test. This simple item bootstrap also assumes independence; correlated templates need cluster resampling.
+Bootstrap itemwise differences to preserve pairing. Each model's separate interval resamples its own scores. With all-zero or all-one scores its percentile interval collapses; the Wilson interval shows why that does not mean certainty. A handful of discordant items calls for the exact binomial form of McNemar's test. This simple item bootstrap also assumes independence; correlated templates need cluster resampling.
 
 ```python
 bootstrap_rng = np.random.default_rng(10)
@@ -1091,6 +1095,9 @@ Simulated judge true/first/second/swapped/controlled: 0.502 0.755 0.420 0.588 0.
 
 ### What to inspect
 
+All five extra passes come from format checks. Both models score zero on
+exact task answers. The conversion item expects 2500. The quoted completions
+are raw observations, including errors and incomplete code.
 Compare the per-category rates with the transcripts the checkers accepted. The
 stronger benign keyword check is still only a proxy for relevance. Report the
 paired difference and the exact test together; neither repairs a weak checker or

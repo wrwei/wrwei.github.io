@@ -1,8 +1,8 @@
 ## 学习问题 {#s1}
 
-工程师心里有一个函数，却写不出它的表达式。脚手架的下垂量是材料和几何形状的函数，求解器可以算出来，但这个求解器花了一个人一年才造好。某个危险是否可控的概率是情境的函数，根本无法计算，只能由人来估计。**机器学习**（machine learning）就是在示例比理论更便宜的时候，从输入输出的示例中得到这样一个函数的做法。
+假设工程师要根据脚手架的材料和几何形状估计其下垂量。数值求解器可以算出结果，但对每个候选设计都运行一次，成本可能很高。工程师手上已有几千种设计的输入和计算结果。利用**机器学习**（machine learning），可以从这些示例中拟合出一个函数，再检验它对新设计的预测与求解器的输出有多接近。
 
-形式化地说，存在一个未知函数 $f^\ast$，以及输入输出对 $(\mathbf{x}, y)$ 上的数据分布 $P$，其中输入 $\mathbf{x} \in \R^d$。函数 $f^\ast$ 是由 $\mathbf{x}$ 预测 $y$ 的最佳可能预测；输出会围绕它散开，因为输入并不能完全决定输出。我们看到一个从 $P$ 中抽取的样本 $\mathcal{D} = \{(\mathbf{x}_i, y_i)\}_{i=1}^{N}$，希望得到一个函数 $f$，使它在**没见过的输入上**也能很好地由 $\mathbf{x}$ 预测 $y$。最后这半句就是整个学科的核心。只会预测已有的示例，那不过是一张查找表。
+设输入输出对 $(\mathbf{x}, y)$ 服从分布 $P$，其中输入为 $\mathbf{x} \in \R^d$，输出为 $y$。选定误差的度量方式后，记由 $\mathbf{x}$ 预测 $y$ 的一个最优函数为 $f^\ast$。例如，采用平方误差且二阶矩有限时，最优预测是条件均值。同一输入可能对应不同的输出。我们看到从 $P$ 中抽取的样本 $\mathcal{D} = \{(\mathbf{x}_i, y_i)\}_{i=1}^{N}$，希望找到一个函数 $f$，使它在**没见过的输入上**也能根据 $\mathbf{x}$ 准确预测 $y$。仅靠记住训练示例无法保证这一点。
 
 ### 期望风险与经验风险
 
@@ -18,10 +18,12 @@ $$
 \mathcal{L}(\theta) = \frac{1}{N}\sum_{i=1}^{N} \ell\big(f_\theta(\mathbf{x}_i), y_i\big).
 $$
 
-对于在抽样之前就固定的参数，$\mathcal{L}(\theta)$ 是 $R(f_\theta)$ 的无偏估计：每一项的期望都是 $R(f_\theta)$。拟合会破坏这一性质。优化器选择 $\hat\theta$，使 $\mathcal{L}$ 在这 $N$ 个示例上变小，噪声也一并拟合进去，所以 $\hat\theta$ 处的训练损失是**偏低的**。对于能找到最小值的优化器，论证分三步。把 $R(f_\theta)$ 记作 $R(\theta)$，并令 $\theta^\circ$ 在模型族上使它最小。那么对每个样本都有 $\mathcal{L}(\hat\theta) \le \mathcal{L}(\theta^\circ)$，因为 $\hat\theta$ 使 $\mathcal{L}$ 最小；又有 $\E[\mathcal{L}(\theta^\circ)] = R(\theta^\circ)$，因为 $\theta^\circ$ 不依赖于样本；还有 $R(\theta^\circ) \le R(\hat\theta)$，因为 $\theta^\circ$ 是最优的。串起来：
+对于在抽样前就固定的参数，$\mathcal{L}(\theta)$ 是 $R(f_\theta)$ 的无偏估计，因为每一项的期望都是 $R(f_\theta)$。拟合得到的参数 $\hat\theta$ 则依赖样本。假设它使这 $N$ 个示例上的 $\mathcal{L}$ 最小，那么 $\hat\theta$ 处的训练损失**平均来看偏乐观**，也可能恰好无偏。把 $R(f_\theta)$ 记作 $R(\theta)$，令 $\theta^\circ$ 在模型族内使它最小。对于每个样本，由于 $\hat\theta$ 使 $\mathcal{L}$ 最小，因此 $\mathcal{L}(\hat\theta) \le \mathcal{L}(\theta^\circ)$。又因为 $\theta^\circ$ 是固定的，所以 $\E[\mathcal{L}(\theta^\circ)] = R(\theta^\circ)$。根据最优性，还有 $R(\theta^\circ) \le R(\hat\theta)$。取期望得
 
 $$
-\E\big[\mathcal{L}(\hat\theta)\big] \;\le\; R(\theta^\circ) \;\le\; \E\big[R(\hat\theta)\big].
+\E\big[\mathcal{L}(\hat\theta)\big]
+\;\le\; R(\theta^\circ)
+\;\le\; \E\big[R(\hat\theta)\big].
 $$
 
 训练损失与期望风险之间的差距，是[第 8 节](#s8)的主题，该节度量这一差距如何随模型的灵活性增长；也是[第 10 节](#s10)的主题，该节讲如何估计期望风险而不自欺欺人。
@@ -118,13 +120,16 @@ $$
 
 $$
 \|\mathbf{X}\mathbf{w} - \mathbf{y}\|^2 = (\mathbf{X}\mathbf{w} - \mathbf{y})^\top(\mathbf{X}\mathbf{w} - \mathbf{y})
-= \mathbf{w}^\top\mathbf{X}^\top\mathbf{X}\mathbf{w} - 2\,\mathbf{y}^\top\mathbf{X}\mathbf{w} + \mathbf{y}^\top\mathbf{y}.
+= \mathbf{w}^\top\mathbf{X}^\top\mathbf{X}\mathbf{w}
+- 2\,\mathbf{y}^\top\mathbf{X}\mathbf{w}
++ \mathbf{y}^\top\mathbf{y}.
 $$
 
 两个交叉项 $\mathbf{w}^\top\mathbf{X}^\top\mathbf{y}$ 和 $\mathbf{y}^\top\mathbf{X}\mathbf{w}$ 是同一个标量，互为转置，系数 2 由此而来。两个恒等式可以对各项求导。对于对称矩阵 $\mathbf{A}$，有 $\nabla_{\mathbf{w}}(\mathbf{w}^\top\mathbf{A}\mathbf{w}) = 2\mathbf{A}\mathbf{w}$：把求和写开，$\partial_{w_k}\sum_{j,l}w_jA_{jl}w_l = \sum_l A_{kl}w_l + \sum_j w_jA_{jk} = 2(\mathbf{A}\mathbf{w})_k$，最后一步用到对称性。对于常向量 $\mathbf{c}$，有 $\nabla_{\mathbf{w}}(\mathbf{c}^\top\mathbf{w}) = \mathbf{c}$。取 $\mathbf{A} = \mathbf{X}^\top\mathbf{X}$，$\mathbf{c} = \mathbf{X}^\top\mathbf{y}$，则
 
 $$
-\nabla_{\mathbf{w}}\mathcal{L} = \frac{1}{N}\big(2\mathbf{X}^\top\mathbf{X}\mathbf{w} - 2\mathbf{X}^\top\mathbf{y}\big)
+\nabla_{\mathbf{w}}\mathcal{L} = \frac{1}{N}\big(2\mathbf{X}^\top\mathbf{X}\mathbf{w}
+- 2\mathbf{X}^\top\mathbf{y}\big)
 = \frac{2}{N}\mathbf{X}^\top(\mathbf{X}\mathbf{w} - \mathbf{y}).
 $$
 
@@ -148,19 +153,19 @@ $$
 
 ### 几何：正交投影
 
-随着 $\mathbf{w}$ 变化，$\mathbf{X}\mathbf{w}$ 是 $\mathbf{X}$ 各列的线性组合，扫出 $\mathbf{X}$ 的**列空间**（column space），即 $\R^N$ 中一个 $d + 1$ 维的子空间。最小二乘选取该子空间中离 $\mathbf{y}$ 最近的点。记残差 $\mathbf{r} = \mathbf{y} - \mathbf{X}\mathbf{w}^\ast$，正规方程可以写成
+随着 $\mathbf{w}$ 变化，$\mathbf{X}\mathbf{w}$ 是 $\mathbf{X}$ 各列的线性组合，扫出 $\mathbf{X}$ 的**列空间**（column space），即 $\R^N$ 中一个维数为 $\operatorname{rank}(\mathbf{X})$ 的子空间。列满秩时，维数为 $d + 1$。最小二乘选取该子空间中离 $\mathbf{y}$ 最近的点。记残差 $\mathbf{r} = \mathbf{y} - \mathbf{X}\mathbf{w}^\ast$，正规方程可以写成
 
 $$
-\mathbf{X}^\top\mathbf{r} = \mathbf{0}：
+\mathbf{X}^\top\mathbf{r} = \mathbf{0}.
 $$
 
-$\mathbf{X}$ 的每一列与残差的内积都为零。残差垂直于（即“正规于”）列空间，这就是这组方程名称的由来，而 $\hat{\mathbf{y}} = \mathbf{X}\mathbf{w}^\ast$ 就是 $\mathbf{y}$ 在列空间上的**正交投影**（orthogonal projection）：从 $\mathbf{y}$ 向子空间作垂线的垂足，也就是最近点（图 1.2）。
+$\mathbf{X}$ 的每一列与残差的内积都为零。残差与列空间正交，这正是“正规方程”一名的由来。 $\hat{\mathbf{y}} = \mathbf{X}\mathbf{w}^\ast$ 就是 $\mathbf{y}$ 在列空间上的**正交投影**（orthogonal projection）：从 $\mathbf{y}$ 向子空间作垂线的垂足，也就是最近点（图 1.2）。
 
 ::: figure id=fig-01-2
 把最小二乘画成三维空间中的投影。过原点的一个平面，由两个列向量 $\mathbf{x}_{(1)}$ 和 $\mathbf{x}_{(2)}$ 张成，是 $\mathbf{X}$ 的列空间。数据向量 $\mathbf{y}$ 高出平面；它在平面内的垂足是 $\hat{\mathbf{y}} = \mathbf{X}\mathbf{w}^\ast$；残差 $\mathbf{r} = \mathbf{y} - \hat{\mathbf{y}}$ 是一条虚线段，与平面成直角相交。$\mathbf{X}^\top\mathbf{r} = \mathbf{0}$ 就是正规方程。
 :::
 
-这个投影是线性的：$\hat{\mathbf{y}} = \mathbf{P}\mathbf{y}$，其中
+这个当矩阵列满秩时，线性投影可写作$\hat{\mathbf{y}} = \mathbf{P}\mathbf{y}$，其中
 
 $$
 \mathbf{P} = \mathbf{X}(\mathbf{X}^\top\mathbf{X})^{-1}\mathbf{X}^\top,
@@ -175,10 +180,10 @@ $\operatorname{tr}\mathbf{P} = \operatorname{tr}\big((\mathbf{X}^\top\mathbf{X})
 $$
 \underbrace{\|\mathbf{y} - \bar y\mathbf{1}\|^2}_{\text{TSS}}
 = \underbrace{\|\hat{\mathbf{y}} - \bar y\mathbf{1}\|^2}_{\text{ESS}}
-+ \underbrace{\|\mathbf{r}\|^2}_{\text{RSS}}：
++ \underbrace{\|\mathbf{r}\|^2}_{\text{RSS}}.
 $$
 
-总平方和等于解释平方和加残差平方和。由此定义**决定系数**（coefficient of determination）
+总平方和等于解释平方和加残差平方和。当响应值不全相同时，由此得到**决定系数**（coefficient of determination）
 
 $$
 R^2 = 1 - \frac{\text{RSS}}{\text{TSS}} = \frac{\text{ESS}}{\text{TSS}},
@@ -274,7 +279,7 @@ sqrt(RSS / (N - 4)) 0.1010
 正规方程、`lstsq` 以及 $\eta = 0.1$ 下的 500 步梯度下降，在小数点后三位上一致：$(1.491, -2.010, 0.505, 0.696)$，对应真实值 $(1.5, -2.0, 0.5, 0.7)$。与真实值的差异并不是求解器误差，而是这个特定样本的噪声：由于 $\mathbf{X}^\top\mathbf{X} \approx 200\,\mathbf{I}$，每个权重的标准误约为 $0.1/\sqrt{200} = 0.007$，差异正是这个量级。残差 RMS 为 $\sqrt{\text{RSS}/N} = 0.1000$。改为除以 $N - 4$（对应四个被拟合的参数），得到 0.1010，而实际抽取的噪声的 RMS 为 0.1011：噪声水平被还原出来了。残差比噪声略小，是因为拟合用掉了 200 个自由度中的 4 个去追随噪声；[第 5 节](#s5)会推导这一修正。
 :::
 
-数据中的项 $0.1\cdot\mathcal{N}(0, 1)$ 就是**不可约误差**（irreducible error）：$\mathbf{x}$ 的任何函数都无法预测它，所以没有任何模型能把新数据上的期望平方误差降到它的方差 0.01 以下。残差 RMS 等于噪声水平，说明已经没有可恢复的东西剩下。训练残差远低于噪声水平的模型，是在拟合噪声，而新数据并不具有这些噪声。这就是[第 8 节](#s8)中心问题的第一次出现。
+数据中的项 $0.1\cdot\mathcal{N}(0, 1)$ 就是**不可约误差**（irreducible error）：$\mathbf{x}$ 的任何函数都无法预测它，所以没有任何模型能把新数据上的期望平方误差降到它的方差 0.01 以下。仅凭训练残差的 RMS 接近噪声水平，无法断定可预测的结构是否已经拟合充分。训练残差远低于噪声水平的模型，是在拟合噪声，而新数据并不具有这些噪声。这就是[第 8 节](#s8)中心问题的第一次出现。
 
 ::: check
 为什么叫正规方程？
@@ -317,14 +322,19 @@ $$
 $$
 \begin{aligned}
 N\mathcal{L}(\mathbf{w}^\ast + \mathbf{e}) &= \|(\mathbf{X}\mathbf{w}^\ast - \mathbf{y}) + \mathbf{X}\mathbf{e}\|^2 \\
-&= \|\mathbf{X}\mathbf{w}^\ast - \mathbf{y}\|^2 + 2\,\mathbf{e}^\top\mathbf{X}^\top(\mathbf{X}\mathbf{w}^\ast - \mathbf{y}) + \mathbf{e}^\top\mathbf{X}^\top\mathbf{X}\mathbf{e}.
+&= \|\mathbf{X}\mathbf{w}^\ast - \mathbf{y}\|^2
++ 2\,\mathbf{e}^\top\mathbf{X}^\top
+(\mathbf{X}\mathbf{w}^\ast - \mathbf{y})
++ \mathbf{e}^\top\mathbf{X}^\top\mathbf{X}\mathbf{e}.
 \end{aligned}
 $$
 
 由正规方程，中间一项为零。除以 $N$，
 
 $$
-\mathcal{L}(\mathbf{w}) = \mathcal{L}(\mathbf{w}^\ast) + \tfrac{1}{2}(\mathbf{w} - \mathbf{w}^\ast)^\top\mathbf{H}\,(\mathbf{w} - \mathbf{w}^\ast), \tag{3.1}
+\mathcal{L}(\mathbf{w}) = \mathcal{L}(\mathbf{w}^\ast)
++ \tfrac{1}{2}(\mathbf{w} - \mathbf{w}^\ast)^\top
+\mathbf{H}\,(\mathbf{w} - \mathbf{w}^\ast), \tag{3.1}
 $$
 
 其梯度为 $\nabla\mathcal{L}(\mathbf{w}) = \mathbf{H}(\mathbf{w} - \mathbf{w}^\ast)$。损失就是它的最小值加上一个形状由 $\mathbf{H}$ 决定的碗。跟踪误差 $\mathbf{e}_t = \mathbf{w}_t - \mathbf{w}^\ast$：在更新式两边同时减去 $\mathbf{w}^\ast$，得到
@@ -352,7 +362,7 @@ $$
 
 随着 $\eta$ 增大，观察最陡方向的因子 $1 - \eta\lambda_{\max}$（图 1.4 在同一个问题上展示了第一、第三和第五种情形）：
 
-- $\eta < 1/\lambda_{\max}$：每个因子都在 0 和 1 之间，每个分量单调收缩，不变号。
+- $0 < \eta < 1/\lambda_{\max}$：每个因子都在 0 和 1 之间，每个分量单调收缩，不变号。
 - $\eta = 1/\lambda_{\max}$：最陡方向的因子为 0，该分量一步就解决。
 - $1/\lambda_{\max} < \eta < 2/\lambda_{\max}$：最陡方向的因子为负，介于 −1 和 0 之间。该分量每一步都变号，所以迭代点在谷中来回之字形穿越，同时收敛。
 - $\eta = 2/\lambda_{\max}$：因子为 −1，该分量永远翻转符号，既不增长也不衰减。
@@ -366,25 +376,27 @@ $$
 
 ### 速度
 
-稳定性由最陡的方向决定；速度则由最平坦的方向决定。误差范数每步至多收缩 $\rho(\eta) = \max_i|1 - \eta\lambda_i|$，即绝对值最大的因子（旋转 $\mathbf{Q}$ 保持范数）。由于 $|1 - \eta\lambda|$ 作为 $\lambda$ 的函数呈 V 形，它在各特征值上的最大值出现在两端之一：$\rho = \max(|1 - \eta\lambda_{\min}|, |1 - \eta\lambda_{\max}|)$。增大 $\eta$ 会使第一项变小，而在超过 $1/\lambda_{\max}$ 之后会使第二项变大。最优的固定步长使两者相等：
+最陡的方向限制稳定性，哪个方向限制速度则取决于步长。正交变换 $\mathbf{Q}$ 保持范数，所以每步之后的误差范数至多为上一步的 $\rho(\eta) = \max_i|1 - \eta\lambda_i|$ 倍。把 $|1 - \eta\lambda|$ 看成 $\lambda$ 的函数，它的图像呈 V 形，在所有特征值中的最大值必定出现在端点。因此 $\rho = \max(|1 - \eta\lambda_{\min}|, |1 - \eta\lambda_{\max}|)$。在 $1/\lambda_{\max}$ 与 $1/\lambda_{\min}$ 之间，随着 $\eta$ 增大，第一项减小，第二项增大。要让最坏情况下的收缩因子最小，固定步长应取到两项相等的位置。
 
 $$
 1 - \eta\lambda_{\min} = \eta\lambda_{\max} - 1
 \;\;\Rightarrow\;\; \eta^\ast = \frac{2}{\lambda_{\max} + \lambda_{\min}},
-\qquad \rho^\ast = 1 - \frac{2\lambda_{\min}}{\lambda_{\max} + \lambda_{\min}} = \frac{\kappa - 1}{\kappa + 1},
+\qquad \rho^\ast = 1 - \frac{2\lambda_{\min}}{\lambda_{\max} + \lambda_{\min}}
+= \frac{\kappa - 1}{\kappa + 1},
 $$
 
-其中 $\kappa = \lambda_{\max}/\lambda_{\min}$ 是 $\mathbf{H}$ 的**条件数**（对于 $\mathbf{H} \propto \mathbf{X}^\top\mathbf{X}$，按第 2 节的记号它等于 $\kappa(\mathbf{X})^2$）。把误差缩小为原来的 $\epsilon$ 倍，需要 $\rho^t \le \epsilon$，即
+其中 $\kappa = \lambda_{\max}/\lambda_{\min}$ 是 $\mathbf{H}$ 的**条件数**（对于 $\mathbf{H} \propto \mathbf{X}^\top\mathbf{X}$，按第 2 节的记号它等于 $\kappa(\mathbf{X})^2$）。设 $0 < \epsilon < 1$。当 $\kappa>1$ 且采用最优步长时，要保证 $(\rho^\ast)^t \le \epsilon$，所需的最小整数步数为
 
 $$
-t = \frac{\ln(1/\epsilon)}{-\ln\rho} \;\approx\; \frac{\kappa}{2}\,\ln\frac{1}{\epsilon}
-\quad\text{当 } \kappa \text{ 很大时},
+t_{\min} = \left\lceil\frac{\ln(1/\epsilon)}{-\ln\rho^\ast}\right\rceil
+\;\approx\; \frac{\kappa}{2}\,\ln\frac{1}{\epsilon}
+\qquad (\kappa \gg 1).
 $$
 
-这里用到 $-\ln\rho^\ast = \ln(1 + 1/\kappa) - \ln(1 - 1/\kappa) \approx 2/\kappa$。由 (3.1)，超额损失是误差的二次函数，所以它按 $\rho^{2t}$ 收缩。即使取最优的固定步长，步数也与 $\kappa$ 成正比增长：这就是病态的代价。[模块 02 第 7 节](module_02_ZH.html#s7)说明动量法如何把它降低到约 $\sqrt{\kappa}$。
+近似式用到了 $-\ln\rho^\ast = \ln(1 + 1/\kappa) - \ln(1 - 1/\kappa) \approx 2/\kappa$。若 $\kappa=1$，最优步长只需一次更新就能求得解。由 (3.1)，超额损失是各特征方向误差平方的加权和，所以经过 $t$ 步后，最坏情况下剩余的比例为 $\rho^{2t}$。当 $\kappa$ 很大时，即使取最优固定步长，要把误差缩小到固定比例，最坏情况下所需的步数仍随 $\kappa$ 成正比增长。[模块 02 第 7 节](module_02_ZH.html#s7)说明动量法如何把这种依赖降低到约 $\sqrt{\kappa}$。
 
 ::: worked title="对角海森矩阵上的四种步长"
-取 $\mathbf{H} = \operatorname{diag}(1, 10)$：$\lambda_{\min} = 1$，$\lambda_{\max} = 10$，$\kappa = 10$，稳定性要求 $\eta < 2/10 = 0.2$。数一数把误差缩小 $10^6$ 倍所需的步数，$t = \ln(10^6)/(-\ln\rho) = 13.82/(-\ln\rho)$，向上取整：
+取 $\mathbf{H} = \operatorname{diag}(1, 10)$：$\lambda_{\min} = 1$，$\lambda_{\max} = 10$，$\kappa = 10$，稳定性要求 $0<\eta < 2/10 = 0.2$。数一数把误差缩小 $10^6$ 倍所需的步数，$\ln(10^6)/(-\ln\rho) \approx 13.82/(-\ln\rho)$，向上取整：
 
 | $\eta$ | 平坦方向因子 $1 - \eta$ | 陡方向因子 $1 - 10\eta$ | $\rho$ | 步数 |
 |---|---|---|---|---|
@@ -410,7 +422,7 @@ $$
 
 因为非对角元是该特征的均值，右下角是它的均方，$100^2 + 1^2$。迹为 10002，行列式为 $10001 - 10000 = 1$，所以特征值约为 10002 和 $1/10002 = 1.0\times10^{-4}$，$\kappa \approx 1.0\times10^{8}$，而这只是来自一个尺度并不起眼的特征。当权重和截距一起变动，一个上升而另一个下降 100 倍时，损失几乎不变，这就是一个狭长平坦的山谷。仅仅中心化就能解决：减去均值，矩阵就变成单位矩阵。
 
-**相关。** 两个相关系数为 $r$ 的标准化特征，给出相关矩阵 $\begin{bmatrix} 1 & r \\ r & 1 \end{bmatrix}$，其特征值沿 $(1, 1)$ 为 $1 + r$，沿 $(1, -1)$ 为 $1 - r$，所以 $\kappa = (1 + r)/(1 - r)$：$r = 0.9$ 时为 19，$r = 0.99$ 时为 199。标准化解决的是单位问题，解决不了相关问题。
+**相关。** 两个相关系数为 $r$ 的标准化特征，给出相关矩阵 $\begin{bmatrix} 1 & r \\ r & 1 \end{bmatrix}$，其特征值沿 $(1, 1)$ 为 $1 + r$，沿 $(1, -1)$ 为 $1 - r$，所以当 $\lvert r\rvert<1$ 时，$\kappa = (1 + \lvert r\rvert)/(1 - \lvert r\rvert)$。$r = 0.9$ 时为 19，$r = 0.99$ 时为 199。完全正相关和完全负相关都会使矩阵奇异。标准化解决的是单位问题，解决不了相关问题。
 
 针对单位和偏移的补救办法是对每个特征做**标准化**（standardisation），$x'_j = (x_j - \mu_j)/s_j$，其中均值 $\mu_j$ 和标准差 $s_j$ 只在训练集上计算，并原样应用于验证数据、测试数据和使用中的输入。若在全部数据上计算它们，留出的行就会影响拟合：这是缩微版的泄漏，[第 10 节](#s10)会一般地讨论。标准化后的模型就是同一个模型换了坐标，所以它的权重可以精确地映射回去：
 
@@ -434,11 +446,11 @@ $$
 :::
 
 ::: check
-当 $\mathbf{H} = \operatorname{diag}(2, 200)$ 时，最大的稳定学习率是多少，哪个坐标限制了速度？
+当 $\mathbf{H} = \operatorname{diag}(2, 200)$ 时，步长的稳定区间是什么？取该区间的中点时，哪个坐标限制了速度？
 :::
 
 ::: answer
-$\eta < 2/200 = 0.01$。即使在这个极限上，$\lambda = 2$ 的坐标每步仍保留其误差的 $1 - 0.01\cdot2 = 0.98$，所以由它决定节奏：$\kappa = 100$。
+$0 < \eta < 2/200 = 0.01$。取 $\eta = 0.005$ 时，最陡方向的分量一步就归零。$\lambda = 2$ 的分量每步仍保留原误差的 $1 - 0.005\cdot2 = 0.99$，所以它决定最坏情况下的收敛速度。上端点 0.01 不在区间内，此时最陡方向的分量只变号而不缩小。
 :::
 
 ::: check
@@ -466,14 +478,16 @@ $$
 \mathbf{g}_{\mathcal{B}} = \frac{1}{B}\sum_{i\in\mathcal{B}}\nabla_\theta\,\ell_i(\theta),
 $$
 
-其中 $\ell_i(\theta) = \ell(f_\theta(\mathbf{x}_i), y_i)$。$B = N$ 就是[第 3 节](#s3)的全 batch 梯度下降；$B = 1$ 是 SGD 的原始形式。
+其中 $\ell_i(\theta) = \ell(f_\theta(\mathbf{x}_i), y_i)$。若在一个大小为 $B = N$ 的 batch 中每个示例恰好使用一次，得到的就是[第 3 节](#s3)的全 batch 梯度下降；$B = 1$ 是 SGD 的原始形式。
 
 ### 无偏，方差按 1/B 下降
 
 从 $1, \dots, N$ 中独立、均匀地（有放回地）抽取 $B$ 个下标。于是每个被抽中的梯度 $\nabla\ell_{i_k}$ 都是一个随机向量，均值为 $\frac{1}{N}\sum_i\nabla\ell_i = \nabla\mathcal{L}$，协方差为
 
 $$
-\boldsymbol{\Sigma}_g = \frac{1}{N}\sum_{i=1}^{N}\big(\nabla\ell_i - \nabla\mathcal{L}\big)\big(\nabla\ell_i - \nabla\mathcal{L}\big)^\top,
+\boldsymbol{\Sigma}_g = \frac{1}{N}\sum_{i=1}^{N}
+\big(\nabla\ell_i - \nabla\mathcal{L}\big)
+\big(\nabla\ell_i - \nabla\mathcal{L}\big)^\top,
 $$
 
 即逐示例梯度的离散程度。由期望的线性性，$\E[\mathbf{g}_{\mathcal{B}}] = \nabla\mathcal{L}$：mini-batch 梯度是**无偏的**。独立性使 $B$ 项的协方差相加，而因子 $1/B$ 是以平方形式进入的：
@@ -482,7 +496,7 @@ $$
 \operatorname{Cov}(\mathbf{g}_{\mathcal{B}}) = \frac{1}{B^2}\cdot B\,\boldsymbol{\Sigma}_g = \frac{\boldsymbol{\Sigma}_g}{B}.
 $$
 
-batch 大四倍，噪声的标准差减半，代价却是四倍。无放回抽样（如对数据洗牌后依次遍历）会把协方差乘以 $(N - B)/(N - 1)$：略小一些，并且在 $B = N$ 时恰为零，此时 batch 就是整个数据集。
+独立抽样时，把 $B$ 增至原来的四倍，噪声的标准差减半。固定参数，从 $N>1$ 个示例中均匀无放回地抽取一个 batch，协方差还要乘以 $(N - B)/(N - 1)$。当 $B = N$ 时它恰好为零。打乱后依次遍历一轮得到的各个 batch 彼此并不独立。
 
 遍历一遍数据，即一个**轮次**（epoch），是 $\lceil N/B\rceil$ 次更新而不是一次，对线性模型而言每次更新的代价约为 $Bd$ 而不是 $Nd$ 次运算。远离最小值点时，各示例的梯度大体一致，所以一步 mini-batch 更新几乎取得与完整一步相同的进展，而代价只是其一小部分；这就是 SGD 在大数据上取胜的原因。实践中：每个轮次都重新洗牌，因为按顺序存放的数据（按类别、按时间、按机器）否则会给出并非整体样本的 batch；固定随机种子以便复现运行；$B$ 取在 32 到几千之间。语言模型用数百万 token 的 batch 来训练，原因见[模块 08 第 6 节](module_08_ZH.html#s6)。
 
@@ -509,11 +523,11 @@ print(np.round(w, 3), f"excess loss {excess:.1e}")
 [ 1.489 -2.016  0.507  0.688] excess loss 1.3e-04
 ```
 
-经过 350 次更新后，权重接近最小二乘解，但并未落在其上，而且在同样步长下增加轮次也不会使它们更接近。原因是本节其余部分的主题。
+经过 350 次更新后，权重接近最小二乘解，但并未落在其上，保持步长不变，多训练几轮也未必更接近。原因是本节其余部分的主题。
 
 ### 噪声下限
 
-在最小值点处，完整梯度为零，但逐示例梯度不为零，所以 mini-batch 梯度也不为零，迭代点会继续移动。取一维二次函数 $\mathcal{L}(\theta) = \mathcal{L}(\theta^\ast) + \frac{1}{2}\lambda(\theta - \theta^\ast)^2$，把 mini-batch 梯度建模为真实梯度 $\lambda(\theta - \theta^\ast)$ 加上噪声 $\xi_t$，噪声每一步重新抽取，均值为零，方差为 $s^2/B$，其中 $s^2$ 是逐示例梯度的方差。更新给出
+在最小值点处，完整梯度为零，但逐示例梯度未必为零，一次 mini-batch 更新就可能让迭代点再次偏离最小值点。取一维二次函数 $\mathcal{L}(\theta) = \mathcal{L}(\theta^\ast) + \frac{1}{2}\lambda(\theta - \theta^\ast)^2$，把 mini-batch 梯度建模为真实梯度 $\lambda(\theta - \theta^\ast)$ 加上噪声 $\xi_t$，噪声每一步重新抽取，均值为零，方差为 $s^2/B$，其中 $s^2$ 是逐示例梯度的方差。更新给出
 
 $$
 \theta_{t+1} - \theta^\ast = (1 - \eta\lambda)(\theta_t - \theta^\ast) - \eta\,\xi_t.
@@ -529,10 +543,10 @@ $$
 
 $$
 V = \frac{\eta\,s^2}{B\lambda(2 - \eta\lambda)} \;\approx\; \frac{\eta\,s^2}{2B\lambda}
-\quad\text{当 } \eta\lambda \ll 1 \text{ 时}. \tag{4.1}
+\qquad(\eta\lambda \ll 1). \tag{4.1}
 $$
 
-固定步长不会收敛。迭代点在 $\theta^\ast$ 周围徘徊，方差为 $V$，期望超额损失为 $\frac{1}{2}\lambda V = \eta s^2/\big(2B(2 - \eta\lambda)\big)$：一个正比于 $\eta/B$ 的**噪声下限**（noise floor）。
+噪声持续存在且固定步长满足稳定条件时，均值趋向 $\theta^\ast$，方差却趋向 $V>0$。期望超额损失的极限是 $\frac{1}{2}\lambda V = \eta s^2/\big(2B(2 - \eta\lambda)\big)$。步长较小时，这个**噪声下限**（noise floor）近似正比于 $\eta/B$。
 
 ::: worked title="用数字看下限"
 取 $\lambda = 1$，$s^2 = 1$。$B = 1$、$\eta = 0.1$ 时，$V = 0.1/(1\cdot1\cdot1.9) = 0.0526$，超额损失为 $\frac{1}{2}\cdot0.0526 = 0.0263$；对该递推式做 400,000 步模拟，测得 $V = 0.0526$。$\eta = 0.01$ 时，$V = 0.01/1.99 = 0.00503$，超额损失为 0.00251。$B = 10$、$\eta = 0.1$ 时，$V = 0.1/(10\cdot1.9) = 0.00526$。步长缩小十倍，或 batch 增大十倍，都能把下限降低约十倍：缩小步长的代价是进展变慢，增大 batch 的代价是每次更新的成本变为十倍。
@@ -540,7 +554,7 @@ $$
 
 ### 降到下限以下
 
-有两条路可以降下来。增大 batch，它把下限除以 $B$，代价是每次更新的成本成比例增加；或者让步长衰减。罗宾斯（Robbins）和门罗（Monro）（1951）给出了步长调度 $\eta_t$ 使迭代点收敛的条件：
+在这个有噪声的二次模型中，增大 $B$ 可以降低下限，每次更新的成本也会成比例增加。另一种办法是让步长衰减。对这个模型，正步长 $\eta_t$ 满足以下 Robbins–Monro（1951）条件即可保证收敛。
 
 $$
 \sum_{t=0}^{\infty}\eta_t = \infty, \qquad \sum_{t=0}^{\infty}\eta_t^2 < \infty.
@@ -551,7 +565,7 @@ $$
 回到[第 3 节](#s3)的小部件，把它的梯度噪声滑块 $\sigma_g$ 调大：损失先像以前一样下降，然后在预测下限的虚线处变平。当 $\kappa = 20$、$\sigma_g = 0.3$ 时，$\eta = 0.1$ 的下限是 0.0046，把 $\eta$ 减半到 0.05，下限也减半，为 0.0023。步长较大时，因子 $2 - \eta\lambda$ 也会起作用：$\eta = 0.5$ 时下限为 0.0264，$\eta = 1.0$ 时为 0.0681。
 
 ::: worked title="实验 1 的下限：实测与预测"
-对最小二乘而言，最优点处的逐示例梯度是 $2\mathbf{x}_i(\mathbf{x}_i^\top\mathbf{w}^\ast - y_i) = -2\mathbf{x}_ir_i$，其中 $r_i$ 为残差。若残差与输入独立，方差为 $\sigma^2$，则其协方差为 $4\sigma^2\cdot\frac{1}{N}\mathbf{X}^\top\mathbf{X} = 2\sigma^2\mathbf{H}$：沿特征值为 $\lambda_i$ 的 $\mathbf{H}$ 的特征向量，梯度噪声的方差为 $2\sigma^2\lambda_i$。沿每个特征向量应用 (4.1)，并对超额损失 $\frac{1}{2}\lambda_iV_i$ 求和，
+对最小二乘而言，最优点处的逐示例梯度是 $2\mathbf{x}_i(\mathbf{x}_i^\top\mathbf{w}^\ast - y_i) = -2\mathbf{x}_ir_i$，其中 $r_i$ 为残差。为了粗略估计，把各个梯度外积中的残差平方都替换为同一个方差 $\sigma^2$，得到近似协方差 $4\sigma^2\cdot\frac{1}{N}\mathbf{X}^\top\mathbf{X} = 2\sigma^2\mathbf{H}$：沿特征值为 $\lambda_i$ 的 $\mathbf{H}$ 的特征向量，梯度噪声的方差为 $2\sigma^2\lambda_i$。沿每个特征向量应用 (4.1)，并对超额损失 $\frac{1}{2}\lambda_iV_i$ 求和，
 
 $$
 \text{下限} = \sum_i \frac{\eta\,\sigma^2\lambda_i}{B\,(2 - \eta\lambda_i)}.
@@ -567,7 +581,7 @@ $$
 | 1 | 0.03 | $1.3\times10^{-3}$ | $1.2\times10^{-3}$ |
 | 1 | 0.1 | $9.6\times10^{-3}$ | $4.4\times10^{-3}$ |
 
-预测与实测相差在约两倍之内，并且正确给出了随 $\eta/B$ 变化的比例关系。大多数实测下限都低于预测，因为每个洗牌后的轮次恰好使用每个示例一次，这抵消了一部分噪声；若改用独立抽取的 batch，同样的运行结果落在预测值或其上方，最多高出约一半（$B = 32$ 时为 2.0，对应预测的 $1.4\times10^{-4}$）。在 $B = 1$、$\eta = 0.1$ 时，实测是预测的两倍，因为模型忽略了梯度噪声中随离最优点距离增大的那一部分，而这里这段距离最大。用衰减步长 $\eta_t = 0.1/(1 + t/200)$、$B = 1$，在 10,000 次更新的最后一次之后，超额损失为 $3\times10^{-6}$，在最后一个轮次上平均约为 $2\times10^{-5}$：低于表中每一个固定步长的下限（图 1.6）。
+预测与实测相差在约两倍之内，并且正确给出了随 $\eta/B$ 变化的比例关系。大多数实测下限都低于预测，因为每个洗牌后的轮次恰好使用每个示例一次，这抵消了一部分噪声；若改用独立抽取的 batch，同样的运行结果落在预测值或其上方，最多高出约一半（$B = 32$ 时为 $2.0\times10^{-4}$，对应预测的 $1.4\times10^{-4}$）。在 $B = 1$、$\eta = 0.1$ 时，实测是预测的两倍，因为模型忽略了梯度噪声中随离最优点距离增大的那一部分，而这里这段距离最大。用衰减步长 $\eta_t = 0.1/(1 + t/200)$、$B = 1$，在 10,000 次更新的最后一次之后，超额损失为 $3\times10^{-6}$，在最后一个轮次上平均约为 $2\times10^{-5}$：低于表中每一个固定步长的下限（图 1.6）。
 :::
 
 ::: figure id=fig-01-6

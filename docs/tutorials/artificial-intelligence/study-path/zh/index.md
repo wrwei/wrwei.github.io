@@ -28,7 +28,7 @@ template: formal-methods-zh.html
 
 </details>
 
-学习[从机器学习到大语言模型](../../../ai/index_ZH.html)时，从[模型拟合](../../../ai/module_01_ZH.html)与[反向传播](../../../ai/module_02_ZH.html)入手。先比较[卷积](../../../ai/module_03_ZH.html)和[序列模型](../../../ai/module_04_ZH.html)的假设，再学[注意力机制](../../../ai/module_06_ZH.html)。
+学习[从机器学习到大语言模型](../../../ai/index_ZH.html)时，从[模型拟合](../../../ai/module_01_ZH.html)与[反向传播](../../../ai/module_02_ZH.html)入手。先比较[卷积](../../../ai/module_03_ZH.html)和[序列模型](../../../ai/module_04_ZH.html)的假设，再学[注意力机制](../../../ai/module_06_ZH.html)。动手试一试[数据泄漏实验](../../../ai/module_01_ZH.html#lab4)。如果测试集已经影响了特征选择，分数还可信吗？
 
 数据量小时，可在[表格数据的监督学习](../../../tabular-learning/index_ZH.html)中拟合打印时间预测器。没有标签时，可尝试[无监督学习](../../../unsupervised-learning/index_ZH.html)，看看改变一个测量单位会带来什么变化。通过[机器学习模型评估](../../../model-evaluation/index_ZH.html)，将图书馆的决策一直追踪到[分馆核查](../../../model-evaluation/module_07_ZH.html)。
 

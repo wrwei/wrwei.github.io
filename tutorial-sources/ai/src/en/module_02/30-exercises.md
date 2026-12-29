@@ -135,9 +135,8 @@ $$
 To go down one layer, push $\boldsymbol{\delta}^{(3)}$ through the linear map. Since
 $z^{(3)}_k = \sum_i W^{(3)}_{ik}h^{(2)}_i + b^{(3)}_k$, we have $\partial z^{(3)}_k/\partial h^{(2)}_i = W^{(3)}_{ik}$ and
 $\partial\mathcal{L}/\partial h^{(2)}_i = \sum_k W^{(3)}_{ik}\delta^{(3)}_k = (\mathbf{W}^{(3)}\boldsymbol{\delta}^{(3)})_i$.
-Then through the activation, which acts on each coordinate separately, with
-$\tanh' z = 1 - \tanh^2 z$ (this is the point of writing the derivative in terms of the output
-$h$, which is stored already):
+The activation acts on each coordinate separately. Since $\tanh' z = 1 - \tanh^2 z$,
+we can reuse the stored output $h$ to compute the derivative.
 
 $$
 \boldsymbol{\delta}^{(2)} = (\mathbf{W}^{(3)}\boldsymbol{\delta}^{(3)})\odot\big(1 - (\mathbf{h}^{(2)})^2\big),
@@ -352,9 +351,10 @@ $$
 \end{aligned}
 $$
 
-One backward sweep delivered both partial derivatives. Both agree with $x_1^2 + x_1e^{x_1x_2} = 1 + e^2$ for $\partial f/\partial x_2$. The
-check below does the same with PyTorch: `backward()` for the reverse sweep and `torch.func.jvp`
-for the forward pass.
+One backward sweep delivered both partial derivatives. The first matches the forward-mode
+answer in (b). For the second, differentiating directly gives
+$\partial f/\partial x_2 = x_1^2 + x_1e^{x_1x_2} = 1 + e^2 \approx 8.389$.
+The PyTorch check uses `backward()` for the reverse sweep and `torch.func.jvp` for the forward pass.
 
 ```python
 import math
@@ -493,8 +493,8 @@ dead ones.
 ::: exercise id=e6 level=1 kind=conceptual minutes=5
 A deep stack of square ReLU layers ($n_{\text{in}} = n_{\text{out}} = n$, no normalisation) is
 initialised in three ways: He normal ($\sigma_w^2 = 2/n_{\text{in}}$), Glorot normal
-($\sigma_w^2 = 2/(n_{\text{in}} + n_{\text{out}})$) and PyTorch's `nn.Linear` default (weights and
-biases from $U(-1/\sqrt{n_{\text{in}}}, 1/\sqrt{n_{\text{in}}})$). Without computing:
+($\sigma_w^2 = 2/(n_{\text{in}} + n_{\text{out}})$) and [PyTorch's](https://docs.pytorch.org/docs/2.16/generated/torch.nn.Linear.html) `nn.Linear` default (weights and
+biases from $U(-1/\sqrt{n_{\text{in}}}, 1/\sqrt{n_{\text{in}}})$). Use zero biases for the first two schemes.
 
 (a) which of the three keeps the scale of the pre-activations constant through depth, and what
 happens under the other two?
@@ -507,15 +507,16 @@ falling and settles at a floor. Why, and why does the floor not rescue training?
 :::
 
 ::: solution
-**(a)** Equation 6.1 of [Section 6](#s6) gives the variance of a pre-activation as
-$n\sigma_w^2\,\mathbb{E}[h^2]$, and for ReLU the second moment of the output is half the variance
-of the (symmetric) input, so each layer multiplies the variance by $n\sigma_w^2/2$. For He,
-$n\cdot(2/n)/2 = 1$: the scale is the same at every layer. For Glorot with $n_{\text{in}} = n_{\text{out}} = n$,
-$\sigma_w^2 = 1/n$, the tanh-style scale, and the factor is $\frac12$: the variance halves at every
-layer and the standard deviation falls by $\sqrt2$ per layer. For the default, the weight variance
-is $1/(3n)$, a sixth of He's, and the factor is $\frac16$: the standard deviation falls by
-$\sqrt6 = 2.4$ per layer. The backward signal obeys the same factors (for square layers fan-in and
-fan-out coincide), so the gradients reaching the early layers fall in the same proportions.
+**(a)** Under the independence assumptions of [Section 6](#s6), Equation 6.1 gives the
+pre-activation variance without bias as $n\sigma_w^2\,\mathbb{E}[h^2]$.
+For an input symmetric about zero, ReLU retains half the second moment.
+The factor from one pre-activation variance to the next is therefore $n\sigma_w^2/2$.
+For He, $n\cdot(2/n)/2 = 1$, preserving the variance in expectation. For Glorot with
+$n_{\text{in}} = n_{\text{out}} = n$, we have $\sigma_w^2 = 1/n$, giving a variance factor
+$\frac12$ and a standard deviation factor $1/\sqrt2$. The default weight variance $1/(3n)$
+gives a variance factor $\frac16$ and standard deviation factor $1/\sqrt6$.
+For square layers the usual independence approximation predicts the same factors
+for the backward signal because fan-in and fan-out coincide.
 
 **(b)** Every layer adds its bias, and the bias variance, $1/(3n)$ for the default, does not
 shrink with depth. Once the propagated signal falls below it, the biases set the scale:
@@ -591,16 +592,16 @@ $\boldsymbol{\theta} \leftarrow \boldsymbol{\theta} + \mathbf{v}$. (These are th
 [Section 7](#s7) with the velocity rescaled by $-\eta$; the iterates, and so the stability limits,
 are the same.)
 
-(a) Find the largest stable learning rate for gradient descent.
+(a) Find the open interval of stable learning rates for gradient descent.
 
-(b) Find the largest stable $\eta$ for heavy-ball momentum with $\mu = 0.9$, and for Nesterov
-momentum with $\mu = 0.9$.
+(b) Find the strict upper bound on the positive step size $\eta$ for heavy ball and for
+Nesterov momentum, both with $\mu = 0.9$.
 
 (c) Find the per-step contraction of $\theta_1$ under gradient descent at $\eta = 0.03$, and the
 number of steps needed to shrink $\theta_1$ by a factor of 1,000.
 
-(d) Find the optimal heavy-ball $\eta$ and $\mu$ for this loss, the asymptotic contraction per
-step, and the number of steps to shrink by 1,000.
+(d) Find the optimal heavy-ball $\eta$ and $\mu$ for this loss and the asymptotic rate.
+Starting at $(1, 1)$ with zero velocity, when does the norm first fall to one thousandth of its initial value or less?
 :::
 
 ::: solution
@@ -610,7 +611,7 @@ $\lambda_{\max} = 64$. Write $a = \eta\lambda$ for the step size in units of the
 
 **(a)** Gradient descent on one coordinate is $\theta \leftarrow \theta - \eta\lambda\theta = (1 - a)\theta$.
 It converges if and only if $|1 - a| < 1$, that is $0 < a < 2$, so for all coordinates
-$\eta < 2/\lambda_{\max} = 2/64 = 0.03125$. The steep direction is the one that sets the limit.
+$0 < \eta < 2/\lambda_{\max} = 2/64 = 0.03125$. The steep direction is the one that sets the limit.
 
 **(b)** With momentum a coordinate has state $(\theta, v)$ and the update is linear, so the process
 converges if and only if both eigenvalues of the $2 \times 2$ update matrix have modulus below 1.
@@ -621,12 +622,12 @@ product is inside the unit circle).
 
 *Heavy ball.* $v' = \mu v - a\theta$ and $\theta' = \theta + v' = (1 - a)\theta + \mu v$, so the matrix is
 $\begin{pmatrix}1 - a & \mu\\ -a & \mu\end{pmatrix}$, with trace $1 - a + \mu$ and determinant
-$\mu(1 - a) + a\mu = \mu$. Then $1 - \operatorname{tr} + \det = a > 0$ always, and
+$\mu(1 - a) + a\mu = \mu$. Then $1 - \operatorname{tr} + \det = a > 0$ for a positive step, and
 $1 + \operatorname{tr} + \det = 2 + 2\mu - a > 0$ gives $a < 2(1 + \mu)$. The condition
 $|\det| = \mu < 1$ holds. With $\lambda_{\max} = 64$ and $\mu = 0.9$:
 
 $$
-\eta < \frac{2(1 + \mu)}{\lambda_{\max}} = \frac{3.8}{64} = 0.0594.
+0 < \eta < \frac{2(1 + \mu)}{\lambda_{\max}} = \frac{3.8}{64} = 0.059375.
 $$
 
 *Nesterov.* $v' = \mu v - a(\theta + \mu v) = -a\theta + \mu(1 - a)v$ and
@@ -638,15 +639,15 @@ $1 + \operatorname{tr} + \det = 1 + (1 - a)(1 + 2\mu) > 0$ gives $a < (2 + 2\mu)
 (The condition $|\det| < 1$ gives the weaker $a < 1 + 1/\mu$.) So
 
 $$
-\eta < \frac{2(1 + \mu)}{(1 + 2\mu)\lambda_{\max}} = \frac{3.8}{2.8\cdot 64} = 0.0212.
+0 < \eta < \frac{2(1 + \mu)}{(1 + 2\mu)\lambda_{\max}} = \frac{3.8}{2.8\cdot 64} \approx 0.02121.
 $$
 
-This is *below* gradient descent's limit of 0.03125, not above it: the look-ahead gradient
-reacts to the velocity as well, and a large step overshoots sooner. Nesterov momentum is not a
-way to make a run more stable.
+For this quadratic, the look-ahead gradient reduces the upper limit below gradient descent's
+0.03125. Equality at either upper limit leaves a root at $-1$, so the limit itself is excluded.
 
-The block below simulates all three, running each from $(1, 1)$ and testing convergence just
-inside and just outside the limits, and also reproduces (c) and (d).
+The simulation starts each method at $(1, 1)$ and probes both sides of its bound. A “converges”
+result means that the final norm is below $10^{-6}$ in this finite run. The eigenvalue test
+establishes convergence. The simulation also reproduces (c) and (d).
 
 ```python
 import numpy as np
@@ -683,7 +684,8 @@ print("   eta 0.0210 converges:", survives(0.0210, 0.9, 5000, nesterov=True),
 
 
 def steps_to_shrink(norms, factor=1e3):
-    return int(np.argmax(norms <= norms[0] / factor))
+    hits = np.flatnonzero(norms <= norms[0] / factor)
+    return int(hits[0]) if hits.size else None
 
 
 print("(c) gradient descent at eta 0.03")
@@ -718,10 +720,15 @@ or 216 measured on the norm $\|\boldsymbol\theta\|$ from $(1, 1)$, whose startin
 cannot be raised much to speed the flat direction up, because $\eta = 0.03$ is already 96% of
 the limit.
 
-**(d)** For heavy ball the roots of $x^2 - (1 - a + \mu)x + \mu$ are complex, with modulus
-$\sqrt\mu$ whatever $a$ is, whenever $|1 - a + \mu| < 2\sqrt\mu$, that is for
-$(1 - \sqrt\mu)^2 < a < (1 + \sqrt\mu)^2$. The contraction per step is then $\sqrt\mu$ for every
-direction, so the best choice makes the interval just cover both $a$ values, $\eta\cdot 1$ and $\eta\cdot 64$:
+**(d)** Write $r_1,r_2$ for the roots of $x^2 - (1 - a + \mu)x + \mu$ for one coordinate,
+and let $\rho < 1$ bound their moduli for both coordinates. Evaluate the polynomial at 1.
+Since $a = (1-r_1)(1-r_2)$, the triangle inequality gives
+$(1-\rho)^2 \le a \le (1+\rho)^2$. For $a = \eta$ and $a = 64\eta$ this forces
+$64 \le ((1+\rho)/(1-\rho))^2$, hence $\rho \ge 7/9$.
+
+We attain this lower bound with repeated roots of opposite signs, one sign per coordinate.
+Their common modulus is $\sqrt\mu$ because the roots multiply to $\mu$.
+The two endpoints must then satisfy
 
 $$
 \eta = (1 - \sqrt\mu)^2,
@@ -733,17 +740,16 @@ $$
 \sqrt\mu = \frac79.
 $$
 
-Hence $\mu = (7/9)^2 = 49/81 = 0.605$ and $\eta = (2/9)^2 = 4/81 = 0.0494$, which is Polyak's
-formula $\eta = 4/(\sqrt{\lambda_{\max}} + \sqrt{\lambda_{\min}})^2 = 4/(8 + 1)^2$ and
-$\mu = \big((\sqrt\kappa - 1)/(\sqrt\kappa + 1)\big)^2$ with $\kappa = 64$. The asymptotic contraction
-is $\sqrt\mu = 7/9 = 0.778$ per step, so shrinking by 1,000 takes
-$6.908/\ln(9/7) = 27.5$, that is 28 steps, against 227 for gradient descent: a factor of about
-$\sqrt\kappa = 8$ in the number of steps. The simulation needs 44 steps, because at the optimum both coordinates sit on the edge
-of the complex region ($a = (1 - \sqrt\mu)^2$ for the flat one and $a = (1 + \sqrt\mu)^2$ for the steep one) and have
-a double root, so their solutions are $(c_1 + c_2t)(\pm 7/9)^t$ and the factor $t$ delays the decay. The same
-measure for gradient descent gives 216, so the real speed-up is about five, not eight. The remaining
-caveat is that the optimal $\mu$ and $\eta$ need $\lambda_{\min}$ and $\lambda_{\max}$, which in a
-network one does not know; in practice $\mu = 0.9$ is used and $\eta$ is tuned.
+Hence $\mu = (7/9)^2 = 49/81 \approx 0.605$ and $\eta = (2/9)^2 = 4/81 \approx 0.0494$.
+These agree with Polyak's formulas $\eta = 4/(\sqrt{\lambda_{\max}} + \sqrt{\lambda_{\min}})^2 = 4/(8 + 1)^2$
+and $\mu = \big((\sqrt\kappa - 1)/(\sqrt\kappa + 1)\big)^2$ with $\kappa = 64$.
+The roots are both $7/9$ on the flat coordinate and both $-7/9$ on the steep one.
+The exponential rate alone suggests $6.908/\ln(9/7) \approx 27.5$ steps,
+but the repeated roots give solutions of the form $(c_1 + c_2t)(\pm 7/9)^t$.
+The factor of $t$ delays the first crossing to step 44. Using the same norm criterion,
+gradient descent at $\eta = 0.03$ takes 216 steps. That gives a speed-up of about 4.9
+for these initial conditions. In a network we rarely know $\lambda_{\min}$ and $\lambda_{\max}$
+well enough to apply the formulas directly.
 :::
 
 ::: exercise id=e8 level=2 kind=calculation minutes=10
@@ -889,21 +895,20 @@ print(f"scale {1 / (1 - p):.4f}   mean {out.mean():.3f} (h = {h})   "
 scale 1.6667   mean 2.501 (h = 2.5)   variance 4.166 (theory h^2 p/(1-p) = 4.167)
 ```
 
-**(c)** The random masks stay active, so the network is evaluated as one random sub-network per
-call: predictions change from call to call, and accuracy is lower than that of the real model
-(the variance above is added to every unit). A metric that is sampled cannot be compared between
-runs. Lab 5's script D shows it: the accuracy of the same weights differs from one evaluation
-to the next and is a few points below the evaluation-mode value. If the model also has batch
-normalisation, it normalises with the statistics of the current batch instead of its running averages, so the result
-depends on the batch size.
+**(c)** In training mode [dropout](https://docs.pytorch.org/docs/2.16/generated/torch.nn.Dropout.html)
+draws fresh masks on each call. A single accuracy measurement is noisy.
+In Lab 5's script D the same weights give varying accuracies a few points below the
+evaluation-mode value. The direction of the difference is not guaranteed. With default
+[batch normalisation](https://docs.pytorch.org/docs/2.16/generated/torch.nn.BatchNorm2d.html),
+training mode also uses the current batch statistics and updates the running estimates,
+so the batch composition matters even when gradients are disabled.
 
-**(d)** During training the next layer then sees inputs whose expectation is $0.6\,h$ (each unit
-is $h$ with probability 0.6 and 0 otherwise), and at evaluation it sees $h$: inputs larger by
-$1/0.6 = 1.67$ on average than anything it was trained on, a systematic shift in every layer
-that follows. The two conventions are equivalent if exactly one of them applies the correction:
-either scale by $1/(1 - p)$ in training (inverted dropout, the standard) and do nothing at
-evaluation, or scale by $1 - p$ at evaluation and do nothing in training (the original
-formulation).
+**(d)** Without rescaling, a fixed activation $h$ passes through with probability 0.6 and
+is zero otherwise. The training expectation is $0.6\,h$, whereas evaluation gives $h$.
+The magnitude at evaluation is $1/0.6 \approx 1.67$ times the magnitude of the training mean.
+Two conventions match the means at the dropout layer. Inverted dropout multiplies retained values
+by $1/(1 - p)$ during training and leaves evaluation unchanged. The original convention trains
+without scaling and multiplies by $1 - p$ at evaluation. The two conventions use different scales.
 :::
 
 ::: exercise id=e11 level=2 kind=calculation minutes=10
@@ -922,12 +927,13 @@ for these logits, and find the smallest integer logit at which `np.exp` overflow
 $\sum_je^{z_j} = e^m\sum_je^{z_j - m}$. Take logarithms, using $\log(ab) = \log a + \log b$:
 $\log\sum_je^{z_j} = m + \log\sum_je^{z_j - m}$. It holds for every $m$, because it is only a
 rewriting; the choice of $m$ is a numerical one. With $m = \max_jz_j$, every exponent
-$z_j - m$ is at most 0, so no term exceeds $e^0 = 1$ and nothing overflows. And the term of the
-maximum is exactly $e^0 = 1$, so the sum is at least 1 and its logarithm is at least 0: the sum
-cannot underflow to zero, and $\log 0$ cannot occur. Other terms may underflow to 0 (when
-$z_j - m$ is very negative), and that is harmless because they are negligible next to the 1. The
-cross-entropy is then computed as $\text{loss} = \operatorname{logsumexp}(\mathbf{z}) - z_y$, a
-subtraction, with no division and no logarithm of a small probability.
+$z_j - m$ is at most 0, so every exponential is at most $e^0 = 1$.
+For finite logits at least one term equals $e^0 = 1$, so the sum is at least 1
+and we avoid $\log 0$. A term with very negative $z_j - m$ can underflow.
+Use enough precision for the sum. Cross-entropy is
+$\text{loss} = \operatorname{logsumexp}(\mathbf{z}) - z_y$.
+For large logits, evaluating it as $(m-z_y)+\log\sum_j e^{z_j-m}$ also avoids
+subtracting two large numbers after adding a small correction.
 
 **(b)** Here $m = 803$, and the three shifted exponents are $-3$, $0$ and $-4$:
 
@@ -941,16 +947,14 @@ $$
 \text{loss} = 803.065884 - 800 = 3.065884.
 $$
 
-The target is not the largest logit, so the loss is the gap of 3 to the maximum plus the small
-correction $\ln(1 + e^{-3} + e^{-4}) = 0.0659$, which is the share of the other two logits.
-`F.cross_entropy` returns the same value, 3.0659.
+The target is 3 below the maximum. The other logits add the logarithmic correction
+$\ln(1 + e^{-3} + e^{-4}) \approx 0.0659$. `F.cross_entropy` gives the same loss, 3.0659.
 
-**(c)** The naive computation exponentiates first: $e^{800}$ is larger than the largest float64 number,
-$1.80 \times 10^{308} = e^{709.78}$, so it is `inf`, the sum is `inf`, and `inf/inf` is
-`nan`. The largest float64 value has $\ln = 709.78$, so `np.exp(709)` still fits and `np.exp(710)`
-overflows: 710 is the smallest integer logit that overflows. (In float32 the corresponding
-threshold is $\ln(3.4 \times 10^{38}) = 88.7$, so logits above 88 overflow there, which is why the
-log-sum-exp form is not optional.)
+**(c)** In float64 the largest finite value is $M_{64} \approx 1.798 \times 10^{308}$,
+with $\ln M_{64} \approx 709.783$. Thus $e^{800}$ overflows. The naive numerator and
+denominator are both `inf`, and `inf/inf` produces `nan`. While `np.exp(709)` fits,
+`np.exp(710)` overflows. In float32 the threshold is $\ln M_{32} \approx 88.723$.
+For example, 88.5 is still safe. The first overflowing integer logit is 89.
 
 ```python
 import numpy as np
@@ -984,7 +988,7 @@ which applies a log-softmax again, as in Lab 5's script A. Without computing the
 
 (a) Why can the training loss not approach zero, and why is its floor higher for more classes?
 
-(b) Why does the accuracy still improve during training?
+(b) Why can training still improve accuracy?
 
 (c) Why are the gradients that reach the network small, and which examples receive almost none?
 :::
@@ -1017,25 +1021,23 @@ rises:
 At $K = 1{,}000$ a perfectly confident network scores 5.909 against the uniform guess's
 $\ln 1000 = 6.908$, barely better.
 
-**(b)** The softmax is monotone: the class with the largest probability is the class with the
-largest real logit, so the ranking of the classes is exactly the ranking of the real logits.
-The second softmax's loss still decreases when the true class's $q_y$ rises and increases when a
-competitor's rises, so minimising it still pushes the true class towards the top of the ranking.
-The network can therefore keep learning the ranking, and accuracy counts only the ranking. This is why the bug hides
-behind a good accuracy.
+**(b)** Exponentiation preserves order and every class shares the same denominator.
+Both softmax operations therefore preserve the ranking of the original logits.
+In the second loss, moving probability from any competitor $q_j$ to the correct class $q_y$
+reduces the loss. Training can still improve the ranking, and accuracy only needs the
+correct class to rank first. Good accuracy can therefore hide the bug.
 
 **(c)** The gradient with respect to the real logits $\mathbf{z}$ passes through the Jacobian of the
 first softmax, $\mathbf{J} = \operatorname{diag}(\mathbf{q}) - \mathbf{q}\mathbf{q}^\top$
 ([Section 3](#s3)), whose entries have absolute value at most $\frac14$ (a diagonal entry is
 $q_i(1 - q_i)$, an off-diagonal one $-q_iq_j$, and $q_iq_j \le \frac14$ because $q_i + q_j \le 1$).
-The gradient is $\mathbf{J}(\hat{\mathbf{p}}_2 - \mathbf{y})$, where $\hat{\mathbf{p}}_2$ is the second
-softmax's output and the factor in brackets has bounded size. Hence the gradient is small
-everywhere, and it tends to zero as $\mathbf{q}$ approaches *any* one-hot vector, whether the hot
-class is the right one or not. The correct loss behaves differently in the case that matters: an
-example that is confidently *wrong* has a large loss and a gradient of norm about 1.4, while
-under the double softmax it has a loss of about 2.5 and a gradient more than a thousand times smaller. The
-block compares the two losses on five cases of a 10-class problem (the true logit and one
-competitor are set, the other eight are 0).
+The gradient is $\mathbf{J}(\hat{\mathbf{p}}_2 - \mathbf{y})$, where $\hat{\mathbf{p}}_2$
+is the second softmax's output. At a uniform first softmax, the Jacobian scales every
+zero-sum vector by $1/K$, so the gradient is smaller by that factor.
+As $\mathbf{q}$ approaches any one-hot vector, the entire Jacobian tends to zero.
+This matters most for confident mistakes. In the final row below, the correct loss gives
+a gradient norm near 1.4. The double softmax gives a norm over a thousand times smaller.
+The examples use 10 classes with the true logit and one competitor set and the other eight at 0.
 
 ```python
 import numpy as np
@@ -1156,14 +1158,14 @@ parameters, non-zero gradients and a loss that does not move point to the learni
 optimiser, and a batch that overfits while the full set does not points to the data pipeline and
 the labels ([Section 14](#s14)).
 
-**(b)** A learning rate too high for this stage of training ([Section 14](#s14)'s "falls, then
-spikes"), possibly tipped over by one bad batch or by an overflow in the loss. The loss was
-healthy for 200 steps, so the model and the data are basically right. Lower $\eta$ (a range test,
-[Section 9](#s9)), add warmup if there is none, clip the global gradient norm at 1.0, and compute
-the loss from logits. If that is not enough, `torch.autograd.set_detect_anomaly(True)` names the
-first operation that produced a non-finite value. The gradient norm spiking *before* the loss is
-the tell: had it grown steadily from step 0, a missing `zero_grad()` would be the suspect
-(Lab 5, script B).
+**(b)** A learning rate too high for this stage is plausible ([Section 14](#s14)).
+Even after 200 good steps, check for an unusual batch or overflow. Inspect the data and
+compute the loss from logits. Test a lower $\eta$ ([Section 9](#s9)), warmup or gradient
+clipping, one change at a time. A gradient spike before the loss spike is useful evidence.
+Steady growth from step 0 would also suggest a missing `zero_grad()` (Lab 5, script B).
+[Anomaly detection](https://docs.pytorch.org/docs/2.16/autograd.html#debugging-and-anomaly-detection)
+with `torch.autograd.set_detect_anomaly(True)` can help trace a backward operation producing
+NaNs. Check for infinities and earlier forward failures separately.
 
 **(c)** Overfitting: a training loss of 0.02 against a validation loss of 0.9, the latter rising
 since epoch 8, is the classic gap. Stop early at about epoch 8 (the minimum of the validation

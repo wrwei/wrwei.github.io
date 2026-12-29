@@ -4,16 +4,18 @@
 <meta name="description" content="Everything between a pile of text and a base model: the compute budget, the data pipeline, the architecture and optimiser settings that hold at scale, the memory and parallelism arithmetic that decides what fits where, what breaks in a long run, and the two cheaper relatives an organisation actually runs, mid-training and continued pretraining. You work out on paper how a 9.5B-parameter base like the case study's is made and what continuing its pretraining would cost, then build a deduplication pass and pretrain, destabilise and adapt small GPTs on your own laptop.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,600;0,9..144,700;1,9..144,300&family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.18.10/dist/katex.min.css" integrity="sha384-rdqqrpVNEfmY6hsVFS50HU5L84tWeMdr4XpF+TJPvLR6e8YxPgRyDzzpawPHMQE6" crossorigin="anonymous">
+<link rel="stylesheet" href="assets/katex.min.css">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 </head><body data-module="8">
 <div id="progress-bar"></div>
 <header id="topbar">
   <a href="../../tutorials/" class="brand">Ran <span>Wei</span></a><span class="sep">/</span>
   <a href="index.html" class="crumb">AI Series</a><span class="sep">/</span><span class="crumb crumb-now">Module 8</span>
   <div class="module-dropdown" id="moduleDropdown">
-    <button class="badge" type="button" aria-haspopup="true" aria-expanded="false">Module 8 of 10</button>
-    <div class="dropdown-menu">
+    <button class="badge" type="button" aria-controls="moduleMenu" aria-expanded="false">Module 8 of 10</button>
+    <div class="dropdown-menu" id="moduleMenu">
+      <a href="index.html">Series overview</a>
 <a href="module_01_EN.html">1 &mdash; Machine learning foundations</a>
 <a href="module_02_EN.html">2 &mdash; Neural networks and backpropagation</a>
 <a href="module_03_EN.html">3 &mdash; Convolutional networks</a>
@@ -26,13 +28,14 @@
 <a href="module_10_EN.html">10 &mdash; Inference and serving</a>
     </div>
   </div>
+  <button id="contents-toggle" type="button" aria-controls="sidebar" aria-expanded="false">Contents</button>
   <a href="module_08_ZH.html" class="lang-switch" hreflang="zh-CN">中文</a>
 </header>
 <div id="layout">
   <aside id="sidebar">
     <div class="side-progress"><div class="side-progress-label">Progress: <span class="side-progress-n">0</span>/5 sessions done</div><div class="side-progress-bar"><span></span></div></div>
     <div class="sidebar-label">Contents</div>
-    <nav><div class="side-group">Concepts</div><a href="#s1"><span class="num">1</span><span class="side-t">What pretraining is, and the budget first</span></a><a href="#s2"><span class="num">2</span><span class="side-t">Data I: sources, extraction, language and quality filters</span></a><a href="#s3"><span class="num">3</span><span class="side-t">Data II: deduplication and decontamination</span></a><a href="#s4"><span class="num">4</span><span class="side-t">Data III: mixtures, multilingual balance, the tokenizer and packing</span></a><a href="#s5"><span class="num">5</span><span class="side-t">Architecture at scale: sizes, mixture of experts, muP</span></a><a href="#s6"><span class="num">6</span><span class="side-t">The optimiser recipe: AdamW, schedules, batch size</span></a><a href="#s7"><span class="num">7</span><span class="side-t">Stability and precision: clipping, z-loss, QK-norm, bf16 and fp8</span></a><a href="#s8"><span class="num">8</span><span class="side-t">Memory accounting</span></a><a href="#s9"><span class="num">9</span><span class="side-t">Data parallelism, ZeRO and FSDP</span></a><a href="#s10"><span class="num">10</span><span class="side-t">Tensor, pipeline and context parallelism; choosing a layout</span></a><a href="#s11"><span class="num">11</span><span class="side-t">What breaks, and how a long run is operated</span></a><a href="#s12"><span class="num">12</span><span class="side-t">Evaluation during the run, and the base-model checkpoint</span></a><a href="#s13"><span class="num">13</span><span class="side-t">A small run you can actually do</span></a><a href="#s14"><span class="num">14</span><span class="side-t">Mid-training and continued pretraining</span></a><a href="#wrong"><span class="num">15</span><span class="side-t">What goes wrong</span></a><div class="side-group">Labs</div><a href="#lab1"><span class="num">16</span><span class="side-t">Lab 1 — A mini data pipeline: filters and MinHash-LSH</span></a><a href="#lab2"><span class="num">17</span><span class="side-t">Lab 2 — Pretrain a small GPT on TinyStories</span></a><a href="#lab3"><span class="num">18</span><span class="side-t">Lab 3 — Provoke an instability, then diagnose its mechanism</span></a><a href="#lab4"><span class="num">19</span><span class="side-t">Lab 4 — A budget and memory calculator</span></a><a href="#lab5"><span class="num">20</span><span class="side-t">Lab 5 — Continued pretraining with and without replay</span></a><div class="side-group">Practice</div><a href="#exercises"><span class="num">21</span><span class="side-t">Exercises</span></a><a href="#quiz"><span class="num">22</span><span class="side-t">Self-check quiz</span></a><div class="side-group">Wrap-up</div><a href="#reading"><span class="num">23</span><span class="side-t">Guided reading</span></a><a href="#summary"><span class="num">24</span><span class="side-t">Summary</span></a><a href="#terms"><span class="num">25</span><span class="side-t">Key terms</span></a><a href="#refs"><span class="num">26</span><span class="side-t">References</span></a></nav>
+    <nav aria-label="Contents"><a href="#plan">Study plan</a><div class="side-group">Concepts</div><a href="#s1"><span class="num">1</span><span class="side-t">What pretraining is, and the budget first</span></a><a href="#s2"><span class="num">2</span><span class="side-t">Data I: sources, extraction, language and quality filters</span></a><a href="#s3"><span class="num">3</span><span class="side-t">Data II: deduplication and decontamination</span></a><a href="#s4"><span class="num">4</span><span class="side-t">Data III: mixtures, multilingual balance, the tokenizer and packing</span></a><a href="#s5"><span class="num">5</span><span class="side-t">Architecture at scale: sizes, mixture of experts, muP</span></a><a href="#s6"><span class="num">6</span><span class="side-t">The optimiser recipe: AdamW, schedules, batch size</span></a><a href="#s7"><span class="num">7</span><span class="side-t">Stability and precision: clipping, z-loss, QK-norm, bf16 and fp8</span></a><a href="#s8"><span class="num">8</span><span class="side-t">Memory accounting</span></a><a href="#s9"><span class="num">9</span><span class="side-t">Data parallelism, ZeRO and FSDP</span></a><a href="#s10"><span class="num">10</span><span class="side-t">Tensor, pipeline and context parallelism; choosing a layout</span></a><a href="#s11"><span class="num">11</span><span class="side-t">What breaks, and how a long run is operated</span></a><a href="#s12"><span class="num">12</span><span class="side-t">Evaluation during the run, and the base-model checkpoint</span></a><a href="#s13"><span class="num">13</span><span class="side-t">A small run you can actually do</span></a><a href="#s14"><span class="num">14</span><span class="side-t">Mid-training and continued pretraining</span></a><a href="#wrong"><span class="num">15</span><span class="side-t">What goes wrong</span></a><div class="side-group">Labs</div><a href="#lab1"><span class="num">16</span><span class="side-t">Lab 1 — A mini data pipeline: filters and MinHash-LSH</span></a><a href="#lab2"><span class="num">17</span><span class="side-t">Lab 2 — Pretrain a small GPT on TinyStories</span></a><a href="#lab3"><span class="num">18</span><span class="side-t">Lab 3 — Provoke an instability, then diagnose its mechanism</span></a><a href="#lab4"><span class="num">19</span><span class="side-t">Lab 4 — A budget and memory calculator</span></a><a href="#lab5"><span class="num">20</span><span class="side-t">Lab 5 — Continued pretraining with and without replay</span></a><div class="side-group">Practice</div><a href="#exercises"><span class="num">21</span><span class="side-t">Exercises</span></a><a href="#quiz"><span class="num">22</span><span class="side-t">Self-check quiz</span></a><div class="side-group">Wrap-up</div><a href="#reading"><span class="num">23</span><span class="side-t">Guided reading</span></a><a href="#summary"><span class="num">24</span><span class="side-t">Summary</span></a><a href="#terms"><span class="num">25</span><span class="side-t">Key terms</span></a><a href="#refs"><span class="num">26</span><span class="side-t">References</span></a></nav>
   </aside>
   <main id="main">
     <div class="module-hero">
@@ -44,7 +47,8 @@
 <section class="glance">
 <div class="glance-col"><h3 class="glance-h">By the end you can</h3><ul class="outcomes"><li>Compute the training FLOPs, GPU-hours and calendar time of a run from its configuration, D, hardware peak and MFU with the series’ FLOP rule (6ND without the input embedding, plus causal attention), and say how far the shortcut 6ND is off and why.</li><li>Use the Chinchilla fit to compare a compute-optimal and an over-trained run, including the number of served tokens at which over-training pays for itself and who pays it back.</li><li>Design a web-scale data pipeline (extraction, language ID, heuristic and model-based quality filters, PII handling, deduplication, decontamination, mixture, tokenizer, packing) and justify the order of its stages.</li><li>Implement MinHash with LSH banding, derive the candidate probability 1 - (1 - s^r)^b, and choose b and r for a target similarity threshold.</li><li>Size a decoder (layers, width, heads, FFN width, vocabulary) to a parameter budget, and state what changes in memory, compute and communication when its FFNs become a mixture of experts.</li><li>Set AdamW, the learning-rate schedule, batch size, gradient clipping, z-loss, QK-norm and numerical precision for a run, naming the failure each one prevents.</li><li>Compute per-GPU memory for weights, gradients, optimiser states, activations and logits under data parallelism and ZeRO stages 1-3, with and without activation checkpointing, and choose a parallel layout (FSDP/HSDP, tensor, pipeline, context) for a given cluster.</li><li>Diagnose a loss spike, a divergence, a data-loader bug or a hardware fault from training logs, and set a checkpoint interval from a failure rate.</li><li>Decide whether a team should continue pretraining an open base on its domain: measure the gap first, cost the run, and fix the go/no-go rule before spending.</li><li>Pretrain a 5.8M-parameter GPT on a laptop with a complete pipeline and logging, and continue a small base’s pretraining on a domain corpus, measuring forgetting with and without replay.</li></ul></div>
 <div class="glance-col"><h3 class="glance-h">Before you start</h3><ul><li>Module 02: backpropagation, AdamW and learning-rate schedules, normalisation, debugging a training run</li><li>Module 06: the modern decoder block (RMSNorm, SwiGLU, RoPE, GQA, FlashAttention), parameter and FLOP counting (the FLOP rule this module applies), the tiny-GPT training loop</li><li>Module 07: the language-modelling objective and perplexity, BPE tokenisation, the Chinchilla scaling law L(N, D) with its compute-optimal allocation and the over-training argument, and the running case study</li><li>Module 05 (Section on mixture of experts) for the MoE concept; this module covers MoE engineering at scale</li><li>Probability: expectation, variance, independence and the binomial distribution (for MinHash, LSH and benchmark noise)</li><li>Comfort with orders of magnitude and units: FLOPs, FLOP/s, bytes, GB, GB/s</li></ul>
-<h3 class="glance-h">You will need</h3><ul><li>Python 3.11+</li><li>PyTorch 2.x (CPU is enough; a GPU through Google Colab is optional and only speeds up Labs 2, 3 and 5)</li><li>NumPy</li><li>pandas with pyarrow (to read one parquet file)</li><li>matplotlib</li><li>Hugging Face huggingface_hub (one 10 MB dataset download, shared by Labs 1, 2, 3 and 5) and tokenizers (BPE training)</li></ul></div>
+<h3 class="glance-h">You will need</h3><ul><li>Python 3.11+</li><li>PyTorch 2.x (CPU is enough; a GPU through Google Colab is optional and only speeds up Labs 2, 3 and 5)</li><li>NumPy</li><li>pandas with pyarrow (to read one parquet file)</li><li>matplotlib</li><li>Hugging Face huggingface_hub (one 10 MB dataset download, shared by Labs 1, 2, 3 and 5) and tokenizers (BPE training)</li></ul>
+<p class="lab-links"><a href="index.html#setup">Set up Python</a> · <a href="ai-labs.zip">Download all labs (ZIP)</a></p></div>
 </section>
 <section class="plan" id="plan"><div class="plan-head"><h2 class="plan-title">Study plan</h2><span class="plan-total">10 h 27 min</span></div><p class="plan-lead">Five study sessions, with about ten hours of scheduled activities. Allow 10–15 hours including derivations, reruns and review. Tick a session when you finish it; your progress is kept in this browser.</p><div class="sessions"><div class="session" data-session="1"><div class="session-head"><span class="session-n">Session 1</span><span class="session-min">2 h 06 min</span></div><div class="session-title">The run, its budget and its data</div><ul class="acts"><li class="act act-read"><span class="act-kind">Read</span><span class="act-what"><a href="#s1">Read s1: what pretraining is, the case study, the FLOP rule and MFU, the compute decision (with the compute-budget planner)</a></span><span class="act-min">19</span></li><li class="act act-exercises"><span class="act-kind">Exercises</span><span class="act-what"><a href="#e1">Exercises e1-e3: fixed decisions, Chinchilla at 10^21 FLOPs, tokens from a GPU budget</a></span><span class="act-min">25</span></li><li class="act act-read"><span class="act-kind">Read</span><span class="act-what"><a href="#s2">Read s2-s3: sources, extraction and quality filters; deduplication and decontamination</a></span><span class="act-min">37</span></li><li class="act act-lab"><span class="act-kind">Lab</span><span class="act-what"><a href="#lab1">Lab 1: quality filters and MinHash-LSH from scratch</a></span><span class="act-min">40</span></li><li class="act act-exercises"><span class="act-kind">Exercises</span><span class="act-what"><a href="#e5">Exercise e5: the curly-bracket rule and code</a></span><span class="act-min">5</span></li></ul><label class="session-done"><input type="checkbox" data-key="ai-series:m08:s1"> Done</label></div>
 <div class="session" data-session="2"><div class="session-head"><span class="session-n">Session 2</span><span class="session-min">2 h 05 min</span></div><div class="session-title">Mixtures, model shape and the optimiser; a first run</div><ul class="acts"><li class="act act-read"><span class="act-kind">Read</span><span class="act-what"><a href="#s4">Read s4: mixtures, multilingual balance, the tokenizer and packing</a></span><span class="act-min">15</span></li><li class="act act-papers"><span class="act-kind">Papers</span><span class="act-what"><a href="#reading">Guided reading: the FineWeb paper</a></span><span class="act-min">20</span></li><li class="act act-exercises"><span class="act-kind">Exercises</span><span class="act-what"><a href="#e6">Exercise e6: repeating a small source</a></span><span class="act-min">5</span></li><li class="act act-read"><span class="act-kind">Read</span><span class="act-what"><a href="#s5">Read s5-s6: architecture at scale, MoE and muP; AdamW, schedules and batch size</a></span><span class="act-min">35</span></li><li class="act act-lab"><span class="act-kind">Lab</span><span class="act-what"><a href="#lab2">Lab 2: pretrain a small GPT on TinyStories (start the full run, read the logs as it goes)</a></span><span class="act-min">50</span></li></ul><label class="session-done"><input type="checkbox" data-key="ai-series:m08:s2"> Done</label></div>
@@ -186,30 +190,34 @@ evaluation informs data and recipe decisions before the main run.</p>
 English–Chinese model to draft and check safety-case arguments for a reactor
 vessel’s pressure-relief system. It has 36 layers, width 4,096, 32 query/8 KV
 heads of dimension 128, SwiGLU width 15,360, vocabulary 152,064, untied embeddings,
-RMSNorm and no biases. Section 5 counts exactly 9,550,729,216 parameters.
-Arithmetic uses this count; the quick table rounds it to 9.5B, about 0.5% low.
+RMSNorm and no biases. <a href="#s5">Section 5</a> counts exactly 9,550,729,216 parameters.
+Arithmetic uses this count; the quick table uses 9.5B for convenience, about 0.53% low.
 It is a worked scenario, not a released product or an actual training plan.</p>
 <p>Use it first to understand how such a base could be made: 2T tokens, context
 8,192, on 80 H100s. The team adopts a released checkpoint rather than running
 that plan. Its own possible run is <strong>continued pretraining</strong> on 1.8B domain
 tokens plus 0.2B general replay, accepted only after the baseline and gate in
-Section 14. Module 09 post-trains the kept checkpoint, or the instruct release
+<a href="#s14">Section 14</a>. Module 09 post-trains the kept checkpoint, or the instruct release
 if adaptation fails; Module 10 serves the result.</p>
 <h3>Use one FLOP convention</h3>
 <div class="callout tip"><div class="callout-label">Tip — Maths refresher</div>
 <p><a href="../ai-maths/module_20_EN.html#flops">Maths for AI and LLMs, Module 20</a> counts matrix-product FLOPs and the <span class="math-i">6ND</span> estimate.</p>
 </div>
 <p><a href="module_06_EN.html#s11">Module 06</a> derives the count. A matrix weight costs
-approximately two forward FLOPs per token; backward costs twice forward. The
-input embedding is a lookup, so the untied model has
-<span class="math-i">N_{\text{matmul}}=N-Vd</span>. Causal attention averages <span class="math-i">2LdT</span> forward FLOPs per
-token over a length-<span class="math-i">T</span> sequence. The architecture-aware training estimate is</p>
+approximately two forward FLOPs per token, with twice that for backward. For
+untied embeddings, use <span class="math-i">N_{\text{matmul}}=N-Vd</span> as a proxy. It excludes the input
+lookup table but still counts 299,008 RMSNorm gains as if they were matrix
+weights. With tied embeddings the table is also the output projection, so use
+<span class="math-i">N</span> without subtraction. In causal attention the average query sees <span class="math-i">(T+1)/2</span>
+keys, including itself. The score and value products together cost <span class="math-i">4Ld</span> FLOPs
+per visible key, giving <span class="math-i">2Ld(T+1)\approx2LdT</span> forward FLOPs per token.
+The architecture-aware training estimate is</p>
 <div class="math-d">C=(6N_{\text{matmul}}+6LTd)D.</div>
-<p>Memory counts all <span class="math-i">N</span>. Chinchilla’s published fit uses its own budget
-<span class="math-i">C_6=6ND</span>, without the explicit attention term. Keep that convention for its
+<p>Memory counts all <span class="math-i">N</span>. For the <a href="https://arxiv.org/pdf/2203.15556" target="_blank" rel="noopener">Chinchilla</a> parametric allocation below we use
+the proxy <span class="math-i">C_6=6ND</span>, without the explicit attention term. Keep that convention for its
 iso-FLOP curves and payback calculations; elsewhere label <span class="math-i">6ND</span> as a shortcut.
 These are model arithmetic estimates, excluding communication and most
-elementwise operations. Some papers charge full-square attention: PaLM’s
+elementwise operations. Some papers charge full-square attention: <a href="https://arxiv.org/pdf/2204.02311" target="_blank" rel="noopener">PaLM</a>’s
 utilisation count uses <span class="math-i">6N+12LTd</span>. A utilisation figure must state its convention.</p>
 <div class="worked"><div class="worked-label">Worked example</div><div class="worked-title">The case study’s per-token training charge</div>
 <p>The input table has <span class="math-i">152064(4096)=622854144</span> parameters, hence
@@ -219,18 +227,21 @@ utilisation count uses <span class="math-i">6N+12LTd</span>. A utilisation figur
 6LTd&amp;=7{,}247{,}757{,}312,\\
 f_{\text{train}}&amp;=60{,}815{,}007{,}744\ \text{FLOPs/token}.
 \end{aligned}</div>
-<p>Attention adds 13.5% to the weight term. The shortcut <span class="math-i">6N=57.30</span> billion is
-about 7% high on weights and 6% low overall. At context 131,072, attention is
-sixteen times larger and total cost per token is about 2.8 times the 8k charge.</p>
+<p>Attention adds 13.5% to the weight term. The shortcut <span class="math-i">6N\approx57.30\times10^9</span>
+FLOPs per token is about 7% high on weights and 5.8% low overall. At context
+131,072 the attention term is 16 times as large and the total cost per token
+is about 2.8 times the 8,192-token value.</p>
 </div>
 <h3>Convert compute into elapsed time</h3>
-<p>For sustained per-device rate <span class="math-i">r</span>, GPU-hours are <span class="math-i">C/(3600r)</span>; divide again by
-GPU count for elapsed hours. <strong>Model FLOPs utilisation (MFU)</strong> divides useful
-model FLOP/s by the hardware peak at the precision used. <strong>Hardware FLOPs
-utilisation (HFU)</strong> also counts recomputation, so activation checkpointing can
-raise HFU without improving useful-token throughput.</p>
-<p>The series assumes an H100 SXM dense bf16 peak of 989 TFLOP/s and sustained
-<span class="math-i">r=4\times10^{14}</span> FLOP/s, approximately 40% MFU. The exact product
+<p>Let <span class="math-i">r</span> be the sustained <strong>useful model FLOP/s per GPU</strong> for the chosen layout.
+GPU-hours are <span class="math-i">C/(3600r)</span>. Divide by the GPU count for elapsed hours. At a measured
+rate of this kind, communication and recomputation have already reduced throughput.
+Do not add their time again. <strong>Model FLOPs utilisation (MFU)</strong> divides useful model
+FLOP/s by the hardware peak at the precision used. <strong>Hardware FLOPs utilisation
+(HFU)</strong> also counts recomputation, so activation checkpointing can raise HFU
+without improving useful-token throughput.</p>
+<p>The series assumes an <a href="https://www.nvidia.com/en-us/data-center/h100/" target="_blank" rel="noopener">H100 SXM</a> dense bf16 peak of 989 TFLOP/s and sustained
+<span class="math-i">r=4\times10^{14}</span> FLOP/s, about 40.44% MFU. The exact product
 <span class="math-i">0.40(989)</span> is 395.6 TFLOP/s; use it when the text or widget says exact peak.
 Sparsity-enhanced peak figures do not apply to dense training. These are
 planning assumptions; realised throughput, downtime and the chosen layout
@@ -295,7 +306,7 @@ continued-training plan costs a thousandth as much at the same context.</p>
 fit is</p>
 <div class="math-d">\mathcal L(N,D)=1.69+\frac{406.4}{N^{0.34}}+\frac{410.7}{D^{0.28}}.</div>
 <p>Its constants belong to a particular corpus/tokenizer and fitting experiments
-with 70M–16B parameters and 5B–500B tokens. Twenty tokens per parameter is a
+with about 70M–16B parameters and 5B–500B tokens. Twenty tokens per parameter is a
 heuristic associated with the paper’s other estimation methods; the parametric
 minimum has a different ratio. Pale curve segments below show extrapolation.</p>
 <figure class="fig" id="fig-08-2"><div class="fig-svg"><svg xmlns:xlink="http://www.w3.org/1999/xlink" width="720" height="360" viewBox="0 0 720 360" xmlns="http://www.w3.org/2000/svg" version="1.1">
@@ -2623,7 +2634,7 @@ random destroys every shingle that contains a replaced word, so a fraction <span
 </tbody>
 </table></div>
 <p>A copy with one word in twenty changed is only 63% similar, and with 16 bands of 8 it becomes a
-candidate about one time in three; with one word in eight changed (<span class="math-i">J = 0.36</span>) it almost never
+candidate about one time in three; with 12% of words changed (<span class="math-i">J \approx 0.36</span>) it almost never
 does. With 13-word shingles the same 5% edit gives <span class="math-i">s = 0.95^{13} = 0.513</span> and <span class="math-i">J = 0.35</span>.</p>
 </div>
 <h3>Decontamination</h3>
@@ -3343,21 +3354,28 @@ and the untied output head (622.9M).</p>
 sequential layer cost. Proxy ablations provide evidence for transfer; they do
 not guarantee that every switch behaves identically at the full scale.</p>
 <h3>Mixture of experts at scale</h3>
-<p><a href="module_05_EN.html#s12">Module 05, Section 12</a> introduced the mixture of experts as a concept. At
-LLM scale each FFN is replaced by <span class="math-i">E</span> expert FFNs and a router, a <span class="math-i">d \times E</span> linear layer
-followed by a softmax. Each token goes to its top-<span class="math-i">k</span> experts, whose outputs are summed with the
-router weights:</p>
+<p><a href="module_05_EN.html#s12">Module 05, Section 12</a> introduced the mixture of experts.
+Here each FFN is replaced by <span class="math-i">E</span> expert FFNs and a router. With a column-vector
+input, the router’s weight matrix has shape <span class="math-i">E\times d</span>. In this example we
+take a softmax over all experts, keep the top-<span class="math-i">k</span> entries and use those weights
+without further normalisation. Other designs renormalise the retained weights.</p>
 <div class="math-d">\mathbf{y} = \sum_{e \,\in\, \text{top-}k(\mathbf{g})} g_e\, \mathrm{FFN}_e(\mathbf{x}), \qquad \mathbf{g} = \softmax(\mathbf{W}_r\mathbf{x}).</div>
 <p>Compute per token follows the <strong>active</strong> parameters, those a token passes through; memory follows
 the <strong>total</strong>, because every expert’s weights, gradients and optimiser states must be stored.</p>
 <div class="worked"><div class="worked-label">Worked example</div><div class="worked-title">The case study as a mixture of experts</div>
 <p>Replace each of the 36 FFNs by 8 experts of the same size, with top-2 routing and a
-<span class="math-i">4{,}096 \times 8</span> router per layer.</p>
+<span class="math-i">8 \times 4{,}096</span> router per layer.</p>
 <ul>
-<li>Total: <span class="math-i">36 \times (41{,}943{,}040 + 8 \times 188{,}743{,}680 + 32{,}768 + 8{,}192)</span> plus the embeddings and final norm <span class="math-i">= 57.1\text{B}</span>.</li>
-<li>Active per token (attention, 2 experts, router, norms): <span class="math-i">36 \times 419{,}471{,}360</span> plus the embeddings and final norm <span class="math-i">= 16.3\text{B}</span>, of which 15.7B take part in matrix multiplies (all but the input embedding).</li>
-<li>Training FLOPs per token by the series’ rule (<a href="#s1">Section 1</a>): <span class="math-i">6 \times 15.7 \times 10^9 + 7.25 \times 10^9</span> (attention at <span class="math-i">T = 8{,}192</span>) <span class="math-i">= 1.02 \times 10^{11}</span>, 1.7 times the dense model’s <span class="math-i">6.08 \times 10^{10}</span>.</li>
-<li>Model states at 16 bytes per parameter (<a href="#s8">Section 8</a>): <span class="math-i">16 \times 57.1\text{B} = 914</span> GB, 6.0 times the dense model’s 152.8 GB.</li>
+<li>Total storage count, including both embedding tables and the final norm:
+<span class="math-i">36(41{,}943{,}040+8(188{,}743{,}680)+32{,}768+8{,}192)+1{,}245{,}712{,}384=57{,}115{,}316{,}224</span>.</li>
+<li>Active count with two experts per layer, using the same convention for the shared parameters:
+<span class="math-i">36(419{,}471{,}360)+1{,}245{,}712{,}384=16{,}346{,}681{,}344</span>.
+Subtract the lookup-only embedding to obtain the weight proxy <span class="math-i">15{,}723{,}827{,}200</span>.</li>
+<li>Training FLOPs per token at <span class="math-i">T=8{,}192</span> by <a href="#s1">Section 1</a>:
+<span class="math-i">6(15{,}723{,}827{,}200)+7{,}247{,}757{,}312=101{,}590{,}720{,}512</span>,
+about 1.67 times the dense estimate. This excludes routing communication.</li>
+<li>Model states at 16 bytes per parameter (<a href="#s8">Section 8</a>):
+<span class="math-i">16(57{,}115{,}316{,}224)/10^9\approx913.85</span> GB, about 6.0 times the dense model’s 152.8 GB.</li>
 </ul>
 <p>Eight times the FFN parameters cost 1.7 times the compute and six times the memory.</p>
 </div>
@@ -3424,37 +3442,41 @@ The example capacity is 2,560 assignments per expert. Overflow contributions
 are omitted from the expert sum; the residual path remains. Arrows show stages,
 not measured communication volumes.</p>
 </figcaption></figure>
-<p><strong>Load balancing.</strong> Left alone, the router collapses onto a few experts: the experts it favours
-get more gradient, improve, and are favoured more. The Switch Transformer’s auxiliary loss
+<p><strong>Load balancing.</strong> Left alone, the router can collapse onto a few experts: the experts it favours
+get more gradient, improve, and are favoured more. The <a href="https://arxiv.org/pdf/2101.03961" target="_blank" rel="noopener">Switch Transformer</a>’s auxiliary loss
 (Fedus et al. 2022) counters this:</p>
 <div class="math-d">\mathcal{L}_{\text{aux}} = \alpha E \sum_{i=1}^{E} f_i P_i,</div>
-<p>where <span class="math-i">f_i</span> is the fraction of tokens dispatched to expert <span class="math-i">i</span> and <span class="math-i">P_i</span> the mean router
-probability for expert <span class="math-i">i</span> over the batch. At perfect balance <span class="math-i">f_i = P_i = 1/E</span>, the sum is
-<span class="math-i">E \cdot E \cdot (1/E^2) = 1</span> and the loss equals <span class="math-i">\alpha</span> (Switch used <span class="math-i">\alpha = 10^{-2}</span>). The
-count <span class="math-i">f_i</span> is not differentiable, so the gradient flows through <span class="math-i">P_i</span>:
-<span class="math-i">\partial\mathcal{L}_{\text{aux}}/\partial P_i = \alpha E f_i</span>, largest for the busiest experts.</p>
+<p>Here <span class="math-i">f_i</span> is the share of top-1 choices going to expert <span class="math-i">i</span> before capacity
+limits, and <span class="math-i">P_i</span> is its mean router probability. For a top-<span class="math-i">k</span> extension with
+the same scaling, divide each expert’s assignment count by <span class="math-i">kB_{\text{tok}}</span>,
+so the fractions sum to 1. When <span class="math-i">f_i=P_i=1/E</span>, the unweighted score is
+<span class="math-i">E\sum_i f_iP_i=1</span>, giving loss <span class="math-i">\alpha</span> (Switch used <span class="math-i">\alpha=10^{-2}</span>).
+The hard counts are held fixed during backpropagation. Thus
+<span class="math-i">\partial\mathcal{L}_{\text{aux}}/\partial P_i=\alpha E f_i</span>.</p>
 <p><strong>Capacity.</strong> In a capacity-limited router, each expert processes at most
 <span class="math-i">\mathrm{CF}\cdot kB_{\text{tok}}/E</span> assignments from a routing-group batch of
 <span class="math-i">B_{\text{tok}}</span> tokens, where CF is the <strong>capacity factor</strong>. This policy drops
 overflow assignments; tokens with no retained assignment follow the residual
 path. Other routers use dropless dispatch. State the policy before comparing them.</p>
 <div class="worked"><div class="worked-label">Worked example</div><div class="worked-title">An unbalanced router and an overflowing expert</div>
-<p>Load-balancing loss with <span class="math-i">E = 4</span>: <span class="math-i">f = (0.55, 0.15, 0.15, 0.15)</span> and
-<span class="math-i">P = (0.50, 0.167, 0.167, 0.167)</span> give <span class="math-i">E\sum_i f_i P_i = 4 \times (0.275 + 3 \times 0.025) = 1.40</span>,
-against 1.00 at perfect balance. The gradient on <span class="math-i">P_1</span> is proportional to <span class="math-i">f_1 = 0.55</span>, 3.7 times
-that on each of the others, so expert 1 loses probability fastest.</p>
+<p>For top-1 routing with <span class="math-i">E=4</span>, take <span class="math-i">f=(0.55,0.15,0.15,0.15)</span> and
+<span class="math-i">P=(1/2,1/6,1/6,1/6)</span>. Then <span class="math-i">E\sum_i f_iP_i=4(0.275+3(0.025))=1.40</span>
+versus 1.00 at uniform routing. The partial derivative with respect to <span class="math-i">P_1</span>
+is <span class="math-i">0.55/0.15\approx3.7</span> times that for each other expert. Actual logit
+updates also depend on each token’s softmax probabilities
+(<a href="module_05_EN.html#e15">Module 05, Exercise 15</a>).</p>
 <p>Capacity with 8,192 tokens in the whole routing group, <span class="math-i">k = 2</span>, <span class="math-i">E = 8</span> and <span class="math-i">\mathrm{CF} = 1.25</span>:
 <span class="math-i">1.25 \times 2 \times 8{,}192/8 = 2{,}560</span> slots per expert. An expert that attracts 30% of the
 16,384 routed assignments, 4,915 of them, drops <span class="math-i">4{,}915 - 2{,}560 = 2{,}355</span>:
 almost half this expert’s assignments lose its contribution. A token whose other
 selected expert accepts it still receives that other output.</p>
 </div>
-<p>Two later refinements, at concept level. DeepSeek-V3 balances load largely without an auxiliary
-loss: a per-expert bias is added to the routing scores for the top-<span class="math-i">k</span> selection only (not to the
-weights that combine the outputs), lowered after each step for overloaded experts and raised for
-idle ones, so balancing no longer pulls against the language-modelling gradient. DeepSeekMoE splits
-experts into many smaller ones, routing each token to more of them, and adds shared experts that
-every token passes through, so common knowledge need not be copied into every expert.</p>
+<p><a href="https://arxiv.org/pdf/2412.19437" target="_blank" rel="noopener">DeepSeek-V3</a> adjusts a per-expert bias
+for top-<span class="math-i">k</span> selection without adding it to the weights that combine outputs.
+After each step it lowers the bias for overloaded experts and raises it for
+underused ones. It also keeps a small auxiliary loss to limit extreme imbalance
+within an individual sequence. DeepSeekMoE uses more, smaller experts and adds
+shared experts used by every token, so the model can learn common features once.</p>
 <p><strong>When MoE pays.</strong> Compare measured active arithmetic, all-expert storage
 and routing communication. Mixtral 8x7B’s published counts are 46.7B total and
 12.9B active; DeepSeek-V3’s are 671B and 37B. Active count alone does not predict
@@ -3535,10 +3557,13 @@ gradient’s sign keeps changing. One gradient of <span class="math-i">10^{-2}</
 <li><span class="math-i">\beta_2 = 0.999</span>: <span class="math-i">v = 0.999 \times 10^{-6} + 0.001 \times 10^{-4} = 1.099 \times 10^{-6}</span>, <span class="math-i">\sqrt{v} = 1.048 \times 10^{-3}</span>, and the step is <span class="math-i">\eta\,m/\sqrt{v} = 0.954\,\eta</span>.</li>
 <li><span class="math-i">\beta_2 = 0.95</span>: <span class="math-i">v = 0.95 \times 10^{-6} + 0.05 \times 10^{-4} = 5.95 \times 10^{-6}</span>, <span class="math-i">\sqrt{v} = 2.44 \times 10^{-3}</span>, and the step is <span class="math-i">0.410\,\eta</span>.</li>
 </ul>
-<p>If the gradient stays ten times larger, <span class="math-i">v_t = 10^{-4} - 0.99 \times 10^{-4}\,\beta_2^{\,t}</span>
-reaches half its new level when <span class="math-i">\beta_2^{\,t} = 0.505</span>: after 14 steps at 0.95, 683 at 0.999.
-Meanwhile <span class="math-i">m</span> catches up within about 20 steps, so at 0.999 the step grows to <span class="math-i">5.1\,\eta</span> at step
-19 and is still <span class="math-i">1.9\,\eta</span> after 300 steps; at 0.95 it never exceeds <span class="math-i">1.1\,\eta</span>.</p>
+<p>Now suppose the gradient remains <strong>fixed at</strong> <span class="math-i">+10^{-2}</span>, starting from
+<span class="math-i">m_0=0</span>. Then <span class="math-i">m_t=10^{-2}(1-0.9^t)</span> and
+<span class="math-i">v_t=10^{-4}(1-0.99\beta_2^t)</span>. The second moment reaches at least half
+its new level when <span class="math-i">\beta_2^t\le0.5/0.99</span>, first at step 14 for 0.95 and
+step 683 for 0.999. Ignoring decay, epsilon and bias corrections, the step at
+0.999 peaks near <span class="math-i">5.1\,\eta</span> at step 19 and is still <span class="math-i">1.9\,\eta</span> at step 300.
+At 0.95 it never exceeds <span class="math-i">1.1\,\eta</span>. Changing signs would alter the first moment.</p>
 </div>
 <p><strong>The <span class="math-i">\epsilon</span>.</strong> When a parameter’s gradient RMS falls towards <span class="math-i">\epsilon</span> (large or deep
 models, late in training), the denominator <span class="math-i">\sqrt{\hat{v}} + \epsilon</span> is dominated by <span class="math-i">\epsilon</span>
@@ -3548,12 +3573,15 @@ default.</p>
 <p><strong>Weight decay as a timescale.</strong> Decoupled decay multiplies each decayed weight by
 <span class="math-i">(1 - \eta\lambda)</span> every step, so a weight forgets its value over about <span class="math-i">1/(\eta\lambda)</span> steps,
 a time to compare with the length of the run.</p>
-<div class="worked"><div class="worked-label">Worked example</div><div class="worked-title">How many times a run forgets its weights</div>
-<p><span class="math-i">\eta = 3 \times 10^{-4}</span> and <span class="math-i">\lambda = 0.1</span> give <span class="math-i">1/(\eta\lambda) = 33{,}333</span> steps. The
-case-study plan has 508,626 steps, 15 timescales at the peak rate; integrated over the decaying
-schedule below (whose mean rate is 55% of the peak) it is 8.4, and decay alone shrinks the
-initial weights by <span class="math-i">e^{-8.4} = 2 \times 10^{-4}</span>. Lab 2’s <span class="math-i">\eta = 3 \times 10^{-3}</span> gives 3,333
-steps, longer than its 600-step run: there weight decay barely acts.</p>
+<div class="worked"><div class="worked-label">Worked example</div><div class="worked-title">How much decay alone shrinks a weight</div>
+<p>At <span class="math-i">\eta=3\times10^{-4}</span> and <span class="math-i">\lambda=0.1</span> the timescale is
+<span class="math-i">1/(\eta\lambda)\approx33{,}333</span> steps. The rounded 508,626-step plan spans
+about 15 such timescales at the peak. Including warmup and cosine decay, the
+mean learning rate is about 55% of peak. Ignoring gradient updates, the
+multiplier on an initial decayed weight is
+<span class="math-i">\prod_t(1-\lambda\eta_t)\approx\exp(-\lambda\sum_t\eta_t)\approx e^{-8.4}\approx2.25\times10^{-4}</span>.
+In Lab 2 the peak is <span class="math-i">\eta=3\times10^{-3}</span>, but the full run is only 600 steps.
+Its schedule leaves about 91% of the initial weight under decay alone.</p>
 </div>
 <h3>The learning rate and its schedule</h3>
 <p>The peak learning rate is the most important number in the run. It is set from a sweep at small
@@ -3572,14 +3600,14 @@ region it never leaves (<a href="#lab3">Lab 3</a> shows a version of this).</p>
 \eta_{\max}\, t/T_w, &amp; t &lt; T_w,\\[4pt]
 \eta_{\min} + \tfrac{1}{2}(\eta_{\max} - \eta_{\min})\left(1 + \cos\dfrac{\pi(t - T_w)}{T - T_w}\right), &amp; t \ge T_w.
 \end{cases}</div>
-<p>Its weakness is <span class="math-i">T</span>: the horizon is fixed before the run starts. A run stopped early has not
-decayed, and a run extended has already decayed.</p>
-<p><strong>Warmup-stable-decay (WSD)</strong> warms up, holds the peak for most of the run, then decays over the
-last 10–20% of steps to near zero. It matches cosine at the same budget (Hägele et al. 2024;
-MiniCPM popularised it) and removes the horizon: the run can be extended, or a decay branched from
-any stable-phase checkpoint, so one run yields models for several budgets. The loss falls sharply
-during the decay. That drop is noise being averaged out as the steps shrink, not new knowledge
-being learned, which is why a WSD run looks worse than a cosine run until its last stretch.</p>
+<p>Its weakness is <span class="math-i">T</span>: the horizon is fixed before the run starts. A run stopped early has not completed its decay, and a run extended has already decayed.</p>
+<p><strong>Warmup-stable-decay (WSD)</strong> warms up, holds the peak for most of the run,
+then decays towards zero, for example over the last 10–20% of steps.
+<a href="https://arxiv.org/pdf/2405.18392" target="_blank" rel="noopener">Hägele et al. (2024)</a> report results competitive with cosine in their experiments.
+The stable phase can be extended, or a decay branched from a stable-phase
+checkpoint, so one run supports several budgets. Loss can fall sharply as the
+step size and the effect of gradient noise decrease. Compare checkpoints after
+matched cooldowns before drawing conclusions from their loss curves.</p>
 <figure class="fig" id="fig-08-9"><div class="fig-svg"><svg xmlns:xlink="http://www.w3.org/1999/xlink" width="720" height="309.6" viewBox="0 0 720 309.6" xmlns="http://www.w3.org/2000/svg" version="1.1">
  <defs>
   <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
@@ -3936,10 +3964,12 @@ WSD with its last 20% decaying linearly to zero, and a constant rate without
 warmup. Warmup ends at step 500. These are schedules, not measured loss curves.</p>
 </figcaption></figure>
 <div class="worked"><div class="worked-label">Worked example</div><div class="worked-title">The case-study schedule</div>
-<p>The global batch is 480 sequences of 8,192 tokens, <span class="math-i">3{,}932{,}160</span> tokens per step, close to Llama
-2’s 4M. The 2T-token plan is therefore <span class="math-i">2 \times 10^{12}/3{,}932{,}160 = 508{,}626</span> steps. Warmup
-lasts 2,000 steps (0.4% of the run) up to a peak of <span class="math-i">3 \times 10^{-4}</span>, then cosine decays to
-<span class="math-i">3 \times 10^{-5}</span>:</p>
+<p>A full global batch of 480 sequences of 8,192 tokens contains <span class="math-i">3{,}932{,}160</span>
+tokens. The budget corresponds to <span class="math-i">2\times10^{12}/3{,}932{,}160\approx508{,}626.30</span>
+batches. The example schedule uses 508,626 <strong>full steps</strong>, ending 1,187,840
+tokens short of 2T. An exact budget would require a partial final batch.
+Warm up for 2,000 steps (about 0.4% of the run) to <span class="math-i">3\times10^{-4}</span>, then
+decay to <span class="math-i">3\times10^{-5}</span>.</p>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -3961,7 +3991,7 @@ lasts 2,000 steps (0.4% of the run) up to a peak of <span class="math-i">3 \time
 </tr>
 <tr>
 <td>127,000</td>
-<td>a quarter of the way through the decay</td>
+<td>about a quarter of the way through the decay</td>
 <td><span class="math-i">2.61 \times 10^{-4}</span></td>
 </tr>
 <tr>
@@ -3971,8 +4001,8 @@ lasts 2,000 steps (0.4% of the run) up to a peak of <span class="math-i">3 \time
 </tr>
 <tr>
 <td>381,000</td>
-<td>three quarters of the way through the decay</td>
-<td><span class="math-i">7.0 \times 10^{-5}</span></td>
+<td>about three quarters of the way through the decay</td>
+<td><span class="math-i">7.01 \times 10^{-5}</span></td>
 </tr>
 <tr>
 <td>508,626</td>
@@ -4017,8 +4047,12 @@ on a batch of <span class="math-i">B</span> tokens, where <span class="math-i">\
 <span class="math-i">\boldsymbol{\Sigma}/B</span>. Expanding to second order and averaging over batches, using
 <span class="math-i">\mathbb{E}[\hat{\mathbf{G}}^\top\mathbf{H}\hat{\mathbf{G}}] = \mathbf{G}^\top\mathbf{H}\mathbf{G} + \operatorname{tr}(\mathbf{H}\boldsymbol{\Sigma})/B</span>:</p>
 <div class="math-d">\mathbb{E}[\Delta L] = -\eta\,\lVert\mathbf{G}\rVert^2 + \tfrac{1}{2}\eta^2\left(\mathbf{G}^\top\mathbf{H}\mathbf{G} + \frac{\operatorname{tr}(\mathbf{H}\boldsymbol{\Sigma})}{B}\right).</div>
-<p>Setting the derivative with respect to <span class="math-i">\eta</span> to zero gives the best step size and the best
-change of loss per step:</p>
+<p>For this local calculation assume <span class="math-i">\mathbf{G}^\top\mathbf{H}\mathbf{G}&gt;0</span>
+and <span class="math-i">\operatorname{tr}(\mathbf{H}\boldsymbol{\Sigma})&gt;0</span>. These conditions
+make the expected change a convex quadratic in the step size and give a
+positive noise scale. The inverse-batch covariance is itself an assumption,
+since neighbouring tokens can be correlated. Setting the derivative with
+respect to <span class="math-i">\eta</span> to zero gives</p>
 <div class="math-d">\eta^\ast = \frac{\lVert\mathbf{G}\rVert^2}{\mathbf{G}^\top\mathbf{H}\mathbf{G} + \operatorname{tr}(\mathbf{H}\boldsymbol{\Sigma})/B},
 \qquad
 \Delta L_{\text{opt}}(B) = -\frac{1}{2}\,\frac{\lVert\mathbf{G}\rVert^4}{\mathbf{G}^\top\mathbf{H}\mathbf{G} + \operatorname{tr}(\mathbf{H}\boldsymbol{\Sigma})/B} = \frac{\Delta L_{\max}}{1 + B_{\text{noise}}/B},</div>
@@ -4026,9 +4060,8 @@ change of loss per step:</p>
 what an infinite batch would achieve, and the <strong>gradient noise scale</strong> is</p>
 <div class="math-d">B_{\text{noise}} = \frac{\operatorname{tr}(\mathbf{H}\boldsymbol{\Sigma})}{\mathbf{G}^\top\mathbf{H}\mathbf{G}} \;\approx\; \frac{\operatorname{tr}\boldsymbol{\Sigma}}{\lVert\mathbf{G}\rVert^2},</div>
 <p>simplified when <span class="math-i">\mathbf{H}</span> is close to a multiple of the identity. (McCandlish et al. write
-<span class="math-i">\epsilon</span> for the learning rate; <span class="math-i">\eta</span> avoids a clash with Adam’s <span class="math-i">\epsilon</span>.) Each step at batch
-<span class="math-i">B</span> makes a fraction <span class="math-i">1/(1 + B_{\text{noise}}/B)</span> of the best possible progress, so reaching a
-given loss takes</p>
+<span class="math-i">\epsilon</span> for the learning rate; <span class="math-i">\eta</span> avoids a clash with Adam’s <span class="math-i">\epsilon</span>.) In this local model an optimally tuned step at batch
+<span class="math-i">B</span> makes a fraction <span class="math-i">1/(1 + B_{\text{noise}}/B)</span> of the progress of an infinite batch. If we treat that scale as constant along a common trajectory, reaching a given loss takes</p>
 <div class="math-d">S = S_{\min}\left(1 + \frac{B_{\text{noise}}}{B}\right) \text{ steps}, \qquad
 D = SB = D_{\min}\left(1 + \frac{B}{B_{\text{noise}}}\right) \text{ tokens},</div>
 <p>with <span class="math-i">D_{\min} = S_{\min}B_{\text{noise}}</span>. (McCandlish et al. write <span class="math-i">E</span> for examples; <span class="math-i">D</span> keeps
@@ -4036,9 +4069,9 @@ this module’s symbol for tokens, because <span class="math-i">E</span> is the 
 Multiplying the two excesses,
 <span class="math-i">(S/S_{\min} - 1)(D/D_{\min} - 1) = (B_{\text{noise}}/B)(B/B_{\text{noise}}) = 1</span>: a hyperbola
 that trades steps against tokens. At the <strong>critical batch size</strong>
-<span class="math-i">B_{\text{crit}} = B_{\text{noise}}</span> both are twice their minimum. <span class="math-i">B_{\text{noise}}</span> grows as the
-loss falls, because the mean gradient shrinks faster than its noise, which is the case for ramping
-the batch up during a run.</p>
+<span class="math-i">B_{\text{crit}} = B_{\text{noise}}</span> both are twice their minimum. In practice <span class="math-i">B_{\text{noise}}</span> can rise as the loss falls, motivating a batch ramp.
+<a href="https://arxiv.org/pdf/1812.06162" target="_blank" rel="noopener">McCandlish et al.</a> use it as a rough predictor
+of the useful batch size. Measure its evolution before changing the schedule.</p>
 <div class="worked"><div class="worked-label">Worked example</div><div class="worked-title">Steps and tokens around a 2M-token noise scale</div>
 <p>With <span class="math-i">B_{\text{noise}} = 2\text{M}</span> tokens, <span class="math-i">S/S_{\min} = 1 + 2\text{M}/B</span> and
 <span class="math-i">D/D_{\min} = 1 + B/2\text{M}</span>:</p>
@@ -5299,16 +5332,15 @@ print(f&quot;fp32 after update:  {(w_fp32 + update).item():.11f}&quot;)   # move
 bf16 after update:  0.02001953125
 fp32 after update:  0.02002999932
 </code></pre></div>
-<p><strong>fp16 and loss scaling.</strong> fp16 is more precise than bf16 but its range is narrow:
-gradients below about half its smallest subnormal round to zero; some kernels
-also flush subnormals. Attention scores or activations above 65,504 overflow to
-infinity. Loss scaling (Micikevicius et al. 2018) multiplies the loss by a <strong>loss scale</strong> <span class="math-i">s</span>
-before the backward pass, so every gradient is <span class="math-i">s</span> times larger and representable, and divides by
-<span class="math-i">s</span> before the update. Dynamic scaling finds <span class="math-i">s</span> automatically: on an inf or NaN in the gradients
-it halves <span class="math-i">s</span> and skips the step, and after a run of clean steps (2,000 in PyTorch’s default) it
-doubles <span class="math-i">s</span>. bf16 has fp32’s exponent width and typical recipes avoid fp16-style
-loss scaling, which is a main reason
-modern runs are more stable than the fp16 runs before them.</p>
+<p><strong>fp16 and loss scaling.</strong> With round-to-nearest, an fp16 gradient smaller
+in magnitude than half the smallest subnormal rounds to zero. Some kernels
+also flush subnormals. At the other end, fp16’s largest finite value is 65,504.
+<a href="https://docs.pytorch.org/docs/2.9/amp.html" target="_blank" rel="noopener">Loss scaling</a> multiplies the loss by
+<span class="math-i">s</span> before backward, scaling gradients by <span class="math-i">s</span>. Larger scales reduce underflow
+but can cause overflow. Unscale by dividing by <span class="math-i">s</span> before gradient clipping or
+the optimiser update. A typical dynamic scaler halves <span class="math-i">s</span> and skips the update
+on nonfinite gradients, then doubles <span class="math-i">s</span> after 2,000 consecutive successful
+steps. The wider exponent range of bf16 often makes scaling unnecessary.</p>
 <div class="worked"><div class="worked-label">Worked example</div><div class="worked-title">A gradient rescued by loss scaling</div>
 <p>A gradient of <span class="math-i">2 \times 10^{-8}</span> is below fp16’s smallest subnormal, <span class="math-i">2^{-24} = 5.96 \times 10^{-8}</span>,
 and below half of it, so it rounds to 0. With <span class="math-i">s = 65{,}536 = 2^{16}</span> it is computed as
@@ -5326,22 +5358,17 @@ and the optimiser stay in higher precision. It works with care; it is not yet a 
 <p>Clipping by global norm rescales the whole gradient, over all parameters together, when its norm
 exceeds a threshold <span class="math-i">c</span>, usually 1.0:</p>
 <div class="math-d">\mathbf{g} \leftarrow \mathbf{g}\cdot\min\left(1, \frac{c}{\lVert\mathbf{g}\rVert_2}\right).</div>
-<p>A global norm of 4.0 with <span class="math-i">c = 1.0</span> multiplies every gradient entry by 0.25 and keeps the
-direction. Log the fraction of clipped steps. Clipping should act on spikes; a run that clips most
-of its steps runs at a lower effective learning rate than its schedule says, and is hiding a
-problem.</p>
+<p>Leave a zero gradient unchanged. A global norm of 4.0 with <span class="math-i">c = 1.0</span> scales every entry by 0.25, preserving direction. Under plain SGD this also scales the step by 0.25. With AdamW, both moment estimates depend on the clipped gradients, so the update need not shrink by the same factor. Log the fraction of clipped steps and the distribution of pre-clipping norms.</p>
 <h3>z-loss</h3>
 <p>Cross-entropy depends only on differences between logits. For logits <span class="math-i">\mathbf{z}</span> and target <span class="math-i">y</span>
-the loss is <span class="math-i">-z_y + \log Z</span> with <span class="math-i">Z = \sum_j e^{z_j}</span>; adding a constant <span class="math-i">c</span> to every logit adds
-<span class="math-i">c</span> to both terms, and they cancel. Nothing in the loss pins the overall level of the logits, so it
+the loss is <span class="math-i">-z_y + \log Z</span> with <span class="math-i">Z = \sum_j e^{z_j}</span>; adding a constant <span class="math-i">c</span> to every logit changes the first term by <span class="math-i">-c</span> and the second by <span class="math-i">+c</span>, so the changes cancel. Nothing in the loss pins the overall level of the logits, so it
 can drift, and large logits lose precision in bf16; unstable exponential implementations can also overflow. The <strong>z-loss</strong> pulls
 <span class="math-i">\log Z</span> towards 0. Using <span class="math-i">\partial\log Z/\partial z_j = e^{z_j}/Z</span>:</p>
 <div class="math-d">\mathcal{L}_z = 10^{-4}\,(\log Z)^2, \qquad
 \frac{\partial \mathcal{L}_z}{\partial z_j} = 2\cdot 10^{-4}\,\log Z\,\frac{\partial \log Z}{\partial z_j} = 2\cdot10^{-4}\,\log Z\;\softmax(\mathbf{z})_j.</div>
 <div class="worked"><div class="worked-label">Worked example</div><div class="worked-title">What a drifted logit costs in bf16</div>
 <p>A logit of 30 lies in <span class="math-i">[16, 32)</span>, where the bf16 spacing is <span class="math-i">16 \times 2^{-7} = 0.125</span>: logits near
-30 move in steps of 0.125, each changing a probability ratio by <span class="math-i">e^{0.125} = 1.13</span>. Near 4–8 the
-spacing is <span class="math-i">4 \times 2^{-7} = 0.031</span>. With <span class="math-i">\log Z = 30</span> and the coefficient <span class="math-i">10^{-4}</span>, z-loss adds
+30 move in steps of 0.125, each changing a probability ratio by <span class="math-i">e^{0.125} = 1.13</span>. In <span class="math-i">[4,8)</span> the spacing is <span class="math-i">4 \times 2^{-7} = 0.03125</span>. With <span class="math-i">\log Z = 30</span> and the coefficient <span class="math-i">10^{-4}</span>, z-loss adds
 <span class="math-i">2 \times 10^{-4} \times 30 = 6 \times 10^{-3}</span> times <span class="math-i">\softmax(\mathbf{z})_j</span> to each logit’s
 gradient: a steady pull back towards <span class="math-i">\log Z = 0</span> that cross-entropy alone never applies.</p>
 </div>
@@ -5416,28 +5443,23 @@ logits, so it is blind to a shift of all of them.</p>
 <p>A run clips 95% of its steps. What does that tell you?</p>
 </div>
 <details class="answer"><summary>Show answer</summary><div class="details-body">
-<p>The effective learning rate is being set by the clip threshold rather than the schedule, and
-something (the learning rate, the data, a layer) is persistently producing large gradients. Find
-it; do not raise the threshold.</p>
+<p>Almost every gradient exceeds the chosen threshold. Check how the loss is normalised, whether gradients are unscaled before clipping, and which batches or layers contribute most. Compare actual update norms before changing the threshold. The clipping fraction alone cannot tell us the effective AdamW step size.</p>
 </div></details>
 <span class="section-anchor" id="s8"></span>
 <div class="section-header" data-sec="s8"><span class="section-num">8</span><h2>Memory accounting</h2></div>
 <div class="sec-meta">≈ 14 min read</div>
-<p>Whether a configuration fits on a GPU is a calculation, not a trial. A training step needs memory
+<p>Estimate the memory budget first, then measure the peak on the intended hardware. A training step needs memory
 for four things: the model states (weights, gradients, optimiser states), the activations kept for
-the backward pass, the logits, and the buffers around them. This section counts each for the case
-study. Units, stated once: GB means <span class="math-i">10^9</span> bytes and GiB <span class="math-i">2^{30}</span> bytes; the module uses GB and
+the backward pass, the logits, and the buffers around them. We estimate the first three and leave room for buffers. Units, stated once: GB means <span class="math-i">10^9</span> bytes and GiB <span class="math-i">2^{30}</span> bytes; the module uses GB and
 gives GiB beside a figure that recurs in other modules.</p>
 <h3>Model states: 16 bytes per parameter</h3>
 <p>Two derivations reach the same number. (a) bf16 mixed precision with Adam: bf16 weights 2 + bf16
 gradients 2 + fp32 master weights 4 + Adam’s first moment 4 + Adam’s second moment 4 = 16 bytes.
 (b) PyTorch autocast with fp32 parameters: fp32 weights 4 + fp32 gradients 4 + <span class="math-i">\mathbf{m}</span> 4 +
-<span class="math-i">\mathbf{v}</span> 4 = 16, with bf16 copies of the weights made on the fly. The variants: fp32 gradients
-or gradient-accumulation buffers add 2 (18 bytes); 8-bit optimiser states give
-2 + 2 + 4 + 1 + 1 = 10; plain SGD with momentum keeps 4 bytes of state instead of Adam’s 8. The
+<span class="math-i">\mathbf{v}</span> 4 = 16, with bf16 copies of the weights made on the fly. In (a), replacing the bf16 gradient with fp32 adds 2 (18 bytes). A separate fp32 accumulation buffer kept alongside bf16 gradients adds 4 (20 bytes). With two 8-bit moments, (a) takes 2 + 2 + 4 + 1 + 1 = 10 bytes before quantisation metadata. Plain SGD with momentum keeps 4 bytes of state instead of Adam’s 8. The
 ZeRO paper writes the rule as <span class="math-i">2 + 2 + K</span> with <span class="math-i">K = 12</span>.</p>
 <div class="worked"><div class="worked-label">Worked example</div><div class="worked-title">The case study’s model states</div>
-<p><span class="math-i">16 \times 9.551 \times 10^9 = 152.8</span> GB (142.3 GiB): bf16 weights and gradients 19.1 GB each, and
+<p><span class="math-i">16N/10^9 \approx 152.8</span> GB (142.3 GiB): bf16 weights and gradients 19.1 GB each, and
 38.2 GB each for the fp32 master weights and the two Adam moments. No single 80 GB GPU holds it,
 before a single activation.</p>
 </div>
@@ -5487,20 +5509,20 @@ dropout, in bf16, per token per layer:</p>
 </tr>
 </tbody>
 </table></div>
-<p>For the case study that is <span class="math-i">12 \times 4{,}096 + 4 \times 1{,}024 + 6 \times 15{,}360 = 145{,}408</span>
-bytes, or <span class="math-i">35.5d</span>. Implementations differ by perhaps 20%, depending on what they fuse or
-recompute; Korthikanti et al. (2023) count <span class="math-i">34sbh</span> bytes (<span class="math-i">s</span> the sequence length, <span class="math-i">b</span> the batch,
-<span class="math-i">h</span> the width) for the original GPT block, whose dropout masks and GELU give different terms and a
-similar total.</p>
+<p>For the case study the total is <span class="math-i">12(4096)+4(1024)+6(15360)=145{,}408</span>
+bytes per token per layer, or <span class="math-i">35.5d</span>. This assumes a shared projection
+input and the listed saved tensors. Fused kernels may save fewer intermediates,
+while retaining extra activation outputs or using fp32 can raise the cost.
+Small terms such as attention log-normalisers are omitted.</p>
 <p>Without FlashAttention the softmax probabilities add <span class="math-i">2n_hT^2</span> bytes per layer, more with dropout
 masks: the <span class="math-i">T^2</span> term that FlashAttention removes by recomputing them blockwise in the backward
 pass. The <strong>logits</strong> add <span class="math-i">T \times V \times 4</span> bytes in fp32 for the loss, often the largest
 single tensor in the step; chunked or fused cross-entropy computes the loss without materialising
 them all.</p>
 <div class="worked"><div class="worked-label">Worked example</div><div class="worked-title">Activations and logits for one 8,192-token sequence</div>
-<p>Activations: <span class="math-i">145{,}408 \times 8{,}192 \times 36 = 42.9</span> GB, 1.19 GB per layer. Logits in fp32:
-<span class="math-i">8{,}192 \times 152{,}064 \times 4 = 4.98</span> GB. Without FlashAttention the bf16 attention
-probabilities alone would be <span class="math-i">2 \times 32 \times 8{,}192^2 = 4.29</span> GB per layer, 155 GB for 36
+<p>Activations: <span class="math-i">145{,}408(8{,}192)(36)/10^9\approx42.9</span> GB, 1.19 GB per layer. Logits in fp32:
+<span class="math-i">8{,}192(152{,}064)(4)/10^9\approx4.98</span> GB. Without FlashAttention the bf16 attention
+probabilities alone would be <span class="math-i">2(32)(8{,}192)^2/10^9\approx4.29</span> GB per layer, 155 GB for 36
 layers.</p>
 </div>
 <h3>Activation checkpointing</h3>
@@ -5512,13 +5534,15 @@ more. <strong>Selective</strong> checkpointing recomputes only the cheap, memory
 scores and activation functions. Checkpointing a segment every <span class="math-i">\sqrt{L}</span> layers (Chen et al.
 2016) gives <span class="math-i">O(\sqrt{L})</span> memory for the same one extra forward pass.</p>
 <div class="worked"><div class="worked-label">Worked example</div><div class="worked-title">Full checkpointing for the case study</div>
-<p>Stored layer inputs: <span class="math-i">2 \times 4{,}096 \times 8{,}192 \times 36 = 2.42</span> GB. One layer recomputed
+<p>Stored layer inputs: <span class="math-i">2(4{,}096)(8{,}192)(36)/10^9\approx2.42</span> GB. One layer recomputed
 at a time: 1.19 GB. Together 3.61 GB instead of 42.9 GB, for a third more compute.</p>
 </div>
-<p>The rest of the memory goes to communication buffers, temporary workspaces and allocator
-fragmentation; leave 5–10% headroom. Offloading the optimiser states to CPU memory (ZeRO-Offload)
-is a slow escape hatch. Inference, for contrast, needs only the bf16 weights, 2 bytes per
-parameter (19.1 GB for the case study), plus the KV cache (<a href="module_10_EN.html#s3">Module 10</a>).</p>
+<p>Allow for communication buffers, temporary workspaces and fragmentation.
+A 5–10% reserve is a starting assumption to check by measurement. Moving
+optimiser states to CPU memory can save GPU capacity at the cost of transfers.
+Inference with bf16 weights requires 2 bytes per parameter (19.1 GB here)
+plus the KV cache (<a href="module_10_EN.html#s3">Module 10</a>), live activations
+and runtime workspaces.</p>
 <figure class="fig" id="fig-08-12"><div class="fig-svg"><svg xmlns:xlink="http://www.w3.org/1999/xlink" width="720" height="331.2" viewBox="0 0 720 331.2" xmlns="http://www.w3.org/2000/svg" version="1.1">
  <defs>
   <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
@@ -5976,10 +6000,11 @@ line at 80 GB. A second bar shows the same step with full activation checkpointi
 3.6 GB). Both bars overflow the line, the motivation for <a href="#s9">Section 9</a>.</p>
 </figcaption></figure>
 <div class="worked"><div class="worked-label">Worked example</div><div class="worked-title">Lab 2’s model, for scale</div>
-<p><span class="math-i">5.8\text{M} \times 16</span> bytes <span class="math-i">= 93</span> MB of model states (the lab runs in fp32 on a CPU, variant
-(b) without the bf16 copies). Its activations for a batch of <span class="math-i">16 \times 256</span> tokens, counted as
-above at 4 bytes per value, are about 0.4 GB, and its logits 67 MB. A laptop holds that easily,
-which is why <a href="#lab2">Lab 2</a> can skip every technique in this section.</p>
+<p>For the CPU fp32 version of <a href="#lab2">Lab 2</a>, 5,795,072 parameters at 16 bytes
+each take about 93 MB of model states. For <span class="math-i">16\times256</span> tokens, doubling the
+bf16 saved-tensor estimate gives about 0.40 GB. The logits take 67 MB.
+An implementation materialising one fp32 attention probability tensor per
+layer would add about 0.20 GB across the six layers.</p>
 </div>
 <div class="check"><div class="check-label">Check your understanding</div>
 <p>Where do the 16 bytes per parameter go in bf16 mixed precision with Adam?</p>
@@ -5992,15 +6017,16 @@ Adam’s two moments.</p>
 <p>Why does activation checkpointing cost about a third more compute rather than double?</p>
 </div>
 <details class="answer"><summary>Show answer</summary><div class="details-body">
-<p>Only the forward pass is repeated: <span class="math-i">2N</span> of the <span class="math-i">6N</span> FLOPs per token, so training costs <span class="math-i">8N</span>
-instead of <span class="math-i">6N</span>.</p>
+<p>Approximate the backward pass as twice the forward cost. Repeating one
+forward pass takes the total from three to four forward equivalents, or
+from <span class="math-i">6N</span> to <span class="math-i">8N</span> per token in the weight-only shortcut. Checkpointing
+just the transformer blocks can cost less if the output head is not repeated.</p>
 </div></details>
 <span class="section-anchor" id="s9"></span>
 <div class="section-header" data-sec="s9"><span class="section-num">9</span><h2>Data parallelism, ZeRO and FSDP</h2></div>
 <div class="sec-meta">≈ 16 min read</div>
-<p>The case study’s 152.8 GB of model states fit no GPU, and the 84,500 GPU-hours of the 2T-token
-plan must be spent in weeks, not years. Both problems are solved by spreading one model’s training
-over many GPUs. This section does it the simplest way, by replicating or sharding the model
+<p>The case study’s 152.8 GB of model states exceed one 80 GB allocation, and the 84,500 GPU-hours of the 2T-token
+plan must be spent in weeks, not years. Parallelism can address both constraints. This section does it the simplest way, by replicating or sharding the model
 states; <a href="#s10">Section 10</a> splits the layers themselves.</p>
 <h3>Data parallelism and the ring all-reduce</h3>
 <div class="callout tip"><div class="callout-label">Tip — Systems refresher</div>
@@ -6009,17 +6035,19 @@ states; <a href="#s10">Section 10</a> splits the layers themselves.</p>
 <p>In <strong>data parallelism</strong> every GPU holds the whole model and processes a slice of the global
 batch. The gradients are averaged across GPUs by an <strong>all-reduce</strong> before the update, so the
 weights stay identical everywhere. Its limit is that every GPU needs the whole model.</p>
-<p>The all-reduce is usually a ring. Arrange the <span class="math-i">N_d</span> GPUs in a ring and split the buffer of <span class="math-i">S</span>
+<p>Consider a ring implementation. Arrange the <span class="math-i">N_d</span> GPUs in a ring and split the buffer of <span class="math-i">S</span>
 bytes into <span class="math-i">N_d</span> chunks. In the <strong>reduce-scatter</strong> phase, at each of <span class="math-i">N_d - 1</span> steps every GPU
 sends one chunk of <span class="math-i">S/N_d</span> bytes to its neighbour and adds the chunk it receives to its own copy;
 each GPU forwards the chunk it has just added to, so after <span class="math-i">N_d - 1</span> steps each holds one chunk
 summed over all GPUs. In the <strong>all-gather</strong> phase, <span class="math-i">N_d - 1</span> more steps pass the summed chunks
 around until every GPU has all of them. Each GPU sends, and receives,</p>
 <div class="math-d">2(N_d - 1)\,\frac{S}{N_d} = \frac{2(N_d - 1)}{N_d}\,S \;\longrightarrow\; 2S \quad (N_d \to \infty).</div>
-<p>All links work at once, so with per-GPU link bandwidth <span class="math-i">\mathrm{BW}</span> the time is about
-<span class="math-i">2S/\mathrm{BW}</span>, almost independent of the number of GPUs; only the number of steps, and with it
-the latency, grows with <span class="math-i">N_d</span>. Frameworks split the gradients into buckets and reduce each bucket
-as soon as the backward pass has produced it, hiding most of the time behind computation.</p>
+<p>For a full-duplex ring with one-way rate <span class="math-i">\mathrm{BW}</span> per GPU and latency
+<span class="math-i">\alpha</span> per round, a simple estimate is
+<span class="math-i">2(N_d-1)\alpha+2(N_d-1)S/(N_d\,\mathrm{BW})</span>. The bandwidth term approaches
+<span class="math-i">2S/\mathrm{BW}</span>, while latency grows with the number of rounds. Frameworks
+can reduce buckets of gradients as soon as they are ready, overlapping
+some communication with backward computation.</p>
 <figure class="fig" id="fig-08-14"><div class="fig-svg"><svg xmlns="http://www.w3.org/2000/svg" width="720" height="448" viewBox="0 0 720 448" font-family="DM Sans, Microsoft YaHei, system-ui, sans-serif">
 <defs><marker id="fig-08-14__arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" fill="#475569"/></marker></defs>
 <text x="360" y="25" font-size="17" fill="#1A2E4A" text-anchor="middle">Ring all-reduce: four GPUs, four equal chunks</text>
@@ -6078,15 +6106,20 @@ chunk and contributing GPU ranks after each of three steps; the all-gather
 table lists fully summed chunks known after each of three steps. Every GPU
 sends six quarter-sized chunks, totalling <span class="math-i">1.5S</span> bytes for an <span class="math-i">S</span>-byte gradient.</p>
 </figcaption></figure>
-<p>The bandwidths to reason with (typical as of 2026): inside an 8-GPU H100 node, NVLink gives about
-450 GB/s per direction per GPU (900 GB/s both ways); between nodes, InfiniBand or RoCE gives about
-50 GB/s per GPU (400 Gb/s). The factor of nine between them shapes every layout.</p>
+<p>Assume 450 GB/s in each direction per GPU within an eight-GPU node
+(900 GB/s bidirectional aggregate) and 50 GB/s per GPU between nodes
+(400 Gb/s). These are illustrative rates. An individual peer connection
+or a contended collective may achieve less than aggregate injection bandwidth.</p>
 <div class="worked"><div class="worked-label">Worked example</div><div class="worked-title">The gradient all-reduce for plain data parallelism</div>
-<p>The case study’s bf16 gradients are <span class="math-i">S = 2 \times 9.551 \times 10^9 = 19.1</span> GB. Inside one node
-(<span class="math-i">N_d = 8</span>) each GPU sends <span class="math-i">2 \times 7/8 \times 19.1 = 33.4</span> GB, 0.074 s at 450 GB/s. Across 80
-GPUs at 50 GB/s each sends <span class="math-i">2 \times 79/80 \times 19.1 = 37.7</span> GB, 0.75 s, against about 7.5 s of
-compute per optimiser step in the 2T-token plan (<a href="#s10">Section 10</a>). The communication could be
-hidden; the memory could not, since every GPU would need all 152.8 GB.</p>
+<p>The case study’s bf16 gradients occupy <span class="math-i">S=2N\approx19.1\times10^9</span> bytes.
+With <span class="math-i">N_d=8</span>, each GPU sends about 33.4 GB and receives the same volume.
+Ignoring latency gives 0.074 s at 450 GB/s. For a flat 80-GPU ring limited
+to 50 GB/s each GPU sends 37.7 GB, taking about 0.75 s. For scale, the
+target step time is <span class="math-i">60{,}815{,}007{,}744(3{,}932{,}160)/(80\times4\times10^{14})\approx7.47</span>
+seconds (<a href="#s6">Section 6</a>, <a href="#s10">Section 10</a>). That target uses sustained useful throughput.
+The isolated transfer estimate tells us neither the exposed time nor how
+much to add to that target. Replication would in any event require 152.8 GB
+of model states per GPU.</p>
 </div>
 <h3>ZeRO: sharding the model states</h3>
 <p>ZeRO (Rajbhandari et al. 2020) keeps data parallelism but stops replicating what does not need
@@ -6128,13 +6161,16 @@ of optimiser state per parameter, each stage shards one more part of the 16 byte
 </tr>
 </tbody>
 </table></div>
-<p>On 80 GPUs ZeRO-3 needs 1.9 GB per GPU. The communication follows from what each GPU owns. In
-stages 1 and 2 a GPU updates only its <span class="math-i">1/N_d</span> of the parameters, so the gradients are
-reduce-scattered (each GPU receives the sum for its shard) and the updated bf16 weights are
-all-gathered: <span class="math-i">N + N = 2N</span> elements per step, exactly what the data-parallel all-reduce moves.
-Stage 3 also shards the weights, so each layer’s weights must be all-gathered before the forward
-pass and again before the backward pass, plus the gradient reduce-scatter: <span class="math-i">3N</span>, 1.5 times data
-parallelism.</p>
+<p>On 80 GPUs ZeRO-3 needs about 1.9 GB of permanent model states per GPU.
+For communication use the <a href="https://arxiv.org/pdf/1910.02054" target="_blank" rel="noopener">ZeRO paper’s</a>
+idealised schedule with one micro-batch and equally sized weight and gradient
+elements. A ring reduce-scatter or all-gather of <span class="math-i">N</span> elements sends
+<span class="math-i">R=N(N_d-1)/N_d</span> elements per GPU. Stages 1 and 2 can reduce-scatter gradients
+to the updating ranks and all-gather updated weights, sending <span class="math-i">2R</span> in total,
+as in an ordinary all-reduce. With stage 3 and immediate resharding, gather
+each layer before forward and again before backward, then reduce-scatter
+its gradients. This sends <span class="math-i">3R</span> elements, 1.5 times as many. Accumulating
+multiple micro-batches changes how often these operations run.</p>
 <div class="worked"><div class="worked-label">Worked example</div><div class="worked-title">Which stages fit on one 8 × 80 GB node</div>
 <p>Add one 8,192-token sequence per GPU from <a href="#s8">Section 8</a>: 42.9 GB of activations (3.61 GB with
 full checkpointing) and 4.98 GB of logits.</p>
@@ -6143,7 +6179,9 @@ full checkpointing) and 4.98 GB of logits.</p>
 <li>ZeRO-2: <span class="math-i">35.8 + 42.9 + 5.0 = 83.7</span> GB, which does not fit; with full checkpointing, 44.4 GB.</li>
 <li>ZeRO-1: 100.4 GB without checkpointing, 61.1 GB with it.</li>
 </ul>
-<p>Without checkpointing only ZeRO-3 fits; with it, ZeRO-1 and ZeRO-2 fit too.</p>
+<p>Only ZeRO-3 passes this estimate without checkpointing. With checkpointing,
+ZeRO-1 and ZeRO-2 also pass. The subtotals exclude temporary gathers,
+communication buffers and allocator overhead. Measure peak usage before launch.</p>
 </div>
 <figure class="fig" id="fig-08-13"><div class="fig-svg"><svg xmlns:xlink="http://www.w3.org/1999/xlink" width="720" height="324" viewBox="0 0 720 324" xmlns="http://www.w3.org/2000/svg" version="1.1">
  <defs>
@@ -6474,18 +6512,20 @@ states, one 8,192-token sequence and fp32 logits; the 80 GB line excludes runtim
 allowances. Stage 3 passes the simplified bound without checkpointing.</p>
 </figcaption></figure>
 <h3>FSDP and hybrid sharding</h3>
-<p><strong>FSDP</strong> (fully sharded data parallel) is PyTorch’s implementation of stage 3. The model is
+<p><a href="https://docs.pytorch.org/docs/2.9/fsdp.html" target="_blank" rel="noopener">PyTorch FSDP</a> (fully sharded data parallel) supports stage-3-style full sharding. The model is
 wrapped in units, typically one transformer block each; each unit’s weights are all-gathered just
 before use and freed after it, and prefetching starts the next unit’s gather while the current
-unit computes. The trap is gradient accumulation: by default every micro-batch gathers the weights
+unit computes. The trap is gradient accumulation: with full resharding and synchronisation, each micro-batch gathers the weights
 twice and reduce-scatters its gradients, so the communication of a step grows with the number of
 micro-batches. Skipping the reduce-scatter until the last micro-batch keeps an unsharded gradient
 on every GPU, and keeping the weights gathered between micro-batches keeps an unsharded copy of
 them: either costs the memory sharding was meant to save.</p>
-<p><strong>Hybrid sharding (HSDP)</strong> shards within a node, over NVLink, and replicates across nodes: each
-GPU’s shard of the gradients is all-reduced with its counterparts in the other nodes once per
-optimiser step, and the frequent gathers never leave the node. <a href="#s10">Section 10</a> shows why this
-is the layout the case study’s plan uses.</p>
+<p><strong>Hybrid sharding (HSDP)</strong> can shard within a node and replicate across
+nodes. Weight gathers then stay local. Corresponding gradient shards must
+still be reduced across nodes. Synchronising them once per optimiser step
+requires deferring that exchange during accumulation. Check the implementation’s
+memory and synchronisation policy. <a href="#s10">Section 10</a> compares this candidate
+with other layouts.</p>
 <h3>The global batch</h3>
 <p>The batch of <a href="#s6">Section 6</a> is assembled from the layout:</p>
 <div class="math-d">\text{global batch} = \text{micro-batch} \times \text{accumulation steps} \times \text{data-parallel degree}.</div>
@@ -6502,15 +6542,18 @@ switch FlashAttention off.</p>
 <p>Why does ring all-reduce traffic per GPU hardly grow with the number of GPUs?</p>
 </div>
 <details class="answer"><summary>Show answer</summary><div class="details-body">
-<p>Each GPU sends <span class="math-i">2(N_d - 1)/N_d</span> of the buffer, which approaches <span class="math-i">2S</span>: more GPUs mean more steps of
-smaller chunks, not more bytes per GPU.</p>
+<p>Each GPU sends <span class="math-i">2S(N_d-1)/N_d</span> bytes. The volume grows towards <span class="math-i">2S</span> because
+each round sends a smaller chunk. The number of rounds still grows, so
+latency can matter even when the byte count changes little.</p>
 </div></details>
 <div class="check"><div class="check-label">Check your understanding</div>
 <p>What does ZeRO-3 pay for its <span class="math-i">1/N_d</span> memory?</p>
 </div>
 <details class="answer"><summary>Show answer</summary><div class="details-body">
-<p>An extra all-gather of the weights in the backward pass, <span class="math-i">3N</span> elements per step against data
-parallelism’s <span class="math-i">2N</span> (1.5 times), and a per-layer wait for the gather unless it is prefetched.</p>
+<p>Resharding after forward requires another weight gather before backward.
+For one micro-batch, the per-GPU ring send volume rises from <span class="math-i">2R</span> to <span class="math-i">3R</span>
+elements, with <span class="math-i">R=N(N_d-1)/N_d</span>. That is 1.5 times as much at equal precision.
+A gather can also stall a layer unless overlapped with computation.</p>
 </div></details>
 <span class="section-anchor" id="s10"></span>
 <div class="section-header" data-sec="s10"><span class="section-num">10</span><h2>Tensor, pipeline and context parallelism; choosing a layout</h2></div>
@@ -6547,12 +6590,14 @@ change when those exchanges occur.</p>
 elementwise activation in a different decomposition would generally change the
 function: <span class="math-i">\phi(a+b)</span> need not equal <span class="math-i">\phi(a)+\phi(b)</span>.</p>
 </div>
-<p>At the case-study shape, one bf16 residual tensor for micro-batch one and length
-8192 contains <span class="math-i">8192(4096)(2)=67{,}108{,}864</span> bytes. Four such payloads per layer
-across 36 layers total 9.66 GB. At an assumed effective payload rate of 450 GB/s,
-the idealised transfer time is 21.5 ms; at 50 GB/s it is 193 ms. Ring factors,
-latency and collective contention require a more exact model. The comparison still
-explains why frequent layer-level communication should use fast intra-node links.</p>
+<p>For one sequence of length 8,192, the case study’s bf16 residual tensor
+contains <span class="math-i">8192(4096)(2)=67{,}108{,}864</span> bytes. Four reductions across each
+of 36 layers total 9.66 GB of logical payload per micro-batch. For a ring
+of <span class="math-i">p</span> TP ranks, each rank sends <span class="math-i">2(p-1)/p</span> times that amount
+(<a href="#s9">Section 9</a>). With two ranks the factor is 1. At assumed one-way rates
+of 450 and 50 GB/s the ideal transfer times are 21.5 and 193 ms. With eight
+ranks the factor is 1.75, giving about 16.91 GB sent per rank. These times
+ignore latency, contention and overlap with computation.</p>
 <p>KV heads must be partitionable at the chosen TP degree or replicated with the
 corresponding memory and communication costs. A model with eight KV heads cannot
 naively assign disjoint whole KV heads to sixteen TP ranks. Check configuration
@@ -6612,8 +6657,7 @@ selected tokens between expert owners.</p>
 <p>For the hypothetical 80-GPU base plan, plain replicated AdamW needs 152.8 GB of model
 states per GPU and cannot fit an 80 GB allocation. ZeRO-1 over 80 GPUs needs about
 39.6 GB of states; adding 42.9 GB activations and 5.0 GB logits also exceeds 80 GB.
-Sharding over all 80 ranks reduces state storage, but repeated weight gathers must
-cross nodes. A candidate alternative shards over each eight-GPU node and replicates
+With 80-way ZeRO-3, permanent states fall to 1.9 GB per GPU, but repeated weight gathers cross nodes. A hybrid candidate shards over each eight-GPU node and replicates
 across ten nodes, with checkpointing for headroom. Its 19.1 GB permanent state shard
 does not include peak gathered weights and communication buffers. Measure that candidate
 and alternatives instead of declaring a topology optimal from these component counts.</p>
@@ -6700,7 +6744,7 @@ being updated can produce a mixture of steps; launching a background write alone
 does not make checkpointing correct. Complete checkpoints need a durable completion
 record and a recovery rule that ignores unfinished writes.</p>
 <p>The case-study master weights and Adam moments take roughly twelve bytes per parameter:
-<span class="math-i">12(9{,}550{,}729{,}216)=114.6</span> GB. Adding bf16 model weights gives about 133.7 GB.
+<span class="math-i">12(9{,}550{,}729{,}216)/10^9\approx114.6</span> GB. Adding bf16 model weights gives about 133.7 GB.
 At an assumed aggregate write rate of 2 GB/s, the data alone takes about 57–67 seconds.
 Metadata, synchronisation and storage variability can add time.</p>
 <h3>Choose a recovery interval with an explicit model</h3>
@@ -6889,18 +6933,19 @@ a different vocabulary and learned positions; an architecture family name is not
 The exact component arithmetic is checked in <a href="#lab4">Lab 4</a>.</p>
 </div>
 <h3>Tokens, steps and time</h3>
-<p>At 524,288 tokens per optimiser step, 2.5 billion tokens require approximately 4768.4
-full steps. Choose either a partial final batch or a rounded token budget and record
-what was actually consumed. A scheduler based on 5000 steps changes the final-token
-budget unless that difference is accounted for.</p>
-<p>Under the series convention, the tied vocabulary remains in the matrix-multiply
-count. Training costs approximately
-<span class="math-i">(6N+6LdT)D=1.93\times10^{18}</span> FLOPs at <span class="math-i">T=2048</span> and <span class="math-i">D=2.5\times10^9</span>.
-The shortcut <span class="math-i">6ND</span> gives <span class="math-i">1.64\times10^{18}</span>. If sustained throughput were an assumed
-40% of a 989 TFLOP/s peak, the model-compute time would be about 1.36 hours; at 25%,
-about 2.18 hours. Small matrices, evaluation and pipeline overhead can make the actual
-run longer. Measure a representative pilot rather than committing a schedule from
-peak arithmetic alone.</p>
+<p>At 524,288 tokens per step, 2.5 billion tokens require 4,768 full steps
+plus 194,816 tokens. Record whether the last batch is partial or the budget
+is rounded. Running 5,000 full steps would consume 2,621,440,000 tokens,
+about 4.86% over budget. A scheduler with that horizon would not complete
+its decay if training stopped at 2.5 billion tokens.</p>
+<p>Under the series convention the tied embedding counts once because it
+also serves as the output projection. At <span class="math-i">T=2048</span> and <span class="math-i">D=2.5\times10^9</span>,
+<span class="math-i">(6N+6LdT)D\approx1.926\times10^{18}</span> FLOPs (<a href="#lab4">Lab 4</a>).
+The shortcut <span class="math-i">6ND</span> gives <span class="math-i">1.64\times10^{18}</span>. Using the unrounded
+architecture-aware estimate and a 989 TFLOP/s peak, the training time
+is about 1.35 hours at 40% MFU or 2.16 hours at 25%. Small matrices
+may limit achievable MFU. Time a representative pilot and budget
+separately for evaluation and checkpoint writes.</p>
 <p>A loss of three nats per token would imply perplexity <span class="math-i">e^3=20.1</span> on the evaluated
 tokenizer and corpus. It is an illustrative scale, not a predicted outcome for this
 recipe. A fitted law from a different corpus does not establish this run’s final
@@ -6987,8 +7032,7 @@ general-task regression, assessed with enough paired evaluation items to resolve
 margin. An observed point estimate alone is insufficient when its uncertainty is larger.</p>
 <div class="worked"><div class="worked-label">Worked example</div><div class="worked-title">Cost the hypothetical adaptation, not a new base</div>
 <p>The global batch contains <span class="math-i">128(8192)=1{,}048{,}576</span> tokens. Two billion tokens are
-1907.35 such batches: 1907 complete steps undershoot slightly, while 1908 steps
-overshoot unless the last batch is shortened. At <span class="math-i">6.0815\times10^{10}</span> FLOPs per
+1,907 full batches plus 365,568 tokens. Taking 1,908 full steps instead would exceed the budget by 683,008 tokens. At <span class="math-i">6.0815\times10^{10}</span> FLOPs per
 token, model compute is <span class="math-i">1.2163\times10^{20}</span> FLOPs. At an assumed sustained
 <span class="math-i">4\times10^{14}</span> FLOP/s per GPU, that is 84.5 GPU-hours or 10.6 idealised hours on
 eight GPUs. At an assumed USD 2.50 per GPU-hour, the compute-only charge is about
@@ -8682,11 +8726,12 @@ Equal-loss fitted: N 15.018B; D 1.182T; C6 1.065e+23
 Status: positive served-token break-even
 Served-token break-even: 7.439e+11
 </code></pre></div>
-<p>These are extrapolated predictions: both the size and token counts extend beyond
-the original fitting experiments. The break-even compares model arithmetic,
-excluding attention, quantisation, capacity, batching and prices. It does not say
-that either model achieves the same score on the team’s safety-case evaluation.
-The analogous planner exposes the same assumptions interactively.</p>
+<p>These predictions extrapolate the fitted law. Every row uses more than the
+roughly 500B tokens covered by the fitting runs. Only the twenty-token row
+also exceeds their roughly 16B parameter range. The break-even compares model
+arithmetic, excluding attention, quantisation, capacity, batching and prices.
+Equal fitted loss does not establish equal performance on the team’s safety-case
+evaluation. The <a href="#s1">planner</a> exposes the same assumptions interactively.</p>
 <h3>What you should see</h3>
 <p>The 2T-token base plan costs about <span class="math-i">1.22\times10^{23}</span> model FLOPs; the 2B-token
 continued-pretraining plan costs a thousandth as much. On eight GPUs the case-study
@@ -9383,11 +9428,12 @@ with and without full checkpointing, and fp32 logits. Which estimated totals fit
 </div>
 <details class="solution"><summary>Show solution</summary><div class="details-body">
 <p>Under the stated 16-byte Adam accounting, states are <span class="math-i">16N</span>, <span class="math-i">4N+12N/8</span>,
-<span class="math-i">2N+14N/8</span> and <span class="math-i">16N/8</span>. Per-token-per-layer saved activations are
+<span class="math-i">2N+14N/8</span> and <span class="math-i">16N/8</span> bytes. Per-token-per-layer saved activations are
 <span class="math-i">12(4096)+4(1024)+6(14336)=139264</span> bytes. Multiplying by <span class="math-i">8192(32)</span> gives
-36.508 GB. Full checkpointing stores <span class="math-i">2dTL=2.147</span> GB of layer inputs and needs
-<span class="math-i">139264(8192)=1.141</span> GB for one recomputed layer, total 3.288 GB.
-Fp32 logits take <span class="math-i">4TV=4.203</span> GB.</p>
+36.507 GB. Full checkpointing stores <span class="math-i">2dTL/10^9\approx2.147</span> GB of layer inputs
+and needs <span class="math-i">139264(8192)/10^9\approx1.141</span> GB for one recomputed layer, total
+3.288 GB. Fp32 logits take <span class="math-i">4TV/10^9\approx4.203</span> GB. Round only after adding
+the byte counts.</p>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -9667,16 +9713,16 @@ slice loss too: common story patterns can be easy even without deliberate replay
 <p>Choose one answer per question. Review the explanation after committing
 to an answer; the wrong options represent different accounting mistakes.</p>
 <div class="quiz" data-n="12">
-<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">1</span><div>A 2B-parameter dense model is trained on 100B tokens. About how many training FLOPs is that?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">1.2 x 10^21</button></li><li><button type="button" class="quiz-opt" data-i="1">4 x 10^20</button></li><li><button type="button" class="quiz-opt" data-i="2">2.4 x 10^21</button></li><li><button type="button" class="quiz-opt" data-i="3">1.2 x 10^20</button></li></ol><div class="quiz-expl" hidden>C ≈ 6ND = 6 x 2 x 10^9 x 10^11 = 1.2 x 10^21 by the shortcut (the series’ rule, without the input embedding and with attention, moves it by a few percent). 4 x 10^20 is 2ND, the forward pass only; 2.4 x 10^21 doubles the count; 1.2 x 10^20 drops a factor of ten.</div></div>
-<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">2</span><div>In bf16 mixed precision with Adam and fp32 master weights, how many bytes of model state does each parameter need before activations?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">16</button></li><li><button type="button" class="quiz-opt" data-i="1">8</button></li><li><button type="button" class="quiz-opt" data-i="2">12</button></li><li><button type="button" class="quiz-opt" data-i="3">4</button></li></ol><div class="quiz-expl" hidden>2 (bf16 weights) + 2 (bf16 gradients) + 4 (fp32 master) + 4 + 4 (Adam moments) = 16. 12 is the optimiser part alone (master weights and moments); 4 and 8 count only weights and gradients in fp32 or bf16.</div></div>
-<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">3</span><div>Why do LLM pretraining recipes set Adam’s beta2 to 0.95 rather than the default 0.999?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">The second-moment estimate adapts within about 20 steps to a change in gradient scale, avoiding oversized steps</button></li><li><button type="button" class="quiz-opt" data-i="1">It reduces optimiser memory</button></li><li><button type="button" class="quiz-opt" data-i="2">It makes Adam equivalent to SGD with momentum</button></li><li><button type="button" class="quiz-opt" data-i="3">It makes warmup unnecessary</button></li></ol><div class="quiz-expl" hidden>1/(1 - beta2) is the memory of the second-moment average: 20 steps at 0.95 against 1,000 at 0.999, so a sudden rise in gradient scale is matched quickly. Memory is unchanged; Adam remains adaptive; warmup is still used.</div></div>
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">1</span><div>A 2B-parameter dense model is trained on 100B tokens. About how many training FLOPs does the 6ND shortcut predict?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">1.2 x 10^21</button></li><li><button type="button" class="quiz-opt" data-i="1">4 x 10^20</button></li><li><button type="button" class="quiz-opt" data-i="2">2.4 x 10^21</button></li><li><button type="button" class="quiz-opt" data-i="3">1.2 x 10^20</button></li></ol><div class="quiz-expl" hidden>C ≈ 6ND = 6 x 2 x 10^9 x 10^11 = 1.2 x 10^21 by the shortcut. The architecture-aware correction depends on embedding sharing, vocabulary size, depth, width and sequence length. 4 x 10^20 is 2ND, the forward pass only; 2.4 x 10^21 doubles the count; 1.2 x 10^20 drops a factor of ten.</div></div>
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">2</span><div>In bf16 mixed precision with bf16 gradients, Adam and fp32 master weights, how many bytes of model state does each parameter need before activations?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">16</button></li><li><button type="button" class="quiz-opt" data-i="1">8</button></li><li><button type="button" class="quiz-opt" data-i="2">12</button></li><li><button type="button" class="quiz-opt" data-i="3">4</button></li></ol><div class="quiz-expl" hidden>2 (bf16 weights) + 2 (bf16 gradients) + 4 (fp32 master) + 4 + 4 (Adam moments) = 16. 12 is the optimiser part alone (master weights and moments); 4 and 8 count only weights and gradients in bf16 and fp32 respectively.</div></div>
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">3</span><div>Why do LLM pretraining recipes set Adam’s beta2 to 0.95 rather than the default 0.999?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">The second-moment estimate has a memory of about 20 steps, reducing the risk of oversized updates after a sudden change</button></li><li><button type="button" class="quiz-opt" data-i="1">It reduces optimiser memory</button></li><li><button type="button" class="quiz-opt" data-i="2">It makes Adam equivalent to SGD with momentum</button></li><li><button type="button" class="quiz-opt" data-i="3">It makes warmup unnecessary</button></li></ol><div class="quiz-expl" hidden>1/(1 - beta2) is the memory of the second-moment average: 20 steps at 0.95 against 1,000 at 0.999, so a sudden rise in gradient scale is matched quickly. Memory is unchanged; Adam remains adaptive; warmup is still used.</div></div>
 <div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">4</span><div>MinHash with k = 128 hash functions estimates a pair’s Jaccard similarity of 0.8. What is the standard error of the estimate?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">About 0.035</button></li><li><button type="button" class="quiz-opt" data-i="1">About 0.071</button></li><li><button type="button" class="quiz-opt" data-i="2">About 0.16</button></li><li><button type="button" class="quiz-opt" data-i="3">About 0.8/128 = 0.0063</button></li></ol><div class="quiz-expl" hidden>Each hash agrees with probability J, so the estimate is a mean of 128 Bernoulli variables: SE = sqrt(J(1 - J)/k) = sqrt(0.16/128) = 0.035. 0.071 is about two standard errors; 0.16 is the variance of one hash, not the error of the mean; 0.0063 divides by k without the square root.</div></div>
-<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">5</span><div>With LSH banding of b = 16 bands and r = 8 rows, about how likely is a pair with Jaccard similarity 0.5 to become a candidate?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">6%</button></li><li><button type="button" class="quiz-opt" data-i="1">50%</button></li><li><button type="button" class="quiz-opt" data-i="2">0.4%</button></li><li><button type="button" class="quiz-opt" data-i="3">94%</button></li></ol><div class="quiz-expl" hidden>P = 1 - (1 - 0.5^8)^16 = 1 - (0.9961)^16 = 0.061. 0.4% is one band’s probability 0.5^8; 50% confuses it with s; 94% is the probability at s = 0.8.</div></div>
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">5</span><div>With LSH banding of b = 16 bands and r = 8 rows, about how likely is a pair with Jaccard similarity 0.5 to become a candidate?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">6%</button></li><li><button type="button" class="quiz-opt" data-i="1">50%</button></li><li><button type="button" class="quiz-opt" data-i="2">0.4%</button></li><li><button type="button" class="quiz-opt" data-i="3">94%</button></li></ol><div class="quiz-expl" hidden>P = 1 - (1 - 0.5^8)^16 = 1 - (0.9961)^16 = 0.061. 0.4% is one band’s probability 0.5^8; 50% confuses it with s; 94% is close to the probability at s = 0.8 (94.7%).</div></div>
 <div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">6</span><div>Under ZeRO stage 2 with N parameters on N_d GPUs (16 bytes per parameter in total), how much model-state memory does each GPU hold?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">2N + 14N/N_d</button></li><li><button type="button" class="quiz-opt" data-i="1">4N + 12N/N_d</button></li><li><button type="button" class="quiz-opt" data-i="2">16N/N_d</button></li><li><button type="button" class="quiz-opt" data-i="3">16N</button></li></ol><div class="quiz-expl" hidden>Stage 2 shards gradients (2 bytes) and optimiser states (12 bytes) and keeps the bf16 weights (2 bytes) whole. 4N + 12N/N_d is stage 1, 16N/N_d stage 3, 16N plain data parallelism.</div></div>
 <div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">7</span><div>A GPipe pipeline has p = 4 stages and m = 12 micro-batches. What fraction of the time is each stage idle?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">20%</button></li><li><button type="button" class="quiz-opt" data-i="1">25%</button></li><li><button type="button" class="quiz-opt" data-i="2">33%</button></li><li><button type="button" class="quiz-opt" data-i="3">8%</button></li></ol><div class="quiz-expl" hidden>Idle fraction (p - 1)/(m + p - 1) = 3/15 = 20%. 25% is (p - 1)/m, the bubble relative to ideal compute rather than to total time; 33% and 8% come from other mistaken formulas.</div></div>
 <div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">8</span><div>Which statement about bf16 and fp16 is correct?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">bf16 has fp32’s exponent width and fewer mantissa bits than fp16; typical bf16 recipes avoid fp16-style loss scaling</button></li><li><button type="button" class="quiz-opt" data-i="1">bf16 has more mantissa bits than fp16, so it is more precise</button></li><li><button type="button" class="quiz-opt" data-i="2">fp16 has a larger range than bf16</button></li><li><button type="button" class="quiz-opt" data-i="3">Both need dynamic loss scaling to train LLMs</button></li></ol><div class="quiz-expl" hidden>bf16 uses 1/8/7 sign/exponent/fraction bits, fp16 1/5/10. Its wider exponent range reduces the underflow problem that motivates fp16 loss scaling. Extremely small bf16 values can still underflow, and the formats differ in subnormal limits.</div></div>
 <div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">9</span><div>Full activation checkpointing (store each layer’s input, recompute the layer in the backward pass) raises training compute by about how much?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">One third</button></li><li><button type="button" class="quiz-opt" data-i="1">Double</button></li><li><button type="button" class="quiz-opt" data-i="2">5%</button></li><li><button type="button" class="quiz-opt" data-i="3">Nothing; it only moves memory</button></li></ol><div class="quiz-expl" hidden>The forward pass, 2N of the 6N FLOPs per token, is repeated: 8N/6N = 1.33. Recomputing does cost compute, and only the forward pass is repeated, not the backward.</div></div>
-<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">10</span><div>Why is tensor parallelism normally confined to the GPUs of one node?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">It all-reduces activations in every layer, which needs the bandwidth of intra-node links</button></li><li><button type="button" class="quiz-opt" data-i="1">It cannot be combined with data parallelism</button></li><li><button type="button" class="quiz-opt" data-i="2">It changes the model’s mathematics</button></li><li><button type="button" class="quiz-opt" data-i="3">It requires pipeline parallelism</button></li></ol><div class="quiz-expl" hidden>Megatron-style TP needs two all-reduces per layer forward and two backward; for the case study at TP = 2 that is 9.7 GB per micro-batch, 21 ms over NVLink but 0.19 s over InfiniBand. It composes with DP and PP and computes the same function.</div></div>
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">10</span><div>Why is tensor parallelism normally confined to the GPUs of one node?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">It all-reduces activations in every layer, which needs the bandwidth of intra-node links</button></li><li><button type="button" class="quiz-opt" data-i="1">It cannot be combined with data parallelism</button></li><li><button type="button" class="quiz-opt" data-i="2">It changes the model’s mathematics</button></li><li><button type="button" class="quiz-opt" data-i="3">It requires pipeline parallelism</button></li></ol><div class="quiz-expl" hidden>Megatron-style TP needs two all-reduces per layer forward and two backward; for the case study at TP = 2 that is 9.66 GB sent per rank per micro-batch, ideally 21.5 ms at 450 GB/s or 193 ms at 50 GB/s. It composes with DP and PP and computes the same function.</div></div>
 <div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">11</span><div>A continued-pretraining run on domain text only raises the general held-out loss sharply. What should you change first?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">Mix in general replay data and lower the peak learning rate</button></li><li><button type="button" class="quiz-opt" data-i="1">Raise the learning rate to finish sooner</button></li><li><button type="button" class="quiz-opt" data-i="2">Train longer on the domain text</button></li><li><button type="button" class="quiz-opt" data-i="3">Remove the warmup</button></li></ol><div class="quiz-expl" hidden>General replay supplies retention gradients, while a lower peak limits movement from the base. Evaluate both distributions and the task gate again; neither change guarantees retention of every capability.</div></div>
 <div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">12</span><div>On a 500-item benchmark, checkpoint A scores 41% and checkpoint B 44%. What can you conclude?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">The aggregate scores alone do not resolve the paired difference</button></li><li><button type="button" class="quiz-opt" data-i="1">B is better</button></li><li><button type="button" class="quiz-opt" data-i="2">A is better because it is earlier</button></li><li><button type="button" class="quiz-opt" data-i="3">Nothing can ever be concluded from benchmarks</button></li></ol><div class="quiz-expl" hidden>Each score has an individual standard error near 2.2 points, but significance of their difference depends on which questions changed. Keep per-item outcomes and use a paired interval or test. The two marginal percentages alone cannot establish whether a three-point gain is stable.</div></div>
 <div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">Try again</button></div></div>
@@ -9936,7 +9982,7 @@ only if the domain and general gates pass; otherwise it keeps the released check
   </main>
 </div>
 <footer class="site-footer"><p>&copy; Ran Wei &middot; Licensed under <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a></p></footer>
-<script src="https://cdn.jsdelivr.net/npm/katex@0.18.10/dist/katex.min.js" integrity="sha384-oeXTyN/gxEn/v98/oDFW+7XVfZrp59R6Tporzsg2uNs9g+G9Xel/Afxdamc4Mags" crossorigin="anonymous" defer></script>
+<script src="assets/katex.min.js" defer></script>
 <script src="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.11.1/build/highlight.min.js" integrity="sha384-RH2xi4eIQ/gjtbs9fUXM68sLSi99C7ZWBRX1vDrVv6GQXRibxXLbwO2NGZB74MbU" crossorigin="anonymous" defer></script>
 <script src="assets/widgets.js" defer></script>
 <script src="assets/tutorial.js" defer></script>

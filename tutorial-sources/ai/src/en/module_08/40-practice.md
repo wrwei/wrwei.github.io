@@ -4,22 +4,22 @@ Choose one answer per question. Review the explanation after committing
 to an answer; the wrong options represent different accounting mistakes.
 
 ```quiz
-? A 2B-parameter dense model is trained on 100B tokens. About how many training FLOPs is that?
+? A 2B-parameter dense model is trained on 100B tokens. About how many training FLOPs does the 6ND shortcut predict?
 - [x] 1.2 x 10^21
 - [ ] 4 x 10^20
 - [ ] 2.4 x 10^21
 - [ ] 1.2 x 10^20
-> C ≈ 6ND = 6 x 2 x 10^9 x 10^11 = 1.2 x 10^21 by the shortcut (the series' rule, without the input embedding and with attention, moves it by a few percent). 4 x 10^20 is 2ND, the forward pass only; 2.4 x 10^21 doubles the count; 1.2 x 10^20 drops a factor of ten.
+> C ≈ 6ND = 6 x 2 x 10^9 x 10^11 = 1.2 x 10^21 by the shortcut. The architecture-aware correction depends on embedding sharing, vocabulary size, depth, width and sequence length. 4 x 10^20 is 2ND, the forward pass only; 2.4 x 10^21 doubles the count; 1.2 x 10^20 drops a factor of ten.
 
-? In bf16 mixed precision with Adam and fp32 master weights, how many bytes of model state does each parameter need before activations?
+? In bf16 mixed precision with bf16 gradients, Adam and fp32 master weights, how many bytes of model state does each parameter need before activations?
 - [x] 16
 - [ ] 8
 - [ ] 12
 - [ ] 4
-> 2 (bf16 weights) + 2 (bf16 gradients) + 4 (fp32 master) + 4 + 4 (Adam moments) = 16. 12 is the optimiser part alone (master weights and moments); 4 and 8 count only weights and gradients in fp32 or bf16.
+> 2 (bf16 weights) + 2 (bf16 gradients) + 4 (fp32 master) + 4 + 4 (Adam moments) = 16. 12 is the optimiser part alone (master weights and moments); 4 and 8 count only weights and gradients in bf16 and fp32 respectively.
 
 ? Why do LLM pretraining recipes set Adam's beta2 to 0.95 rather than the default 0.999?
-- [x] The second-moment estimate adapts within about 20 steps to a change in gradient scale, avoiding oversized steps
+- [x] The second-moment estimate has a memory of about 20 steps, reducing the risk of oversized updates after a sudden change
 - [ ] It reduces optimiser memory
 - [ ] It makes Adam equivalent to SGD with momentum
 - [ ] It makes warmup unnecessary
@@ -37,7 +37,7 @@ to an answer; the wrong options represent different accounting mistakes.
 - [ ] 50%
 - [ ] 0.4%
 - [ ] 94%
-> P = 1 - (1 - 0.5^8)^16 = 1 - (0.9961)^16 = 0.061. 0.4% is one band's probability 0.5^8; 50% confuses it with s; 94% is the probability at s = 0.8.
+> P = 1 - (1 - 0.5^8)^16 = 1 - (0.9961)^16 = 0.061. 0.4% is one band's probability 0.5^8; 50% confuses it with s; 94% is close to the probability at s = 0.8 (94.7%).
 
 ? Under ZeRO stage 2 with N parameters on N_d GPUs (16 bytes per parameter in total), how much model-state memory does each GPU hold?
 - [x] 2N + 14N/N_d
@@ -72,7 +72,7 @@ to an answer; the wrong options represent different accounting mistakes.
 - [ ] It cannot be combined with data parallelism
 - [ ] It changes the model's mathematics
 - [ ] It requires pipeline parallelism
-> Megatron-style TP needs two all-reduces per layer forward and two backward; for the case study at TP = 2 that is 9.7 GB per micro-batch, 21 ms over NVLink but 0.19 s over InfiniBand. It composes with DP and PP and computes the same function.
+> Megatron-style TP needs two all-reduces per layer forward and two backward; for the case study at TP = 2 that is 9.66 GB sent per rank per micro-batch, ideally 21.5 ms at 450 GB/s or 193 ms at 50 GB/s. It composes with DP and PP and computes the same function.
 
 ? A continued-pretraining run on domain text only raises the general held-out loss sharply. What should you change first?
 - [x] Mix in general replay data and lower the peak learning rate

@@ -459,7 +459,7 @@ one token: attention = matmuls at t = 25,205   (rule 6d = 24,576)
 causal average: attention = matmuls at T = 50,410   (rule 12d = 49,152)
 ```
 
-上下文 512 个 token 时，注意力仅占 2%，几乎可忽略。在完整 4,096 上下文的最后 token，注意力占总 FLOPs 的 14%（在矩阵乘法成本上增加 16%）；整个训练序列平均只增加 8.1%，因为各位置平均只看到一半上下文。32,768 时，注意力超过总计算的一半。精确交叉点 25,205、50,410 比近似 $6d$、$12d$ 高 2.6%，因为 $N_{\text{matmul}}$ 比 $12Ld^2$ 大 2.6%，包含输出投影（$Vd = 131{,}072{,}000$）和略宽的 FFN。
+上下文 512 个 token 时，注意力仅占 2%，几乎可忽略。在完整 4,096 上下文的最后 token，注意力占总 FLOPs 的 14%（在矩阵乘法成本上增加 16%）；整个训练序列平均只增加 8.1%，因为各位置平均只看到一半上下文。32,768 时，注意力超过总计算的一半。按这里的近似成本公式，交叉点约为 25,205 和 50,410， 比近似 $6d$、$12d$ 高 2.6%，因为 $N_{\text{matmul}}$ 比 $12Ld^2$ 大 2.6%，包含输出投影（$Vd = 131{,}072{,}000$）和略宽的 FFN。
 
 ### 第 8 步 — 每个 token 的训练 FLOPs
 
@@ -472,8 +472,8 @@ shortcut = 6 * count(llama2)["total"]
 matmul_part = 6 * count(llama2)["n_matmul"]
 attention_part = 6 * llama2.L * llama2.d * T
 lookup_part = 6 * llama2.V * llama2.d        # the input embedding: never multiplied
-print(f"convention, 6 N_matmul + 6LdT: {matmul_part / GFLOP:.2f}"
-      f" + {attention_part / GFLOP:.2f} = {convention / GFLOP:.2f} GFLOP per token")
+print(f"convention, 6 N_matmul + 6LdT: {matmul_part / GFLOP:.4f}"
+      f" + {attention_part / GFLOP:.4f} = {convention / GFLOP:.4f} GFLOP per token")
 print(f"shortcut, 6 N_total:           {shortcut / GFLOP:.2f} GFLOP per token,"
       f" {(convention - shortcut) / convention:.1%} low")
 print(f"  counts the input embedding:  +{lookup_part / GFLOP:.2f} GFLOP never spent")
@@ -481,7 +481,7 @@ print(f"  leaves out attention:        -{attention_part / GFLOP:.2f} GFLOP")
 ```
 
 ```output
-convention, 6 N_matmul + 6LdT: 39.64 + 3.22 = 42.87 GFLOP per token
+convention, 6 N_matmul + 6LdT: 39.6441 + 3.2212 = 42.8653 GFLOP per token
 shortcut, 6 N_total:           40.43 GFLOP per token, 5.7% low
   counts the input embedding:  +0.79 GFLOP never spent
   leaves out attention:        -3.22 GFLOP

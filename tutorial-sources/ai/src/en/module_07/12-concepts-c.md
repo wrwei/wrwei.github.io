@@ -44,14 +44,14 @@ $$
 p > \frac{\lambda}{1+\lambda}.
 $$
 
-Binary grading is $\lambda = 0$: the threshold is 0, guessing never scores below abstaining, and a
-model tuned against such a benchmark learns to answer everything. Kalai et al. propose that an
-evaluation state a threshold $t$ in its instructions together with the matching penalty,
-$\lambda = t/(1-t)$, which is the same relation solved for $\lambda$. This module owns the
-derivation; [Module 09](module_09_EN.html#s10) uses it to train abstention.
+At the threshold, answering and abstaining tie. With binary grading ($\lambda = 0$)
+the threshold is zero. Guessing can only help the score or leave it unchanged. This
+incentive alone does not determine how a trained model behaves. Kalai et al. propose
+stating the threshold $0 \le t < 1$ and the matching penalty $\lambda = t/(1-t)$.
+[Module 09](module_09_EN.html#s10) uses this rule to train abstention.
 
 ::: worked title="Abstention thresholds"
-From $p > \lambda/(1+\lambda)$: $\lambda = 0$ gives the threshold 0, so always answer;
+From $p > \lambda/(1+\lambda)$, $\lambda = 0$ gives threshold 0 and a tie at zero confidence,
 $\lambda = 1$ gives $1/2 = 0.5$; $\lambda = 3$ gives $3/4 = 0.75$; $\lambda = 9$ gives
 $9/10 = 0.9$.
 
@@ -75,13 +75,16 @@ The rule is only as good as the model's $p$. Calibration, defined in
 calibration error (ECE), asks that among answers given with confidence $c$, a fraction $c$ be
 correct. For language models three things are specific:
 
-- Pretrained models are reasonably calibrated on multiple-choice questions when the confidence is
-  read from the answer-token probabilities, $p(\text{A}), \dots, p(\text{D})$ at the answer
-  position (Kadavath et al. 2022).
-- Post-training can degrade calibration. In the GPT-4 technical report (OpenAI 2023), the ECE on
-  a subset of MMLU was 0.007 before post-training and 0.074 after it.
-- Confidence stated in words ("I am 90% sure") is generated text, not a probability read from the
-  model: a different and usually weaker signal.
+- [Kadavath et al. (2022)](https://arxiv.org/abs/2207.05221) found good calibration
+  for some large pretrained models shown explicit lettered options. The format mattered.
+  For single-token labels, report whether you use the raw probabilities
+  $p(\text{A}), \dots, p(\text{D})$ or divide each by their sum. The latter conditions on
+  choosing one of those labels. Neither directly measures the truth of a free-form answer.
+- Post-training can degrade calibration. On one MMLU subset, the [GPT-4 report,
+  Figure 8](https://arxiv.org/pdf/2303.08774#page=12) gives ECE of 0.007 before
+  post-training and 0.074 afterwards. Compare ECE with the same binning and data.
+- A statement such as "I am 90% sure" is generated text. Check such confidence reports
+  against observed correctness on held-out examples from the intended task.
 
 ### Containing it
 
@@ -104,9 +107,9 @@ The lab models show the problem at small scale. Asked what a safety goal is in I
 Qwen2.5-0.5B-Instruct answers fluently ([Lab 4](#lab4), greedy decoding) that it is "to ensure
 that the design and implementation of safety systems meet specified requirements"; the standard
 defines a safety goal as the top-level safety requirement resulting from the hazard analysis and
-risk assessment. Given the same question as raw text, SmolLM2-135M continues: "ISO 26262 is a
-standard for the safety of workers in the workplace." It is the functional-safety standard for
-road vehicles.
+risk assessment. The raw prompt to the same checkpoint instead elicits a list of
+possible answers. Compare the two outputs in the lab. A change in format affects
+the continuation without establishing whether the answer is correct.
 
 ::: keyidea
 Hallucination is the objective working as designed when the context under-determines the answer;
@@ -306,9 +309,10 @@ choices alone (separators, spacing, casing) moved few-shot accuracy by up to 76 
 three demonstration sets of the same size. Report the spread over prompt variants and, for
 sampled decoding, over seeds.
 
-Code is graded by unit tests with **pass@k**, the probability that at least one of $k$ sampled
-programs passes. Sampling exactly $k$ programs per problem gives a noisy estimate, so Chen et al.
-(2021) sample $n \ge k$, count the $c$ that pass, and compute the probability that a random
+For code, **pass@k** estimates the probability that at least one of $k$ independent
+samples from a fixed decoding distribution passes the tests. Instead of using a
+single batch of $k$ per problem, Chen et al. (2021) draw $n \ge k$, count the $c$ that pass,
+and compute the probability that a random
 subset of $k$ of the $n$ contains a pass. The subsets without one are drawn entirely from the
 $n - c$ failures, so
 
@@ -337,9 +341,9 @@ print(f"{pass_at_k(10, 3, 1):.3f} {pass_at_k(10, 3, 5):.3f}")
 
 ::: worked title="pass@k from ten samples"
 With $n = 10$ samples of which $c = 3$ pass: pass@1 $= 1 - \binom{7}{1}/\binom{10}{1} = 1 - 7/10
-= 0.30$, the plain pass rate. pass@5 $= 1 - \binom{7}{5}/\binom{10}{5} = 1 - 21/252 = 0.917$: five
-tries almost always include a passing program, although only three in ten pass. One model's
-pass@5 cannot be compared with another's pass@1.
+= 0.30$, the plain pass rate. For pass@5 the estimate is
+$1 - \binom{7}{5}/\binom{10}{5} = 1 - 21/252 \approx 0.917$. Of the 252 subsets of five samples,
+231 contain at least one passing program. Compare models at the same sampling budget.
 :::
 
 When the output is open-ended, the grader is often another model. An **LLM judge** (Zheng et al.
@@ -352,11 +356,12 @@ averaging, controlling for length, grading against a rubric, and reporting the j
 with human graders on a sample.
 
 ::: worked title="Detecting position bias"
-In 100 pairwise comparisons with the order randomised, a judge prefers the answer shown first 62
-times. Without bias the count is binomial with $n = 100$ and $p = 0.5$: mean 50, standard
-deviation $\sqrt{100 \times 0.5 \times 0.5} = 5$, so the 95% band is
-$50 \pm 1.96 \times 5 = 50 \pm 9.8$. 62 lies outside it: $z = (62 - 50)/5 = 2.4$. The judge
-favours the first position, and its verdicts need the swap.
+In 100 independent comparisons with order randomised and no ties, a judge chooses
+the first answer 62 times. Under the null of no position effect, the count is
+binomial with $n = 100$ and $p = 0.5$, mean 50 and standard deviation
+$\sqrt{100 \times 0.5 \times 0.5} = 5$. The approximate 95% range is
+$50 \pm 1.96 \times 5 = 50 \pm 9.8$. The observed $z = (62 - 50)/5 = 2.4$
+suggests a first-position bias. Repeat with the answers swapped as a check.
 :::
 
 ### Baselines and uncertainty
@@ -365,14 +370,20 @@ favours the first position, and its verdicts need the swap.
 [Maths for AI and LLMs, Module 18](../ai-maths/module_18_EN.html#standard-error) derives the standard error and the size of test set it implies.
 :::
 
-A number without the previous model's number, on the same set with the same harness, is
-advertising. Its uncertainty is recalled in one line from
-[Module 01, Section 10](module_01_EN.html#s10): an accuracy $p$ on $n$ items has standard error
-$\sqrt{p(1-p)/n}$ and a 95% interval of about $\pm 1.96$ standard errors; two models scored on
-the same items are compared with a paired test, a paired bootstrap or McNemar's
-$\chi^2 = (b-c)^2/(b+c)$ on the $b + c$ items where exactly one of them is right, which is far
-tighter than comparing two intervals (Miller 2024 applies this to language-model evaluations).
-What is new here is what these formulas give at real benchmark sizes.
+Compare models on the same questions under the same conditions. For independent,
+representative binary outcomes, [Module 01, Section 10](module_01_EN.html#s10)
+estimates the standard error of accuracy $p$ on $n$ items by $\sqrt{p(1-p)/n}$.
+A normal approximation gives a 95% interval extending $\pm 1.96$ standard errors.
+This describes sampling new problems from the same population. A fixed test set's
+observed score is already known.
+
+For two models, keep each pair of results together. A paired bootstrap resamples
+questions with both outcomes. For binary scores, let $b$ count questions only A
+solves and $c$ those only B solves. McNemar's uncorrected statistic is
+$\chi^2 = (b-c)^2/(b+c)$ for $b+c>0$. Use an exact binomial test for few discordant
+pairs ([Exercise 15](#e15)). If questions share a passage, consider resampling
+passages as clusters. [Miller (2024)](https://arxiv.org/abs/2411.00640) explains
+paired and clustered errors in language-model evaluation.
 
 ::: worked title="Interval widths at real benchmark sizes"
 - HumanEval, $n = 164$, at 60%: SE $= \sqrt{0.6 \times 0.4/164} = \sqrt{0.001463} = 0.038$;
@@ -382,9 +393,10 @@ What is new here is what these formulas give at real benchmark sizes.
 - MMLU test, $n = 14{,}042$, at 70%: SE $= \sqrt{0.7 \times 0.3/14{,}042} = 0.0039$;
   $\pm 0.76$ points.
 
-A three-point gap between two models is within the noise on HumanEval and decisive on MMLU,
-provided MMLU is uncontaminated. The width shrinks as $1/\sqrt{n}$: halving it takes four times
-the items.
+Three percentage points exceed the single-model half-width on MMLU but fall
+inside it on HumanEval. Neither comparison tests a paired difference. At fixed
+accuracy the half-width scales as $1/\sqrt{n}$, so halving it takes four times
+as many independent items.
 :::
 
 ::: figure id=fig-07-18
@@ -419,10 +431,10 @@ settle the comparison?
 :::
 
 ::: answer
-No. Both answered the same problems, so most of their noise is shared, and a paired test on the
-problems where they disagree can still find a difference
+No. Match the outcomes question by question. The number of discordant pairs
+matters even when the accuracy gap is fixed
 ([Module 01, Section 10](module_01_EN.html#s10)). The gap is about 26 problems. If they disagree
-on 100, 63 against 37, McNemar's $\chi^2 = 26^2/100 = 6.76 > 3.84$ and A is better at the 5%
+on 100, 63 against 37, McNemar's $\chi^2 = 26^2/100 = 6.76 > 3.84$ and the difference favours A at the 5%
 level; if on 200, 113 against 87, $\chi^2 = 3.38$ and the test cannot tell. The overlap decides
 neither case.
 :::
@@ -576,8 +588,10 @@ The series' assumptions, as of 2026: the H100 SXM, with 989 TFLOP/s dense bf16, 
 80 GB, sustaining $4 \times 10^{14}$ FLOP/s (about 40% of peak) on large matrix products, as in
 Modules 08 and 09; and the source's 24 GB card with about 1.0 TB/s, the class Module 10 serves on.
 
-Generating one token for one sequence runs the whole network once, so every weight travels from
-memory to the arithmetic units. A step cannot take less than the weight bytes divided by BW:
+The single-stream calculator charges one read of the full weight storage per step.
+An input lookup typically touches only one row, and caching or repeated reads
+can change actual traffic. Under this assumption, weight bytes divided by BW
+gives the minimum transfer time:
 
 $$
 \text{tokens/s} \le \frac{\text{BW}}{\text{weight bytes}},
@@ -598,20 +612,19 @@ Time per token is weight bytes divided by bandwidth; the ceiling is its inverse.
 | bf16, 19.10 GB | 3.35 TB/s | 5.70 ms | 175 tokens/s |
 | 4-bit, 5.53 GB | 3.35 TB/s | 1.65 ms | 606 tokens/s |
 
-The first row rounds to about 180; in bf16 the weights barely fit in 24 GB. The H100's
-weight-read ceiling is 3.35 times higher because its assumed bandwidth is 3.35 times
-larger. This is a bound, not a measured speedup. FLOP/s do not enter this particular
-bound; arithmetic, dequantisation, cache traffic and overhead still affect actual latency.
+The first row rounds to about 180 tokens/s. At bf16 precision the weights alone
+occupy about 80% of 24 GB. The assumed bandwidth ratio of 3.35 gives the same
+ratio of ceilings for a fixed weight format. Actual latency also depends on
+arithmetic, dequantisation, cache traffic and overhead.
 :::
 
 **Batching** amortises the weight reads: one read serves $B$ sequences in a step, so throughput
 grows almost linearly with the batch size $B$ until the cache reads or the arithmetic catch up.
 Where that happens, and how servers batch continuously, is
 [Module 10](module_10_EN.html#s2)'s subject (its Sections 2, 5 and 11); this module stays with one
-sequence. Prefill is the opposite case: the prompt's tokens pass through in parallel, one read of
-the weights serves thousands of them, and the arithmetic sets the time. Prefill is compute-bound
-and parallel, decode memory-bound and sequential, which is why hosted APIs price output tokens
-several times higher than input tokens.
+sequence. Long prompts let prefill process many positions in parallel and reuse
+weights. It can become compute-bound while single-stream decode remains
+bandwidth-bound. This helps explain why an API may charge more for output.
 
 ### From a GPU-hour to a price per million tokens
 
@@ -673,7 +686,7 @@ $$
 $$
 
 The GPU costs 16 times the cached API bill. It breaks even at $60/0.0024 = 25{,}000$ requests a
-day uncached and $60/0.00186 = 32{,}300$ cached, but at batch 1 it completes a request in
+day uncached and $60/0.00186 \approx 32{,}300$ cached, but at batch 1 it completes a request in
 $0.19 + 11.8 = 12.0$ s (bf16) or 3.9 s (4-bit), so it serves at most
 $86{,}400/12.0 \approx 7{,}200$ or $86{,}400/3.9 \approx 22{,}000$ requests a day, below either
 break-even. The case study's 2,000 would keep it busy 6.7 or 2.2 hours a day. Caching cuts the
@@ -703,13 +716,14 @@ Chinese costs at or below English costs. Measure representative inputs and outpu
 On the training side, continued pretraining on 2B tokens (1.8B of domain text, 0.2B of general
 replay) at $T = 8{,}192$ costs
 $(5.36 \times 10^{10} + 7.25 \times 10^9) \times 2 \times 10^9 = 1.22 \times 10^{20}$ FLOPs, about
-84 GPU-hours at the sustained rate, or USD 211; the simpler $6ND$ gives $1.15 \times 10^{20}$ and
+84.5 GPU-hours at the sustained rate, or USD 211; the simpler $6ND$ gives $1.15 \times 10^{20}$ and
 80 GPU-hours. [Module 08](module_08_EN.html#s14) plans that run; Modules 09 and 10 cost
 post-training and serving.
 
 ::: keyidea
-At batch 1, decode speed is bandwidth divided by the bytes read per token, and the price per token
-is the hourly price divided by the tokens that speed buys.
+At batch 1, dividing bandwidth by the assumed bytes read per token gives an
+idealised decode ceiling. Divide hourly cost by achieved tokens per hour for the
+actual cost per token at full utilisation.
 :::
 
 ::: check
@@ -717,12 +731,12 @@ Why does batch-1 decode speed barely depend on the GPU's FLOP/s?
 :::
 
 ::: answer
-Each token requires reading all the weights once: the step takes bytes divided by bandwidth,
+The calculator assumes one full weight read per step. Weight bytes divided by bandwidth gives
 5.7 ms for the bf16 model on an H100, while its arithmetic would take 0.05 ms.
 :::
 
 ::: check
-Why are output tokens priced higher than input tokens?
+Why might output tokens be priced higher than input tokens?
 :::
 
 ::: answer

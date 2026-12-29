@@ -286,7 +286,7 @@ it depends on what the anomalies look like.
 [Lab 1](#lab1) trains the $d_z = 8$ autoencoder on digits 0–8 only, holding out 20% of them for
 validation. The 95th percentile of validation errors is 0.0261 per pixel. On the test set, 4.0%
 of normal digits exceed it (the false-alarm rate, close to the intended 5%), and 58.3% of the 9s
-do (the detection rate). The ROC AUC, which averages over all thresholds, is 0.952.
+do (the detection rate). The ROC AUC, the area under the ROC curve, is 0.952.
 
 The classical baseline from process monitoring is PCA with 8 components, scoring each input by
 its squared prediction error, the **Q statistic** $\|\mathbf{x} - \mathbf{U}\mathbf{U}^\top\mathbf{x}\|^2$.
@@ -357,9 +357,11 @@ which needs $p_\theta(\mathbf{x})$, the quantity we could not compute.
 [Maths for AI and LLMs, Module 9](../ai-maths/module_09_EN.html#elbo) derives the bound on a two-state model and computes the gap exactly.
 :::
 
-Bring in an approximate posterior $q_\phi(\mathbf{z} \mid \mathbf{x})$, any density we can sample
-and evaluate, and use it as an importance distribution. Multiply and divide by it inside the
-integral, then apply Jensen's inequality ([Section 1](#s1)):
+Use a tractable approximate posterior $q_\phi(\mathbf{z} \mid \mathbf{x})$ as an importance
+distribution. Assume it is positive wherever the joint density is positive, and the log
+expectations below are finite. The Gaussian examples satisfy these conditions. Multiply
+and divide by this density inside the integral and apply Jensen's inequality
+([Section 1](#s1)).
 
 $$
 \begin{aligned}
@@ -447,13 +449,14 @@ $$
 ::: worked title="The KL term in two dimensions"
 Let $\boldsymbol{\mu} = (1.0, -0.5)$ and $\boldsymbol{\sigma} = (0.5, 1.0)$.
 
-Dimension 1: $\tfrac12(1 + 0.25 - \log 0.25 - 1) = \tfrac12(0.25 + 1.3863) = 0.8181$.
+Dimension 1: $\tfrac12(1 + 0.25 - \log 0.25 - 1) \approx \tfrac12(0.25 + 1.38629) \approx 0.8181$.
 
 Dimension 2: $\tfrac12(0.25 + 1 - 0 - 1) = 0.125$.
 
-Total: 0.9431 nats. The first dimension pays mainly for its narrow width ($-\log\sigma_1^2 = 1.386$),
-not for its mean; the second pays only for its mean. Being sure about a code costs as much as
-moving it.
+Total, 0.9431 nats. In dimension 1 the mean shift contributes $\tfrac12(1.0)^2=0.5$
+and the narrower width contributes $\tfrac12(0.25-\log 0.25-1)\approx0.3181$.
+Dimension 2 pays only for moving its mean. Adding the two contributions separately
+avoids mistaking the log term alone for the cost of the width.
 :::
 
 ### Getting a gradient through the sample
@@ -462,8 +465,10 @@ moving it.
 [Maths for AI and LLMs, Module 9](../ai-maths/module_09_EN.html#reparameterisation) checks the reparameterised gradient against an exact answer.
 :::
 
-The reconstruction term is an expectation under $q_\phi$, which depends on the encoder's
-parameters: the problem left open in [Section 1](#s1). There are two answers.
+The reconstruction term is an expectation under the encoder distribution $q_\phi$.
+How do we differentiate it when $q_\phi$ itself varies with the parameters?
+This is the question from [Section 1](#s1). Assume a fixed support and enough
+regularity to interchange differentiation and integration.
 
 The **score-function** (REINFORCE) estimator uses
 $\nabla_\phi q_\phi = q_\phi \nabla_\phi \log q_\phi$:
@@ -473,13 +478,14 @@ $$
 = \E_{q_\phi}\!\left[f(\mathbf{z})\, \nabla_\phi \log q_\phi(\mathbf{z})\right].
 $$
 
-It is unbiased and works even for discrete $\mathbf{z}$, but its variance is high, because each
-sample multiplies the size of $f$ by a random direction. For $f(z) = z^2$ and
-$q = \mathcal{N}(\mu, 1)$ at $\mu = 1$, the per-sample estimate $z^2(z - 1)$ has mean 2, the true
-gradient, and variance 30.
+This estimator is unbiased when $f$ has no direct parameter dependence. It also
+works for discrete $\mathbf{z}$ by replacing the integral with a sum. Its variance
+can be large. For $f(z) = z^2$ and $q = \mathcal{N}(\mu, 1)$ at $\mu = 1$, the estimate
+$z^2(z - 1)$ has mean 2, the true gradient. With $u=z-1$ standard normal its second
+moment is $\E[(1+u)^4u^2]=1+6\cdot3+15=34$, so its variance is $34-2^2=30$.
 
-The **reparameterisation trick** writes the sample as a deterministic function of the parameters
-and a noise input whose distribution does not depend on them:
+The [**reparameterisation trick**](https://arxiv.org/pdf/1312.6114) expresses a sample as a
+differentiable transformation of parameters and noise drawn from a fixed distribution.
 
 $$
 \mathbf{z} = \boldsymbol{\mu}_\phi(\mathbf{x}) + \boldsymbol{\sigma}_\phi(\mathbf{x}) \odot \boldsymbol{\epsilon},
@@ -489,11 +495,12 @@ $$
 = \E_{\boldsymbol{\epsilon}}\big[\nabla_\phi f(\boldsymbol{\mu} + \boldsymbol{\sigma} \odot \boldsymbol{\epsilon})\big].
 $$
 
-The gradient moves inside because the expectation is now over $\boldsymbol{\epsilon}$, which
-$\phi$ does not touch. Per dimension, $\partial z_j/\partial \mu_j = 1$ and
-$\partial z_j/\partial \sigma_j = \epsilon_j$. In the same example the estimate is $2z$, with
-mean 2 and variance 4, against the score function's 30. The trick needs
-a continuous $\mathbf{z}$ and a differentiable $f$.
+Now the expectation is over $\boldsymbol{\epsilon}$ with a distribution independent of
+$\phi$. Hold the draw of $\boldsymbol{\epsilon}$ fixed when taking the derivative.
+Per dimension, $\partial z_j/\partial \mu_j = 1$ and
+$\partial z_j/\partial \sigma_j = \epsilon_j$. For the same example the estimate
+of the mean gradient is $2z$, with mean 2 and variance 4, compared with 30 above.
+This pathwise method requires a differentiable path through $\mathbf{z}$ and $f$.
 
 ::: worked title="One reparameterised sample"
 With $\boldsymbol{\mu} = (1.0, -0.5)$, $\boldsymbol{\sigma} = (0.5, 1.0)$ and the draw
@@ -503,11 +510,10 @@ $$
 \mathbf{z} = (1.0 + 0.5 \times 0.3,\ -0.5 + 1.0 \times (-1.2)) = (1.15,\ -1.70).
 $$
 
-The local derivatives are $\partial\mathbf{z}/\partial\boldsymbol{\mu} = (1, 1)$ and
-$\partial\mathbf{z}/\partial\boldsymbol{\sigma} = \boldsymbol{\epsilon} = (0.3, -1.2)$. A gradient
-arriving at $\mathbf{z}$ from the decoder reaches $\boldsymbol{\mu}$ and $\boldsymbol{\sigma}$
-through an ordinary multiply and add; $\boldsymbol{\epsilon}$ is an input, like a data
-value (Figure 5.4).
+The Jacobians are $\partial\mathbf{z}/\partial\boldsymbol{\mu} = \mathbf{I}_2$ and
+$\partial\mathbf{z}/\partial\boldsymbol{\sigma} = \operatorname{diag}(0.3,-1.2)$.
+An incoming gradient $\mathbf{g}$ therefore reaches the mean unchanged and the
+standard deviation as $\mathbf{g}\odot\boldsymbol{\epsilon}$ (Figure 5.4).
 :::
 
 ::: figure id=fig-05-4
@@ -521,21 +527,24 @@ $\boldsymbol{\mu}$ and $\boldsymbol{\sigma}$ and, visibly, not into $\boldsymbol
 
 ### The decoder's likelihood sets the exchange rate
 
-The reconstruction term is a log-likelihood, so the decoder must be given a noise model. For
-intensities in $[0, 1]$ a **Bernoulli** decoder outputs one logit per pixel and
-$-\log p_\theta(\mathbf{x} \mid \mathbf{z})$ is the binary cross-entropy summed over pixels. A
-**Gaussian** decoder $\mathcal{N}(\hat{\mathbf{x}}, \sigma_x^2\mathbf{I})$ gives
+For **binary** pixels a Bernoulli decoder outputs one logit per pixel.
+With conditionally independent pixels, $-\log p_\theta(\mathbf{x} \mid \mathbf{z})$
+is the sum of their binary cross-entropies. Lab 1 uses intensities in $[0,1]$.
+With fractional targets this same expression is a soft-label loss, equivalent to
+averaging the binary loss over random binarisation at fixed logits.
+[A continuous likelihood needs a normalised density](https://arxiv.org/pdf/1907.06845).
+A **Gaussian** decoder $\mathcal{N}(\hat{\mathbf{x}}, \sigma_x^2\mathbf{I})$ gives
 
 $$
 -\log p_\theta(\mathbf{x} \mid \mathbf{z}) = \frac{\|\mathbf{x} - \hat{\mathbf{x}}\|^2}{2\sigma_x^2} + \frac{d_x}{2}\log(2\pi\sigma_x^2).
 $$
 
-A summed squared error is this with $\sigma_x^2 = 1/2$ and the constant dropped. For pixels in
-$[0, 1]$ that is a noise standard deviation of 0.71, a model that says the image is barely
-determined by its code. The value of $\sigma_x$ is the exchange rate between reconstruction and
-KL: a small $\sigma_x$ makes every unit of error expensive and pays for information in
-$\mathbf{z}$; a large one makes the KL dominate. The **beta-VAE** (Higgins et al. 2017) writes
-the trade-off explicitly, weighting the KL by $\beta$; $\beta = 1$ is the ELBO.
+Summed squared error drops the constant and takes $\sigma_x^2 = 1/2$. The implied
+noise standard deviation is about 0.71, large for pixels in $[0,1]$. A smaller fixed
+$\sigma_x$ gives reconstruction more weight relative to the KL, making it worthwhile
+to encode extra information in $\mathbf{z}$. A larger $\sigma_x$ does the opposite.
+The **beta-VAE** (Higgins et al. 2017) weights the KL by $\beta$ explicitly.
+With an actual likelihood, $\beta=1$ gives the usual ELBO, whose negative we minimise.
 
 The class below is the compact VAE used in [Lab 1](#lab1), with its likelihood stated:
 
@@ -550,7 +559,7 @@ class VAE(nn.Module):
         super().__init__()
         self.enc = nn.Sequential(nn.Linear(d_in, h), nn.GELU(), nn.Linear(h, 2 * d_z))
         self.dec = nn.Sequential(nn.Linear(d_z, h), nn.GELU(), nn.Linear(h, d_in))
-        self.beta = 1.0  # KL weight; 1 gives the ELBO itself
+        self.beta = 1.0  # KL weight; 1 gives the standard weighting
 
     def forward(self, x):
         mu, logvar = self.enc(x).chunk(2, dim=-1)
@@ -564,12 +573,12 @@ class VAE(nn.Module):
 
 
 def bernoulli_recon(logits, x):
-    """-log p(x|z) for pixels in [0, 1]: decoder outputs are Bernoulli logits."""
+    """Summed binary cross-entropy per image, with possibly fractional targets."""
     return F.binary_cross_entropy_with_logits(logits, x, reduction="sum") / len(x)
 ```
 
-Swapping `recon` for `bernoulli_recon(xhat, x)` gives the Bernoulli decoder that Lab 1 uses for
-its main results.
+Swapping `recon` for `bernoulli_recon(xhat, x)` gives the soft-target loss used for
+Lab 1's main results.
 
 ### Posterior collapse
 
@@ -585,33 +594,34 @@ mean code moves as the input changes. The usual fixes are KL warm-up (ramp $\bet
 free bits (Kingma et al. 2016: no KL penalty below a floor of nats per dimension), $\beta \le 1$
 and a better-scaled likelihood.
 
-[Lab 1](#lab1) measures this on the test digits with $d_z = 8$ and a Bernoulli decoder:
+[Lab 1](#lab1) measures this on test digits with $d_z = 8$. The first three settings
+use binary cross-entropy with fractional targets.
 
 | Setting | Total KL (nats) | Active units | Reconstruction (nats) |
 |---|---|---|---|
-| $\beta = 0.5$ | 6.5 | 8 | 18.9 |
-| $\beta = 1$ | 3.6 | 6 | 21.0 |
+| $\beta = 0.5$ | 6.51 | 8 | 18.9 |
+| $\beta = 1$ | 3.57 | 6 | 21.0 |
 | $\beta = 4$ | 0.00 | 0 | 27.2 |
-| $\beta = 1$, summed squared error | 0.5 | 3 | not comparable (another likelihood) |
+| $\beta = 1$, summed squared error | 0.48 | 3 | not comparable (another likelihood) |
 
-At $\beta = 4$ collapse is the optimum, not an accident of training. The $\beta = 1$ solution,
-scored under the $\beta = 4$ objective, costs $21.0 + 4 \times 3.6 = 35.4$ nats; the collapsed one
-costs $27.2 + 4 \times 0 = 27.2$. Using the code saves 6.2 nats of reconstruction but costs
-14.4 in weighted KL. That is why warm-up does not rescue it: in Lab 1's first Try-this item a ramp to $\beta = 4$
-still collapses (KL 0.01 nats, no active units), while a ramp to $\beta = 1$ raises the active
-units from 6 to 8. Warm-up fixes collapse caused by the path of optimisation, not collapse built
-into the objective. The summed-squared-error row is the $\sigma_x^2 = 1/2$ effect: reconstruction
-is cheap to give up, and only three dimensions stay in use.
+Compare two fitted models under the $\beta=4$ objective. Using the displayed
+test averages, the $\beta=1$ model scores $21.0+4\times3.57=35.28$ nats and the
+collapsed model scores $27.2+4\times0=27.2$. The reconstruction gain of 6.2 nats
+is smaller than the weighted KL cost of 14.28. The comparison favours collapse
+among these two fits. It does not establish a global optimum.
+
+In Lab 1's warm-up experiment a ramp to $\beta=4$ still gave a KL of 0.01 nats
+and no active units. A ramp to $\beta=1$ raised the active count from 6 to 8.
+The squared-error run, with $\sigma_x^2=1/2$, had only three active units.
 
 ### Blurry samples, and what VAEs are for
 
-VAE samples are blurred. A code is consistent with many slightly different images, and a decoder
-trained on a Gaussian or Bernoulli likelihood outputs their average, which is smooth where they
-disagree. VAEs are valued instead for their latent space: smooth, close to the prior everywhere,
-so that every point decodes to something plausible and a straight line between two codes is a
-sensible interpolation. In engineering terms it is a latent design space. And a VAE-style
-autoencoder, with a light KL penalty and an adversarial term to keep it sharp, is the compressor
-inside latent diffusion ([Section 6](#s6)).
+When several images are consistent with a code, the mean predicted under a
+factorised Gaussian or Bernoulli model can look blurry. Random pixel draws add
+variation. The KL penalty encourages codes near the prior and often makes
+interpolation useful, but it cannot guarantee a plausible image at every point.
+A VAE-style autoencoder with a light KL penalty and an adversarial term can
+compress images for latent diffusion ([Section 6](#s6)).
 
 ::: check
 What is the gap between $\log p_\theta(\mathbf{x})$ and the ELBO?
@@ -624,26 +634,29 @@ equals the true posterior.
 :::
 
 ::: check
-Why can you not back-propagate through "draw $\mathbf{z}$ from $\mathcal{N}(\boldsymbol{\mu}, \boldsymbol{\sigma}^2)$"
-directly, and what does the reparameterisation change?
+What gradient path does reparameterisation create when sampling
+$\mathbf{z} \sim \mathcal{N}(\boldsymbol{\mu}, \boldsymbol{\sigma}^2)$?
 :::
 
 ::: answer
-Drawing a sample is not a differentiable function of $\boldsymbol{\mu}$ and
-$\boldsymbol{\sigma}$: the number that comes out carries no derivative. Writing
-$\mathbf{z} = \boldsymbol{\mu} + \boldsymbol{\sigma} \odot \boldsymbol{\epsilon}$ with
-$\boldsymbol{\epsilon}$ as an external input makes $\mathbf{z}$ a differentiable function of both,
-with $\partial z_j/\partial\mu_j = 1$ and $\partial z_j/\partial\sigma_j = \epsilon_j$.
+An opaque sampler returning a detached value breaks the path to $\boldsymbol{\mu}$
+and $\boldsymbol{\sigma}$. Writing
+$\mathbf{z} = \boldsymbol{\mu} + \boldsymbol{\sigma} \odot \boldsymbol{\epsilon}$
+makes $\mathbf{z}$ differentiable in both for fixed $\boldsymbol{\epsilon}$.
+Then $\partial z_j/\partial\mu_j=1$ and $\partial z_j/\partial\sigma_j=\epsilon_j$.
+[PyTorch distributions](https://docs.pytorch.org/docs/2.9/distributions.html)
+expose this path through `rsample()` for supported distributions.
 :::
 
 ::: check
-A VAE's KL term is 0.00 nats in every dimension. What do its samples look like, and why?
+Every dimension's average KL rounds to 0.00 nats. What would you check next?
 :::
 
 ::: answer
-All alike, roughly an average image. Each $q_\phi(\mathbf{z} \mid \mathbf{x})$ equals the prior,
-so $\mathbf{z}$ carries no information about $\mathbf{x}$ and the decoder has learned to ignore
-it; whatever code is drawn, the output is the same.
+This suggests $q_\phi(\mathbf{z} \mid \mathbf{x})$ is close to the prior on average.
+Decode several draws of $\mathbf{z}$ and compare the predicted means. If the decoder
+ignores the code, the means barely change. Rounding alone cannot establish exact
+independence from $\mathbf{x}$.
 :::
 
 ## Generative adversarial networks {#s4}
@@ -679,16 +692,13 @@ $$
 V(G, D) = \int \Big[p_{\text{data}}(\mathbf{x}) \log D(\mathbf{x}) + p_g(\mathbf{x}) \log\big(1 - D(\mathbf{x})\big)\Big]\, d\mathbf{x}.
 $$
 
-For a fixed $G$, $D$ can choose its value at each $\mathbf{x}$ separately, so maximise the
-integrand pointwise. With $a = p_{\text{data}}(\mathbf{x})$ and $b = p_g(\mathbf{x})$,
-$h(y) = a\log y + b\log(1 - y)$ has $h'(y) = a/y - b/(1 - y)$, which is zero at $y = a/(a + b)$, a
-maximum since $h$ is concave. So
+For a fixed $G$, an unrestricted $D$ can maximise the integrand at each $\mathbf{x}$ separately. Write $a = p_{\text{data}}(\mathbf{x})$ and $b = p_g(\mathbf{x})$. When both are positive, $h(y) = a\log y + b\log(1 - y)$ is strictly concave and $h'(y) = a/y - b/(1 - y)$ vanishes at $y = a/(a + b)$. If only one density is positive, the optimum is 1 for real data alone and 0 for generated data alone. Where both vanish, any choice works. Thus [the optimal discriminator](https://arxiv.org/pdf/1406.2661) on the union of the two positive-density regions is
 
 $$
 D^*(\mathbf{x}) = \frac{p_{\text{data}}(\mathbf{x})}{p_{\text{data}}(\mathbf{x}) + p_g(\mathbf{x})}.
 $$
 
-The optimal discriminator estimates a density ratio: $D^*/(1 - D^*) = p_{\text{data}}/p_g$.
+Where $p_g > 0$, the optimal discriminator gives a density ratio $D^*/(1 - D^*) = p_{\text{data}}/p_g$.
 Substitute it and write $p_{\text{data}} + p_g = 2m$, with $m$ the mixture:
 
 $$
@@ -701,8 +711,7 @@ $$
 
 where the **Jensen–Shannon divergence** is
 $\mathrm{JSD}(p \,\|\, q) = \tfrac12 D_{\KL}(p \,\|\, m) + \tfrac12 D_{\KL}(q \,\|\, m)$. It is
-zero only when the two are equal, so against a perfect discriminator the generator minimises the
-JSD, and the game's value $-\log 4$ is reached exactly when $p_g = p_{\text{data}}$.
+zero only when the two are equal, so with an optimal discriminator the original minimax objective minimises the JSD, and the game's value $-\log 4$ is reached exactly when $p_g = p_{\text{data}}$.
 
 ::: worked title="The optimal discriminator on three points"
 Let $p_{\text{data}} = (0.5, 0.5, 0)$ and $p_g = (0, 0.5, 0.5)$ on three points. Then
@@ -716,9 +725,7 @@ Check through the JSD: $m = (0.25, 0.5, 0.25)$;
 $D_{\KL}(p_{\text{data}} \,\|\, m) = 0.5\log 2 + 0.5\log 1 = 0.3466$, and the same for $p_g$, so
 $\mathrm{JSD} = 0.3466$ and $-1.3863 + 2 \times 0.3466 = -0.6931$.
 
-With $p_g = p_{\text{data}}$, $D^* = 1/2$ everywhere and $V = -\log 4 = -1.3863$, the minimum. With
-disjoint $p_{\text{data}} = (1, 0)$ and $p_g = (0, 1)$, $D^* = (1, 0)$, $V = 0$ and
-$\mathrm{JSD} = \log 2 = 0.6931$, its maximum.
+With $p_g = p_{\text{data}}$, $D^* = 1/2$ wherever the common density is positive and $V = -\log 4 \approx -1.3863$, its minimum. With disjoint $p_{\text{data}} = (1, 0)$ and $p_g = (0, 1)$, $D^* = (1, 0)$, $V = 0$ and $\mathrm{JSD} = \log 2 \approx 0.6931$, its maximum.
 :::
 
 ### Saturation and the non-saturating loss
@@ -764,11 +771,7 @@ snapshot to snapshot. Beside them, diffusion samples cover all eight modes.
 
 ### Disjoint supports and the Wasserstein distance
 
-Real data, such as images, lie close to low-dimensional sets inside a huge space, and so do the
-generator's samples early on. Two such sets typically do not overlap. Then $m$ is half of each on
-its own support, $D_{\KL}(p \,\|\, m) = \log 2$ for both, and the JSD is $\log 2$ however far
-apart the two distributions are. A divergence that is constant under every small move gives the
-generator no direction.
+Real and generated images can concentrate near different low-dimensional sets. Consider the limiting case of disjoint supports. On each support $m$ is half the corresponding density, so $D_{\KL}(p \,\|\, m) = \log 2$ for either distribution. The JSD stays at $\log 2$ however far apart the supports are. Moving them closer gives the generator no signal from this divergence while they remain disjoint.
 
 The **Wasserstein-1** or **earth mover's distance** measures how far mass must travel:
 

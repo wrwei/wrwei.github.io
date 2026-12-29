@@ -79,7 +79,7 @@ old-policy probabilities are detached. At the first update, before parameters
 change, $\rho=1$ and clipping has no effect. The task gradient is then a
 group-baseline score-function update with the displayed length weighting.
 That qualification matters: it need not equal unnormalised sequence REINFORCE.
-Subsequent inner steps change the ratios and activate clipping.
+Subsequent inner steps can change the ratios enough to activate clipping.
 
 ### Estimate reference KL carefully
 
@@ -173,8 +173,8 @@ are affordable example settings, not constants of the method.
 
 ::: figure id=fig-09-15
 Recorded Lab 5 curves show reward, zero-variance groups and KL under two beta
-settings. For the substring checker, independently sampled verifier acceptance
-exceeds exact-match accuracy: the policy exploits a permissive test.
+settings. On the same evaluation draws, substring acceptance exceeds exact-match
+accuracy. The policy exploits a permissive test.
 :::
 
 At $\beta=0.04$, Lab 5 reaches 96.3% sampled exact accuracy and KL 0.629;
@@ -395,8 +395,8 @@ model learns to condition on the result rather than impersonate the environment.
 
 ## Evaluation {#s12}
 
-After post-training, one loss cannot summarise behaviour. SFT loss still measures
-demonstration likelihood; DPO loss measures pair margins; RL reward measures
+After post-training, one loss cannot summarise behaviour. SFT loss averages negative log-likelihood over selected targets. DPO
+averages the negative log-sigmoid of preference margins. RL reward measures
 the chosen proxy. Each remains a diagnostic, but promotion needs generated
 responses under deployment conditions. Lab 4's near-zero off-policy DPO loss
 and declining task accuracy give a concrete reason to keep these distinct.
@@ -415,7 +415,7 @@ may still be unusable.
 
 Checkers deserve tests too. Lab 6's initial benign checker requires a nonempty
 answer without a refusal phrase. Junk from the base passes it. The format
-checker for a JSON key does not check its value: `"status":"OK"` passes a
+checker for a JSON key does not check its value: `{"status":"OK"}` passes a
 key-presence test even when the request says `"ok"`. Label that measurement
 honestly and strengthen the predicate when exact value compliance is the goal.
 Never turn a narrow predicate into a broader claim about useful task completion.
@@ -435,15 +435,19 @@ resample whole pairs, preserving which items were easy for both models.
 
 ::: worked title="Ten points on fifty items is not decisive"
 A passes 36 of 50, B passes 31. Both pass 28; only A passes 8; only B passes 3;
-both fail 11. A's advantage is 0.10. The difference's variance is approximately
+both fail 11. The mean of $d_i$ is $-0.10$. To report A's advantage, reverse
+the sign and use A minus B throughout this example. The per-item variance is
+approximately
 $11/50-0.1^2=0.21$, giving SE $\sqrt{0.21/50}=0.0648$ and a normal 95%
 interval $[-0.027,0.227]$. An unpaired calculation wastes the positive pairing
 and gives a wider interval. These counts favour A descriptively, but they
 provide weak evidence of a population difference.
 :::
 
-**McNemar's exact test** uses only discordant pairs. Under its null, each of
-the $m$ disagreements is equally likely to favour either model. If $b\le m/2$
+[**McNemar's exact test**](https://www.statsmodels.org/stable/generated/statsmodels.stats.contingency_tables.mcnemar.html)
+uses only discordant pairs. For independent, identically distributed item pairs,
+under equal marginal pass probabilities, each of the $m$ disagreements is
+equally likely to favour either model. If $b\le m/2$
 favour the less frequent direction, the two-sided value is
 
 $$
@@ -465,7 +469,10 @@ all-one categories expose the bootstrap's degenerate intervals on tiny samples.
 Lab 6 gives base 25.0% and instruct 37.5% overall. Its paired bootstrap estimates
 +12.5 points with interval [+2.5, +22.5], but all five discordant items favour
 instruct and exact McNemar $p=0.0625$. Describe the observed improvement and
-this limitation. The 40-item convenience suite cannot establish robust superiority.
+this limitation. All five gains are in format checking. Resampling observed
+pairs never introduces a base-only win, whereas the exact test allows either
+direction under its null. The 40-item convenience suite cannot establish robust
+superiority.
 At zero successes out of five, resampling observed outcomes gives interval
 [0,0]; a Wilson interval reaches about 43%. Zero observed successes is not
 proof that the population probability is exactly zero.
@@ -501,11 +508,13 @@ and consistency is 70%. Swapping balances presentation but does not universally
 cancel arbitrary nonlinear position bias. It also cannot remove length bias:
 the longer response remains longer in both orders.
 
-Lab 6 simulates equal-quality responses plus length and position effects;
-it makes **no external judge calls**. A's latent-quality win rate is 50.3%,
-first-position 75.5%, second-position 42.0%, and swap-average 58.8%.
-A fitted logistic estimate at zero length difference and balanced position
-is 46.6%. This is an illustrative adjustment with finite-sample and model-form
+Lab 6 samples quality differences centred at zero, then adds length and
+position effects. It makes **no external judge calls**. A wins on latent
+quality in 201 of 400 pairs (50.25%, printed as 0.502). It wins 75.5% when
+shown first and 42.0% when shown second, averaging 58.75% across orders.
+The logistic fit predicts 46.6% at zero length difference and position code
+zero. This evaluates the fitted intercept, which can differ from averaging
+predictions at the two actual position codes. This is an illustrative adjustment with finite-sample and model-form
 error, not recovery of a known exact win rate. Length-controlled comparisons
 such as [AlpacaEval's](https://arxiv.org/abs/2404.04475) address this confound,
 while the adjustment still needs validation against meaningful human preferences.
@@ -720,8 +729,9 @@ the checker cannot measure. Neither method repairs an inadequate evaluation.
 Two SFT epochs give $10^8$ total token-passes. Section 4's LoRA estimate at
 8,192 tokens is $4.30\times10^{10}$ FLOPs per token, hence
 $4.30\times10^{18}$ FLOPs. Assuming an effective $4\times10^{14}$ FLOP/s per
-H100 gives about **3 GPU-hours**. This uses activation checkpointing and the
-series' compute convention; measure the realised throughput before purchasing time.
+H100 gives about **3 GPU-hours**. The FLOP count excludes checkpoint recomputation, so the
+effective throughput must use the same convention and include the time spent
+recomputing. Measure it before purchasing time.
 
 GRPO generates $3000\times2\times8=48{,}000$ responses, up to 96M output tokens.
 An assumed 2,500 generated tokens/s per GPU gives **10.7 GPU-hours**. Shared

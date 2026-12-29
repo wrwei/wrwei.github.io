@@ -381,11 +381,12 @@ Status: positive served-token break-even
 Served-token break-even: 7.439e+11
 ```
 
-These are extrapolated predictions: both the size and token counts extend beyond
-the original fitting experiments. The break-even compares model arithmetic,
-excluding attention, quantisation, capacity, batching and prices. It does not say
-that either model achieves the same score on the team's safety-case evaluation.
-The analogous planner exposes the same assumptions interactively.
+These predictions extrapolate the fitted law. Every row uses more than the
+roughly 500B tokens covered by the fitting runs. Only the twenty-token row
+also exceeds their roughly 16B parameter range. The break-even compares model
+arithmetic, excluding attention, quantisation, capacity, batching and prices.
+Equal fitted loss does not establish equal performance on the team's safety-case
+evaluation. The [planner](#s1) exposes the same assumptions interactively.
 
 ### What you should see
 

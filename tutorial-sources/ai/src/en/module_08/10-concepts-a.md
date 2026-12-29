@@ -46,15 +46,15 @@ The hypothetical engineering team from Module 07 adopts a bilingual
 English–Chinese model to draft and check safety-case arguments for a reactor
 vessel's pressure-relief system. It has 36 layers, width 4,096, 32 query/8 KV
 heads of dimension 128, SwiGLU width 15,360, vocabulary 152,064, untied embeddings,
-RMSNorm and no biases. Section 5 counts exactly 9,550,729,216 parameters.
-Arithmetic uses this count; the quick table rounds it to 9.5B, about 0.5% low.
+RMSNorm and no biases. [Section 5](#s5) counts exactly 9,550,729,216 parameters.
+Arithmetic uses this count; the quick table uses 9.5B for convenience, about 0.53% low.
 It is a worked scenario, not a released product or an actual training plan.
 
 Use it first to understand how such a base could be made: 2T tokens, context
 8,192, on 80 H100s. The team adopts a released checkpoint rather than running
 that plan. Its own possible run is **continued pretraining** on 1.8B domain
 tokens plus 0.2B general replay, accepted only after the baseline and gate in
-Section 14. Module 09 post-trains the kept checkpoint, or the instruct release
+[Section 14](#s14). Module 09 post-trains the kept checkpoint, or the instruct release
 if adaptation fails; Module 10 serves the result.
 
 ### Use one FLOP convention
@@ -64,20 +64,24 @@ if adaptation fails; Module 10 serves the result.
 :::
 
 [Module 06](module_06_EN.html#s11) derives the count. A matrix weight costs
-approximately two forward FLOPs per token; backward costs twice forward. The
-input embedding is a lookup, so the untied model has
-$N_{\text{matmul}}=N-Vd$. Causal attention averages $2LdT$ forward FLOPs per
-token over a length-$T$ sequence. The architecture-aware training estimate is
+approximately two forward FLOPs per token, with twice that for backward. For
+untied embeddings, use $N_{\text{matmul}}=N-Vd$ as a proxy. It excludes the input
+lookup table but still counts 299,008 RMSNorm gains as if they were matrix
+weights. With tied embeddings the table is also the output projection, so use
+$N$ without subtraction. In causal attention the average query sees $(T+1)/2$
+keys, including itself. The score and value products together cost $4Ld$ FLOPs
+per visible key, giving $2Ld(T+1)\approx2LdT$ forward FLOPs per token.
+The architecture-aware training estimate is
 
 $$
 C=(6N_{\text{matmul}}+6LTd)D.
 $$
 
-Memory counts all $N$. Chinchilla's published fit uses its own budget
-$C_6=6ND$, without the explicit attention term. Keep that convention for its
+Memory counts all $N$. For the [Chinchilla](https://arxiv.org/pdf/2203.15556) parametric allocation below we use
+the proxy $C_6=6ND$, without the explicit attention term. Keep that convention for its
 iso-FLOP curves and payback calculations; elsewhere label $6ND$ as a shortcut.
 These are model arithmetic estimates, excluding communication and most
-elementwise operations. Some papers charge full-square attention: PaLM's
+elementwise operations. Some papers charge full-square attention: [PaLM](https://arxiv.org/pdf/2204.02311)'s
 utilisation count uses $6N+12LTd$. A utilisation figure must state its convention.
 
 ::: worked title="The case study's per-token training charge"
@@ -92,21 +96,24 @@ f_{\text{train}}&=60{,}815{,}007{,}744\ \text{FLOPs/token}.
 \end{aligned}
 $$
 
-Attention adds 13.5% to the weight term. The shortcut $6N=57.30$ billion is
-about 7% high on weights and 6% low overall. At context 131,072, attention is
-sixteen times larger and total cost per token is about 2.8 times the 8k charge.
+Attention adds 13.5% to the weight term. The shortcut $6N\approx57.30\times10^9$
+FLOPs per token is about 7% high on weights and 5.8% low overall. At context
+131,072 the attention term is 16 times as large and the total cost per token
+is about 2.8 times the 8,192-token value.
 :::
 
 ### Convert compute into elapsed time
 
-For sustained per-device rate $r$, GPU-hours are $C/(3600r)$; divide again by
-GPU count for elapsed hours. **Model FLOPs utilisation (MFU)** divides useful
-model FLOP/s by the hardware peak at the precision used. **Hardware FLOPs
-utilisation (HFU)** also counts recomputation, so activation checkpointing can
-raise HFU without improving useful-token throughput.
+Let $r$ be the sustained **useful model FLOP/s per GPU** for the chosen layout.
+GPU-hours are $C/(3600r)$. Divide by the GPU count for elapsed hours. At a measured
+rate of this kind, communication and recomputation have already reduced throughput.
+Do not add their time again. **Model FLOPs utilisation (MFU)** divides useful model
+FLOP/s by the hardware peak at the precision used. **Hardware FLOPs utilisation
+(HFU)** also counts recomputation, so activation checkpointing can raise HFU
+without improving useful-token throughput.
 
-The series assumes an H100 SXM dense bf16 peak of 989 TFLOP/s and sustained
-$r=4\times10^{14}$ FLOP/s, approximately 40% MFU. The exact product
+The series assumes an [H100 SXM](https://www.nvidia.com/en-us/data-center/h100/) dense bf16 peak of 989 TFLOP/s and sustained
+$r=4\times10^{14}$ FLOP/s, about 40.44% MFU. The exact product
 $0.40(989)$ is 395.6 TFLOP/s; use it when the text or widget says exact peak.
 Sparsity-enhanced peak figures do not apply to dense training. These are
 planning assumptions; realised throughput, downtime and the chosen layout
@@ -145,7 +152,7 @@ $$
 $$
 
 Its constants belong to a particular corpus/tokenizer and fitting experiments
-with 70M–16B parameters and 5B–500B tokens. Twenty tokens per parameter is a
+with about 70M–16B parameters and 5B–500B tokens. Twenty tokens per parameter is a
 heuristic associated with the paper's other estimation methods; the parametric
 minimum has a different ratio. Pale curve segments below show extrapolation.
 
@@ -581,7 +588,7 @@ $J = 0.774/1.226 = 0.63$. The full range:
 | $J = s/(2 - s)$ | 0.91 | 0.75 | 0.63 | 0.49 | 0.36 | 0.20 |
 
 A copy with one word in twenty changed is only 63% similar, and with 16 bands of 8 it becomes a
-candidate about one time in three; with one word in eight changed ($J = 0.36$) it almost never
+candidate about one time in three; with 12% of words changed ($J \approx 0.36$) it almost never
 does. With 13-word shingles the same 5% edit gives $s = 0.95^{13} = 0.513$ and $J = 0.35$.
 :::
 

@@ -573,7 +573,7 @@ At 512 tokens of context attention is a rounding error, 2% of the work. At 4,096
 of a full context pays 14% of its FLOPs for attention (+16% on top of the matrix multiplies),
 but a training sequence of 4,096 tokens pays only +8.1% per token on average, because its
 positions see on average half the context. At 32,768 attention is more than half of the work.
-The exact crossovers, 25,205 and 50,410, sit 2.6% above the rule's $6d$ and $12d$ because
+The model predicts crossovers near 25,205 and 50,410, both 2.6% above the rule's $6d$ and $12d$ because
 $N_{\text{matmul}}$ is 2.6% larger than $12Ld^2$: it contains the output projection
 ($Vd = 131{,}072{,}000$) and the slightly oversized feed-forward network of Step 2.
 
@@ -597,8 +597,8 @@ shortcut = 6 * count(llama2)["total"]
 matmul_part = 6 * count(llama2)["n_matmul"]
 attention_part = 6 * llama2.L * llama2.d * T
 lookup_part = 6 * llama2.V * llama2.d        # the input embedding: never multiplied
-print(f"convention, 6 N_matmul + 6LdT: {matmul_part / GFLOP:.2f}"
-      f" + {attention_part / GFLOP:.2f} = {convention / GFLOP:.2f} GFLOP per token")
+print(f"convention, 6 N_matmul + 6LdT: {matmul_part / GFLOP:.4f}"
+      f" + {attention_part / GFLOP:.4f} = {convention / GFLOP:.4f} GFLOP per token")
 print(f"shortcut, 6 N_total:           {shortcut / GFLOP:.2f} GFLOP per token,"
       f" {(convention - shortcut) / convention:.1%} low")
 print(f"  counts the input embedding:  +{lookup_part / GFLOP:.2f} GFLOP never spent")
@@ -606,7 +606,7 @@ print(f"  leaves out attention:        -{attention_part / GFLOP:.2f} GFLOP")
 ```
 
 ```output
-convention, 6 N_matmul + 6LdT: 39.64 + 3.22 = 42.87 GFLOP per token
+convention, 6 N_matmul + 6LdT: 39.6441 + 3.2212 = 42.8653 GFLOP per token
 shortcut, 6 N_total:           40.43 GFLOP per token, 5.7% low
   counts the input embedding:  +0.79 GFLOP never spent
   leaves out attention:        -3.22 GFLOP

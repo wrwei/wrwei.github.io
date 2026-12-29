@@ -391,7 +391,7 @@ $\delta_{\text{H}}(|r| - \delta_{\text{H}}/2)$，其梯度被裁剪在
 $\pm\delta_{\text{H}}$，是常用的折中：取 $\delta_{\text{H}} = 1$（PyTorch 的
 `delta`），残差为 3 时代价是 2.5 而不是 4.5。绝对误差对应拉普拉斯噪声。
 
-**规约**（reduction）方式同样重要。对 batch 取平均，使梯度的尺度与 $B$ 无关；取和则会把梯度乘以 $B$，有效学习率也随之乘以 $B$。PyTorch 默认取平均；改变 batch 大小时要保持一致。
+**归约**（reduction）方式同样重要。若有 $B$ 个等权的标量损失，损失之和的梯度是平均损失梯度的 $B$ 倍。用普通 SGD 在同一批样本上做一次更新，从取均值改为求和，相当于把学习率乘以 $B$。取均值可以避免这个显式倍数，但梯度的方向和波动仍可能随批次变化。[PyTorch 的交叉熵](https://docs.pytorch.org/docs/2.16/generated/torch.nn.CrossEntropyLoss.html)默认取均值。若设置类别权重或忽略某些标签，要核对分母。
 
 ### 混合精度与方差
 

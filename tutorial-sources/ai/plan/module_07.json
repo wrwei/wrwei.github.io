@@ -27,7 +27,7 @@
   "Python 3.11+",
   "PyTorch 2.x (the CPU build is enough; Google Colab is the free GPU option)",
   "NumPy, SciPy, matplotlib",
-  "Hugging Face transformers (the series environment runs 5.x; see writer_notes for the 4.x differences) and tokenizers",
+  "Hugging Face transformers 5.x and tokenizers. Lab 4 uses the token IDs and attention mask returned by the chat template.",
   "tiktoken (optional; only for a norun aside in Lab 2 on which no number in the text depends)",
   "Downloads: HuggingFaceTB/SmolLM2-135M (269 MB), Qwen/Qwen2.5-0.5B-Instruct (988 MB), gpt2 tokenizer files (2.9 MB)"
  ],

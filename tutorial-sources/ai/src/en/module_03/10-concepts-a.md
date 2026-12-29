@@ -934,13 +934,14 @@ data decide.
 
 ### Why downsample
 
-Each halving of $H$ and $W$ cuts the FLOPs of every later layer by 4 ([Section 4](#s4)). It
-doubles the jump, so later layers grow the receptive field twice as fast ([Section 3](#s3)). And
-the usual convention of halving $H$ and $W$ while doubling $C$ keeps the compute per layer roughly
-constant across stages, because doubling $C$ multiplies $C_{\text{in}} C_{\text{out}}$ by 4 while
-halving the map divides $H_{\text{out}} W_{\text{out}}$ by 4.
+Halving $H$ and $W$ cuts the MAC count of a dense convolution to one quarter if its
+kernel size and channel counts stay fixed ([Section 4](#s4)). It doubles the jump, so
+each subsequent convolution with the same kernel and dilation adds twice as much
+to the receptive field ([Section 3](#s3)). A common design halves $H$ and $W$ while
+doubling $C$. For a convolution within a stage this multiplies $C_{\text{in}} C_{\text{out}}$
+by 4 and divides $H_{\text{out}} W_{\text{out}}$ by 4.
 
-::: worked title="Constant compute per stage"
+::: worked title="The same cost for each stage's second convolution"
 SmallResNet ([Section 8](#s8)) on a 32 × 32 input has stages at 32 × 32 with 32 channels, 16 × 16
 with 64, 8 × 8 with 128 and 4 × 4 with 256. The second convolution of each stage, 3 × 3 from $C$
 to $C$ channels, costs
@@ -951,12 +952,14 @@ $$
 = 9{,}437{,}184 \text{ MACs}.
 $$
 
-VGG-16 shows the same pattern: conv1_2, conv2_2, conv3_2 and conv4_2 each cost 1.85 G MACs.
+The first four stages of VGG-16 show the same pattern. Each of `conv1_2`, `conv2_2`,
+`conv3_2` and `conv4_2` costs about 1.85 billion MACs. A stage's total also depends on
+its transition and how many layers it contains.
 :::
 
 ::: keyidea
-Pooling and striding buy compute and receptive field; translation invariance they buy only
-approximately, and the head and the data decide how much.
+Pooling and striding let later convolutions cover a larger region at lower spatial cost.
+Translation invariance also depends on the head and the training data.
 :::
 
 ::: check
@@ -964,8 +967,9 @@ Where does the gradient go in the backward pass of 2 × 2 max pooling?
 :::
 
 ::: answer
-Entirely to the position that held each window's maximum; the other three positions receive
-zero.
+For a unique maximum the whole upstream gradient for that window goes to the winning
+position. For a tie, a max pool that records one index routes the gradient to the chosen
+winner. Contributions from overlapping windows add.
 :::
 
 ::: check

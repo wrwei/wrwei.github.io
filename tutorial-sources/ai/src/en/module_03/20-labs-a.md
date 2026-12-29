@@ -1257,13 +1257,9 @@ peak 0.03:   19 layers 0.93 / 0.64   55 layers 1.66 / 0.32
 peak 0.02:   19 layers 0.88 / 0.68   55 layers 1.91 / 0.27
 ```
 
-At the peak of 0.05 the three seeds end at training losses of 0.1 to 0.3; at 0.03 and 0.02 all
-three are between 0.04 and 0.09 and the test accuracy is 96% to 98%, the level of the shallower
-residual networks. Lowering the rate does not rescue the plain networks: in the second loop, at peaks
-of 0.03 and 0.02 their 19-layer training loss is still about 0.9 and their 55-layer loss 1.7 to
-1.9, with test accuracy of 0.27 to 0.68. The degradation is a property of the architecture, not of one learning rate. Shortcuts make
-depth trainable; a modest peak rate, warm-up or zero-initialised branch scales (Try this, 2) make a
-very deep network stable.
+In the run above, the three residual networks trained with a peak rate of 0.05 finish with losses from 0.105 to 0.322. At 0.03 or 0.02 all six runs finish between 0.044 and 0.084, with test accuracy around 96% to 98%. For the plain networks the second loop tests only seed 0. At those two lower peaks the 19-layer model's training loss is about 0.9 and the 55-layer model's losses are 1.66 and 1.91. Lowering the rate alone still leaves an optimisation problem in the deeper plain network under these conditions.
+
+Compare **architecture** and **peak rate** as separate factors. A rerun on macOS with PyTorch 2.16.0 at peak 0.03 and seed 0 gave a training loss of 2.02 for the plain 55-layer network and 0.058 for its residual counterpart. Both runs show a large gap, with different numerical values. To assess warm-up or zero-initialised branch scales, change those factors separately (Try this, 2).
 
 ### What you should see
 
@@ -1277,8 +1273,7 @@ very deep network stable.
   of order one in both cases.
 - The deeper plain network has a higher training loss, an optimisation failure rather than
   overfitting, and at 55 layers barely leaves chance (ln 10 = 2.30). The residual versions reach
-  about 0.04 at 7 and 19 layers; at 55 layers they need a lower peak learning rate (0.03 or
-  0.02) to come down to 0.04–0.08, while no learning rate tried rescues the plain networks.
+  about 0.04 at 7 and 19 layers; at 55 layers lowering the peak rate to 0.03 or 0.02 brings the residual model’s losses down to 0.044–0.084 in the table above. The plain models have higher training losses at both rates.
 
 ### Try this
 

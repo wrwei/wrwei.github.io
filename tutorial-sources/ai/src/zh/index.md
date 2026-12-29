@@ -1,76 +1,104 @@
 ---
 title_html: 从<em>机器学习</em>到<em>大语言模型</em>
-lead: 十个完整模块，带领掌握微积分、线性代数和基础概率的工程师，从第一个损失函数一路走到训练、对齐和部署一个语言模型。
+lead: 从带噪声的数据中拟合一条直线，跟踪梯度如何穿过神经网络，再看语言模型如何从预训练走到生成第一个词元。
 tags: AI · 深度学习 · 大语言模型 | 10 个模块 · 100–150 小时 | EN / 中文
 ---
 
-## 本系列如何组织 {#how}
+## 怎样使用本系列 {#how}
 
-十个模块均已提供英文与简体中文版本。每个模块是独立单元，分为五次学习，计划活动约十小时。根据推导、重复实验和复习所需时间，每模块请预留 10–15 小时。每次学习都把阅读和动手结合在一起。
+先读[什么是学习问题](module_01_ZH.html#s1)。在[第一个实验](module_01_ZH.html#lab1)里，你将用三种方法拟合同一组 200 个观测值。运行代码前，先预测哪些方法应该给出相近的结果。然后调整学习率，看看哪种方法会失效。
 
-- **概念。** 写出完整数学推导的思想，使用真实数字的例题详解，图示，以及可以自己动手调整的交互演示。每一节都以一个简短问题结尾，用来检验你是否真正理解。
-- **实验。** 每个模块有四到六个用 Python、NumPy 和 PyTorch 完成的动手实验。每个实验都能在笔记本电脑的 CPU 上几分钟内跑完，页面上打印的每一个输出都来自实际运行代码。
-- **练习。** 十五到二十道练习，难度从 ★ 到 ★★★，每道都附完整解答，另有一套自测题。
-- **论文导读。** 两到三篇关键论文，说明读什么、跳过什么，以及阅读时要回答的问题。
+[选择学习路线](#path) · [配置 Python 环境](#setup) · [下载全部 55 个实验（ZIP）](ai-labs.zip) · [复习记号](#notation)
 
-每个模块开头都有一份学习计划，列出各个学习单元及其用时。学完一项就勾选一项；你的进度保存在浏览器中。
+每个模块分五次学习，计划活动共约十小时。算上自行推导、重做实验和复习，建议每个模块预留 10–15 小时。在学习计划中勾选已完成的部分，同一浏览器中的中英文页面会共享进度。
 
-## 模块 {#modules}
+- 跟着例题逐步计算，动手试一试每个模块的两个交互演示。
+- 在 CPU 上运行五到六个实验。改变一个假设，解释输出为什么会变。
+- 完成 15 道练习，核对详细解答，再做 12 道自测题。
+- 在导读的帮助下阅读两到三篇研究论文。
+
+## 课程模块 {#modules}
 
 <!-- modules -->
 
-## 学习路径 {#path}
+## 学习路线 {#path}
 
-请按顺序阅读各模块。第 06 模块需要第 02 和第 04 模块；第 08 和第 09 模块需要第 06 和第 07 模块。第 10 模块建立在第 06–09 模块之上，包括数值格式、贯穿案例和合并后的后训练模型。
+初次学习建议按 01–10 的顺序进行。若想选学部分内容，可以根据下面列出的预备知识决定先复习哪些章节。
 
 ::: figure id=fig-00-1
-十个模块及其依赖关系。基础部分（01–02）通向网络结构（03–06）；Transformer（06）通向大语言模型（07），再分为预训练（08）、后训练（09）和推理（10）三个方向。
+箭头表示前面学过的知识会在哪里再次用到。从 07 到 10 的虚线表示可以先预习[预填充与解码](module_10_ZH.html#s1)。要跟上完整的推理服务案例，请先学完 08 和 09。
 :::
 
 ### 建议的学习安排
 
-- **十周，业余学习。** 每周一个模块：五个晚上，每晚预留两至三小时。
-- **五周，集中学习。** 每周两个模块。
-- **语言模型方向**（约 60–90 小时）：先学第 02 模块（反向传播与优化器），再学第 06、07、08、09 和 10 模块。
-- **基础方向**（约 50–75 小时）：第 01 至 05 模块，适合需要机器学习和深度学习、但不需要语言模型的工程师。
+- **完整课程，100–150 小时。** 每周学一个模块，用十周完成。也可以每周学两个模块，用五周完成。
+- **基础路线，50–75 小时。** 模块 01–05 涵盖模型拟合、反向传播、卷积、循环神经网络和其他网络结构。
+- **语言模型路线，60–90 小时，另留复习时间。** 如果你已经掌握了[损失函数](module_01_ZH.html#s5)和[模型评估](module_01_ZH.html#s10)，可以先学 02，再学 06–10。进入 06 前复习[序列到序列模型](module_04_ZH.html#s10)和[注意力](module_04_ZH.html#s11)。进入 08 前复习[混合专家模型](module_05_ZH.html#s12)。
 
-## 本系列坚持的两条原则 {#rules}
+## 阅读时做两项检查 {#rules}
 
-**每个数字都有出处。** 当一个模块说某种方法达到了某个准确率、需要多少 FLOPs 或占用多少 GB 内存时，它会说明这个数字是怎么得到的，让你可以自己重算一遍。
+**复算一个数字。** 遇到成本估算时，先找出单位和统计范围。在[屋顶线模型的例子](module_10_ZH.html#s2)中，即使运算次数保持不变，改变数据搬运量也可能改变预测的性能瓶颈。
 
-**每种方法都会失效，正文会说明如何失效。** 只讲技术、不讲其失效方式，那就是广告。每个模块都有一节讲常见问题，因为那正是工程师在凌晨三点最需要的一节。
+**找出失效的情形。** 做[数据泄漏实验](module_01_ZH.html#lab4)时，想一想模型在作出预测的那一刻究竟能获得哪些信息。仅凭测试集上的高分无法回答这个问题。
 
 ## 适合谁 {#audience}
 
-熟悉微积分、线性代数和基础概率，但还没有做过机器学习的工程师和研究生。本系列的目标不是综述，而是让你读完之后能读懂一篇现代模型论文，理解一次训练究竟在对模型做什么，并凭判断而不是照搬配方来做与模型有关的工程决策。
+你需要能用 Python 编写函数，处理 NumPy 数组，并会用链式法则、矩阵乘法和数学期望。无需学过机器学习。可以先复习[线性代数](../linear-algebra/index_ZH.html)、[梯度](../ai-maths/module_05_ZH.html)、[概率](../ai-maths/module_01_ZH.html)或[交叉熵](../ai-maths/module_03_ZH.html)。
 
 ## 环境准备 {#setup}
 
-所有实验只需要 Python 3.11 或更高版本以及一个虚拟环境。GPU 是可选的；[Google Colab](https://colab.research.google.com/) 是本地安装之外的免费选择。
+解压[实验代码](ai-labs.zip)，在 `ai-labs` 目录中打开终端。以下命令以 Python 3.12 为例。在 macOS 或 Linux 上，按下面的方式创建并激活虚拟环境。
 
 ```bash
-python -m venv .venv
-source .venv/bin/activate          # on Windows: .venv\Scripts\activate
-pip install torch numpy scipy scikit-learn matplotlib
-pip install transformers datasets tokenizers tiktoken huggingface_hub pandas pyarrow   # Modules 07 to 10
+python3.12 -m venv .venv
+source .venv/bin/activate
 ```
 
-第 07 至 10 模块会从 Hugging Face 下载小型开源模型，最大的约 1 GB；每个实验都会注明其下载大小。
+在 Windows 上，请改在**命令提示符**中运行下面两条命令。
+
+```text
+py -3.12 -m venv .venv
+.venv\Scripts\activate.bat
+```
+
+无论使用哪种系统，接下来都先安装模块 01 的依赖，运行第一个实验。每次显示图窗后，关闭图窗即可继续。
+
+```bash
+python -m pip install numpy scipy scikit-learn matplotlib
+python module_01/lab1.py
+```
+
+每个脚本按顺序运行一个实验的主要代码块。每次用新的 Python 进程运行一个实验。可选扩展与习题的代码在网页中另列。主要实验都能在 CPU 上运行。用时、生成的文本和部分数值结果可能因软件版本和硬件而异。
+
+学习模块 02–06 时，加装 PyTorch。模块 06 用到的 `nn.RMSNorm` 是 [PyTorch 2.4](https://github.com/pytorch/pytorch/releases/tag/v2.4.0) 引入的。
+
+```bash
+python -m pip install "torch>=2.4,<3"
+```
+
+学习模块 07–10 时，加装模型、分词器和数据处理库。模块 07 实验 4 会用到 Transformers 的[聊天模板](https://huggingface.co/docs/transformers/en/chat_templating)。[模块 06](module_06_ZH.html#lab4)中的一项可选核对也会用到 Transformers。
+
+```bash
+python -m pip install "transformers>=5,<6" tokenizers huggingface_hub pandas pyarrow
+```
+
+压缩包仅提供代码。部分后续实验首次运行时会下载模型权重、分词器或数据集。例如，[模块 07 实验 4](module_07_ZH.html#lab4)使用约 988 MB 的权重，[模块 08 实验 1](module_08_ZH.html#lab1)下载约 10 MB 的数据。请为缓存文件和运行时内存预留空间。
 
 ## 记号 {#notation}
 
-向量用粗体小写字母表示，$\mathbf{x}$；矩阵用粗体大写字母表示，$\mathbf{W}$；标量用斜体，$y$。数据集记为 $\mathcal{D} = \{(\mathbf{x}_i, y_i)\}_{i=1}^{N}$。模型参数统一记为 $\theta$。损失记为 $\mathcal{L}(\theta)$，其梯度记为 $\nabla_\theta \mathcal{L}$。对数据的期望记为 $\mathbb{E}_{(\mathbf{x},y)\sim\mathcal{D}}$。除非写作 $\log_2$，对数均为自然对数。张量形状写作 $(B, T, d)$，分别表示 batch 大小、序列长度和宽度。代码使用 Python 和 PyTorch，并保持短到可以手动敲出来。
+向量用粗体小写字母 $\mathbf{x}$ 表示，矩阵用粗体大写字母 $\mathbf{W}$ 表示，标量用斜体字母 $y$ 表示。数据集 $\mathcal{D}=\{(\mathbf{x}_i,y_i)\}_{i=1}^{N}$ 含有 $N$ 个样本。损失 $\mathcal{L}(\theta)$ 取决于参数 $\theta$，其梯度为 $\nabla_\theta\mathcal{L}$。
 
-每个模块的结尾都列出其关键术语的英文和中文，方便用英文读论文、用中文讨论的读者。
+未注明底数时，采用自然对数。形状为 $(B,T,d)$ 的张量，其三个维度依次表示批量大小、序列长度和宽度。每个模块都附有双语术语表。
 
 ## 相关系列 {#related}
 
-- [AI 智能体](../agent/index.html) — 在语言模型之上构建应用：提示、智能体循环、工具使用、记忆、检索增强生成、MCP、多智能体系统、护栏与评估。本系列解释模型本身；那个系列解释如何用模型来构建应用。
+- 在[人工智能学习路线](../artificial-intelligence/study-path/zh/#learn)中找一个想继续研究的问题。
+- 复习[语言模型的数学基础](../ai-maths/index_ZH.html)，或练习[单机预训练](../pretrain/index_ZH.html)。
+- [比较训练布局](../ai-systems/module_08_ZH.html#layouts)，或基于语言模型[构建智能体](../agent/index_ZH.html)。
 
 ## 系列延伸阅读 {#further}
 
-- Goodfellow, Bengio and Courville, *Deep Learning*, MIT Press, 2016. 第 01 至 05 模块的参考书。
-- Bishop, *Pattern Recognition and Machine Learning*, Springer, 2006. 第 01 模块的概率视角。
-- Jurafsky and Martin, *Speech and Language Processing*, 3rd edition draft. 序列、注意力与语言模型。
-- Zhang, Lipton, Li and Smola, *Dive into Deep Learning*（《动手学深度学习》）. 代码优先，持续更新。
-- 每个模块末尾列出的论文。先读原文，再读别人对它的总结。
+- Goodfellow、Bengio 和 Courville，*Deep Learning*，MIT Press，2016。模块 01–05 的背景知识。
+- Bishop，*Pattern Recognition and Machine Learning*，Springer，2006。从概率角度理解模块 01。
+- Jurafsky 和 Martin，*Speech and Language Processing*，第三版草稿。序列、注意力与语言模型。
+- Zhang、Lipton、Li 和 Smola，*Dive into Deep Learning*（《动手学深度学习》）。逐步讲解的代码实现。

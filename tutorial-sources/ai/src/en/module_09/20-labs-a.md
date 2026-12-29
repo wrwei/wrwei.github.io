@@ -12,7 +12,8 @@ by the lab runner from a real execution; timing and final digits can vary.
 
 ### Load the pinned base model
 
-Four CPU threads keep the experiment reproducible without consuming every core.
+Fixing the CPU thread count at four removes one source of variation. Results
+can still depend on the processor and numerical libraries.
 
 ```python
 import math
@@ -278,7 +279,11 @@ Base completion: 'Convert 10000000000000'
 
 ### Probe existing abilities without a chat template
 
-Three-shot plain-text completions offer a different test of the base. They do not establish a capability ceiling: prompt choice can change the result.
+Three-shot plain-text completions offer a different test of the base. Here
+“exact” checks only the first whitespace-delimited word of the stripped
+completion. The later chat test compares the entire stripped answer. On the
+limit probe, 0.62 matches the majority baseline. Equal scores alone do not
+show that the model always returned the majority label.
 
 ```python
 @torch.inference_mode()
@@ -402,7 +407,7 @@ Training seconds: 35.8
 
 ### Evaluate behaviour and retain the evidence
 
-Exact match penalises extra text as well as wrong answers. Keep per-family results and sample outputs so an improvement on copying cannot hide failure on comparisons.
+Exact match compares the stripped text before the first turn marker with the expected reply. If the marker is absent it checks all generated text, so exact match and stopping can disagree. Keep per-family results and sample outputs so an improvement on copying cannot hide failure on comparisons.
 
 ```python
 after = evaluate(test_rows, test_data)
@@ -452,8 +457,8 @@ The held-out items test new prompts from these five generators. Their exact-matc
 rates cannot be used as estimates of general engineering competence.
 
 Separate executions of the extensions give the following evidence. FULL reaches
-90% exact match and 100% stopping; its longer schedule and larger training set
-also change the excluded-prompt held-out sample slightly. At the same 15-step
+90% exact match and 100% stopping; its longer schedule changes the training budget,
+and its larger training set changes which prompts are excluded from evaluation. At the same 15-step
 QUICK budget, skipping chat-row initialisation gives 2% exact match and 2%
 stopping. Removing response masking gives 48% exact match and 100% stopping,
 versus the default's 66% and 100%. Held-out loss remains assistant-only in all
@@ -904,8 +909,10 @@ Identical decoded evaluation outputs: True
 Separate the trainable-parameter count, optimiser moments and total training
 memory. The printed Adam count includes only its two float32 moments; float32
 adapter weights and gradients are additional. Compare exact responses before and
-after merging, as well as the maximum logit difference. Most forward and
-activation-gradient work still passes through the frozen model.
+after merging, as well as the maximum logit difference. The 58% exact-match rate is 29 of 50 responses. Lab 1 used fewer training
+examples and a different update budget. The gap alone cannot isolate the
+effect of freezing the base. Most forward and activation-gradient work still
+passes through the frozen model.
 
 ### Try this
 

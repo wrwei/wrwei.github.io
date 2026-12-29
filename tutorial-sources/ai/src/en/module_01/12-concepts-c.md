@@ -22,7 +22,8 @@ The **prior** $p(\theta)$ says which parameters are plausible before the data, t
 maximises the posterior's logarithm:
 
 $$
-\hat\theta_\text{MAP} = \argmax_\theta \big[\ln p(\mathcal{D} \mid \theta) + \ln p(\theta)\big].
+\hat\theta_\text{MAP} = \argmax_\theta
+\big[\ln p(\mathcal{D} \mid \theta) + \ln p(\theta)\big].
 $$
 
 Maximum likelihood is MAP with a flat prior. Any other prior adds $-\ln p(\theta)$ to the
@@ -67,16 +68,16 @@ $$
 (\mathbf{X}^\top\mathbf{X} + \lambda N\mathbf{I})\,\mathbf{w} = \mathbf{X}^\top\mathbf{y}.
 $$
 
-$\mathbf{X}^\top\mathbf{X}$ has eigenvalues $s_i^2 \ge 0$, the squared singular values of
-$\mathbf{X}$. Adding $\lambda N\mathbf{I}$ adds $\lambda N$ to each, so every eigenvalue is at
-least $\lambda N > 0$ and the system is solvable with a duplicated column, with more columns
-than rows, with any data.
+The eigenvalues of $\mathbf{X}^\top\mathbf{X}$ are the squared singular values
+$s_i^2 \ge 0$ of $\mathbf{X}$, padded with zeros when there are more columns than rows.
+For $\lambda>0$, adding $\lambda N\mathbf{I}$ shifts all eigenvalues up by $\lambda N$.
+The system therefore has a unique solution even with duplicated columns.
 
 ### Each direction shrunk by its own factor
 
-With the thin singular value decomposition $\mathbf{X} = \mathbf{U}\boldsymbol{\Sigma}\mathbf{V}^\top$
-(orthonormal columns $\mathbf{u}_i$ and $\mathbf{v}_i$, singular values $s_i$),
-$\mathbf{X}^\top\mathbf{X} = \mathbf{V}\boldsymbol{\Sigma}^2\mathbf{V}^\top$, the solution is
+Keeping only positive singular values, write the compact singular value decomposition
+of $\mathbf{X}$ as $\mathbf{X} = \mathbf{U}\boldsymbol{\Sigma}\mathbf{V}^\top$
+(orthonormal columns $\mathbf{u}_i$ and $\mathbf{v}_i$, singular values $s_i$). Then $\mathbf{X}^\top\mathbf{X} = \mathbf{V}\boldsymbol{\Sigma}^2\mathbf{V}^\top$, the solution is
 $\mathbf{w}_\lambda = \mathbf{V}(\boldsymbol{\Sigma}^2 + \lambda N\mathbf{I})^{-1}\boldsymbol{\Sigma}\mathbf{U}^\top\mathbf{y}$,
 and the fitted values are
 
@@ -94,8 +95,7 @@ $\mathbf{u}_i^\top\mathbf{y}/s_i$; its noise part has variance $\sigma^2/s_i^2$,
 the data barely constrain is set by noise divided by a small number. The ridge coefficient,
 $s_i\,\mathbf{u}_i^\top\mathbf{y}/(s_i^2 + \lambda N)$, has variance
 $\sigma^2 s_i^2/(s_i^2 + \lambda N)^2$, which peaks at $s_i^2 = \lambda N$ and never exceeds
-$\sigma^2/(4\lambda N)$. Ridge caps the variance in every direction and pays with bias only
-where the data had little to say.
+$\sigma^2/(4\lambda N)$. Ridge caps the variance in every direction and shrinks even well-measured components slightly towards zero.
 
 The sum of the factors, $\operatorname{df}(\lambda) = \sum_i s_i^2/(s_i^2 + \lambda N)$, is the
 **effective degrees of freedom**. It equals the number of columns at $\lambda = 0$ when they are
@@ -561,11 +561,11 @@ prediction, evaluated at $F_{m-1}$. For squared error $\tfrac12(y - F)^2$ that i
 each tree is fitted to the current **residuals** $y_i - F_{m-1}(\mathbf{x}_i)$. It is gradient
 descent in function space: the learning rate $\nu$ is traded against the number of trees $M$,
 which early stopping on validation data chooses. XGBoost, LightGBM and scikit-learn's
-`HistGradientBoosting` estimators are the common implementations (as of 2026). Boosting needs no
-scaling and handles missing values natively. On tabular data of up to a few hundred thousand rows
-it is very often the best method and the first thing to try; Grinsztajn et al. (2022) give
-benchmark evidence that tree ensembles still beat deep networks on typical tabular data. "Very
-often" is not "always": [Exercise 13](#e13) tests the claim on two datasets, and on one of them
+`HistGradientBoosting` estimators are the common implementations (as of 2026). Tree splits generally need no feature scaling. Missing-value support depends on the
+implementation. [Histogram-based boosting in scikit-learn](https://scikit-learn.org/stable/modules/generated/sklearn.ensemble.HistGradientBoostingClassifier.html)
+can learn where to send missing values. [Grinsztajn et al. (2022)](https://arxiv.org/abs/2207.08815)
+found tree ensembles competitive with or better than deep networks on many medium-sized
+tabular datasets. [Exercise 13](#e13) tests the claim on two datasets, and on one of them
 ridge regression wins.
 
 ### Kernels and support vector machines
@@ -577,7 +577,8 @@ Multiplying out shows the **push-through identity**,
 
 $$
 (\boldsymbol{\Phi}^\top\boldsymbol{\Phi} + \lambda N\mathbf{I})\,\boldsymbol{\Phi}^\top
-= \boldsymbol{\Phi}^\top\boldsymbol{\Phi}\boldsymbol{\Phi}^\top + \lambda N\boldsymbol{\Phi}^\top
+= \boldsymbol{\Phi}^\top\boldsymbol{\Phi}\boldsymbol{\Phi}^\top
++ \lambda N\boldsymbol{\Phi}^\top
 = \boldsymbol{\Phi}^\top(\boldsymbol{\Phi}\boldsymbol{\Phi}^\top + \lambda N\mathbf{I}),
 $$
 
@@ -661,12 +662,13 @@ Averaged over all possible problems, no learning method beats any other (Wolpert
 method wins on a problem because its assumptions match that problem, which is why the
 evaluation of Sections 7 to 10 matters more than the choice of method.
 
-::: worked title="Four classifiers on two moons"
-`make_moons` with 300 points and noise 0.25 (`random_state=0`), five-fold stratified
-cross-validation (shuffled, `random_state=0`), every model at scikit-learn's defaults apart from
-the settings named and `random_state=0` where it takes one: logistic regression 0.827, depth-4 tree 0.887, gradient boosting
-(`HistGradientBoostingClassifier`) 0.947, 15-NN (scaled) 0.957, random forest 0.960. The curved boundary punishes the linear model, and in two dimensions k-NN is as
-good as anything (Figure 1.23).
+::: worked title="Five classifiers on two moons"
+Generate 300 points using `make_moons` with noise 0.25 and `random_state=0`.
+Use stratified five-fold cross-validation with shuffling and `random_state=0`. Set
+`random_state=0` for estimators that accept it and keep other scikit-learn defaults
+unless specified. Mean accuracies were 0.827 for logistic regression, 0.887 for a depth-4
+tree, 0.947 for gradient boosting (`HistGradientBoostingClassifier`), 0.957 for scaled
+15-NN and 0.960 for a random forest. Figure 1.23 shows the first four decision boundaries.
 :::
 
 ::: figure id=fig-01-23

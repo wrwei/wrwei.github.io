@@ -16,7 +16,7 @@ Start with machine learning foundations to train your first model. To evaluate p
 
 Train and evaluate models, from linear predictors to neural networks and transformers.
 Explore pretraining, post-training and serving with derivations, CPU labs, interactive
-demonstrations, paper guides and worked exercises. Allow 10 to 15 hours per module.
+demonstrations, paper guides and worked exercises. Allow 10 to 15 hours per module. [Set up Python](../ai/index.html#setup), download [all 55 lab scripts](../ai/ai-labs.zip) and try [linear regression three ways](../ai/module_01_EN.html#lab1).
 
 ### Supervised Learning for Tabular Data
 

@@ -174,10 +174,11 @@ titanium).
 :::
 
 ::: exercise id=e3 level=2 kind=calculation minutes=10
-**Step sizes and step counts from eigenvalues.** The least-squares Hessian of a two-feature
-problem has eigenvalues 1 and 25.
+**Step sizes and step counts from eigenvalues.** Use half the mean squared error on two
+centred features, with no intercept. The Hessian has eigenvalues 1 and 25.
+Give worst-case step counts, valid for every initial error.
 
-(a) What is the largest stable learning rate?
+(a) What is the interval of stable learning rates?
 
 (b) What is the best fixed learning rate, and the error contraction per step it gives?
 
@@ -199,10 +200,10 @@ per step is $\rho(\eta) = \max_i |1 - \eta\lambda_i|$.
 positive $\lambda_i$ this means $0 < \eta < 2/\lambda_i$, and all of them hold when
 $\eta < 2/\lambda_{\max}$:
 
-$$\eta < \frac{2}{25} = 0.08.$$
+$$0 < \eta < \frac{2}{25} = 0.08.$$
 
-At exactly 0.08 the fast component is multiplied by $1 - 0.08 \cdot 25 = -1$: it flips sign and
-neither grows nor shrinks, so the iteration never converges.
+At 0.08 the steep component is multiplied by $1 - 0.08 \cdot 25 = -1$. A nonzero
+component in this direction changes sign without shrinking.
 
 **(b) The best fixed rate.** Two terms compete: $|1 - \eta\lambda_{\min}|$ falls as $\eta$ grows
 (the slow direction wants a large step) and $|1 - \eta\lambda_{\max}|$ is what the fast direction
@@ -210,26 +211,26 @@ suffers once $\eta$ passes $1/\lambda_{\max}$ (it overshoots, with a negative fa
 $\eta$ is where the two are equal in magnitude and opposite in sign:
 
 $$1 - \eta\lambda_{\min} = -(1 - \eta\lambda_{\max}) \;\Longrightarrow\; \eta^\ast =
-\frac{2}{\lambda_{\min} + \lambda_{\max}} = \frac{2}{1 + 25} = 0.0769.$$
+\frac{2}{\lambda_{\min} + \lambda_{\max}} = \frac{2}{1 + 25} \approx 0.0769.$$
 
-Then $\rho = 1 - \eta^\ast\lambda_{\min} = 1 - 0.0769 = 0.9231$, and in general
-$$\rho = \frac{\kappa - 1}{\kappa + 1} = \frac{24}{26} = 0.9231, \qquad \kappa =
+Then $\rho = 1 - \eta^\ast\lambda_{\min} = 1 - 1/13 \approx 0.9231$, and in general
+$$\rho = \frac{\kappa - 1}{\kappa + 1} = \frac{24}{26} \approx 0.9231, \qquad \kappa =
 \frac{\lambda_{\max}}{\lambda_{\min}} = 25.$$
 Both components now contract by the same factor in magnitude: the slow one by $+0.9231$ and the
-fast one by $1 - 0.0769\cdot 25 = -0.9231$.
+fast one by $1 - 25/13 \approx -0.9231$.
 
 **(c) Step counts.** To reduce the error by $10^6$ we need $\rho^t \le 10^{-6}$, that is,
 $t \ge \ln 10^6/(-\ln\rho)$. With $\ln 10^6 = 13.816$:
 
-- At the best rate, $-\ln 0.9231 = 0.0800$, so $t \ge 13.816/0.0800 = 172.6$: **173 steps**.
-- At $\eta = 1/\lambda_{\max} = 0.04$, the factors are $1 - 0.04\cdot 1 = 0.96$ for the slow
-  component and $1 - 0.04 \cdot 25 = 0$ for the fast one. The slow one decides:
-  $-\ln 0.96 = 0.0408$, so $t \ge 13.816/0.0408 = 338.4$: **339 steps**.
+- At the best rate the threshold is $\ln(10^6)/\ln(13/12)\approx 172.6$, so take **173 steps**.
+- At $\eta = 1/\lambda_{\max} = 0.04$, the factors are $1 - 0.04\cdot 1 = 0.96$ and
+  $1 - 0.04\cdot 25 = 0$. The threshold is $\ln(10^6)/(-\ln 0.96)\approx 338.4$,
+  so take **339 steps**.
 
 The best rate roughly halves the count, by giving up the instant convergence of the fast
 direction in return for a faster slow one. Neither escapes the fact that the count is of order
 $\kappa$: for large $\kappa$, $-\ln\rho = \ln\frac{\kappa+1}{\kappa-1} \approx 2/\kappa$, so
-$t \approx (\kappa/2)\ln 10^6$ (here $12.5 \times 13.8 = 173$). A direct simulation of the two
+$t \approx (\kappa/2)\ln 10^6$ (here $12.5 \times 13.8 = 172.5$). A direct simulation of the two
 components confirms 173 and 339.
 
 **(d) After standardisation.** Now $\kappa = 1.2/0.8 = 1.5$.
@@ -239,9 +240,10 @@ components confirms 173 and 339.
   agrees with $(\kappa - 1)/(\kappa + 1) = 0.5/2.5 = 0.2$.
 - $t \ge 13.816/(-\ln 0.2) = 13.816/1.609 = 8.58$: **9 steps**.
 
-Standardising took the count from 173 to 9, about twenty times fewer, with no change of method
-and no change in what the model can represent. This is why centring and scaling the features is
-the cheapest optimisation improvement there is.
+At $\eta=1/\lambda_{\max}=1/1.2$, the factors are $1-0.8/1.2=1/3$ and 0.
+The count is $\lceil\ln(10^6)/\ln 3\rceil=13$ steps. Standardising reduced the count
+from 173 to 9 at the optimal step and from 339 to 13 at the reciprocal of the largest
+eigenvalue.
 :::
 
 ::: exercise id=e4 level=2 kind=derivation minutes=10
@@ -340,7 +342,8 @@ Fewer than four alarms in ten are real. False alarms per true alarm: $0.0294/0.0
 **(b)** By Bayes' rule,
 
 $$\frac{P(\text{crack}\mid\text{alarm})}{P(\text{good}\mid\text{alarm})} =
-\frac{\text{TPR}\cdot\pi}{\text{FPR}\cdot(1-\pi)} = \frac{\pi}{1-\pi}\cdot\frac{\text{TPR}}{\text{FPR}}.$$
+\frac{\text{TPR}\cdot\pi}{\text{FPR}\cdot(1-\pi)}
+= \frac{\pi}{1-\pi}\cdot\frac{\text{TPR}}{\text{FPR}}.$$
 
 The two probabilities share the denominator $P(\text{alarm})$, which cancels in the ratio. So the
 posterior odds are the prior odds multiplied by the **likelihood ratio** TPR/FPR, which here is
@@ -380,8 +383,7 @@ than the factor of 30 suggests, and the real precision is lower than 0.948. Meas
 correlation on real data before relying on the products.
 
 **(d)** Two numbers hide it. *Accuracy*: $0.0180 + 0.97\times0.98 = 0.9686$, which sounds
-excellent, and is lower than the 0.98 achieved by a "detector" that never raises an alarm. The
-accuracy is dominated by the 98% of good parts that are correctly passed. *ROC AUC*, and any
+excellent, and is lower than the 0.98 achieved by a "detector" that never raises an alarm. Good parts make up 98% of all parts, and 97% of those pass. *ROC AUC*, and any
 curve plotted against TPR and FPR, because neither depends on prevalence: a brochure that reports
 them says nothing about how many alarms will be false in your population. A brochure
 benchmarked on a balanced test set (half cracked) would also show precision $0.90/0.93 = 0.97$

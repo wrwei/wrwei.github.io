@@ -18,13 +18,13 @@ residuals: the model fitted those, so they are optimistically small, and a thres
 fires too often in service.
 
 ::: worked title="False alarms from Gaussian tails at 1 Hz"
-Suppose the residuals were independent and Gaussian with standard deviation $\sigma$, sampled once
+Suppose the residuals were independent, zero-mean and Gaussian with standard deviation $\sigma$, sampled once
 a second: 86,400 samples a day. A two-sided threshold at $k\sigma$ is exceeded with probability
 $p = 2(1-\Phi(k))$, with $\Phi$ the standard normal distribution function.
 
-- $k = 3$: $p = 2.70\times10^{-3}$, and $86{,}400\times 2.70\times10^{-3} = 233$ false alarms a day.
-- $k = 4$: $p = 6.33\times10^{-5}$, 5.5 a day.
-- $k = 5$: $p = 5.73\times10^{-7}$, 0.05 a day: one every 20 days.
+- $k = 3$: $p \approx 2.70\times10^{-3}$, and $86{,}400\times 2.70\times10^{-3} \approx 233$ false alarms a day.
+- $k = 4$: $p \approx 6.33\times10^{-5}$, 5.5 a day.
+- $k = 5$: $p \approx 5.73\times10^{-7}$, 0.05 a day: one every 20 days.
 
 Require instead three consecutive $3\sigma$ exceedances. For independent samples a given run of
 three all exceed with probability $p^3 = 1.97\times10^{-8}$, about $0.0017$ a day: apparently a
@@ -74,8 +74,8 @@ falls below its floor.
 ::: worked title="Lab 3's monitor"
 [Lab 3](#lab3) injects four faults into the stiffening-mount signal: a spike of $+1.5$, an offset
 of $+0.8$, doubled random forcing, and a frozen sensor. On the normal hold-out the residual
-standard deviation is $\sigma = 0.131$, so the point threshold is $4\sigma = 4\times 0.131 =
-0.52$. The 50-sample rolling RMS alarms above 1.1 times its hold-out maximum; the 20-sample
+standard deviation rounds to $\sigma \approx 0.131$. The point threshold, computed before rounding, is
+$4\sigma \approx 0.525$. The 50-sample rolling RMS alarms above 1.1 times its hold-out maximum; the 20-sample
 rolling standard deviation alarms below half its hold-out minimum. The lab's run gives:
 
 - **Spike**: the point test fires at once, and once more on the next sample, whose input window
@@ -97,7 +97,7 @@ rolling standard deviation alarms below half its hold-out minimum. The lab's run
 Four numbers judge a monitor: the **detection delay** from fault onset to first alarm; **events
 detected**, counted over fault events rather than samples; **false alarms per day** on a long normal
 record; and **precision**, which a low base rate destroys ([Module 01](module_01_EN.html)). At 5.5
-false alarms a day and one real fault a month there are $30\times5.5 = 165$ false alarms per true
+false alarms a day and one real fault a month, assuming one true alarm per fault, there are $30\times5.5 = 165$ false alarms per true
 one, a precision near $1/166 = 0.6\%$. Real faults are too rare to measure any of this, so inject
 synthetic faults of every type into held-out normal data, as Lab 3 does.
 
@@ -106,8 +106,7 @@ synthetic faults of every type into held-out normal data, as Lab 3 does.
 Forecast every channel from all channels, form the residual vector $\mathbf{r}_t\in\mathbb{R}^m$,
 and score it with the **Mahalanobis distance** $d_t^2 = \mathbf{r}_t^\top\boldsymbol{\Sigma}^{-1} \mathbf{r}_t$, with $\boldsymbol{\Sigma}$ the residual covariance on normal data. It catches a
 pattern that breaks the usual correlation between channels when no single channel is unusual.
-Gaussian residuals give $d_t^2 \sim \chi^2_m$; in practice the threshold is again an empirical
-quantile. Hundman et al. (2018) applied the pattern to spacecraft telemetry, with LSTM forecasts
+For jointly Gaussian residuals with zero mean and known nonsingular covariance, $d_t^2 \sim \chi^2_m$. With estimated parameters one can again use a held-out empirical quantile. Hundman et al. (2018) applied the pattern to spacecraft telemetry, with LSTM forecasts
 and thresholds on smoothed prediction errors; it serves pumps, bearings and structures equally.
 Scoring an autoencoder's reconstruction error is [Module 05](module_05_EN.html)'s alternative.
 
@@ -405,10 +404,12 @@ Now $\mathbf{s} = (3, 0)$, the same direction three times longer. Scores $(3, 0,
 $(20.086, 1, 20.086)$, sum $41.171$; weights $(0.4879, 0.0243, 0.4879)$; context
 $(0.9757, 0.5121)$. The weight on $\mathbf{h}_2$ fell from 0.155 to 0.024.
 
-Larger scores make the softmax sharper. For vectors with $d$ independent components of zero mean
-and unit variance, $\operatorname{Var}(\mathbf{s}^\top\mathbf{h}) = \sum_{i=1}^{d} \mathbb{E}[s_i^2]\,\mathbb{E}[h_i^2] = d$, so typical scores grow like $\sqrt d$ and a wide model's
-softmax saturates, with vanishing gradients. [Module 06](module_06_EN.html) divides the scores by
-$\sqrt{d_k}$ for exactly this reason.
+Increasing the gaps between scores sharpens the softmax. Assume all components of
+the two $d$-vectors are mutually independent with zero mean and unit variance.
+Then $\operatorname{Var}(\mathbf{s}^\top\mathbf{h}) = \sum_{i=1}^{d} \mathbb{E}[s_i^2]\,\mathbb{E}[h_i^2] = d$,
+so the typical score scales as $\sqrt d$. Large gaps can saturate the softmax and
+make its derivatives small. [Module 06](module_06_EN.html) divides the scores by
+$\sqrt{d_k}$ for this reason.
 :::
 
 ### Why it works
@@ -639,14 +640,15 @@ $\pm0.95^k$ dashed). An equals sign joins the two halves.
 
 ### Diagonal, complex and stable
 
-Powers of a dense $\mathbf{A}$ are expensive and hard to control, so diagonalise it,
-$\mathbf{A} = \mathbf{V}\boldsymbol{\Lambda}\mathbf{V}^{-1}$, change variables to
-$\tilde{\mathbf{h}} = \mathbf{V}^{-1}\mathbf{h}$, and the system splits into $N$ independent
-scalar recurrences, $\tilde h_{t,n} = \lambda_n\tilde h_{t-1,n} + (\tilde{\mathbf{B}}\mathbf{x}_t)_n$
-with $\tilde{\mathbf{B}} = \mathbf{V}^{-1}\mathbf{B}$. The eigenvalues are in general complex,
-$\lambda = re^{i\theta}$: the modulus $r$ sets the memory, with half-life $\ln 0.5/\ln r$ steps,
-and the angle $\theta$ an oscillation of period $2\pi/\theta$ steps. Read through its real part,
-one complex mode is a damped oscillator.
+When a dense matrix is diagonalisable, write
+$\mathbf{A} = \mathbf{V}\boldsymbol{\Lambda}\mathbf{V}^{-1}$ and change variables to
+$\tilde{\mathbf{h}} = \mathbf{V}^{-1}\mathbf{h}$. This gives $N$ scalar recurrences,
+$\tilde h_{t,n} = \lambda_n\tilde h_{t-1,n} + (\tilde{\mathbf{B}}\mathbf{x}_t)_n$
+with $\tilde{\mathbf{B}} = \mathbf{V}^{-1}\mathbf{B}$. We can also train diagonal modes directly.
+For $\lambda = re^{i\theta}$ with $0<r<1$, the amplitude halves after
+$\ln 0.5/\ln r$ steps. A nonzero phase increment $\theta$ gives a cycle of
+$2\pi/|\theta|$ steps on the underlying sinusoid. The real part of the mode shows
+a damped oscillation.
 
 ::: worked title="A complex mode"
 $\lambda = 0.95e^{i\pi/8}$, so $\operatorname{Re}(\lambda^k) = 0.95^k\cos(k\pi/8)$. For
@@ -655,9 +657,9 @@ $0.9025\times\cos(\pi/4) = 0.9025\times0.7071 = 0.638$. The period is $2\pi/(\pi
 and the half-life $\ln 0.5/\ln 0.95 = -0.6931/(-0.05129) = 13.5$ steps.
 :::
 
-Stability is built in by the parameterisation. The **Linear Recurrent Unit** (LRU; Orvieto et al.
+Stability is built in by the parameterisation. The [**Linear Recurrent Unit**](https://arxiv.org/pdf/2303.06349) (LRU; Orvieto et al.
 2023) writes $\lambda = \exp(-\exp(\nu) + i\theta)$ with $\nu$ and $\theta$ real and trainable.
-Then $|\lambda| = \exp(-e^{\nu}) < 1$ for every $\nu$: no gradient step can make it explode. Each
+Then $|\lambda| = \exp(-e^{\nu}) < 1$ for every finite $\nu$ in exact arithmetic. This stabilises the unforced recurrence. At initialisation, each
 mode's input is scaled by $\gamma = \sqrt{1-|\lambda|^2}$, because for
 $h_t = \lambda h_{t-1} + \gamma u_t$ with white unit-variance input the stationary variance
 satisfies $v = |\lambda|^2 v + \gamma^2$, so $v = \gamma^2/(1-|\lambda|^2) = 1$ even near the unit
@@ -677,26 +679,32 @@ give 533 steps.
 
 ### Continuous time and the step
 
-State-space models are often written in continuous time, $\dot{\mathbf{h}} = \mathbf{A}\mathbf{h} + \mathbf{B}x(t)$, and discretised with a step $\Delta$. Holding the input constant over each step
-(**zero-order hold**) and solving the linear ODE exactly gives, for a scalar mode $\lambda$,
+A continuous-time state-space model
+$\dot{\mathbf{h}} = \mathbf{A}\mathbf{h} + \mathbf{B}x(t)$ can be discretised at step size
+$\Delta$. Hold the input constant over the step (**zero-order hold**). For a scalar
+mode with continuous-time pole $\lambda\ne0$ and unit input coefficient, the exact solution is
 
 $$h(t+\Delta) = e^{\lambda\Delta}h(t) + \int_0^\Delta e^{\lambda(\Delta-\tau)}\,d\tau\;x
 = a\,h(t) + b\,x, \qquad a = e^{\lambda\Delta},\quad b = \frac{e^{\lambda\Delta}-1}{\lambda},$$
 
-and in matrix form $\bar{\mathbf{A}} = \exp(\Delta\mathbf{A})$,
-$\bar{\mathbf{B}} = \mathbf{A}^{-1}(\exp(\Delta\mathbf{A}) - \mathbf{I})\mathbf{B}$. $\Delta$ is how
-much time passes per step: a small $\Delta$ keeps the state ($a\approx1$), a large one resets it
-($a\approx0$).
+with $b=\Delta$ by continuity when $\lambda=0$. In matrix form,
+$\bar{\mathbf{A}} = \exp(\Delta\mathbf{A})$ and
+$\bar{\mathbf{B}} = \int_0^\Delta \exp(u\mathbf{A})\,du\,\mathbf{B}$.
+If $\mathbf{A}$ is invertible the latter equals
+$\mathbf{A}^{-1}(\exp(\Delta\mathbf{A}) - \mathbf{I})\mathbf{B}$.
+For a stable real pole $\lambda<0$, a small $\Delta$ relative to $1/|\lambda|$
+retains the previous state ($a\approx1$). A large $\Delta$ suppresses its contribution
+($a\approx0$), while the input term remains.
 
 ::: worked title="Zero-order hold for a pole at −0.1"
-$\Delta = 1$: $a = e^{-0.1} = 0.9048$, $b = (0.9048-1)/(-0.1) = 0.9516$. Forward Euler would give
+$\Delta = 1$: $a = e^{-0.1} \approx 0.9048$, $b = (e^{-0.1}-1)/(-0.1) \approx 0.9516$. Forward Euler would give
 $1 + \lambda\Delta = 0.9$ and $\Delta = 1.0$.
 
-$\Delta = 0.1$: $a = e^{-0.01} = 0.990$, $b = 0.0995$: keep the state, write little.
+$\Delta = 0.1$: $a = e^{-0.01} \approx 0.990$, $b \approx 0.0995$: keep the state, write little.
 
-$\Delta = 10$: $a = e^{-1} = 0.368$, $b = (0.368-1)/(-0.1) = 6.32$: mostly forget, write a lot.
+$\Delta = 10$: $a = e^{-1} \approx 0.368$, $b = (e^{-1}-1)/(-0.1) \approx 6.32$: mostly forget, write a lot.
 
-As a gate $a_t = \exp(-\Delta_t)$: $\Delta_t = 0.01$ gives 0.990 (keep), $\Delta_t = 5$ gives
+For the different pole $\lambda=-1$, the gate is $a_t = \exp(-\Delta_t)$: $\Delta_t = 0.01$ gives 0.990 (keep), $\Delta_t = 5$ gives
 0.0067 (reset).
 :::
 
@@ -715,9 +723,9 @@ the tanh moved out of the loop.
 ### Mamba: the step depends on the input
 
 S4's coefficients are the same at every step, so it cannot decide, from what it reads, what to
-keep. **Mamba** (Gu and Dao 2023) adds **selectivity**: $\Delta$, $\mathbf{B}$ and $\mathbf{C}$
+keep. [**Mamba**](https://arxiv.org/pdf/2312.00752) (Gu and Dao 2023) adds **selectivity**: $\Delta$, $\mathbf{B}$ and $\mathbf{C}$
 become functions of the current input, $\Delta_t = \operatorname{softplus}(\text{linear}(\mathbf{x}_t))$.
-The system is no longer time-invariant, so there is no fixed kernel and no convolution mode; Mamba
+The coefficients now vary along the sequence. Without a fixed kernel for the whole input, Mamba
 computes the recurrence with a hardware-aware parallel scan. $\Delta_t$ acts as a gate. A large
 $\Delta_t$ drives $a_t$ towards 0 and $b_t$ up: reset the state and write the current input. A
 small $\Delta_t$ keeps the state and ignores the input (Figure 4.21). The forget and input gates
@@ -742,15 +750,19 @@ returns.
 
 ### What Lab 5 shows
 
-[Lab 5](#lab5) builds an LRU-style diagonal recurrence. Its loop and FFT forms agree to float32
-round-off, a few parts in $10^6$ to $10^5$. On delayed recall (remember the first of $L+1$
-tokens), after 400 updates it reaches 100% at lags 25, 100 and 200 on all five seeds tried. The
-vanilla RNN learns lag 25 only partly (62 to 87% over five seeds) and is erratic at lag 100 (100%
-on two seeds, chance on three). An LSTM depends on its forget bias: with bias 1 it stays at chance
-even at lag 25; with bias 5 it is the fastest learner at lag 25, learns lag 100 on two seeds of
-five, and fails at lag 200. The
-recurrence's memory was set at initialisation by its eigenvalue moduli. This is a statement about
-trainability within a budget, not a proof that LSTMs cannot remember.
+[Lab 5](#lab5) builds an LRU-style diagonal recurrence. The maximum absolute differences
+between its float32 loop and FFT outputs were $3.10\times10^{-6}$, $1.29\times10^{-5}$
+and $1.41\times10^{-5}$ at lengths 256, 1,024 and 4,096. In delayed recall the model must
+recover the first of $L+1$ tokens. After 400 updates, the diagonal recurrence reached
+100% test accuracy at lags 25, 100 and 200 on all five seeds. This need not mean low
+loss. Even at 100% accuracy, the right logit may win by only a small margin.
+
+The vanilla RNN reached 62–87% at lag 25. At lag 100 it reached 100% on two seeds
+and stayed near chance on three. The LSTM with forget bias 1 stayed near chance
+even at lag 25. With bias 5 it learned fastest at lag 25, reached 100% on two seeds
+at lag 100 (73% on another), and stayed near chance at lag 200. The starting moduli
+give the diagonal recurrence a range of memory scales. These runs compare how easily
+the models train within a fixed budget.
 
 ### Where things stand
 
@@ -771,8 +783,9 @@ example), and the largest language models are still predominantly transformers. 
 | Language modelling at scale | transformer or hybrid ([Modules 06](module_06_EN.html)–[08](module_08_EN.html)) |
 
 ::: keyidea
-A recurrence that is linear in its state is a convolution: it trains in parallel, its memory is set
-by eigenvalue moduli, and making its step depend on the input turns it back into a gate.
+A linear time-invariant recurrence starting from zero is a convolution. Its kernel
+can be applied in parallel. Making the step depend on the input adds a gate and
+removes the fixed kernel.
 :::
 
 ::: check

@@ -223,11 +223,12 @@ with and without full checkpointing, and fp32 logits. Which estimated totals fit
 
 ::: solution
 Under the stated 16-byte Adam accounting, states are $16N$, $4N+12N/8$,
-$2N+14N/8$ and $16N/8$. Per-token-per-layer saved activations are
+$2N+14N/8$ and $16N/8$ bytes. Per-token-per-layer saved activations are
 $12(4096)+4(1024)+6(14336)=139264$ bytes. Multiplying by $8192(32)$ gives
-36.508 GB. Full checkpointing stores $2dTL=2.147$ GB of layer inputs and needs
-$139264(8192)=1.141$ GB for one recomputed layer, total 3.288 GB.
-Fp32 logits take $4TV=4.203$ GB.
+36.507 GB. Full checkpointing stores $2dTL/10^9\approx2.147$ GB of layer inputs
+and needs $139264(8192)/10^9\approx1.141$ GB for one recomputed layer, total
+3.288 GB. Fp32 logits take $4TV/10^9\approx4.203$ GB. Round only after adding
+the byte counts.
 
 | Layout | States (GB) | Total without checkpointing | Total with checkpointing |
 |---|---:|---:|---:|

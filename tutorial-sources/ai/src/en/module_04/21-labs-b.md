@@ -356,19 +356,19 @@ greedy     0/200 correct strings, token accuracy 52.3%
 beam k=4   0/200 correct strings, token accuracy 49.1%
 ```
 
-Beam search does not rescue the model: no string out of 200 is right under either method, and token
-accuracy falls from 52.3% to 49.1%. (Greedy decoding gives 52.3% here against the free-running
-52.7% of Step 4 because this is a different set of 200 strings.) The search itself does its job. In a
-check made when this text was revised (the same run, scoring each output with the model's own
-log-probability), the beam's answer was at least as probable as the greedy one for all 200 strings,
-and it had slightly more of the 12 digits right, 49.9% against 48.6%. The lower token accuracy comes
-from the last position: the beam stops at its `EOS` and the code pads the rest, and it stopped one
-or two tokens early on 122 strings against greedy decoding's 114, while greedy decoding always runs
-13 steps and is credited with the `EOS` position whenever it emits `EOS` there, even after an
-earlier one. A more probable output from a wrong model is not a more accurate one. The model
-without attention does not know the answer, and no search over its outputs can supply information it never received. Search helps when the model's
-distribution is right but its greedy path is unlucky, as in the toy example of
-[Section 10](#s10); it cannot repair a distribution that is wrong.
+Neither method gets a complete string right out of 200. Greedy token accuracy is 52.3%
+here and 52.7% in Step 4 because the test sets differ. The beam scores 49.1% here.
+A separate check of this run found that every beam answer had model probability at
+least as high as the greedy answer. On the 12 digit positions alone the beam scored
+49.9% against 48.6%.
+
+Why does including the final position reverse the ranking? The beam stops at `EOS`
+and pads the rest. Greedy decoding runs all 13 steps, even after an early `EOS`, and
+gets credit for any `EOS` at step 13. An early end token appeared on 122 beam outputs
+and 114 greedy outputs. For a like-for-like token comparison, stop both methods at the
+first end token and pad both. This leaves exact-string accuracy unchanged. A better
+search can help when the greedy path is unlucky ([Section 10](#s10)), but here a high
+model score does not guarantee the right string.
 
 ### Step 6: Read the alignment
 
@@ -860,8 +860,8 @@ plt.show()
 
 ### What you should see
 
-- **Equality.** The loop and the FFT convolution agree to a few parts in $10^{6}$ to $10^{5}$ in
-  float32.
+- **Equality.** The loop and the FFT convolution give maximum absolute differences from
+  $3.10\times10^{-6}$ to $1.41\times10^{-5}$ in this float32 run.
 - **Speed.** On a CPU the FFT form is at best modestly faster than the loop (1.1 to 1.7 times at
   $T = 256$ and 1,024 over five runs) and no faster at $T = 4{,}096$ (0.7 to 1.1 times); the timings
   are noisy. The case for convolution mode is parallelism, which a GPU supplies.
@@ -873,8 +873,8 @@ plt.show()
   lag 200 it is within the budget on three seeds of the five). The vanilla RNN learns lag 25 only
   partly (62–87% over five seeds) and is erratic at lag 100: 100% on seeds 0 and 2, chance (11–14%)
   on the other three. The LSTM with forget bias 1 stays at chance even at lag 25, on every seed.
-  The LSTM with forget bias 5 is the fastest learner at lag 25 (100% after 56–83 updates on all
-  five seeds), learns lag 100 on two seeds of five (73% on a third), and is at chance at lag 200.
+  The LSTM with forget bias 5 is the fastest learner at lag 25 (the 10-update mean loss fell below 0.05 after 56–83 updates across
+  the five seeds), learns lag 100 on two seeds of five (73% on a third), and is at chance at lag 200.
   Seeds 1 to 4 were run once, when this text was revised, with `run_recall(..., seed=s)`; try
   them.
 - **What this does and does not show.** It shows trainability within a budget: a memory length set

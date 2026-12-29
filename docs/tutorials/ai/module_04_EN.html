@@ -4,16 +4,18 @@
 <meta name="description" content="Recurrent networks built from the equations up: the state, backpropagation through time and why its gradients vanish, the LSTM and GRU that fixed it, honest forecasting and monitoring of engineering sensor streams, the encoder–decoder whose bottleneck produced attention, and why the transformer replaced recurrence before linear recurrences and state-space models brought it back.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,600;0,9..144,700;1,9..144,300&family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.18.10/dist/katex.min.css" integrity="sha384-rdqqrpVNEfmY6hsVFS50HU5L84tWeMdr4XpF+TJPvLR6e8YxPgRyDzzpawPHMQE6" crossorigin="anonymous">
+<link rel="stylesheet" href="assets/katex.min.css">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 </head><body data-module="4">
 <div id="progress-bar"></div>
 <header id="topbar">
   <a href="../../tutorials/" class="brand">Ran <span>Wei</span></a><span class="sep">/</span>
   <a href="index.html" class="crumb">AI Series</a><span class="sep">/</span><span class="crumb crumb-now">Module 4</span>
   <div class="module-dropdown" id="moduleDropdown">
-    <button class="badge" type="button" aria-haspopup="true" aria-expanded="false">Module 4 of 10</button>
-    <div class="dropdown-menu">
+    <button class="badge" type="button" aria-controls="moduleMenu" aria-expanded="false">Module 4 of 10</button>
+    <div class="dropdown-menu" id="moduleMenu">
+      <a href="index.html">Series overview</a>
 <a href="module_01_EN.html">1 &mdash; Machine learning foundations</a>
 <a href="module_02_EN.html">2 &mdash; Neural networks and backpropagation</a>
 <a href="module_03_EN.html">3 &mdash; Convolutional networks</a>
@@ -26,13 +28,14 @@
 <a href="module_10_EN.html">10 &mdash; Inference and serving</a>
     </div>
   </div>
+  <button id="contents-toggle" type="button" aria-controls="sidebar" aria-expanded="false">Contents</button>
   <a href="module_04_ZH.html" class="lang-switch" hreflang="zh-CN">中文</a>
 </header>
 <div id="layout">
   <aside id="sidebar">
     <div class="side-progress"><div class="side-progress-label">Progress: <span class="side-progress-n">0</span>/5 sessions done</div><div class="side-progress-bar"><span></span></div></div>
     <div class="sidebar-label">Contents</div>
-    <nav><div class="side-group">Concepts</div><a href="#s1"><span class="num">1</span><span class="side-t">Sequences and the tasks on them</span></a><a href="#s2"><span class="num">2</span><span class="side-t">The recurrent network</span></a><a href="#s3"><span class="num">3</span><span class="side-t">Backpropagation through time</span></a><a href="#s4"><span class="num">4</span><span class="side-t">Vanishing and exploding gradients</span></a><a href="#s5"><span class="num">5</span><span class="side-t">The LSTM: an additive memory path</span></a><a href="#s6"><span class="num">6</span><span class="side-t">The GRU, stacking and bidirectional networks</span></a><a href="#s7"><span class="num">7</span><span class="side-t">Training recurrent networks in practice</span></a><a href="#s8"><span class="num">8</span><span class="side-t">Forecasting time series honestly</span></a><a href="#s9"><span class="num">9</span><span class="side-t">Monitoring sensor streams: anomalies from forecast residuals</span></a><a href="#s10"><span class="num">10</span><span class="side-t">Sequence to sequence: encoder, decoder, teacher forcing and search</span></a><a href="#s11"><span class="num">11</span><span class="side-t">Attention: from a bottleneck to a soft alignment</span></a><a href="#s12"><span class="num">12</span><span class="side-t">Why the transformer replaced recurrence</span></a><a href="#s13"><span class="num">13</span><span class="side-t">What came back: linear recurrences and state-space models</span></a><a href="#wrong"><span class="num">14</span><span class="side-t">What goes wrong</span></a><div class="side-group">Labs</div><a href="#lab1"><span class="num">15</span><span class="side-t">Lab 1 — A character-level RNN from scratch in NumPy</span></a><a href="#lab2"><span class="num">16</span><span class="side-t">Lab 2 — Watching gradients vanish, and the LSTM that does not</span></a><a href="#lab3"><span class="num">17</span><span class="side-t">Lab 3 — Forecasting and monitoring a sensor stream</span></a><a href="#lab4"><span class="num">18</span><span class="side-t">Lab 4 — Sequence to sequence with attention</span></a><a href="#lab5"><span class="num">19</span><span class="side-t">Lab 5 — A diagonal linear recurrence versus an LSTM</span></a><div class="side-group">Practice</div><a href="#exercises"><span class="num">20</span><span class="side-t">Exercises</span></a><a href="#quiz"><span class="num">21</span><span class="side-t">Self-check quiz</span></a><div class="side-group">Wrap-up</div><a href="#reading"><span class="num">22</span><span class="side-t">Guided reading</span></a><a href="#summary"><span class="num">23</span><span class="side-t">Summary</span></a><a href="#terms"><span class="num">24</span><span class="side-t">Key terms</span></a><a href="#refs"><span class="num">25</span><span class="side-t">References</span></a></nav>
+    <nav aria-label="Contents"><a href="#plan">Study plan</a><div class="side-group">Concepts</div><a href="#s1"><span class="num">1</span><span class="side-t">Sequences and the tasks on them</span></a><a href="#s2"><span class="num">2</span><span class="side-t">The recurrent network</span></a><a href="#s3"><span class="num">3</span><span class="side-t">Backpropagation through time</span></a><a href="#s4"><span class="num">4</span><span class="side-t">Vanishing and exploding gradients</span></a><a href="#s5"><span class="num">5</span><span class="side-t">The LSTM: an additive memory path</span></a><a href="#s6"><span class="num">6</span><span class="side-t">The GRU, stacking and bidirectional networks</span></a><a href="#s7"><span class="num">7</span><span class="side-t">Training recurrent networks in practice</span></a><a href="#s8"><span class="num">8</span><span class="side-t">Forecasting time series honestly</span></a><a href="#s9"><span class="num">9</span><span class="side-t">Monitoring sensor streams: anomalies from forecast residuals</span></a><a href="#s10"><span class="num">10</span><span class="side-t">Sequence to sequence: encoder, decoder, teacher forcing and search</span></a><a href="#s11"><span class="num">11</span><span class="side-t">Attention: from a bottleneck to a soft alignment</span></a><a href="#s12"><span class="num">12</span><span class="side-t">Why the transformer replaced recurrence</span></a><a href="#s13"><span class="num">13</span><span class="side-t">What came back: linear recurrences and state-space models</span></a><a href="#wrong"><span class="num">14</span><span class="side-t">What goes wrong</span></a><div class="side-group">Labs</div><a href="#lab1"><span class="num">15</span><span class="side-t">Lab 1 — A character-level RNN from scratch in NumPy</span></a><a href="#lab2"><span class="num">16</span><span class="side-t">Lab 2 — Watching gradients vanish, and the LSTM that does not</span></a><a href="#lab3"><span class="num">17</span><span class="side-t">Lab 3 — Forecasting and monitoring a sensor stream</span></a><a href="#lab4"><span class="num">18</span><span class="side-t">Lab 4 — Sequence to sequence with attention</span></a><a href="#lab5"><span class="num">19</span><span class="side-t">Lab 5 — A diagonal linear recurrence versus an LSTM</span></a><div class="side-group">Practice</div><a href="#exercises"><span class="num">20</span><span class="side-t">Exercises</span></a><a href="#quiz"><span class="num">21</span><span class="side-t">Self-check quiz</span></a><div class="side-group">Wrap-up</div><a href="#reading"><span class="num">22</span><span class="side-t">Guided reading</span></a><a href="#summary"><span class="num">23</span><span class="side-t">Summary</span></a><a href="#terms"><span class="num">24</span><span class="side-t">Key terms</span></a><a href="#refs"><span class="num">25</span><span class="side-t">References</span></a></nav>
   </aside>
   <main id="main">
     <div class="module-hero">
@@ -44,7 +47,8 @@
 <section class="glance">
 <div class="glance-col"><h3 class="glance-h">By the end you can</h3><ul class="outcomes"><li>Write the vanilla RNN with its shapes, unroll it, and count its parameters for given sizes, including PyTorch’s double-bias convention.</li><li>Derive backpropagation through time for a vanilla RNN and compute a three-step gradient by hand that agrees with finite differences.</li><li>Predict from a recurrent matrix’s eigenvalues and singular values, and from the nonlinearity, whether gradients vanish or explode over a given lag, and say what clipping and orthogonal initialisation do and do not fix.</li><li>Write the LSTM and GRU equations, show why the cell state’s additive update preserves the gradient, and set the forget-gate bias <span class="math-i">b_f</span> in PyTorch for a target memory half-life <span class="math-i">\ln 0.5/\ln\sigma(b_f)</span>.</li><li>Implement and gradient-check a character-level RNN in NumPy, and diagnose from its samples which structure it has and has not learned.</li><li>Evaluate a forecaster with walk-forward validation against naive, seasonal-naive and linear baselines, find and fix time leakage and level drift, and choose between recursive and direct multi-step forecasting.</li><li>Build a residual-based monitor for a sensor stream, set its thresholds on held-out normal data, and match a detector to each fault type.</li><li>Build an encoder–decoder with Bahdanau attention, train it with teacher forcing, decode it greedily and with beam search, and read its alignment plot.</li><li>Explain with numbers why the transformer replaced recurrent networks (parallelism and path length) and what recurrence keeps (a constant per-token state).</li><li>Show that a linear time-invariant recurrence is a convolution with kernel <span class="math-i">\mathbf{C}\mathbf{A}^k\mathbf{B}</span>, compute its zero-order-hold discretisation, and explain how Mamba’s input-dependent step <span class="math-i">\Delta_t</span> turns it back into a gated recurrence.</li></ul></div>
 <div class="glance-col"><h3 class="glance-h">Before you start</h3><ul><li>Module 01: the supervised set-up, squared-error and cross-entropy losses, linear regression by least squares, honest evaluation with leakage, and the rule that every number carries its baseline.</li><li>Module 02: backpropagation with error signals, initialisation, Adam and AdamW, gradient clipping, dropout, layer normalisation and debugging a training run.</li><li>Module 03: 1D and dilated convolution, receptive-field arithmetic and residual connections.</li><li>Linear algebra: eigenvalues and eigenvectors, diagonalisation, singular values and the spectral norm.</li><li>Calculus: the multivariate chain rule and Jacobian matrices.</li><li>Complex numbers: modulus, argument and <span class="math-i">e^{i\theta}</span>, for Section 13 only.</li><li>Probability: the softmax, categorical distributions and the log-likelihood.</li><li>Python with NumPy, and basic PyTorch: tensors, autograd, <code>nn.Module</code> and a training loop.</li></ul>
-<h3 class="glance-h">You will need</h3><ul><li>Python 3.11 or later.</li><li>NumPy.</li><li>PyTorch 2.x; the CPU build is enough for every lab.</li><li>matplotlib.</li><li>SciPy, optional, for the normal tail probabilities of Exercise 8.</li><li>Optional: Google Colab as a free GPU; no lab needs one.</li></ul></div>
+<h3 class="glance-h">You will need</h3><ul><li>Python 3.11 or later.</li><li>NumPy.</li><li>PyTorch 2.x; the CPU build is enough for every lab.</li><li>matplotlib.</li><li>SciPy, optional, for the normal tail probabilities of Exercise 8.</li><li>Optional: Google Colab as a free GPU; no lab needs one.</li></ul>
+<p class="lab-links"><a href="index.html#setup">Set up Python</a> · <a href="ai-labs.zip">Download all labs (ZIP)</a></p></div>
 </section>
 <section class="plan" id="plan"><div class="plan-head"><h2 class="plan-title">Study plan</h2><span class="plan-total">10 h 20 min</span></div><p class="plan-lead">Five study sessions, with about ten hours of scheduled activities. Allow 10–15 hours including derivations, reruns and review. Tick a session when you finish it; your progress is kept in this browser.</p><div class="sessions"><div class="session" data-session="1"><div class="session-head"><span class="session-n">Session 1</span><span class="session-min">2 h 08 min</span></div><div class="session-title">State and its gradient</div><ul class="acts"><li class="act act-read"><span class="act-kind">Read</span><span class="act-what"><a href="#s1">Read Sections 1–2: sequences and their tasks, and the recurrent network.</a></span><span class="act-min">32</span></li><li class="act act-exercises"><span class="act-kind">Exercises</span><span class="act-what"><a href="#e1">Exercise 1: task shapes and causality.</a></span><span class="act-min">5</span></li><li class="act act-read"><span class="act-kind">Read</span><span class="act-what"><a href="#s3">Read Section 3: backpropagation through time.</a></span><span class="act-min">20</span></li><li class="act act-exercises"><span class="act-kind">Exercises</span><span class="act-what"><a href="#e2">Exercise 2: backpropagation through time by hand.</a></span><span class="act-min">10</span></li><li class="act act-lab"><span class="act-kind">Lab</span><span class="act-what"><a href="#lab1">Lab 1: a character-level RNN from scratch in NumPy.</a></span><span class="act-min">40</span></li><li class="act act-read"><span class="act-kind">Read</span><span class="act-what"><a href="#s4">Read Section 4 with the gradient-flow explorer: vanishing and exploding gradients.</a></span><span class="act-min">21</span></li></ul><label class="session-done"><input type="checkbox" data-key="ai-series:m04:s1"> Done</label></div>
 <div class="session" data-session="2"><div class="session-head"><span class="session-n">Session 2</span><span class="session-min">2 h 01 min</span></div><div class="session-title">Gates and memory</div><ul class="acts"><li class="act act-papers"><span class="act-kind">Papers</span><span class="act-what"><a href="#reading">Guided reading: Pascanu, Mikolov and Bengio (2013) on the difficulty of training recurrent networks.</a></span><span class="act-min">20</span></li><li class="act act-exercises"><span class="act-kind">Exercises</span><span class="act-what"><a href="#e3">Exercise 3: what clipping does and does not fix.</a></span><span class="act-min">5</span></li><li class="act act-read"><span class="act-kind">Read</span><span class="act-what"><a href="#s5">Read Sections 5–6: the LSTM, and the GRU, stacking and bidirectional networks.</a></span><span class="act-min">36</span></li><li class="act act-lab"><span class="act-kind">Lab</span><span class="act-what"><a href="#lab2">Lab 2: watching gradients vanish, and the LSTM that does not.</a></span><span class="act-min">40</span></li><li class="act act-exercises"><span class="act-kind">Exercises</span><span class="act-what"><a href="#e4">Exercises 4–5: the LSTM cell path and forget bias, and parameter counts.</a></span><span class="act-min">20</span></li></ul><label class="session-done"><input type="checkbox" data-key="ai-series:m04:s2"> Done</label></div>
@@ -264,13 +268,13 @@ weights from the previous state, one from the input and one bias:</p>
 (<a href="#s2">Section 2</a>).</p>
 </div>
 <h3>Two inductive biases</h3>
-<p>Recurrence builds in <strong>stationarity</strong>: one update rule at every step, so weights are shared
-across time, the analogue of a convolution’s translation equivariance in
-<a href="module_03_EN.html">Module 03</a>. It also builds in a <strong>state</strong>, a fixed-size summary
-<span class="math-i">\mathbf{h}_t</span> of everything seen so far. A 1D convolution shares weights across time too, but
-each output sees a fixed window that grows only with depth; a recurrence’s receptive field is
-unbounded in principle. Whether training can use it is the subject of <a href="#s3">Sections 3</a> and
-<a href="#s4">4</a>.</p>
+<p>Recurrence builds in <strong>weight sharing across time</strong>. The same update rule applies at
+every step, much as a convolution reuses a filter across positions
+(<a href="module_03_EN.html">Module 03</a>). This does not require the data to be statistically stationary.
+The second bias is a <strong>state</strong>, a fixed-size summary <span class="math-i">\mathbf{h}_t</span> of the history.
+A 1D convolution has a finite receptive field set by kernel size, dilation and depth.
+A recurrence can in principle reach arbitrarily far back. Whether training can use that
+reach is the subject of <a href="#s3">Sections 3</a> and <a href="#s4">4</a>.</p>
 <p>Read as an engineer, <span class="math-i">\mathbf{h}_t = f(\mathbf{h}_{t-1}, \mathbf{x}_t)</span>,
 <span class="math-i">\mathbf{y}_t = g(\mathbf{h}_t)</span> is the discrete-time nonlinear state-space model of control,
 <span class="math-i">\mathbf{x}_{k+1} = f(\mathbf{x}_k, \mathbf{u}_k)</span>, with the state renamed <span class="math-i">\mathbf{h}</span> and the
@@ -282,7 +286,7 @@ the known linear-Gaussian model. <a href="#s12">Section 12</a> completes this co
 <tr>
 <th>Model</th>
 <th>Receptive field</th>
-<th>Shares weights across time</th>
+<th>Sharing across positions</th>
 <th>Sequential steps</th>
 </tr>
 </thead>
@@ -290,7 +294,7 @@ the known linear-Gaussian model. <a href="#s12">Section 12</a> completes this co
 <tr>
 <td>Window MLP</td>
 <td>fixed, <span class="math-i">w</span></td>
-<td>no</td>
+<td>distinct weights for each lag, same MLP across windows</td>
 <td>1</td>
 </tr>
 <tr>
@@ -715,8 +719,7 @@ forward pass. It also needs every <span class="math-i">\mathbf{h}_t</span> and <
 memory is <span class="math-i">O(B \cdot T \cdot H)</span>: proportional to the sequence length.</p>
 <p>There is a forward-mode alternative. <strong>Real-time recurrent learning</strong> (Williams and Zipser 1989)
 carries the sensitivity <span class="math-i">\partial\mathbf{h}_t/\partial\mathbf{W}_h</span> forward with the state and
-updates it at every step, so it stores nothing from the past and gives a gradient at every step,
-online. The sensitivity is an <span class="math-i">H \times H^2</span> array, and updating it needs the product of an
+updates it at every step, so it gives a gradient online without storing the full trajectory. The sensitivity is an <span class="math-i">H \times H^2</span> array, and updating it needs the product of an
 <span class="math-i">H \times H</span> matrix with it: <span class="math-i">O(H^4)</span> work per step, against BPTT’s <span class="math-i">O(H^2)</span>. At <span class="math-i">H = 128</span> that
 is <span class="math-i">2.7 \times 10^8</span> multiply-adds per step per sequence, and 2.1 million numbers of storage per
 sequence, which is why RTRL is not used at scale.</p>
@@ -1482,19 +1485,20 @@ valley interrupted by a near-vertical wall, the cliff. From a point at its foot,
 gradient step leaps far off the plot, while a clipped step of bounded length in the same
 direction stays in the valley. After the picture in Pascanu, Mikolov and Bengio (2013).</p>
 </figcaption></figure>
-<p><strong>Gradient clipping</strong> by the global norm replaces <span class="math-i">\mathbf{g}</span> by
-<span class="math-i">(c/\lVert\mathbf{g}\rVert)\,\mathbf{g}</span> whenever <span class="math-i">\lVert\mathbf{g}\rVert &gt; c</span>: the direction is
-kept, the step bounded. For recurrent networks <span class="math-i">c</span> from 1 to 5 is usual
-(<a href="module_02_EN.html">Module 02</a> gives the general rule). Clipping each component separately,
-<strong>value clipping</strong>, changes the direction.</p>
+<p>For a positive threshold <span class="math-i">c</span>, <strong>global-norm clipping</strong> replaces <span class="math-i">\mathbf{g}</span> by
+<span class="math-i">(c/\lVert\mathbf{g}\rVert)\,\mathbf{g}</span> whenever <span class="math-i">\lVert\mathbf{g}\rVert &gt; c</span>. It preserves
+the gradient’s direction and bounds the gradient norm. This also bounds a plain SGD step
+at a fixed learning rate. Momentum and adaptive updates need separate analysis.
+For recurrent networks a common starting range is 1 to 5
+(<a href="module_02_EN.html">Module 02</a>). <strong>Value clipping</strong> limits each component separately and
+can change the direction.</p>
 <div class="worked"><div class="worked-label">Worked example</div><div class="worked-title">Norm clipping against value clipping</div>
 <p><span class="math-i">\mathbf{g} = (3, 4)</span> has norm 5; clipping to <span class="math-i">c = 1</span> gives <span class="math-i">(0.6, 0.8)</span>, same direction.
 <span class="math-i">\mathbf{g} = (30, 0.4)</span> points <span class="math-i">\arctan(0.4/30) = 0.8^\circ</span> off the first axis. Value clipping
 to <span class="math-i">[-1, 1]</span> gives <span class="math-i">(1, 0.4)</span>, at <span class="math-i">\arctan 0.4 = 21.8^\circ</span>. Norm clipping divides by 30.003 and
 gives <span class="math-i">(0.99991, 0.01333)</span>, still <span class="math-i">0.8^\circ</span>.</p>
 </div>
-<p>Clipping cures exploding gradients and does nothing for vanishing ones: it never enlarges a
-gradient.</p>
+<p>Clipping limits large finite gradients. It cannot recover lost signal or undo numerical overflow.</p>
 <h3>Initialisation, and the structural fix</h3>
 <p>An orthogonal <span class="math-i">\mathbf{W}_h</span> (Saxe, McClelland and Ganguli 2014) starts every singular value at</p>
 <ol>
@@ -1523,7 +1527,7 @@ only at <span class="math-i">z = 0</span>. Whenever units leave the linear regio
 <p>Which of gradient clipping and orthogonal initialisation addresses which failure?</p>
 </div>
 <details class="answer"><summary>Show answer</summary><div class="details-body">
-<p>Clipping bounds every update: exploding gradients. Orthogonal initialisation starts the singular
+<p>Clipping limits the norm of a large gradient before the update. Orthogonal initialisation starts the singular
 values at 1, which helps against vanishing early in training. Neither fixes vanishing once tanh
 saturates.</p>
 </div></details>
@@ -1813,8 +1817,8 @@ it not vanish the way <span class="math-i">\mathbf{W}_h^n</span> does?</p>
 can hold near 1. There is no tanh derivative and no fixed matrix raised to a power in it.</p>
 </div></details>
 <div class="check"><div class="check-label">Check your understanding</div>
-<p>You set <code>nn.LSTM</code>’s <code>bias_ih_l0[H:2*H] = 1</code> and leave <code>bias_hh_l0</code> at its default. What is the
-effective initial forget bias?</p>
+<p>In <code>nn.LSTM</code> you set <code>bias_ih_l0[H:2*H]</code> to 1 and leave <code>bias_hh_l0</code> at its default.
+What is the effective initial forget bias?</p>
 </div>
 <details class="answer"><summary>Show answer</summary><div class="details-body">
 <p>About 1, plus a small per-unit term drawn from <span class="math-i">U(-1/\sqrt{H}, 1/\sqrt{H})</span>, because the two bias
@@ -2630,13 +2634,13 @@ call it <strong>model-based fault detection</strong> (Isermann 2006).</p>
 residuals: the model fitted those, so they are optimistically small, and a threshold at their tail
 fires too often in service.</p>
 <div class="worked"><div class="worked-label">Worked example</div><div class="worked-title">False alarms from Gaussian tails at 1 Hz</div>
-<p>Suppose the residuals were independent and Gaussian with standard deviation <span class="math-i">\sigma</span>, sampled once
+<p>Suppose the residuals were independent, zero-mean and Gaussian with standard deviation <span class="math-i">\sigma</span>, sampled once
 a second: 86,400 samples a day. A two-sided threshold at <span class="math-i">k\sigma</span> is exceeded with probability
 <span class="math-i">p = 2(1-\Phi(k))</span>, with <span class="math-i">\Phi</span> the standard normal distribution function.</p>
 <ul>
-<li><span class="math-i">k = 3</span>: <span class="math-i">p = 2.70\times10^{-3}</span>, and <span class="math-i">86{,}400\times 2.70\times10^{-3} = 233</span> false alarms a day.</li>
-<li><span class="math-i">k = 4</span>: <span class="math-i">p = 6.33\times10^{-5}</span>, 5.5 a day.</li>
-<li><span class="math-i">k = 5</span>: <span class="math-i">p = 5.73\times10^{-7}</span>, 0.05 a day: one every 20 days.</li>
+<li><span class="math-i">k = 3</span>: <span class="math-i">p \approx 2.70\times10^{-3}</span>, and <span class="math-i">86{,}400\times 2.70\times10^{-3} \approx 233</span> false alarms a day.</li>
+<li><span class="math-i">k = 4</span>: <span class="math-i">p \approx 6.33\times10^{-5}</span>, 5.5 a day.</li>
+<li><span class="math-i">k = 5</span>: <span class="math-i">p \approx 5.73\times10^{-7}</span>, 0.05 a day: one every 20 days.</li>
 </ul>
 <p>Require instead three consecutive <span class="math-i">3\sigma</span> exceedances. For independent samples a given run of
 three all exceed with probability <span class="math-i">p^3 = 1.97\times10^{-8}</span>, about <span class="math-i">0.0017</span> a day: apparently a
@@ -2785,8 +2789,8 @@ falls below its floor.</p>
 <div class="worked"><div class="worked-label">Worked example</div><div class="worked-title">Lab 3’s monitor</div>
 <p><a href="#lab3">Lab 3</a> injects four faults into the stiffening-mount signal: a spike of <span class="math-i">+1.5</span>, an offset
 of <span class="math-i">+0.8</span>, doubled random forcing, and a frozen sensor. On the normal hold-out the residual
-standard deviation is <span class="math-i">\sigma = 0.131</span>, so the point threshold is <span class="math-i">4\sigma = 4\times 0.131 =
-0.52</span>. The 50-sample rolling RMS alarms above 1.1 times its hold-out maximum; the 20-sample
+standard deviation rounds to <span class="math-i">\sigma \approx 0.131</span>. The point threshold, computed before rounding, is
+<span class="math-i">4\sigma \approx 0.525</span>. The 50-sample rolling RMS alarms above 1.1 times its hold-out maximum; the 20-sample
 rolling standard deviation alarms below half its hold-out minimum. The lab’s run gives:</p>
 <ul>
 <li><strong>Spike</strong>: the point test fires at once, and once more on the next sample, whose input window
@@ -2807,15 +2811,14 @@ record to estimate a false-alarm rate.</li>
 <p>Four numbers judge a monitor: the <strong>detection delay</strong> from fault onset to first alarm; <strong>events
 detected</strong>, counted over fault events rather than samples; <strong>false alarms per day</strong> on a long normal
 record; and <strong>precision</strong>, which a low base rate destroys (<a href="module_01_EN.html">Module 01</a>). At 5.5
-false alarms a day and one real fault a month there are <span class="math-i">30\times5.5 = 165</span> false alarms per true
+false alarms a day and one real fault a month, assuming one true alarm per fault, there are <span class="math-i">30\times5.5 = 165</span> false alarms per true
 one, a precision near <span class="math-i">1/166 = 0.6\%</span>. Real faults are too rare to measure any of this, so inject
 synthetic faults of every type into held-out normal data, as Lab 3 does.</p>
 <h3>Many channels</h3>
 <p>Forecast every channel from all channels, form the residual vector <span class="math-i">\mathbf{r}_t\in\mathbb{R}^m</span>,
 and score it with the <strong>Mahalanobis distance</strong> <span class="math-i">d_t^2 = \mathbf{r}_t^\top\boldsymbol{\Sigma}^{-1} \mathbf{r}_t</span>, with <span class="math-i">\boldsymbol{\Sigma}</span> the residual covariance on normal data. It catches a
 pattern that breaks the usual correlation between channels when no single channel is unusual.
-Gaussian residuals give <span class="math-i">d_t^2 \sim \chi^2_m</span>; in practice the threshold is again an empirical
-quantile. Hundman et al. (2018) applied the pattern to spacecraft telemetry, with LSTM forecasts
+For jointly Gaussian residuals with zero mean and known nonsingular covariance, <span class="math-i">d_t^2 \sim \chi^2_m</span>. With estimated parameters one can again use a held-out empirical quantile. Hundman et al. (2018) applied the pattern to spacecraft telemetry, with LSTM forecasts
 and thresholds on smoothed prediction errors; it serves pumps, bearings and structures equally.
 Scoring an autoencoder’s reconstruction error is <a href="module_05_EN.html">Module 05</a>’s alternative.</p>
 <div class="check"><div class="check-label">Check your understanding</div>
@@ -3337,10 +3340,12 @@ weights <span class="math-i">(0.4223, 0.1554, 0.4223)</span>. Context <span clas
 <p>Now <span class="math-i">\mathbf{s} = (3, 0)</span>, the same direction three times longer. Scores <span class="math-i">(3, 0, 3)</span>; exponentials
 <span class="math-i">(20.086, 1, 20.086)</span>, sum <span class="math-i">41.171</span>; weights <span class="math-i">(0.4879, 0.0243, 0.4879)</span>; context
 <span class="math-i">(0.9757, 0.5121)</span>. The weight on <span class="math-i">\mathbf{h}_2</span> fell from 0.155 to 0.024.</p>
-<p>Larger scores make the softmax sharper. For vectors with <span class="math-i">d</span> independent components of zero mean
-and unit variance, <span class="math-i">\operatorname{Var}(\mathbf{s}^\top\mathbf{h}) = \sum_{i=1}^{d} \mathbb{E}[s_i^2]\,\mathbb{E}[h_i^2] = d</span>, so typical scores grow like <span class="math-i">\sqrt d</span> and a wide model’s
-softmax saturates, with vanishing gradients. <a href="module_06_EN.html">Module 06</a> divides the scores by
-<span class="math-i">\sqrt{d_k}</span> for exactly this reason.</p>
+<p>Increasing the gaps between scores sharpens the softmax. Assume all components of
+the two <span class="math-i">d</span>-vectors are mutually independent with zero mean and unit variance.
+Then <span class="math-i">\operatorname{Var}(\mathbf{s}^\top\mathbf{h}) = \sum_{i=1}^{d} \mathbb{E}[s_i^2]\,\mathbb{E}[h_i^2] = d</span>,
+so the typical score scales as <span class="math-i">\sqrt d</span>. Large gaps can saturate the softmax and
+make its derivatives small. <a href="module_06_EN.html">Module 06</a> divides the scores by
+<span class="math-i">\sqrt{d_k}</span> for this reason.</p>
 </div>
 <h3>Why it works</h3>
 <p>Every output now has a one-step path to every input, for information and for gradients. Nothing
@@ -3969,23 +3974,24 @@ and a complex <span class="math-i">\lambda = 0.95e^{i\pi/8}</span> (damped oscil
 <span class="math-i">\pm0.95^k</span> dashed). An equals sign joins the two halves.</p>
 </figcaption></figure>
 <h3>Diagonal, complex and stable</h3>
-<p>Powers of a dense <span class="math-i">\mathbf{A}</span> are expensive and hard to control, so diagonalise it,
-<span class="math-i">\mathbf{A} = \mathbf{V}\boldsymbol{\Lambda}\mathbf{V}^{-1}</span>, change variables to
-<span class="math-i">\tilde{\mathbf{h}} = \mathbf{V}^{-1}\mathbf{h}</span>, and the system splits into <span class="math-i">N</span> independent
-scalar recurrences, <span class="math-i">\tilde h_{t,n} = \lambda_n\tilde h_{t-1,n} + (\tilde{\mathbf{B}}\mathbf{x}_t)_n</span>
-with <span class="math-i">\tilde{\mathbf{B}} = \mathbf{V}^{-1}\mathbf{B}</span>. The eigenvalues are in general complex,
-<span class="math-i">\lambda = re^{i\theta}</span>: the modulus <span class="math-i">r</span> sets the memory, with half-life <span class="math-i">\ln 0.5/\ln r</span> steps,
-and the angle <span class="math-i">\theta</span> an oscillation of period <span class="math-i">2\pi/\theta</span> steps. Read through its real part,
-one complex mode is a damped oscillator.</p>
+<p>When a dense matrix is diagonalisable, write
+<span class="math-i">\mathbf{A} = \mathbf{V}\boldsymbol{\Lambda}\mathbf{V}^{-1}</span> and change variables to
+<span class="math-i">\tilde{\mathbf{h}} = \mathbf{V}^{-1}\mathbf{h}</span>. This gives <span class="math-i">N</span> scalar recurrences,
+<span class="math-i">\tilde h_{t,n} = \lambda_n\tilde h_{t-1,n} + (\tilde{\mathbf{B}}\mathbf{x}_t)_n</span>
+with <span class="math-i">\tilde{\mathbf{B}} = \mathbf{V}^{-1}\mathbf{B}</span>. We can also train diagonal modes directly.
+For <span class="math-i">\lambda = re^{i\theta}</span> with <span class="math-i">0&lt;r&lt;1</span>, the amplitude halves after
+<span class="math-i">\ln 0.5/\ln r</span> steps. A nonzero phase increment <span class="math-i">\theta</span> gives a cycle of
+<span class="math-i">2\pi/|\theta|</span> steps on the underlying sinusoid. The real part of the mode shows
+a damped oscillation.</p>
 <div class="worked"><div class="worked-label">Worked example</div><div class="worked-title">A complex mode</div>
 <p><span class="math-i">\lambda = 0.95e^{i\pi/8}</span>, so <span class="math-i">\operatorname{Re}(\lambda^k) = 0.95^k\cos(k\pi/8)</span>. For
 <span class="math-i">k = 0, \dots, 8</span>: <span class="math-i">1, 0.878, 0.638, 0.328, 0, -0.296, -0.520, -0.645, -0.663</span>. Check <span class="math-i">k = 2</span>:
 <span class="math-i">0.9025\times\cos(\pi/4) = 0.9025\times0.7071 = 0.638</span>. The period is <span class="math-i">2\pi/(\pi/8) = 16</span> steps
 and the half-life <span class="math-i">\ln 0.5/\ln 0.95 = -0.6931/(-0.05129) = 13.5</span> steps.</p>
 </div>
-<p>Stability is built in by the parameterisation. The <strong>Linear Recurrent Unit</strong> (LRU; Orvieto et al.
+<p>Stability is built in by the parameterisation. The <a href="https://arxiv.org/pdf/2303.06349" target="_blank" rel="noopener"><strong>Linear Recurrent Unit</strong></a> (LRU; Orvieto et al.
 2023) writes <span class="math-i">\lambda = \exp(-\exp(\nu) + i\theta)</span> with <span class="math-i">\nu</span> and <span class="math-i">\theta</span> real and trainable.
-Then <span class="math-i">|\lambda| = \exp(-e^{\nu}) &lt; 1</span> for every <span class="math-i">\nu</span>: no gradient step can make it explode. Each
+Then <span class="math-i">|\lambda| = \exp(-e^{\nu}) &lt; 1</span> for every finite <span class="math-i">\nu</span> in exact arithmetic. This stabilises the unforced recurrence. At initialisation, each
 mode’s input is scaled by <span class="math-i">\gamma = \sqrt{1-|\lambda|^2}</span>, because for
 <span class="math-i">h_t = \lambda h_{t-1} + \gamma u_t</span> with white unit-variance input the stationary variance
 satisfies <span class="math-i">v = |\lambda|^2 v + \gamma^2</span>, so <span class="math-i">v = \gamma^2/(1-|\lambda|^2) = 1</span> even near the unit
@@ -4001,20 +4007,26 @@ makes <span class="math-i">\nu</span> a convenient parameter to train.</p>
 give 533 steps.</p>
 </div>
 <h3>Continuous time and the step</h3>
-<p>State-space models are often written in continuous time, <span class="math-i">\dot{\mathbf{h}} = \mathbf{A}\mathbf{h} + \mathbf{B}x(t)</span>, and discretised with a step <span class="math-i">\Delta</span>. Holding the input constant over each step
-(<strong>zero-order hold</strong>) and solving the linear ODE exactly gives, for a scalar mode <span class="math-i">\lambda</span>,</p>
+<p>A continuous-time state-space model
+<span class="math-i">\dot{\mathbf{h}} = \mathbf{A}\mathbf{h} + \mathbf{B}x(t)</span> can be discretised at step size
+<span class="math-i">\Delta</span>. Hold the input constant over the step (<strong>zero-order hold</strong>). For a scalar
+mode with continuous-time pole <span class="math-i">\lambda\ne0</span> and unit input coefficient, the exact solution is</p>
 <div class="math-d">h(t+\Delta) = e^{\lambda\Delta}h(t) + \int_0^\Delta e^{\lambda(\Delta-\tau)}\,d\tau\;x
 = a\,h(t) + b\,x, \qquad a = e^{\lambda\Delta},\quad b = \frac{e^{\lambda\Delta}-1}{\lambda},</div>
-<p>and in matrix form <span class="math-i">\bar{\mathbf{A}} = \exp(\Delta\mathbf{A})</span>,
-<span class="math-i">\bar{\mathbf{B}} = \mathbf{A}^{-1}(\exp(\Delta\mathbf{A}) - \mathbf{I})\mathbf{B}</span>. <span class="math-i">\Delta</span> is how
-much time passes per step: a small <span class="math-i">\Delta</span> keeps the state (<span class="math-i">a\approx1</span>), a large one resets it
-(<span class="math-i">a\approx0</span>).</p>
+<p>with <span class="math-i">b=\Delta</span> by continuity when <span class="math-i">\lambda=0</span>. In matrix form,
+<span class="math-i">\bar{\mathbf{A}} = \exp(\Delta\mathbf{A})</span> and
+<span class="math-i">\bar{\mathbf{B}} = \int_0^\Delta \exp(u\mathbf{A})\,du\,\mathbf{B}</span>.
+If <span class="math-i">\mathbf{A}</span> is invertible the latter equals
+<span class="math-i">\mathbf{A}^{-1}(\exp(\Delta\mathbf{A}) - \mathbf{I})\mathbf{B}</span>.
+For a stable real pole <span class="math-i">\lambda&lt;0</span>, a small <span class="math-i">\Delta</span> relative to <span class="math-i">1/|\lambda|</span>
+retains the previous state (<span class="math-i">a\approx1</span>). A large <span class="math-i">\Delta</span> suppresses its contribution
+(<span class="math-i">a\approx0</span>), while the input term remains.</p>
 <div class="worked"><div class="worked-label">Worked example</div><div class="worked-title">Zero-order hold for a pole at −0.1</div>
-<p><span class="math-i">\Delta = 1</span>: <span class="math-i">a = e^{-0.1} = 0.9048</span>, <span class="math-i">b = (0.9048-1)/(-0.1) = 0.9516</span>. Forward Euler would give
+<p><span class="math-i">\Delta = 1</span>: <span class="math-i">a = e^{-0.1} \approx 0.9048</span>, <span class="math-i">b = (e^{-0.1}-1)/(-0.1) \approx 0.9516</span>. Forward Euler would give
 <span class="math-i">1 + \lambda\Delta = 0.9</span> and <span class="math-i">\Delta = 1.0</span>.</p>
-<p><span class="math-i">\Delta = 0.1</span>: <span class="math-i">a = e^{-0.01} = 0.990</span>, <span class="math-i">b = 0.0995</span>: keep the state, write little.</p>
-<p><span class="math-i">\Delta = 10</span>: <span class="math-i">a = e^{-1} = 0.368</span>, <span class="math-i">b = (0.368-1)/(-0.1) = 6.32</span>: mostly forget, write a lot.</p>
-<p>As a gate <span class="math-i">a_t = \exp(-\Delta_t)</span>: <span class="math-i">\Delta_t = 0.01</span> gives 0.990 (keep), <span class="math-i">\Delta_t = 5</span> gives
+<p><span class="math-i">\Delta = 0.1</span>: <span class="math-i">a = e^{-0.01} \approx 0.990</span>, <span class="math-i">b \approx 0.0995</span>: keep the state, write little.</p>
+<p><span class="math-i">\Delta = 10</span>: <span class="math-i">a = e^{-1} \approx 0.368</span>, <span class="math-i">b = (e^{-1}-1)/(-0.1) \approx 6.32</span>: mostly forget, write a lot.</p>
+<p>For the different pole <span class="math-i">\lambda=-1</span>, the gate is <span class="math-i">a_t = \exp(-\Delta_t)</span>: <span class="math-i">\Delta_t = 0.01</span> gives 0.990 (keep), <span class="math-i">\Delta_t = 5</span> gives
 0.0067 (reset).</p>
 </div>
 <h3>S4 and the diagonal models</h3>
@@ -4029,9 +4041,9 @@ frames its model as an RNN made linear and diagonal: the plain recurrence of <a 
 the tanh moved out of the loop.</p>
 <h3>Mamba: the step depends on the input</h3>
 <p>S4’s coefficients are the same at every step, so it cannot decide, from what it reads, what to
-keep. <strong>Mamba</strong> (Gu and Dao 2023) adds <strong>selectivity</strong>: <span class="math-i">\Delta</span>, <span class="math-i">\mathbf{B}</span> and <span class="math-i">\mathbf{C}</span>
+keep. <a href="https://arxiv.org/pdf/2312.00752" target="_blank" rel="noopener"><strong>Mamba</strong></a> (Gu and Dao 2023) adds <strong>selectivity</strong>: <span class="math-i">\Delta</span>, <span class="math-i">\mathbf{B}</span> and <span class="math-i">\mathbf{C}</span>
 become functions of the current input, <span class="math-i">\Delta_t = \operatorname{softplus}(\text{linear}(\mathbf{x}_t))</span>.
-The system is no longer time-invariant, so there is no fixed kernel and no convolution mode; Mamba
+The coefficients now vary along the sequence. Without a fixed kernel for the whole input, Mamba
 computes the recurrence with a hardware-aware parallel scan. <span class="math-i">\Delta_t</span> acts as a gate. A large
 <span class="math-i">\Delta_t</span> drives <span class="math-i">a_t</span> towards 0 and <span class="math-i">b_t</span> up: reset the state and write the current input. A
 small <span class="math-i">\Delta_t</span> keeps the state and ignores the input (Figure 4.16). The forget and input gates
@@ -4177,15 +4189,18 @@ step: the kernel panel disappears, because the step now depends on the input. Se
 returns.</p>
 </div></div>
 <h3>What Lab 5 shows</h3>
-<p><a href="#lab5">Lab 5</a> builds an LRU-style diagonal recurrence. Its loop and FFT forms agree to float32
-round-off, a few parts in <span class="math-i">10^6</span> to <span class="math-i">10^5</span>. On delayed recall (remember the first of <span class="math-i">L+1</span>
-tokens), after 400 updates it reaches 100% at lags 25, 100 and 200 on all five seeds tried. The
-vanilla RNN learns lag 25 only partly (62 to 87% over five seeds) and is erratic at lag 100 (100%
-on two seeds, chance on three). An LSTM depends on its forget bias: with bias 1 it stays at chance
-even at lag 25; with bias 5 it is the fastest learner at lag 25, learns lag 100 on two seeds of
-five, and fails at lag 200. The
-recurrence’s memory was set at initialisation by its eigenvalue moduli. This is a statement about
-trainability within a budget, not a proof that LSTMs cannot remember.</p>
+<p><a href="#lab5">Lab 5</a> builds an LRU-style diagonal recurrence. The maximum absolute differences
+between its float32 loop and FFT outputs were <span class="math-i">3.10\times10^{-6}</span>, <span class="math-i">1.29\times10^{-5}</span>
+and <span class="math-i">1.41\times10^{-5}</span> at lengths 256, 1,024 and 4,096. In delayed recall the model must
+recover the first of <span class="math-i">L+1</span> tokens. After 400 updates, the diagonal recurrence reached
+100% test accuracy at lags 25, 100 and 200 on all five seeds. This need not mean low
+loss. Even at 100% accuracy, the right logit may win by only a small margin.</p>
+<p>The vanilla RNN reached 62–87% at lag 25. At lag 100 it reached 100% on two seeds
+and stayed near chance on three. The LSTM with forget bias 1 stayed near chance
+even at lag 25. With bias 5 it learned fastest at lag 25, reached 100% on two seeds
+at lag 100 (73% on another), and stayed near chance at lag 200. The starting moduli
+give the diagonal recurrence a range of memory scales. These runs compare how easily
+the models train within a fixed budget.</p>
 <h3>Where things stand</h3>
 <p>As of 2026, stated conservatively: state-space and linear-recurrence layers are competitive with
 transformers at small and medium scale and much cheaper per token at long context. Their weakness
@@ -4225,8 +4240,9 @@ example), and the largest language models are still predominantly transformers. 
 </tbody>
 </table></div>
 <div class="callout keyidea"><div class="callout-label">Key idea</div>
-<p>A recurrence that is linear in its state is a convolution: it trains in parallel, its memory is set
-by eigenvalue moduli, and making its step depend on the input turns it back into a gate.</p>
+<p>A linear time-invariant recurrence starting from zero is a convolution. Its kernel
+can be applied in parallel. Making the step depend on the input adds a gate and
+removes the fixed kernel.</p>
 </div>
 <div class="check"><div class="check-label">Check your understanding</div>
 <p>Why can an S4-style layer be trained as a convolution while a Mamba layer cannot?</p>
@@ -5244,7 +5260,12 @@ effective forget bias, the sum of the two bias slices, to confirm it.</p>
 <p>Every 500 updates the loop prints the validation loss and samples 4,000 characters at
 temperature 0.5 from <span class="math-i">\mathbf{h} = \mathbf{0}</span> to measure the closing-tag accuracy, as in Lab 1.
 Adam with learning rate <span class="math-i">3\times 10^{-3}</span>, global-norm clipping at 5, 2,500 updates each.</p>
-<pre><code class="language-python">class CharModel(nn.Module):
+<p>Validation and sampling each use a batch of one sequence. In a macOS test run the PyTorch <a href="https://docs.pytorch.org/docs/2.16/notes/mkldnn.html" target="_blank" rel="noopener">oneDNN backend</a> failed on both LSTM input shapes. The code temporarily disables that backend on macOS during validation and sampling. Training retains the original settings. Small rounding differences can change the sampled text even with a fixed seed.</p>
+<pre><code class="language-python">from contextlib import nullcontext
+import sys
+
+
+class CharModel(nn.Module):
     def __init__(self, kind, forget_bias=0.0, hidden=128):
         super().__init__()
         self.kind = kind
@@ -5309,8 +5330,11 @@ def train_log_model(name, kind, forget_bias=0.0, n_updates=2500):
         nn.utils.clip_grad_norm_(model.parameters(), 5.0)
         opt.step()
         if step % 500 == 0:
-            acc = tag_accuracy(sample_text(model, 4000, 0.5, seed=1))
-            history.append((step, val_loss(model), acc))
+            backend = (torch.backends.mkldnn.flags(enabled=False)
+                       if sys.platform == &quot;darwin&quot; else nullcontext())
+            with backend:
+                acc = tag_accuracy(sample_text(model, 4000, 0.5, seed=1))
+                history.append((step, val_loss(model), acc))
             print(f&quot;{name:12s} update {step:4d}  val {history[-1][1]:.3f}  &quot;
                   f&quot;closing-tag accuracy {acc:5.1%}&quot;)
     return model, history
@@ -5341,23 +5365,11 @@ LSTM b_f=1   update 1500  val 0.373  closing-tag accuracy 35.3%
 LSTM b_f=1   update 2000  val 0.396  closing-tag accuracy 39.8%
 LSTM b_f=1   update 2500  val 0.395  closing-tag accuracy 64.2%
 </code></pre></div>
-<p>The effective forget bias is 1, as intended. Each curve is one run, and
-the closing-tag accuracy is a noisy measurement: 4,000 characters make about 130 lines, so a
-percentage has a standard error of about 3 to 4 points. Read the pattern, not single values.</p>
+<p>The effective forget bias is 1, as intended. Closing-tag accuracy counts only successfully parsed lines. The 4,000 characters give about 130 lines, possibly fewer after parsing. With 130 independent observations at a 50% success rate, the binomial standard error would be <span class="math-i">\sqrt{0.5(1-0.5)/130}\approx0.044</span>, or 4.4 percentage points. Consecutive generated lines may be dependent, so this is only a guide to the scale of sampling variation.</p>
 <ul>
-<li><strong>The plain RNN</strong> stays at 14 to 25% for the whole run, around the level of Lab 1, whatever the
-number of updates. Its validation loss, about 0.39 to 0.42, does not improve after update 500.</li>
-<li><strong>Both LSTMs</strong> show the same shape: a long plateau near the level of guessing, then a rise. The
-bias-0 LSTM reaches about 78% and the forget-bias-1 LSTM about 64% at update 2,500. The rise is
-abrupt for bias 0 (22% at update 1,500, 65% at 2,000) and steadier for bias 1. It is abrupt
-because the tag needs a unit that stores it <em>and</em> an output pathway that
-reads it: until both exist the gradient of the closing-tag loss is weak, and once one of them
-starts to form the other follows.</li>
-<li><strong>The validation loss</strong> of the two LSTMs reaches 0.373 to 0.374 at its best, just under the 0.378
-that Lab 1 computed as the floor for a model that guesses the closing tag, against 0.390 at best
-for the plain RNN. At update 2,500 it is 0.379 and 0.395 against the plain RNN’s 0.415. The loss
-differs by 0.02 to 0.04 nats per character while the accuracy differs by a factor of four to
-five: the loss is dominated by the random digits, and the behavioural audit shows what it hides.</li>
+<li><strong>The plain RNN</strong> scores about 14% to 25% at the five checkpoints. Validation loss reaches a minimum of 0.390 and then rises.</li>
+<li><strong>Both LSTMs</strong> start with low accuracy. At update 2,500 the bias-0 LSTM reaches 77.5% and the bias-1 model 64.2%. The first model gains 42.8 percentage points from update 1,500 to 2,000. It must retain a tag and read it out at the right position. The accuracy curve alone cannot tell us when each ability developed.</li>
+<li><strong>Validation losses</strong> at update 2,500 are 0.379 and 0.395 against the plain RNN’s 0.415. Loss differs by about 0.02 to 0.04 nats per character while closing-tag accuracy differs by a factor of four to five. Averaging over the many random digits can hide that gap.</li>
 <li><strong>Which LSTM is ahead</strong> is not stable. Repeating the run with <code>torch.manual_seed(7)</code> in
 <code>train_log_model</code> gave 73% for the bias-0 LSTM and 96% for the bias-1 LSTM at update 2,500, the
 reverse of the order above, and both again far above the plain RNN at 24%. The robust finding is
@@ -5365,6 +5377,7 @@ that the gated cell learns the tag within 2,500 updates and the plain cell does 
 forget bias helps in principle, as Step 3 showed, but one run of this size does not measure
 how much.</li>
 </ul>
+<p>A rerun of the download on macOS with Python 3.12 and PyTorch 2.16.0 kept the original seed. At update 2,500 the plain RNN scored 13.3%, the bias-0 LSTM 52.9% and the bias-1 LSTM 87.1%. The LSTM ranking reversed again. Record the software environment alongside the seed when comparing runs.</p>
 <h3>What you should see</h3>
 <ul>
 <li><strong>The hand-written cell matches PyTorch</strong> to float32 precision (differences of order <span class="math-i">10^{-7}</span>),
@@ -5947,9 +5960,10 @@ stuck             1 alarms, first +100                      none      79 alarms,
 normal samples in 7,000-7,999: 239; false-alarm samples: point 0, rolling RMS 0, rolling std 0
 </code></pre></div>
 <figure class="lab-plot"><img src="assets/plots/m04-lab3-b6-4.png" alt="Plot produced by the code above" loading="lazy"><figcaption>Plot produced by the code above</figcaption></figure>
-<p>The thresholds come from the clean hold-out alone: <span class="math-i">\sigma = 0.131</span> gives a point threshold of
-<span class="math-i">4\sigma = 0.52</span>, and the two rolling thresholds sit 10% above and 50% below the extremes of
-normal operation. The faulted residual plot above shows why each fault needs its own detector.</p>
+<p>The clean hold-out gives <span class="math-i">\sigma \approx 0.131</span>. Using the unrounded value gives
+<span class="math-i">4\sigma \approx 0.525</span>. The rolling thresholds sit 10% above the largest normal RMS
+and 50% below the smallest normal standard deviation. The plot shows why each fault
+needs its own detector.</p>
 <ul>
 <li><strong>The spike</strong> is caught at once by the point test. It raises two alarms, because the sample
 after the spike is predicted from a window that ends in the spike and is wrong by about the same
@@ -6009,8 +6023,9 @@ failure is larger (0.65 against 0.36). A slower laptop takes longer.</li>
 convolutions that covers the 64-sample window (<a href="module_03_EN.html">Module 03</a>;
 <a href="#e15">Exercise 15</a>). Compare the walk-forward RMSE and the training time. Both models use the
 per-window normalisation of Step 3.</li>
-<li><strong>A probabilistic head.</strong> Give the model two outputs, a mean and a log-variance, and train with
-<code>torch.nn.GaussianNLLLoss</code>. Divide the residuals by the predicted standard deviation before the
+<li><strong>A probabilistic head.</strong> Give the model two outputs, a mean and a log-variance, and pass
+the mean and the <strong>exponentiated</strong> log-variance to
+<a href="https://docs.pytorch.org/docs/2.9/generated/torch.nn.GaussianNLLLoss.html" target="_blank" rel="noopener"><code>torch.nn.GaussianNLLLoss</code></a>. Divide the residuals by the predicted standard deviation before the
 point test. Does the rate of false alarms change when the excitation level changes?</li>
 <li><strong>A second channel.</strong> Add the known periodic load <span class="math-i">\sin(2\pi t/5\,\text{s})</span> as a second input
 channel, and compare the LSTM’s lead over the linear model (which can take the same channel).
@@ -6345,19 +6360,18 @@ print(f&quot;beam k=4 {beam_ok:3d}/200 correct strings, token accuracy {100 * be
 <div class="output"><div class="output-label">Output</div><pre><code>greedy     0/200 correct strings, token accuracy 52.3%
 beam k=4   0/200 correct strings, token accuracy 49.1%
 </code></pre></div>
-<p>Beam search does not rescue the model: no string out of 200 is right under either method, and token
-accuracy falls from 52.3% to 49.1%. (Greedy decoding gives 52.3% here against the free-running
-52.7% of Step 4 because this is a different set of 200 strings.) The search itself does its job. In a
-check made when this text was revised (the same run, scoring each output with the model’s own
-log-probability), the beam’s answer was at least as probable as the greedy one for all 200 strings,
-and it had slightly more of the 12 digits right, 49.9% against 48.6%. The lower token accuracy comes
-from the last position: the beam stops at its <code>EOS</code> and the code pads the rest, and it stopped one
-or two tokens early on 122 strings against greedy decoding’s 114, while greedy decoding always runs
-13 steps and is credited with the <code>EOS</code> position whenever it emits <code>EOS</code> there, even after an
-earlier one. A more probable output from a wrong model is not a more accurate one. The model
-without attention does not know the answer, and no search over its outputs can supply information it never received. Search helps when the model’s
-distribution is right but its greedy path is unlucky, as in the toy example of
-<a href="#s10">Section 10</a>; it cannot repair a distribution that is wrong.</p>
+<p>Neither method gets a complete string right out of 200. Greedy token accuracy is 52.3%
+here and 52.7% in Step 4 because the test sets differ. The beam scores 49.1% here.
+A separate check of this run found that every beam answer had model probability at
+least as high as the greedy answer. On the 12 digit positions alone the beam scored
+49.9% against 48.6%.</p>
+<p>Why does including the final position reverse the ranking? The beam stops at <code>EOS</code>
+and pads the rest. Greedy decoding runs all 13 steps, even after an early <code>EOS</code>, and
+gets credit for any <code>EOS</code> at step 13. An early end token appeared on 122 beam outputs
+and 114 greedy outputs. For a like-for-like token comparison, stop both methods at the
+first end token and pad both. This leaves exact-string accuracy unchanged. A better
+search can help when the greedy path is unlucky (<a href="#s10">Section 10</a>), but here a high
+model score does not guarantee the right string.</p>
 <h3>Step 6: Read the alignment</h3>
 <p>The attention weights are the model’s account of where it looked, subject to the caveat of
 <a href="#s11">Section 11</a>. Decode one 8-digit string with the attention model, stack the weight vectors
@@ -6800,8 +6814,8 @@ plt.show()
 </code></pre>
 <h3>What you should see</h3>
 <ul>
-<li><strong>Equality.</strong> The loop and the FFT convolution agree to a few parts in <span class="math-i">10^{6}</span> to <span class="math-i">10^{5}</span> in
-float32.</li>
+<li><strong>Equality.</strong> The loop and the FFT convolution give maximum absolute differences from
+<span class="math-i">3.10\times10^{-6}</span> to <span class="math-i">1.41\times10^{-5}</span> in this float32 run.</li>
 <li><strong>Speed.</strong> On a CPU the FFT form is at best modestly faster than the loop (1.1 to 1.7 times at
 <span class="math-i">T = 256</span> and 1,024 over five runs) and no faster at <span class="math-i">T = 4{,}096</span> (0.7 to 1.1 times); the timings
 are noisy. The case for convolution mode is parallelism, which a GPU supplies.</li>
@@ -6813,8 +6827,8 @@ all agree on the accuracy; the update at which the loss first drops below 0.05 v
 lag 200 it is within the budget on three seeds of the five). The vanilla RNN learns lag 25 only
 partly (62–87% over five seeds) and is erratic at lag 100: 100% on seeds 0 and 2, chance (11–14%)
 on the other three. The LSTM with forget bias 1 stays at chance even at lag 25, on every seed.
-The LSTM with forget bias 5 is the fastest learner at lag 25 (100% after 56–83 updates on all
-five seeds), learns lag 100 on two seeds of five (73% on a third), and is at chance at lag 200.
+The LSTM with forget bias 5 is the fastest learner at lag 25 (the 10-update mean loss fell below 0.05 after 56–83 updates across
+the five seeds), learns lag 100 on two seeds of five (73% on a third), and is at chance at lag 200.
 Seeds 1 to 4 were run once, when this text was revised, with <code>run_recall(..., seed=s)</code>; try
 them.</li>
 <li><strong>What this does and does not show.</strong> It shows trainability within a budget: a memory length set
@@ -7021,10 +7035,10 @@ contribution of x_1 / x_3 = 0.538
 </tr>
 </tbody>
 </table></div>
-<p>Only the largest bias passes a usable gradient to a lag of 60: <span class="math-i">b_f = 4.5</span> delivers about half of it, since 60 steps is about one half-life (0.96 of one). The other two deliver a millionth and a hundredth. Against the vanilla factor, <span class="math-i">b_f = 4.5</span> is <span class="math-i">0.515/5.1\times10^{-10} \approx 10^{9}</span> times larger. The caveat is the one in the prompt: this is the product along the cell path only, with gates held fixed. In a trained network the gates move with the input, so <span class="math-i">f^{60}</span> is the gradient a unit would keep if it held its forget gate near <span class="math-i">f</span> for 60 steps.</p>
+<p>At <span class="math-i">b_f = 4.5</span> the direct path retains about half the gradient over 60 steps, or 0.96 half-lives. At the two smaller biases the factors are about 5.6 millionths and 0.88%. The ratio for <span class="math-i">b_f = 4.5</span> against the vanilla factor is <span class="math-i">0.515/(5.1\times10^{-10}) \approx 10^{9}</span>. This compares only the cell path with fixed gates. The product is <span class="math-i">f^{60}</span> when the forget gate stays at <span class="math-i">f</span> throughout.</p>
 <p><strong>(c)</strong> Solve <span class="math-i">f^{250} = 0.5</span>: <span class="math-i">f = 0.5^{1/250} = e^{-\ln 2/250} = e^{-0.002773} = 0.99723</span>. Invert the sigmoid: <span class="math-i">b_f = \ln\dfrac{f}{1-f} = \ln\dfrac{0.99723}{0.00277} = \ln 360.2 = 5.887</span>. For long half-lives <span class="math-i">1 - f \approx \ln 2/t_{1/2}</span>, which gives the shortcut</p>
 <div class="math-d">b_f \approx \ln\frac{t_{1/2}}{\ln 2} = \ln 360.7 = 5.888,</div>
-<p>the same to three digits. This is the logic of chrono initialisation (<a href="#s5">Section 5</a>): the time constant <span class="math-i">1/(1-f) = 1 + e^{b_f}</span> grows by a factor <span class="math-i">e</span> for each unit of bias, so a bias of about 6 sets a memory of a few hundred steps. The step is taken because the bias is the only parameter that sets the gate value at initialisation, when the weights are small.</p>
+<p>the same to three significant figures. This motivates chrono initialisation (<a href="#s5">Section 5</a>). With a large positive bias, the memory scale <span class="math-i">1/(1-f) = 1 + e^{b_f}</span> grows by approximately a factor of <span class="math-i">e</span> per unit increase in bias. The bias sets the starting scale when input and recurrent contributions to the gate are small.</p>
 <p><strong>(d)</strong> PyTorch stacks the four gates in the order <span class="math-i">i, f, g, o</span>, where <span class="math-i">g</span> is the candidate, so the forget gate is the <em>second</em> block of rows. For layer 0 that is the slice <code>[H:2*H]</code> of both bias vectors, <code>bias_ih_l0</code> and <code>bias_hh_l0</code>. The two biases are added inside the gate, so set one to the value and zero the other (or account for both). The script below checks the recipe and (b) together. It zeroes every parameter so that each gate depends on its bias alone; the input gate is then <span class="math-i">\sigma(0) = 0.5</span> and the candidate is <span class="math-i">\tanh(0) = 0</span>, so <span class="math-i">c_t = f\,c_{t-1}</span> exactly. Starting from <span class="math-i">c_0 = 1</span>, the final cell state is the memory <span class="math-i">f^{n}</span>.</p>
 <pre><code class="language-python">import math
 import torch
@@ -7172,11 +7186,11 @@ real positions: 360 of 720
 <p><strong>Corrected pipeline.</strong> Split by time, in order: for two years, say months 1 to 16 for training, 17 to 20 for validation (early stopping and hyperparameters) and 21 to 24 for the test, which is used once. No training window may have its target after the end of the training block; validation and test windows may read earlier samples as inputs, since at forecast time those are known. For a multi-step horizon <span class="math-i">h</span>, leave a gap of at least <span class="math-i">h</span> between the blocks. Fit the normalisation on the training block only (or per window). Where one test block is too thin an estimate, use walk-forward folds with an inner validation block (<a href="#s8">Section 8</a>), and report each fold’s score and the mean and spread over folds, together with the baselines on the same folds.</p>
 </div></details>
 <div class="exercise" id="e8"><div class="exercise-head"><span class="exercise-n">Exercise 8</span><span class="stars" title="level 2">★★<span class="stars-off">★</span></span><span class="exercise-kind">calculation</span><span class="exercise-time">10 min</span></div>
-<p>The one-step residuals of a forecaster on held-out normal data have standard deviation <span class="math-i">\sigma = 0.2</span> and are roughly Gaussian; the sensor samples at 10 Hz.</p>
+<p>The one-step residuals on held-out normal data have standard deviation <span class="math-i">\sigma = 0.2</span>. Model them as zero-mean Gaussian residuals. The sensor samples at 10 Hz.</p>
 <p>(a) Compute the expected false alarms per day for a two-sided threshold at <span class="math-i">3.5\sigma</span>, <span class="math-i">4.5\sigma</span> and <span class="math-i">5.5\sigma</span>.</p>
 <p>(b) If residuals were independent, how many consecutive <span class="math-i">3.5\sigma</span> exceedances would you require to get fewer than one false alarm a month?</p>
-<p>(c) Give two reasons the real false-alarm rate will be higher than (a) predicts, and say how to set the threshold instead.</p>
-<p>(d) A sensor offset of <span class="math-i">+1.2</span> appears and stays. With a forecaster that subtracts each window’s last value, how many samples will a <span class="math-i">4\sigma</span> point test flag, and what would you add?</p>
+<p>(c) Give two reasons the actual point alarm rate could exceed the estimate in (a). What affects the run calculation in (b)? How would you set and check the threshold?</p>
+<p>(d) A sensor offset of <span class="math-i">+1.2</span> appears and stays. If the forecaster subtracts each window’s last value, what pattern of alarms do you expect from a <span class="math-i">4\sigma</span> point test? Can you predict the exact count? What would you add?</p>
 </div>
 <details class="solution"><summary>Show solution</summary><div class="details-body">
 <p><strong>(a)</strong> Ten samples a second is <span class="math-i">10\times86{,}400 = 864{,}000</span> samples a day. A two-sided threshold at <span class="math-i">k\sigma</span> is exceeded with probability <span class="math-i">p = 2\,(1 - \Phi(k))</span>, with <span class="math-i">\Phi</span> the standard normal distribution function; the expected false alarms are <span class="math-i">864{,}000\,p</span> (<a href="#s9">Section 9</a>).</p>
@@ -7206,15 +7220,15 @@ real positions: 360 of 720
 </tr>
 </tbody>
 </table></div>
-<p>The values of <span class="math-i">p</span> come from the normal tail (tables or <code>scipy.stats.norm.sf</code>). Each step of 1 in <span class="math-i">k</span> cuts the false-alarm rate by a factor of about 70 to 180, which is why the threshold is cheap to raise.</p>
-<p><strong>(b)</strong> A run of <span class="math-i">n</span> consecutive exceedances starts at a given sample with probability <span class="math-i">p^{n}</span> if the residuals are independent, so the expected number of runs is <span class="math-i">864{,}000\,p^{n}</span> a day (runs overlap rarely enough for this to count them well). With <span class="math-i">p = 4.65\times10^{-4}</span>:</p>
+<p>These are two-sided normal tails (double <code>scipy.stats.norm.sf</code>). Each increase of 1 in <span class="math-i">k</span> cuts the expected count by a factor of about 70 to 180 in this range. A higher threshold may also miss smaller faults.</p>
+<p><strong>(b)</strong> Under independence, a window of <span class="math-i">n</span> consecutive samples contains only exceedances with probability <span class="math-i">p^n</span>. Counting one window ending at each sample in a continuous stream gives <span class="math-i">864{,}000\,p^n</span> expected flagged windows per day. Overlapping flags for a single event are rare here. Use the unrounded tail probability <span class="math-i">p \approx 4.65\times10^{-4}</span>.</p>
 <ul>
-<li><span class="math-i">n = 2</span>: <span class="math-i">p^2 = 2.17\times10^{-7}</span>, so <span class="math-i">0.187</span> a day, or <span class="math-i">5.6</span> a month: too many;</li>
-<li><span class="math-i">n = 3</span>: <span class="math-i">p^3 = 1.01\times10^{-10}</span>, so <span class="math-i">8.7\times10^{-5}</span> a day, or <span class="math-i">0.0026</span> a month: well under one.</li>
+<li><span class="math-i">n = 2</span>: <span class="math-i">p^2 \approx 2.16\times10^{-7}</span>, so <span class="math-i">0.187</span> a day, or <span class="math-i">5.6</span> a month: too many;</li>
+<li><span class="math-i">n = 3</span>: <span class="math-i">p^3 \approx 1.01\times10^{-10}</span>, so <span class="math-i">8.7\times10^{-5}</span> a day, or <span class="math-i">0.0026</span> a month: well under one.</li>
 </ul>
-<p>Three consecutive exceedances is the answer. The price is a delay of two samples (0.2 s at 10 Hz), which is nothing here, and the loss of any fault shorter than three samples, so a one-sample spike is no longer caught by this rule. That is why each fault type needs its own detector (<a href="#s9">Section 9</a>).</p>
-<p><strong>(c)</strong> Two reasons, both from <a href="#s9">Section 9</a>. Residuals are <strong>autocorrelated</strong>: a forecaster that is wrong at one step tends to be wrong the same way at the next, so exceedances arrive in runs and <span class="math-i">p^n</span> is far too optimistic. And residuals are <strong>heavy-tailed</strong>: normal operation contains rare transients (start-ups, load changes) that a Gaussian tail does not describe. A third is that <span class="math-i">\sigma</span> itself changes with the operating state. Set the threshold instead from the <strong>empirical quantiles of residuals on a long held-out normal record</strong>, with the persistence rule applied, and <em>measure</em> the false alarms per day on that record. A rate of one a month at 10 Hz is one in <span class="math-i">30\times864{,}000 = 25.9</span> million samples, so it takes about a month of normal data, and preferably several, to measure it at all: a day of data cannot tell <span class="math-i">10^{-8}</span> from <span class="math-i">10^{-6}</span>.</p>
-<p><strong>(d)</strong> The jump is <span class="math-i">1.2/0.2 = 6\sigma</span>, so the onset sample is flagged by the <span class="math-i">4\sigma</span> test, and so is the end when the offset disappears. After the jump the forecaster has <em>re-centred</em>: it predicts the next value as the last value plus a forecast of the change, so the level error is gone after one step and the offset is never seen again as a level. What remains is an echo, because the window now contains a step that the model never met in training. The answer is therefore “one at the onset, plus a few more while the step crosses the window”, not a sustained alarm. For scale, <a href="#lab3">Lab 3</a> injects an offset of <span class="math-i">+0.8</span>, again about <span class="math-i">6\sigma</span> there (<span class="math-i">\sigma = 0.131</span>), and its <span class="math-i">4\sigma</span> point test raises 3 alarms, at the onset, 4 samples later and at the end of the offset, and none in between. The point test sees only the edges.</p>
+<p>Require three consecutive exceedances. Even if every sample exceeds the threshold from onset, the first qualifying window ends two samples later (0.2 s at 10 Hz). An isolated spike cannot trigger this rule by itself. Choose the detector to suit the fault type (<a href="#s9">Section 9</a>).</p>
+<p><strong>(c)</strong> Heavy tails and changes in <span class="math-i">\sigma</span> across operating states can both increase the point alarm rate. With the same marginal distribution, autocorrelation alone leaves the expected point count unchanged, but clustered extremes can make <span class="math-i">p^n</span> a severe underestimate for runs. As in <a href="#s9">Section 9</a>, set the threshold and persistence rule on held-out normal data. Measure alarms on a separate normal period. At 10 Hz there are <span class="math-i">30\times864{,}000 = 25{,}920{,}000</span> samples per 30 days. A day is too short to distinguish rates of <span class="math-i">10^{-8}</span> and <span class="math-i">10^{-6}</span> per sample reliably.</p>
+<p><strong>(d)</strong> The offset adds <span class="math-i">1.2/0.2 = 6</span> standard deviations to the first residual, so a <span class="math-i">4\sigma</span> alarm is likely. The next forecast already uses a shifted reference. The jump can still affect the predicted change until it leaves the window. Once the whole window has shifted, subtracting its last value cancels the offset. The precise alarm count depends on the model and the noise. In <a href="#lab3">Lab 3</a> a <em>temporary</em> offset of <span class="math-i">+0.8</span> (about <span class="math-i">6\sigma</span> for <span class="math-i">\sigma \approx 0.131</span>) generated three point alarms, at onset, four samples later and on recovery. A permanent shift has no recovery edge.</p>
 <p>What to add: a <strong>level check against an independent reference</strong>, which does not move with the sensor: a redundant sensor, the physics prediction of a twin, or a range check against the known operating envelope. Alternatively a CUSUM over residuals from a model that does not re-centre (a longer-horizon forecaster, or one without per-window normalisation) accumulates the evidence that the level is wrong.</p>
 <pre><code class="language-python">from scipy.stats import norm
 
@@ -7782,7 +7796,7 @@ TCN training time is 27% shorter
 <div class="quiz" data-n="12">
 <div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">1</span><div>Unrolled over <span class="math-i">T</span> steps, a recurrent network is equivalent to:</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">a <span class="math-i">T</span>-layer feed-forward network whose layers share the same weights</button></li><li><button type="button" class="quiz-opt" data-i="1">a single-layer network applied to the concatenated sequence</button></li><li><button type="button" class="quiz-opt" data-i="2">a <span class="math-i">T</span>-layer network with independent weights in every layer</button></li><li><button type="button" class="quiz-opt" data-i="3">a convolution whose kernel is <span class="math-i">T</span> steps wide</button></li></ol><div class="quiz-expl" hidden>The same <span class="math-i">\mathbf{W}_h</span>, <span class="math-i">\mathbf{W}_x</span> and <span class="math-i">\mathbf{b}</span> are applied at every step, so each step is a layer and all layers share their weights (<a href="#s2">Section 2</a>). A single layer on the concatenated sequence would need a fixed length and would not reuse its weights across positions. Independent weights per layer describe a deep window network, with <span class="math-i">T</span> times the parameters. A convolution is equivalent only for linear time-invariant recurrences (<a href="#s13">Section 13</a>), and then its kernel is <span class="math-i">\mathbf{C}\mathbf{A}^k\mathbf{B}</span>, not an arbitrary filter.</div></div>
 <div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">2</span><div>A linear RNN’s recurrent matrix has eigenvalues 0.95 and 1.05. What happens to a gradient propagated 100 steps back from a generic starting vector?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">It vanishes, because the eigenvalues average to 1</button></li><li><button type="button" class="quiz-opt" data-i="1">It stays about the same size</button></li><li><button type="button" class="quiz-opt" data-i="2">It grows about 130-fold and turns towards the eigenvector of 1.05</button></li><li><button type="button" class="quiz-opt" data-i="3">It oscillates without growing</button></li></ol><div class="quiz-expl" hidden>The two eigen-components scale as <span class="math-i">0.95^{100} = 0.0059</span> and <span class="math-i">1.05^{100} = 131.5</span>. The second dominates, so the gradient grows about 130-fold and aligns with its eigenvector (<a href="#s4">Section 4</a>). Averaging eigenvalues means nothing here, because each component is multiplied by its own eigenvalue and the powers do not average. The size does not stay the same for the same reason. Oscillation without growth would need complex eigenvalues of modulus 1, and these are real.</div></div>
-<div class="quiz-q" data-answer="3"><div class="quiz-stem"><span class="quiz-n">3</span><div>Global-norm gradient clipping with threshold <span class="math-i">c</span>:</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">sets every gradient component larger than <span class="math-i">c</span> to <span class="math-i">c</span></button></li><li><button type="button" class="quiz-opt" data-i="1">adds noise of size <span class="math-i">c</span> to small gradients to stop them vanishing</button></li><li><button type="button" class="quiz-opt" data-i="2">divides the learning rate by <span class="math-i">c</span> whenever the loss rises</button></li><li><button type="button" class="quiz-opt" data-i="3">rescales the whole gradient to norm <span class="math-i">c</span> when its norm exceeds <span class="math-i">c</span>, keeping its direction</button></li></ol><div class="quiz-expl" hidden>Norm clipping bounds the step length and keeps the direction, which is why it helps at a cliff of the loss surface (<a href="#s4">Section 4</a>). Setting components to <span class="math-i">c</span> is value clipping, which changes the direction. Adding noise to small gradients is not clipping and would not recover a lost signal. Dividing the learning rate is a schedule, not clipping. Clipping never enlarges a small gradient, so it does nothing for vanishing gradients.</div></div>
+<div class="quiz-q" data-answer="3"><div class="quiz-stem"><span class="quiz-n">3</span><div>What does global-norm gradient clipping with positive threshold <span class="math-i">c</span> do?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">It sets every gradient component larger than <span class="math-i">c</span> to <span class="math-i">c</span>.</button></li><li><button type="button" class="quiz-opt" data-i="1">It adds noise of size <span class="math-i">c</span> to small gradients to stop them vanishing.</button></li><li><button type="button" class="quiz-opt" data-i="2">It divides the learning rate by <span class="math-i">c</span> whenever the loss rises.</button></li><li><button type="button" class="quiz-opt" data-i="3">It rescales the whole gradient to norm <span class="math-i">c</span> when its norm exceeds <span class="math-i">c</span>, keeping its direction.</button></li></ol><div class="quiz-expl" hidden>Norm clipping limits the gradient fed to the optimiser (<a href="#s4">Section 4</a>). Clamping individual components to <span class="math-i">[-c,c]</span> can change the direction. Clipping neither adds noise nor changes the learning-rate schedule. It leaves small gradients alone and cannot recover a vanished signal.</div></div>
 <div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">4</span><div>In an LSTM, the derivative of <span class="math-i">\mathbf{c}_t</span> with respect to <span class="math-i">\mathbf{c}_{t-1}</span> along the direct (cell) path is:</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0"><span class="math-i">\mathbf{W}_f</span>, the forget gate’s weight matrix</button></li><li><button type="button" class="quiz-opt" data-i="1"><span class="math-i">\operatorname{diag}(\mathbf{f}_t)</span></button></li><li><button type="button" class="quiz-opt" data-i="2"><span class="math-i">\operatorname{diag}(\mathbf{o}_t \odot \tanh'(\mathbf{c}_t))</span></button></li><li><button type="button" class="quiz-opt" data-i="3"><span class="math-i">\operatorname{diag}(\mathbf{i}_t)</span></button></li></ol><div class="quiz-expl" hidden>From <span class="math-i">\mathbf{c}_t = \mathbf{f}_t \odot \mathbf{c}_{t-1} + \mathbf{i}_t \odot \tilde{\mathbf{c}}_t</span>, differentiating the first term with respect to <span class="math-i">\mathbf{c}_{t-1}</span> gives <span class="math-i">\operatorname{diag}(\mathbf{f}_t)</span>: a per-step gate value that the network can hold near 1 (<a href="#s5">Section 5</a>). <span class="math-i">\mathbf{W}_f</span> enters only through the paths that go via <span class="math-i">\mathbf{h}_{t-1}</span>, not the direct one. <span class="math-i">\operatorname{diag}(\mathbf{o}_t \odot \tanh'(\mathbf{c}_t))</span> is the derivative of <span class="math-i">\mathbf{h}_t</span> with respect to <span class="math-i">\mathbf{c}_t</span>. <span class="math-i">\operatorname{diag}(\mathbf{i}_t)</span> multiplies the candidate, which does not contain <span class="math-i">\mathbf{c}_{t-1}</span> directly.</div></div>
 <div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">5</span><div>How many parameters does PyTorch’s <code>nn.LSTM(10, 20)</code> have?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">2,560</button></li><li><button type="button" class="quiz-opt" data-i="1">2,480</button></li><li><button type="button" class="quiz-opt" data-i="2">1,920</button></li><li><button type="button" class="quiz-opt" data-i="3">640</button></li></ol><div class="quiz-expl" hidden>Four gate blocks of <span class="math-i">20 \times (10 + 20)</span> give <span class="math-i">4\cdot20\cdot30 = 2{,}400</span> weights, and PyTorch’s two bias vectors of <span class="math-i">4\cdot20 = 80</span> each add 160: 2,560. The value 2,480 is the count with one bias vector. 1,920 is <code>nn.GRU(10, 20)</code>, three blocks: <span class="math-i">3\cdot20\cdot30 + 3\cdot20\cdot2 = 1{,}920</span>. 640 is a plain <code>nn.RNN(10, 20)</code>, one block: <span class="math-i">20\cdot30 + 2\cdot20 = 640</span>.</div></div>
 <div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">6</span><div>For which task is a bidirectional LSTM appropriate?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">Forecasting the next value of a bearing temperature in real time</button></li><li><button type="button" class="quiz-opt" data-i="1">Streaming anomaly detection with a 10 ms latency budget</button></li><li><button type="button" class="quiz-opt" data-i="2">Labelling every second of a recorded test as normal or faulty after the test</button></li><li><button type="button" class="quiz-opt" data-i="3">Generating text one character at a time</button></li></ol><div class="quiz-expl" hidden>A bidirectional network reads each position’s future as well as its past, so only offline tasks, with the whole sequence available, may use it (<a href="#s6">Section 6</a>). Forecasting, streaming detection and generation are all causal: at the moment of the decision the future does not exist, and a bidirectional model trained on them would be using information it can never have in service.</div></div>
@@ -8053,7 +8067,7 @@ TCN training time is 27% shorter
   </main>
 </div>
 <footer class="site-footer"><p>&copy; Ran Wei &middot; Licensed under <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a></p></footer>
-<script src="https://cdn.jsdelivr.net/npm/katex@0.18.10/dist/katex.min.js" integrity="sha384-oeXTyN/gxEn/v98/oDFW+7XVfZrp59R6Tporzsg2uNs9g+G9Xel/Afxdamc4Mags" crossorigin="anonymous" defer></script>
+<script src="assets/katex.min.js" defer></script>
 <script src="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.11.1/build/highlight.min.js" integrity="sha384-RH2xi4eIQ/gjtbs9fUXM68sLSi99C7ZWBRX1vDrVv6GQXRibxXLbwO2NGZB74MbU" crossorigin="anonymous" defer></script>
 <script src="assets/widgets.js" defer></script>
 <script src="assets/tutorial.js" defer></script>

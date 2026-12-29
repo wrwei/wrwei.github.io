@@ -10,7 +10,7 @@ import { fileURLToPath } from 'node:url'
 import katex from 'katex'
 import * as parse5 from 'parse5'
 import { KATEX_MACROS, makeMd, newEnv } from './md.mjs'
-import { renderModule, assemble, loadMeta, partFiles } from './build.mjs'
+import { renderModule, renderIndex, assemble, loadMeta, partFiles } from './build.mjs'
 
 const ROOT = process.env.AIS_ROOT || path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 // the site's tutorials folder: this series root is tutorial-sources/ai inside the site repo
@@ -57,14 +57,15 @@ function katexError(tex, display) {
 
 // Chinese word order can move inline equations, and words inside \text{} may
 // be translated. Every other expression must still occur the same number of times.
-function checkMathParity(enMath, zhMath, tag) {
-  const signature = m => `${m.display ? 'display' : 'inline'}:${m.tex
+const mathSignature = m => `${m.display ? 'display' : 'inline'}:${m.tex
     .replace(/\\text\{(?:[^{}]|\{[^{}]*\})*\}/g, '\\text{}')
     .replace(/\s+/g, '')}`
+
+function checkMathParity(enMath, zhMath, tag) {
   const counts = list => {
     const result = new Map()
     for (const m of list) {
-      const key = signature(m)
+      const key = mathSignature(m)
       result.set(key, (result.get(key) || 0) + 1)
     }
     return result
@@ -75,6 +76,56 @@ function checkMathParity(enMath, zhMath, tag) {
     if ((en.get(key) || 0) !== (zh.get(key) || 0)) {
       err(tag, '', `math differs between EN and ZH (${en.get(key) || 0} vs ${zh.get(key) || 0} occurrences): ${key.slice(0, 120)}`)
     }
+  }
+}
+
+// Include metadata and study plans, which are rendered outside the main
+// Markdown stream. Compare like sections even when Chinese word order differs.
+function pageSignature(page, lang, tag) {
+  const rows = {links:[], questions:[], code:[], diagrams:[], sessions:[], maths:[]}
+  let section = 'intro'
+  const text = node => node.nodeName === '#text' ? node.value : (node.childNodes || []).map(text).join('')
+  function visit(node) {
+    if (['svg','script','style','pre'].includes(node.tagName)) return
+    const attrs = Object.fromEntries((node.attrs || []).map(a=>[a.name,a.value]))
+    const has = name => (attrs.class || '').split(' ').includes(name)
+    if (has('section-anchor') || (node.tagName==='h2' && attrs.id)) section = attrs.id
+    if (node.tagName==='a' && attrs.href && !has('lang-switch')) {
+      const href = attrs.href
+      if (!/^(https?:|mailto:)/.test(href)) {
+        const wrong = lang==='zh' ? /(?:_EN|(?:^|\/)index)\.html(?:#|$)/ : /_ZH\.html(?:#|$)/
+        if (wrong.test(href)) err(tag,section,'link into the other edition: '+href)
+      }
+      const normal = href.replace(/_(?:EN|ZH)\.html(?=#|$)/,'.html').replace(/\/zh\/(?=#|$)/,'/')
+      rows.links.push(section+' '+normal)
+    }
+    if (node.tagName==='code') rows.code.push(section+' '+text(node))
+    if (has('math-i') || has('math-d')) {
+      const item = {tex:text(node),display:has('math-d')}
+      if (section==='intro' || !tag.startsWith('m')) {
+        const issue = katexError(item.tex,item.display)
+        if (issue) err(tag,section,issue)
+      }
+      rows.maths.push(section+' '+mathSignature(item))
+    }
+    if (has('quiz-q')) rows.questions.push([attrs['data-answer'],node.childNodes.find(n=>n.tagName==='ol').childNodes.length])
+    if (attrs['data-widget']) rows.diagrams.push([section,'widget',attrs['data-widget']])
+    if (node.tagName==='figure' && attrs.id) rows.diagrams.push([section,'figure',attrs.id])
+    if (node.tagName==='img') rows.diagrams.push([section,'plot',attrs.src])
+    if (attrs['data-key']) rows.sessions.push(attrs['data-key'])
+    for (const child of node.childNodes || []) visit(child)
+  }
+  visit(page)
+  for (const kind of ['links','code','maths']) rows[kind].sort()
+  return rows
+}
+
+function comparePages(en, zh, tag) {
+  for (const kind of Object.keys(en)) {
+    const a = en[kind], b = zh[kind]
+    const i = Array.from({length:Math.max(a.length,b.length)},(_,k)=>k)
+      .find(k => JSON.stringify(a[k])!==JSON.stringify(b[k]))
+    if (i!==undefined) err(tag,kind,`rendered editions differ at ${i+1}: ${JSON.stringify(a[i])} vs ${JSON.stringify(b[i])}`)
   }
 }
 
@@ -130,11 +181,20 @@ if (get('--part')) {
   // untranslated prose: long English-only lines outside code, maths and references
   let inF = false
   let inRefs = false
-  zh.split('\n').forEach((l, i) => {
+  // Remove display maths only for the prose heuristic. Preserve line numbers.
+  // Equations are checked directly by KaTeX and the parity pass above.
+  let inDisplay = false
+  zh.split('\n').forEach((l, i, lines) => {
     if (/^```/.test(l)) { inF = !inF; return }
     if (/^## .*\{#refs\}/.test(l)) inRefs = true
     else if (/^## /.test(l)) inRefs = false
     if (inF || inRefs || /^:::/.test(l)) return
+    if (inDisplay || /^\s*\$\$/.test(l)) {
+      if ((l.match(/\$\$/g) || []).length % 2) inDisplay = !inDisplay
+      return
+    }
+    // The first line of a guided reading is the original bibliographic citation.
+    if (/^::: paper\b/.test(lines[i-1] || '') && /^[^"]+, .+?"[^"]+".*(?:\d{4}|arXiv)/.test(l)) return
     const plain = l.replace(/\$\$[^$]*\$\$|\$[^$]*\$|`[^`]*`|\[[^\]]*\]\([^)]*\)|\*[^*]+\*/g, ' ')
     if (!/[\u4e00-\u9fff]/.test(plain) && (plain.match(/[A-Za-z]{2,}/g) || []).length >= 12) warn(tag, `line ${i + 1}`, `looks untranslated: "${l.trim().slice(0, 90)}"`)
   })
@@ -151,13 +211,13 @@ for (const n of mods) {
     const L = `${tag}/${lang}`
     let meta
     try { meta = loadMeta(n, lang) } catch (e) { err(L, '', `cannot read plan/meta: ${e.message}`); continue }
-    if (!meta) { if (lang === 'zh') continue; err(L, '', 'no plan'); continue }
+    if (!meta) { err(L, '', 'missing plan or translated metadata'); continue }
     // a LaTeX command such as \theta or \tau written with one backslash in JSON becomes a control character
     const ctrl = (x, at) => typeof x === 'string' ? (/[\x00-\x08\x09\x0b\x0c\x0e-\x1f]/.test(x) && err(L, at, `control character in plan/meta text (a LaTeX command with one backslash in JSON?): "${x.slice(0, 80)}"`))
       : Array.isArray(x) ? x.forEach((y, i) => ctrl(y, `${at}[${i}]`)) : x && typeof x === 'object' ? Object.entries(x).forEach(([k, v]) => ctrl(v, at ? `${at}.${k}` : k)) : null
     ctrl(meta, '')
     const files = partFiles(n, lang)
-    if (!files.length) continue
+    if (!files.length) { err(L, '', 'no module sources'); continue }
     // containers balanced per part file; forbidden references
     for (const f of files) {
       const lines = fs.readFileSync(f, 'utf8').split(/\r?\n/)
@@ -219,7 +279,8 @@ for (const n of mods) {
     }
     // HTML well-formedness of the generated page
     const perr = []
-    parse5.parse(html, { onParseError: e => perr.push(e) })
+    const page = parse5.parse(html, { onParseError: e => perr.push(e) })
+    perLang[lang].signature = pageSignature(page,lang,L)
     const serious = perr.filter(e => !['missing-doctype', 'non-void-html-element-start-tag-with-trailing-solidus'].includes(e.code))
     if (serious.length) {
       const lines = html.split('\n')
@@ -243,6 +304,7 @@ for (const n of mods) {
   }
   // parity between languages
   if (perLang.en && perLang.zh) {
+    comparePages(perLang.en.signature, perLang.zh.signature, tag)
     checkMathParity(perLang.en.env.math, perLang.zh.env.math, tag)
     const a = codeBlocks(perLang.en.src).filter(b => b.info.split(/\s+/)[0] !== 'quiz')
     const b = codeBlocks(perLang.zh.src).filter(b => b.info.split(/\s+/)[0] !== 'quiz')
@@ -254,6 +316,16 @@ for (const n of mods) {
     if (perLang.en.env.counts.quiz !== perLang.zh.env.counts.quiz) err(`${tag}`, '', 'quiz question counts differ between EN and ZH')
     if (perLang.en.env.counts.exercise !== perLang.zh.env.counts.exercise) err(`${tag}`, '', 'exercise counts differ between EN and ZH')
   }
+}
+if (!get('--module') && langs.length===2) {
+  const [en,zh] = langs.map(lang => {
+    const index = renderIndex(lang,{write:false})
+    if (!index) throw Error('Missing index for '+lang)
+    const result = pageSignature(parse5.parse(index.html),lang,'index/'+lang)
+    result.blocks = codeBlocks(fs.readFileSync(path.join(ROOT,'src',lang,'index.md'),'utf8'))
+    return result
+  })
+  comparePages(en,zh,'index')
 }
 console.log(out.join('\n'))
 console.log(`\n${errors} error(s), ${warnings} warning(s)`)

@@ -243,7 +243,9 @@ intensities are approximately $1.0,15.9,62.1,227.6,1024$ FLOP/byte. The first fo
 remain below the H100 profile's 295 ridge, while the prefill-sized last product
 has enough reuse to be compute-bound in this ideal model.
 
-Using the small-$B$ approximation, bf16 reaches that ridge near $B=295$. Int4
+Counting only the weight read gives the small-batch estimate $B\approx295$ for bf16. Include the input and output traffic and $B=295$ yields only about 258 FLOP/byte. Set $R=989/3.35$ and solve $I(B)=R$ to get $B=4096R/(4096-2R)\approx344.95$. The first integer batch size to reach the ridge in this model is therefore 345.
+
+Int4
 weight-only storage on the 165 FLOP/byte consumer profile reaches its projection
 balance near $4B=165$, or $B\approx41$. For the entire case file, including its
 higher-precision head, the weights-only balance is instead

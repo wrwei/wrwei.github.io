@@ -584,11 +584,11 @@ after the addition and restores the bare $\mathbf{I}$ (He et al. 2016b). The ori
 well at the depths of ResNet-50 to 152; the gating matters most at very large depth, which is
 where He et al. report the pre-activation form helping.
 
-The code below checks the algebra on a toy stack of four blocks of width 6 (double precision, so
-that the comparison is sharp), compares autograd's Jacobian with the product of
-$\mathbf{D}_i(\mathbf{I} + \mathbf{J}_i)$, prints the highway term, and then switches one unit
-off in the third block to show that its diagonal entry of $\partial \mathbf{h}_L / \partial
-\mathbf{h}_0$ collapses from about 1 to 0.
+The code checks the algebra in double precision on four blocks of width 6.
+It compares autograd's Jacobian $\partial \mathbf{h}_L / \partial \mathbf{h}_0$
+with the product of $\mathbf{D}_i(\mathbf{I} + \mathbf{J}_i)$.
+The highway term isolates the direct path. Watch what happens to it when the third
+block switches off one unit.
 
 ```python
 import torch
@@ -643,10 +643,11 @@ highway diagonal, unit 2 off in block 3: [1.0, 1.0, 0.0, 1.0, 1.0, 1.0]
 diagonal of dh_L/dh_0: ['1.035', '0.977', '-0.000', '1.000', '0.992', '1.042']
 ```
 
-The two Jacobians agree to round-off. Before the unit is switched off the diagonal of
-$\partial \mathbf{h}_L / \partial \mathbf{h}_0$ is within a few per cent of 1, the identity term plus
-small branch contributions. After the third block's branch pushes unit 2 below zero its entry is
-0, and the other entries are untouched: only that unit's highway has closed.
+The two Jacobians agree to round-off. Initially the diagonal of
+$\partial \mathbf{h}_L / \partial \mathbf{h}_0$ is close to 1.
+After the change, unit 2's direct path has derivative exactly zero. The full Jacobian entry
+prints as `-0.000`. Other paths through the branches can still contribute.
+The remaining diagonal entries are unchanged to three decimal places.
 
 **(b) The scalar factors.** Treat each Jacobian as a scalar. The numbers are:
 
@@ -658,27 +659,26 @@ small branch contributions. After the third block's branch pushes unit 2 below z
 | residual, all $\epsilon = -0.02$ | $0.98$ | $0.98^{100} = 0.133$ |
 | residual, alternating | $1.02, 0.98$ | $(1.02 \cdot 0.98)^{50} = 0.9996^{50} = 0.980$ |
 
-The arithmetic of the plain and the residual rows is the same: a plain network with gain $0.98$ per
-layer would also pass 0.133 through 100 layers. The difference lies in where the number comes from
-and how likely it is to be close to 1. A plain layer's gain is whatever its weights make it, and
-nothing keeps it near 1: in a plain network without normalisation and with PyTorch's default
-initialisation it is about 0.4 per layer ([Section 8](#s8)), and a deviation of $0.05$ is an
-ordinary miss. A residual block's gain is $1 + \epsilon$, where $\epsilon$ is the derivative of a branch that starts small and is exactly 0 if
-its last batch-norm scale is initialised to 0. The 1 is built in. With mixed signs the deviations
-largely cancel: for random signs $\ln \prod (1 + \epsilon_i)$ is a sum of 100 terms of about
-$\pm 0.02$, with standard deviation $0.02\sqrt{100} = 0.2$, so one standard deviation either way
-is a factor between $e^{-0.2} = 0.82$ and $e^{0.2} = 1.22$.
+A plain network with gain $0.98$ per layer would also pass only 0.133 through 100 layers.
+A residual block with an open gate has gain $1 + \epsilon$, where $\epsilon$ is the
+branch derivative. Initialising the final batch-norm scale of that branch to zero gives
+$\epsilon = 0$ initially. The identity path then carries the gradient without attenuation.
 
-**(c) What it would take to vanish.** The product of the factors $(1 + \epsilon_i)$ must approach 0,
-so some factor must be near 0: a branch whose derivative is close to $-1$ and so cancels the
-identity, at some block and for every example. For matrices the condition is that
-$\mathbf{I} + \mathbf{J}_i$ is nearly singular, with $\mathbf{J}_i$ having an eigenvalue near $-1$ in
-the direction the gradient arrives from. That is not a generic situation, and it is not where
-training starts, because the branches begin small. The residual network is not immune to drift:
-if the $\epsilon_i$ share a sign, the product still moves away from 1 geometrically (the 7.24 and
-0.133 of part (b)), only far more slowly than a plain stack's. [Section 8](#s8)'s 55-layer
-networks with batch norm show the contrast: a stem gradient of about 190 for the plain network
-against 0.8 with shortcuts.
+For independent, equally likely signs, $\ln \prod (1 + \epsilon_i)$ is the sum of
+100 terms, each $\ln 1.02$ or $\ln 0.98$. Its mean is $50\ln(0.9996) \approx -0.020$
+and its standard deviation is $5\ln(1.02/0.98) \approx 0.200$.
+One standard deviation around that mean corresponds to gains of about 0.80 to 1.20.
+
+**(c) What it would take to vanish.** With open gates, a finite scalar product is exactly
+zero if a branch derivative is $-1$, cancelling the identity. A very small product can
+also result from many moderate contractions. For example, $0.98^{1000} \approx 1.68\times10^{-9}$
+even though no single factor is close to zero. A closed ReLU gate gives another way to block a path.
+
+For matrices, a small singular value of $\mathbf{I} + \mathbf{J}_i$ can attenuate a gradient
+aligned with the corresponding left singular vector during backpropagation.
+Repeated contractions can also accumulate across blocks. The identity path improves gradient
+flow in many networks, without guaranteeing it. In [Section 8](#s8)'s 55-layer example with
+batch normalisation, the stem gradient norm is about 190 for the plain network and 0.8 with shortcuts.
 :::
 
 ::: exercise id=e7 level=1 kind=conceptual minutes=5
@@ -1071,8 +1071,9 @@ outputs, two normalisation outputs, two activations), in float32.
 (b) The decoder costs about as much again. Does training fit on a GPU with 8 GiB if the weights and
 optimiser state take 0.5 GiB?
 
-(c) Halve the activation memory in two ways: through the batch, and through a cubic patch size at
-batch 4 that a network with three poolings accepts. Which would you choose, and why?
+(c) Cut activation memory to at most half by reducing either the batch or the patch.
+For the second option, keep batch 4 and require a cubic patch whose side halves exactly
+three times. Which option would you choose, and why?
 
 (d) Compare one 32-channel feature map of a $96^3$ patch with one of a $1{,}024 \times 1{,}024$ 2D
 slice.
@@ -1082,40 +1083,41 @@ slice.
 **(a) The encoder.** A float32 value takes 4 bytes. One tensor of level 0, per patch, is
 $96^3 \cdot 32 \cdot 4\ \text{B} = 113{,}246{,}208\ \text{B} = 108\ \text{MiB}$, and there are six of
 them: 648 MiB. Each deeper level has $1/8$ of the voxels (each edge halves) and twice the channels,
-so $1/4$ of the memory: 162, 40.5 and 10.1 MiB. The encoder holds
-$648 + 162 + 40.5 + 10.1 = 860.6$ MiB per patch, and $4 \cdot 860.6 = 3{,}442.5$ MiB, or 3.36 GiB, for
-the batch of 4. The first level alone is three quarters of it, which is why the full-resolution
-level dominates and why patch size is the lever.
+so $1/4$ of the memory, or 162, 40.5 and 10.125 MiB. The encoder holds
+$648 + 162 + 40.5 + 10.125 = 860.625$ MiB per patch, and
+$4 \cdot 860.625 = 3{,}442.5$ MiB, or 3.36 GiB, for the batch of 4.
+The first level accounts for about three quarters of this.
 
 **(b) The whole network.** With the decoder as large again, the activations are about
 $2 \cdot 3.36 = 6.72$ GiB, and with the 0.5 GiB for weights and optimiser state, 7.22 GiB. On paper
 that fits in 8 GiB, with 0.78 GiB to spare. That margin is thin. The estimate leaves out the
-decoder's concatenated skip inputs and upsampled maps (which are extra tensors, not the same ones),
-the workspace the convolution library asks for, memory the allocator loses to fragmentation, and the
-CUDA context itself, which typically takes a few hundred MiB. Measure the real peak with
-`torch.cuda.max_memory_allocated()` before trusting the estimate, and expect to drop to a batch of 3
-or 2.
+gradients, concatenated skip inputs, upsampled maps, library workspaces, allocator overhead and
+the CUDA context. [PyTorch's](https://docs.pytorch.org/docs/2.16/generated/torch.cuda.memory.max_memory_allocated.html)
+`torch.cuda.max_memory_allocated()` measures the peak memory occupied by tensors.
+Check total device usage separately before concluding that a full step fits.
 
-**(c) Two ways to halve it.**
+**(c) Two ways to reduce it.**
 
-- *The batch.* Memory is linear in the batch, so batch 2 halves it exactly: 1,721 MiB for the
-  encoder, and about 3.9 GiB for the whole network with the weights.
-- *The patch.* Memory is cubic in the side. At batch 4 a side $s$ with $s^3 = 96^3/2$ needs
-  $s = 96 \cdot 0.5^{1/3} = 76.2$. The side must be divisible by $2^3 = 8$ for three poolings, so
-  the choices are 80, which keeps 58% of the memory, and 72, which keeps 42%.
+- *The batch.* Batch 2 halves activation memory to 1,721.25 MiB for the encoder.
+  With the decoder and fixed costs in this estimate, the total is about 3.86 GiB.
+- *The patch.* At batch 4, the side $s$ giving half the original memory satisfies
+  $s^3 = 96^3/2$, or $s = 96 \cdot 0.5^{1/3} \approx 76.2$.
+  For three exact halvings, the side must be divisible by $2^3 = 8$.
+  A side of 80 retains 58% of the memory and misses the target. Choose 72, which retains 42%.
 
-Prefer the smaller batch. With group norm nothing depends on the batch size ([Exercise 12](#e12)), so a
-batch of 2 costs only some gradient noise, which accumulating the gradient over two steps removes at
-the price of time, not memory. A smaller patch changes what the network sees: each prediction gets
-less context, border voxels are a larger share of the output, and inference needs more overlapping
-tiles ([Section 13](#s13)). (Recomputing activations during the backward pass, 'checkpointing',
-is a third lever, trading about a third more compute for much of the activation memory.)
+I would try the smaller batch first. Group norm computes statistics within each example
+([Exercise 12](#e12)). For a mean of equally weighted per-example losses, accumulate
+the gradients of two batches of 2, dividing each batch loss by two before backpropagation.
+One optimiser update then uses the same average as a batch of 4 for the same examples
+and stochastic choices, up to rounding. A smaller patch reduces context, raises the share
+of border voxels and may require more overlapping tiles at inference ([Section 13](#s13)).
+Activation checkpointing can also trade extra computation for less memory.
 
 **(d) Against 2D.** One map of $96^3$ voxels with 32 channels is $96^3 \cdot 32 \cdot 4\ \text{B} =
 108$ MiB. One map of a $1{,}024 \times 1{,}024$ slice with 32 channels is
-$1{,}024^2 \cdot 32 \cdot 4\ \text{B} = 128$ MiB. A single small $96^3$ patch costs about as much
-per feature map as a one-megapixel slice, and the 3D network keeps such maps at every level and for
-six tensors each, which is why 3D training is memory-bound where the 2D case is not.
+$1{,}024^2 \cdot 32 \cdot 4\ \text{B} = 128$ MiB. One $96^3$ patch and a one-megapixel
+slice already cost about the same per map. Doubling the side makes a 3D map eight times
+as large and a 2D map four times as large, with the channel count fixed.
 
 ```python
 MIB = 2**20
@@ -1416,10 +1418,11 @@ the right reason? Give two limitations of the evidence and two further tests.
 **No.** It is evidence that the classifier finds cracks *among other things*, on the images that
 were shown, at a coarse scale. There are four limitations (two are enough for an answer):
 
-1. *Resolution.* Grad-CAM has the resolution of the last convolutional layer. For a ResNet-50 at
-   $224 \times 224$ that is $7 \times 7$, a cell covers $32 \times 32$ pixels, and a crack a few
-   pixels wide fits inside one. The map says the evidence was found in that region, not on the
-   crack itself.
+1. *Resolution.* [Grad-CAM](https://arxiv.org/pdf/1610.02391) starts at the resolution of
+   the chosen feature map. For the last stage of a standard ResNet-50 at $224 \times 224$
+   that is $7 \times 7$. Neighbouring centres are 32 input pixels apart. Their receptive
+   fields overlap and can be much larger than $32 \times 32$. Upsampling the map cannot
+   establish that the evidence lies on a crack only a few pixels wide.
 2. *It shows where, not what.* Cracks come with stains, shadows, spalled edges and moisture marks
    that lie along them. A classifier that keys on the stain lights the same cell. A map cannot
    distinguish the crack from what travels with it, and this is the usual way a shortcut hides

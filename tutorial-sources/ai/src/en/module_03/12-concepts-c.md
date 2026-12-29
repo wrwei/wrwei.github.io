@@ -129,15 +129,18 @@ ground truth used in training only.
 
 ### Non-maximum suppression
 
-A detector fires on many anchors around each object. **Non-maximum suppression** (NMS) keeps one
-(Figure 3.27, right): sort the boxes by score; keep the highest; delete every remaining box of the
-same class whose IoU with it exceeds a threshold (0.5 is common); repeat with the best survivor.
+A detector may produce many boxes around an object. **Non-maximum suppression** (NMS)
+filters overlapping detections (Figure 3.27, right). For each class, keep the highest-scoring
+box, delete any remaining boxes whose IoU with it exceeds a threshold, then repeat on the survivors.
+Several detections of one object can survive. Two nearby objects can also suppress one another.
 
 ::: worked title="NMS on four boxes"
-$A$ (score 0.9), $B$ (0.8), $C = (20, 20, 30, 30)$ (0.7) and $D$ (0.6), with $A$, $B$, $D$ as above.
-At threshold 0.5: keep $A$; delete $B$ (0.681 with $A$); keep $C$ (IoU 0 with $A$); keep $D$ (0.143
-with $A$; $B$ is already gone, so its 0.220 plays no part). Result: $A$, $C$, $D$. At threshold 0.1,
-$D$'s 0.143 with $A$ is too much and it goes too: $A$, $C$.
+Consider four boxes of the same class. Take $A$ (score 0.9), $B$ (0.8),
+$C = (20, 20, 30, 30)$ (0.7) and $D$ (0.6), with $A$, $B$, $D$ as above.
+At threshold 0.5, keep $A$ and delete $B$ (IoU 0.681 with $A$). Keep $C$ (IoU 0 with $A$)
+and $D$ (IoU 0.143 with $A$ and zero with $C$). The overlap of 0.220 between $B$ and $D$
+plays no part because the second box is already gone. The result is $A$, $C$, $D$.
+At threshold 0.1, the IoU of $D$ with $A$ also exceeds the threshold. Only $A$, $C$ remain.
 :::
 
 NMS fails in crowds: if two true boxes overlap by more than the threshold, the lower-scoring one is
@@ -315,47 +318,56 @@ D = \frac{2|P \cap G|}{|P| + |G|} = \frac{2\,\mathrm{TP}}{2\,\mathrm{TP} + \math
 J = \frac{\mathrm{TP}}{\mathrm{TP} + \mathrm{FP} + \mathrm{FN}}.
 $$
 
-They are tied. From the second, $\mathrm{TP} + \mathrm{FP} + \mathrm{FN} = \mathrm{TP}/J$, so
-$2\mathrm{TP} + \mathrm{FP} + \mathrm{FN} = \mathrm{TP}(1 + J)/J$ and
+Assume the union is nonempty. Let $U = \mathrm{TP} + \mathrm{FP} + \mathrm{FN}$.
+The Dice denominator is $U + \mathrm{TP}$. Dividing numerator and denominator by $U$
+works even if the intersection is empty and gives
 
 $$
 D = \frac{2J}{1 + J}.
 $$
 
-$D \ge J$, and since $D$ increases with $J$ both rank models identically. Quote one and say which.
+$D \ge J$, and $D$ increases strictly with $J$. This preserves the ranking for a single pair
+of masks or a single pooled count table. Averaging per-image scores can reverse a ranking.
+For example, IoUs of 1 and 0 average 0.5, ahead of 0.4 and 0.4. The corresponding Dice means
+are 0.5 and about 0.571. Report the metric and the aggregation rule.
 
 To train on Dice directly, replace the sets by probabilities $p_i \in [0, 1]$ and binary targets
 $g_i$. With $I = \sum_i p_i g_i$, $P = \sum_i p_i$ and $G = \sum_i g_i$, the **soft Dice loss** is
 
 $$
-\mathcal{L}_{\text{Dice}} = 1 - \frac{2I + \epsilon}{P + G + \epsilon}.
+\mathcal{L}_{\text{Dice}} = 1-D,\qquad D = \frac{2I + \epsilon}{P + G + \epsilon}.
 $$
 
-(Milletari et al. 2016 square the terms of the denominator.) By the quotient rule, with
-$\partial I/\partial p_i = g_i$ and $\partial P/\partial p_i = 1$,
+Choose $\epsilon > 0$ for smoothing. [Milletari et al. (2016)](https://arxiv.org/pdf/1606.04797)
+instead used a denominator summing squared predictions and targets. For the version above,
+apply the quotient rule with $\partial I/\partial p_i = g_i$ and $\partial P/\partial p_i = 1$.
 
 $$
-\frac{\partial D}{\partial p_i} = \frac{2 g_i (P + G) - 2I}{(P + G)^2},
+\frac{\partial D}{\partial p_i} = \frac{2 g_i (P + G + \epsilon) - (2I + \epsilon)}{(P + G + \epsilon)^2}.
 $$
 
-positive on foreground pixels and negative on background ones. Every gradient depends on the global
-sums, so the loss is normalised by object size. Dice plus cross-entropy is the common combination.
+The score derivative is positive on foreground pixels and negative on background pixels
+for positive smoothing. The derivative of the loss has the opposite sign.
+Every derivative depends on global sums. Dice loss is often paired with cross-entropy.
 
 ::: worked title="Dice and IoU, hard and soft"
 Hard counts $\mathrm{TP} = 80$, $\mathrm{FP} = 20$, $\mathrm{FN} = 20$: $D = 160/200 = 0.80$,
-$J = 80/120 = 0.667$, and $2(0.667)/1.667 = 0.80$ as the identity says.
+$J = 80/120 = 2/3$, so $2J/(1+J) = 0.80$ as expected.
 
-Soft, on four pixels with $\mathbf{p} = (0.9, 0.8, 0.3, 0.1)$ and $\mathbf{g} = (1, 1, 0, 0)$:
-$I = 0.9 + 0.8 = 1.7$, $P = 2.1$, $G = 2$, so $D = 3.4/4.1 = 0.829$ and the loss is 0.171. The
-gradient of $D$ on a foreground pixel is $(2 \cdot 4.1 - 3.4)/4.1^2 = 4.8/16.81 = +0.286$; on a
-background pixel $-3.4/16.81 = -0.202$.
+For the soft score, set $\epsilon = 0$ in this nonempty example. Take four pixels with
+$\mathbf{p} = (0.9, 0.8, 0.3, 0.1)$ and $\mathbf{g} = (1, 1, 0, 0)$.
+Then $I = 0.9 + 0.8 = 1.7$, $P = 2.1$, $G = 2$, so $D = 3.4/4.1 \approx 0.829$ and
+the loss is about 0.171. The derivative of $D$ on a foreground pixel is
+$(2 \cdot 4.1 - 3.4)/4.1^2 = 4.8/16.81 \approx +0.286$.
+On a background pixel it is $-3.4/16.81 \approx -0.202$.
 :::
 
 Background usually dominates. A 20 × 20 object in a 256 × 256 image is $400/65{,}536 = 0.61\%$ of
 the pixels, so predicting all background scores 99.4% pixel accuracy and Dice 0. Report Dice or IoU
-per class instead. Empty masks raise the opposite problem: with no foreground in prediction or
-truth, Dice is $0/0$. The $\epsilon$ term defines it as 1, computing Dice over the batch avoids it;
-either way, state how images without objects were scored.
+per class instead. When prediction and truth both lack foreground, hard Dice gives $0/0$.
+Adding $\epsilon$ to both numerator and denominator assigns a score of 1.
+Pooling over the batch avoids a zero denominator only if some foreground is predicted or present
+in that batch. State how empty masks are handled.
 
 U-Net is the standard architecture for biomedical segmentation. Its output is a label mask, the
 input a meshing step expects: an isosurface algorithm turns it into a surface whose volume and area

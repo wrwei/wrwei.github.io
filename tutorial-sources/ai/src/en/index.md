@@ -1,28 +1,21 @@
 ---
 title_html: From <em>Machine Learning</em> to <em>Large Language Models</em>
-lead: Ten complete modules that take an engineer who knows calculus, linear algebra and basic probability from a first loss function to training, aligning and serving a language model.
+lead: Fit a line to noisy data, trace a gradient through a network and follow a language model from pretraining to its first generated token.
 tags: AI · Deep learning · LLMs | 10 modules · 100–150 hours | EN / 中文
 ---
 
 ## How the series works {#how}
 
-All ten modules are available in English and Simplified Chinese. Each is a self-contained
-unit with five study sessions and about ten hours of scheduled activities. Allow 10–15 hours
-per module, depending on time spent on derivations, lab reruns and review. A session mixes
-reading with doing.
+Start with [the learning problem](module_01_EN.html#s1). In [the first lab](module_01_EN.html#lab1) you fit the same 200 observations three ways. Before running the code, predict which methods should agree. Then change the learning rate until one method fails.
 
-- **Concepts.** The ideas with the mathematics written out, worked examples with real numbers,
-  figures, and interactive demos to push around. Each section closes with a short question that
-  checks you understood it.
-- **Labs.** Four to six hands-on labs per module in Python, NumPy and PyTorch. Every lab runs on
-  a laptop CPU in minutes, and every output printed on the page was produced by running its code.
-- **Practice.** Fifteen to twenty exercises, graded ★ to ★★★, each with a full worked solution,
-  and a self-check quiz.
-- **Guided reading.** Two or three of the papers that matter, with what to read, what to skip
-  and the questions to answer while reading.
+[Choose a route](#path) · [Set up Python](#setup) · [Download all 55 labs (ZIP)](ai-labs.zip) · [Review the notation](#notation)
 
-A study plan at the top of every module lists its sessions with their timings. Tick them off as
-you go; your progress is kept in your browser.
+Each module has five study sessions with about ten hours of scheduled work. Allow 10–15 hours including derivations, reruns and review. Tick completed sessions in the study plan. Both languages share your progress in the same browser.
+
+- Work through the examples and two interactive demonstrations in each module.
+- Run five or six CPU labs. Change one assumption and explain what changes in the output.
+- Try 15 exercises with worked solutions, then take the 12-question quiz.
+- Follow the reading guide into two or three research papers.
 
 ## The modules {#modules}
 
@@ -30,82 +23,82 @@ you go; your progress is kept in your browser.
 
 ## Learning path {#path}
 
-Read the modules in order. Module 06 needs 02 and 04; Modules 08 and 09 need 06 and 07.
-Module 10 builds on 06–09, including formats, the running case and the merged post-trained model.
+For a first pass, follow Modules 01–10 in order. For a shorter route, use the prerequisites below to decide what to revisit.
 
 ::: figure id=fig-00-1
-The ten modules and what each depends on. Foundations (01–02) lead to the architectures (03–06);
-the transformer (06) leads to large language models (07), which branch into pretraining (08),
-post-training (09) and inference (10).
+The arrows show where an idea is used again. The dashed route from 07 to 10 lets you preview [prefill and decoding](module_10_EN.html#s1). To follow the full serving case study, work through 08 and 09 first.
 :::
 
 ### Suggested schedules
 
-- **Ten weeks, part time.** One module a week: five evenings, allowing two to three hours each.
-- **Five weeks, intensive.** Two modules a week.
-- **The language-model track** (about 60–90 hours): Module 02 (backpropagation and optimisers), then
-  06, 07, 08, 09 and 10.
-- **The foundations track** (about 50–75 hours): Modules 01 to 05, for engineers who need machine
-  learning and deep learning but not language models.
+- **Full series, 100–150 hours.** Study one module a week for ten weeks or two a week for five weeks.
+- **Foundations, 50–75 hours.** Modules 01–05 cover model fitting, backpropagation, convolutions, recurrent networks and other architectures.
+- **Language models, 60–90 hours plus any review.** If you already understand [losses](module_01_EN.html#s5) and [evaluation](module_01_EN.html#s10), take 02, then 06–10. Before 06, review [sequence-to-sequence models](module_04_EN.html#s10) and [attention](module_04_EN.html#s11). Before 08, review [mixtures of experts](module_05_EN.html#s12).
 
-## Two rules the series keeps {#rules}
+## Two checks to make as you read {#rules}
 
-**Every number comes from somewhere.** When a module says a method reaches an accuracy, costs a
-number of FLOPs or needs a number of gigabytes, it says how that number was obtained, so you can
-redo it.
+**Reproduce a number.** When you see a cost estimate, identify the units and what is counted. In [the roofline example](module_10_EN.html#s2), keeping the operation count fixed while changing memory traffic can change the predicted bottleneck.
 
-**Every method can fail, and the text says how.** A technique explained without its failure mode
-is advertising. Every module has a section on what goes wrong, because that is the section an
-engineer needs at three in the morning.
+**Look for a failure case.** In [the leakage lab](module_01_EN.html#lab4), ask which information the model could actually have seen when it made its prediction. A high test score alone cannot answer that question.
 
 ## Who it is for {#audience}
 
-Engineers and postgraduate students who are comfortable with calculus, linear algebra and basic
-probability but have not worked in machine learning. The aim is not a survey. It is to leave you
-able to read a modern model paper, understand what a training run is doing to a model, and make
-engineering decisions about models with judgement rather than by recipe.
+You should be able to write a Python function, work with NumPy arrays and use the chain rule, matrix multiplication and expectation. No previous machine learning course is assumed. To prepare, review [linear algebra](../linear-algebra/index.html), [gradients](../ai-maths/module_05_EN.html), [probability](../ai-maths/module_01_EN.html) or [cross-entropy](../ai-maths/module_03_EN.html).
 
 ## Setting up {#setup}
 
-Python 3.11 or later and a virtual environment are enough for every lab. A GPU is optional;
-[Google Colab](https://colab.research.google.com/) is a free alternative to a local install.
+Extract the [lab scripts](ai-labs.zip) and open a terminal inside the `ai-labs` directory. Use Python 3.12 for the commands below. On macOS or Linux, create and activate a virtual environment.
 
 ```bash
-python -m venv .venv
-source .venv/bin/activate          # on Windows: .venv\Scripts\activate
-pip install torch numpy scipy scikit-learn matplotlib
-pip install transformers datasets tokenizers tiktoken huggingface_hub pandas pyarrow   # Modules 07 to 10
+python3.12 -m venv .venv
+source .venv/bin/activate
 ```
 
-Modules 07 to 10 download small open models from Hugging Face, the largest about one gigabyte;
-each lab states its download size.
+On Windows, use these commands in **Command Prompt** instead.
+
+```text
+py -3.12 -m venv .venv
+.venv\Scripts\activate.bat
+```
+
+On either system, install the packages for Module 01 and run its first lab. Close each plot window to continue.
+
+```bash
+python -m pip install numpy scipy scikit-learn matplotlib
+python module_01/lab1.py
+```
+
+Each script runs the main code blocks of one lab in order. Start a new Python process for each lab. Optional extensions and exercises stay on the page. The core labs run on a CPU. Timings, generated text and some numerical results can vary with software versions and hardware.
+
+For Modules 02–06, add PyTorch. Module 06 uses `nn.RMSNorm`, introduced in [PyTorch 2.4](https://github.com/pytorch/pytorch/releases/tag/v2.4.0).
+
+```bash
+python -m pip install "torch>=2.4,<3"
+```
+
+For Modules 07–10, add the model, tokenizer and data libraries. Module 07 Lab 4 uses [chat templates](https://huggingface.co/docs/transformers/en/chat_templating) from Transformers. Transformers is also used in an optional check in [Module 06](module_06_EN.html#lab4).
+
+```bash
+python -m pip install "transformers>=5,<6" tokenizers huggingface_hub pandas pyarrow
+```
+
+The archive contains code only. Some later labs download model weights, tokenizers or datasets on first use. For example, [Module 07 Lab 4](module_07_EN.html#lab4) uses about 988 MB of weights, while [Module 08 Lab 1](module_08_EN.html#lab1) downloads about 10 MB of data. Allow extra space for cached files and working memory.
 
 ## Notation {#notation}
 
-Vectors are bold lower case, $\mathbf{x}$; matrices are bold upper case, $\mathbf{W}$; scalars
-are italic, $y$. A dataset is $\mathcal{D} = \{(\mathbf{x}_i, y_i)\}_{i=1}^{N}$. Model
-parameters are collected in $\theta$. A loss is $\mathcal{L}(\theta)$ and its gradient is
-$\nabla_\theta \mathcal{L}$. Expectation over data is $\mathbb{E}_{(\mathbf{x},y)\sim\mathcal{D}}$.
-Logarithms are natural unless written $\log_2$. Tensor shapes are written $(B, T, d)$ for batch,
-sequence length and width. Code is Python with PyTorch, kept short enough to type.
+Vectors use bold lower case, $\mathbf{x}$, matrices use bold upper case, $\mathbf{W}$, and scalars use italic letters, $y$. A dataset $\mathcal{D}=\{(\mathbf{x}_i,y_i)\}_{i=1}^{N}$ has $N$ examples. The loss $\mathcal{L}(\theta)$ depends on parameters $\theta$ and has gradient $\nabla_\theta\mathcal{L}$.
 
-Every module ends with its key terms in English and Chinese, for readers who read papers in
-English and discuss them in Chinese.
+Unless a base is given, logarithms are natural. In a tensor of shape $(B,T,d)$, the dimensions are batch size, sequence length and width. Each module includes a bilingual glossary of key terms.
 
 ## Related series {#related}
 
-- [AI Agents](../agent/index.html) — building applications on top of language models: prompting,
-  the agent loop, tool use, memory, retrieval-augmented generation, MCP, multi-agent systems,
-  guardrails and evaluation. This series explains the models; that one explains how to build
-  with them.
+- Find the next problem to tackle on the [AI study path](../artificial-intelligence/study-path/#learn).
+- Revisit the [mathematics of language models](../ai-maths/index.html) or practise [pretraining on one machine](../pretrain/index.html).
+- [Compare training layouts](../ai-systems/module_08_EN.html#layouts) or [build an agent](../agent/index.html) around a language model.
 
 ## Further reading for the series {#further}
 
-- Goodfellow, Bengio and Courville, *Deep Learning*, MIT Press, 2016. The reference for Modules 01
-  to 05.
-- Bishop, *Pattern Recognition and Machine Learning*, Springer, 2006. The probabilistic view of
-  Module 01.
-- Jurafsky and Martin, *Speech and Language Processing*, 3rd edition draft. Sequences, attention
-  and language models.
-- Zhang, Lipton, Li and Smola, *Dive into Deep Learning*. Code-first, kept current.
-- The papers named at the end of each module. Read the original before the summary of it.
+- Goodfellow, Bengio and Courville, *Deep Learning*, MIT Press, 2016. Background for Modules 01–05.
+- Bishop, *Pattern Recognition and Machine Learning*, Springer, 2006. A probabilistic view of Module 01.
+- Jurafsky and Martin, *Speech and Language Processing*, third edition draft. Sequences, attention and language models.
+- Zhang, Lipton, Li and Smola, *Dive into Deep Learning*. Worked implementations.

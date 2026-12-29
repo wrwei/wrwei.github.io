@@ -367,8 +367,11 @@ On the conservative 24 decimal GB profile, assume 2.5 GB for engine context,
 workspaces and graph buffers. Measure that overhead on the chosen stack. The
 remaining cache budget is $24-5.5-2.5=16$ GB. A 6,000-token request consumes
 0.884736 GB in bf16, so 18 full-length requests fit in the ideal calculation.
-An ideal one-byte cache permits 36, before scale metadata. Sharing the 3,000-token
-prefix permits about 35 bf16 requests with the stated block-boundary caveat.
+An ideal one-byte cache permits 36, before scale metadata. Sharing the 3,000-token prefix suggests room for about 35 requests with a bf16 cache.
+
+::: worked title="How much room is left at 35 requests?"
+Put back the [block boundary](#s6). Each request needs $6000-2992=3008$ private positions. At 35 requests there are $2992+35\times3008=108{,}272$ cached positions. At 147,456 bytes each, the cache takes 15.965356032 GB. With the unrounded weight estimate of 5.528428544 GB and 2.5 GB reserved for the engine, just **6.2 MB** of the 24 GB remains. Even modest extra metadata could exhaust that margin. At 34 requests the margin rises to about **450 MB**. Measure actual allocations before setting the admission limit.
+:::
 
 That count sizes only the accepted workload. A 32,000-token request needs 4.72 GB
 of cache, more than five ordinary requests. Configure context and output limits,

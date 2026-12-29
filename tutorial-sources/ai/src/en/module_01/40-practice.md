@@ -8,9 +8,9 @@ Twelve questions, about 90 seconds each; answer before opening the explanation, 
 - [ ] the weight vector is orthogonal to $\mathbf{y}$
 - [x] the residual vector is orthogonal to every column of $\mathbf{X}$
 - [ ] $\mathbf{X}^\top\mathbf{X}$ is the identity matrix
-> $\mathbf{X}^\top\mathbf{r} = \mathbf{0}$ means each column of $\mathbf{X}$ has zero inner product with the residual $\mathbf{r}$, so $\hat{\mathbf{y}}$ is the orthogonal projection of $\mathbf{y}$ onto the column space. The residuals vanish only if $\mathbf{y}$ already lies in that space, which noisy data never does. Nothing makes $\mathbf{w}$ orthogonal to $\mathbf{y}$. $\mathbf{X}^\top\mathbf{X}$ is the identity only when the columns are orthonormal.
+> $\mathbf{X}^\top\mathbf{r} = \mathbf{0}$ means each column of $\mathbf{X}$ has zero inner product with the residual $\mathbf{r}$, so $\hat{\mathbf{y}}$ is the orthogonal projection of $\mathbf{y}$ onto the column space. The residuals vanish exactly when $\mathbf{y}$ lies in that space. This can happen even for noisy data if the columns span the whole observation space. Nothing makes $\mathbf{w}$ orthogonal to $\mathbf{y}$. $\mathbf{X}^\top\mathbf{X}$ is the identity only when the columns are orthonormal.
 
-? Gradient descent runs on $\mathcal{L}(\mathbf{w}) = \tfrac12\mathbf{w}^\top\mathbf{H}\mathbf{w}$, where $\mathbf{H}$ has eigenvalues 0.5 and 8. Which learning rate diverges?
+? Gradient descent runs on $\mathcal{L}(\mathbf{w}) = \tfrac12\mathbf{w}^\top\mathbf{H}\mathbf{w}$, where $\mathbf{H}$ has eigenvalues 0.5 and 8. The initial error has a nonzero component in the direction with eigenvalue 8. Which learning rate causes divergence?
 - [ ] 0.10
 - [ ] 0.20
 - [ ] 0.24
@@ -24,7 +24,7 @@ Twelve questions, about 90 seconds each; answer before opening the explanation, 
 - [ ] 1,000,000
 > $\mathbf{X}^\top\mathbf{X}/N = \operatorname{diag}(1^2, 100^2)$, so $\kappa = 100^2/1^2 = 10^4$: the condition number is the square of the ratio of standard deviations. 100 is the ratio itself, forgetting the square. 10 is its square root. $10^6$ would be the ratio cubed and has no basis.
 
-? Constant-step SGD has reached its noise floor near a minimum. Halving the learning rate will, approximately,
+? SGD with a small constant step and persistent gradient noise has reached its noise floor near a minimum. Halving the learning rate will, approximately,
 - [ ] leave the floor unchanged
 - [x] halve the stationary excess loss, and slow the approach to it
 - [ ] double the floor
@@ -50,14 +50,14 @@ Twelve questions, about 90 seconds each; answer before opening the explanation, 
 - [ ] 50%
 - [x] 14%
 - [ ] 1%
-> Precision $= 0.8\times0.002\,/\,(0.8\times0.002 + 0.01\times0.998) = 0.0016/0.0116 = 0.14$. False alarms outnumber true detections about six to one, because negatives are 499 times more common than positives. 80% reads the recall as if it were precision, ignoring the base rate. 1% is the false-positive rate, a different quantity. 50% would need a prevalence of about 1.2%, six times higher than here.
+> Precision $= 0.8\times0.002\,/\,(0.8\times0.002 + 0.01\times0.998) = 0.0016/0.01158 \approx 0.14$. False alarms outnumber true detections about six to one, because negatives are 499 times more common than positives. 80% reads the recall as if it were precision, ignoring the base rate. 1% is the false-positive rate, a different quantity. 50% would need a prevalence of about 1.2%, six times higher than here.
 
-? A degree-15 polynomial fitted to 20 noisy points has training RMSE 0.11 and validation RMSE 0.72, against a noise level of 0.3. Which term of the bias–variance decomposition dominates its expected error?
+? In the fixed-design sine example, a degree-15 polynomial fitted to 20 noisy points has training RMSE 0.11 and validation RMSE 0.72, against a noise level of 0.3. Which term of the bias–variance decomposition dominates its expected error?
 - [ ] Bias squared
 - [x] Variance
 - [ ] The noise $\sigma^2$
 - [ ] None: the decomposition only holds for linear models
-> The flexible model follows the noise of its particular training set, so its predictions change a great deal from sample to sample: variance is 0.87 of the expected test MSE of 0.96 in [Section 8](#s8). Its bias squared is near zero, because degree 15 can represent the target. The noise contributes 0.09 whatever the model. The decomposition is an identity for squared error and holds for any model.
+> The flexible model follows the noise of its particular training set, so its predictions change a great deal from sample to sample: variance is 0.87 of the expected test MSE of 0.96 in [Section 8](#s8). Its bias squared is near zero, because a degree-15 polynomial can approximate this sine curve closely. The noise contributes 0.09 whatever the model. The decomposition is an identity for squared error and holds for any model.
 
 ? Ridge regression is the MAP estimate under which prior on the weights?
 - [ ] A zero-mean Laplace distribution
@@ -73,7 +73,7 @@ Twelve questions, about 90 seconds each; answer before opening the explanation, 
 - [x] Fitting a `StandardScaler` on the training folds only, inside a `Pipeline`
 > Preprocessing fitted only on the training folds never sees the validation data, which is the correct way to do it. The other three let validation information into training: selection on all the data (0.87 accuracy on pure noise in [Lab 4](#lab4)), group leakage between rows of one specimen, and temporal leakage, in which the model trains on the future of the points it is scored on.
 
-? For which model would rescaling one feature from millimetres to metres leave the fitted predictions unchanged?
+? With several features, fixed settings and no standardisation, which model is invariant to changing one feature from millimetres to metres in exact arithmetic?
 - [x] A gradient-boosted tree ensemble
 - [ ] $k$-nearest neighbours
 - [ ] An RBF-kernel SVM
@@ -85,7 +85,7 @@ Twelve questions, about 90 seconds each; answer before opening the explanation, 
 - [x] The interval quantifies noise assuming the model is right; it does not include model error outside the fitted range
 - [ ] More data inside 0–20% would fix the extrapolation
 - [ ] The noise is larger at 40% strain
-> The interval in [Lab 5](#lab5) agrees with a Monte Carlo check, so it is not wrong; it is conditional on the model. The material stiffens beyond 20% (it is a Gent solid), and no amount of small-strain data can reveal that. More data inside the range would only narrow the interval further. Larger noise at 40% would widen the band, not shift the prediction by 13%.
+> The interval in [Lab 5](#lab5) agrees with a Monte Carlo check, so it is not wrong; it is conditional on the model. The synthetic Gent solid stiffens more than the fitted model predicts. More small-strain measurements could tighten the interval or help expose a mismatch, but the neo-Hookean model still lacks the extra stiffening term. Larger noise at 40% would widen the band, not shift the prediction by 13%.
 ```
 
 ## Guided reading {#reading}
@@ -99,7 +99,10 @@ A research paper is not read from the first line to the last. Read it in two pas
 Keep a page of notes with the reading questions below as headings, and write each answer in a sentence or two. A paper you have read is one whose claims you can restate and criticise, not one you have seen. The times are budgets for a first reading; the questions repay a second.
 
 ::: paper minutes=15
-Belkin, M., Hsu, D., Ma, S., Mandal, S. "Reconciling modern machine-learning practice and the classical bias–variance trade-off." *Proceedings of the National Academy of Sciences (PNAS)*, 2019.
+Belkin, M., Hsu, D., Ma, S., Mandal, S.
+"Reconciling modern machine-learning practice
+and the classical bias–variance trade-off."
+*Proceedings of the National Academy of Sciences (PNAS)*, 2019.
 
 **Why read it.** The paper that named double descent. It shows where the classical U-shaped validation curve of [Section 8](#s8) stops being the whole story, and why the decomposition itself still holds.
 
@@ -116,7 +119,9 @@ Belkin, M., Hsu, D., Ma, S., Mandal, S. "Reconciling modern machine-learning pra
 :::
 
 ::: paper minutes=15
-Kapoor, S., Narayanan, A. "Leakage and the reproducibility crisis in machine-learning-based science." *Patterns*, 2023.
+Kapoor, S., Narayanan, A.
+"Leakage and the reproducibility crisis in machine-learning-based science."
+*Patterns*, 2023.
 
 **Why read it.** A survey of leakage in published machine-learning-based science, with a taxonomy that turns [Lab 4](#lab4)'s three cases into a checklist, and a case study in which a celebrated advantage of complex models disappears once leakage is fixed.
 
@@ -133,7 +138,9 @@ Kapoor, S., Narayanan, A. "Leakage and the reproducibility crisis in machine-lea
 :::
 
 ::: paper minutes=15
-Domingos, P. "A few useful things to know about machine learning." *Communications of the ACM*, 2012.
+Domingos, P.
+"A few useful things to know about machine learning."
+*Communications of the ACM*, 2012.
 
 **Why read it.** A practitioner's summary of lessons this module derives formally. Reading it last tests whether the formal versions stuck, and it is the article to hand a colleague who asks what this module was about.
 

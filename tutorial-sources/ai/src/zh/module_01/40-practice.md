@@ -8,9 +8,9 @@
 - [ ] 权重向量与 $\mathbf{y}$ 正交
 - [x] 残差向量与 $\mathbf{X}$ 的每一列正交
 - [ ] $\mathbf{X}^\top\mathbf{X}$ 是单位矩阵
-> $\mathbf{X}^\top\mathbf{r} = \mathbf{0}$ 表示 $\mathbf{X}$ 的每一列与残差 $\mathbf{r}$ 的内积为零，所以 $\hat{\mathbf{y}}$ 是 $\mathbf{y}$ 在列空间上的正交投影。只有当 $\mathbf{y}$ 本身就在该空间内时残差才会为零，而带噪声的数据从不满足这一点。没有任何条件使 $\mathbf{w}$ 与 $\mathbf{y}$ 正交。只有当各列标准正交时，$\mathbf{X}^\top\mathbf{X}$ 才是单位矩阵。
+> $\mathbf{X}^\top\mathbf{r} = \mathbf{0}$ 表示 $\mathbf{X}$ 的每一列与残差 $\mathbf{r}$ 的内积为零，所以 $\hat{\mathbf{y}}$ 是 $\mathbf{y}$ 在列空间上的正交投影。当且仅当 $\mathbf{y}$ 位于列空间内时残差为零。如果各列张成整个观测空间，即使有噪声也会如此。没有任何条件使 $\mathbf{w}$ 与 $\mathbf{y}$ 正交。只有当各列标准正交时，$\mathbf{X}^\top\mathbf{X}$ 才是单位矩阵。
 
-? 对 $\mathcal{L}(\mathbf{w}) = \tfrac12\mathbf{w}^\top\mathbf{H}\mathbf{w}$ 运行梯度下降，其中 $\mathbf{H}$ 的特征值为 0.5 和 8。哪个学习率会发散？
+? 对 $\mathcal{L}(\mathbf{w}) = \tfrac12\mathbf{w}^\top\mathbf{H}\mathbf{w}$ 运行梯度下降，其中 $\mathbf{H}$ 的特征值为 0.5 和 8。初始误差在特征值为 8 的方向上有非零分量。哪个学习率会导致发散？
 - [ ] 0.10
 - [ ] 0.20
 - [ ] 0.24
@@ -24,7 +24,7 @@
 - [ ] 1,000,000
 > $\mathbf{X}^\top\mathbf{X}/N = \operatorname{diag}(1^2, 100^2)$，所以 $\kappa = 100^2/1^2 = 10^4$：条件数是标准差之比的平方。100 是比值本身，忘了平方。10 是它的平方根。$10^6$ 相当于比值的三次方，没有任何依据。
 
-? 恒定步长的 SGD 已在极小值附近到达噪声底。把学习率减半，大致会
+? SGD 使用较小的恒定步长，梯度噪声持续存在，目前已在极小值附近达到噪声下限。把学习率减半，大致会
 - [ ] 使噪声底保持不变
 - [x] 使稳态超额损失减半，并减慢趋近速度
 - [ ] 使噪声底翻倍
@@ -45,19 +45,19 @@
 - [ ] $-\log\hat p$
 > sigmoid 的导数 $\hat p(1 - \hat p)$ 与对数的导数相消，只剩 $\hat p - y$，它恰好在模型自信地出错时最大。$(\hat p - y)\hat p(1 - \hat p)$ 是 $\tfrac12(\hat p - y)^2$ 经过 sigmoid 的梯度；当 $\hat p$ 在错误的一端饱和时它会消失，这就是该损失训练效果差的原因。$y - \hat p$ 符号错了（它是负梯度）。$-\log\hat p$ 是 $y = 1$ 时的损失本身，不是它的导数。
 
-? 某检测的召回率为 0.8，假阳性率为 0.01。被检测的情况患病率为 0.2%。阳性结果中真阳性的比例约为
+? 某检测的召回率为 0.8，假阳性率为 0.01。实际阳性率为 0.2%。阳性结果中真阳性的比例约为
 - [ ] 80%
 - [ ] 50%
 - [x] 14%
 - [ ] 1%
-> 精确率 $= 0.8\times0.002\,/\,(0.8\times0.002 + 0.01\times0.998) = 0.0016/0.0116 = 0.14$。误报约是真检出的六倍，因为阴性样本比阳性样本多 499 倍。80% 是把召回率当成了精确率，忽略了基础比率。1% 是假阳性率，是另一个量。要得到 50%，患病率需约为 1.2%，是这里的六倍。
+> 精确率 $= 0.8\times0.002\,/\,(0.8\times0.002 + 0.01\times0.998) = 0.0016/0.01158 \approx 0.14$。误报约是真检出的六倍，因为阴性样本数是阳性样本数的 499 倍。80% 是把召回率当成了精确率，忽略了基础比率。1% 是假阳性率，是另一个量。要得到 50%，实际阳性率需约为 1.2%，是这里的六倍。
 
-? 一个 15 次多项式拟合 20 个带噪声的点，训练 RMSE 为 0.11，验证 RMSE 为 0.72，噪声水平为 0.3。偏差-方差分解中的哪一项主导其期望误差？
+? 在固定设计的正弦曲线例子中，一个 15 次多项式拟合 20 个带噪声的点，训练 RMSE 为 0.11，验证 RMSE 为 0.72，噪声水平为 0.3。偏差-方差分解中的哪一项主导其期望误差？
 - [ ] 偏差的平方
 - [x] 方差
 - [ ] 噪声 $\sigma^2$
 - [ ] 都不是：该分解只对线性模型成立
-> 这个灵活的模型会跟随其特定训练集的噪声，因此预测随样本变化很大：在[第 8 节](#s8)中，方差占期望测试 MSE 0.96 中的 0.87。它的偏差平方接近零，因为 15 次多项式能够表示目标函数。噪声无论模型如何都贡献 0.09。该分解对平方误差是恒等式，对任何模型都成立。
+> 这个灵活的模型会跟随其特定训练集的噪声，因此预测随样本变化很大：在[第 8 节](#s8)中，方差占期望测试 MSE 0.96 中的 0.87。它的偏差平方接近零，因为 15 次多项式可以很准确地逼近这条正弦曲线。噪声无论模型如何都贡献 0.09。该分解对平方误差是恒等式，对任何模型都成立。
 
 ? 岭回归是权重服从哪种先验下的 MAP 估计？
 - [ ] 零均值拉普拉斯分布
@@ -73,7 +73,7 @@
 - [x] 只在训练折上拟合 `StandardScaler`，并放在 `Pipeline` 内
 > 只在训练折上拟合的预处理从未见过验证数据，这是正确的做法。另外三种都让验证信息进入了训练：在全部数据上做特征选择（在[实验 4](#lab4) 中，纯噪声上得到 0.87 的准确率）、同一试件各行之间的分组泄漏，以及时间泄漏，即模型在被评分的那些点的未来数据上训练。
 
-? 把某个特征从毫米改为米，对于哪种模型拟合出的预测不会改变？
+? 数据有多个特征，参数设置固定，且不做标准化。若计算无舍入误差，把其中一个特征从毫米改为米，哪种模型的预测具有尺度不变性？
 - [x] 梯度提升树集成
 - [ ] $k$ 近邻
 - [ ] RBF 核支持向量机
@@ -85,7 +85,7 @@
 - [x] 区间量化的是在模型正确前提下的噪声；它不包含拟合范围之外的模型误差
 - [ ] 在 0–20% 内增加数据就能修正外推
 - [ ] 40% 应变处噪声更大
-> [实验 5](#lab5) 中的区间与蒙特卡洛检验一致，所以并没有算错；它是以模型为条件的。材料在 20% 之后变硬（它是 Gent 固体），再多的小应变数据也无法揭示这一点。在该范围内增加数据只会让区间更窄。40% 处噪声更大只会让区间变宽，不会让预测偏移 13%。
+> [实验 5](#lab5) 中的区间与蒙特卡洛检验一致，所以并没有算错；它是以模型为条件的。模拟的 Gent 固体比拟合模型预测的硬化得更明显。增加小应变测量可能缩窄区间或帮助发现失配，但 neo-Hookean 模型仍然缺少描述额外硬化的项。40% 处噪声更大只会让区间变宽，不会让预测偏移 13%。
 ```
 
 ## 论文导读 {#reading}
@@ -99,7 +99,10 @@
 准备一页笔记，以下面的阅读问题为标题，每个答案写一两句话。读过的论文，是你能复述并批评其主张的论文，而不是你只是看过的论文。所给时间是初读的预算；这些问题值得再读一遍。
 
 ::: paper minutes=15
-Belkin, M., Hsu, D., Ma, S., Mandal, S. "Reconciling modern machine-learning practice and the classical bias–variance trade-off." *Proceedings of the National Academy of Sciences (PNAS)*, 2019.
+Belkin, M., Hsu, D., Ma, S., Mandal, S.
+"Reconciling modern machine-learning practice
+and the classical bias–variance trade-off."
+*Proceedings of the National Academy of Sciences (PNAS)*, 2019.
 
 **为什么读。** 提出“双下降”这一名称的论文。它说明了[第 8 节](#s8)中经典的 U 形验证曲线在哪里不再是全部图景，以及为什么分解本身依然成立。
 
@@ -116,7 +119,9 @@ Belkin, M., Hsu, D., Ma, S., Mandal, S. "Reconciling modern machine-learning pra
 :::
 
 ::: paper minutes=15
-Kapoor, S., Narayanan, A. "Leakage and the reproducibility crisis in machine-learning-based science." *Patterns*, 2023.
+Kapoor, S., Narayanan, A.
+"Leakage and the reproducibility crisis in machine-learning-based science."
+*Patterns*, 2023.
 
 **为什么读。** 一份关于已发表的基于机器学习的科学研究中泄漏问题的综述，其分类法把[实验 4](#lab4) 的三种情形变成了一张检查清单，并附有一个案例研究：一旦修复泄漏，复杂模型备受称道的优势就消失了。
 
@@ -133,7 +138,9 @@ Kapoor, S., Narayanan, A. "Leakage and the reproducibility crisis in machine-lea
 :::
 
 ::: paper minutes=15
-Domingos, P. "A few useful things to know about machine learning." *Communications of the ACM*, 2012.
+Domingos, P.
+"A few useful things to know about machine learning."
+*Communications of the ACM*, 2012.
 
 **为什么读。** 一位实践者对本模块正式推导过的那些经验的总结。最后读它，可以检验形式化的版本是否真的记住了；当同事问起本模块讲了什么时，这也是可以递给他的那篇文章。
 

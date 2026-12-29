@@ -34,6 +34,11 @@ a{color:var(--blue)}
 .module-dropdown .dropdown-menu a.active{background:var(--sky-light);color:var(--blue);font-weight:600}
 .lang-switch{font-size:.78rem;font-weight:500;color:var(--slate);text-decoration:none;border:1px solid var(--border);padding:.2rem .6rem;border-radius:6px;margin-left:.5rem;white-space:nowrap}
 .lang-switch:hover{border-color:var(--blue);color:var(--blue)}
+#contents-toggle{display:none;font:inherit;font-size:.8rem;border:1px solid var(--border);color:var(--blue);border-radius:6px;background:white;padding:.2rem .55rem;cursor:pointer}
+#plan,.index-body h2[id],.exercise[id],.fig[id]{scroll-margin-top:70px}
+.glance-col,.module-card,.session,.index-body{min-width:0;overflow-wrap:anywhere}
+.lab-links{font-size:.94rem}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 
 /* ---------- layout and sidebar ---------- */
 #layout{display:flex;min-height:calc(100vh - 56px)}
@@ -162,6 +167,10 @@ pre+.output{border-top:none}
 .katex{font-size:1.06em}
 .math-d{display:block;overflow-x:auto;overflow-y:hidden;padding:.35rem 0;margin:.9rem 0 1.1rem;text-align:center}
 .math-d .katex-display{margin:0}
+@media(max-width:700px){
+  .math-i{display:inline-block;vertical-align:middle;max-width:100%;overflow-x:auto;overflow-y:hidden;padding:.18em 0;margin:-.18em 0}
+  .content :is(p,li),.quiz-stem,.quiz-opt,.acts a{overflow-wrap:anywhere}
+}
 span.math-d{margin:.6rem 0}
 .math-err{color:var(--red);font-family:var(--font-mono);font-size:.8rem}
 
@@ -309,7 +318,7 @@ tbody tr:hover{background:var(--sky-pale)}
 .index-body ul,.index-body ol{margin:.5rem 0 1rem 1.5rem}
 .index-body .section-anchor{height:70px;margin-top:-70px}
 .index-body .section-header{margin-top:2.5rem}
-.index-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:1.25rem;padding:2rem 2rem;max-width:1100px;margin:0 auto}
+.index-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(310px,100%),1fr));gap:1.25rem;padding:2rem 2rem;max-width:1100px;margin:0 auto}
 .index-note{max-width:1100px;margin:-.75rem auto 0;padding:0 2rem;color:var(--slate);font-size:.95rem}
 .module-card{background:var(--white);border:1px solid var(--border);border-radius:var(--radius);padding:1.5rem;text-decoration:none;transition:all .2s;display:flex;flex-direction:column}
 .module-card:hover{transform:translateY(-2px);box-shadow:0 8px 28px rgba(0,0,0,.08);border-color:var(--blue)}
@@ -326,4 +335,21 @@ tbody tr:hover{background:var(--sky-pale)}
 @media(max-width:1100px){.glance{grid-template-columns:1fr}}
 @media(max-width:900px){#sidebar{display:none}#main{padding:2rem 1.25rem 4rem}#topbar{padding:0 1rem;gap:.6rem}#topbar .crumb-now{display:none}.module-nav{grid-template-columns:1fr}}
 @media(max-width:600px){.index-hero{padding:3rem 1.25rem 2rem}.index-grid{padding:1.5rem 1.25rem}.index-note{padding:0 1.25rem}.index-body{padding:1.5rem 1.25rem 0}.index-hero h1{font-size:2rem}#topbar .crumb,#topbar .sep{display:none}pre{padding:1rem}.widget{padding:.9rem}.quiz-opts{margin-left:1.2rem!important}.quiz-expl{margin-left:0}}
+@media screen and (max-width:900px){
+  #contents-toggle{display:inline-block}
+  #sidebar.open{display:block;position:fixed;z-index:95;top:56px;right:0;width:min(370px,100vw);height:calc(100vh - 56px);height:calc(100dvh - 56px);box-shadow:-6px 12px 22px rgba(15,23,42,.16);overscroll-behavior:contain}
+  #sidebar nav a{padding:.55rem .6rem}
+  .module-dropdown .dropdown-menu{position:fixed;top:55px;right:.75rem;width:min(340px,calc(100vw - 1.5rem));min-width:0}
+  .module-dropdown .dropdown-menu a{padding:.65rem}
+}
+@media(max-width:600px){
+  .site-nav,#topbar{padding:0 .75rem;gap:.5rem}
+  .lang-switch{margin-left:0}
+  .index-body h2,.module-title,.index-hero h1{overflow-wrap:anywhere}
+}
+@media(max-width:400px){
+  #topbar .brand{display:none}
+  #topbar .module-dropdown{margin:0 auto 0 0}
+  .site-nav .nav-brand,.site-nav .nav-sep{display:none}
+}
 @media print{#topbar,#sidebar,#progress-bar,.module-nav,.copy-btn,.session-done{display:none!important}#main{padding:0;max-width:none}details{border:none}details>summary{display:none}details .details-body{display:block}}

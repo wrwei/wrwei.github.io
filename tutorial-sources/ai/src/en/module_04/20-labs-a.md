@@ -1024,7 +1024,13 @@ Every 500 updates the loop prints the validation loss and samples 4,000 characte
 temperature 0.5 from $\mathbf{h} = \mathbf{0}$ to measure the closing-tag accuracy, as in Lab 1.
 Adam with learning rate $3\times 10^{-3}$, global-norm clipping at 5, 2,500 updates each.
 
+Validation and sampling each use a batch of one sequence. In a macOS test run the PyTorch [oneDNN backend](https://docs.pytorch.org/docs/2.16/notes/mkldnn.html) failed on both LSTM input shapes. The code temporarily disables that backend on macOS during validation and sampling. Training retains the original settings. Small rounding differences can change the sampled text even with a fixed seed.
+
 ```python
+from contextlib import nullcontext
+import sys
+
+
 class CharModel(nn.Module):
     def __init__(self, kind, forget_bias=0.0, hidden=128):
         super().__init__()
@@ -1090,8 +1096,11 @@ def train_log_model(name, kind, forget_bias=0.0, n_updates=2500):
         nn.utils.clip_grad_norm_(model.parameters(), 5.0)
         opt.step()
         if step % 500 == 0:
-            acc = tag_accuracy(sample_text(model, 4000, 0.5, seed=1))
-            history.append((step, val_loss(model), acc))
+            backend = (torch.backends.mkldnn.flags(enabled=False)
+                       if sys.platform == "darwin" else nullcontext())
+            with backend:
+                acc = tag_accuracy(sample_text(model, 4000, 0.5, seed=1))
+                history.append((step, val_loss(model), acc))
             print(f"{name:12s} update {step:4d}  val {history[-1][1]:.3f}  "
                   f"closing-tag accuracy {acc:5.1%}")
     return model, history
@@ -1125,29 +1134,19 @@ LSTM b_f=1   update 2000  val 0.396  closing-tag accuracy 39.8%
 LSTM b_f=1   update 2500  val 0.395  closing-tag accuracy 64.2%
 ```
 
-The effective forget bias is 1, as intended. Each curve is one run, and
-the closing-tag accuracy is a noisy measurement: 4,000 characters make about 130 lines, so a
-percentage has a standard error of about 3 to 4 points. Read the pattern, not single values.
+The effective forget bias is 1, as intended. Closing-tag accuracy counts only successfully parsed lines. The 4,000 characters give about 130 lines, possibly fewer after parsing. With 130 independent observations at a 50% success rate, the binomial standard error would be $\sqrt{0.5(1-0.5)/130}\approx0.044$, or 4.4 percentage points. Consecutive generated lines may be dependent, so this is only a guide to the scale of sampling variation.
 
-- **The plain RNN** stays at 14 to 25% for the whole run, around the level of Lab 1, whatever the
-  number of updates. Its validation loss, about 0.39 to 0.42, does not improve after update 500.
-- **Both LSTMs** show the same shape: a long plateau near the level of guessing, then a rise. The
-  bias-0 LSTM reaches about 78% and the forget-bias-1 LSTM about 64% at update 2,500. The rise is
-  abrupt for bias 0 (22% at update 1,500, 65% at 2,000) and steadier for bias 1. It is abrupt
-  because the tag needs a unit that stores it *and* an output pathway that
-  reads it: until both exist the gradient of the closing-tag loss is weak, and once one of them
-  starts to form the other follows.
-- **The validation loss** of the two LSTMs reaches 0.373 to 0.374 at its best, just under the 0.378
-  that Lab 1 computed as the floor for a model that guesses the closing tag, against 0.390 at best
-  for the plain RNN. At update 2,500 it is 0.379 and 0.395 against the plain RNN's 0.415. The loss
-  differs by 0.02 to 0.04 nats per character while the accuracy differs by a factor of four to
-  five: the loss is dominated by the random digits, and the behavioural audit shows what it hides.
+- **The plain RNN** scores about 14% to 25% at the five checkpoints. Validation loss reaches a minimum of 0.390 and then rises.
+- **Both LSTMs** start with low accuracy. At update 2,500 the bias-0 LSTM reaches 77.5% and the bias-1 model 64.2%. The first model gains 42.8 percentage points from update 1,500 to 2,000. It must retain a tag and read it out at the right position. The accuracy curve alone cannot tell us when each ability developed.
+- **Validation losses** at update 2,500 are 0.379 and 0.395 against the plain RNN's 0.415. Loss differs by about 0.02 to 0.04 nats per character while closing-tag accuracy differs by a factor of four to five. Averaging over the many random digits can hide that gap.
 - **Which LSTM is ahead** is not stable. Repeating the run with `torch.manual_seed(7)` in
   `train_log_model` gave 73% for the bias-0 LSTM and 96% for the bias-1 LSTM at update 2,500, the
   reverse of the order above, and both again far above the plain RNN at 24%. The robust finding is
   that the gated cell learns the tag within 2,500 updates and the plain cell does not. The
   forget bias helps in principle, as Step 3 showed, but one run of this size does not measure
   how much.
+
+A rerun of the download on macOS with Python 3.12 and PyTorch 2.16.0 kept the original seed. At update 2,500 the plain RNN scored 13.3%, the bias-0 LSTM 52.9% and the bias-1 LSTM 87.1%. The LSTM ranking reversed again. Record the software environment alongside the seed when comparing runs.
 
 ### What you should see
 
@@ -1778,9 +1777,10 @@ stuck             1 alarms, first +100                      none      79 alarms,
 normal samples in 7,000-7,999: 239; false-alarm samples: point 0, rolling RMS 0, rolling std 0
 ```
 
-The thresholds come from the clean hold-out alone: $\sigma = 0.131$ gives a point threshold of
-$4\sigma = 0.52$, and the two rolling thresholds sit 10% above and 50% below the extremes of
-normal operation. The faulted residual plot above shows why each fault needs its own detector.
+The clean hold-out gives $\sigma \approx 0.131$. Using the unrounded value gives
+$4\sigma \approx 0.525$. The rolling thresholds sit 10% above the largest normal RMS
+and 50% below the smallest normal standard deviation. The plot shows why each fault
+needs its own detector.
 
 - **The spike** is caught at once by the point test. It raises two alarms, because the sample
   after the spike is predicted from a window that ends in the spike and is wrong by about the same
@@ -1840,8 +1840,9 @@ normal operation. The faulted residual plot above shows why each fault needs its
    convolutions that covers the 64-sample window ([Module 03](module_03_EN.html);
    [Exercise 15](#e15)). Compare the walk-forward RMSE and the training time. Both models use the
    per-window normalisation of Step 3.
-2. **A probabilistic head.** Give the model two outputs, a mean and a log-variance, and train with
-   `torch.nn.GaussianNLLLoss`. Divide the residuals by the predicted standard deviation before the
+2. **A probabilistic head.** Give the model two outputs, a mean and a log-variance, and pass
+   the mean and the **exponentiated** log-variance to
+   [`torch.nn.GaussianNLLLoss`](https://docs.pytorch.org/docs/2.9/generated/torch.nn.GaussianNLLLoss.html). Divide the residuals by the predicted standard deviation before the
    point test. Does the rate of false alarms change when the excitation level changes?
 3. **A second channel.** Add the known periodic load $\sin(2\pi t/5\,\text{s})$ as a second input
    channel, and compare the LSTM's lead over the linear model (which can take the same channel).

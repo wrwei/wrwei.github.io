@@ -25,7 +25,7 @@
     "Python 3.11+",
     "PyTorch 2.x（CPU 版本即可；Google Colab 提供免费 GPU 选项）",
     "NumPy、SciPy、matplotlib",
-    "Hugging Face transformers 和 tokenizers（本系列环境使用 5.x；4.x 的差异见 writer_notes）",
+    "Hugging Face transformers 5.x 和 tokenizers。实验 4 会使用聊天模板返回的词元 ID 和注意力掩码。",
     "tiktoken（可选，仅用于实验 2 中标为 norun 的补充代码，正文数值均不依赖它）",
     "下载：HuggingFaceTB/SmolLM2-135M（269 MB）、Qwen/Qwen2.5-0.5B-Instruct（988 MB）、gpt2 分词器文件（2.9 MB）"
   ],

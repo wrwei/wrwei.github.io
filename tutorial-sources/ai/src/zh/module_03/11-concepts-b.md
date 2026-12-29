@@ -14,7 +14,7 @@ $$
 
 ### 瓶颈结构
 
-在输出尺寸固定时，$k \times k$ 卷积的开销为 $k^2 C_{\text{in}} C_{\text{out}} H_{\text{out}} W_{\text{out}}$ 次 MAC，与两个通道数的乘积成正比。把两个通道数都除以 $r$，开销就降为原来的 $1/r^2$。**瓶颈结构**（bottleneck）正是利用了这一点：先用 1 × 1 卷积减少通道，再做昂贵的 $k \times k$ 卷积；如果需要恢复宽度，再用第二个 1 × 1 卷积在其后扩张通道。Inception 用瓶颈结构来负担 5 × 5 分支；ResNet-50 及更深的变体在每个块中都用了一个（[第 8 节](#s8)）。
+在输出尺寸固定时，$k \times k$ 卷积的开销为 $k^2 C_{\text{in}} C_{\text{out}} H_{\text{out}} W_{\text{out}}$ 次 MAC，与两个通道数的乘积成正比。把两个通道数都除以 $r$，这个卷积的 MAC 次数就降为原来的 $1/r^2$。**瓶颈结构**（bottleneck）正是利用了这一点：先用 1 × 1 卷积减少通道，再做昂贵的 $k \times k$ 卷积；如果需要恢复宽度，再用第二个 1 × 1 卷积在其后扩张通道。Inception 用瓶颈结构降低 5 × 5 分支的代价。ResNet-50 及更深的变体在每个块中都用了一个（[第 8 节](#s8)）。
 
 ::: worked title="inception（3a）的 5 × 5 分支"
 GoogLeNet 的模块（3a）读取 192 通道的 28 × 28 特征图，其 5 × 5 分支写出 32 个通道。输出位置共有 $28 \cdot 28 = 784$ 个。
@@ -34,7 +34,7 @@ inception（3a）模块。四条并行分支从 28 × 28 × 192 的输入出发�
 
 ### 分组卷积与逐通道卷积
 
-**分组卷积**（grouped convolution）把 $C_{\text{in}}$ 个输入通道分成 $g$ 组，给每组配备各自的 $C_{\text{out}}/g$ 个滤波器，这些滤波器只读取本组的通道。每个滤波器现在只跨越 $C_{\text{in}}/g$ 个通道，所以该层有 $k^2 C_{\text{in}} C_{\text{out}}/g$ 个权重，开销是完整层的 $1/g$。AlexNet 的分组层其实是硬件上的拆分：一半滤波器放在两块 GPU 的一块上，只读取同一块 GPU 上的特征图（[第 7 节](#s7)）。ResNeXt（Xie 等人，2017）则把分组数本身作为一个设计维度。
+**分组卷积**（grouped convolution）把 $C_{\text{in}}$ 个输入通道分成 $g$ 组，给每组配备各自的 $C_{\text{out}}/g$ 个滤波器，这些滤波器只读取本组的通道。每个滤波器现在只跨越 $C_{\text{in}}/g$ 个通道，所以该层有 $k^2 C_{\text{in}} C_{\text{out}}/g$ 个权重，在输出尺寸相同时，MAC 次数为普通卷积的 $1/g$。输入和输出通道数都必须能被[分组数](https://docs.pytorch.org/docs/2.16/generated/torch.nn.Conv2d.html)整除。AlexNet 的分组反映了硬件分工，两块 GPU 各存放一半滤波器，只读取本机上的特征图（[第 7 节](#s7)）。ResNeXt（Xie 等人，2017）则把分组数本身作为一个设计维度。
 
 在极端情形 $g = C_{\text{in}} = C_{\text{out}} = C$ 下，每组只有一个通道。这就是**逐通道卷积**（depthwise convolution）：每个通道一个 $k \times k$ 滤波器，共 $k^2 C$ 个权重，完全不混合通道。
 
@@ -404,7 +404,7 @@ d = \alpha^\phi, \quad w = \beta^\phi, \quad r = \gamma^\phi
 \text{FLOPs} \propto \left(\alpha\beta^2\gamma^2\right)^\phi,
 $$
 
-约束 $\alpha\beta^2\gamma^2 \approx 2$ 使 $\phi$ 每增加一个单位，FLOPs 就翻倍。在小的基线 B0 上、$\phi = 1$ 时做网格搜索，选定 $\alpha = 1.2$、$\beta = 1.1$、$\gamma = 1.15$；B1 到 B7 以更大的 $\phi$ 缩放 B0。EfficientNet-B0 有 530 万个参数，开销 3.9 亿次 FLOPs（在这篇论文中指乘加），它在 ICML 论文的表 2 中达到 76.3% 的 top-1。后来的 arXiv 修订版报告为 77.1%，所以请引用你所引的那个版本的数字。
+约束 $\alpha\beta^2\gamma^2 \approx 2$ 意味着 $\phi$ 每增加一个单位，计算量大约翻倍。在 B0 上取 $\phi = 1$ 做网格搜索，选定 $\alpha = 1.2$、$\beta = 1.1$、$\gamma = 1.15$。B1 到 B7 以更大的 $\phi$ 缩放 B0。[ICML 论文表 2](https://proceedings.mlr.press/v97/tan19a/tan19a.pdf) 列出 EfficientNet-B0 有 530 万个参数，开销为 3.9 亿 FLOPs，top-1 准确率为 76.3%。这里把表中一次 FLOP 理解为一次乘加，因为表中 ResNet-152 的 110 亿与 [ResNet 论文](https://arxiv.org/pdf/1512.03385)中的 113 亿相符。[后来的修订版](https://arxiv.org/pdf/1905.11946)报告 B0 的准确率为 77.1%。引用时要注明版本。
 
 ::: worked title="EfficientNet 的约束"
 $\alpha\beta^2\gamma^2 = 1.2 \times 1.1^2 \times 1.15^2 = 1.2 \times 1.21 \times 1.3225 = 1.92$，约为 2。在 $\phi = 3$ 时，该规则规定深度 $\times 1.2^3 = 1.73$、宽度 $\times 1.1^3 = 1.33$、分辨率 $\times 1.15^3 = 1.52$（224 像素变为约 341），FLOPs 约为 B0 的 $1.92^3 = 7.1$ 倍。

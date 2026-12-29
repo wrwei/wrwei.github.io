@@ -400,11 +400,15 @@ for ki, li, pi, si in zip(k, lam, p_meas, sigma):
 
 ### 步骤 2：拒绝无法遵守的输入
 
-总是返回一个数的拟合例程是危险的，因为一个数看起来就像一个结果。拟合之前，`check_inputs` 会拒绝缺失或非正的不确定度（没有不确定度，加权最小二乘就没有意义）、位于声明的加载方向错误一侧的拉伸比，以及符号与该方向矛盾的应力。拟合之后，例程还会拒绝非正的刚度，因为那不是一种材料。每次拒绝都会说明理由。
+这组模拟数据的加载方向已知，每个点都记录了不确定度。拟合前，`check_inputs` 会检查数组形状是否一致，数值是否有限，拉伸比和不确定度是否为正。它还会检查拉伸比位于 1 的哪一侧，以及应力符号是否符合加载方向。这里的数据适合严格检查符号。载荷接近零时，测量噪声可能使应力变号，照搬这种筛选方式可能造成拟合偏差。拟合出的刚度也必须为正。
 
 ```python
 def check_inputs(lam, p, sigma, direction):
     lam, p = np.asarray(lam, float), np.asarray(p, float)
+    if lam.ndim != 1 or p.shape != lam.shape or lam.size < 2:
+        raise ValueError("need matching vectors with at least two observations")
+    if not np.all(np.isfinite(lam) & (lam > 0)) or not np.all(np.isfinite(p)):
+        raise ValueError("need finite positive stretches and finite stresses")
     if direction not in ("compression", "tension"):
         raise ValueError(f"direction must be compression or tension, got {direction!r}")
     if sigma is None:
@@ -417,6 +421,7 @@ def check_inputs(lam, p, sigma, direction):
         raise ValueError(f"declared {direction}, but some stretches are on the wrong side of 1")
     if np.any(-sign * p <= 0):
         raise ValueError(f"declared {direction}, but some stresses have the wrong sign")
+    return lam, p, sigma
 
 cases = {
     "no uncertainty": (lam, p_meas, None, "compression"),
@@ -453,12 +458,12 @@ $$\hat c_1 = \frac{\sum_i w_i P_i g_i}{2\sum_i w_i g_i^2}, \qquad
 
 ```python
 def fit_neo_hookean(lam, p, sigma, direction="compression"):
-    check_inputs(lam, p, sigma, direction)
+    lam, p, sigma = check_inputs(lam, p, sigma, direction)
     w, gg = 1.0 / sigma ** 2, g(lam)
     s_gg = np.sum(w * gg ** 2)
     c1 = np.sum(w * p * gg) / (2.0 * s_gg)
-    if c1 <= 0:
-        raise ValueError(f"fitted stiffness c1 = {c1:.3f} is not positive: not a material")
+    if not np.isfinite(c1) or c1 <= 0:
+        raise ValueError("need finite positive fitted stiffness")
     resid = p - p_neo_hookean(lam, c1)
     return {
         "c1": c1,
@@ -566,7 +571,9 @@ $P_\text{Gent}$ 对 $c_1$ 是线性的，对 $\beta$ 则不是，所以没有闭
 
 ```python
 def fit_gent(lam, p, sigma):
-    check_inputs(lam, p, sigma, "compression")
+    lam, p, sigma = check_inputs(lam, p, sigma, "compression")
+    if len(p) <= 2 or np.unique(lam).size < 2:
+        raise ValueError("need more than two points at two or more stretches")
     beta_max = (1.0 - 1e-6) / np.max(i1_minus_3(lam))
 
     def weighted_resid(theta):
@@ -574,6 +581,8 @@ def fit_gent(lam, p, sigma):
 
     sol = least_squares(weighted_resid, x0=[5.0, 0.0],
                         bounds=([0.0, 0.0], [np.inf, beta_max]), x_scale="jac")
+    if not sol.success or sol.x[0] <= 0 or np.linalg.matrix_rank(sol.jac) < 2:
+        raise ValueError("need a converged, positive-stiffness fit of full rank")
     cov = np.linalg.inv(sol.jac.T @ sol.jac)
     se = np.sqrt(np.diag(cov))
     return {"theta": sol.x, "se": se, "cov": cov,

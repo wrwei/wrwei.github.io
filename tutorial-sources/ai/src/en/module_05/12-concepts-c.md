@@ -648,20 +648,15 @@ Routing has a feedback loop. An expert that receives more tokens gets more gradi
 and is chosen more; the starved ones never improve. The symptom is most tokens on one or two
 experts, and a model that has quietly become a small dense one.
 
-The Switch Transformer (Fedus, Zoph and Shazeer 2022) adds a **load-balancing loss**. Over a
-batch of tokens, let $f_e$ be the fraction dispatched to expert $e$ and $P_e$ the mean router
+The [Switch Transformer](https://arxiv.org/pdf/2101.03961) (Fedus, Zoph and Shazeer 2022) adds a **load-balancing loss**. Over a
+batch of tokens, let $f_e$ be the fraction whose top choice is expert $e$ before any overflow is dropped and $P_e$ the mean router
 probability for $e$:
 
 $$
 \mathcal{L}_{\text{bal}} = \lambda_{\text{bal}}\, E \sum_{e=1}^{E} f_e P_e .
 $$
 
-The sum is large when the same experts get both the tokens and the probability. When routing
-follows the probabilities, $f_e \approx P_e$, it becomes $E\sum_e P_e^2$; by the Cauchy–Schwarz
-inequality, $1 = \big(\sum_e P_e\big)^2 \le E\sum_e P_e^2$, so it is at least 1, with equality
-at uniform routing. $f_e$ comes from a hard choice and has no gradient; the loss trains the
-router through $P_e$, lowering each expert's probability in proportion to the tokens it already
-receives. Switch used $\lambda_{\text{bal}} = 0.01$.
+The score is large when the same experts get both the tokens and the probability. If $f=P$, the unweighted score is $E\sum_e P_e^2$. Cauchy–Schwarz gives $1 = \big(\sum_e P_e\big)^2 \le E\sum_e P_e^2$, with equality at uniform routing. **This bound needs the assumption.** For two experts, let two tokens have probabilities $(0.51,0.49)$ and a third $(0.03,0.97)$. Then $f=(2/3,1/3)$ but $P=(0.35,0.65)$, so $E\sum_e f_e P_e=0.90$. During backpropagation we hold the hard counts $f_e$ fixed. Gradients through $P_e$ discourage sending still more probability to heavily used experts. Switch used $\lambda_{\text{bal}} = 0.01$.
 
 ::: worked title="The balancing loss with four experts"
 Collapsed routing: every token goes to expert 1, $f = (1, 0, 0, 0)$, with mean router
@@ -671,7 +666,7 @@ $E\sum_e f_e P_e = 4 \times (1 \times 0.7) = 2.8$.
 Uniform routing: $f = P = (0.25, 0.25, 0.25, 0.25)$, so
 $E\sum_e f_e P_e = 4 \times 4 \times 0.0625 = 1.0$.
 
-The collapsed router pays 2.8 times the minimum. The loss's gradient with respect to $P$ is
+The collapsed router pays 2.8 times the uniform-routing value. The loss's gradient with respect to $P$ is
 $\lambda_{\text{bal}} E f = \lambda_{\text{bal}}(4, 0, 0, 0)$: it pushes down expert 1's
 probability alone, and the softmax hands that probability to the starved experts.
 :::
@@ -683,13 +678,7 @@ tokens are a silent loss of quality; count them.
 
 ### Other difficulties
 
-When experts are spread across accelerators, every MoE layer sends tokens to their experts and
-back, which costs communication; training is also prone to instability early on. DeepSeek-V3
-(671B parameters in total, 37B active per token) combines many fine-grained experts with shared
-experts that every token uses, and balances load without an auxiliary loss by adjusting a
-per-expert bias in the routing scores. As of 2026 MoE is a common design among the largest
-openly documented language models; its engineering at that scale, expert parallelism included,
-belongs to [Module 08](module_08_EN.html).
+When experts are spread across accelerators, dispatching tokens and returning outputs costs communication. [DeepSeek-V3](https://arxiv.org/pdf/2412.19437) (671B parameters in total, 37B active per token) combines fine-grained routed experts with shared experts that every token uses. Its main balancing mechanism updates a per-expert selection bias based on batch loads. It also retains a small sequence-wise auxiliary loss to curb extreme imbalance within individual sequences. See [Module 08](module_08_EN.html) for the engineering of expert parallelism.
 
 Specialisation is less semantic than the name suggests: the Mixtral authors report no obvious
 assignment of experts by topic. And the saving is in compute, not memory. Every expert must be
@@ -706,13 +695,11 @@ About twice: two experts run per token. Its FFN parameters are eight times as ma
 :::
 
 ::: check
-What does the load-balancing loss measure, and what is its minimum?
+What does the load-balancing loss measure? When does the sum-of-squares argument give a minimum of 1 before weighting?
 :::
 
 ::: answer
-$E\sum_e f_e P_e$ measures how far the token fractions and the router probabilities are
-concentrated on the same experts. Its minimum is 1 (times $\lambda_{\text{bal}}$), reached at
-uniform routing.
+$E\sum_e f_e P_e$ measures how strongly the token fractions and router probabilities concentrate on the same experts. With $f=P$, the minimum is 1 at uniform routing, so the weighted loss there is $\lambda_{\text{bal}}$. Hard counts and mean probabilities can differ, in which case the score can fall below 1.
 :::
 
 ## Choosing a family {#s13}
@@ -808,7 +795,7 @@ weight up from 0 or use free bits, and monitor KL per dimension and the number o
 ### An anomaly detector with a high AUC that misses faults
 
 **Symptom.** A reconstruction-error detector with a fine AUC misses many real faults in service.
-**Cause.** AUC averages over all thresholds, and anomalies that resemble normal data reconstruct
+**Cause.** AUC measures ranking across operating points, and anomalies that resemble normal data reconstruct
 well. In Lab 1 the AUC is 0.95 but only 58% of anomalies are detected at 4% false alarms.
 **Fix.** Report the detection rate at the operating threshold, compare with the PCA Q statistic,
 evaluate on known faults, and recalibrate when operating conditions change.
@@ -816,20 +803,14 @@ evaluate on known faults, and recalibrate when operating conditions change.
 ### A GAN that produces the same six images
 
 **Symptom.** Training "went fine" and every sample is convincing, but there are few distinct
-ones. **Cause.** Mode collapse: nothing in the adversarial loss rewards covering the data.
+ones. **Cause.** Mode collapse. The current discriminator may reward a narrow set of realistic outputs.
 **Fix.** Measure diversity (modes covered; recall-style nearest-neighbour distances from held-out
 data to samples), not only quality. Stabilise with a gradient penalty or spectral normalisation,
 or use a diffusion model.
 
 ### Washed-out diffusion samples, or a first reverse step that blows up
 
-**Symptom.** Samples never reach extreme values, or sampling diverges at once. **Cause.** A
-schedule endpoint is wrong. With Ho et al.'s $\beta_t$ range and $T = 200$ instead of 1,000,
-$\bar\alpha_T = 0.13$, so sampling starts from noise the network never saw. With $\beta_T$ near
-1 (the cosine schedule's clip at 0.999) the first update multiplies errors by
-$1/\sqrt{\alpha_T} = 31.6$, and guidance amplifies them. **Fix.** Check $\bar\alpha_T$ and the
-largest $\beta_t$ before training; use a cosine schedule or zero-terminal-SNR rescaling; cap
-$\beta_t$ (0.5 in [Lab 2](#lab2)) or clip $\hat{\mathbf{x}}_0$ to the data range.
+**Symptom.** Samples miss extreme values or sampling diverges immediately. **Possible cause.** Using Ho et al.'s linear $\beta_t$ range with $T=200$ instead of 1,000 leaves $\bar\alpha_T\approx0.13$. The training endpoint still contains signal, while sampling starts from pure noise. At the other extreme, $\beta_T=0.999$ gives an outer factor $1/\sqrt{\alpha_T}\approx31.6$ in the first update. Strong guidance can compound prediction errors. **Fix.** Check $\bar\alpha_T$ and the largest $\beta_t$ before training. Try the capped cosine schedule in [Lab 2](#lab2) or clip $\hat{\mathbf{x}}_0$ to the data range. A schedule with exactly zero terminal signal requires an update that avoids dividing by zero.
 
 ### Blurred samples with a fast sampler, or uniform ones with strong guidance
 

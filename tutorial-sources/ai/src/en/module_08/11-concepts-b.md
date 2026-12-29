@@ -86,10 +86,11 @@ not guarantee that every switch behaves identically at the full scale.
 
 ### Mixture of experts at scale
 
-[Module 05, Section 12](module_05_EN.html#s12) introduced the mixture of experts as a concept. At
-LLM scale each FFN is replaced by $E$ expert FFNs and a router, a $d \times E$ linear layer
-followed by a softmax. Each token goes to its top-$k$ experts, whose outputs are summed with the
-router weights:
+[Module 05, Section 12](module_05_EN.html#s12) introduced the mixture of experts.
+Here each FFN is replaced by $E$ expert FFNs and a router. With a column-vector
+input, the router's weight matrix has shape $E\times d$. In this example we
+take a softmax over all experts, keep the top-$k$ entries and use those weights
+without further normalisation. Other designs renormalise the retained weights.
 
 $$
 \mathbf{y} = \sum_{e \,\in\, \text{top-}k(\mathbf{g})} g_e\, \mathrm{FFN}_e(\mathbf{x}), \qquad \mathbf{g} = \softmax(\mathbf{W}_r\mathbf{x}).
@@ -100,12 +101,18 @@ the **total**, because every expert's weights, gradients and optimiser states mu
 
 ::: worked title="The case study as a mixture of experts"
 Replace each of the 36 FFNs by 8 experts of the same size, with top-2 routing and a
-$4{,}096 \times 8$ router per layer.
+$8 \times 4{,}096$ router per layer.
 
-- Total: $36 \times (41{,}943{,}040 + 8 \times 188{,}743{,}680 + 32{,}768 + 8{,}192)$ plus the embeddings and final norm $= 57.1\text{B}$.
-- Active per token (attention, 2 experts, router, norms): $36 \times 419{,}471{,}360$ plus the embeddings and final norm $= 16.3\text{B}$, of which 15.7B take part in matrix multiplies (all but the input embedding).
-- Training FLOPs per token by the series' rule ([Section 1](#s1)): $6 \times 15.7 \times 10^9 + 7.25 \times 10^9$ (attention at $T = 8{,}192$) $= 1.02 \times 10^{11}$, 1.7 times the dense model's $6.08 \times 10^{10}$.
-- Model states at 16 bytes per parameter ([Section 8](#s8)): $16 \times 57.1\text{B} = 914$ GB, 6.0 times the dense model's 152.8 GB.
+- Total storage count, including both embedding tables and the final norm:
+  $36(41{,}943{,}040+8(188{,}743{,}680)+32{,}768+8{,}192)+1{,}245{,}712{,}384=57{,}115{,}316{,}224$.
+- Active count with two experts per layer, using the same convention for the shared parameters:
+  $36(419{,}471{,}360)+1{,}245{,}712{,}384=16{,}346{,}681{,}344$.
+  Subtract the lookup-only embedding to obtain the weight proxy $15{,}723{,}827{,}200$.
+- Training FLOPs per token at $T=8{,}192$ by [Section 1](#s1):
+  $6(15{,}723{,}827{,}200)+7{,}247{,}757{,}312=101{,}590{,}720{,}512$,
+  about 1.67 times the dense estimate. This excludes routing communication.
+- Model states at 16 bytes per parameter ([Section 8](#s8)):
+  $16(57{,}115{,}316{,}224)/10^9\approx913.85$ GB, about 6.0 times the dense model's 152.8 GB.
 
 Eight times the FFN parameters cost 1.7 times the compute and six times the memory.
 :::
@@ -126,19 +133,21 @@ are omitted from the expert sum; the residual path remains. Arrows show stages,
 not measured communication volumes.
 :::
 
-**Load balancing.** Left alone, the router collapses onto a few experts: the experts it favours
-get more gradient, improve, and are favoured more. The Switch Transformer's auxiliary loss
+**Load balancing.** Left alone, the router can collapse onto a few experts: the experts it favours
+get more gradient, improve, and are favoured more. The [Switch Transformer](https://arxiv.org/pdf/2101.03961)'s auxiliary loss
 (Fedus et al. 2022) counters this:
 
 $$
 \mathcal{L}_{\text{aux}} = \alpha E \sum_{i=1}^{E} f_i P_i,
 $$
 
-where $f_i$ is the fraction of tokens dispatched to expert $i$ and $P_i$ the mean router
-probability for expert $i$ over the batch. At perfect balance $f_i = P_i = 1/E$, the sum is
-$E \cdot E \cdot (1/E^2) = 1$ and the loss equals $\alpha$ (Switch used $\alpha = 10^{-2}$). The
-count $f_i$ is not differentiable, so the gradient flows through $P_i$:
-$\partial\mathcal{L}_{\text{aux}}/\partial P_i = \alpha E f_i$, largest for the busiest experts.
+Here $f_i$ is the share of top-1 choices going to expert $i$ before capacity
+limits, and $P_i$ is its mean router probability. For a top-$k$ extension with
+the same scaling, divide each expert's assignment count by $kB_{\text{tok}}$,
+so the fractions sum to 1. When $f_i=P_i=1/E$, the unweighted score is
+$E\sum_i f_iP_i=1$, giving loss $\alpha$ (Switch used $\alpha=10^{-2}$).
+The hard counts are held fixed during backpropagation. Thus
+$\partial\mathcal{L}_{\text{aux}}/\partial P_i=\alpha E f_i$.
 
 **Capacity.** In a capacity-limited router, each expert processes at most
 $\mathrm{CF}\cdot kB_{\text{tok}}/E$ assignments from a routing-group batch of
@@ -147,10 +156,12 @@ overflow assignments; tokens with no retained assignment follow the residual
 path. Other routers use dropless dispatch. State the policy before comparing them.
 
 ::: worked title="An unbalanced router and an overflowing expert"
-Load-balancing loss with $E = 4$: $f = (0.55, 0.15, 0.15, 0.15)$ and
-$P = (0.50, 0.167, 0.167, 0.167)$ give $E\sum_i f_i P_i = 4 \times (0.275 + 3 \times 0.025) = 1.40$,
-against 1.00 at perfect balance. The gradient on $P_1$ is proportional to $f_1 = 0.55$, 3.7 times
-that on each of the others, so expert 1 loses probability fastest.
+For top-1 routing with $E=4$, take $f=(0.55,0.15,0.15,0.15)$ and
+$P=(1/2,1/6,1/6,1/6)$. Then $E\sum_i f_iP_i=4(0.275+3(0.025))=1.40$
+versus 1.00 at uniform routing. The partial derivative with respect to $P_1$
+is $0.55/0.15\approx3.7$ times that for each other expert. Actual logit
+updates also depend on each token's softmax probabilities
+([Module 05, Exercise 15](module_05_EN.html#e15)).
 
 Capacity with 8,192 tokens in the whole routing group, $k = 2$, $E = 8$ and $\mathrm{CF} = 1.25$:
 $1.25 \times 2 \times 8{,}192/8 = 2{,}560$ slots per expert. An expert that attracts 30% of the
@@ -159,12 +170,12 @@ almost half this expert's assignments lose its contribution. A token whose other
 selected expert accepts it still receives that other output.
 :::
 
-Two later refinements, at concept level. DeepSeek-V3 balances load largely without an auxiliary
-loss: a per-expert bias is added to the routing scores for the top-$k$ selection only (not to the
-weights that combine the outputs), lowered after each step for overloaded experts and raised for
-idle ones, so balancing no longer pulls against the language-modelling gradient. DeepSeekMoE splits
-experts into many smaller ones, routing each token to more of them, and adds shared experts that
-every token passes through, so common knowledge need not be copied into every expert.
+[DeepSeek-V3](https://arxiv.org/pdf/2412.19437) adjusts a per-expert bias
+for top-$k$ selection without adding it to the weights that combine outputs.
+After each step it lowers the bias for overloaded experts and raises it for
+underused ones. It also keeps a small auxiliary loss to limit extreme imbalance
+within an individual sequence. DeepSeekMoE uses more, smaller experts and adds
+shared experts used by every token, so the model can learn common features once.
 
 **When MoE pays.** Compare measured active arithmetic, all-expert storage
 and routing communication. Mixtral 8x7B's published counts are 46.7B total and
@@ -268,10 +279,13 @@ $m = 0.1 \times 10^{-2} = 10^{-3}$ and, ignoring the bias corrections (close to 
 - $\beta_2 = 0.999$: $v = 0.999 \times 10^{-6} + 0.001 \times 10^{-4} = 1.099 \times 10^{-6}$, $\sqrt{v} = 1.048 \times 10^{-3}$, and the step is $\eta\,m/\sqrt{v} = 0.954\,\eta$.
 - $\beta_2 = 0.95$: $v = 0.95 \times 10^{-6} + 0.05 \times 10^{-4} = 5.95 \times 10^{-6}$, $\sqrt{v} = 2.44 \times 10^{-3}$, and the step is $0.410\,\eta$.
 
-If the gradient stays ten times larger, $v_t = 10^{-4} - 0.99 \times 10^{-4}\,\beta_2^{\,t}$
-reaches half its new level when $\beta_2^{\,t} = 0.505$: after 14 steps at 0.95, 683 at 0.999.
-Meanwhile $m$ catches up within about 20 steps, so at 0.999 the step grows to $5.1\,\eta$ at step
-19 and is still $1.9\,\eta$ after 300 steps; at 0.95 it never exceeds $1.1\,\eta$.
+Now suppose the gradient remains **fixed at** $+10^{-2}$, starting from
+$m_0=0$. Then $m_t=10^{-2}(1-0.9^t)$ and
+$v_t=10^{-4}(1-0.99\beta_2^t)$. The second moment reaches at least half
+its new level when $\beta_2^t\le0.5/0.99$, first at step 14 for 0.95 and
+step 683 for 0.999. Ignoring decay, epsilon and bias corrections, the step at
+0.999 peaks near $5.1\,\eta$ at step 19 and is still $1.9\,\eta$ at step 300.
+At 0.95 it never exceeds $1.1\,\eta$. Changing signs would alter the first moment.
 :::
 
 **The $\epsilon$.** When a parameter's gradient RMS falls towards $\epsilon$ (large or deep
@@ -284,12 +298,15 @@ default.
 $(1 - \eta\lambda)$ every step, so a weight forgets its value over about $1/(\eta\lambda)$ steps,
 a time to compare with the length of the run.
 
-::: worked title="How many times a run forgets its weights"
-$\eta = 3 \times 10^{-4}$ and $\lambda = 0.1$ give $1/(\eta\lambda) = 33{,}333$ steps. The
-case-study plan has 508,626 steps, 15 timescales at the peak rate; integrated over the decaying
-schedule below (whose mean rate is 55% of the peak) it is 8.4, and decay alone shrinks the
-initial weights by $e^{-8.4} = 2 \times 10^{-4}$. Lab 2's $\eta = 3 \times 10^{-3}$ gives 3,333
-steps, longer than its 600-step run: there weight decay barely acts.
+::: worked title="How much decay alone shrinks a weight"
+At $\eta=3\times10^{-4}$ and $\lambda=0.1$ the timescale is
+$1/(\eta\lambda)\approx33{,}333$ steps. The rounded 508,626-step plan spans
+about 15 such timescales at the peak. Including warmup and cosine decay, the
+mean learning rate is about 55% of peak. Ignoring gradient updates, the
+multiplier on an initial decayed weight is
+$\prod_t(1-\lambda\eta_t)\approx\exp(-\lambda\sum_t\eta_t)\approx e^{-8.4}\approx2.25\times10^{-4}$.
+In Lab 2 the peak is $\eta=3\times10^{-3}$, but the full run is only 600 steps.
+Its schedule leaves about 91% of the initial weight under decay alone.
 :::
 
 ### The learning rate and its schedule
@@ -316,15 +333,15 @@ $$
 \end{cases}
 $$
 
-Its weakness is $T$: the horizon is fixed before the run starts. A run stopped early has not
-decayed, and a run extended has already decayed.
+Its weakness is $T$: the horizon is fixed before the run starts. A run stopped early has not completed its decay, and a run extended has already decayed.
 
-**Warmup-stable-decay (WSD)** warms up, holds the peak for most of the run, then decays over the
-last 10–20% of steps to near zero. It matches cosine at the same budget (Hägele et al. 2024;
-MiniCPM popularised it) and removes the horizon: the run can be extended, or a decay branched from
-any stable-phase checkpoint, so one run yields models for several budgets. The loss falls sharply
-during the decay. That drop is noise being averaged out as the steps shrink, not new knowledge
-being learned, which is why a WSD run looks worse than a cosine run until its last stretch.
+**Warmup-stable-decay (WSD)** warms up, holds the peak for most of the run,
+then decays towards zero, for example over the last 10–20% of steps.
+[Hägele et al. (2024)](https://arxiv.org/pdf/2405.18392) report results competitive with cosine in their experiments.
+The stable phase can be extended, or a decay branched from a stable-phase
+checkpoint, so one run supports several budgets. Loss can fall sharply as the
+step size and the effect of gradient noise decrease. Compare checkpoints after
+matched cooldowns before drawing conclusions from their loss curves.
 
 ::: figure id=fig-08-9
 Computed learning-rate schedules for 10,000 steps: warmup-cosine to 10% of peak,
@@ -333,18 +350,20 @@ warmup. Warmup ends at step 500. These are schedules, not measured loss curves.
 :::
 
 ::: worked title="The case-study schedule"
-The global batch is 480 sequences of 8,192 tokens, $3{,}932{,}160$ tokens per step, close to Llama
-2's 4M. The 2T-token plan is therefore $2 \times 10^{12}/3{,}932{,}160 = 508{,}626$ steps. Warmup
-lasts 2,000 steps (0.4% of the run) up to a peak of $3 \times 10^{-4}$, then cosine decays to
-$3 \times 10^{-5}$:
+A full global batch of 480 sequences of 8,192 tokens contains $3{,}932{,}160$
+tokens. The budget corresponds to $2\times10^{12}/3{,}932{,}160\approx508{,}626.30$
+batches. The example schedule uses 508,626 **full steps**, ending 1,187,840
+tokens short of 2T. An exact budget would require a partial final batch.
+Warm up for 2,000 steps (about 0.4% of the run) to $3\times10^{-4}$, then
+decay to $3\times10^{-5}$.
 
 | Step | Where | Learning rate |
 |---|---|---|
 | 1,000 | halfway through warmup | $1.5 \times 10^{-4}$ |
 | 2,000 | the peak | $3.0 \times 10^{-4}$ |
-| 127,000 | a quarter of the way through the decay | $2.61 \times 10^{-4}$ |
+| 127,000 | about a quarter of the way through the decay | $2.61 \times 10^{-4}$ |
 | 254,313 | the midpoint of the run | $1.66 \times 10^{-4}$ |
-| 381,000 | three quarters of the way through the decay | $7.0 \times 10^{-5}$ |
+| 381,000 | about three quarters of the way through the decay | $7.01 \times 10^{-5}$ |
 | 508,626 | the end | $3.0 \times 10^{-5}$ |
 
 At step 127,000, for example, the decay is $(127{,}000 - 2{,}000)/506{,}626 = 0.247$ complete,
@@ -394,8 +413,12 @@ $$
 \mathbb{E}[\Delta L] = -\eta\,\lVert\mathbf{G}\rVert^2 + \tfrac{1}{2}\eta^2\left(\mathbf{G}^\top\mathbf{H}\mathbf{G} + \frac{\operatorname{tr}(\mathbf{H}\boldsymbol{\Sigma})}{B}\right).
 $$
 
-Setting the derivative with respect to $\eta$ to zero gives the best step size and the best
-change of loss per step:
+For this local calculation assume $\mathbf{G}^\top\mathbf{H}\mathbf{G}>0$
+and $\operatorname{tr}(\mathbf{H}\boldsymbol{\Sigma})>0$. These conditions
+make the expected change a convex quadratic in the step size and give a
+positive noise scale. The inverse-batch covariance is itself an assumption,
+since neighbouring tokens can be correlated. Setting the derivative with
+respect to $\eta$ to zero gives
 
 $$
 \eta^\ast = \frac{\lVert\mathbf{G}\rVert^2}{\mathbf{G}^\top\mathbf{H}\mathbf{G} + \operatorname{tr}(\mathbf{H}\boldsymbol{\Sigma})/B},
@@ -411,9 +434,8 @@ B_{\text{noise}} = \frac{\operatorname{tr}(\mathbf{H}\boldsymbol{\Sigma})}{\math
 $$
 
 simplified when $\mathbf{H}$ is close to a multiple of the identity. (McCandlish et al. write
-$\epsilon$ for the learning rate; $\eta$ avoids a clash with Adam's $\epsilon$.) Each step at batch
-$B$ makes a fraction $1/(1 + B_{\text{noise}}/B)$ of the best possible progress, so reaching a
-given loss takes
+$\epsilon$ for the learning rate; $\eta$ avoids a clash with Adam's $\epsilon$.) In this local model an optimally tuned step at batch
+$B$ makes a fraction $1/(1 + B_{\text{noise}}/B)$ of the progress of an infinite batch. If we treat that scale as constant along a common trajectory, reaching a given loss takes
 
 $$
 S = S_{\min}\left(1 + \frac{B_{\text{noise}}}{B}\right) \text{ steps}, \qquad
@@ -425,9 +447,9 @@ this module's symbol for tokens, because $E$ is the number of experts in [Sectio
 Multiplying the two excesses,
 $(S/S_{\min} - 1)(D/D_{\min} - 1) = (B_{\text{noise}}/B)(B/B_{\text{noise}}) = 1$: a hyperbola
 that trades steps against tokens. At the **critical batch size**
-$B_{\text{crit}} = B_{\text{noise}}$ both are twice their minimum. $B_{\text{noise}}$ grows as the
-loss falls, because the mean gradient shrinks faster than its noise, which is the case for ramping
-the batch up during a run.
+$B_{\text{crit}} = B_{\text{noise}}$ both are twice their minimum. In practice $B_{\text{noise}}$ can rise as the loss falls, motivating a batch ramp.
+[McCandlish et al.](https://arxiv.org/pdf/1812.06162) use it as a rough predictor
+of the useful batch size. Measure its evolution before changing the schedule.
 
 ::: worked title="Steps and tokens around a 2M-token noise scale"
 With $B_{\text{noise}} = 2\text{M}$ tokens, $S/S_{\min} = 1 + 2\text{M}/B$ and
@@ -557,16 +579,15 @@ bf16 after update:  0.02001953125
 fp32 after update:  0.02002999932
 ```
 
-**fp16 and loss scaling.** fp16 is more precise than bf16 but its range is narrow:
-gradients below about half its smallest subnormal round to zero; some kernels
-also flush subnormals. Attention scores or activations above 65,504 overflow to
-infinity. Loss scaling (Micikevicius et al. 2018) multiplies the loss by a **loss scale** $s$
-before the backward pass, so every gradient is $s$ times larger and representable, and divides by
-$s$ before the update. Dynamic scaling finds $s$ automatically: on an inf or NaN in the gradients
-it halves $s$ and skips the step, and after a run of clean steps (2,000 in PyTorch's default) it
-doubles $s$. bf16 has fp32's exponent width and typical recipes avoid fp16-style
-loss scaling, which is a main reason
-modern runs are more stable than the fp16 runs before them.
+**fp16 and loss scaling.** With round-to-nearest, an fp16 gradient smaller
+in magnitude than half the smallest subnormal rounds to zero. Some kernels
+also flush subnormals. At the other end, fp16's largest finite value is 65,504.
+[Loss scaling](https://docs.pytorch.org/docs/2.9/amp.html) multiplies the loss by
+$s$ before backward, scaling gradients by $s$. Larger scales reduce underflow
+but can cause overflow. Unscale by dividing by $s$ before gradient clipping or
+the optimiser update. A typical dynamic scaler halves $s$ and skips the update
+on nonfinite gradients, then doubles $s$ after 2,000 consecutive successful
+steps. The wider exponent range of bf16 often makes scaling unnecessary.
 
 ::: worked title="A gradient rescued by loss scaling"
 A gradient of $2 \times 10^{-8}$ is below fp16's smallest subnormal, $2^{-24} = 5.96 \times 10^{-8}$,
@@ -592,16 +613,12 @@ $$
 \mathbf{g} \leftarrow \mathbf{g}\cdot\min\left(1, \frac{c}{\lVert\mathbf{g}\rVert_2}\right).
 $$
 
-A global norm of 4.0 with $c = 1.0$ multiplies every gradient entry by 0.25 and keeps the
-direction. Log the fraction of clipped steps. Clipping should act on spikes; a run that clips most
-of its steps runs at a lower effective learning rate than its schedule says, and is hiding a
-problem.
+Leave a zero gradient unchanged. A global norm of 4.0 with $c = 1.0$ scales every entry by 0.25, preserving direction. Under plain SGD this also scales the step by 0.25. With AdamW, both moment estimates depend on the clipped gradients, so the update need not shrink by the same factor. Log the fraction of clipped steps and the distribution of pre-clipping norms.
 
 ### z-loss
 
 Cross-entropy depends only on differences between logits. For logits $\mathbf{z}$ and target $y$
-the loss is $-z_y + \log Z$ with $Z = \sum_j e^{z_j}$; adding a constant $c$ to every logit adds
-$c$ to both terms, and they cancel. Nothing in the loss pins the overall level of the logits, so it
+the loss is $-z_y + \log Z$ with $Z = \sum_j e^{z_j}$; adding a constant $c$ to every logit changes the first term by $-c$ and the second by $+c$, so the changes cancel. Nothing in the loss pins the overall level of the logits, so it
 can drift, and large logits lose precision in bf16; unstable exponential implementations can also overflow. The **z-loss** pulls
 $\log Z$ towards 0. Using $\partial\log Z/\partial z_j = e^{z_j}/Z$:
 
@@ -612,8 +629,7 @@ $$
 
 ::: worked title="What a drifted logit costs in bf16"
 A logit of 30 lies in $[16, 32)$, where the bf16 spacing is $16 \times 2^{-7} = 0.125$: logits near
-30 move in steps of 0.125, each changing a probability ratio by $e^{0.125} = 1.13$. Near 4–8 the
-spacing is $4 \times 2^{-7} = 0.031$. With $\log Z = 30$ and the coefficient $10^{-4}$, z-loss adds
+30 move in steps of 0.125, each changing a probability ratio by $e^{0.125} = 1.13$. In $[4,8)$ the spacing is $4 \times 2^{-7} = 0.03125$. With $\log Z = 30$ and the coefficient $10^{-4}$, z-loss adds
 $2 \times 10^{-4} \times 30 = 6 \times 10^{-3}$ times $\softmax(\mathbf{z})_j$ to each logit's
 gradient: a steady pull back towards $\log Z = 0$ that cross-entropy alone never applies.
 :::
@@ -708,17 +724,14 @@ A run clips 95% of its steps. What does that tell you?
 :::
 
 ::: answer
-The effective learning rate is being set by the clip threshold rather than the schedule, and
-something (the learning rate, the data, a layer) is persistently producing large gradients. Find
-it; do not raise the threshold.
+Almost every gradient exceeds the chosen threshold. Check how the loss is normalised, whether gradients are unscaled before clipping, and which batches or layers contribute most. Compare actual update norms before changing the threshold. The clipping fraction alone cannot tell us the effective AdamW step size.
 :::
 
 ## Memory accounting {#s8}
 
-Whether a configuration fits on a GPU is a calculation, not a trial. A training step needs memory
+Estimate the memory budget first, then measure the peak on the intended hardware. A training step needs memory
 for four things: the model states (weights, gradients, optimiser states), the activations kept for
-the backward pass, the logits, and the buffers around them. This section counts each for the case
-study. Units, stated once: GB means $10^9$ bytes and GiB $2^{30}$ bytes; the module uses GB and
+the backward pass, the logits, and the buffers around them. We estimate the first three and leave room for buffers. Units, stated once: GB means $10^9$ bytes and GiB $2^{30}$ bytes; the module uses GB and
 gives GiB beside a figure that recurs in other modules.
 
 ### Model states: 16 bytes per parameter
@@ -726,13 +739,11 @@ gives GiB beside a figure that recurs in other modules.
 Two derivations reach the same number. (a) bf16 mixed precision with Adam: bf16 weights 2 + bf16
 gradients 2 + fp32 master weights 4 + Adam's first moment 4 + Adam's second moment 4 = 16 bytes.
 (b) PyTorch autocast with fp32 parameters: fp32 weights 4 + fp32 gradients 4 + $\mathbf{m}$ 4 +
-$\mathbf{v}$ 4 = 16, with bf16 copies of the weights made on the fly. The variants: fp32 gradients
-or gradient-accumulation buffers add 2 (18 bytes); 8-bit optimiser states give
-2 + 2 + 4 + 1 + 1 = 10; plain SGD with momentum keeps 4 bytes of state instead of Adam's 8. The
+$\mathbf{v}$ 4 = 16, with bf16 copies of the weights made on the fly. In (a), replacing the bf16 gradient with fp32 adds 2 (18 bytes). A separate fp32 accumulation buffer kept alongside bf16 gradients adds 4 (20 bytes). With two 8-bit moments, (a) takes 2 + 2 + 4 + 1 + 1 = 10 bytes before quantisation metadata. Plain SGD with momentum keeps 4 bytes of state instead of Adam's 8. The
 ZeRO paper writes the rule as $2 + 2 + K$ with $K = 12$.
 
 ::: worked title="The case study's model states"
-$16 \times 9.551 \times 10^9 = 152.8$ GB (142.3 GiB): bf16 weights and gradients 19.1 GB each, and
+$16N/10^9 \approx 152.8$ GB (142.3 GiB): bf16 weights and gradients 19.1 GB each, and
 38.2 GB each for the fp32 master weights and the two Adam moments. No single 80 GB GPU holds it,
 before a single activation.
 :::
@@ -754,11 +765,11 @@ dropout, in bf16, per token per layer:
 | SwiGLU gate, up and their product | $3 \times 2d_{\text{ff}}$ |
 | Total | $12d + 4h_{kv} + 6d_{\text{ff}}$ |
 
-For the case study that is $12 \times 4{,}096 + 4 \times 1{,}024 + 6 \times 15{,}360 = 145{,}408$
-bytes, or $35.5d$. Implementations differ by perhaps 20%, depending on what they fuse or
-recompute; Korthikanti et al. (2023) count $34sbh$ bytes ($s$ the sequence length, $b$ the batch,
-$h$ the width) for the original GPT block, whose dropout masks and GELU give different terms and a
-similar total.
+For the case study the total is $12(4096)+4(1024)+6(15360)=145{,}408$
+bytes per token per layer, or $35.5d$. This assumes a shared projection
+input and the listed saved tensors. Fused kernels may save fewer intermediates,
+while retaining extra activation outputs or using fp32 can raise the cost.
+Small terms such as attention log-normalisers are omitted.
 
 Without FlashAttention the softmax probabilities add $2n_hT^2$ bytes per layer, more with dropout
 masks: the $T^2$ term that FlashAttention removes by recomputing them blockwise in the backward
@@ -767,9 +778,9 @@ single tensor in the step; chunked or fused cross-entropy computes the loss with
 them all.
 
 ::: worked title="Activations and logits for one 8,192-token sequence"
-Activations: $145{,}408 \times 8{,}192 \times 36 = 42.9$ GB, 1.19 GB per layer. Logits in fp32:
-$8{,}192 \times 152{,}064 \times 4 = 4.98$ GB. Without FlashAttention the bf16 attention
-probabilities alone would be $2 \times 32 \times 8{,}192^2 = 4.29$ GB per layer, 155 GB for 36
+Activations: $145{,}408(8{,}192)(36)/10^9\approx42.9$ GB, 1.19 GB per layer. Logits in fp32:
+$8{,}192(152{,}064)(4)/10^9\approx4.98$ GB. Without FlashAttention the bf16 attention
+probabilities alone would be $2(32)(8{,}192)^2/10^9\approx4.29$ GB per layer, 155 GB for 36
 layers.
 :::
 
@@ -784,14 +795,16 @@ scores and activation functions. Checkpointing a segment every $\sqrt{L}$ layers
 2016) gives $O(\sqrt{L})$ memory for the same one extra forward pass.
 
 ::: worked title="Full checkpointing for the case study"
-Stored layer inputs: $2 \times 4{,}096 \times 8{,}192 \times 36 = 2.42$ GB. One layer recomputed
+Stored layer inputs: $2(4{,}096)(8{,}192)(36)/10^9\approx2.42$ GB. One layer recomputed
 at a time: 1.19 GB. Together 3.61 GB instead of 42.9 GB, for a third more compute.
 :::
 
-The rest of the memory goes to communication buffers, temporary workspaces and allocator
-fragmentation; leave 5–10% headroom. Offloading the optimiser states to CPU memory (ZeRO-Offload)
-is a slow escape hatch. Inference, for contrast, needs only the bf16 weights, 2 bytes per
-parameter (19.1 GB for the case study), plus the KV cache ([Module 10](module_10_EN.html#s3)).
+Allow for communication buffers, temporary workspaces and fragmentation.
+A 5–10% reserve is a starting assumption to check by measurement. Moving
+optimiser states to CPU memory can save GPU capacity at the cost of transfers.
+Inference with bf16 weights requires 2 bytes per parameter (19.1 GB here)
+plus the KV cache ([Module 10](module_10_EN.html#s3)), live activations
+and runtime workspaces.
 
 ::: figure id=fig-08-12
 Memory for the case study on one 80 GB GPU as a stacked bar: bf16 weights 19.1 GB, bf16 gradients
@@ -802,10 +815,11 @@ line at 80 GB. A second bar shows the same step with full activation checkpointi
 :::
 
 ::: worked title="Lab 2's model, for scale"
-$5.8\text{M} \times 16$ bytes $= 93$ MB of model states (the lab runs in fp32 on a CPU, variant
-(b) without the bf16 copies). Its activations for a batch of $16 \times 256$ tokens, counted as
-above at 4 bytes per value, are about 0.4 GB, and its logits 67 MB. A laptop holds that easily,
-which is why [Lab 2](#lab2) can skip every technique in this section.
+For the CPU fp32 version of [Lab 2](#lab2), 5,795,072 parameters at 16 bytes
+each take about 93 MB of model states. For $16\times256$ tokens, doubling the
+bf16 saved-tensor estimate gives about 0.40 GB. The logits take 67 MB.
+An implementation materialising one fp32 attention probability tensor per
+layer would add about 0.20 GB across the six layers.
 :::
 
 ::: check
@@ -822,15 +836,16 @@ Why does activation checkpointing cost about a third more compute rather than do
 :::
 
 ::: answer
-Only the forward pass is repeated: $2N$ of the $6N$ FLOPs per token, so training costs $8N$
-instead of $6N$.
+Approximate the backward pass as twice the forward cost. Repeating one
+forward pass takes the total from three to four forward equivalents, or
+from $6N$ to $8N$ per token in the weight-only shortcut. Checkpointing
+just the transformer blocks can cost less if the output head is not repeated.
 :::
 
 ## Data parallelism, ZeRO and FSDP {#s9}
 
-The case study's 152.8 GB of model states fit no GPU, and the 84,500 GPU-hours of the 2T-token
-plan must be spent in weeks, not years. Both problems are solved by spreading one model's training
-over many GPUs. This section does it the simplest way, by replicating or sharding the model
+The case study's 152.8 GB of model states exceed one 80 GB allocation, and the 84,500 GPU-hours of the 2T-token
+plan must be spent in weeks, not years. Parallelism can address both constraints. This section does it the simplest way, by replicating or sharding the model
 states; [Section 10](#s10) splits the layers themselves.
 
 ### Data parallelism and the ring all-reduce
@@ -843,7 +858,7 @@ In **data parallelism** every GPU holds the whole model and processes a slice of
 batch. The gradients are averaged across GPUs by an **all-reduce** before the update, so the
 weights stay identical everywhere. Its limit is that every GPU needs the whole model.
 
-The all-reduce is usually a ring. Arrange the $N_d$ GPUs in a ring and split the buffer of $S$
+Consider a ring implementation. Arrange the $N_d$ GPUs in a ring and split the buffer of $S$
 bytes into $N_d$ chunks. In the **reduce-scatter** phase, at each of $N_d - 1$ steps every GPU
 sends one chunk of $S/N_d$ bytes to its neighbour and adds the chunk it receives to its own copy;
 each GPU forwards the chunk it has just added to, so after $N_d - 1$ steps each holds one chunk
@@ -854,10 +869,12 @@ $$
 2(N_d - 1)\,\frac{S}{N_d} = \frac{2(N_d - 1)}{N_d}\,S \;\longrightarrow\; 2S \quad (N_d \to \infty).
 $$
 
-All links work at once, so with per-GPU link bandwidth $\mathrm{BW}$ the time is about
-$2S/\mathrm{BW}$, almost independent of the number of GPUs; only the number of steps, and with it
-the latency, grows with $N_d$. Frameworks split the gradients into buckets and reduce each bucket
-as soon as the backward pass has produced it, hiding most of the time behind computation.
+For a full-duplex ring with one-way rate $\mathrm{BW}$ per GPU and latency
+$\alpha$ per round, a simple estimate is
+$2(N_d-1)\alpha+2(N_d-1)S/(N_d\,\mathrm{BW})$. The bandwidth term approaches
+$2S/\mathrm{BW}$, while latency grows with the number of rounds. Frameworks
+can reduce buckets of gradients as soon as they are ready, overlapping
+some communication with backward computation.
 
 ::: figure id=fig-08-14
 Four-GPU ring all-reduce. The reduce-scatter table identifies the received
@@ -866,16 +883,21 @@ table lists fully summed chunks known after each of three steps. Every GPU
 sends six quarter-sized chunks, totalling $1.5S$ bytes for an $S$-byte gradient.
 :::
 
-The bandwidths to reason with (typical as of 2026): inside an 8-GPU H100 node, NVLink gives about
-450 GB/s per direction per GPU (900 GB/s both ways); between nodes, InfiniBand or RoCE gives about
-50 GB/s per GPU (400 Gb/s). The factor of nine between them shapes every layout.
+Assume 450 GB/s in each direction per GPU within an eight-GPU node
+(900 GB/s bidirectional aggregate) and 50 GB/s per GPU between nodes
+(400 Gb/s). These are illustrative rates. An individual peer connection
+or a contended collective may achieve less than aggregate injection bandwidth.
 
 ::: worked title="The gradient all-reduce for plain data parallelism"
-The case study's bf16 gradients are $S = 2 \times 9.551 \times 10^9 = 19.1$ GB. Inside one node
-($N_d = 8$) each GPU sends $2 \times 7/8 \times 19.1 = 33.4$ GB, 0.074 s at 450 GB/s. Across 80
-GPUs at 50 GB/s each sends $2 \times 79/80 \times 19.1 = 37.7$ GB, 0.75 s, against about 7.5 s of
-compute per optimiser step in the 2T-token plan ([Section 10](#s10)). The communication could be
-hidden; the memory could not, since every GPU would need all 152.8 GB.
+The case study's bf16 gradients occupy $S=2N\approx19.1\times10^9$ bytes.
+With $N_d=8$, each GPU sends about 33.4 GB and receives the same volume.
+Ignoring latency gives 0.074 s at 450 GB/s. For a flat 80-GPU ring limited
+to 50 GB/s each GPU sends 37.7 GB, taking about 0.75 s. For scale, the
+target step time is $60{,}815{,}007{,}744(3{,}932{,}160)/(80\times4\times10^{14})\approx7.47$
+seconds ([Section 6](#s6), [Section 10](#s10)). That target uses sustained useful throughput.
+The isolated transfer estimate tells us neither the exposed time nor how
+much to add to that target. Replication would in any event require 152.8 GB
+of model states per GPU.
 :::
 
 ### ZeRO: sharding the model states
@@ -891,13 +913,16 @@ of optimiser state per parameter, each stage shards one more part of the 16 byte
 | ZeRO-2 | and gradients | $2N + 14N/N_d$ | 35.8 GB |
 | ZeRO-3 | and weights | $16N/N_d$ | 19.1 GB |
 
-On 80 GPUs ZeRO-3 needs 1.9 GB per GPU. The communication follows from what each GPU owns. In
-stages 1 and 2 a GPU updates only its $1/N_d$ of the parameters, so the gradients are
-reduce-scattered (each GPU receives the sum for its shard) and the updated bf16 weights are
-all-gathered: $N + N = 2N$ elements per step, exactly what the data-parallel all-reduce moves.
-Stage 3 also shards the weights, so each layer's weights must be all-gathered before the forward
-pass and again before the backward pass, plus the gradient reduce-scatter: $3N$, 1.5 times data
-parallelism.
+On 80 GPUs ZeRO-3 needs about 1.9 GB of permanent model states per GPU.
+For communication use the [ZeRO paper's](https://arxiv.org/pdf/1910.02054)
+idealised schedule with one micro-batch and equally sized weight and gradient
+elements. A ring reduce-scatter or all-gather of $N$ elements sends
+$R=N(N_d-1)/N_d$ elements per GPU. Stages 1 and 2 can reduce-scatter gradients
+to the updating ranks and all-gather updated weights, sending $2R$ in total,
+as in an ordinary all-reduce. With stage 3 and immediate resharding, gather
+each layer before forward and again before backward, then reduce-scatter
+its gradients. This sends $3R$ elements, 1.5 times as many. Accumulating
+multiple micro-batches changes how often these operations run.
 
 ::: worked title="Which stages fit on one 8 × 80 GB node"
 Add one 8,192-token sequence per GPU from [Section 8](#s8): 42.9 GB of activations (3.61 GB with
@@ -907,7 +932,9 @@ full checkpointing) and 4.98 GB of logits.
 - ZeRO-2: $35.8 + 42.9 + 5.0 = 83.7$ GB, which does not fit; with full checkpointing, 44.4 GB.
 - ZeRO-1: 100.4 GB without checkpointing, 61.1 GB with it.
 
-Without checkpointing only ZeRO-3 fits; with it, ZeRO-1 and ZeRO-2 fit too.
+Only ZeRO-3 passes this estimate without checkpointing. With checkpointing,
+ZeRO-1 and ZeRO-2 also pass. The subtotals exclude temporary gathers,
+communication buffers and allocator overhead. Measure peak usage before launch.
 :::
 
 ::: figure id=fig-08-13
@@ -919,19 +946,21 @@ allowances. Stage 3 passes the simplified bound without checkpointing.
 
 ### FSDP and hybrid sharding
 
-**FSDP** (fully sharded data parallel) is PyTorch's implementation of stage 3. The model is
+[PyTorch FSDP](https://docs.pytorch.org/docs/2.9/fsdp.html) (fully sharded data parallel) supports stage-3-style full sharding. The model is
 wrapped in units, typically one transformer block each; each unit's weights are all-gathered just
 before use and freed after it, and prefetching starts the next unit's gather while the current
-unit computes. The trap is gradient accumulation: by default every micro-batch gathers the weights
+unit computes. The trap is gradient accumulation: with full resharding and synchronisation, each micro-batch gathers the weights
 twice and reduce-scatters its gradients, so the communication of a step grows with the number of
 micro-batches. Skipping the reduce-scatter until the last micro-batch keeps an unsharded gradient
 on every GPU, and keeping the weights gathered between micro-batches keeps an unsharded copy of
 them: either costs the memory sharding was meant to save.
 
-**Hybrid sharding (HSDP)** shards within a node, over NVLink, and replicates across nodes: each
-GPU's shard of the gradients is all-reduced with its counterparts in the other nodes once per
-optimiser step, and the frequent gathers never leave the node. [Section 10](#s10) shows why this
-is the layout the case study's plan uses.
+**Hybrid sharding (HSDP)** can shard within a node and replicate across
+nodes. Weight gathers then stay local. Corresponding gradient shards must
+still be reduced across nodes. Synchronising them once per optimiser step
+requires deferring that exchange during accumulation. Check the implementation's
+memory and synchronisation policy. [Section 10](#s10) compares this candidate
+with other layouts.
 
 ### The global batch
 
@@ -957,8 +986,9 @@ Why does ring all-reduce traffic per GPU hardly grow with the number of GPUs?
 :::
 
 ::: answer
-Each GPU sends $2(N_d - 1)/N_d$ of the buffer, which approaches $2S$: more GPUs mean more steps of
-smaller chunks, not more bytes per GPU.
+Each GPU sends $2S(N_d-1)/N_d$ bytes. The volume grows towards $2S$ because
+each round sends a smaller chunk. The number of rounds still grows, so
+latency can matter even when the byte count changes little.
 :::
 
 ::: check
@@ -966,6 +996,8 @@ What does ZeRO-3 pay for its $1/N_d$ memory?
 :::
 
 ::: answer
-An extra all-gather of the weights in the backward pass, $3N$ elements per step against data
-parallelism's $2N$ (1.5 times), and a per-layer wait for the gather unless it is prefetched.
+Resharding after forward requires another weight gather before backward.
+For one micro-batch, the per-GPU ring send volume rises from $2R$ to $3R$
+elements, with $R=N(N_d-1)/N_d$. That is 1.5 times as much at equal precision.
+A gather can also stall a layer unless overlapped with computation.
 :::

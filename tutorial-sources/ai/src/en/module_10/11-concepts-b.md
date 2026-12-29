@@ -250,9 +250,7 @@ warm: about 3.8 times less work, not exactly four, because of prefix attention.
 
 Ideal shared-prefix storage consumes 0.442368 GB once. Each full request then
 has 3,000 private positions, also 0.442368 GB. Thus
-$\lfloor(16-0.442368)/0.442368\rfloor=35$ fit instead of 18. A 16-token-block
-engine reuses only 2,992 of the 3,000 positions as full blocks; its small boundary
-overhead should be included in an implementation-specific budget.
+$\lfloor(16-0.442368)/0.442368\rfloor=35$ fit instead of 18. With 16-token blocks, only 2,992 of the 3,000 positions lie in complete reusable blocks. Each request stores the other eight privately.
 
 :::
 

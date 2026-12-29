@@ -1,19 +1,18 @@
 ## The learning problem {#s1}
 
-An engineer has a function in mind and cannot write it down. The sag of a scaffold as a function
-of its material and geometry can be computed by a solver, but the solver took a person-year to
-build. The probability that a hazard is controllable, as a function of the situation, cannot be
-computed at all; it is estimated by people. **Machine learning** is the practice of obtaining
-such a function from examples of its inputs and outputs, when the examples are cheaper than the
-theory.
+Suppose an engineer needs to estimate the sag of a scaffold from its material and geometry.
+A numerical solver can do the calculation, but running it for every candidate design may be
+expensive. The engineer already has inputs and results for thousands of designs. **Machine
+learning** offers a way to fit a function to those examples and test how well it predicts
+the solver's output for new designs.
 
-Formally, there is an unknown function $f^\ast$ and a data distribution $P$ over pairs
-$(\mathbf{x}, y)$ of inputs $\mathbf{x} \in \R^d$ and outputs $y$. The function $f^\ast$ is the
-best possible prediction of $y$ from $\mathbf{x}$; the outputs scatter around it because the
-inputs do not determine them completely. We see a sample
-$\mathcal{D} = \{(\mathbf{x}_i, y_i)\}_{i=1}^{N}$ drawn from $P$, and we want a function $f$ that
-predicts $y$ from $\mathbf{x}$ well **on inputs we have not seen**. The last clause is the whole
-subject. Predicting the examples we already have is a lookup table.
+Consider a distribution $P$ over pairs $(\mathbf{x}, y)$ of inputs $\mathbf{x} \in \R^d$
+and outputs $y$. For a chosen measure of error, let $f^\ast$ be an optimal predictor of
+$y$ from $\mathbf{x}$. With squared error it is the conditional mean, assuming finite
+second moments. Different outputs can occur at the same input. We see a sample
+$\mathcal{D} = \{(\mathbf{x}_i, y_i)\}_{i=1}^{N}$ drawn from $P$, and want a function $f$
+that predicts $y$ from $\mathbf{x}$ well **on inputs we have not seen**. Memorising the
+training examples alone gives us no such guarantee.
 
 ### Expected risk and empirical risk
 
@@ -32,18 +31,20 @@ $$
 \mathcal{L}(\theta) = \frac{1}{N}\sum_{i=1}^{N} \ell\big(f_\theta(\mathbf{x}_i), y_i\big).
 $$
 
-For parameters fixed before the sample is drawn, $\mathcal{L}(\theta)$ is an unbiased estimate of
-$R(f_\theta)$: each term has expectation $R(f_\theta)$. Fitting destroys that property. The
-optimiser chooses $\hat\theta$ to make $\mathcal{L}$ small on these $N$ examples, noise included,
-so the training loss at $\hat\theta$ is **biased low**. For an optimiser that finds the minimum
-the argument takes three steps. Write $R(\theta)$ for $R(f_\theta)$ and let $\theta^\circ$
-minimise it over the model family. Then $\mathcal{L}(\hat\theta) \le \mathcal{L}(\theta^\circ)$
-for every sample, because $\hat\theta$ minimises $\mathcal{L}$;
-$\E[\mathcal{L}(\theta^\circ)] = R(\theta^\circ)$, because $\theta^\circ$ does not depend on the
-sample; and $R(\theta^\circ) \le R(\hat\theta)$, because $\theta^\circ$ is the best. Chained:
+For parameters fixed before sampling, $\mathcal{L}(\theta)$ is unbiased for $R(f_\theta)$
+because every summand has expectation $R(f_\theta)$. A fitted parameter $\hat\theta$
+depends on the sample. Suppose it minimises $\mathcal{L}$ on these $N$ examples. Then the
+training loss at $\hat\theta$ is **optimistic on average**, with equality possible.
+Write $R(\theta)$ for $R(f_\theta)$ and let $\theta^\circ$ minimise it over the model family.
+For every sample, $\mathcal{L}(\hat\theta) \le \mathcal{L}(\theta^\circ)$ because
+$\hat\theta$ minimises $\mathcal{L}$. Also,
+$\E[\mathcal{L}(\theta^\circ)] = R(\theta^\circ)$ because $\theta^\circ$ is fixed, and
+$R(\theta^\circ) \le R(\hat\theta)$ by optimality. Taking expectations gives
 
 $$
-\E\big[\mathcal{L}(\hat\theta)\big] \;\le\; R(\theta^\circ) \;\le\; \E\big[R(\hat\theta)\big].
+\E\big[\mathcal{L}(\hat\theta)\big]
+\;\le\; R(\theta^\circ)
+\;\le\; \E\big[R(\hat\theta)\big].
 $$
 
 The gap between the training loss and the expected risk is the subject of [Section 8](#s8),
@@ -53,7 +54,7 @@ estimates the expected risk without fooling yourself.
 ### Three settings
 
 - **Supervised learning.** $y$ is given for every example: **regression** when $y$ is
-  continuous, **classification** when it is one of $K$ labels. Most of this series.
+  continuous, **classification** when $y$ is one of $K$ labels. These settings cover most of the series.
 - **Unsupervised learning.** No $y$. The task is to find structure: clusters, low-dimensional
   coordinates, densities. k-means and principal component analysis appear in
   [Section 11](#s11); the neural forms are in [Module 05](module_05_EN.html).
@@ -191,7 +192,9 @@ Expand the squared norm as an inner product:
 
 $$
 \|\mathbf{X}\mathbf{w} - \mathbf{y}\|^2 = (\mathbf{X}\mathbf{w} - \mathbf{y})^\top(\mathbf{X}\mathbf{w} - \mathbf{y})
-= \mathbf{w}^\top\mathbf{X}^\top\mathbf{X}\mathbf{w} - 2\,\mathbf{y}^\top\mathbf{X}\mathbf{w} + \mathbf{y}^\top\mathbf{y}.
+= \mathbf{w}^\top\mathbf{X}^\top\mathbf{X}\mathbf{w}
+- 2\,\mathbf{y}^\top\mathbf{X}\mathbf{w}
++ \mathbf{y}^\top\mathbf{y}.
 $$
 
 The two cross terms $\mathbf{w}^\top\mathbf{X}^\top\mathbf{y}$ and $\mathbf{y}^\top\mathbf{X}\mathbf{w}$
@@ -204,7 +207,8 @@ $\nabla_{\mathbf{w}}(\mathbf{c}^\top\mathbf{w}) = \mathbf{c}$. With
 $\mathbf{A} = \mathbf{X}^\top\mathbf{X}$ and $\mathbf{c} = \mathbf{X}^\top\mathbf{y}$,
 
 $$
-\nabla_{\mathbf{w}}\mathcal{L} = \frac{1}{N}\big(2\mathbf{X}^\top\mathbf{X}\mathbf{w} - 2\mathbf{X}^\top\mathbf{y}\big)
+\nabla_{\mathbf{w}}\mathcal{L} = \frac{1}{N}\big(2\mathbf{X}^\top\mathbf{X}\mathbf{w}
+- 2\mathbf{X}^\top\mathbf{y}\big)
 = \frac{2}{N}\mathbf{X}^\top(\mathbf{X}\mathbf{w} - \mathbf{y}).
 $$
 
@@ -237,15 +241,15 @@ parameters. The formula is for reading; how to compute $\mathbf{w}^\ast$ comes b
 ### The geometry: an orthogonal projection
 
 As $\mathbf{w}$ varies, $\mathbf{X}\mathbf{w}$, a linear combination of the columns of
-$\mathbf{X}$, sweeps out the **column space** of $\mathbf{X}$, a subspace of dimension $d + 1$
-inside $\R^N$. Least squares picks the point of that subspace closest to $\mathbf{y}$. With the
+$\mathbf{X}$, sweeps out the **column space** of $\mathbf{X}$, a subspace of $\R^N$ with dimension
+$\operatorname{rank}(\mathbf{X})$. For full column rank this is $d + 1$. Least squares picks the point of that subspace closest to $\mathbf{y}$. With the
 residual $\mathbf{r} = \mathbf{y} - \mathbf{X}\mathbf{w}^\ast$, the normal equations read
 
 $$
-\mathbf{X}^\top\mathbf{r} = \mathbf{0}:
+\mathbf{X}^\top\mathbf{r} = \mathbf{0}.
 $$
 
-each column of $\mathbf{X}$ has zero inner product with the residual. The residual is
+Each column of $\mathbf{X}$ has zero inner product with the residual. The residual is
 perpendicular, or *normal*, to the column space, which is where the equations get their name, and
 $\hat{\mathbf{y}} = \mathbf{X}\mathbf{w}^\ast$ is the **orthogonal projection** of $\mathbf{y}$
 onto it: the foot of the perpendicular from $\mathbf{y}$, which is the closest point
@@ -260,7 +264,7 @@ is a dashed segment that meets the plane at a right angle. $\mathbf{X}^\top\math
 are the normal equations.
 :::
 
-The projection is linear: $\hat{\mathbf{y}} = \mathbf{P}\mathbf{y}$ with
+With full column rank we can write the linear projection as $\hat{\mathbf{y}} = \mathbf{P}\mathbf{y}$ with
 
 $$
 \mathbf{P} = \mathbf{X}(\mathbf{X}^\top\mathbf{X})^{-1}\mathbf{X}^\top,
@@ -286,11 +290,11 @@ Pythagoras gives
 $$
 \underbrace{\|\mathbf{y} - \bar y\mathbf{1}\|^2}_{\text{TSS}}
 = \underbrace{\|\hat{\mathbf{y}} - \bar y\mathbf{1}\|^2}_{\text{ESS}}
-+ \underbrace{\|\mathbf{r}\|^2}_{\text{RSS}}:
++ \underbrace{\|\mathbf{r}\|^2}_{\text{RSS}}.
 $$
 
-the total sum of squares is the explained plus the residual sum of squares. It defines the
-**coefficient of determination**
+The total sum of squares is the explained plus the residual sum of squares.
+For a nonconstant response this gives the **coefficient of determination**
 
 $$
 R^2 = 1 - \frac{\text{RSS}}{\text{TSS}} = \frac{\text{ESS}}{\text{TSS}},
@@ -443,7 +447,7 @@ freedom following it; [Section 5](#s5) derives the correction.
 
 The term $0.1\cdot\mathcal{N}(0, 1)$ in the data is the **irreducible error**: no function of
 $\mathbf{x}$ predicts it, so no model can bring the expected squared error on new data below its
-variance, 0.01. A residual RMS equal to the noise level says that nothing recoverable is left. A
+variance, 0.01. A matching training RMS alone cannot rule out remaining predictable structure. A
 model whose training residuals fall well below the noise level is fitting the noise, which new
 data will not share. That is the first appearance of the central problem of
 [Section 8](#s8).
@@ -505,14 +509,19 @@ Put $\mathbf{w} = \mathbf{w}^\ast + \mathbf{e}$ in the loss and expand:
 $$
 \begin{aligned}
 N\mathcal{L}(\mathbf{w}^\ast + \mathbf{e}) &= \|(\mathbf{X}\mathbf{w}^\ast - \mathbf{y}) + \mathbf{X}\mathbf{e}\|^2 \\
-&= \|\mathbf{X}\mathbf{w}^\ast - \mathbf{y}\|^2 + 2\,\mathbf{e}^\top\mathbf{X}^\top(\mathbf{X}\mathbf{w}^\ast - \mathbf{y}) + \mathbf{e}^\top\mathbf{X}^\top\mathbf{X}\mathbf{e}.
+&= \|\mathbf{X}\mathbf{w}^\ast - \mathbf{y}\|^2
++ 2\,\mathbf{e}^\top\mathbf{X}^\top
+(\mathbf{X}\mathbf{w}^\ast - \mathbf{y})
++ \mathbf{e}^\top\mathbf{X}^\top\mathbf{X}\mathbf{e}.
 \end{aligned}
 $$
 
 The middle term vanishes by the normal equations. Dividing by $N$,
 
 $$
-\mathcal{L}(\mathbf{w}) = \mathcal{L}(\mathbf{w}^\ast) + \tfrac{1}{2}(\mathbf{w} - \mathbf{w}^\ast)^\top\mathbf{H}\,(\mathbf{w} - \mathbf{w}^\ast), \tag{3.1}
+\mathcal{L}(\mathbf{w}) = \mathcal{L}(\mathbf{w}^\ast)
++ \tfrac{1}{2}(\mathbf{w} - \mathbf{w}^\ast)^\top
+\mathbf{H}\,(\mathbf{w} - \mathbf{w}^\ast), \tag{3.1}
 $$
 
 and its gradient is $\nabla\mathcal{L}(\mathbf{w}) = \mathbf{H}(\mathbf{w} - \mathbf{w}^\ast)$. The
@@ -550,7 +559,7 @@ $$
 Follow the factor $1 - \eta\lambda_{\max}$ of the steepest direction as $\eta$ grows (Figure 1.4
 shows the first, third and fifth regimes on one problem):
 
-- $\eta < 1/\lambda_{\max}$: every factor lies between 0 and 1, and every component shrinks
+- $0 < \eta < 1/\lambda_{\max}$: every factor lies between 0 and 1, and every component shrinks
   monotonically, without changing sign.
 - $\eta = 1/\lambda_{\max}$: the steepest factor is 0, and that component is solved in one step.
 - $1/\lambda_{\max} < \eta < 2/\lambda_{\max}$: the steepest factor is negative, between −1 and 0.
@@ -576,38 +585,46 @@ diverges. The legend gives each $\eta$ with its two factors.
 
 ### Speed
 
-Stability is set by the steepest direction; speed is set by the flattest. The error norm shrinks
-per step by at most $\rho(\eta) = \max_i|1 - \eta\lambda_i|$, the largest factor in absolute value
-(the rotation $\mathbf{Q}$ preserves norms). Since $|1 - \eta\lambda|$ is a V in $\lambda$, its
-largest value over the eigenvalues is at one of the two ends:
-$\rho = \max(|1 - \eta\lambda_{\min}|, |1 - \eta\lambda_{\max}|)$. Raising $\eta$ shrinks the first
-term and, beyond $1/\lambda_{\max}$, grows the second. The best fixed step makes them equal:
+The steepest direction limits stability. Which direction limits speed depends on the step.
+The error norm after one step is at most $\rho(\eta) = \max_i|1 - \eta\lambda_i|$ times
+its previous value because the orthogonal transformation $\mathbf{Q}$ preserves norms.
+The V-shaped function $|1 - \eta\lambda|$ of $\lambda$ reaches its maximum over the
+eigenvalues at an endpoint, so
+$\rho = \max(|1 - \eta\lambda_{\min}|, |1 - \eta\lambda_{\max}|)$.
+Between $1/\lambda_{\max}$ and $1/\lambda_{\min}$ the first term decreases as
+$\eta$ increases, while the second increases. The best fixed step for the worst-case
+error makes the two terms equal.
 
 $$
 1 - \eta\lambda_{\min} = \eta\lambda_{\max} - 1
 \;\;\Rightarrow\;\; \eta^\ast = \frac{2}{\lambda_{\max} + \lambda_{\min}},
-\qquad \rho^\ast = 1 - \frac{2\lambda_{\min}}{\lambda_{\max} + \lambda_{\min}} = \frac{\kappa - 1}{\kappa + 1},
+\qquad \rho^\ast = 1 - \frac{2\lambda_{\min}}{\lambda_{\max} + \lambda_{\min}}
+= \frac{\kappa - 1}{\kappa + 1},
 $$
 
 where $\kappa = \lambda_{\max}/\lambda_{\min}$ is the **condition number** of $\mathbf{H}$ (for
 $\mathbf{H} \propto \mathbf{X}^\top\mathbf{X}$ it is $\kappa(\mathbf{X})^2$ in the notation of
-Section 2). Reducing the error by a factor $\epsilon$ takes $\rho^t \le \epsilon$, that is
+Section 2). Let $0 < \epsilon < 1$. At the optimal step with $\kappa>1$,
+the smallest integer step count guaranteeing $(\rho^\ast)^t \le \epsilon$ is
 
 $$
-t = \frac{\ln(1/\epsilon)}{-\ln\rho} \;\approx\; \frac{\kappa}{2}\,\ln\frac{1}{\epsilon}
-\quad\text{for large } \kappa,
+t_{\min} = \left\lceil\frac{\ln(1/\epsilon)}{-\ln\rho^\ast}\right\rceil
+\;\approx\; \frac{\kappa}{2}\,\ln\frac{1}{\epsilon}
+\qquad (\kappa \gg 1).
 $$
 
-using $-\ln\rho^\ast = \ln(1 + 1/\kappa) - \ln(1 - 1/\kappa) \approx 2/\kappa$. By (3.1) the excess
-loss is quadratic in the error, so it shrinks as $\rho^{2t}$. Even at the best fixed step, the
-number of steps grows in proportion to $\kappa$: that is the cost of ill-conditioning.
-[Module 02, Section 7](module_02_EN.html#s7) shows how momentum reduces it to about
-$\sqrt{\kappa}$.
+The approximation uses $-\ln\rho^\ast = \ln(1 + 1/\kappa) - \ln(1 - 1/\kappa) \approx 2/\kappa$.
+If $\kappa=1$, the optimal step solves the problem in one update. By (3.1) the excess
+loss weights the squared error in each eigendirection, so the worst-case fraction remaining
+after $t$ steps is $\rho^{2t}$. Even at the best fixed step, the worst-case step count
+for a fixed reduction grows in proportion to $\kappa$ for large $\kappa$.
+[Module 02, Section 7](module_02_EN.html#s7) shows how momentum reduces this dependence
+to about $\sqrt{\kappa}$.
 
 ::: worked title="Four step sizes on a diagonal Hessian"
 Take $\mathbf{H} = \operatorname{diag}(1, 10)$: $\lambda_{\min} = 1$, $\lambda_{\max} = 10$,
-$\kappa = 10$, and stability needs $\eta < 2/10 = 0.2$. Count the steps that reduce the error by
-$10^6$, $t = \ln(10^6)/(-\ln\rho) = 13.82/(-\ln\rho)$, rounded up:
+$\kappa = 10$, and stability needs $0<\eta < 2/10 = 0.2$. Count the steps that reduce the error by
+$10^6$, $\ln(10^6)/(-\ln\rho) \approx 13.82/(-\ln\rho)$, rounded up:
 
 | $\eta$ | flat factor $1 - \eta$ | steep factor $1 - 10\eta$ | $\rho$ | steps |
 |---|---|---|---|---|
@@ -653,7 +670,9 @@ it: subtract the mean and the matrix becomes the identity.
 
 **Correlation.** Two standardised features with correlation $r$ give the correlation matrix
 $\begin{bmatrix} 1 & r \\ r & 1 \end{bmatrix}$, whose eigenvalues are $1 + r$ along $(1, 1)$ and
-$1 - r$ along $(1, -1)$, so $\kappa = (1 + r)/(1 - r)$: 19 at $r = 0.9$ and 199 at $r = 0.99$.
+$1 - r$ along $(1, -1)$, so for $\lvert r\rvert<1$,
+$\kappa = (1 + \lvert r\rvert)/(1 - \lvert r\rvert)$. It is 19 at $r = 0.9$ and 199
+at $r = 0.99$. Perfect correlation of either sign makes the matrix singular.
 Standardisation fixes units; it does not fix correlation.
 
 The remedy for units and offsets is to **standardise** each feature, $x'_j = (x_j - \mu_j)/s_j$,
@@ -703,13 +722,15 @@ crawls. Then keep $\eta = 1.8$ and raise $\kappa$ from 20 to 1000: the step coun
 :::
 
 ::: check
-With $\mathbf{H} = \operatorname{diag}(2, 200)$, what is the largest stable learning rate, and
-which coordinate limits the speed?
+For $\mathbf{H} = \operatorname{diag}(2, 200)$, what is the stability interval? Which
+coordinate limits speed at the midpoint of that interval?
 :::
 
 ::: answer
-$\eta < 2/200 = 0.01$. Even at that limit the $\lambda = 2$ coordinate keeps a fraction
-$1 - 0.01\cdot2 = 0.98$ of its error per step, so it sets the pace: $\kappa = 100$.
+$0 < \eta < 2/200 = 0.01$. At $\eta = 0.005$ the steep component vanishes in one step.
+The $\lambda = 2$ component retains $1 - 0.005\cdot2 = 0.99$ of its error each step,
+so it sets the worst-case pace. At the excluded endpoint 0.01 the steep component flips
+sign without shrinking.
 :::
 
 ::: check
@@ -742,8 +763,7 @@ $$
 \mathbf{g}_{\mathcal{B}} = \frac{1}{B}\sum_{i\in\mathcal{B}}\nabla_\theta\,\ell_i(\theta),
 $$
 
-where $\ell_i(\theta) = \ell(f_\theta(\mathbf{x}_i), y_i)$. $B = N$ is the full-batch gradient
-descent of [Section 3](#s3); $B = 1$ is SGD in its original form.
+where $\ell_i(\theta) = \ell(f_\theta(\mathbf{x}_i), y_i)$. Using each example once in a single batch of size $B = N$ gives full-batch gradient descent of [Section 3](#s3); $B = 1$ is SGD in its original form.
 
 ### Unbiased, with variance falling as 1/B
 
@@ -752,7 +772,9 @@ drawn gradient $\nabla\ell_{i_k}$ is then a random vector with mean
 $\frac{1}{N}\sum_i\nabla\ell_i = \nabla\mathcal{L}$ and covariance
 
 $$
-\boldsymbol{\Sigma}_g = \frac{1}{N}\sum_{i=1}^{N}\big(\nabla\ell_i - \nabla\mathcal{L}\big)\big(\nabla\ell_i - \nabla\mathcal{L}\big)^\top,
+\boldsymbol{\Sigma}_g = \frac{1}{N}\sum_{i=1}^{N}
+\big(\nabla\ell_i - \nabla\mathcal{L}\big)
+\big(\nabla\ell_i - \nabla\mathcal{L}\big)^\top,
 $$
 
 the spread of the per-example gradients. Linearity of expectation gives
@@ -763,10 +785,10 @@ $$
 \operatorname{Cov}(\mathbf{g}_{\mathcal{B}}) = \frac{1}{B^2}\cdot B\,\boldsymbol{\Sigma}_g = \frac{\boldsymbol{\Sigma}_g}{B}.
 $$
 
-A batch four times larger halves the noise's standard deviation at four times the cost. Sampling
-without replacement, as a shuffled pass through the data does, multiplies the covariance by
-$(N - B)/(N - 1)$: slightly less, and exactly zero at $B = N$, where the batch is the whole
-dataset.
+Quadrupling $B$ halves the noise standard deviation with independent draws. For a fixed
+parameter and a uniformly chosen batch without replacement from $N>1$ examples,
+multiply the covariance by $(N - B)/(N - 1)$. It vanishes at $B = N$.
+Successive batches from a shuffled epoch are dependent.
 
 One pass over the data, an **epoch**, is $\lceil N/B\rceil$ updates instead of one, each costing
 about $Bd$ operations for a linear model instead of $Nd$. Far from the minimum the per-example
@@ -802,14 +824,13 @@ print(np.round(w, 3), f"excess loss {excess:.1e}")
 [ 1.489 -2.016  0.507  0.688] excess loss 1.3e-04
 ```
 
-After 350 updates the weights are close to the least-squares solution but not on it, and more
-epochs at the same step would not bring them closer. The reason is the subject of the rest of
+After 350 updates the weights are close to the least-squares solution but not on it, and further epochs at the same step give no guarantee of getting closer. The reason is the subject of the rest of
 this section.
 
 ### The noise floor
 
-At the minimum the full gradient is zero, but the per-example gradients are not, so the
-mini-batch gradient is not zero either and the iterate keeps moving. Take a one-dimensional
+At the minimum the full gradient is zero, but per-example gradients can differ from zero.
+A mini-batch update can therefore move the iterate away again. Take a one-dimensional
 quadratic, $\mathcal{L}(\theta) = \mathcal{L}(\theta^\ast) + \frac{1}{2}\lambda(\theta - \theta^\ast)^2$,
 and model the mini-batch gradient as the true gradient $\lambda(\theta - \theta^\ast)$ plus noise
 $\xi_t$, drawn afresh at each step, with mean zero and variance $s^2/B$, where $s^2$ is the
@@ -833,12 +854,13 @@ $V = (1 - \eta\lambda)^2V + \eta^2s^2/B$. Using $1 - (1 - \eta\lambda)^2 = \eta\
 
 $$
 V = \frac{\eta\,s^2}{B\lambda(2 - \eta\lambda)} \;\approx\; \frac{\eta\,s^2}{2B\lambda}
-\quad\text{for } \eta\lambda \ll 1. \tag{4.1}
+\qquad(\eta\lambda \ll 1). \tag{4.1}
 $$
 
-A constant step does not converge. The iterate hovers around $\theta^\ast$ with variance $V$, and
-the expected excess loss is $\frac{1}{2}\lambda V = \eta s^2/\big(2B(2 - \eta\lambda)\big)$: a
-**noise floor** proportional to $\eta/B$.
+With persistent noise and a stable constant step, the mean approaches $\theta^\ast$ but
+the variance tends to $V>0$. The limiting expected excess loss is
+$\frac{1}{2}\lambda V = \eta s^2/\big(2B(2 - \eta\lambda)\big)$.
+This **noise floor** is approximately proportional to $\eta/B$ for small steps.
 
 ::: worked title="The floor in numbers"
 Take $\lambda = 1$ and $s^2 = 1$. With $B = 1$ and $\eta = 0.1$,
@@ -852,9 +874,9 @@ the cost per update.
 
 ### Getting below the floor
 
-There are two ways down. Enlarge the batch, which divides the floor by $B$ at a proportional cost
-per update; or let the step decay. Robbins and Monro (1951) gave the conditions on a schedule
-$\eta_t$ under which the iterate converges:
+In this noisy quadratic model, increasing $B$ lowers the floor at a proportional cost per
+update. Alternatively, decay the step. For this model the following Robbins–Monro (1951)
+conditions on positive steps $\eta_t$ suffice for convergence.
 
 $$
 \sum_{t=0}^{\infty}\eta_t = \infty, \qquad \sum_{t=0}^{\infty}\eta_t^2 < \infty.
@@ -875,8 +897,8 @@ $\eta = 0.5$ and 0.0681 at $\eta = 1.0$.
 ::: worked title="Lab 1's floors, measured and predicted"
 For least squares the per-example gradient at the optimum is
 $2\mathbf{x}_i(\mathbf{x}_i^\top\mathbf{w}^\ast - y_i) = -2\mathbf{x}_ir_i$, with $r_i$ the
-residual. If the residuals are independent of the inputs and have variance $\sigma^2$, its
-covariance is $4\sigma^2\cdot\frac{1}{N}\mathbf{X}^\top\mathbf{X} = 2\sigma^2\mathbf{H}$: along the
+residual. For a rough prediction, replace the squared residual in each gradient outer product by
+the same variance $\sigma^2$. The approximate covariance is $4\sigma^2\cdot\frac{1}{N}\mathbf{X}^\top\mathbf{X} = 2\sigma^2\mathbf{H}$: along the
 eigenvector of $\mathbf{H}$ with eigenvalue $\lambda_i$ the gradient-noise variance is
 $2\sigma^2\lambda_i$. Applying (4.1) along each eigenvector and summing the excess losses
 $\frac{1}{2}\lambda_iV_i$,
@@ -899,7 +921,7 @@ training loss averaged over the second half of 50 epochs:
 The prediction holds within a factor of about two and gets the scaling with $\eta/B$ right. Most
 floors sit below it because each shuffled epoch uses every example exactly once, which cancels
 part of the noise; with independently drawn batches the same runs land at or above the
-prediction, by up to about half again (2.0 against $1.4\times10^{-4}$ at $B = 32$). At $B = 1$ and $\eta = 0.1$ the measurement is twice the prediction, because the
+prediction, by up to about half again ($2.0\times10^{-4}$ against $1.4\times10^{-4}$ at $B = 32$). At $B = 1$ and $\eta = 0.1$ the measurement is twice the prediction, because the
 model ignores the part of the gradient noise that grows with the distance from the optimum, and
 that distance is largest here. With the decaying step $\eta_t = 0.1/(1 + t/200)$ at $B = 1$, the
 excess after the last of 10,000 updates is $3\times10^{-6}$, and about $2\times10^{-5}$ averaged

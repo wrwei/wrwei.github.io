@@ -790,18 +790,18 @@ plt.tight_layout()
 plt.show()
 ```
 
-### Step 6: Dice and IoU are the same ranking
+### Step 6: When Dice and IoU give the same ranking
 
-For a single image with $a = |P \cap T|$, $|P| + |T| = a + u$ where $u = |P \cup T|$ (since
+For a single image with nonempty union, take $a = |P \cap T|$. Then $|P| + |T| = a + u$ where $u = |P \cup T|$ (since
 $|P| + |T| = |P \cup T| + |P \cap T|$), so $\text{Dice} = 2a/(a + u)$ and $\text{IoU} = a/u$.
 Substituting $a = \text{IoU} \cdot u$ gives
 $$
 \text{Dice} = \frac{2\,\text{IoU}\cdot u}{\text{IoU}\cdot u + u} = \frac{2\,\text{IoU}}{1 + \text{IoU}}.
 $$
-The relation is monotone, so the two metrics rank any set of models identically; they differ
-only in scale, and Dice is the larger. The check below verifies the identity numerically, image
-by image and for the pooled pair. Report one of them, say which, and do not compare a Dice from
-one paper with an IoU from another.
+The transformation is strictly increasing, so Dice and IoU preserve the same ordering on
+one image or on pooled counts. The code checks both cases, skipping empty unions.
+Dice is at least as large as IoU. Averaging the scores across images can change the ordering
+([Section 12](#s12)). Report the metric and the aggregation rule.
 
 ```python
 pred = predict(models[True], Xva) > 0.5
@@ -830,7 +830,7 @@ To measure objects, the binary prediction is split into **connected components**
 the isolated true circles in the validation set, the matching prediction is the component that
 contains the circle's centre pixel. A circle whose centre is background in the prediction is
 counted as missed. Two measurements follow, each divided by the exact value for the true
-circle, so that 1.0 means unbiased:
+circle. A ratio of 1.0 means exact agreement for that measurement.
 
 - **Area** is the number of pixels of the component, against $\pi r^2$.
 - **Perimeter** is measured in two ways. (a) The number of pixel edges between foreground and
@@ -889,21 +889,22 @@ pixel-edge perimeter / (2 pi r)    mean 1.266  sd 0.035
 iso-contour perimeter / (2 pi r)   mean 1.033  sd 0.017
 ```
 
-The standard deviation of the area ratio, a few per cent, is the *variance* of the measurement:
-how much one circle's predicted area differs from another's. The mean of the perimeter ratios is
-the *bias*: for the pixel-edge perimeter it is about 27% and nothing the network does can
-change it. This is the error decomposition of Module 01 in a form that can be measured, and the
-reason for step 8.
+The standard deviation 0.029 describes the spread of the area ratios. The variance is its
+square. The average area ratio of 0.999 is close to 1 on the 160 detected circles.
+The average pixel-edge perimeter ratio is 1.266, a mean relative error of 26.6%.
+That figure mixes segmentation and measurement errors. To separate them, step 8 measures
+ideal discs directly.
 
 ### Step 8: why the pixel-edge perimeter is 27% too long
 
-Take the best mask any network could return: an ideal digital disc, the set of pixels whose
-centres lie within a circle of radius $r$. Its pixel-edge perimeter is the length of a
-staircase. A staircase approximating a curve covers the same horizontal and vertical extent as
-the curve, so its length is the sum of the extents, not the arclength: over a quarter circle
-that is $2r$, over the whole circle $8r$, against $2\pi r$. The ratio is $4/\pi = 1.273$ at every
-radius, however fine the grid. Counting edges is therefore biased by 27% at *any* resolution;
-this is a property of the measure, not of the image.
+An ideal digital disc contains the pixels whose centres lie inside a circle of radius $r$.
+Each occupied row contributes two vertical boundary edges and each occupied column two
+horizontal ones. In pixel units, an unclipped disc occupying $R$ rows and $C$ columns
+therefore has edge count $2(R+C)$. For a well-resolved disc, $R$ and $C$ are each
+about $2r$. Compare the resulting $8r$ with the true circumference $2\pi r$.
+The ratio approaches $4/\pi \approx 1.273$ as the resolution increases. At finite resolution
+the count can depend on the centre and radius. In the four examples below both counts equal
+the diameter exactly.
 
 The test below uses discs of radius 4, 8, 16 and 24 at a sub-pixel offset, and three measures
 of the boundary: pixel edges, marching squares on the binary mask (level 0.5), and marching
@@ -969,16 +970,15 @@ not.
   run per model: the band ordering holds at every reported epoch, but a difference of one Dice point
   would need several seeds before it was believed. Expect larger gaps in QUICK mode, where the
   decoder without skips has less time to compensate.
-- **Dice and IoU are one ranking.** The identity $\text{Dice} = 2\,\text{IoU}/(1 + \text{IoU})$
-  holds to round-off ($10^{-16}$) on every image and for the pooled pair (0.9651 both ways).
-  The models are ordered the same way by either.
-- **Pixel counts are unbiased; pixel-edge perimeters are not.** Over 160 of the 161 isolated
-  circles (one was missed), the area ratio has mean 0.999 and standard deviation 0.029. The
-  pixel-edge perimeter ratio has mean 1.266, close to $4/\pi = 1.273$, with standard deviation
-  0.035: the bias is almost the whole error. The iso-contour of the predicted probability gives
-  1.033 with standard deviation 0.017, a bias of 3% and half the spread. Step 8 shows that on
-  ideal discs the pixel-edge ratio is exactly 1.273 at every radius, marching squares on a
-  binary mask is 4 to 6% high, and on a blurred mask it is within 1% for $r \geq 8$.
+- **Dice and IoU agree on pooled rankings.** The identity $\text{Dice} = 2\,\text{IoU}/(1 + \text{IoU})$
+  holds to round-off ($10^{-16}$) for each image tested and for the pooled pair (0.9651 both ways).
+  This does not imply identical rankings after averaging per-image scores.
+- **Area and perimeter need separate checks.** Among the 160 detected circles out of 161, the
+  area ratio has mean 0.999 and standard deviation 0.029. The pixel-edge perimeter ratio has
+  mean 1.266, close to $4/\pi \approx 1.273$, and standard deviation 0.035.
+  The predicted probability contour gives 1.033 with standard deviation 0.017.
+  For the four ideal discs in step 8, the pixel-edge ratio rounds to 1.273, marching squares
+  on the binary mask is 4 to 6% high and on the blurred mask is within 1% for the tested $r \geq 8$.
 - **What this means for volumes and surfaces.** The same pattern holds in 3D ([Section 13](#s13)):
   voxel counts give volumes with small bias, face counts overstate surface areas by a constant
   factor that depends on orientation, and an isosurface of a smooth field is the accurate
@@ -1392,5 +1392,3 @@ corner share after re-initialisation: 0.015
    in the corner falls, and that its clean accuracy rises. Then ask what else in the data could
    still be a shortcut, such as the area difference between a circle and a square of the same
    radius, and design a test that would show it.
-
-

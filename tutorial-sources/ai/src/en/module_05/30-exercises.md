@@ -36,7 +36,7 @@ The pattern: an autoencoder learns structure only to the extent that the archite
 ::: solution
 Write $q$ for $q_\phi(\mathbf{z}\mid\mathbf{x})$ throughout, and assume $q$ is positive wherever $p_\theta(\mathbf{x}\mid\mathbf{z})p(\mathbf{z})$ is, so that the division below is defined.
 
-**(a) The bound by Jensen.** Multiplying and dividing by $q$ changes nothing, and turns the integral into an expectation under $q$, a distribution we can sample:
+**(a) The bound by Jensen.** Under the support assumption, multiplying and dividing by $q$ leaves the integral unchanged and turns it into an expectation under $q$.
 
 $$
 \log p_\theta(\mathbf{x}) = \log \int q\,\frac{p_\theta(\mathbf{x}\mid\mathbf{z})\,p(\mathbf{z})}{q}\,d\mathbf{z}
@@ -50,7 +50,7 @@ $$
 = \mathbb{E}_q\big[\log p_\theta(\mathbf{x}\mid\mathbf{z})\big] - \mathbb{E}_q\!\left[\log\frac{q}{p(\mathbf{z})}\right].
 $$
 
-The last expectation is $D_{\KL}(q \,\|\, p(\mathbf{z}))$ by definition, which is the stated ELBO. We moved the logarithm inside the expectation, which is the step that costs us equality: it replaces a quantity we cannot estimate without bias with one we can estimate from samples of $\mathbf{z}$.
+By definition the last expectation is $D_{\KL}(q \,\|\, p(\mathbf{z}))$, giving the stated ELBO. Taking the log of a sample mean generally gives a biased estimate of the log evidence. Moving the log inside the expectation gives a lower bound that we can estimate without bias by averaging the log weights of samples of $\mathbf{z}$.
 
 **(b) The gap, exactly.** Bayes' rule for the model, $p_\theta(\mathbf{x}) = p_\theta(\mathbf{x}\mid\mathbf{z})\,p(\mathbf{z})\,/\,p_\theta(\mathbf{z}\mid\mathbf{x})$, holds for every $\mathbf{z}$. Take logarithms and write the right-hand side as a product of two ratios by multiplying and dividing by $q$:
 
@@ -93,28 +93,28 @@ The total is $0.0881 + 1.1250 + 0.8069 = 2.020$ nats. As a check, a Monte Carlo 
 
 **What each dimension pays for.** Split every term into its mean part $\tfrac12\mu^2$ and its width part $\tfrac12(\sigma^2 - \log\sigma^2 - 1)$, which is zero at $\sigma = 1$ and positive on either side of it:
 
-| dimension | mean part | width part | what it says about $\mathbf{x}$ |
+| dimension | mean part | width part | deviation for $\mathbf{x}$ |
 |---|---|---|---|
-| 1 | 0.0450 | 0.0431 | little: close to the prior, slightly narrower |
-| 2 | 1.1250 | 0 | a lot, in the position: the mean sits 1.5 prior standard deviations from 0 |
+| 1 | 0.0450 | 0.0431 | close to the prior, slightly narrower |
+| 2 | 1.1250 | 0 | position only: the mean sits 1.5 prior standard deviations from 0 |
 | 3 | 0 | 0.8069 | width only: the posterior is *wider* than the prior |
 
-Dimension 2 is the typical informative coordinate: it pays for moving its mean away from the prior. Dimension 3 is the surprise. A posterior wider than the prior carries no information about $\mathbf{x}$ in its mean, yet it costs 0.81 nats, because the KL penalises any departure from $\mathcal{N}(0, 1)$, and a very diffuse $q$ is a departure. In practice an encoder is pushed to $\sigma \approx 1$ and $\mu \approx 0$ for every coordinate it does not need, which is how posterior collapse looks in the numbers.
+For this input, dimension 2 pays only for moving its mean. Dimension 3 has a zero mean and still costs 0.81 nats because its width differs from that of $\mathcal{N}(0, 1)$. A single input cannot tell us whether the encoder varies its mean or width with $\mathbf{x}$. The KL penalty favours $\sigma \approx 1$ and $\mu \approx 0$ for coordinates that do little for reconstruction.
 :::
 
 ::: exercise id=e3 level=1 kind=conceptual minutes=5
-A VAE with $d_z = 8$ reports these per-dimension KL values on the test set, in nats: $(2.1, 1.7, 0.003, 0.002, 1.2, 0.001, 0.004, 0.002)$. How many latent dimensions carry information about $\mathbf{x}$? What does the decoder do with the rest? Name two changes you would try if the task needs more of them.
+A VAE with $d_z = 8$ reports these per-dimension KL values on the test set, in nats: $(2.1, 1.7, 0.003, 0.002, 1.2, 0.001, 0.004, 0.002)$. Which dimensions look active? Does their KL prove that they carry information about $\mathbf{x}$? What would you expect the decoder to do with the rest? Name two changes you would try if the task needs more of them.
 :::
 
 ::: solution
-**Three dimensions carry information: 1, 2 and 5.** A per-dimension KL is the price in nats of the departure of $q(z_j\mid\mathbf{x})$ from the prior $\mathcal{N}(0, 1)$, averaged over the test inputs ([Exercise 2](#e2) shows the price for one coordinate). A price of 0.001 to 0.004 nats means that $q(z_j\mid\mathbf{x})$ is, for every input, essentially $\mathcal{N}(0, 1)$: the mean does not move with $\mathbf{x}$ and the width stays at 1. Together the three active dimensions use $2.1 + 1.7 + 1.2 = 5.0$ nats, against 0.012 nats for the other five, so the code spends 99.8% of its budget on three coordinates. For scale, 5.0 nats is 7.2 bits, the most that the average input's code can tell the decoder about it (the average KL is an upper bound on the information the code carries about $\mathbf{x}$).
+**Three dimensions stand out, 1, 2 and 5.** Each number measures how far $q(z_j\mid\mathbf{x})$ departs from $\mathcal{N}(0,1)$, averaged over test inputs ([Exercise 2](#e2)). The three account for $2.1+1.7+1.2=5.0$ nats, or 99.8% of the total. The other five contribute 0.012 nats. The total of 5.012 nats (about 7.23 bits) is an [upper bound on mutual information](https://arxiv.org/pdf/1711.00464). Even a large KL could come from a constant mean shift shared by all inputs, which conveys no information about $\mathbf{x}$.
 
-**What the decoder does with the rest.** In those five coordinates $z_j$ is a fresh draw from the prior, whatever the input: pure noise, independent of $\mathbf{x}$. Noise can only hurt reconstruction, so the decoder learns to ignore these inputs, with weights from them shrinking towards zero. This is **partial posterior collapse**: the coordinates are there but unused. Test it directly by decoding the same active code with different values of an inactive coordinate; the output should not change.
+**What the decoder may do with the rest.** The five small averages suggest **partial posterior collapse**. Each $z_j$ is close to prior noise on average, though some inputs $\mathbf{x}$ may be exceptions. The decoder may learn to ignore these coordinates. Test it by holding the others fixed, resampling one coordinate from the prior and measuring the change in reconstruction across many inputs.
 
 **Whether it is a problem depends on the task.** If the data really vary along three factors, three active dimensions is a good answer and the other five are free capacity. It is a problem only if reconstruction or sampling is poor in ways that more information would fix. Two changes to try, in the order of the cheapest first:
 
-1. *Weaken the pressure of the KL term*: a KL weight below 1, or a warm-up that ramps it from 0 to 1 over the first epochs so the decoder starts using the code before the penalty bites. A related device is **free bits**, which gives each coordinate a floor of nats below which the KL is not charged.
-2. *Make reconstruction worth more, or the decoder less self-sufficient.* A Gaussian decoder whose variance is large relative to the data makes errors cheap and information expensive; a summed squared error is that likelihood with $\sigma_x^2 = \tfrac12$ ([Section 3](#s3)), so a smaller variance (or a Bernoulli likelihood for pixels in $[0, 1]$) raises the exchange rate in favour of reconstruction. Separately, a smaller or less autoregressive decoder cannot model $\mathbf{x}$ without the code, so it must use it.
+1. *Reduce the KL pressure.* Try a weight below 1, or increase it from 0 to 1 over the first few epochs. A related technique, **free bits**, floors the KL penalty so that reducing the KL further below the floor gives no additional reward.
+2. *Increase the cost of reconstruction errors.* For a Gaussian decoder, summed squared error corresponds to $\sigma_x^2=\tfrac12$ up to an additive constant ([Section 3](#s3)). Reducing this variance increases the weight of a given error. For pixel intensities in $[0,1]$ you could also try the soft-target binary cross-entropy used in the lab. A less powerful decoder may have more incentive to use the code to reconstruct $\mathbf{x}$.
 
 Neither guarantees that an unused coordinate becomes useful. Measure the result by what you needed in the first place, for instance a held-out ELBO or the accuracy of a probe on the code, and not by the number of active dimensions.
 :::
@@ -134,7 +134,7 @@ $$
 f'(y) = \frac{a}{y} - \frac{b}{1-y} = 0 \;\Longrightarrow\; a(1 - y) = b\,y \;\Longrightarrow\; y^* = \frac{a}{a + b}.
 $$
 
-The second derivative, $f''(y) = -a/y^2 - b/(1-y)^2$, is negative, so $f$ is concave and the stationary point is its maximum. Hence
+The second derivative $f''(y) = -a/y^2 - b/(1-y)^2$ is negative, so the stationary point is a maximum. If only one density is positive, allowing endpoints gives 1 for real data alone or 0 for generated data alone. If both vanish, the value is arbitrary. Thus on $a+b>0$ we have
 
 $$
 D^*(\mathbf{x}) = \frac{p_{\text{data}}(\mathbf{x})}{p_{\text{data}}(\mathbf{x}) + p_g(\mathbf{x})}.
@@ -155,7 +155,7 @@ V = \underbrace{\mathbb{E}_{p}\!\left[\log\frac{p}{m}\right]}_{D_{\KL}(p\|m)} + 
 = D_{\KL}(p\,\|\,m) + D_{\KL}(q\,\|\,m) - \log 4.
 $$
 
-By the definition of the JSD the two KL terms sum to $2\,\mathrm{JSD}(p\,\|\,q)$, so $V(G, D^*) = -\log 4 + 2\,\mathrm{JSD}(p_{\text{data}}\,\|\,p_g)$. The JSD is non-negative and zero only for equal distributions, so the generator's best value is $-\log 4 = -1.3863$, reached at $p_g = p_{\text{data}}$. This is the sense in which a GAN, with a perfect discriminator, minimises a divergence. The proviso is the whole story of GAN training difficulty: the discriminator is never perfect, and when it is nearly perfect its gradients to the generator vanish ([Section 4](#s4)).
+By the definition of the JSD the two KL terms sum to $2\,\mathrm{JSD}(p\,\|\,q)$, so $V(G, D^*) = -\log 4 + 2\,\mathrm{JSD}(p_{\text{data}}\,\|\,p_g)$. The JSD is non-negative and zero only for equal distributions, so the generator's best value is $-\log 4 \approx -1.3863$, reached at $p_g = p_{\text{data}}$. This calculation uses the minimax objective and an optimal discriminator. With a discriminator that confidently rejects generated samples, the original generator loss can give very small gradients. The non-saturating update changes that loss ([Section 4](#s4)).
 
 **(c) The check.**
 
@@ -240,7 +240,7 @@ collapsed generator: sample->real 0.016, real->sample 1.141, uncovered real sect
 
 The collapsed generator is as realistic as the covering one (0.016 both), yet 62% of the real sections lie beyond the reference distance from every sample; that is $5/8 = 62.5\%$, the five clusters it never visits. The median real-to-sample distance jumped from 0.016 to 1.141 only because more than half of the data are uncovered: a collapse that misses a third of the data would leave the median unchanged, which is why the uncovered fraction is the better summary. The same samples-to-training-set distances also expose the opposite failure, near-copies of training images.
 
-**Why 50% discriminator accuracy proves nothing.** The discriminator is trained to separate samples from data *where the samples are*. Regions of $p_{\text{data}}$ that the generator never visits contribute nothing to the generator's loss, since the generator is rewarded only for the samples it makes; and the discriminator sees no generated sample there to separate. Near 50% means that in the places the generator visits it is indistinguishable from the data. It says nothing about the places it does not. Moreover, the two networks play a game and not an optimisation: a discriminator that cycles, always chasing the generator's current favourite mode, sits near 50% on average while the generator hops from one mode to the next ([Section 4](#s4)). The accuracy is a symptom of balance between two players, not of coverage.
+**Why 50% accuracy is inconclusive.** On a balanced evaluation set, a discriminator that always predicts real scores 50% even if the generator repeats one image. A weak or lagging discriminator can miss entire regions of $p_{\text{data}}$ where no generated examples occur. An optimal discriminator could exploit that mismatch, but the observed accuracy alone cannot establish optimality ([Section 4](#s4)). Check coverage directly.
 :::
 
 ::: exercise id=e6 level=2 kind=derivation minutes=10
@@ -861,25 +861,27 @@ A top-1 mixture-of-experts layer with 8 experts is trained without a load-balanc
 :::
 
 ::: solution
-**The feedback loop (routing collapse).** An expert that receives more tokens receives more gradient and is therefore trained on more data, so it improves faster. A better expert produces lower loss for the tokens sent to it, and the router, trained to send each token where the loss is lowest, learns to give it a higher score, which sends it still more tokens. Experts that start slightly behind receive fewer tokens, improve more slowly, and are chosen even less. Nothing in the language-modelling loss counters this: from the loss's point of view one good expert is as good as eight, and the layer degenerates into a dense layer one-eighth the size, with seven idle experts' parameters wasted. The loop is positive feedback on a small initial imbalance, and the earlier it starts the harder it is to reverse.
+**The feedback loop (routing collapse).** A small early advantage can send one expert more tokens and give it more training examples. If it improves faster, the router may learn to prefer it even more. The language-modelling objective need not reward spreading work evenly. Here six experts still receive tokens, but two get no direct training from routed examples.
 
-**The balancing term for these numbers.** With $P = f$ the term is $E\sum_e f_e^2$:
+**The balancing term.** Treat $P=f$ as an idealisation for computing the score. A softmax with finite logits assigns positive probability even to an expert that never wins. Under the stated assumption the score is $E\sum_e f_e^2$.
 
 $$
 \sum_e f_e^2 = 0.05^2 + 0.08^2 + 0.71^2 + 0.06^2 + 0.05^2 + 0.05^2 + 0 + 0 = 0.0025 + 0.0064 + 0.5041 + 0.0036 + 0.0025 + 0.0025 = 0.5216.
 $$
 
-(The fractions sum to $1.00$, as they should.) Multiplying by $E = 8$ gives $8 \times 0.5216 = 4.17$. The minimum is $1.0$, at uniform routing $f_e = P_e = 1/E$, where the term is $E\cdot E\cdot(1/E)^2 = 1$ (the Cauchy–Schwarz argument of [Section 12](#s12)). A value of 4.17 means the load is more than four times as concentrated as it could be; with all tokens on one expert it would reach 8. The training loss adds $\lambda_{\text{bal}}$ times this term, where Switch used $\lambda_{\text{bal}} = 0.01$.
+The fractions sum to $1.00$. With $E=8$, the score is $8\times0.5216=4.1728$, compared with 1 for uniform routing. The latter is the minimum under $P=f$ by [Section 12](#s12). With the Switch weight $\lambda_{\text{bal}}=0.01$ the contribution to the loss is $0.041728$.
 
-**What its gradient does.** The fraction $f_e$ comes from a hard top-1 choice, a count, and has no gradient. The router probability $P_e$, the mean of the softmax over the batch's tokens, does. So $\partial\mathcal{L}_{\text{bal}}/\partial P_e = \lambda_{\text{bal}}\,E\,f_e$: each expert's probability is pushed down in proportion to the fraction of tokens it already receives. For expert 3 that is $8 \times 0.71 = 5.68$ (times $\lambda_{\text{bal}}$); for expert 1 it is $8 \times 0.05 = 0.4$.
+**What its gradient does.** The equality used for the numerical estimate is not an identity to differentiate. Hold the hard fractions $f_e$ fixed and differentiate through the batch means $P_e$. Then $\partial\mathcal{L}_{\text{bal}}/\partial P_e=\lambda_{\text{bal}} E f_e$. The multiplier of $\lambda_{\text{bal}}$ is $8\times0.71=5.68$ for expert 3 and $8\times0.05=0.4$ for expert 1.
 
-To see what happens to the router's logits $\ell_j$, apply the softmax Jacobian $\partial p_e/\partial\ell_j = p_e(\delta_{ej} - p_j)$. In the simplification that the router gives every token the same probabilities $p = P$,
+For $B$ tokens write $P_e=B^{-1}\sum_t p_{te}$. For token $t$, the softmax Jacobian is $\partial p_{te}/\partial\ell_{tj}=p_{te}(\delta_{ej}-p_{tj})$. The derivative with respect to its logit for expert $j$ is therefore
 
 $$
-\frac{\partial}{\partial\ell_j}\,E\sum_e f_e p_e = E\,p_j\Big(f_j - \sum_e f_e p_e\Big) = E\,f_j\,(f_j - 0.5216)\quad\text{when } p = f.
+\frac{\partial\mathcal{L}_{\text{bal}}}{\partial\ell_{tj}}
+= \frac{\lambda_{\text{bal}} E}{B}\,p_{tj}
+  \left(f_j-\sum_e f_e p_{te}\right).
 $$
 
-The bracket compares expert $j$'s load with the load-weighted average $\sum_e f_e p_e = 0.5216$. For expert 3, $8 \times 0.71 \times (0.71 - 0.5216) = +1.07$; gradient descent subtracts it, so expert 3's logit falls. For every expert whose load is below the average the gradient is negative, for example $8 \times 0.05 \times (0.05 - 0.5216) = -0.19$ for experts 1, 5 and 6, so their logits rise. (For the two starved experts $p_j = f_j = 0$ in this idealisation, so the gradient at that exact point is zero; in a real softmax their probabilities are small and positive and they are lifted too, by the normalisation: pushing expert 3's logit down moves its probability mass to all the others.)
+The batch means alone do not determine this derivative. Keep the given hard counts and consider one token with $p_t=(0.05,0.08,0.69,0.06,0.05,0.05,0.01,0.01)$. Its weighted load is $\sum_e f_e p_{te}=0.5074$. In units of $\lambda_{\text{bal}}/B$, the derivative is $8(0.69)(0.71-0.5074)\approx 1.12$ for expert 3, $8(0.05)(0.05-0.5074)\approx-0.18$ for expert 1 and $8(0.01)(0-0.5074)\approx-0.041$ for each unused expert.
 
-The gradient therefore acts like a spring on the load: it pushes tokens from the overloaded expert towards the underused ones, and it vanishes when the load is uniform. It is a *soft* correction, which is why $\lambda_{\text{bal}}$ is small: too large and the router is forced to balance at the cost of sending tokens to experts that suit them less. DeepSeek-V3 avoids this trade-off with an auxiliary-loss-free scheme that adjusts a per-expert bias in the routing scores instead ([Section 12](#s12)).
+Gradient descent on these logits would lower expert 3's logit and raise those of the unused experts. The correction vanishes for uniform hard loads. Too large a weight can favour balance over a good match for the token. DeepSeek-V3 primarily adjusts per-expert biases and retains a small sequence-wise penalty ([Section 12](#s12)).
 :::

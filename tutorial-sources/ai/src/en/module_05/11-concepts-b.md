@@ -11,7 +11,7 @@ turns the trained network into a sampler.
 
 ### The forward process
 
-Fix a number of steps $T$ and a **noise schedule** $\beta_1, \dots, \beta_T$, small positive numbers.
+Fix a number of steps $T$ and a **noise schedule** $\beta_1, \dots, \beta_T$, with each value strictly between 0 and 1.
 The **forward process** adds noise one step at a time:
 
 $$
@@ -21,8 +21,8 @@ $$
 With $\alpha_t = 1 - \beta_t$, one step is $\mathbf{x}_t = \sqrt{\alpha_t}\,\mathbf{x}_{t-1} + \sqrt{1-\alpha_t}\,\boldsymbol{\epsilon}_t$
 with fresh $\boldsymbol{\epsilon}_t \sim \mathcal{N}(\mathbf{0}, \mathbf{I})$. The shrink factor
 $\sqrt{1-\beta_t}$ is there for a reason. If a coordinate of $\mathbf{x}_{t-1}$ has unit variance, the
-variance of $\mathbf{x}_t$ is $(1-\beta_t) \cdot 1 + \beta_t = 1$: data standardised to unit
-variance stay at unit variance, and the process converges to $\mathcal{N}(\mathbf{0}, \mathbf{I})$
+variance of that coordinate of $\mathbf{x}_t$ is $(1-\beta_t) \cdot 1 + \beta_t = 1$: data standardised to unit
+variance stay at unit variance, and as $\prod_{s=1}^t\alpha_s\to0$ the distribution converges to $\mathcal{N}(\mathbf{0}, \mathbf{I})$
 rather than drifting off to ever larger values, as plain added noise would.
 
 Nothing here is learned. The forward process has no parameters; the schedule is chosen by hand.
@@ -380,15 +380,7 @@ Figure 5.13 shows where the work is done. Over the first 100 of Lab 2's 200 step
 moves (0.246 to 0.212; pure Gaussian draws give 0.242); the moons form in the last 50 steps, ending at
 0.022 against 0.013 for fresh data.
 
-**The first step.** The update divides by $\sqrt{\alpha_t}$, multiplying any error in
-$\boldsymbol{\epsilon}_\theta$; usually $\alpha_t$ is close to 1. The cosine schedule's clip at
-$\beta_T = 0.999$ makes the first step's factor $1/\sqrt{0.001} = 31.6$. Lab 2 therefore caps
-$\beta_t$ at 0.5 with $T = 200$: $\bar\alpha_T$ is still $6.8 \times 10^{-5}$, and the factor is
-$1/\sqrt{0.5} = 1.41$. On Lab 2's data the 0.999 clip need not do harm (a copy of the lab retrained
-with it gave a precision-like distance of 0.019 at $w = 7$), but a prototype run with it
-diverged, and the cap costs nothing. An
-equivalent fix keeps the schedule: compute $\hat{\mathbf{x}}_0$, clip it to the
-data range, and step to the posterior mean $\tilde{\boldsymbol{\mu}}_t(\mathbf{x}_t, \hat{\mathbf{x}}_0)$ of (5.5).
+**The first step.** The update divides its entire bracket by $\sqrt{\alpha_t}$. At $\beta_T=0.999$ the outer factor is $1/\sqrt{0.001}\approx31.6$. Lab 2 caps $\beta_t$ at 0.5 with $T=200$. This gives $\bar\alpha_T\approx6.8\times10^{-5}$ and an outer factor of $1/\sqrt{0.5}\approx1.41$. The full coefficient on the error in $\boldsymbol{\epsilon}_\theta$ also includes the factor $\beta_T/\sqrt{1-\bar\alpha_T}$. A smaller cap reduces sensitivity but leaves more signal at the endpoint. Another option keeps the schedule, clips $\hat{\mathbf{x}}_0$ to the data range and uses the posterior mean $\tilde{\boldsymbol{\mu}}_t(\mathbf{x}_t,\hat{\mathbf{x}}_0)$ of (5.5) for the mean of the reverse step.
 
 ### Fewer steps: DDIM
 

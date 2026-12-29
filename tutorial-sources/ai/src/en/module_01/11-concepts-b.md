@@ -132,7 +132,8 @@ and that $\E[\boldsymbol{\varepsilon}^\top\mathbf{A}\boldsymbol{\varepsilon}] = 
 for independent noise of variance $\sigma^2$.)
 
 The residual lives in the $N - p$ dimensions the model cannot reach, and only noise in those
-dimensions shows in it. The unbiased estimate therefore divides by $N - p$. That is the
+dimensions shows in it. Dividing the residual sum of squares by $N - p$ gives an unbiased variance estimate.
+Its square root is still slightly biased downwards. That is the
 difference between Section 2's residual RMS of 0.1000, which is the maximum-likelihood
 $\hat\sigma$, and its $\sqrt{\text{RSS}/(N-4)} = 0.1010$.
 
@@ -144,27 +145,29 @@ assumed to have $\sigma = 0.2$.
 - Data term: $0.01 + 0.04 + 0.09 = 0.14$, and $0.14/(2\times 0.04) = 1.75$.
 - Log-likelihood: $2.0715 - 1.75 = 0.3215$.
 
-It is positive because the three densities, 1.760, 1.210 and 0.648, are mostly above 1; the
-peak is $1/(\sqrt{2\pi}\times 0.2) = 1.995$. A positive log-likelihood is not a bug.
+The densities are approximately 1.760, 1.210 and 0.648. Their product exceeds 1,
+so the log-likelihood is positive. A density can exceed 1. Here the peak is
+$1/(\sqrt{2\pi}\times 0.2) \approx 1.995$.
 
-The maximum-likelihood noise level is $\hat\sigma^2 = 0.14/3 = 0.0467$, so $\hat\sigma = 0.216$.
-Substituting, and using $\sum_i r_i^2 = N\hat\sigma^2$, the log-likelihood becomes
-$-\tfrac{3}{2}\ln(2\pi\times 0.0467) - \tfrac{3}{2} = 1.8403 - 1.5 = 0.3403$: higher than at
-$\sigma = 0.2$, as a maximum must be.
+The maximum-likelihood noise variance is $\hat\sigma^2 = 0.14/3 \approx 0.0467$,
+so $\hat\sigma \approx 0.216$. Using $\sum_i r_i^2 = N\hat\sigma^2$ and keeping the
+unrounded variance, the log-likelihood is
+$-\tfrac{3}{2}\ln(2\pi\times 0.14/3) - \tfrac{3}{2} \approx 1.8403 - 1.5 = 0.3403$,
+higher than at $\sigma = 0.2$.
 :::
 
 ### Laplace noise gives absolute error
 
-If instead $\varepsilon$ has the Laplace density, the negative log-likelihood of one example is
-$\ln(2b) + \lvert y - f_\theta(\mathbf{x})\rvert/b$, and maximum likelihood minimises
-$\sum_i \lvert y_i - f_\theta(\mathbf{x}_i)\rvert$, the absolute error. The two losses differ
-most clearly for the simplest model, a constant prediction $c$. Under squared error the
-derivative of $\sum_i (y_i - c)^2$ is $-2\sum_i (y_i - c)$, which is zero at the mean. Under
-absolute error the derivative of $\sum_i \lvert y_i - c\rvert$ is
-$-\sum_i \operatorname{sign}(y_i - c)$, which is zero when as many points lie above $c$ as
-below it: at the median. The mean responds to every point in proportion to its distance; the
-median only counts how many points lie on each side. That is why an absolute-error fit is
-robust to outliers and a squared-error fit is not.
+For independent Laplace noise $\varepsilon$ with a common scale $b>0$, one observation
+contributes $\ln(2b) + \lvert y - f_\theta(\mathbf{x})\rvert/b$ to the negative log-likelihood.
+Maximum likelihood thus minimises $\sum_i \lvert y_i - f_\theta(\mathbf{x}_i)\rvert$.
+Consider a constant prediction $c$. The derivative of $\sum_i (y_i - c)^2$ is
+$-2\sum_i (y_i - c)$, zero at the mean. Between consecutive distinct readings, the slope
+of $\sum_i \lvert y_i - c\rvert$ is $-\sum_i \operatorname{sign}(y_i - c)$.
+It is the number below $c$ minus the number above. At a reading the slope jumps, so the
+derivative need not exist at the minimum. Any median minimises the sum. At most half
+the readings lie strictly on either side of a median. Moving the largest reading farther
+out usually leaves the middle unchanged, making the median robust to an isolated outlier.
 
 ::: worked title="A sensor glitch, and what an outlier costs"
 Five readings $y = (1.0, 1.2, 0.9, 1.1, 5.0)$, the last a glitch.
@@ -174,7 +177,9 @@ Five readings $y = (1.0, 1.2, 0.9, 1.1, 5.0)$, the last a glitch.
 - Absolute error picks the median, the middle of the sorted values $(0.9, 1.0, 1.1, 1.2, 5.0)$:
   $1.1$.
 
-Without the glitch both would be 1.05. The glitch moved the mean by 0.79 and the median by 0.05.
+Without the glitch the mean is 1.05 and every value from 1.0 to 1.1 minimises the
+absolute error. Taking the midpoint 1.05 as the sample median, the glitch moves the
+mean by 0.79 and the median by 0.05.
 
 What one outlier costs each model, for a residual $r = 5$ when the noise has unit variance: the
 Gaussian negative log-likelihood, with its constant dropped, is $r^2/(2\sigma^2) = 25/2 = 12.5$.
@@ -229,7 +234,8 @@ $\ln p_\text{data}$ inside the expectation gives
 $$
 \E_{y\sim p_\text{data}}\big[-\ln p_\theta(y)\big]
 = \underbrace{\E\big[-\ln p_\text{data}(y)\big]}_{H(p_\text{data})}
-+ \underbrace{\E\left[\ln\frac{p_\text{data}(y)}{p_\theta(y)}\right]}_{\KL(p_\text{data}\,\|\,p_\theta)} .
++ \underbrace{\E\left[\ln\frac{p_\text{data}(y)}{p_\theta(y)}\right]}
+_{\KL(p_\text{data}\,\|\,p_\theta)} .
 $$
 
 The left side is the **cross-entropy** $H(p_\text{data}, p_\theta)$. It splits into the entropy
@@ -358,29 +364,32 @@ descent; Newton's method, which here is called iteratively reweighted least squa
 Newton step solves a least-squares problem weighted by $\mathbf{S}$; or a quasi-Newton method.
 scikit-learn's default solver is L-BFGS, a quasi-Newton method.
 
-Section 3's stability analysis carries over with one change. Since $\hat p(1-\hat p) \le \tfrac14$,
-with equality at $\hat p = \tfrac12$, the largest curvature satisfies $\lambda_{\max}(\mathbf{H})
-\le \lambda_{\max}(\mathbf{X}^\top\mathbf{X}/N)/4$, and gradient descent is guaranteed stable for
+The Hessian changes with the weights. For unpenalised logistic regression,
+$\hat p(1-\hat p) \le \tfrac14$ with equality at $\hat p = \tfrac12$, so a global
+curvature bound is
 
 $$
-\eta < \frac{2}{\lambda_{\max}(\mathbf{H})}, \quad\text{which holds whenever}\quad
-\eta < \frac{8}{\lambda_{\max}(\mathbf{X}^\top\mathbf{X}/N)} .
+\lambda_{\max}(\mathbf{H}) \le L = \tfrac14\lambda_{\max}(\mathbf{X}^\top\mathbf{X}/N).
 $$
 
-This bound is sufficient, not necessary. The curvature reaches its worst case only where every
-$\hat p_i$ is near $\tfrac12$; as the fit improves most $\hat p_i$ move towards 0 or 1 and the
-curvature falls far below the bound. [Lab 2](#lab2) computes the bound for its data as
-$\eta < 0.59$, and in its extension the loss still falls at $\eta = 5$.
+Along the step $-\eta\mathbf{g}$, with $\mathbf{g}$ the current gradient, the linear
+change in loss is $-\eta\|\mathbf{g}\|^2$. The curvature can add back at most
+$L\eta^2\|\mathbf{g}\|^2/2$ by Taylor's theorem. Thus
+$0<\eta<2/L=8/\lambda_{\max}(\mathbf{X}^\top\mathbf{X}/N)$ guarantees a decrease
+whenever the gradient is nonzero. Larger steps can still work. The curvature bound
+is attained at zero weights, and curvature can be much smaller later in training.
+[Lab 2](#lab2) includes a penalty and obtains a step limit of about 0.59.
+Its extension compares larger steps, including $\eta = 5$.
 
 ### Why not squared error
 
-Squared error through a sigmoid, $\tfrac12(\hat p - y)^2$, has gradient
+Squared error through a sigmoid, $\tfrac12(\hat p - y)^2$, has gradient with respect to the logit
 
 $$
-\frac{d}{dz}\,\tfrac12(\hat p - y)^2 = (\hat p - y)\,\hat p(1 - \hat p)
+\frac{d}{dz}\,\tfrac12(\hat p - y)^2 = (\hat p - y)\,\hat p(1 - \hat p).
 $$
 
-with respect to the logit. The extra factor $\hat p(1-\hat p)$ vanishes as $\hat p$ approaches 0
+The extra factor $\hat p(1-\hat p)$ vanishes as $\hat p$ approaches 0
 or 1, and that includes the case where the model is confidently wrong, $\hat p$ near 1 for
 $y = 0$. There, cross-entropy's gradient $\hat p - y$ is close to its largest value, while the
 squared-error gradient is close to zero: the model learns slowest exactly where it is most wrong
@@ -454,8 +463,8 @@ z =  40.0, y = 0:  naive   inf  stable  40.0
 
 ### The decision boundary
 
-Write the intercept separately again, $z = \mathbf{w}^\top\mathbf{x} + b$. A probability becomes a
-decision through a threshold $t$: predict 1 when $\hat p \ge t$. Because $\sigma$ is increasing,
+Write the intercept separately again, $z = \mathbf{w}^\top\mathbf{x} + b$. Assume $\mathbf{w} \ne \mathbf{0}$,
+so the logit varies with the features. For a threshold $0 < t < 1$, predict 1 when $\hat p \ge t$. Because $\sigma$ is increasing,
 $\hat p \ge t$ is the same as $z \ge \ln\big(t/(1-t)\big)$. At $t = 0.5$ the condition is
 $\mathbf{w}^\top\mathbf{x} + b \ge 0$, and the **decision boundary** $\mathbf{w}^\top\mathbf{x} +
 b = 0$ is a hyperplane with normal vector $\mathbf{w}$. The signed distance of a point from it is
@@ -684,7 +693,8 @@ the prevalence, the fraction of cases that are positive. Then
 $$
 \text{precision} = P(\text{positive} \mid \text{flagged})
 = \frac{P(\text{flagged} \mid \text{positive})\,P(\text{positive})}{P(\text{flagged})}
-= \frac{\text{TPR}\cdot\pi}{\text{TPR}\cdot\pi + \text{FPR}\cdot(1 - \pi)} .
+= \frac{\text{TPR}\cdot\pi}
+{\text{TPR}\cdot\pi + \text{FPR}\cdot(1 - \pi)} .
 $$
 
 The denominator is the probability of a flag, from a positive case or from a negative one. When
@@ -696,8 +706,8 @@ TPR 0.95, FPR 0.05, prevalence 1%. True flags per case: $0.95\times0.01 = 0.0095
 $0.05\times0.99 = 0.0495$. Precision $= 0.0095/(0.0095 + 0.0495) = 0.161$: five of every six
 alarms are false.
 
-Prevalence 0.1%, TPR 0.90, FPR 0.01: $0.0009/(0.0009 + 0.00999) = 0.083$, and false alarms
-outnumber true ones by $0.00999/0.0009 = 11$ to one.
+Prevalence 0.1%, TPR 0.90, FPR 0.01: $0.0009/(0.0009 + 0.00999) \approx 0.083$, and false alarms
+outnumber true ones by $0.00999/0.0009 = 11.1$ to one.
 :::
 
 ### Ranking: ROC and precision–recall curves
@@ -774,14 +784,16 @@ bins, bin $b$ holding $n_b$ of the $N$ predictions, mean predicted probability $
 and fraction of positives $\text{freq}_b$,
 
 $$
-\text{ECE} = \sum_{b} \frac{n_b}{N}\,\big\lvert \text{freq}_b - \text{conf}_b \big\rvert .
+\text{ECE} = \sum_{b} \frac{n_b}{N}\,
+\big\lvert \text{freq}_b - \text{conf}_b \big\rvert .
 $$
 
 For $K$ classes, or for a model's answers to questions, the usual form bins the confidence of
 the predicted class, its largest probability, and compares it with the accuracy in the bin:
 
 $$
-\text{ECE} = \sum_{b} \frac{n_b}{N}\,\big\lvert \text{acc}_b - \text{conf}_b \big\rvert .
+\text{ECE} = \sum_{b} \frac{n_b}{N}\,
+\big\lvert \text{acc}_b - \text{conf}_b \big\rvert .
 $$
 
 This is the top-label form of Guo et al. (2017); Modules 02, 07 and 09 use it and refer back
@@ -953,7 +965,7 @@ $\sigma = 0.3$, and the underfitting and overfitting regions are shaded.
 
 ### The bias–variance decomposition
 
-Why validation error is U-shaped follows from an identity. Fix an input $\mathbf{x}$. A new
+An identity helps explain why validation error can be U-shaped. Fix an input $\mathbf{x}$. A new
 observation there is $y = f^\ast(\mathbf{x}) + \varepsilon$, with $\E[\varepsilon] = 0$,
 $\operatorname{Var}(\varepsilon) = \sigma^2$, and $\varepsilon$ independent of the training set
 $\mathcal{D}$. The fitted model depends on $\mathcal{D}$, which is random. Write
@@ -1085,12 +1097,13 @@ validation once and for training $k - 1$ times. The usual choices: $k = 5$ or 10
 sees 80–90% of the data at the cost of $k$ fits; stratified folds for classification, so each
 fold keeps the class proportions; and leave-one-out ($k = N$) for very small datasets.
 
-The $k$ fold errors also give a spread. Their mean comes with a standard error
-$\text{sd}/\sqrt{k}$, where sd is the standard deviation of the fold errors. It is approximate
-and optimistic: the training sets of any two folds overlap (with $k = 5$ they share three
-quarters of their points), so the fold errors are positively correlated and their mean varies
-more than $\text{sd}/\sqrt{k}$ suggests. It is still the only honest way to say that one setting
-beats another by less than the noise.
+The spread of the $k$ fold errors is informative. Dividing their sample standard deviation
+by $\sqrt{k}$ gives the familiar estimate $\text{sd}/\sqrt{k}$ for independent errors.
+But with $k = 5$ equal folds, two training sets share three quarters of their examples.
+The fold errors can therefore be correlated, and this estimate can seriously understate
+uncertainty. Use it as a rough guide. For a comparison, look at paired differences on
+the same folds. [Bengio and Grandvalet (2004)](https://www.jmlr.org/papers/v5/grandvalet04a.html)
+explain the limits of variance estimation from a single cross-validation run.
 
 ::: worked title="Five folds on twenty points"
 Lab 3's 20 training points, split into Lab 3's five folds of four points, fitted at degrees 3
@@ -1102,8 +1115,7 @@ and 5. Fold mean squared errors:
 
 Cross-validation prefers degree 5 by 0.021, which is about one standard error of the fold-wise
 difference (the five differences have a standard error of 0.021), while the 1,000-point
-validation set prefers degree 3. Twenty points cannot separate the two, and the standard error
-says so. The exact expected errors, 0.1113 and 0.1136, confirm that the choice hardly matters.
+validation set prefers degree 3. This small difference is weak evidence for preferring one degree. The exact expected errors, 0.1113 and 0.1136, confirm that the choice hardly matters.
 :::
 
 ### Double descent

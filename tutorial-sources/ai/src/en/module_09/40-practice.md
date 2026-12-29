@@ -4,12 +4,12 @@ Choose an answer before reading its explanation.
 
 ```quiz
 
-? A model fine-tuned with ChatML ignores its system prompt only in production. What is the most likely cause?
+? A model fine-tuned with ChatML ignores its system prompt only in production. The checkpoint, user input and decoding settings match the offline test. What should you check first?
 - [ ] The LoRA rank was too low for the system prompt to be learned reliably
 - [x] Serving renders a different template from training (a default system prompt, a newline)
 - [ ] The serving temperature is higher than in evaluation, so the model drifts from instructions
 - [ ] Too few epochs were run for the model to memorise the system prompt
-> The template must be byte-identical between training and serving; a default system prompt inserted by one side or a whitespace difference changes the tokens the model sees. Rank, epochs and sampling temperature would show in offline evaluation too, not only in production.
+> Compare the rendered prompt token IDs. A default system prompt inserted by one side or a different newline can change them. Rank, training budget and temperature are fixed in this comparison.
 
 ? In SFT with loss masking, which tokens carry loss?
 - [ ] All tokens
@@ -30,11 +30,11 @@ Choose an answer before reading its explanation.
 - [ ] The probabilities move toward 0.5
 - [x] Nothing
 - [ ] The training loss increases
-> Bradley-Terry depends only on reward differences for the same prompt, so a per-prompt shift cancels. Rewards are identified only up to such a constant, which is why they are normalised before RL.
+> Bradley-Terry depends only on reward differences for the same prompt, so a per-prompt shift cancels. A prompt-specific constant is unidentifiable. Centring rewards can be useful but is optional.
 
-? In the KL-regularised objective E[r] - beta KL(pi || pi_ref), what happens to the optimal policy as beta decreases with the reward fixed?
+? In the KL-regularised objective E[r] - beta KL(pi || pi_ref), what happens to the optimal policy as positive beta decreases with a fixed, nonconstant reward on the reference support?
 - [ ] It stays closer to the reference, because the penalty becomes relatively stronger
-- [x] It concentrates on high-reward responses; KL grows and reward errors get exploited
+- [x] It concentrates on high-reward responses; KL grows and reward errors may be exploited
 - [ ] It does not change, because beta only rescales the whole objective
 - [ ] It becomes uniform over responses, because the KL term no longer anchors it
 > pi* is proportional to pi_ref exp(r / beta); smaller beta sharpens it toward the highest-reward responses and increases the KL. With a learned reward this is where reward hacking lives, as the widget's proxy mode shows.
@@ -51,9 +51,9 @@ Choose an answer before reading its explanation.
 - [ ] A KL term that is too strong for the data
 - [ ] A bug in the cached reference log-probabilities
 - [x] Likelihood displacement from off-policy pairs
-> When rejected responses are things the model never writes, the pairs are trivially separable and the probability pushed off them can go to responses in neither column rather than increasing chosen likelihood (Lab 4: accuracy 0.478 to 0.229, chosen log-ratio -0.93). Underfitting would not give zero loss.
+> When rejected responses are strings the model rarely writes, the pairs may be easy to separate. Probability can move to responses in neither column (Lab 4: accuracy 0.478 to 0.229, chosen log-ratio -0.93). Underfitting would not give zero loss.
 
-? GRPO with G = 8 runs on prompts the policy already solves 95% of the time. What fraction of groups give a nonzero task advantage?
+? GRPO draws G = 8 independent responses per prompt. Each prompt has a 95% pass probability per response. What fraction of groups give a nonzero task advantage?
 - [ ] About 95%
 - [ ] About 5%
 - [x] About 34%
@@ -67,19 +67,19 @@ Choose an answer before reading its explanation.
 - [ ] It needs preference pairs, which are expensive to collect
 > It supplies no supervised target for that prompt. GRPO can use failures relative to successes in mixed groups, but all-failure groups also have zero task advantages. Lab 5 does not show a universal GRPO advantage: expert iteration works very well on its closed task.
 
-? A grader gives 1 for a correct answer and 0 both for a wrong answer and for 'I do not know'. Under RL against it, the model learns to:
+? A grader gives 1 for a correct answer and 0 both for a wrong answer and for 'I do not know'. Which behaviour maximises expected reward under this rule alone?
 - [ ] Abstain whenever it is unsure
 - [ ] Answer only when its probability of being right exceeds 0.5
 - [x] Answer whenever there is a positive probability of correctness
 - [ ] Refuse more often
-> Answering has expected reward p and abstaining 0, so answering wins for any p > 0. Only a penalty for wrong answers (for example -lambda) creates a threshold, lambda / (1 + lambda) (Module 07, Section 10).
+> Answering has expected reward p and abstaining 0, so answering wins for any p > 0. With a penalty of -lambda for a wrong answer, the threshold becomes lambda / (1 + lambda) (Module 07, Section 10).
 
-? On 50 shared items, model A passes 8 items that B fails and B passes 3 that A fails. What is the best conclusion?
+? On 50 shared items A and B both pass 28. A alone passes 8 and B alone passes 3. What is the best conclusion?
 - [ ] A is better at the 5% level, because 72% exceeds 62% by ten points
 - [ ] B is better, because only 11 of the 50 items disagree
 - [ ] The models are equivalent, because 39 of the 50 items agree
 - [x] Not significant (exact McNemar p about 0.23); more items are needed
-> Only the 11 discordant items carry information; 8 versus 3 under p = 0.5 gives a two-sided exact p of 0.227, and the paired interval is about [-2.7, 22.7] points. The same rates on 500 items would be significant.
+> The exact test conditions on the 11 discordant items. Under equal chances for both directions, 8 versus 3 gives a two-sided p of 0.227. The normal interval for A minus B is about [-2.7, 22.7] points. With 80 versus 30 discordances among 500 independent items the exact test would reject at 5%.
 
 ? Two LoRA adapters trained for different tasks on the same base are to be merged with equal weight. What is correct?
 - [ ] Average the A matrices and the B matrices separately, then use the averaged pair

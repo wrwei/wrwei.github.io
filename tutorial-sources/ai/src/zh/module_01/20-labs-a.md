@@ -6,7 +6,7 @@
 
 数据与[第 2 节](#s2)相同：200 个样本，三个服从标准正态分布的输入，真实权重 $\mathbf{w} = (1.5, -2.0, 0.5)$，截距 $0.7$，噪声为标准差 $0.1$ 的高斯噪声。截距的处理方式是在输入后面追加一列 1，得到形状为 $(200, 4)$ 的设计矩阵 `Xb` 和参数向量 $(w_1, w_2, w_3, b)$。正规方程 $\mathbf{X}^\top\mathbf{X}\,\mathbf{w} = \mathbf{X}^\top\mathbf{y}$ 求解两次：一次直接求解，一次用 `np.linalg.lstsq`，后者基于 SVD，从不构造 $\mathbf{X}^\top\mathbf{X}$。在条件良好的问题上，两者可以一致到很多位有效数字。
 
-接下来是两个噪声估计。残差的均方根作为噪声水平的估计是偏低的，因为拟合已经用掉了四个自由度来压低残差。如[第 5 节](#s5)所推导，用 $N - 4$ 而不是 $N$ 去除残差平方和，就能修正这一偏差。
+拟合四个系数会用去四个自由度。在这个线性模型下，把残差平方和除以 $N$，平均而言会低估噪声方差。[第 5 节](#s5)说明，除以 $N - 4$ 得到的是噪声**方差**的无偏估计。代码打印的是两者的平方根。由于平方根函数是凹函数，第二种算法得到的噪声标准差估计仍然略微偏低。
 
 ```python
 import numpy as np
@@ -42,13 +42,13 @@ residual RMS          = 0.1000
 sqrt(RSS / (N - 4))   = 0.1010
 ```
 
-权重接近真值 $(1.5, -2.0, 0.5, 0.7)$，误差在[第 2 节](#s2)预测的采样误差之内，每个系数约为 $\sigma/\sqrt{N} = 0.007$。残差的均方根就是数据的噪声水平，也就是当初加进去的 0.1。残差中没有留下任何可恢复的信号。
+拟合的权重接近 $(1.5, -2.0, 0.5, 0.7)$。各系数的误差与[第 2 节](#s2)预测的抽样标准差大致在同一数量级，后者约为 $\sigma/\sqrt{N} \approx 0.007$。用残差得到的两个估计值都接近生成数据时使用的噪声标准差 0.1。
 
 ### 步骤 2：Hessian 矩阵、它的特征值和两个临界步长
 
 对均方误差 $\mathcal{L}(\mathbf{w}) = \frac{1}{N}\lVert\mathbf{X}_b\mathbf{w} -
 \mathbf{y}\rVert^2$，梯度为 $\frac{2}{N}\mathbf{X}_b^\top(\mathbf{X}_b\mathbf{w} -
-\mathbf{y})$，Hessian 矩阵为 $\mathbf{H} = \frac{2}{N}\mathbf{X}_b^\top\mathbf{X}_b$，是常数。[第 3 节](#s3)说明，梯度下降收敛当且仅当 $\eta < 2/\lambda_{\max}$，最快的固定步长是 $\eta^\ast = 2/(\lambda_{\max} + \lambda_{\min})$。两者都来自特征值，所以把特征值算出来。条件数（condition number）$\kappa = \lambda_{\max}/\lambda_{\min}$ 表示最差方向比最好方向慢多少。
+\mathbf{y})$，Hessian 矩阵为 $\mathbf{H} = \frac{2}{N}\mathbf{X}_b^\top\mathbf{X}_b$，是常数。[第 3 节](#s3)说明，梯度下降从任意起点都能收敛的充要条件是 $0 < \eta < 2/\lambda_{\max}$，最快的固定步长是 $\eta^\ast = 2/(\lambda_{\max} + \lambda_{\min})$。两者都来自特征值，所以把特征值算出来。条件数（condition number）$\kappa = \lambda_{\max}/\lambda_{\min}$ 等于最大曲率与最小曲率之比。
 
 ```python
 H = (2 / N) * Xb.T @ Xb
@@ -128,7 +128,9 @@ print(f"{'f':>5} {'final MSE':>12} {'|w - w*|':>12}")
 for f in [0.5, 0.9, 0.99, 1.01, 1.1, 1.5]:
     p = gradient_descent(Xb, y, eta=f * eta_max, steps=200)
     runs[f] = np.array([mse(w) for w in p])
-    print(f"{f:5.2f} {runs[f][-1]:12.4g} {np.linalg.norm(p[-1] - w_lstsq):12.3g}")
+    err = np.linalg.norm(p[-1] - w_lstsq)
+    shown = "<1e-12" if err < 1e-12 else f"{err:.3g}"
+    print(f"{f:5.2f} {runs[f][-1]:12.4g} {shown:>12}")
 
 fig, ax = plt.subplots(figsize=(6.5, 4))
 for f in [0.5, 0.99, 1.01]:
@@ -142,18 +144,18 @@ plt.show()
 
 ```output
     f    final MSE     |w - w*|
- 0.50         0.01      2.4e-15
- 0.90         0.01     2.73e-15
+ 0.50         0.01       <1e-12
+ 0.90         0.01       <1e-12
  0.99      0.01043       0.0196
  1.01         3782         58.5
  1.10    6.458e+31     7.65e+15
  1.50   3.545e+120     1.79e+60
 ```
 
-当 $f$ 不超过 0.9 时，最终 MSE 就是噪声下限 0.0100（噪声方差 $\sigma^2$ 减去拟合吸收的那一小部分），到最优点的距离处于舍入误差的量级。$f = 0.99$ 的那次运行在 200 步之后仍在振荡，MSE 为 0.0104，距离为 0.020。刚刚越过边界时，损失不降反升，到 $f = 1.5$ 时已经大得离谱。在由特征值算出的阈值的 1.01 倍处发散，是本模块中最有力的证据，说明理论确实描述了这台机器。
+当 $f$ 不超过 0.9 时，最终 MSE 为最小二乘训练损失 0.0100，与噪声方差 $\sigma^2$ 接近。低于 $10^{-12}$ 的距离只报告上界，因为末几位取决于所用的数值库。取 $f = 0.99$ 时，200 步后最陡方向的分量仍在振荡，MSE 为 0.0104，距离为 0.020。刚越过稳定性边界，取 $f=1.01$ 时，MSE 就达到 3,782。取 $f = 1.5$ 时，MSE 已超过 $10^{120}$。
 
 ::: pitfall
-损失变成 `inf` 或 `nan`，几乎总是因为步长超过了 $2/\lambda_{\max}$。在动其他任何东西之前，先把 $\eta$ 减半，再看前十个损失值。如果它们现在下降了，原因就是步长。
+若损失变成 `inf` 或 `nan`，先把步长与本题二次函数的稳定性边界 $2/\lambda_{\max}$ 比较。试着把 $\eta$ 减半，检查前十个损失值。还要检查输入和梯度中是否有非有限值。
 :::
 
 ### 步骤 5：糟糕的单位
@@ -219,7 +221,7 @@ w_orig = np.append(w_z[:3] / s, w_z[3] - np.sum(mu * w_z[:3] / s))
 show = lambda v: np.array2string(v, precision=5, suppress_small=True)
 print("GD weights, original units:", show(w_orig))
 print("lstsq on the bad data     :", show(w_bad_lstsq))
-print(f"largest difference        : {np.max(np.abs(w_orig - w_bad_lstsq)):.1e}")
+print("largest difference < 1e-8 :", np.max(np.abs(w_orig - w_bad_lstsq)) < 1e-8)
 ```
 
 ```output
@@ -227,21 +229,21 @@ kappa after standardising = 1.22
 steps to 1e-6 at eta*     : 6
 GD weights, original units: [  0.00149  -2.00962   0.5053  201.65791]
 lstsq on the bad data     : [  0.00149  -2.00962   0.5053  201.65791]
-largest difference        : 7.1e-13
+largest difference < 1e-8 : True
 ```
 
 条件数回到约 1，几步就收敛，映射回去的权重与 SVD 的解一致。第一个权重在原始单位下约为 $1.5\times10^{-3}$：真值 1.5 除以 1,000。截距约为 201.7，即 $0.696 + 2.0096\times100$：它吸收了加在第二列上的偏移。这次修复是一次变量替换，而不是什么更聪明的算法。请保留训练时的均值和标准差：任何新输入都必须用*这些*数来变换，而[实验 4](#lab4)会展示不这样做会发生什么。
 
 ### 步骤 7：随机梯度下降及其噪声下限
 
-[第 4 节](#s4)预测，恒定步长的 SGD 不会收敛，而是在一个下限附近徘徊。这个下限是超额训练损失 $\mathcal{L}(\mathbf{w}_t) - \mathcal{L}(\mathbf{w}^\ast)$，对最小二乘而言为
+[第 4 节](#s4)的加性噪声模型预测，在梯度噪声持续存在时，恒定步长 SGD 会有噪声下限。对最小二乘问题，超额训练损失 $\mathcal{L}(\mathbf{w}_t) - \mathcal{L}(\mathbf{w}^\ast)$ 的长期平均值近似为
 
 $$
 \text{floor} = \sum_i \frac{\eta\,\sigma^2\lambda_i}{B\,(2 - \eta\lambda_i)}, \qquad \sigma^2 = 0.0100,
 $$
 
 其中 $\sigma^2$ 是残差方差（代码里的 `s2`），推导见该节的例题。代码在原始的、尺度良好的数据上运行七种配置，每种 50 个轮次（epoch）。每个轮次抽取一个新的排列（来自种子为 1 的生成器，与生成数据的那个生成器相互独立），把它切成大小为 $B$ 的 mini-batch，每个 batch 走一步。每次更新之后，代码记录超额损失，所用的恒等式为 $\mathcal{L}(\mathbf{w}) - \mathcal{L}(\mathbf{w}^\ast) = \frac{1}{2}
-(\mathbf{w} - \mathbf{w}^\ast)^\top\mathbf{H}(\mathbf{w} - \mathbf{w}^\ast)$，它对二次函数是精确的。最后一种配置让步长按 $\eta_t = 0.1/(1 + t/200)$ 衰减，其中 $t$ 是更新次数。测得的下限是后一半更新中超额损失的均值，此时瞬态已经消失。
+(\mathbf{w} - \mathbf{w}^\ast)^\top\mathbf{H}(\mathbf{w} - \mathbf{w}^\ast)$，它对二次函数是精确的。最后一种配置让步长按 $\eta_t = 0.1/(1 + t/200)$ 衰减，其中 $t$ 是更新次数。实测一列给出后一半更新中超额损失的均值。只有当训练进入稳态，这个均值才能用来估计下限。
 
 ```python
 def sgd(B, eta, epochs=50, decay_tau=None, seed=1):
@@ -290,11 +292,11 @@ print(f"decaying step, last update: {curves[(1, 0.1, 200)][-1]:.1e}")
 decaying step, last update: 3.1e-06
 ```
 
-按列往下读这张表。测得的下限按 $\eta/B$ 缩放：把 batch 大小从 32 减到 10，下限大约升高到 3.2 倍；在 $B = 1$ 时减小 $\eta$，下限随之同步下降。对每个 $B < N$ 的恒定步长行，预测值都在两倍以内，对一个加性噪声模型来说这已经足够好了。对小步长，预测偏高（$B = 10$ 时为 4.4 对 3.1，单位 $10^{-4}$）；在 $B = 1$、$\eta = 0.1$ 时预测偏低（4.4 对 9.6，单位 $10^{-3}$），因为被忽略的、随到最优点距离增大的噪声在这里最大。全 batch 那一行并不是下限：$B = N$ 时没有采样噪声，这次运行就是普通的梯度下降，那个数字是一段仍在几何级数地缩小的瞬态的均值。公式不适用于它，它与打印出的预测值接近纯属巧合。衰减步长在最后一次更新后降到 $3\times10^{-6}$，远低于每一个恒定步长的下限。
+按列往下读这张表。测得的下限按 $\eta/B$ 缩放：把 batch 大小从 32 减到 10，下限大约升高到 3.2 倍；在 $B = 1$ 时减小 $\eta$，下限随之同步下降。对每个 $B < N$ 的恒定步长行，预测值与实测值最多相差约一倍，对一个加性噪声模型来说这已经足够好了。对小步长，预测偏高（$B = 10$ 时为 4.4 对 3.1，单位 $10^{-4}$）；在 $B = 1$、$\eta = 0.1$ 时预测偏低（4.4 对 9.6，单位 $10^{-3}$），因为被忽略的、随到最优点距离增大的噪声在这里最大。全 batch 那一行并不是下限：$B = N$ 时没有采样噪声，这次运行就是普通的梯度下降，那个数字是一段仍在几何级数地缩小的瞬态的均值。公式不适用于它，它与打印出的预测值接近纯属巧合。采用衰减步长时，最后一次更新后的超额损失降到 $3\times10^{-6}$，远低于每一个恒定步长的下限。
 
 ### 步骤 8：绘图
 
-图中把四次运行画在双对数坐标上：全 batch、$B = 32$、$B = 1$ 以及带衰减的 $B = 1$，每条曲线对各自的更新次数作图。两个恒定步长运行的预测下限用虚线表示。全 batch 梯度下降每个轮次只更新一次，所以只有 50 个点；它那条笔直下降的线就是[第 3 节](#s3)中的几何收敛。这就是图 1.6。
+图中把四次运行画在双对数坐标上：全 batch、$B = 32$、$B = 1$ 以及带衰减的 $B = 1$，每条曲线对各自的更新次数作图。两个恒定步长运行的预测下限用虚线表示。全 batch 梯度下降每个轮次只更新一次，所以只有 50 个点；[第 3 节](#s3)介绍的几何衰减在双对数坐标上表现为一条向下弯曲的线。这就是图 1.6。
 
 ```python
 fig, ax = plt.subplots(figsize=(7, 4.5))
@@ -326,9 +328,9 @@ $B = 32$ 的曲线下降得很快，然后在 $10^{-4}$ 附近变平。$B = 1$ �
 
 ### 动手试试
 
-1. 增加第五列，等于第 0 列的 $0.99$ 倍加上 $0.01$ 倍的噪声，把所有列标准化，观察 $\kappa$ 和梯度下降的步数如何增长。这是由相关性造成的病态，任何重新缩放都无法消除。
+1. 增加一个特征 $x_{\rm new}=0.99x_0+0.01\varepsilon$，其中 $x_0$ 是第 0 列，$\varepsilon$ 是独立的标准正态噪声。只标准化特征列，截距列保持为 1，观察 $\kappa$ 和梯度下降的步数如何增长。这是由相关性造成的病态，任何重新缩放都无法消除。
 2. 用回溯法代替固定步长：把 $\eta$ 不断减半，直到损失下降，并把步数与 $\eta^\ast$ 下的步数比较。
-3. 对 $N = 10^6$、$d = 100$，比较 `np.linalg.lstsq` 与 100 步梯度下降的耗时，并决定你会用哪一个。再对 $d = 10^5$ 决定你会用哪一个。
+3. 对 $N = 10^6$、$d = 100$，比较 `np.linalg.lstsq` 与 100 步梯度下降的耗时，并决定你会用哪一个。对 $d = 10^5$，先在纸上估算内存用量。样本数不变时，光是一个稠密的 float64 矩阵就需要 800 GB。
 4. 让 SGD 的下标改为独立有放回抽取，而不是按打乱的轮次遍历，并把下限与表中的数字比较：[第 4 节](#s4)的例题说明了应当预期什么。
 
 ## 实验 2 — 从零实现逻辑回归，以及决策所需的指标 {#lab2}
@@ -378,8 +380,7 @@ test:  (143, 30) 53 malignant
 设 logit 为 $z = \mathbf{a}^\top\mathbf{w}$，概率为 $\hat p = \sigma(z)$，则单个样本的负对数似然为 $\ln(1 + e^{z}) - yz$，推导见[第 6 节](#s6)。直接计算时，$e^{z}$ 在 $z$ 很大时会溢出；`np.logaddexp(0, z)` 计算 $\ln(e^0 + e^z)$，而不构造指数本身。平均损失加上对 30 个特征权重（不含截距）的惩罚项 $\lambda\lVert\mathbf{w}\rVert^2$，其中 $\lambda = 1/(2NC)$，使之与 scikit-learn 的 $C = 1$ 相匹配。梯度为 $\frac{1}{N}\mathbf{A}^\top(\hat{\mathbf{p}} - \mathbf{y}) + 2\lambda
 \mathbf{w}$，截距对应的惩罚项为零。
 
-数据项的 Hessian 矩阵为 $\frac{1}{N}\mathbf{A}^\top\mathrm{diag}(\hat p(1 - \hat p))
-\mathbf{A}$，而 $\hat p(1 - \hat p) \le \frac{1}{4}$，所以它的最大特征值至多为 $L = \lambda_{\max}(\mathbf{A}^\top\mathbf{A}/N)/4$。于是取 $\eta < 2/L$ 的梯度下降是安全的。把这个上界打印出来。
+数据项的海森矩阵为 $\frac{1}{N}\mathbf{A}^\top\mathrm{diag}(\hat p(1 - \hat p))\mathbf{A}$。由于 $\hat p(1 - \hat p) \le \frac{1}{4}$，其最大特征值不超过 $L_0 = \lambda_{\max}(\mathbf{A}^\top\mathbf{A}/N)/4$。惩罚项给各特征对应的对角元加上 $2\lambda$，截距对应的对角元不变。因此对完整目标可取 $L=L_0+2\lambda$，选择 $0<\eta<2/L$ 就能保证在非驻点处损失下降。
 
 ```python
 C = 1.0
@@ -394,15 +395,16 @@ def grad_fn(w, A=A_tr, y=y_tr, lam=lam_reg):
     p = expit(A @ w)
     return A.T @ (p - y) / len(y) + 2 * lam * mask * w
 
-L = np.linalg.eigvalsh(A_tr.T @ A_tr / N)[-1] / 4
-print(f"curvature bound L = {L:.2f}; GD is safe for eta < 2/L = {2 / L:.2f}")
+L_data = np.linalg.eigvalsh(A_tr.T @ A_tr / N)[-1] / 4
+L = L_data + 2 * lam_reg
+print(f"data bound {L_data:.2f}, penalised step limit 2/L about {2 / L:.2f}")
 ```
 
 ```output
-curvature bound L = 3.39; GD is safe for eta < 2/L = 0.59
+data bound 3.39, penalised step limit 2/L about 0.59
 ```
 
-下面使用步长 $\eta = 0.5$。这个上界针对的是曲率达到最大可能值的损失；在最小值附近，曲率要小得多，这就是为什么对这个非二次的损失，该上界是充分条件而非必要条件，[第 6 节](#s6)对此有说明。
+下面采用的步长 $\eta = 0.5$ 低于未舍入的上限。如[第 6 节](#s6)所述，这个界给出的是充分条件。沿特定轨迹，较大的步长也可能有效。
 
 ### 步骤 3：检验梯度
 

@@ -4,16 +4,18 @@
 <meta name="description" content="从文本到基座模型的完整过程：计算预算、数据流程、适合大规模的架构与优化器设置，决定各部分如何容纳和运行的内存与并行核算，长期故障与恢复，以及两种较低成本的相关训练——中期训练和继续预训练。你将计算约 9.5B 参数案例基座模型的构建和继续预训练成本，再在自己的笔记本上实现去重流程，预训练小型 GPT，制造数值不稳定并诊断，最后做领域适配。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,600;0,9..144,700;1,9..144,300&family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.18.10/dist/katex.min.css" integrity="sha384-rdqqrpVNEfmY6hsVFS50HU5L84tWeMdr4XpF+TJPvLR6e8YxPgRyDzzpawPHMQE6" crossorigin="anonymous">
+<link rel="stylesheet" href="assets/katex.min.css">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 </head><body data-module="8">
 <div id="progress-bar"></div>
 <header id="topbar">
   <a href="../../tutorials/" class="brand">Ran <span>Wei</span></a><span class="sep">/</span>
   <a href="index_ZH.html" class="crumb">AI 系列</a><span class="sep">/</span><span class="crumb crumb-now">模块 8</span>
   <div class="module-dropdown" id="moduleDropdown">
-    <button class="badge" type="button" aria-haspopup="true" aria-expanded="false">模块 8 / 10</button>
-    <div class="dropdown-menu">
+    <button class="badge" type="button" aria-controls="moduleMenu" aria-expanded="false">模块 8 / 10</button>
+    <div class="dropdown-menu" id="moduleMenu">
+      <a href="index_ZH.html">系列总览</a>
 <a href="module_01_ZH.html">1 &mdash; 机器学习基础</a>
 <a href="module_02_ZH.html">2 &mdash; 神经网络与反向传播</a>
 <a href="module_03_ZH.html">3 &mdash; 卷积神经网络</a>
@@ -26,13 +28,14 @@
 <a href="module_10_ZH.html">10 &mdash; 推理与部署服务</a>
     </div>
   </div>
+  <button id="contents-toggle" type="button" aria-controls="sidebar" aria-expanded="false">目录</button>
   <a href="module_08_EN.html" class="lang-switch" hreflang="en">English</a>
 </header>
 <div id="layout">
   <aside id="sidebar">
     <div class="side-progress"><div class="side-progress-label">进度: <span class="side-progress-n">0</span>/5 次已完成</div><div class="side-progress-bar"><span></span></div></div>
     <div class="sidebar-label">目录</div>
-    <nav><div class="side-group">概念</div><a href="#s1"><span class="num">1</span><span class="side-t">什么是预训练：先确定预算</span></a><a href="#s2"><span class="num">2</span><span class="side-t">数据 I：来源、提取、语种与质量过滤</span></a><a href="#s3"><span class="num">3</span><span class="side-t">数据 II：去重与去污染</span></a><a href="#s4"><span class="num">4</span><span class="side-t">数据 III：配比、多语言平衡、分词器与打包</span></a><a href="#s5"><span class="num">5</span><span class="side-t">大规模架构：结构、混合专家与 muP</span></a><a href="#s6"><span class="num">6</span><span class="side-t">优化方案：AdamW、调度与 batch 大小</span></a><a href="#s7"><span class="num">7</span><span class="side-t">稳定性与精度：裁剪、z-loss、QK-norm、bf16 与 fp8</span></a><a href="#s8"><span class="num">8</span><span class="side-t">内存核算</span></a><a href="#s9"><span class="num">9</span><span class="side-t">数据并行、ZeRO 和 FSDP</span></a><a href="#s10"><span class="num">10</span><span class="side-t">张量、流水线与上下文并行：选择布局</span></a><a href="#s11"><span class="num">11</span><span class="side-t">长期训练中的故障与运行管理</span></a><a href="#s12"><span class="num">12</span><span class="side-t">训练中评估与基座模型检查点</span></a><a href="#s13"><span class="num">13</span><span class="side-t">可以实际执行的小规模训练</span></a><a href="#s14"><span class="num">14</span><span class="side-t">中期训练与继续预训练</span></a><a href="#wrong"><span class="num">15</span><span class="side-t">常见问题与排查</span></a><div class="side-group">实验</div><a href="#lab1"><span class="num">16</span><span class="side-t">实验 1 — 小型数据流程：过滤与 MinHash-LSH</span></a><a href="#lab2"><span class="num">17</span><span class="side-t">实验 2 — 在 TinyStories 上预训练一个小型 GPT</span></a><a href="#lab3"><span class="num">18</span><span class="side-t">实验 3 — 引发不稳定，然后诊断其机制</span></a><a href="#lab4"><span class="num">19</span><span class="side-t">实验 4 — 预算和内存计算器</span></a><a href="#lab5"><span class="num">20</span><span class="side-t">实验 5 — 有无回放的继续预训练</span></a><div class="side-group">练习</div><a href="#exercises"><span class="num">21</span><span class="side-t">练习</span></a><a href="#quiz"><span class="num">22</span><span class="side-t">自测题</span></a><div class="side-group">总结</div><a href="#reading"><span class="num">23</span><span class="side-t">论文导读</span></a><a href="#summary"><span class="num">24</span><span class="side-t">小结</span></a><a href="#terms"><span class="num">25</span><span class="side-t">关键术语</span></a><a href="#refs"><span class="num">26</span><span class="side-t">参考文献</span></a></nav>
+    <nav aria-label="目录"><a href="#plan">学习计划</a><div class="side-group">概念</div><a href="#s1"><span class="num">1</span><span class="side-t">什么是预训练：先确定预算</span></a><a href="#s2"><span class="num">2</span><span class="side-t">数据 I：来源、提取、语种与质量过滤</span></a><a href="#s3"><span class="num">3</span><span class="side-t">数据 II：去重与去污染</span></a><a href="#s4"><span class="num">4</span><span class="side-t">数据 III：配比、多语言平衡、分词器与打包</span></a><a href="#s5"><span class="num">5</span><span class="side-t">大规模架构：结构、混合专家与 muP</span></a><a href="#s6"><span class="num">6</span><span class="side-t">优化方案：AdamW、调度与 batch 大小</span></a><a href="#s7"><span class="num">7</span><span class="side-t">稳定性与精度：裁剪、z-loss、QK-norm、bf16 与 fp8</span></a><a href="#s8"><span class="num">8</span><span class="side-t">内存核算</span></a><a href="#s9"><span class="num">9</span><span class="side-t">数据并行、ZeRO 和 FSDP</span></a><a href="#s10"><span class="num">10</span><span class="side-t">张量、流水线与上下文并行：选择布局</span></a><a href="#s11"><span class="num">11</span><span class="side-t">长期训练中的故障与运行管理</span></a><a href="#s12"><span class="num">12</span><span class="side-t">训练中评估与基座模型检查点</span></a><a href="#s13"><span class="num">13</span><span class="side-t">可以实际执行的小规模训练</span></a><a href="#s14"><span class="num">14</span><span class="side-t">中期训练与继续预训练</span></a><a href="#wrong"><span class="num">15</span><span class="side-t">常见问题与排查</span></a><div class="side-group">实验</div><a href="#lab1"><span class="num">16</span><span class="side-t">实验 1 — 小型数据流程：过滤与 MinHash-LSH</span></a><a href="#lab2"><span class="num">17</span><span class="side-t">实验 2 — 在 TinyStories 上预训练一个小型 GPT</span></a><a href="#lab3"><span class="num">18</span><span class="side-t">实验 3 — 引发不稳定，然后诊断其机制</span></a><a href="#lab4"><span class="num">19</span><span class="side-t">实验 4 — 预算和内存计算器</span></a><a href="#lab5"><span class="num">20</span><span class="side-t">实验 5 — 有无回放的继续预训练</span></a><div class="side-group">练习</div><a href="#exercises"><span class="num">21</span><span class="side-t">练习</span></a><a href="#quiz"><span class="num">22</span><span class="side-t">自测题</span></a><div class="side-group">总结</div><a href="#reading"><span class="num">23</span><span class="side-t">论文导读</span></a><a href="#summary"><span class="num">24</span><span class="side-t">小结</span></a><a href="#terms"><span class="num">25</span><span class="side-t">关键术语</span></a><a href="#refs"><span class="num">26</span><span class="side-t">参考文献</span></a></nav>
   </aside>
   <main id="main">
     <div class="module-hero">
@@ -44,7 +47,8 @@
 <section class="glance">
 <div class="glance-col"><h3 class="glance-h">学完本模块，你能够</h3><ul class="outcomes"><li>按本系列 FLOP 规则（矩阵乘法不计输入查表，另加因果注意力），根据模型配置、训练 token、硬件峰值和 MFU 计算训练 FLOP、GPU 小时及日历耗时，解释与简化 6ND 的差异。</li><li>用 Chinchilla 拟合比较计算最优和过度训练方案，计算过度训练的服务 token 投资回收量，并判断谁承担和收回成本。</li><li>设计网络规模数据流程，包括提取、语种识别、启发式与模型质量过滤、个人信息处理、去重、去污染、混合、分词和打包，解释阶段顺序。</li><li>实现 MinHash 与 LSH 分带，推导候选概率 1 - (1 - s^r)^b，针对目标相似度选择 b、r。</li><li>根据参数预算选择解码器层数、宽度、头数、FFN 宽度及词表，解释 FFN 换成 MoE 后的内存、计算与通信变化。</li><li>设置 AdamW、学习率调度、batch、梯度裁剪、z-loss、QK 归一化与精度，说明各项针对的失败机制。</li><li>计算 DP 和 ZeRO 阶段 1–3 的每 GPU 权重、梯度、优化器状态、激活及 logits 内存，比较有无激活检查点，为集群选择 FSDP/HSDP、张量、流水线及上下文并行布局。</li><li>从训练日志诊断损失尖峰、发散、加载器错误或硬件故障，按故障率确定检查点间隔。</li><li>判断团队是否应在领域数据上继续预训练开放基座：先测差距，核算成本，投入前确定通过或拒绝的规则。</li><li>在笔记本上以完整流程和日志预训练 5.8M 参数 GPT，再对小型基座做领域继续预训练，测量有无回放的遗忘。</li></ul></div>
 <div class="glance-col"><h3 class="glance-h">预备知识</h3><ul><li>模块 02：反向传播、AdamW、学习率调度、归一化与训练调试</li><li>模块 06：现代解码器块（RMSNorm、SwiGLU、RoPE、GQA、FlashAttention）、参数和 FLOP 计数，以及 tiny-GPT 训练循环</li><li>模块 07：语言建模目标、困惑度、BPE、Chinchilla 定律 L(N, D)、计算最优分配、过度训练及贯穿案例</li><li>模块 05 的混合专家概念；本模块讨论大规模 MoE 工程</li><li>概率：期望、方差、独立性和二项分布，用于 MinHash、LSH 及基准噪声</li><li>熟悉数量级和单位：FLOP、FLOP/s、字节、GB、GB/s</li></ul>
-<h3 class="glance-h">所需环境</h3><ul><li>Python 3.11+</li><li>PyTorch 2.x（CPU 即可；可选 Google Colab GPU 仅加速实验 2、3、5）</li><li>NumPy</li><li>pandas 与 pyarrow（读取 parquet 文件）</li><li>matplotlib</li><li>Hugging Face huggingface_hub（实验 1、2、3、5 共用一次 10 MB 数据集下载）与 tokenizers（训练 BPE）</li></ul></div>
+<h3 class="glance-h">所需环境</h3><ul><li>Python 3.11+</li><li>PyTorch 2.x（CPU 即可；可选 Google Colab GPU 仅加速实验 2、3、5）</li><li>NumPy</li><li>pandas 与 pyarrow（读取 parquet 文件）</li><li>matplotlib</li><li>Hugging Face huggingface_hub（实验 1、2、3、5 共用一次 10 MB 数据集下载）与 tokenizers（训练 BPE）</li></ul>
+<p class="lab-links"><a href="index_ZH.html#setup">配置环境</a> · <a href="ai-labs.zip">下载全部实验代码（ZIP）</a></p></div>
 </section>
 <section class="plan" id="plan"><div class="plan-head"><h2 class="plan-title">学习计划</h2><span class="plan-total">10 小时 27 分钟</span></div><p class="plan-lead">分五次学习，计划活动约十小时。计入推导、重复实验和复习后，请预留 10–15 小时。每完成一次学习就勾选一次；进度保存在本浏览器中。</p><div class="sessions"><div class="session" data-session="1"><div class="session-head"><span class="session-n">第 1 次</span><span class="session-min">2 小时 6 分钟</span></div><div class="session-title">训练、预算与数据</div><ul class="acts"><li class="act act-read"><span class="act-kind">阅读</span><span class="act-what"><a href="#s1">阅读第 1 节：预训练、案例、FLOP 规则、MFU 与计算决策；操作计算预算规划器</a></span><span class="act-min">19</span></li><li class="act act-exercises"><span class="act-kind">练习</span><span class="act-what"><a href="#e1">练习 1–3：训练前决策、10^21 FLOP 下的 Chinchilla 分配、GPU 预算的 token 数</a></span><span class="act-min">25</span></li><li class="act act-read"><span class="act-kind">阅读</span><span class="act-what"><a href="#s2">阅读第 2–3 节：来源、提取、质量过滤、去重与去污染</a></span><span class="act-min">37</span></li><li class="act act-lab"><span class="act-kind">实验</span><span class="act-what"><a href="#lab1">实验 1：从头实现质量过滤与 MinHash-LSH</a></span><span class="act-min">40</span></li><li class="act act-exercises"><span class="act-kind">练习</span><span class="act-what"><a href="#e5">练习 5：花括号规则与代码</a></span><span class="act-min">5</span></li></ul><label class="session-done"><input type="checkbox" data-key="ai-series:m08:s1"> 已完成</label></div>
 <div class="session" data-session="2"><div class="session-head"><span class="session-n">第 2 次</span><span class="session-min">2 小时 5 分钟</span></div><div class="session-title">数据混合、模型结构与优化器：第一次训练</div><ul class="acts"><li class="act act-read"><span class="act-kind">阅读</span><span class="act-what"><a href="#s4">阅读第 4 节：配比、多语言平衡、分词器与打包</a></span><span class="act-min">15</span></li><li class="act act-papers"><span class="act-kind">论文</span><span class="act-what"><a href="#reading">论文导读：FineWeb</a></span><span class="act-min">20</span></li><li class="act act-exercises"><span class="act-kind">练习</span><span class="act-what"><a href="#e6">练习 6：重复小型来源</a></span><span class="act-min">5</span></li><li class="act act-read"><span class="act-kind">阅读</span><span class="act-what"><a href="#s5">阅读第 5–6 节：大规模架构、MoE、muP、AdamW、调度与 batch</a></span><span class="act-min">35</span></li><li class="act act-lab"><span class="act-kind">实验</span><span class="act-what"><a href="#lab2">实验 2：TinyStories 小型 GPT 预训练；启动 FULL 并阅读日志</a></span><span class="act-min">50</span></li></ul><label class="session-done"><input type="checkbox" data-key="ai-series:m08:s2"> 已完成</label></div>
@@ -170,15 +174,15 @@
 </div><figcaption><span class="fig-num">图 8.1</span> <p>预训练流程及对应章节：来源、提取、语种识别、过滤、去重、去污染、数据混合、分词器、打包分片、训练、检查点、评估、基座模型。主训练之前的小规模评估，为数据和训练方案选择提供依据。</p>
 </figcaption></figure>
 <h3>贯穿案例研究</h3>
-<p>模块 07 的假想工程团队采用中英双语模型，起草和检查反应堆容器泄压系统的安全案例论证。模型有 36 层，宽度 4,096，32 个查询头、8 个 KV 头，头维度 128，SwiGLU 中间宽度 15,360，词表大小 152,064，嵌入不共享，采用 RMSNorm，不含偏置。第 5 节精确算得 9,550,729,216 个参数；计算采用此值，速查表舍入为 9.5B，约低 0.5%。这是分析情景，不是已发布产品或真实训练计划。</p>
-<p>首先用它理解如何构建这样的基座模型：在 80 张 H100 上，以 8,192 上下文训练 2T token。团队实际采用已发布检查点，而非执行这项计划。团队可能自行进行的训练是在 1.8B 领域 token 加 0.2B 通用回放数据上<strong>继续预训练</strong>，且只有通过第 14 节的基线比较和验收门槛才接受结果。模块 09 对保留的检查点做后训练；适配失败则回到已发布的指令模型。模块 10 部署最终结果。</p>
+<p>模块 07 的假想工程团队采用中英双语模型，起草和检查反应堆容器泄压系统的安全案例论证。模型有 36 层，宽度 4,096，32 个查询头、8 个 KV 头，头维度 128，SwiGLU 中间宽度 15,360，词表大小 152,064，嵌入不共享，采用 RMSNorm，不含偏置。<a href="#s5">第 5 节</a>精确算得 9,550,729,216 个参数；计算采用此值，速查表为便于估算取 9.5B，约低 0.53%。这是分析情景，不是已发布产品或真实训练计划。</p>
+<p>首先用它理解如何构建这样的基座模型：在 80 张 H100 上，以 8,192 上下文训练 2T token。团队实际采用已发布检查点，而非执行这项计划。团队可能自行进行的训练是在 1.8B 领域 token 加 0.2B 通用回放数据上<strong>继续预训练</strong>，且只有通过<a href="#s14">第 14 节</a>的基线比较和验收门槛才接受结果。模块 09 对保留的检查点做后训练；适配失败则回到已发布的指令模型。模块 10 部署最终结果。</p>
 <h3>统一 FLOP 计数约定</h3>
 <div class="callout tip"><div class="callout-label">提示 — 数学复习</div>
 <p><a href="../ai-maths/module_20_ZH.html#flops">AI 与大语言模型的数学基础，模块 20</a> 计算矩阵乘积的 FLOPs 和 <span class="math-i">6ND</span> 估算。</p>
 </div>
-<p><a href="module_06_ZH.html#s11">第 06 模块</a> 推导了计数。每个 token、每个矩阵乘法权重的前向计算约需 2 FLOP；反向约为前向的两倍。输入嵌入只查表，因此嵌入不共享的模型有 <span class="math-i">N_{\text{matmul}}=N-Vd</span>。长度 <span class="math-i">T</span> 的序列中，因果注意力平均每 token 的前向计算量为 <span class="math-i">2LdT</span>。考虑架构的训练估算为</p>
+<p><a href="module_06_ZH.html#s11">第 06 模块</a>推导了这一估算。每个矩阵权重在每个 token 的前向传播中约需两次浮点运算，反向约为前向的两倍。对不共享嵌入的模型，以 <span class="math-i">N_{\text{matmul}}=N-Vd</span> 近似参与矩阵乘法的权重数。这样扣除了输入查找表，但仍把 299,008 个 RMSNorm 缩放参数计作矩阵权重。若嵌入共享，该表还用于输出投影，因此直接用 <span class="math-i">N</span>。在因果注意力中，每个查询平均能看到 <span class="math-i">(T+1)/2</span> 个键，包含自身。计算分数与加权求和这两步合计，每个可见键在所有层上需 <span class="math-i">4Ld</span> 次浮点运算，平均每 token 的前向计算量为 <span class="math-i">2Ld(T+1)\approx2LdT</span> FLOP。考虑架构的训练估算为</p>
 <div class="math-d">C=(6N_{\text{matmul}}+6LTd)D.</div>
-<p>内存计入全部 <span class="math-i">N</span> 参数。Chinchilla 的已发表拟合使用其预算约定 <span class="math-i">C_6=6ND</span>，没有单列注意力项。绘制等 FLOP 曲线及计算投资回收时应保持同一约定；其他地方应将 <span class="math-i">6ND</span> 明确标为简化公式。这些是模型运算量估计，不含通信和大部分逐元素操作。有些论文按完整方形注意力计数：PaLM 的利用率计算采用 <span class="math-i">6N+12LTd</span>。利用率数据必须说明计数约定。</p>
+<p>内存计入全部 <span class="math-i">N</span> 参数。下文用 <a href="https://arxiv.org/pdf/2203.15556" target="_blank" rel="noopener">Chinchilla</a> 的参数化拟合分配预算时采用近似式  <span class="math-i">C_6=6ND</span>，没有单列注意力项。绘制等 FLOP 曲线及计算投资回收时应保持同一约定；其他地方应将 <span class="math-i">6ND</span> 明确标为简化公式。这些是模型运算量估计，不含通信和大部分逐元素操作。有些论文按完整方形注意力计数：<a href="https://arxiv.org/pdf/2204.02311" target="_blank" rel="noopener">PaLM</a> 的利用率计算采用 <span class="math-i">6N+12LTd</span>。利用率数据必须说明计数约定。</p>
 <div class="worked"><div class="worked-label">例题详解</div><div class="worked-title">案例模型每 token 的训练成本</div>
 <p>输入表具有 <span class="math-i">152064(4096)=622854144</span> 参数，因此 <span class="math-i">N_{\text{matmul}}=8927875072</span>。在上下文 8,192 处：</p>
 <div class="math-d">\begin{aligned}
@@ -186,11 +190,11 @@
 6LTd&amp;=7{,}247{,}757{,}312,\\
 f_{\text{train}}&amp;=60{,}815{,}007{,}744\ \text{FLOPs/token}.
 \end{aligned}</div>
-<p>注意力比权重项多增加 13.5% 开销。采用 <span class="math-i">6N=57.30</span> 的简化估算时，权重项约高估 7%，总量约低估 6%。上下文增至 131,072 时，注意力增加 16 倍，每 token 总成本约为 8k 上下文的 2.8 倍。</p>
+<p>注意力项相当于权重项的 13.5%。简化估算为每 token <span class="math-i">6N\approx57.30\times10^9</span> FLOP，单看权重项约高估 7%，看总量则约低估 5.8%。上下文增至 131,072 时，注意力项变为原来的 16 倍，每 token 的总计算量约为 8,192 上下文下的 2.8 倍。</p>
 </div>
 <h3>从计算量换算训练时间</h3>
-<p>设每张设备的持续速率为 <span class="math-i">r</span>，所需 GPU 小时为 <span class="math-i">C/(3600r)</span>，再除以 GPU 数即可得到经过小时数。<strong>模型 FLOP 利用率（MFU）</strong>是有效模型 FLOP/s 与对应精度硬件峰值的比值。<strong>硬件 FLOP 利用率（HFU）</strong>还计入重计算，因此激活检查点可以提高 HFU，却不提高有效 token 吞吐量。</p>
-<p>本系列假设 H100 SXM 的密集 bf16 峰值为 989 TFLOP/s，持续速率为 <span class="math-i">r=4\times10^{14}</span> FLOP/s，约对应 40% MFU。精确乘积 <span class="math-i">0.40(989)</span> 为 395.6 TFLOP/s；正文或交互组件使用精确峰值时采用这个数。利用稀疏性的峰值不适用于密集训练。这些只是规划假设，实际吞吐量、停机时间和并行布局决定日历耗时。</p>
+<p>令 <span class="math-i">r</span> 为所选并行布局下<strong>每张 GPU 持续达到的有效模型计算速率</strong>，单位为 FLOP/s。所需 GPU 小时为 <span class="math-i">C/(3600r)</span>，再除以 GPU 数即得运行小时数。若采用这样实测的速率，通信和重计算对吞吐量的影响已包含在内，无需重复加上这两项耗时。<strong>模型 FLOP 利用率（MFU）</strong>是有效模型计算速率与对应精度硬件峰值的比值。<strong>硬件 FLOP 利用率（HFU）</strong>还计入重计算，因此激活检查点可以提高 HFU，却未必提高有效 token 吞吐量。</p>
+<p>本系列假设 <a href="https://www.nvidia.com/en-us/data-center/h100/" target="_blank" rel="noopener">H100 SXM</a> 的密集 bf16 峰值为 989 TFLOP/s，持续速率为 <span class="math-i">r=4\times10^{14}</span> FLOP/s，约对应 40.44% MFU。精确乘积 <span class="math-i">0.40(989)</span> 为 395.6 TFLOP/s；正文或交互组件使用精确峰值时采用这个数。利用稀疏性的峰值不适用于密集训练。这些只是规划假设，实际吞吐量、停机时间和并行布局决定日历耗时。</p>
 <div class="worked"><div class="worked-label">例题详解</div><div class="worked-title">五种快速预算方案</div>
 <p>全表采用 <span class="math-i">6ND</span>、舍入后的 9.5B 参数和 <span class="math-i">r=4\times10^{14}</span> FLOP/s。各行用于假设比较，不是历史训练记录。</p>
 <div class="table-wrap"><table>
@@ -242,7 +246,7 @@ f_{\text{train}}&amp;=60{,}815{,}007{,}744\ \text{FLOPs/token}.
 <h3>分配训练与服务预算</h3>
 <p>模块 07 推导了 Chinchilla 分配。已发表的舍入参数拟合为</p>
 <div class="math-d">\mathcal L(N,D)=1.69+\frac{406.4}{N^{0.34}}+\frac{410.7}{D^{0.28}}.</div>
-<p>常数对应特定语料、分词器和 70M–16B 参数、5B–500B token 的拟合实验。每参数二十 token 的经验规则关联论文中的其他估计方法；参数化拟合的最小值具有不同的比例。下方浅色曲线段表示外推。</p>
+<p>常数对应特定语料、分词器和约 70M–16B 参数、5B–500B token 的拟合实验。每参数二十 token 的经验规则关联论文中的其他估计方法；参数化拟合的最小值具有不同的比例。下方浅色曲线段表示外推。</p>
 <figure class="fig" id="fig-08-2"><div class="fig-svg"><svg xmlns:xlink="http://www.w3.org/1999/xlink" width="720" height="360" viewBox="0 0 720 360" xmlns="http://www.w3.org/2000/svg" version="1.1">
  <defs>
   <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
@@ -2399,7 +2403,7 @@ L 70.570494 63.583248
 </tr>
 </tbody>
 </table></div>
-<p>每二十词改一个的副本，相似度仅约 63%；16 个带、每带 8 项的设置只让约三分之一成为候选。每八词改一个（<span class="math-i">J = 0.36</span>）则几乎从不成为候选。若用 13 词 shingle，同样 5% 修改得到 <span class="math-i">s = 0.95^{13} = 0.513</span>、<span class="math-i">J = 0.35</span>。</p>
+<p>每二十词改一个的副本，相似度仅约 63%；16 个带、每带 8 项的设置只让约三分之一成为候选。把 12% 的词换掉时（<span class="math-i">J \approx 0.36</span>）则几乎从不成为候选。若用 13 词 shingle，同样 5% 修改得到 <span class="math-i">s = 0.95^{13} = 0.513</span>、<span class="math-i">J = 0.35</span>。</p>
 </div>
 <h3>去污染</h3>
 <p>测试题进入训练数据后，基准可能测到答案记忆而非解题能力。<strong>去污染（decontamination）</strong>删除与拟报告评估集共享长 <span class="math-i">n</span>-gram 的训练文档。GPT-3（Brown 等，2020）采用 13-gram 重叠，这个长度的偶然匹配很少。应在训练前处理，保留删除清单，并把未经去污染的公开基准视为可能受污染。常见短语、许可文本及著名引文会造成误报；改写或翻译的测试题不共享原题的长 <span class="math-i">n</span>-gram，会造成漏报。对案例中的双语模型，译成中文的英文测试题可通过所有 <span class="math-i">n</span>-gram 检查。<a href="module_07_ZH.html#s12">第 07 模块，第 12 节</a> 讨论如何解读可能污染的能力声明，<a href="module_09_ZH.html">第 09 模块</a> 讨论后训练数据污染。</p>
@@ -3011,16 +3015,16 @@ L 70.570494 63.583248
 </table></div>
 <p>先确定参数预算，再选结构，检查 kernel 效率及逐层执行成本。代理消融提供迁移证据，却不保证每项选择在完整规模下都表现相同。</p>
 <h3>大规模混合专家</h3>
-<p><a href="module_05_ZH.html#s12">第 05 模块，第 12 节</a> 引入了混合专家。LLM 规模下，每个 FFN 换成 <span class="math-i">E</span> 个专家 FFN 和路由器；路由器由 <span class="math-i">d \times E</span> 线性层及 softmax 组成。每个 token 进入得分最高的 <span class="math-i">k</span> 个专家，输出按路由权重加权求和：</p>
+<p><a href="module_05_ZH.html#s12">第 05 模块，第 12 节</a>介绍了混合专家。这里将每个 FFN 换成 <span class="math-i">E</span> 个专家 FFN 和一个路由器。输入为列向量时，路由器的权重矩阵形状为 <span class="math-i">E\times d</span>。本例先对所有专家做 softmax，保留前 <span class="math-i">k</span> 项，直接用这些权重加权求和。另一些设计会将保留的权重重新归一化。</p>
 <div class="math-d">\mathbf{y} = \sum_{e \,\in\, \text{top-}k(\mathbf{g})} g_e\, \mathrm{FFN}_e(\mathbf{x}), \qquad \mathbf{g} = \softmax(\mathbf{W}_r\mathbf{x}).</div>
 <p>每 token 计算量取决于它经过的<strong>激活参数</strong>；内存取决于<strong>总参数</strong>，因为每个专家的权重、梯度和优化器状态都需存储。</p>
 <div class="worked"><div class="worked-label">例题详解</div><div class="worked-title">混合专家案例研究</div>
-<p>将 36 个 FFN 各换成 8 个同大小专家，每层采用 top-2 路由及 <span class="math-i">4{,}096 \times 8</span> 路由器。</p>
+<p>将 36 个 FFN 各换成 8 个同大小专家，每层采用 top-2 路由及 <span class="math-i">8 \times 4{,}096</span> 路由器。</p>
 <ul>
-<li>总参数：<span class="math-i">36 \times (41{,}943{,}040 + 8 \times 188{,}743{,}680 + 32{,}768 + 8{,}192)</span>，加上嵌入和最终归一化后为 <span class="math-i">= 57.1\text{B}</span>。</li>
-<li>每 token 激活参数（注意力、两个专家、路由器、归一化）：<span class="math-i">36 \times 419{,}471{,}360</span>，加嵌入及最终归一化后为 <span class="math-i">= 16.3\text{B}</span>。其中 15.7B 参与矩阵乘法，即除输入嵌入之外的全部参数。</li>
-<li>按本系列规则（<a href="#s1">第 1 节</a>），每 token 训练 FLOP 为 <span class="math-i">6 \times 15.7 \times 10^9 + 7.25 \times 10^9</span>，加注意力 <span class="math-i">T = 8{,}192</span>，合计 <span class="math-i">= 1.02 \times 10^{11}</span>，约为密集模型 <span class="math-i">6.08 \times 10^{10}</span> 的 1.7 倍。</li>
-<li>模型状态每参数 16 字节（<a href="#s8">第 8 节</a>），合计 <span class="math-i">16 \times 57.1\text{B} = 914</span> GB，是密集模型 152.8 GB 的 6.0 倍。</li>
+<li>存储所需的总参数量包含两张嵌入表和最终归一化参数，共 <span class="math-i">36(41{,}943{,}040+8(188{,}743{,}680)+32{,}768+8{,}192)+1{,}245{,}712{,}384=57{,}115{,}316{,}224</span>。</li>
+<li>每层选两位专家，共享参数仍按相同约定计入，每 token 的激活参数量为 <span class="math-i">36(419{,}471{,}360)+1{,}245{,}712{,}384=16{,}346{,}681{,}344</span>。减去只用于查表的输入嵌入，用于估算矩阵运算的权重数为 <span class="math-i">15{,}723{,}827{,}200</span>。</li>
+<li>按<a href="#s1">第 1 节</a>的约定，<span class="math-i">T=8{,}192</span> 时，每 token 的训练 FLOP 为 <span class="math-i">6(15{,}723{,}827{,}200)+7{,}247{,}757{,}312=101{,}590{,}720{,}512</span>，约为稠密模型的 1.67 倍，未计路由通信。</li>
+<li>按每参数 16 字节（<a href="#s8">第 8 节</a>）计算，模型状态占 <span class="math-i">16(57{,}115{,}316{,}224)/10^9\approx913.85</span> GB，约为稠密模型 152.8 GB 的 6.0 倍。</li>
 </ul>
 <p>八倍 FFN 参数带来 1.7 倍计算量和六倍内存。</p>
 </div>
@@ -3077,15 +3081,15 @@ L 70.570494 63.583248
 </svg>
 </div><figcaption><span class="fig-num">图 8.8</span> <p>四张 GPU 上的专家并行调度与合并，每张持有两个专家。每个 token 路由到两个专家所在 GPU，输出返回原 GPU。示例中每个专家容量为 2,560 次分配。溢出分配的贡献从专家和中省略，残差路径仍保留。箭头表示执行阶段，不是实测通信量。</p>
 </figcaption></figure>
-<p><strong>负载均衡。</strong> 若不约束，路由器可能只选择少数专家：被偏好的专家获得更多梯度，进而改善并获得更多选择。Switch Transformer 的辅助损失（Fedus 等，2022）抑制这个反馈：</p>
+<p><strong>负载均衡。</strong> 若不约束，路由器可能只选择少数专家：被偏好的专家获得更多梯度，进而改善并获得更多选择。<a href="https://arxiv.org/pdf/2101.03961" target="_blank" rel="noopener">Switch Transformer</a> 的辅助损失（Fedus 等，2022）抑制这个反馈：</p>
 <div class="math-d">\mathcal{L}_{\text{aux}} = \alpha E \sum_{i=1}^{E} f_i P_i,</div>
-<p>其中 <span class="math-i">f_i</span> 是分派到专家 <span class="math-i">i</span> 的 token 比例，<span class="math-i">P_i</span> 是该 batch 中专家 <span class="math-i">i</span> 的平均路由概率。完全均衡时 <span class="math-i">f_i = P_i = 1/E</span>，和为 <span class="math-i">E \cdot E \cdot (1/E^2) = 1</span>，损失为 <span class="math-i">\alpha</span>；Switch 使用 <span class="math-i">\alpha = 10^{-2}</span>。计数 <span class="math-i">f_i</span> 不可微，梯度通过 <span class="math-i">P_i</span> 传播：<span class="math-i">\partial\mathcal{L}_{\text{aux}}/\partial P_i = \alpha E f_i</span>，最忙专家的梯度最大。</p>
+<p>这里 <span class="math-i">f_i</span> 是施加容量限制之前，首选专家为 <span class="math-i">i</span> 的 token 比例，<span class="math-i">P_i</span> 是该专家的平均路由概率。推广到每个 token 选择 <span class="math-i">k</span> 位专家时，若要保持同一尺度，就把每位专家的分派次数除以 <span class="math-i">kB_{\text{tok}}</span>，使各比例之和为 1。当 <span class="math-i">f_i=P_i=1/E</span> 时，未加权分数 <span class="math-i">E\sum_i f_iP_i=1</span>，故损失为 <span class="math-i">\alpha</span>（Switch 使用 <span class="math-i">\alpha=10^{-2}</span>）。反向传播时把硬选择的计数视为常量，因而 <span class="math-i">\partial\mathcal{L}_{\text{aux}}/\partial P_i=\alpha E f_i</span>。</p>
 <p><strong>容量。</strong> 容量受限路由器在一个含 <span class="math-i">B_{\text{tok}}</span> token 的路由组 batch 中，每个专家最多处理 <span class="math-i">\mathrm{CF}\cdot kB_{\text{tok}}/E</span> 次分配，CF 为<strong>容量因子</strong>。该策略丢弃溢出的分配；没有任何保留分配的 token 只沿残差路径传播。其他路由器可采用无丢弃调度。比较前应说明策略。</p>
-<div class="worked"><div class="worked-label">例题详解</div><div class="worked-title">不平衡的路由器和溢出的专家</div>
-<p><span class="math-i">E = 4</span> 的负载均衡损失：<span class="math-i">f = (0.55, 0.15, 0.15, 0.15)</span> 和 <span class="math-i">P = (0.50, 0.167, 0.167, 0.167)</span> 得到 <span class="math-i">E\sum_i f_i P_i = 4 \times (0.275 + 3 \times 0.025) = 1.40</span>，完全均衡时则为 1.00。<span class="math-i">P_1</span> 上的梯度正比于 <span class="math-i">f_1 = 0.55</span>，为其他专家的 3.7 倍，因此专家 1 的路由概率下降最快。</p>
+<div class="worked"><div class="worked-label">例题详解</div><div class="worked-title">路由失衡与专家容量溢出</div>
+<p>在每个 token 只选一位专家的情况下，取 <span class="math-i">E=4</span>、<span class="math-i">f=(0.55,0.15,0.15,0.15)</span>、<span class="math-i">P=(1/2,1/6,1/6,1/6)</span>，得到 <span class="math-i">E\sum_i f_iP_i=4(0.275+3(0.025))=1.40</span>，均匀路由时则为 1.00。对 <span class="math-i">P_1</span> 的偏导数是对其他各专家平均概率的偏导数的 <span class="math-i">0.55/0.15\approx3.7</span> 倍。实际的 logit 更新还取决于每个 token 各自的 softmax 概率（见<a href="module_05_ZH.html#e15">第 05 模块，练习 15</a>）。</p>
 <p>整个路由组共有 8,192 token，<span class="math-i">k = 2</span>、<span class="math-i">E = 8</span>、<span class="math-i">\mathrm{CF} = 1.25</span>，每个专家有 <span class="math-i">1.25 \times 2 \times 8{,}192/8 = 2{,}560</span> 个槽位。若某专家得到 16,384 次路由分配中的 30%，即 4,915 次，就会丢弃 <span class="math-i">4{,}915 - 2{,}560 = 2{,}355</span> 次，近一半分配失去该专家贡献。另一个选中专家若接受这个 token，它仍会获得那部分输出。</p>
 </div>
-<p>后续两项概念性改进：DeepSeek-V3 主要不靠辅助损失均衡负载，而仅在 top-<span class="math-i">k</span> 选择的路由分数中加入每专家偏置，不改合并输出的权重。每步后降低过载专家偏置、提高空闲专家偏置，使均衡机制不再干扰语言建模梯度。DeepSeekMoE 把专家拆成许多较小专家，每 token 路由到更多专家，并增加所有 token 都经过的共享专家，避免各专家重复存储常识。</p>
+<p><a href="https://arxiv.org/pdf/2412.19437" target="_blank" rel="noopener">DeepSeek-V3</a> 给每位专家设置偏置，仅用于选择前 <span class="math-i">k</span> 位专家，不把它加到合并输出所用的权重上。每步之后，降低过载专家的偏置，提高负载不足的专家的偏置。同时保留一个权重很小的辅助损失，抑制单条序列内的极端失衡。DeepSeekMoE 使用数量更多、规模更小的专家，还引入所有 token 都会使用的共享专家，减少对共同特征的重复学习。</p>
 <p><strong>何时采用 MoE。</strong> 应比较实测激活运算量、全部专家存储和路由通信。Mixtral 8x7B 的已发表计数为总量 46.7B、激活 12.9B；DeepSeek-V3 为 671B、37B。激活参数量本身不能预测延迟或等效密集模型损失。案例保留密集模型，避免专家路由，使每个副本可在一个节点内分片。</p>
 <h3>跨宽度迁移学习率：muP</h3>
 <p>标准参数化下，最优学习率随宽度变化，所以宽度 256 的扫描结果不能直接用于 4,096。原因在 Adam 的归一化更新：<span class="math-i">\Delta\mathbf{W}</span> 每个元素大小约为 <span class="math-i">\eta</span>，基本不依赖梯度尺度（<a href="module_02_ZH.html#s8">第 02 模块，第 8 节</a>）。对扇入为 <span class="math-i">n</span> 的隐藏矩阵，梯度是外积 <span class="math-i">\boldsymbol{\delta}\mathbf{x}^\top</span>，所以 <span class="math-i">\Delta W_{ji}</span> 的符号为 <span class="math-i">-\mathrm{sign}(\delta_j)\,\mathrm{sign}(x_i)</span>，同一输入对应的输出变化为</p>
@@ -3131,12 +3135,12 @@ L 70.570494 63.583248
 <li><span class="math-i">\beta_2 = 0.999</span>：<span class="math-i">v = 0.999 \times 10^{-6} + 0.001 \times 10^{-4} = 1.099 \times 10^{-6}</span>，<span class="math-i">\sqrt{v} = 1.048 \times 10^{-3}</span>，更新为 <span class="math-i">\eta\,m/\sqrt{v} = 0.954\,\eta</span>。</li>
 <li><span class="math-i">\beta_2 = 0.95</span>：<span class="math-i">v = 0.95 \times 10^{-6} + 0.05 \times 10^{-4} = 5.95 \times 10^{-6}</span>，<span class="math-i">\sqrt{v} = 2.44 \times 10^{-3}</span>，更新为 <span class="math-i">0.410\,\eta</span>。</li>
 </ul>
-<p>若梯度持续扩大十倍，<span class="math-i">v_t = 10^{-4} - 0.99 \times 10^{-4}\,\beta_2^{\,t}</span> 在 <span class="math-i">\beta_2^{\,t} = 0.505</span> 时达到新水平的一半：0.95 需 14 步，0.999 需 683 步。与此同时，<span class="math-i">m</span> 约 20 步便跟上；因此 0.999 下更新在第 19 步增到 <span class="math-i">5.1\,\eta</span>，300 步后仍为 <span class="math-i">1.9\,\eta</span>，而 0.95 下从不超过 <span class="math-i">1.1\,\eta</span>。</p>
+<p>现在假设梯度<strong>保持为</strong> <span class="math-i">+10^{-2}</span>，初始 <span class="math-i">m_0=0</span>。于是 <span class="math-i">m_t=10^{-2}(1-0.9^t)</span>，<span class="math-i">v_t=10^{-4}(1-0.99\beta_2^t)</span>。当 <span class="math-i">\beta_2^t\le0.5/0.99</span> 时，二阶矩达到新水平的一半或以上。取 0.95 时首次达到这一水平需要 14 步，取 0.999 时需要 683 步。忽略权重衰减、分母中的小常数和偏差修正，取 0.999 时，更新幅度在第 19 步达到约 <span class="math-i">5.1\,\eta</span> 的峰值，到第 300 步仍为 <span class="math-i">1.9\,\eta</span>。取 0.95 时始终不超过 <span class="math-i">1.1\,\eta</span>。若梯度改变符号，一阶矩也会随之改变。</p>
 </div>
 <p><strong><span class="math-i">\epsilon</span>。</strong> 大型或深层模型、训练后期的参数梯度 RMS 可能降至 <span class="math-i">\epsilon</span>，这时分母 <span class="math-i">\sqrt{\hat{v}} + \epsilon</span> 被 <span class="math-i">\epsilon</span> 主导，无意中抑制更新。Wortsman 等（2024）因此把 <span class="math-i">\epsilon</span> 降到约 <span class="math-i">10^{-15}</span>。Llama 2 使用 <span class="math-i">10^{-5}</span>；<span class="math-i">10^{-8}</span> 则是常见默认值。</p>
 <p><strong>权重衰减的时间尺度。</strong> 每步解耦衰减将需衰减权重乘以 <span class="math-i">(1 - \eta\lambda)</span>，因此权重约在 <span class="math-i">1/(\eta\lambda)</span> 步内忘记初值。应将该时间尺度与训练长度比较。</p>
-<div class="worked"><div class="worked-label">例题详解</div><div class="worked-title">训练期间权重衰减的时间尺度</div>
-<p><span class="math-i">\eta = 3 \times 10^{-4}</span>、<span class="math-i">\lambda = 0.1</span> 对应 <span class="math-i">1/(\eta\lambda) = 33{,}333</span> 步。案例计划共 508,626 步，若一直保持峰值学习率，相当于 15 个时间尺度；对下方平均速率为峰值 55% 的衰减调度积分，约为 8.4，单靠衰减便将初始权重缩小到 <span class="math-i">e^{-8.4} = 2 \times 10^{-4}</span>。实验 2 的 <span class="math-i">\eta = 3 \times 10^{-3}</span> 对应 3,333 步，长于其 600 步训练，所以权重衰减在那里作用很小。</p>
+<div class="worked"><div class="worked-label">例题详解</div><div class="worked-title">只考虑权重衰减，权重会缩小多少</div>
+<p>取 <span class="math-i">\eta=3\times10^{-4}</span>、<span class="math-i">\lambda=0.1</span>，时间尺度为 <span class="math-i">1/(\eta\lambda)\approx33{,}333</span> 步。按取整后的 508,626 步计划，若一直使用峰值学习率，相当于约 15 个这样的时间尺度。计入预热和余弦衰减后，平均学习率约为峰值的 55%。忽略梯度更新，受衰减的权重与初始值之比为 <span class="math-i">\prod_t(1-\lambda\eta_t)\approx\exp(-\lambda\sum_t\eta_t)\approx e^{-8.4}\approx2.25\times10^{-4}</span>。实验 2 的峰值为 <span class="math-i">\eta=3\times10^{-3}</span>，但完整训练只有 600 步。按该调度，只考虑衰减时，权重约为初始值的 91%。</p>
 </div>
 <h3>学习率与调度</h3>
 <p>峰值学习率是训练中最重要的数值，通过小规模扫描加 muP 或拟合缩放规则（<a href="#s5">第 5 节</a>）确定；大模型通常需更低峰值。可参考已发表方案：Llama 2 的 7B、13B 采用峰值 <span class="math-i">3 \times 10^{-4}</span>，34B、70B 采用 <span class="math-i">1.5 \times 10^{-4}</span>；预热 2,000 步，余弦衰减到峰值的 10%，batch 为 4M token，裁剪阈值 1.0。7–10B 可预期 <span class="math-i">1 \times 10^{-4}</span>–<span class="math-i">3 \times 10^{-4}</span>，更大模型通常更低。</p>
@@ -3148,7 +3152,7 @@ L 70.570494 63.583248
 \eta_{\min} + \tfrac{1}{2}(\eta_{\max} - \eta_{\min})\left(1 + \cos\dfrac{\pi(t - T_w)}{T - T_w}\right), &amp; t \ge T_w.
 \end{cases}</div>
 <p>弱点是 <span class="math-i">T</span>：训练开始前就固定终点。提前停止时尚未完成衰减，延长训练时却已衰减到底。</p>
-<p><strong>预热—稳定—衰减（WSD）</strong>先预热，大部分训练保持峰值，最后 10%–20% 步数再衰减到接近零。相同预算下可匹敌余弦调度（Hägele 等，2024；MiniCPM 推广了它），且无需预定终点：可以延长训练，或从任意稳定阶段检查点分支衰减，一次训练得到多个预算的模型。衰减期间损失明显下降，是步长缩小时噪声被平均的结果，而非学到新知识；因此最后阶段之前，WSD 可能看起来比余弦更差。</p>
+<p><strong>预热—稳定—衰减（WSD）</strong>先预热，在大部分训练过程中保持峰值学习率，最后再逐步降至接近零，衰减阶段例如可占总步数的 10%–20%。<a href="https://arxiv.org/pdf/2405.18392" target="_blank" rel="noopener">Hägele 等（2024）</a>的实验中，这种方案的表现可与余弦调度相当。可以延长稳定阶段，也可以从这一阶段的检查点分支衰减，使一次训练支持多种预算。步长减小后，梯度噪声的影响减弱，损失可能明显下降。比较损失曲线时，应先让各检查点经历可比的衰减阶段。</p>
 <figure class="fig" id="fig-08-9"><div class="fig-svg"><svg xmlns:xlink="http://www.w3.org/1999/xlink" width="720" height="309.6" viewBox="0 0 720 309.6" xmlns="http://www.w3.org/2000/svg" version="1.1">
  <defs>
   <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
@@ -3503,7 +3507,7 @@ L 70.570494 256.835444
 </div><figcaption><span class="fig-num">图 8.9</span> <p>计算得到的 10,000 步学习率调度：预热后余弦衰减至峰值的 10%，WSD 最后 20% 线性衰减至零，以及无预热的恒定学习率。预热在第 500 步结束。这些是调度曲线，不是实测损失曲线。</p>
 </figcaption></figure>
 <div class="worked"><div class="worked-label">例题详解</div><div class="worked-title">案例学习率调度</div>
-<p>全局 batch 含 480 条 8,192 token 序列，每步 <span class="math-i">3{,}932{,}160</span> token，接近 Llama 2 的 4M。2T token 计划因此需 <span class="math-i">2 \times 10^{12}/3{,}932{,}160 = 508{,}626</span> 步。预热 2,000 步，占训练 0.4%，达到峰值 <span class="math-i">3 \times 10^{-4}</span>，再余弦衰减至 <span class="math-i">3 \times 10^{-5}</span>：</p>
+<p>完整的全局批次包含 480 条长度为 8,192 的序列，共 <span class="math-i">3{,}932{,}160</span> 个 token。预算对应 <span class="math-i">2\times10^{12}/3{,}932{,}160\approx508{,}626.30</span> 个批次。示例调度取 <strong>508,626 个完整步骤</strong>，比 2T 少 1,187,840 个 token。若要严格用完预算，还需一个不足整批的末批次。前 2,000 步预热（约占总步数的 0.4%）至 <span class="math-i">3\times10^{-4}</span>，再按余弦调度衰减至 <span class="math-i">3\times10^{-5}</span>。</p>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -3536,7 +3540,7 @@ L 70.570494 256.835444
 <tr>
 <td>381,000</td>
 <td>衰减进程约四分之三</td>
-<td><span class="math-i">7.0 \times 10^{-5}</span></td>
+<td><span class="math-i">7.01 \times 10^{-5}</span></td>
 </tr>
 <tr>
 <td>508,626</td>
@@ -3573,16 +3577,16 @@ for step in (1_000, 2_000, 127_000, 254_313, 381_000, 508_626):
 <h3>batch 大小与临界 batch</h3>
 <p>Batch 以 token 计：9B 规模常为每步 1M–4M token，有时在训练中逐步增大。McCandlish 等（2018）推导了多大 batch 有用。采用当前权重附近损失的二次近似，真实梯度 <span class="math-i">\mathbf{G}</span>、Hessian <span class="math-i">\mathbf{H}</span>、每 token 梯度协方差 <span class="math-i">\boldsymbol{\Sigma}</span>。在 <span class="math-i">B</span> token 的 batch 上执行普通 SGD 更新 <span class="math-i">-\eta\hat{\mathbf{G}}</span>，其中 <span class="math-i">\hat{\mathbf{G}}</span> 的均值为 <span class="math-i">\mathbf{G}</span>、协方差为 <span class="math-i">\boldsymbol{\Sigma}/B</span>。展开至二阶，对 batch 取平均，并使用 <span class="math-i">\mathbb{E}[\hat{\mathbf{G}}^\top\mathbf{H}\hat{\mathbf{G}}] = \mathbf{G}^\top\mathbf{H}\mathbf{G} + \operatorname{tr}(\mathbf{H}\boldsymbol{\Sigma})/B</span>：</p>
 <div class="math-d">\mathbb{E}[\Delta L] = -\eta\,\lVert\mathbf{G}\rVert^2 + \tfrac{1}{2}\eta^2\left(\mathbf{G}^\top\mathbf{H}\mathbf{G} + \frac{\operatorname{tr}(\mathbf{H}\boldsymbol{\Sigma})}{B}\right).</div>
-<p>令关于 <span class="math-i">\eta</span> 的导数为零，得到最优步长及每步最优损失变化：</p>
+<p>这一局部计算假设 <span class="math-i">\mathbf{G}^\top\mathbf{H}\mathbf{G}&gt;0</span> 且 <span class="math-i">\operatorname{tr}(\mathbf{H}\boldsymbol{\Sigma})&gt;0</span>。此时损失变化的期望是步长的凸二次函数，噪声尺度也为正。协方差与批量大小成反比本身也是一项假设，因为相邻 token 可能相关。令关于 <span class="math-i">\eta</span> 的导数为零，得到</p>
 <div class="math-d">\eta^\ast = \frac{\lVert\mathbf{G}\rVert^2}{\mathbf{G}^\top\mathbf{H}\mathbf{G} + \operatorname{tr}(\mathbf{H}\boldsymbol{\Sigma})/B},
 \qquad
 \Delta L_{\text{opt}}(B) = -\frac{1}{2}\,\frac{\lVert\mathbf{G}\rVert^4}{\mathbf{G}^\top\mathbf{H}\mathbf{G} + \operatorname{tr}(\mathbf{H}\boldsymbol{\Sigma})/B} = \frac{\Delta L_{\max}}{1 + B_{\text{noise}}/B},</div>
 <p>其中 <span class="math-i">\Delta L_{\max} = -\lVert\mathbf{G}\rVert^4/(2\,\mathbf{G}^\top\mathbf{H}\mathbf{G})</span> 是无限 batch 能达到的效果，<strong>梯度噪声尺度</strong>为</p>
 <div class="math-d">B_{\text{noise}} = \frac{\operatorname{tr}(\mathbf{H}\boldsymbol{\Sigma})}{\mathbf{G}^\top\mathbf{H}\mathbf{G}} \;\approx\; \frac{\operatorname{tr}\boldsymbol{\Sigma}}{\lVert\mathbf{G}\rVert^2},</div>
-<p>当 <span class="math-i">\mathbf{H}</span> 接近单位矩阵的倍数时可作上述近似。McCandlish 等用 <span class="math-i">\epsilon</span> 表示学习率；这里用 <span class="math-i">\eta</span>，避免与 Adam 的 <span class="math-i">\epsilon</span> 混淆。Batch 为 <span class="math-i">B</span> 时，每步达到最大可能进展的 <span class="math-i">1/(1 + B_{\text{noise}}/B)</span>，所以达到给定损失需要</p>
+<p>当 <span class="math-i">\mathbf{H}</span> 接近单位矩阵的倍数时可作上述近似。McCandlish 等用 <span class="math-i">\epsilon</span> 表示学习率；这里用 <span class="math-i">\eta</span>，避免与 Adam 的 <span class="math-i">\epsilon</span> 混淆。在这一局部模型中，批量大小为 <span class="math-i">B</span> 且步长最优时，每步取得的进展是无限大批次的 <span class="math-i">1/(1 + B_{\text{noise}}/B)</span>，若进一步假设沿同一训练轨迹噪声尺度保持不变，则达到给定损失需要</p>
 <div class="math-d">S = S_{\min}\left(1 + \frac{B_{\text{noise}}}{B}\right) \text{ steps}, \qquad
 D = SB = D_{\min}\left(1 + \frac{B}{B_{\text{noise}}}\right) \text{ tokens},</div>
-<p>其中 <span class="math-i">D_{\min} = S_{\min}B_{\text{noise}}</span>。McCandlish 等用 <span class="math-i">E</span> 表示样本数；这里用 <span class="math-i">D</span> 保留本模块的 token 记号，因为 <span class="math-i">E</span> 已表示 <a href="#s5">第 5 节</a> 中的专家数。把两项超额部分相乘，得到 <span class="math-i">(S/S_{\min} - 1)(D/D_{\min} - 1) = (B_{\text{noise}}/B)(B/B_{\text{noise}}) = 1</span>，即用步数换 token 的双曲线。<strong>临界 batch 大小</strong> <span class="math-i">B_{\text{crit}} = B_{\text{noise}}</span> 处，两者均为各自最小值的两倍。损失下降时，平均梯度缩小快于噪声，<span class="math-i">B_{\text{noise}}</span> 随之增大，这为训练中增大 batch 提供理由。</p>
+<p>其中 <span class="math-i">D_{\min} = S_{\min}B_{\text{noise}}</span>。McCandlish 等用 <span class="math-i">E</span> 表示样本数；这里用 <span class="math-i">D</span> 保留本模块的 token 记号，因为 <span class="math-i">E</span> 已表示 <a href="#s5">第 5 节</a> 中的专家数。把两项超额部分相乘，得到 <span class="math-i">(S/S_{\min} - 1)(D/D_{\min} - 1) = (B_{\text{noise}}/B)(B/B_{\text{noise}}) = 1</span>，即用步数换 token 的双曲线。<strong>临界 batch 大小</strong> <span class="math-i">B_{\text{crit}} = B_{\text{noise}}</span> 处，两者均为各自最小值的两倍。实践中，损失下降时 <span class="math-i">B_{\text{noise}}</span> 可能增大，这为逐渐增加批量大小提供了理由。<a href="https://arxiv.org/pdf/1812.06162" target="_blank" rel="noopener">McCandlish 等</a>用它粗略预测有效的批量大小。改变调度前应先测量它在训练中的变化。</p>
 <div class="worked"><div class="worked-label">例题详解</div><div class="worked-title">2M token 噪声尺度附近的步数与 token</div>
 <p>对于 <span class="math-i">B_{\text{noise}} = 2\text{M}</span> token、<span class="math-i">S/S_{\min} = 1 + 2\text{M}/B</span> 和 <span class="math-i">D/D_{\min} = 1 + B/2\text{M}</span>：</p>
 <div class="table-wrap"><table>
@@ -4814,7 +4818,7 @@ print(f&quot;fp32 after update:  {(w_fp32 + update).item():.11f}&quot;)   # move
 bf16 after update:  0.02001953125
 fp32 after update:  0.02002999932
 </code></pre></div>
-<p><strong>fp16 与损失缩放。</strong> fp16 精度高于 bf16，范围却很窄：小于最小次正规值约一半的梯度会舍入成零，有些 kernel 还会把次正规值直接置零；注意力分数或激活超过 65,504 则溢出为无穷。损失缩放（Micikevicius 等，2018）在反向前将损失乘以<strong>缩放系数</strong> <span class="math-i">s</span>，使所有梯度扩大 <span class="math-i">s</span> 倍并可表示，再在更新前除以 <span class="math-i">s</span>。动态缩放自动选择 <span class="math-i">s</span>：梯度出现 inf 或 NaN 时将 <span class="math-i">s</span> 减半并跳过更新；连续若干干净步骤后将 <span class="math-i">s</span> 加倍，PyTorch 默认间隔 2,000 步。bf16 与 fp32 有相同指数位数，常用方案无需 fp16 式损失缩放，这是现代训练更稳定的重要原因。</p>
+<p><strong>fp16 与损失缩放。</strong> 按最近值舍入时，若梯度的绝对值小于 fp16 最小正次正规数的一半，就会舍入为零。有些内核还会把次正规数直接置零。另一端，fp16 的最大有限值为 65,504。<a href="https://docs.pytorch.org/docs/2.9/amp.html" target="_blank" rel="noopener">损失缩放</a>在反向传播前将损失乘以 <span class="math-i">s</span>，使梯度也乘以 <span class="math-i">s</span>。增大系数可减少下溢，但也可能引起上溢。梯度裁剪或优化器更新前，应除以 <span class="math-i">s</span> 恢复原尺度。一种常用的动态策略是，出现非有限梯度时将 <span class="math-i">s</span> 减半并跳过更新，连续 2,000 步成功后将 <span class="math-i">s</span> 加倍。bf16 的指数范围更宽，通常无需缩放。</p>
 <div class="worked"><div class="worked-label">例题详解</div><div class="worked-title">通过损失缩放拯救的梯度</div>
 <p><span class="math-i">2 \times 10^{-8}</span> 梯度低于 fp16 最小次正规值 <span class="math-i">2^{-24} = 5.96 \times 10^{-8}</span> 的一半，所以舍入为零。使用 <span class="math-i">s = 65{,}536 = 2^{16}</span> 后，计算得到 <span class="math-i">2 \times 10^{-8} \times 65{,}536 = 1.31 \times 10^{-3}</span>，可轻松表示，再在更新前以 fp32 除以 <span class="math-i">s</span>。</p>
 </div>
@@ -4822,13 +4826,13 @@ fp32 after update:  0.02002999932
 <h3>梯度裁剪</h3>
 <p>当其范数超过阈值 <span class="math-i">c</span>（通常为 1.0）时，按全局范数进行裁剪会在所有参数上重新缩放整个梯度：</p>
 <div class="math-d">\mathbf{g} \leftarrow \mathbf{g}\cdot\min\left(1, \frac{c}{\lVert\mathbf{g}\rVert_2}\right).</div>
-<p><span class="math-i">c = 1.0</span> 时，全局范数 4.0 会让所有梯度乘以 0.25，方向保持不变。记录被裁剪步骤的比例。裁剪应处理偶发尖峰；若多数步骤都裁剪，实际有效学习率低于调度值，可能掩盖持续问题。</p>
+<p>零梯度保持不变。若全局范数为 4.0，取 <span class="math-i">c = 1.0</span> 会让每个梯度分量乘以 0.25，方向不变。普通 SGD 的更新量也会乘以 0.25。对 AdamW，两个矩的估计都取决于裁剪后的梯度，更新量未必按相同比例缩小。应记录发生裁剪的步骤比例以及裁剪前的范数分布。</p>
 <h3>z-loss</h3>
-<p>交叉熵只取决于 logits 差值。对 logits <span class="math-i">\mathbf{z}</span>、目标 <span class="math-i">y</span>，损失为 <span class="math-i">-z_y + \log Z</span>，其中 <span class="math-i">Z = \sum_j e^{z_j}</span>。给每个 logit 加常数 <span class="math-i">c</span>，两项都会增加 <span class="math-i">c</span> 并抵消。损失不约束 logits 整体水平，因而它可能漂移；较大 logits 在 bf16 中会损失精度，不稳定的指数实现还可能溢出。<strong>z-loss</strong> 把 <span class="math-i">\log Z</span> 拉向零。采用 <span class="math-i">\partial\log Z/\partial z_j = e^{z_j}/Z</span>：</p>
+<p>交叉熵只取决于 logits 差值。对 logits <span class="math-i">\mathbf{z}</span>、目标 <span class="math-i">y</span>，损失为 <span class="math-i">-z_y + \log Z</span>，其中 <span class="math-i">Z = \sum_j e^{z_j}</span>。给每个 logit 加常数 <span class="math-i">c</span>，第一项的变化量是 <span class="math-i">-c</span>，第二项的变化量是 <span class="math-i">+c</span>，两者抵消。损失不约束 logits 整体水平，因而它可能漂移；较大 logits 在 bf16 中会损失精度，不稳定的指数实现还可能溢出。<strong>z-loss</strong> 把 <span class="math-i">\log Z</span> 拉向零。采用 <span class="math-i">\partial\log Z/\partial z_j = e^{z_j}/Z</span>：</p>
 <div class="math-d">\mathcal{L}_z = 10^{-4}\,(\log Z)^2, \qquad
 \frac{\partial \mathcal{L}_z}{\partial z_j} = 2\cdot 10^{-4}\,\log Z\,\frac{\partial \log Z}{\partial z_j} = 2\cdot10^{-4}\,\log Z\;\softmax(\mathbf{z})_j.</div>
 <div class="worked"><div class="worked-label">例题详解</div><div class="worked-title">bf16 中漂移的 logit 成本是多少</div>
-<p>Logit 30 位于 <span class="math-i">[16, 32)</span>，bf16 间距为 <span class="math-i">16 \times 2^{-7} = 0.125</span>，附近只能以 0.125 为步长变化，每步改变概率比 <span class="math-i">e^{0.125} = 1.13</span>。4–8 附近的间距为 <span class="math-i">4 \times 2^{-7} = 0.031</span>。若 <span class="math-i">\log Z = 30</span>、系数 <span class="math-i">10^{-4}</span>，z-loss 为每个 logit 梯度加入 <span class="math-i">2 \times 10^{-4} \times 30 = 6 \times 10^{-3}</span> 乘以 <span class="math-i">\softmax(\mathbf{z})_j</span>，持续将其拉回 <span class="math-i">\log Z = 0</span>；单独交叉熵没有这种约束。</p>
+<p>Logit 30 位于 <span class="math-i">[16, 32)</span>，bf16 间距为 <span class="math-i">16 \times 2^{-7} = 0.125</span>，附近只能以 0.125 为步长变化，每步改变概率比 <span class="math-i">e^{0.125} = 1.13</span>。在 <span class="math-i">[4,8)</span> 内，间距为 <span class="math-i">4 \times 2^{-7} = 0.03125</span>。若 <span class="math-i">\log Z = 30</span>、系数 <span class="math-i">10^{-4}</span>，z-loss 为每个 logit 梯度加入 <span class="math-i">2 \times 10^{-4} \times 30 = 6 \times 10^{-3}</span> 乘以 <span class="math-i">\softmax(\mathbf{z})_j</span>，持续将其拉回 <span class="math-i">\log Z = 0</span>；单独交叉熵没有这种约束。</p>
 </div>
 <p>代码中，z-loss 只是交叉熵旁的一行；演示展示它如何约束交叉熵不敏感的整体平移：</p>
 <pre><code class="language-python">import torch
@@ -4879,16 +4883,16 @@ shifted by 30: cross-entropy 4.4256, with z-loss 4.5448
 <p>某次训练有 95% 步骤被裁剪，这说明什么？</p>
 </div>
 <details class="answer"><summary>查看答案</summary><div class="details-body">
-<p>有效学习率主要由裁剪阈值而非调度决定，学习率、数据或某层可能持续产生大梯度。应找出原因，而非直接提高阈值。</p>
+<p>几乎每一步的梯度范数都超过所设阈值。检查损失如何归一化、裁剪前是否已还原梯度尺度，以及哪些批次或层贡献最大。调整阈值前应比较实际更新量的范数。仅凭裁剪比例无法判断 AdamW 的实际步长。</p>
 </div></details>
 <span class="section-anchor" id="s8"></span>
 <div class="section-header" data-sec="s8"><span class="section-num">8</span><h2>内存核算</h2></div>
 <div class="sec-meta">≈ 14 分钟阅读</div>
-<p>配置能否放进 GPU，应先计算再试运行。训练步骤需要四类内存：模型状态（权重、梯度、优化器状态）、反向所需激活、logits 和各类缓冲区。本节逐项核算案例模型。单位约定：GB 为 <span class="math-i">10^9</span> 字节，GiB 为 <span class="math-i">2^{30}</span> 字节；本模块采用 GB，其他模块复用的数值旁也给出 GiB。</p>
+<p>配置能否放进 GPU，应先计算再试运行。训练步骤需要四类内存：模型状态（权重、梯度、优化器状态）、反向所需激活、logits 和各类缓冲区。本节估算案例模型的前三项，并为缓冲区留出余量。单位约定：GB 为 <span class="math-i">10^9</span> 字节，GiB 为 <span class="math-i">2^{30}</span> 字节；本模块采用 GB，其他模块复用的数值旁也给出 GiB。</p>
 <h3>模型状态：每个参数 16 个字节</h3>
-<p>两种计算得到相同结果。(a) bf16 混合精度加 Adam：bf16 权重 2、bf16 梯度 2、fp32 主权重 4、Adam 一阶矩 4、二阶矩 4，合计每参数 16 字节。(b) PyTorch 采用 fp32 参数加 autocast：fp32 权重 4、梯度 4、<span class="math-i">\mathbf{m}</span> 4、<span class="math-i">\mathbf{v}</span> 4，合计 16；bf16 权重副本临时生成。变体包括 fp32 梯度或累积缓冲区再加 2，得到 18 字节；8 位优化器状态为 2 + 2 + 4 + 1 + 1 = 10 字节；带动量 SGD 只保存 4 字节状态，而 Adam 为 8 字节。ZeRO 论文将规则写为 <span class="math-i">2 + 2 + K</span>、<span class="math-i">K = 12</span>。</p>
+<p>两种计算得到相同结果。(a) bf16 混合精度加 Adam：bf16 权重 2、bf16 梯度 2、fp32 主权重 4、Adam 一阶矩 4、二阶矩 4，合计每参数 16 字节。(b) PyTorch 采用 fp32 参数加 autocast：fp32 权重 4、梯度 4、<span class="math-i">\mathbf{m}</span> 4、<span class="math-i">\mathbf{v}</span> 4，合计 16；bf16 权重副本临时生成。在方案 (a) 中，把 bf16 梯度换为 fp32 需多 2 字节，合计 18 字节。若保留 bf16 梯度并另设 fp32 累积缓冲区，则多 4 字节，合计 20 字节。若方案 (a) 中两个矩均用 8 位表示，不计量化元数据时共需 2 + 2 + 4 + 1 + 1 = 10 字节。带动量 SGD 只保存 4 字节状态，而 Adam 为 8 字节。ZeRO 论文将规则写为 <span class="math-i">2 + 2 + K</span>、<span class="math-i">K = 12</span>。</p>
 <div class="worked"><div class="worked-label">例题详解</div><div class="worked-title">案例模型状态</div>
-<p><span class="math-i">16 \times 9.551 \times 10^9 = 152.8</span> GB，即 142.3 GiB：bf16 权重和梯度各 19.1 GB，fp32 主权重及两个 Adam 矩各 38.2 GB。尚未保存任何激活，单张 80 GB GPU 就已经放不下。</p>
+<p><span class="math-i">16N/10^9 \approx 152.8</span> GB，即 142.3 GiB：bf16 权重和梯度各 19.1 GB，fp32 主权重及两个 Adam 矩各 38.2 GB。尚未保存任何激活，单张 80 GB GPU 就已经放不下。</p>
 </div>
 <h3>激活</h3>
 <p>反向传播需要每层矩阵乘法及非线性操作的输入（<a href="module_02_ZH.html#s3">第 02 模块</a>）。案例块采用 FlashAttention、无 dropout，bf16 下每层每 token 保存：</p>
@@ -4934,17 +4938,17 @@ shifted by 30: cross-entropy 4.4256, with z-loss 4.5448
 </tr>
 </tbody>
 </table></div>
-<p>案例中共 <span class="math-i">12 \times 4{,}096 + 4 \times 1{,}024 + 6 \times 15{,}360 = 145{,}408</span> 字节，即 <span class="math-i">35.5d</span>。不同实现因融合或重计算策略可相差约 20%。Korthikanti 等（2023）对原始 GPT 块的计数为 <span class="math-i">34sbh</span> 字节，其中 <span class="math-i">s</span> 为序列长度，<span class="math-i">b</span> 为 batch，<span class="math-i">h</span> 为宽度；dropout 掩码和 GELU 带来不同项，但总量相近。</p>
+<p>案例模型每层每个 token 需要 <span class="math-i">12(4096)+4(1024)+6(15360)=145{,}408</span> 字节，即 <span class="math-i">35.5d</span> 字节。估算假定几个投影共享同一份输入，并按表中列出的张量保存中间结果。融合内核可能少存一些中间量，而保留额外的激活输出或改用 fp32 都可能增加开销。注意力的对数归一化常数等小项未计入。</p>
 <p>若不用 FlashAttention，每层 softmax 概率再加 <span class="math-i">2n_hT^2</span> 字节，dropout 掩码还需更多。FlashAttention 在反向时分块重算，去掉 <span class="math-i">T^2</span> 项。以 fp32 计算损失的 <strong>logits</strong> 再加 <span class="math-i">T \times V \times 4</span> 字节，常是单步最大的单个张量；分块或融合交叉熵可避免同时生成全部 logits。</p>
 <div class="worked"><div class="worked-label">例题详解</div><div class="worked-title">一个 8,192 个 token 序列的激活和 logits</div>
-<p>激活共 <span class="math-i">145{,}408 \times 8{,}192 \times 36 = 42.9</span> GB，每层 1.19 GB；fp32 logits 为 <span class="math-i">8{,}192 \times 152{,}064 \times 4 = 4.98</span> GB。若不用 FlashAttention，bf16 注意力概率每层再需 <span class="math-i">2 \times 32 \times 8{,}192^2 = 4.29</span> GB，全部层合计 155 GB。</p>
+<p>激活共 <span class="math-i">145{,}408(8{,}192)(36)/10^9\approx42.9</span> GB，每层 1.19 GB；fp32 logits 为 <span class="math-i">8{,}192(152{,}064)(4)/10^9\approx4.98</span> GB。若不用 FlashAttention，bf16 注意力概率每层再需 <span class="math-i">2(32)(8{,}192)^2/10^9\approx4.29</span> GB，全部层合计 155 GB。</p>
 </div>
 <h3>激活检查点</h3>
 <p><strong>激活检查点</strong>也称梯度检查点，只保存每层输入，每层每 token <span class="math-i">2d</span> 字节，在反向时重算该层前向。内存由全部保存输入及一层激活构成。代价是多一次前向：每 token 训练由三次前向等价量变为四次，约增加三分之一。<strong>选择性检查点</strong>只重算廉价且占内存大的部分，例如注意力分数和激活函数。每 <span class="math-i">\sqrt{L}</span> 层保存一个分段检查点（Chen 等，2016），以相同的一次额外前向代价获得 <span class="math-i">O(\sqrt{L})</span> 内存复杂度。</p>
 <div class="worked"><div class="worked-label">例题详解</div><div class="worked-title">案例研究的完整检查点</div>
-<p>保存层输入需 <span class="math-i">2 \times 4{,}096 \times 8{,}192 \times 36 = 2.42</span> GB，逐层重算时再需 1.19 GB；合计 3.61 GB，而非 42.9 GB，计算量增加约三分之一。</p>
+<p>保存层输入需 <span class="math-i">2(4{,}096)(8{,}192)(36)/10^9\approx2.42</span> GB，逐层重算时再需 1.19 GB；合计 3.61 GB，而非 42.9 GB，计算量增加约三分之一。</p>
 </div>
-<p>其余内存用于通信缓冲区、临时工作区和分配器碎片，应预留 5%–10%。将优化器状态卸载到 CPU 内存的 ZeRO-Offload 可缓解容量，却较慢。推理则只需每参数 2 字节的 bf16 权重，案例为 19.1 GB，再加 KV cache（<a href="module_10_ZH.html#s3">第 10 模块</a>）。</p>
+<p>还要为通信缓冲区、临时工作区和内存碎片留出空间。初步可预留 5%–10%，再用实测结果核对。把优化器状态转移到 CPU 内存可以节省显存，但会引入传输开销。推理时 bf16 权重每参数占 2 字节（案例为 19.1 GB），另需 KV 缓存（<a href="module_10_ZH.html#s3">第 10 模块</a>）、当前激活和运行时工作区。</p>
 <figure class="fig" id="fig-08-12"><div class="fig-svg"><svg xmlns:xlink="http://www.w3.org/1999/xlink" width="720" height="331.2" viewBox="0 0 720 331.2" xmlns="http://www.w3.org/2000/svg" version="1.1">
  <defs>
   <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
@@ -5398,7 +5402,7 @@ z
 </div><figcaption><span class="fig-num">图 8.12</span> <p>案例模型内存在单张 80 GB GPU 上的堆叠条形图：bf16 权重 19.1 GB、梯度 19.1 GB，fp32 主权重及两个 Adam 矩各 38.2 GB，模型状态共 152.8 GB；一条 8,192 token 序列再需激活 42.9 GB、fp32 logits 5.0 GB。第二条采用完整激活检查点，激活降为 3.6 GB。两条都超过 80 GB 虚线，这解释了 <a href="#s9">第 9 节</a> 的必要性。</p>
 </figcaption></figure>
 <div class="worked"><div class="worked-label">例题详解</div><div class="worked-title">实验 2 模型的内存量级</div>
-<p>模型状态为 <span class="math-i">5.8\text{M} \times 16</span> 字节，即 <span class="math-i">= 93</span> MB。实验在 CPU 用 fp32 运行，对应没有 bf16 副本的方案 (b)。对 <span class="math-i">16 \times 256</span> token 的 batch，激活按每值 4 字节计约 0.4 GB，logits 为 67 MB，笔记本即可轻松容纳，所以 <a href="#lab2">实验 2</a> 可省略本节全部节省内存技术。</p>
+<p><a href="#lab2">实验 2</a> 的 CPU fp32 版本有 5,795,072 个参数，每参数 16 字节，模型状态约占 93 MB。对 <span class="math-i">16\times256</span> 个 token，将上面的 bf16 激活估算翻倍，得到约 0.40 GB，另有 67 MB 的 logits。若每层还实际存储一份 fp32 注意力概率张量，六层共需额外约 0.20 GB。</p>
 </div>
 <div class="check"><div class="check-label">检验理解</div>
 <p>bf16 混合精度加 Adam 的每参数 16 字节分别用在哪里？</p>
@@ -5410,12 +5414,12 @@ z
 <p>为什么激活检查点的计算成本比原来高出大约三分之一而不是两倍？</p>
 </div>
 <details class="answer"><summary>查看答案</summary><div class="details-body">
-<p>仅重复前向传播：每个 token 的 <span class="math-i">6N</span> FLOP 的 <span class="math-i">2N</span>，因此训练成本为 <span class="math-i">8N</span> 而不是 <span class="math-i">6N</span>。</p>
+<p>若反向计算量约为前向的两倍，多做一次前向就使总计算量从三次前向变为四次。只计权重的简化公式相应从每 token <span class="math-i">6N</span> 增至 <span class="math-i">8N</span>。若只对 Transformer 块做激活检查点，不重复计算输出头，额外成本可以更低。</p>
 </div></details>
 <span class="section-anchor" id="s9"></span>
 <div class="section-header" data-sec="s9"><span class="section-num">9</span><h2>数据并行、ZeRO 和 FSDP</h2></div>
 <div class="sec-meta">≈ 16 分钟阅读</div>
-<p>案例的 152.8 GB 模型状态无法放进单张 GPU；2T token 计划的约 84,500 GPU 小时也要在数周内完成，而非数年。把同一模型的训练分到多张 GPU 可解决两类问题。本节从复制或分片模型状态的方法开始；<a href="#s10">第 10 节</a> 再切分层本身。</p>
+<p>案例的 152.8 GB 模型状态超过单张 GPU 的 80 GB 容量限制；2T token 计划的约 84,500 GPU 小时也要在数周内完成，而非数年。把同一模型的训练分到多张 GPU 可解决两类问题。本节从复制或分片模型状态的方法开始；<a href="#s10">第 10 节</a> 再切分层本身。</p>
 <h3>数据并行与环形 all-reduce</h3>
 <div class="callout tip"><div class="callout-label">提示 — 系统复习</div>
 <p><a href="../ai-systems/module_07_ZH.html#alpha-beta">AI 系统，模块 7</a> 为环形 all-reduce 加上延迟项，与树形算法比较，并估算跨服务器分阶段进行的 all-reduce。</p>
@@ -5423,7 +5427,7 @@ z
 <p><strong>数据并行</strong>中，每张 GPU 保存完整模型，处理全局 batch 的一部分。更新前，通过 <strong>all-reduce</strong> 在 GPU 间平均梯度，让各副本权重保持相同。限制是每张 GPU 都需容纳完整模型。</p>
 <p>All-reduce 常用环形实现。将 <span class="math-i">N_d</span> 张 GPU 排成环，把 <span class="math-i">S</span> 字节缓冲区分成 <span class="math-i">N_d</span> 块。在 <strong>reduce-scatter</strong> 阶段的 <span class="math-i">N_d - 1</span> 步中，每张 GPU 每步向邻居发送一块 <span class="math-i">S/N_d</span> 字节，将收到的块加到本地副本，再转发刚累加的块。<span class="math-i">N_d - 1</span> 步后，每张 GPU 持有一个已跨全部 GPU 求和的块。<strong>all-gather</strong> 阶段再经 <span class="math-i">N_d - 1</span> 步传递这些块，直到各 GPU 持有全部求和结果。每张 GPU 发送及接收量均为</p>
 <div class="math-d">2(N_d - 1)\,\frac{S}{N_d} = \frac{2(N_d - 1)}{N_d}\,S \;\longrightarrow\; 2S \quad (N_d \to \infty).</div>
-<p>各链路同时工作，若每张 GPU 的链路带宽为 <span class="math-i">\mathrm{BW}</span>，时间约为 <span class="math-i">2S/\mathrm{BW}</span>，几乎不依赖 GPU 数；只有步数及对应延迟随 <span class="math-i">N_d</span> 增长。框架将梯度分桶，在反向生成某桶后立即归约，使大部分通信与计算重叠。</p>
+<p>假设环形链路全双工，每张 GPU 的单向速率为 <span class="math-i">\mathrm{BW}</span>，每轮延迟为 <span class="math-i">\alpha</span>，则用时可估为 <span class="math-i">2(N_d-1)\alpha+2(N_d-1)S/(N_d\,\mathrm{BW})</span>。带宽项趋近 <span class="math-i">2S/\mathrm{BW}</span>，而延迟项随轮数增加。框架可以把梯度分桶，每个桶就绪后立即归约，让部分通信与反向计算重叠。</p>
 <figure class="fig" id="fig-08-14"><div class="fig-svg"><svg xmlns="http://www.w3.org/2000/svg" width="720" height="448" viewBox="0 0 720 448" font-family="DM Sans, Microsoft YaHei, system-ui, sans-serif">
 <defs><marker id="fig-08-14__arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" fill="#475569"/></marker></defs>
 <text x="360" y="25" font-size="17" fill="#1A2E4A" text-anchor="middle">环形 all-reduce：四 GPU、四等长块</text>
@@ -5479,9 +5483,9 @@ z
 </svg>
 </div><figcaption><span class="fig-num">图 8.13</span> <p>四 GPU 环形 all-reduce。Reduce-scatter 表标出每个步骤接收的块及已贡献的 GPU 编号；all-gather 表列出每步后已知的完整求和块。每張 GPU 共发送六个四分之一大小的块，对 <span class="math-i">S</span> 字节梯度，共发送 <span class="math-i">1.5S</span> 字节。</p>
 </figcaption></figure>
-<p>带宽数量级（截至 2026 年的典型值）：8 GPU H100 节点内，NVLink 每 GPU 单向约 450 GB/s，双向共 900 GB/s；节点间 InfiniBand 或 RoCE 每 GPU 约 50 GB/s，即 400 Gb/s。约九倍差距影响并行布局选择。</p>
-<div class="worked"><div class="worked-label">例题详解</div><div class="worked-title">普通数据并行的梯度全归约</div>
-<p>案例的 bf16 梯度为 <span class="math-i">S = 2 \times 9.551 \times 10^9 = 19.1</span> GB。一个节点内（<span class="math-i">N_d = 8</span>），每 GPU 发送 <span class="math-i">2 \times 7/8 \times 19.1 = 33.4</span> GB，按 450 GB/s 需 0.074 秒；80 GPU 间每 GPU 发送 <span class="math-i">2 \times 79/80 \times 19.1 = 37.7</span> GB，按 50 GB/s 需 0.75 秒。2T token 计划每优化器步的计算时间约 7.5 秒（<a href="#s10">第 10 节</a>）。通信可被计算隐藏，内存需求却无法隐藏，因为各 GPU 仍需 152.8 GB。</p>
+<p>假设在一个八卡节点内，每张 GPU 每个方向的带宽为 450 GB/s（双向合计 900 GB/s），节点间每张 GPU 为 50 GB/s（400 Gb/s）。这是估算用的带宽。单对设备间的实际速率或存在争用时的集合通信速率，都可能低于每张卡的总注入带宽。</p>
+<div class="worked"><div class="worked-label">例题详解</div><div class="worked-title">普通数据并行的梯度 all-reduce</div>
+<p>案例的 bf16 梯度占 <span class="math-i">S=2N\approx19.1\times10^9</span> 字节。当 <span class="math-i">N_d=8</span> 时，每张 GPU 发送约 33.4 GB，也接收同样多的数据。忽略延迟，按 450 GB/s 计算需 0.074 秒。若把 80 张 GPU 排成一个环，受限于 50 GB/s，每张 GPU 发送 37.7 GB，需约 0.75 秒。作为量级对照，按<a href="#s6">第 6 节</a>的批量和<a href="#s10">第 10 节</a>的设备数计算，目标步时为 <span class="math-i">60{,}815{,}007{,}744(3{,}932{,}160)/(80\times4\times10^{14})\approx7.47</span> 秒。该目标采用持续有效吞吐量。仅凭单独的传输估算，无法判断未被计算掩盖的耗时，也不能将其直接加到目标步时上。而且完整复制模型状态每张卡就需要 152.8 GB。</p>
 </div>
 <h3>ZeRO：对模型状态进行分片</h3>
 <p>ZeRO（Rajbhandari 等，2020）保留数据并行，但停止复制无需复制的状态。设模型有 <span class="math-i">N</span> 个参数，分布到 <span class="math-i">N_d</span> 张 GPU，论文将并行度写为 <span class="math-i">\Psi</span>；优化器状态每参数 <span class="math-i">K = 12</span> 字节。各阶段逐步分片每参数 16 字节中的更多部分：</p>
@@ -5521,7 +5525,7 @@ z
 </tr>
 </tbody>
 </table></div>
-<p>80 张 GPU 上，ZeRO-3 每 GPU 只需 1.9 GB 模型状态。通信由各 GPU 持有的内容决定。阶段 1、2 中，各 GPU 只更新自己的 <span class="math-i">1/N_d</span> 参数，因此对梯度做 reduce-scatter，让各 GPU 收到自身分片的总和，再 all-gather 更新后的 bf16 权重；每步 <span class="math-i">N + N = 2N</span> 个元素，与数据并行 all-reduce 相同。阶段 3 还分片权重，因此每层在前向和反向之前各 all-gather 一次，再对梯度 reduce-scatter，共 <span class="math-i">3N</span>，是数据并行的 1.5 倍。</p>
+<p>在 80 张 GPU 上，ZeRO-3 每张卡的常驻模型状态约为 1.9 GB。按 <a href="https://arxiv.org/pdf/1910.02054" target="_blank" rel="noopener">ZeRO 论文</a>的理想调度估算通信量，先取一个微批次，假设权重和梯度每个元素的字节数相同。对 <span class="math-i">N</span> 个元素做一次环形 reduce-scatter 或 all-gather，每张 GPU 发送 <span class="math-i">R=N(N_d-1)/N_d</span> 个元素。阶段 1、2 可以先将梯度归约分散给负责更新的进程，再聚集更新后的权重，合计发送 <span class="math-i">2R</span> 个元素，与普通 all-reduce 相同。阶段 3 若在用完权重后立即重新分片，每层在前向和反向前各聚集一次权重，再对梯度做一次 reduce-scatter，合计发送 <span class="math-i">3R</span> 个元素，是前者的 1.5 倍。累积多个微批次时，还须考虑这些操作各自的执行次数。</p>
 <div class="worked"><div class="worked-label">例题详解</div><div class="worked-title">哪些阶段可容纳于 8 × 80 GB 节点</div>
 <p>根据 <a href="#s8">第 8 节</a>，每张 GPU 再加入一条 8,192 token 序列：激活 42.9 GB，完整检查点时为 3.61 GB；logits 为 4.98 GB。</p>
 <ul>
@@ -5529,7 +5533,7 @@ z
 <li>ZeRO-2：<span class="math-i">35.8 + 42.9 + 5.0 = 83.7</span> GB，无法容纳；完整检查点下为 44.4 GB。</li>
 <li>ZeRO-1：无检查点时 100.4 GB，有检查点时 61.1 GB。</li>
 </ul>
-<p>无检查点时只有 ZeRO-3 可容纳；采用检查点后，ZeRO-1 和 ZeRO-2 也能容纳。</p>
+<p>不做激活检查点时，只有 ZeRO-3 通过这一估算。采用激活检查点后，ZeRO-1 和 ZeRO-2 也通过。这些小计尚未包括临时聚集的权重、通信缓冲区和内存分配器开销，正式训练前需实测峰值。</p>
 </div>
 <figure class="fig" id="fig-08-13"><div class="fig-svg"><svg xmlns:xlink="http://www.w3.org/1999/xlink" width="720" height="324" viewBox="0 0 720 324" xmlns="http://www.w3.org/2000/svg" version="1.1">
  <defs>
@@ -5857,8 +5861,8 @@ z
 </div><figcaption><span class="fig-num">图 8.14</span> <p>案例在八张 GPU 上的每 GPU 总内存估计：DP、ZeRO 阶段 1–3，分别采用或不采用完整激活检查点。各条包含模型状态、一条 8,192 token 序列的激活和 fp32 logits。80 GB 线未包含运行时余量。按简化估计，阶段 3 即使不用检查点也可容纳。</p>
 </figcaption></figure>
 <h3>FSDP 和混合分片</h3>
-<p><strong>FSDP（完全分片数据并行）</strong>是 PyTorch 对阶段 3 的实现。模型划分成单元，通常每个单元为一个 Transformer 块；使用前 all-gather 权重，使用后释放，当前单元计算时预取下一单元。梯度累积是一个陷阱：默认每个 micro-batch 都两次聚集权重并对梯度 reduce-scatter，因此每步通信量随 micro-batch 数增长。若将 reduce-scatter 延到最后一个 micro-batch，各 GPU 就需保存未分片梯度；若跨 micro-batch 保留聚集权重，则保存未分片权重副本。两者都会消耗原本想靠分片节省的内存。</p>
-<p><strong>混合分片（HSDP）</strong>在节点内通过 NVLink 分片，跨节点复制。每个优化器步骤，GPU 的梯度分片与其他节点对应分片做 all-reduce，而频繁的聚集始终留在节点内。<a href="#s10">第 10 节</a> 解释案例为何采用此布局。</p>
+<p><a href="https://docs.pytorch.org/docs/2.9/fsdp.html" target="_blank" rel="noopener">PyTorch FSDP</a>（完全分片数据并行）支持类似阶段 3 的完整分片。模型划分成单元，通常每个单元为一个 Transformer 块；使用前 all-gather 权重，使用后释放，当前单元计算时预取下一单元。梯度累积是一个陷阱：若每次都重新分片并同步梯度，每个微批次都要聚集两次权重并对梯度 reduce-scatter，因此每步通信量随 micro-batch 数增长。若将 reduce-scatter 延到最后一个 micro-batch，各 GPU 就需保存未分片梯度；若跨 micro-batch 保留聚集权重，则保存未分片权重副本。两者都会消耗原本想靠分片节省的内存。</p>
+<p><strong>混合分片（HSDP）</strong>可以在节点内分片，跨节点复制。这样权重聚集就留在节点内，但对应的梯度分片仍须跨节点归约。若希望每个优化器步骤只做一次跨节点同步，就需在梯度累积期间推迟这项通信。应核对具体实现的内存和同步策略。<a href="#s10">第 10 节</a>将这一候选方案与其他布局比较。</p>
 <h3>全局 batch</h3>
 <p><a href="#s6">第 6 节</a> 的全局 batch 由布局决定：</p>
 <div class="math-d">\text{全局 batch} = \text{微批量} \times \text{累积步数} \times \text{数据并行度}.</div>
@@ -5870,13 +5874,13 @@ z
 <p>为什么 GPU 数增加时，环形 all-reduce 的每 GPU 流量几乎不增长？</p>
 </div>
 <details class="answer"><summary>查看答案</summary><div class="details-body">
-<p>每 GPU 发送缓冲区大小的 <span class="math-i">2(N_d - 1)/N_d</span>，极限接近 <span class="math-i">2S</span>；GPU 更多意味着更多步骤、每块更小，而非每 GPU 发送更多字节。</p>
+<p>每张 GPU 发送 <span class="math-i">2S(N_d-1)/N_d</span> 字节。由于每轮发送的块变小，总发送量虽有增长，却趋近于 <span class="math-i">2S</span>。轮数仍在增加，所以即使字节数变化很小，延迟也可能不可忽略。</p>
 </div></details>
 <div class="check"><div class="check-label">检验理解</div>
 <p>ZeRO-3 为获得 <span class="math-i">1/N_d</span> 内存付出什么代价？</p>
 </div>
 <details class="answer"><summary>查看答案</summary><div class="details-body">
-<p>反向前多一次权重 all-gather，每步 <span class="math-i">3N</span> 个元素，而数据并行为 <span class="math-i">2N</span>，即 1.5 倍；每层还需等待聚集，除非通过预取隐藏。</p>
+<p>前向计算后重新分片，反向计算前就需要再聚集一次权重。对一个微批次，每张 GPU 在环中发送的元素数从 <span class="math-i">2R</span> 增至 <span class="math-i">3R</span>，其中 <span class="math-i">R=N(N_d-1)/N_d</span>。精度相同时，发送字节数变为原来的 1.5 倍。若聚集无法与计算重叠，还会让相应层等待。</p>
 </div></details>
 <span class="section-anchor" id="s10"></span>
 <div class="section-header" data-sec="s10"><span class="section-num">10</span><h2>张量、流水线与上下文并行：选择布局</h2></div>
@@ -5889,7 +5893,7 @@ z
 <div class="worked"><div class="worked-label">例题详解</div><div class="worked-title">两台设备分割，用代数方法检查</div>
 <p>令 <span class="math-i">\mathbf{X}=(1,2)</span>、<span class="math-i">\mathbf{A}=\mathbf{I}_2</span>，经过 ReLU 得到 <span class="math-i">\mathbf{Y}=(1,2)</span>。把两列分到两个设备，再采用 <span class="math-i">\mathbf{B}=(3,4)^{\top}</span>，设备一贡献 <span class="math-i">1(3)=3</span>、设备二贡献 <span class="math-i">2(4)=8</span>，和为 11，与未分区乘积相同。若在另一种分解中，先求和再逐元素激活，通常会改变函数：<span class="math-i">\phi(a+b)</span> 未必等于 <span class="math-i">\phi(a)+\phi(b)</span>。</p>
 </div>
-<p>案例中，micro-batch 为 1、长度 8,192 的 bf16 残差张量含 <span class="math-i">8192(4096)(2)=67{,}108{,}864</span> 字节。36 层每层四次这样的载荷，共 9.66 GB。按有效载荷速率 450 GB/s，理想传输时间为 21.5 ms；50 GB/s 下为 193 ms。环形因子、延迟及集合通信争用还需更精确模型。不过，这已解释为何频繁的逐层通信应走快速节点内链路。</p>
+<p>案例模型中，一条长度为 8,192 的序列对应的 bf16 残差张量有 <span class="math-i">8192(4096)(2)=67{,}108{,}864</span> 字节。36 层每层做四次归约，每个微批次的逻辑载荷共 9.66 GB。若 <span class="math-i">p</span> 个张量并行进程构成一个环，每个进程的发送量是该载荷的 <span class="math-i">2(p-1)/p</span> 倍（见<a href="#s9">第 9 节</a>）。两个进程时系数为 1，按 450 和 50 GB/s 的假设单向速率，理想传输时间分别为 21.5 和 193 毫秒。八个进程时系数为 1.75，每个进程发送约 16.91 GB。上述时间忽略了延迟、争用和通信与计算的重叠。</p>
 <p>KV 头数必须能被所选 TP 度数划分，否则需复制并承担额外内存与通信。8 个 KV 头不能直接分成 16 份互不重叠的完整头。启动前应检查配置可整除性及实现支持的布局。</p>
 <p>TP 组内的<strong>序列并行</strong>为归一化等操作划分序列区域，避免复制全部相关激活。用 reduce-scatter 与 all-gather 替代 all-reduce，可保留总交换量，同时减少保留的重复激活。它不同于通过独立组分布注意力上下文。</p>
 <h3>用流水线切分层堆栈</h3>
@@ -5908,7 +5912,7 @@ z
 </div>
 <p>先选能提供有效 kernel 工作量的最小 micro-batch，检查模型状态、激活与 logits。若可容纳并让权重聚集留在快链路上，就在节点内分片状态。若激活内存或单层计算仍是限制，考虑 TP；切分层堆栈有用、且 micro-batch 足够抑制气泡时，增加 PP。长上下文的本地激活或注意力无法容纳时，增加 CP。再用累积达到全局 token batch。</p>
 <p>明确写出布局，如 DP <span class="math-i">\times</span> TP <span class="math-i">\times</span> PP <span class="math-i">\times</span> CP，并区分状态分片子组与复制子组。乘积必须描述实际设备拓扑，而非仅凑出 GPU 数。MoE 的专家并行再引入路由维度，在专家持有者间交换选中的 token。</p>
-<p>假设的 80 GPU 基座训练中，普通复制 AdamW 每 GPU 需 152.8 GB 状态，超过 80 GB。80 GPU 的 ZeRO-1 状态约 39.6 GB，加入激活 42.9 GB 和 logits 5.0 GB 后仍超限。跨全部 80 进程分片可减少状态，却让反复权重聚集跨节点。一个候选是在每个 8 GPU 节点内分片，在 10 个节点间复制，并用检查点留出余量。19.1 GB 常驻状态分片尚不包含聚集权重的峰值和通信缓冲区。应测量此候选及其他方案，不能只根据这些组成项宣称最优拓扑。</p>
+<p>假设的 80 GPU 基座训练中，普通复制 AdamW 每 GPU 需 152.8 GB 状态，超过 80 GB。80 GPU 的 ZeRO-1 状态约 39.6 GB，加入激活 42.9 GB 和 logits 5.0 GB 后仍超限。若采用 80 路 ZeRO-3，每张卡的常驻状态降至 1.9 GB，但要反复跨节点聚集权重。一个混合分片候选方案是在每个 8 GPU 节点内分片，在 10 个节点间复制，并用检查点留出余量。19.1 GB 常驻状态分片尚不包含聚集权重的峰值和通信缓冲区。应测量此候选及其他方案，不能只根据这些组成项宣称最优拓扑。</p>
 <div class="check"><div class="check-label">检验理解</div>
 <p>累积很多 micro-batch 时，为什么节点内权重聚集有帮助？</p>
 </div>
@@ -5974,7 +5978,7 @@ z
 <h3>检查点应恢复训练，而不只是预测</h3>
 <p>保存模型及主权重、优化器矩、调度位置、步数和已用 token 数、RNG 状态、加载器进度、配置、分词器身份及数据清单。保留较早检查点，防止后续检查点损坏。在依赖恢复前，测试下一 batch 和下一更新是否与原运行相同。</p>
 <p>异步写入需要一致快照。若复制张量时训练同时更新，可能混入多个步骤的状态；仅启动后台写入并不能保证正确。完整检查点需有持久化完成记录，恢复规则必须忽略未完成写入。</p>
-<p>案例的主权重及 Adam 矩约每参数 12 字节，合计 <span class="math-i">12(9{,}550{,}729{,}216)=114.6</span> GB；加 bf16 模型权重后约 133.7 GB。假设总写速率为 2 GB/s，数据传输本身约需 57–67 秒，元数据、同步及存储波动还会增加耗时。</p>
+<p>案例的主权重及 Adam 矩约每参数 12 字节，合计 <span class="math-i">12(9{,}550{,}729{,}216)/10^9\approx114.6</span> GB；加 bf16 模型权重后约 133.7 GB。假设总写速率为 2 GB/s，数据传输本身约需 57–67 秒，元数据、同步及存储波动还会增加耗时。</p>
 <h3>用明确模型选择检查点间隔</h3>
 <p>设检查点写入耗时 <span class="math-i">\delta</span>，间隔 <span class="math-i">\tau</span>，平均中断间隔 <span class="math-i">M</span>。若故障在间隔中均匀出现，每次平均损失的工作时间为 <span class="math-i">\tau/2</span>。单位时间的近似开销为</p>
 <div class="math-d">f(\tau)=\frac{\delta}{\tau}+\frac{\tau}{2M}.</div>
@@ -6081,8 +6085,8 @@ z
 <p>每层有 <span class="math-i">4(768^2)+3(768)(2048)+2(768)=7{,}079{,}424</span> 个参数，十二层共 84,953,088。共享嵌入贡献 <span class="math-i">32000(768)=24{,}576{,}000</span>，最终归一化再加 768，总计 <strong>109,529,856</strong>。124M 的 GPT-2 结构使用不同词表及学习式位置编码；架构家族名称不能代替计数。<a href="#lab4">实验 4</a> 核对了精确组成项。</p>
 </div>
 <h3>token、步骤和时间</h3>
-<p>每步 524,288 token，2.5B token 约需 4768.4 个完整 batch。可采用较小的最后 batch 或舍入预算，但须记录实际使用量。若直接按 5000 步调度且不处理差异，最终 token 预算就会改变。</p>
-<p>按本系列约定，共享词表仍计入矩阵乘法参数。在 <span class="math-i">T=2048</span>、<span class="math-i">D=2.5\times10^9</span> 下，训练成本约为 <span class="math-i">(6N+6LdT)D=1.93\times10^{18}</span> FLOP；简化 <span class="math-i">6ND</span> 得 <span class="math-i">1.64\times10^{18}</span>。若持续吞吐量为 989 TFLOP/s 峰值的 40%，模型计算约 1.36 小时；25% 时约 2.18 小时。小矩阵、评估和数据流程开销会增加实际耗时。应测量代表性试训，而非仅凭峰值算术排期。</p>
+<p>每步 524,288 个 token，2.5B token 需要 4,768 个完整步骤，另有 194,816 个 token。应记录最后一步是否缩小批次，或是否对预算做了取整。若跑满 5,000 个完整步骤，将使用 2,621,440,000 个 token，超出预算约 4.86%。若按这一长度安排学习率调度，到 2.5B token 时停止训练就无法完成衰减。</p>
+<p>按本系列约定，共享嵌入还用作输出投影，因此在权重计算量里计一次。取 <span class="math-i">T=2048</span>、<span class="math-i">D=2.5\times10^9</span>，则 <span class="math-i">(6N+6LdT)D\approx1.926\times10^{18}</span> FLOP（见<a href="#lab4">实验 4</a>）。简化估计 <span class="math-i">6ND</span> 得到 <span class="math-i">1.64\times10^{18}</span>。使用未舍入的架构感知估计与 989 TFLOP/s 的峰值，MFU 为 40% 时训练约需 1.35 小时，25% 时约需 2.16 小时。小矩阵可能限制实际可达到的 MFU。应测量代表性试训的耗时，另行估算评估与写入检查点的时间。</p>
 <p>每 token 损失 3 奈特，对应当前分词器和语料的困惑度 <span class="math-i">e^3=20.1</span>。这是量级示例，不是对该方案的结果预测。不同语料上的拟合定律不能确定本次最终损失，应根据相同数据的试训预测，并报告留出结果。</p>
 <h3>缩小完整流程，而不只缩小模型</h3>
 <p><a href="#lab2">实验 2</a> 使用更小的 CPU 解码器与 TinyStories，以低成本练习预处理、训练、评估和采样。语料和分词器不同，不能直接拿其实验损失与网络文本方案比较。仍须记录已用 token、报告 QUICK/FULL 设置、测试恢复，并同时检查生成样本和数值损失。</p>
@@ -6114,7 +6118,7 @@ z
 <p>实测差距若支持 CPT，则准备 1.8B 领域 token 与 0.2B 通用回放 token。记录来源、允许用途及针对领域评估的去污染。候选来源包括公开调查报告、监管指南、已发表安全案例文献及获得适当许可的文本。不可访问或未获许可的材料不能算作预算中可用数据。</p>
 <p>采用长度 8,192、全局 batch 128 序列、假设峰值学习率 <span class="math-i">3\times10^{-5}</span>、预热 100 步及余弦衰减到 <span class="math-i">3\times10^{-6}</span>。每 200 步评估领域损失、通用损失和任务集。训练前设验收门槛，例如要求领域改善且通用任务退步不超过一个百分点，并使用足够配对题目判断该幅度。不确定性大时，仅看点估计不足以验收。</p>
 <div class="worked"><div class="worked-label">例题详解</div><div class="worked-title">假设适配的成本，与重建基座比较</div>
-<p>全局 batch 为 <span class="math-i">128(8192)=1{,}048{,}576</span> token。2B token 相当于 1907.35 个 batch：1907 完整步略低于预算，1908 步略高，除非缩短最后 batch。每 token <span class="math-i">6.0815\times10^{10}</span> FLOP，模型计算为 <span class="math-i">1.2163\times10^{20}</span> FLOP。假设每 GPU 持续 <span class="math-i">4\times10^{14}</span> FLOP/s，需 84.5 GPU 小时，八张 GPU 的理想耗时 10.6 小时。每 GPU 小时 2.50 美元时，仅模型计算约 211 美元。这些价格及速率是假设，日期为 2026 年 10 月。</p>
+<p>全局 batch 为 <span class="math-i">128(8192)=1{,}048{,}576</span> token。2B token 相当于 1,907 个完整批次，另有 365,568 个 token。若跑满 1,908 个完整步骤，则会超出预算 683,008 个 token。每 token <span class="math-i">6.0815\times10^{10}</span> FLOP，模型计算为 <span class="math-i">1.2163\times10^{20}</span> FLOP。假设每 GPU 持续 <span class="math-i">4\times10^{14}</span> FLOP/s，需 84.5 GPU 小时，八张 GPU 的理想耗时 10.6 小时。每 GPU 小时 2.50 美元时，仅模型计算约 211 美元。这些价格及速率是假设，日期为 2026 年 10 月。</p>
 </div>
 <p>八路 ZeRO-3 的每 GPU 组成估计为模型状态 19.1 GB、激活 42.9 GB、fp32 logits 5.0 GB，额外缓冲区之前约 67.0 GB。完整检查点将激活降为 3.61 GB，小计约 27.7 GB，代价是额外重算。<a href="#lab4">实验 4</a> 可交互探索这些假设；80 GB 是否足够，仍需测量实际峰值。</p>
 <p>2T token 基座计划的模型 FLOP 是这次 2B token 适配的千倍。语料构建、评估、试训及工程师时间仍是额外成本。CPT 通过预定门槛后，模块 09 从该检查点做行为后训练，训练预期聊天格式；若失败或无必要，团队可直接采用已发布指令模型。应在检查点谱系中记录决定，不能悄悄更换起点。</p>
@@ -7600,7 +7604,7 @@ Equal-loss fitted: N 15.018B; D 1.182T; C6 1.065e+23
 Status: positive served-token break-even
 Served-token break-even: 7.439e+11
 </code></pre></div>
-<p>这些是外推预测，参数规模和 token 数都超出原始拟合实验。盈亏平衡比较模型运算量，不含注意力、量化、容量、batch 和价格，也不表示两模型在团队安全案例评估上得分相同。对应交互规划器明确展示相同假设。</p>
+<p>这些预测用到了拟合定律的外推。每一行的训练 token 数都超过了拟合实验中约 500B 的上限。只有每参数二十个 token 的一行，其参数量也超过了约 16B 的拟合范围。收支平衡点只比较模型运算量，忽略了注意力、量化、容量、批处理和价格。拟合损失相同不能证明两个模型在团队的安全案例评估中表现相同。<a href="#s1">交互式计算器</a>可用于检查相同的假设。</p>
 <h3>预期观察</h3>
 <p>2T token 基座计划约需 <span class="math-i">1.22\times10^{23}</span> 模型 FLOP，2B token 继续预训练为其千分之一。八张 GPU 上，DP 与 ZeRO 阶段 1–3 的每 GPU 状态估计依次为 152.8、52.5、35.8、19.1 GB。完整检查点将激活从约 42.9 降至 3.61 GB，代价是重算；这些数值未计入全部运行时分配。</p>
 <h3>进一步尝试</h3>
@@ -8147,7 +8151,7 @@ print(&quot;Fewest hashes:&quot;,min(feasible,key=lambda pair:pair[0]*pair[1]))
 <p>Llama 3 8B 结构采用 <span class="math-i">N=8{,}030{,}261{,}248</span>、<span class="math-i">L=32</span>、<span class="math-i">d=4096</span>、<span class="math-i">h_{\text{kv}}=1024</span>、<span class="math-i">d_{\text{ff}}=14336</span>、<span class="math-i">V=128256</span>。在八张 80 GB GPU、每张一条 8,192 token 序列下，计算 DP/ZeRO 模型状态、有无完整检查点的激活及 fp32 logits。哪些总量估计可容纳？</p>
 </div>
 <details class="solution"><summary>查看解答</summary><div class="details-body">
-<p>按每参数 16 字节的 Adam 约定，状态为 <span class="math-i">16N</span>、<span class="math-i">4N+12N/8</span>、<span class="math-i">2N+14N/8</span>、<span class="math-i">16N/8</span>。每层每 token 激活为 <span class="math-i">12(4096)+4(1024)+6(14336)=139264</span> 字节，乘以 <span class="math-i">8192(32)</span> 得 36.508 GB。完整检查点保存 <span class="math-i">2dTL=2.147</span> GB 层输入，并需 <span class="math-i">139264(8192)=1.141</span> GB 重算单层，总计 3.288 GB；fp32 logits 为 <span class="math-i">4TV=4.203</span> GB。</p>
+<p>按每参数 16 字节的 Adam 约定，模型状态分别占 <span class="math-i">16N</span>、<span class="math-i">4N+12N/8</span>、<span class="math-i">2N+14N/8</span> 和 <span class="math-i">16N/8</span> 字节。每层每 token 的激活占 <span class="math-i">12(4096)+4(1024)+6(14336)=139264</span> 字节，乘以 <span class="math-i">8192(32)</span> 得 36.507 GB。采用完整激活检查点，保存层输入需 <span class="math-i">2dTL/10^9\approx2.147</span> GB，重算单层需 <span class="math-i">139264(8192)/10^9\approx1.141</span> GB，合计 3.288 GB。fp32 logits 占 <span class="math-i">4TV/10^9\approx4.203</span> GB。计算总量时先加总字节数，最后再舍入。</p>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -8337,16 +8341,16 @@ plt.show()
 <div class="section-header" data-sec="quiz"><span class="section-num">22</span><h2>自测题</h2></div>
 <p>每题选择一个答案，作答后阅读解释；错误选项对应不同核算错误。</p>
 <div class="quiz" data-n="12">
-<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">1</span><div>一个 2B 参数密集模型训练 100B token，简化估计约需多少训练 FLOP？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">1.2 x 10^21</button></li><li><button type="button" class="quiz-opt" data-i="1">4 x 10^20</button></li><li><button type="button" class="quiz-opt" data-i="2">2.4 x 10^21</button></li><li><button type="button" class="quiz-opt" data-i="3">1.2 x 10^20</button></li></ol><div class="quiz-expl" hidden>简化公式 C ≈ 6ND = 6 x 2 x 10^9 x 10^11 = 1.2 x 10^21。本系列不计输入查表、另加注意力的规则会使结果变化几个百分点。4 x 10^20 只算前向 2ND；2.4 x 10^21 多算一倍；1.2 x 10^20 少了十倍。</div></div>
-<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">2</span><div>bf16 混合精度采用 Adam 和 fp32 主权重，尚未计入激活时，每参数需多少字节模型状态？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">16</button></li><li><button type="button" class="quiz-opt" data-i="1">8</button></li><li><button type="button" class="quiz-opt" data-i="2">12</button></li><li><button type="button" class="quiz-opt" data-i="3">4</button></li></ol><div class="quiz-expl" hidden>bf16 权重 2 + bf16 梯度 2 + fp32 主权重 4 + Adam 两个矩各 4 = 16。12 只算主权重与矩；4 和 8 仅对应 bf16 或 fp32 权重加梯度。</div></div>
-<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">3</span><div>为什么 LLM 预训练常把 Adam 的 beta2 设为 0.95，而非默认 0.999？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">二阶矩约在 20 步内适应梯度尺度变化，避免更新过大</button></li><li><button type="button" class="quiz-opt" data-i="1">减少优化器内存</button></li><li><button type="button" class="quiz-opt" data-i="2">使 Adam 等价于带动量 SGD</button></li><li><button type="button" class="quiz-opt" data-i="3">使预热不再必要</button></li></ol><div class="quiz-expl" hidden>二阶矩记忆尺度为 1/(1 - beta2)：0.95 对应 20 步，0.999 对应 1,000 步。较短记忆可更快跟上突然增大的梯度尺度。内存不变，Adam 仍是自适应优化器，也仍需预热。</div></div>
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">1</span><div>一个 2B 参数密集模型训练 100B token，简化估计约需多少训练 FLOP？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">1.2 x 10^21</button></li><li><button type="button" class="quiz-opt" data-i="1">4 x 10^20</button></li><li><button type="button" class="quiz-opt" data-i="2">2.4 x 10^21</button></li><li><button type="button" class="quiz-opt" data-i="3">1.2 x 10^20</button></li></ol><div class="quiz-expl" hidden>简化公式 C ≈ 6ND = 6 x 2 x 10^9 x 10^11 = 1.2 x 10^21。考虑架构后的修正量取决于嵌入是否共享、词表大小、深度、宽度和序列长度。4 x 10^20 只算前向 2ND；2.4 x 10^21 多算一倍；1.2 x 10^20 少了十倍。</div></div>
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">2</span><div>bf16 混合精度采用 bf16 梯度、Adam 和 fp32 主权重，尚未计入激活时，每参数需多少字节模型状态？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">16</button></li><li><button type="button" class="quiz-opt" data-i="1">8</button></li><li><button type="button" class="quiz-opt" data-i="2">12</button></li><li><button type="button" class="quiz-opt" data-i="3">4</button></li></ol><div class="quiz-expl" hidden>bf16 权重 2 + bf16 梯度 2 + fp32 主权重 4 + Adam 两个矩各 4 = 16。12 只算主权重与矩；4 和 8 仅对应 bf16 或 fp32 权重加梯度。</div></div>
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">3</span><div>为什么 LLM 预训练常把 Adam 的 beta2 设为 0.95，而非默认 0.999？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">二阶矩估计的记忆尺度约为 20 步，可降低梯度尺度突增后更新过大的风险</button></li><li><button type="button" class="quiz-opt" data-i="1">减少优化器内存</button></li><li><button type="button" class="quiz-opt" data-i="2">使 Adam 等价于带动量 SGD</button></li><li><button type="button" class="quiz-opt" data-i="3">使预热不再必要</button></li></ol><div class="quiz-expl" hidden>二阶矩记忆尺度为 1/(1 - beta2)：0.95 对应 20 步，0.999 对应 1,000 步。较短记忆可更快跟上突然增大的梯度尺度。内存不变，Adam 仍是自适应优化器，也仍需预热。</div></div>
 <div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">4</span><div>MinHash 使用 k = 128 个哈希函数，真实 Jaccard 相似度为 0.8。估计的标准误约为多少？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">约 0.035</button></li><li><button type="button" class="quiz-opt" data-i="1">约 0.071</button></li><li><button type="button" class="quiz-opt" data-i="2">约 0.16</button></li><li><button type="button" class="quiz-opt" data-i="3">约 0.8/128 = 0.0063</button></li></ol><div class="quiz-expl" hidden>每个哈希以概率 J 一致。估计为 128 个 Bernoulli 变量的平均，SE = sqrt(J(1 - J)/k) = sqrt(0.16/128) ≈ 0.035。0.071 约为两个标准误，0.16 为单个哈希的方差，0.0063 错在没有取平方根。</div></div>
-<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">5</span><div>LSH 有 b = 16 个带、每带 r = 8 行，Jaccard 为 0.5 的文档对成为候选的概率约为多少？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">6%</button></li><li><button type="button" class="quiz-opt" data-i="1">50%</button></li><li><button type="button" class="quiz-opt" data-i="2">0.4%</button></li><li><button type="button" class="quiz-opt" data-i="3">94%</button></li></ol><div class="quiz-expl" hidden>P = 1 - (1 - 0.5^8)^16 = 1 - (0.9961)^16 ≈ 0.061。0.4% 是单带概率；50% 混同于相似度本身；94% 接近相似度为 0.8 时的概率。</div></div>
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">5</span><div>LSH 有 b = 16 个带、每带 r = 8 行，Jaccard 为 0.5 的文档对成为候选的概率约为多少？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">6%</button></li><li><button type="button" class="quiz-opt" data-i="1">50%</button></li><li><button type="button" class="quiz-opt" data-i="2">0.4%</button></li><li><button type="button" class="quiz-opt" data-i="3">94%</button></li></ol><div class="quiz-expl" hidden>P = 1 - (1 - 0.5^8)^16 = 1 - (0.9961)^16 ≈ 0.061。0.4% 是单带概率；50% 混同于相似度本身；94% 接近相似度为 0.8 时的概率（94.7%）。</div></div>
 <div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">6</span><div>N 个参数、N_d 张 GPU、每参数共 16 字节，ZeRO 阶段 2 每 GPU 的模型状态内存为多少？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">2N + 14N/N_d</button></li><li><button type="button" class="quiz-opt" data-i="1">4N + 12N/N_d</button></li><li><button type="button" class="quiz-opt" data-i="2">16N/N_d</button></li><li><button type="button" class="quiz-opt" data-i="3">16N</button></li></ol><div class="quiz-expl" hidden>阶段 2 分片梯度 2 字节及优化器状态 12 字节，完整保留 bf16 权重 2 字节。4N + 12N/N_d 对应阶段 1，16N/N_d 对应阶段 3，16N 对应普通数据并行。</div></div>
 <div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">7</span><div>GPipe 有 p = 4 个阶段、m = 12 个 micro-batch，每个阶段的空闲时间比例是多少？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">20%</button></li><li><button type="button" class="quiz-opt" data-i="1">25%</button></li><li><button type="button" class="quiz-opt" data-i="2">33%</button></li><li><button type="button" class="quiz-opt" data-i="3">8%</button></li></ol><div class="quiz-expl" hidden>空闲比例为 (p - 1)/(m + p - 1) = 3/15 = 20%。25% 是 (p - 1)/m，描述相对理想计算时间的额外气泡，而非占总时间比例；其余来自错误公式。</div></div>
 <div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">8</span><div>以下关于 bf16 与 fp16 的说法，哪项正确？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">bf16 与 fp32 指数位数相同，尾数位少于 fp16；常用 bf16 方案无需 fp16 式损失缩放</button></li><li><button type="button" class="quiz-opt" data-i="1">bf16 尾数位比 fp16 多，因此更精确</button></li><li><button type="button" class="quiz-opt" data-i="2">fp16 范围比 bf16 大</button></li><li><button type="button" class="quiz-opt" data-i="3">两者训练 LLM 都必须动态损失缩放</button></li></ol><div class="quiz-expl" hidden>bf16 的符号/指数/小数尾数为 1/8/7 位，fp16 为 1/5/10。较宽指数范围缓解了 fp16 损失缩放针对的下溢。极小 bf16 值仍可能下溢，两格式次正规值范围也不同。</div></div>
 <div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">9</span><div>完整激活检查点保存每层输入、反向时重算前向，训练计算量约增加多少？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">三分之一</button></li><li><button type="button" class="quiz-opt" data-i="1">一倍</button></li><li><button type="button" class="quiz-opt" data-i="2">5%</button></li><li><button type="button" class="quiz-opt" data-i="3">不增加，只改变内存位置</button></li></ol><div class="quiz-expl" hidden>每 token 6N FLOP 中的前向 2N 被重复，8N/6N ≈ 1.33。重算需要额外计算，但只重复前向，不重复反向。</div></div>
-<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">10</span><div>为什么张量并行通常限制在单节点 GPU 内？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">每层都对激活做 all-reduce，需要节点内链路带宽</button></li><li><button type="button" class="quiz-opt" data-i="1">不能与数据并行组合</button></li><li><button type="button" class="quiz-opt" data-i="2">会改变模型数学</button></li><li><button type="button" class="quiz-opt" data-i="3">必须搭配流水线并行</button></li></ol><div class="quiz-expl" hidden>Megatron 式 TP 每层前向两次、反向两次 all-reduce。案例 TP = 2 时，每 micro-batch 约 9.7 GB，NVLink 理想约 21 ms，InfiniBand 约 0.19 s。TP 可与 DP、PP 组合，计算同一函数。</div></div>
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">10</span><div>为什么张量并行通常限制在单节点 GPU 内？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">每层都对激活做 all-reduce，需要节点内链路带宽</button></li><li><button type="button" class="quiz-opt" data-i="1">不能与数据并行组合</button></li><li><button type="button" class="quiz-opt" data-i="2">会改变模型数学</button></li><li><button type="button" class="quiz-opt" data-i="3">必须搭配流水线并行</button></li></ol><div class="quiz-expl" hidden>Megatron 式 TP 每层前向两次、反向两次 all-reduce。案例 TP = 2 时，每个微批次每个进程发送约 9.66 GB，按 450 GB/s 和 50 GB/s 计算，理想用时分别为 21.5 和 193 毫秒。TP 可与 DP、PP 组合，计算同一函数。</div></div>
 <div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">11</span><div>只用领域文本继续预训练，使通用留出损失大幅上升。应先做什么修改？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">混入通用回放，降低峰值学习率</button></li><li><button type="button" class="quiz-opt" data-i="1">提高学习率以更快完成</button></li><li><button type="button" class="quiz-opt" data-i="2">用领域文本训练更久</button></li><li><button type="button" class="quiz-opt" data-i="3">去掉预热</button></li></ol><div class="quiz-expl" hidden>通用回放提供保留梯度，较低峰值限制相对基座的移动。应重新评估两类分布及任务门槛；两项修改都不保证保留所有能力。</div></div>
 <div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">12</span><div>同一 500 题基准中，检查点 A 得分 41%，B 得分 44%。可以得出什么结论？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">仅凭总分不能判断配对差异</button></li><li><button type="button" class="quiz-opt" data-i="1">B 更好</button></li><li><button type="button" class="quiz-opt" data-i="2">A 更好，因为它更早</button></li><li><button type="button" class="quiz-opt" data-i="3">基准永远无法支持任何结论</button></li></ol><div class="quiz-expl" hidden>各准确率标准误约 2.2 个百分点，但差异的显著性取决于哪些题目改变结果。保留逐题结果，采用配对区间或检验；两个边际百分比不能判断三个百分点改善是否稳定。</div></div>
 <div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">重新作答</button></div></div>
@@ -8602,7 +8606,7 @@ plt.show()
   </main>
 </div>
 <footer class="site-footer"><p>&copy; Ran Wei &middot; 许可协议 <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a></p></footer>
-<script src="https://cdn.jsdelivr.net/npm/katex@0.18.10/dist/katex.min.js" integrity="sha384-oeXTyN/gxEn/v98/oDFW+7XVfZrp59R6Tporzsg2uNs9g+G9Xel/Afxdamc4Mags" crossorigin="anonymous" defer></script>
+<script src="assets/katex.min.js" defer></script>
 <script src="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.11.1/build/highlight.min.js" integrity="sha384-RH2xi4eIQ/gjtbs9fUXM68sLSi99C7ZWBRX1vDrVv6GQXRibxXLbwO2NGZB74MbU" crossorigin="anonymous" defer></script>
 <script src="assets/widgets.js" defer></script>
 <script src="assets/tutorial.js" defer></script>

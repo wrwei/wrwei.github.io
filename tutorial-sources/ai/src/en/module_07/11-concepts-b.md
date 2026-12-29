@@ -191,8 +191,8 @@ is the authority for its exact template, including default system content. Suppl
 explicit system message when the application needs one; do not assume a default from
 another checkpoint or tokenizer version.
 
-Call `tokenizer.apply_chat_template(messages, tokenize=True,
-add_generation_prompt=True)` and inspect the rendered text once. Avoid adding a
+Call `tokenizer.apply_chat_template(messages, tokenize=True, add_generation_prompt=True)`
+and inspect the rendered text once. Avoid adding a
 second set of special tokens after an already formatted template. If training and
 serving use different delimiters or role conventions, instruction-following can
 degrade even though the model weights loaded successfully.
@@ -223,7 +223,7 @@ a small choice today changes every later conditional distribution.
 ### Greedy is a local choice
 
 Greedy decoding selects the largest logit. It is deterministic for exactly fixed
-logits and a fixed tie-breaking rule. It does not find the most probable complete
+logits and a fixed tie-breaking rule. It may miss the most probable complete
 sequence, and does not guarantee factual correctness.
 
 ::: worked title="The locally best token loses globally"
@@ -283,7 +283,7 @@ zero-temperature limit has entropy $\ln m$; with a unique maximum it is zero.
 Use logits $(2,1,0)$. At temperature one, subtracting the maximum gives weights
 $(1,e^{-1},e^{-2})$, probabilities $(0.665,0.245,0.090)$ and entropy 0.832 nats.
 At temperature 0.5, the weights become $(1,e^{-2},e^{-4})$, probabilities
-$(0.867,0.117,0.016)$ and entropy 0.441 nats. The largest token stays the same
+$(0.867,0.117,0.016)$ and entropy 0.441 nats. The most probable token stays the same
 while sampling becomes more concentrated.
 :::
 
@@ -317,8 +317,8 @@ that an attractive mechanism alone does not establish a quality advantage.
 ::: worked title="Different filters retain different sets"
 For probabilities $(0.665,0.245,0.090)$, top-k with $k=2$ retains the first two.
 Top-p with threshold 0.9 also retains the first two because their cumulative mass is
-0.910. Min-p with threshold 0.3 uses a cutoff of $0.3(0.665)=0.200$ and retains
-the first two. At threshold 0.5 the cutoff is 0.333, retaining only the first.
+0.910. Min-p with threshold 0.3 uses a cutoff of $0.3(0.665)=0.1995$ and retains
+the first two. At threshold 0.5 the cutoff is 0.3325, retaining only the first.
 The surviving two-token distribution is approximately $(0.731,0.269)$, rather than
 the original unnormalised pair. Agreement on this example does not make the filters
 equivalent on other distributions.
@@ -339,7 +339,7 @@ alone does not reveal the distribution that produced it.
 
 The demo uses twelve saved candidate logits per preset, renormalised within that
 candidate set. At temperature 1, preset A has entropy 3.312 bits, while preset B
-has entropy 1.085 bits and assigns 0.849 to `safe`. Top-p at 0.9 retains ten candidates
+has entropy 1.085 bits and assigns 0.849 to `safe`. Applied separately, top-p at 0.9 retains ten candidates
 from A but three from B. Min-p at 0.1 retains all twelve from A but only `safe` from B.
 These values concern the displayed candidate set, not the model's full vocabulary.
 

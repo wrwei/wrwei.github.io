@@ -8,7 +8,7 @@ Choose one answer for each question. These questions use the conventions and mea
 - [x] 3.0
 - [ ] 4.4
 - [ ] 1.1
-> The mean negative log-likelihood is (0.693 + 1.386 + 2.079 + 0.223)/4 = 1.095 nats, and e^1.095 = 2.99. 0.42 is the arithmetic mean of the probabilities, 4.4 the summed loss in nats, and 1.1 the mean loss itself rather than its exponential.
+> Using unrounded losses gives −ln(0.50 × 0.25 × 0.125 × 0.80)/4 ≈ 1.095507 nats per token. Exponentiating gives 2.99, or 3.0 to one decimal place. The arithmetic mean probability is about 0.42, the summed loss about 4.4 nats and the mean loss about 1.1 nats.
 
 ? Why does byte-level BPE never need an unknown token?
 - [ ] Its vocabulary contains every word of its training corpus
@@ -29,7 +29,7 @@ Choose one answer for each question. These questions use the conventions and mea
 - [ ] 3.2 times
 - [ ] 5.4 times
 - [ ] 10 times
-> N_opt ∝ C^a with a = β/(α+β) = 0.452, and 10^0.452 = 2.83. 3.2 is √10, the answer for a = 0.5 (Approaches 1 and 2); 5.4 is Kaplan's 10^0.73; 10 would put all the extra compute into parameters.
+> N_opt ∝ C^a with a = β/(α+β) = 0.45161, and 10^0.45161 = 2.83. 3.2 is √10, the answer for a ≈ 0.5 (Approaches 1 and 2); 5.4 is Kaplan's 10^0.73; 10 would put all the extra compute into parameters.
 
 ? Why might a team train an 8B model on 15T tokens, far beyond 20 tokens per parameter?
 - [ ] The Chinchilla result has been shown to be wrong
@@ -38,12 +38,12 @@ Choose one answer for each question. These questions use the conventions and mea
 - [x] Serving cost over the model's life favours a smaller model trained longer for the same loss
 > Compute-optimal minimises training FLOPs only. Counting 2N FLOPs per served token, a smaller model trained on more data reaches a given loss at lower lifetime cost once enough tokens are served. More data shrinks the data term, not the parameter term; Chinchilla's result stands as a statement about training compute.
 
-? Which statement about the temperature τ is true?
+? For fixed finite logits, positive temperature τ and entropy in nats, which statement is true?
 - [ ] Lowering τ can change which token is most probable
 - [x] The entropy of softmax(z/τ) never decreases as τ grows; its derivative is Var_p(z)/τ³
 - [ ] τ = 1 is greedy decoding
-- [ ] transformers applies the temperature after top-p
-> Dividing the logits by τ > 0 preserves their order, so the argmax never changes; dH/dτ = Var_p(z)/τ³ ≥ 0. τ → 0 is greedy and τ = 1 is the model's own distribution; transformers applies the temperature before top-k, top-p and min-p.
+- [ ] Lab 5 applies temperature after top-p
+> Dividing logits by τ > 0 preserves their order. On fixed support dH/dτ = Var_p(z)/τ³ ≥ 0. As τ tends to zero the probability concentrates uniformly on the tied maxima, giving greedy selection for a unique maximum. At τ = 1 the distribution is unchanged. Lab 5 applies temperature before top-k, top-p and min-p.
 
 ? For preset B (safe 0.849, secure 0.036, robust 0.029, reliable 0.022, ...), which setting keeps exactly one token?
 - [ ] top-k = 3

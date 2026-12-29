@@ -17,8 +17,8 @@ Twelve questions, one correct answer each, about fifteen to twenty minutes in al
 - [ ] zero whenever the decoder is Gaussian
 > The identity $\log p_\theta(\mathbf{x}) = \text{ELBO} + D_{\KL}\big(q_\phi \,\|\, p_\theta(\mathbf{z}\mid\mathbf{x})\big)$ makes the gap the KL divergence to the true posterior. The KL to the prior is one term inside the ELBO, not the gap; the reconstruction term is the other ELBO term; and the gap is zero only when $q_\phi$ equals the true posterior, whatever the decoder family.
 
-? Why does a VAE need the reparameterisation trick?
-- [x] Because drawing $\mathbf{z} \sim \mathcal{N}(\boldsymbol\mu, \boldsymbol\sigma^2)$ is not a differentiable function of $\boldsymbol\mu$ and $\boldsymbol\sigma$; writing $\mathbf{z} = \boldsymbol\mu + \boldsymbol\sigma \odot \boldsymbol\epsilon$ with $\boldsymbol\epsilon$ an input makes it one.
+? How does reparameterisation let a Gaussian VAE backpropagate through a sample?
+- [x] For $\mathbf{z} \sim \mathcal{N}(\boldsymbol\mu, \boldsymbol\sigma^2)$, we can differentiate with respect to $\boldsymbol\mu$ and $\boldsymbol\sigma$ by writing $\mathbf{z} = \boldsymbol\mu + \boldsymbol\sigma \odot \boldsymbol\epsilon$ and holding $\boldsymbol\epsilon$ fixed during differentiation.
 - [ ] Because the KL divergence between two Gaussians has no closed form.
 - [ ] Because the decoder cannot take random inputs.
 - [ ] To force the approximate posterior to equal the prior.
@@ -29,7 +29,7 @@ Twelve questions, one correct answer each, about fifteen to twenty minutes in al
 - [ ] It makes the discriminator train faster.
 - [ ] It turns the Jensen–Shannon divergence into a Wasserstein distance.
 - [x] Early in training $D(G(\mathbf{z}))$ is near 0, where $\log(1-D)$ has almost no gradient with respect to $D$'s logit, while $-\log D$ has a gradient near $-1$.
-> With $D = \sigma(a)$ for a logit $a$, $\partial_a \log(1-D) = -D$ and $\partial_a(-\log D) = -(1-D)$. At $D(G(\mathbf{z})) = 0.01$ these are $-0.01$ and $-0.99$. Both losses have the same fixed point, $p_g = p_{\text{data}}$, so the change affects the dynamics and not the optimum. It does not prevent mode collapse, it does not change the divergence being minimised, and it concerns the generator's update, not the discriminator's.
+> With $D = \sigma(a)$ for a logit $a$, $\partial_a \log(1-D) = -D$ and $\partial_a(-\log D) = -(1-D)$. At $D(G(\mathbf{z})) = 0.01$ these are $-0.01$ and $-0.99$. Both losses have the same fixed point, $p_g = p_{\text{data}}$, but the generator objectives differ. The JSD derivation applies to the original minimax game. Changing the generator update neither guarantees coverage of every mode nor alters the discriminator objective.
 
 ? During DDPM training, how is the noisy input $\mathbf{x}_t$ obtained for a randomly drawn $t$?
 - [ ] It must be computed by running the $t$ noising steps from $\mathbf{x}_0$ in sequence.

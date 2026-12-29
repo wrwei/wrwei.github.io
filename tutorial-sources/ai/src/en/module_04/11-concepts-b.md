@@ -226,8 +226,8 @@ can hold near 1. There is no tanh derivative and no fixed matrix raised to a pow
 :::
 
 ::: check
-You set `nn.LSTM`'s `bias_ih_l0[H:2*H] = 1` and leave `bias_hh_l0` at its default. What is the
-effective initial forget bias?
+In `nn.LSTM` you set `bias_ih_l0[H:2*H]` to 1 and leave `bias_hh_l0` at its default.
+What is the effective initial forget bias?
 :::
 
 ::: answer

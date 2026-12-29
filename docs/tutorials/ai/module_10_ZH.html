@@ -4,16 +4,18 @@
 <meta name="description" content="从第一原理估算时延与容量：预填充、解码、屋顶线模型、KV cache、连续批处理与分页、量化和投机解码。通过可运行 CPU 实验检验机制，再为贯穿案例核算服务等级目标、成本与可靠性。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,600;0,9..144,700;1,9..144,300&family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.18.10/dist/katex.min.css" integrity="sha384-rdqqrpVNEfmY6hsVFS50HU5L84tWeMdr4XpF+TJPvLR6e8YxPgRyDzzpawPHMQE6" crossorigin="anonymous">
+<link rel="stylesheet" href="assets/katex.min.css">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 </head><body data-module="10">
 <div id="progress-bar"></div>
 <header id="topbar">
   <a href="../../tutorials/" class="brand">Ran <span>Wei</span></a><span class="sep">/</span>
   <a href="index_ZH.html" class="crumb">AI 系列</a><span class="sep">/</span><span class="crumb crumb-now">模块 10</span>
   <div class="module-dropdown" id="moduleDropdown">
-    <button class="badge" type="button" aria-haspopup="true" aria-expanded="false">模块 10 / 10</button>
-    <div class="dropdown-menu">
+    <button class="badge" type="button" aria-controls="moduleMenu" aria-expanded="false">模块 10 / 10</button>
+    <div class="dropdown-menu" id="moduleMenu">
+      <a href="index_ZH.html">系列总览</a>
 <a href="module_01_ZH.html">1 &mdash; 机器学习基础</a>
 <a href="module_02_ZH.html">2 &mdash; 神经网络与反向传播</a>
 <a href="module_03_ZH.html">3 &mdash; 卷积神经网络</a>
@@ -26,13 +28,14 @@
 <a href="module_10_ZH.html" class="active">10 &mdash; 推理与部署服务</a>
     </div>
   </div>
+  <button id="contents-toggle" type="button" aria-controls="sidebar" aria-expanded="false">目录</button>
   <a href="module_10_EN.html" class="lang-switch" hreflang="en">English</a>
 </header>
 <div id="layout">
   <aside id="sidebar">
     <div class="side-progress"><div class="side-progress-label">进度: <span class="side-progress-n">0</span>/5 次已完成</div><div class="side-progress-bar"><span></span></div></div>
     <div class="sidebar-label">目录</div>
-    <nav><div class="side-group">概念</div><a href="#s1"><span class="num">1</span><span class="side-t">两个阶段：预填充与解码</span></a><a href="#s2"><span class="num">2</span><span class="side-t">屋顶线模型：计算受限与带宽受限</span></a><a href="#s3"><span class="num">3</span><span class="side-t">深入理解 KV cache</span></a><a href="#s4"><span class="num">4</span><span class="side-t">硬件：规格表上的三个数字</span></a><a href="#s5"><span class="num">5</span><span class="side-t">批处理：静态、动态与连续</span></a><a href="#s6"><span class="num">6</span><span class="side-t">分页注意力与前缀缓存</span></a><a href="#s7"><span class="num">7</span><span class="side-t">数值格式与量化计算</span></a><a href="#s8"><span class="num">8</span><span class="side-t">大语言模型量化：离群值、GPTQ、AWQ、SmoothQuant 与缓存</span></a><a href="#s9"><span class="num">9</span><span class="side-t">加速解码：投机解码及相关方法</span></a><a href="#s10"><span class="num">10</span><span class="side-t">结构化输出与部署引擎</span></a><a href="#s11"><span class="num">11</span><span class="side-t">贯穿案例的容量规划</span></a><a href="#s12"><span class="num">12</span><span class="side-t">测量时延：指标、负载测试与服务等级目标</span></a><a href="#s13"><span class="num">13</span><span class="side-t">生产环境可靠性</span></a><a href="#wrong"><span class="num">14</span><span class="side-t">常见问题</span></a><div class="side-group">实验</div><a href="#lab1"><span class="num">15</span><span class="side-t">实验 1——屋顶线与容量计算器</span></a><a href="#lab2"><span class="num">16</span><span class="side-t">实验 2——小解码器的 KV cache 与手工前缀缓存</span></a><a href="#lab3"><span class="num">17</span><span class="side-t">实验 3——连续批处理模拟器</span></a><a href="#lab4"><span class="num">18</span><span class="side-t">实验 4——从零量化：权重、离群值与激活</span></a><a href="#lab5"><span class="num">19</span><span class="side-t">实验 5——从零实现投机解码</span></a><a href="#lab6"><span class="num">20</span><span class="side-t">实验 6——CPU 批量生成：吞吐量与确定性</span></a><div class="side-group">练习</div><a href="#exercises"><span class="num">21</span><span class="side-t">练习</span></a><a href="#quiz"><span class="num">22</span><span class="side-t">自测测验</span></a><div class="side-group">总结</div><a href="#reading"><span class="num">23</span><span class="side-t">论文导读</span></a><a href="#summary"><span class="num">24</span><span class="side-t">总结</span></a><a href="#terms"><span class="num">25</span><span class="side-t">关键术语</span></a><a href="#refs"><span class="num">26</span><span class="side-t">参考资料</span></a></nav>
+    <nav aria-label="目录"><a href="#plan">学习计划</a><div class="side-group">概念</div><a href="#s1"><span class="num">1</span><span class="side-t">两个阶段：预填充与解码</span></a><a href="#s2"><span class="num">2</span><span class="side-t">屋顶线模型：计算受限与带宽受限</span></a><a href="#s3"><span class="num">3</span><span class="side-t">深入理解 KV cache</span></a><a href="#s4"><span class="num">4</span><span class="side-t">硬件：规格表上的三个数字</span></a><a href="#s5"><span class="num">5</span><span class="side-t">批处理：静态、动态与连续</span></a><a href="#s6"><span class="num">6</span><span class="side-t">分页注意力与前缀缓存</span></a><a href="#s7"><span class="num">7</span><span class="side-t">数值格式与量化计算</span></a><a href="#s8"><span class="num">8</span><span class="side-t">大语言模型量化：离群值、GPTQ、AWQ、SmoothQuant 与缓存</span></a><a href="#s9"><span class="num">9</span><span class="side-t">加速解码：投机解码及相关方法</span></a><a href="#s10"><span class="num">10</span><span class="side-t">结构化输出与部署引擎</span></a><a href="#s11"><span class="num">11</span><span class="side-t">贯穿案例的容量规划</span></a><a href="#s12"><span class="num">12</span><span class="side-t">测量时延：指标、负载测试与服务等级目标</span></a><a href="#s13"><span class="num">13</span><span class="side-t">生产环境可靠性</span></a><a href="#wrong"><span class="num">14</span><span class="side-t">常见问题</span></a><div class="side-group">实验</div><a href="#lab1"><span class="num">15</span><span class="side-t">实验 1——屋顶线与容量计算器</span></a><a href="#lab2"><span class="num">16</span><span class="side-t">实验 2——小解码器的 KV cache 与手工前缀缓存</span></a><a href="#lab3"><span class="num">17</span><span class="side-t">实验 3——连续批处理模拟器</span></a><a href="#lab4"><span class="num">18</span><span class="side-t">实验 4——从零量化：权重、离群值与激活</span></a><a href="#lab5"><span class="num">19</span><span class="side-t">实验 5——从零实现投机解码</span></a><a href="#lab6"><span class="num">20</span><span class="side-t">实验 6——CPU 批量生成：吞吐量与确定性</span></a><div class="side-group">练习</div><a href="#exercises"><span class="num">21</span><span class="side-t">练习</span></a><a href="#quiz"><span class="num">22</span><span class="side-t">自测测验</span></a><div class="side-group">总结</div><a href="#reading"><span class="num">23</span><span class="side-t">论文导读</span></a><a href="#summary"><span class="num">24</span><span class="side-t">总结</span></a><a href="#terms"><span class="num">25</span><span class="side-t">关键术语</span></a><a href="#refs"><span class="num">26</span><span class="side-t">参考资料</span></a></nav>
   </aside>
   <main id="main">
     <div class="module-hero">
@@ -44,7 +47,8 @@
 <section class="glance">
 <div class="glance-col"><h3 class="glance-h">学完本模块，你能够</h3><ul class="outcomes"><li>推导矩阵向量与矩阵矩阵乘法的算术强度，用屋顶线模型判断给定加速器上的预填充或解码受计算还是带宽限制。</li><li>根据参数量、每权重字节、FLOP/s 与内存带宽，估算首 token 和每输出 token 时延，解释为什么批处理提高解码吞吐量，却不提高单用户速度。</li><li>推导 KV cache 大小 2·L·n_kv·d_head·b·T·B，从模型配置计算，并转换为 GPU 可容纳的并发序列数。</li><li>解释连续批处理、分块预填充、分页注意力与前缀缓存，根据负载或提示布局预测各自是否有益。</li><li>以逐张量、逐通道和分组粒度，用绝对最大值与零点方案将权重矩阵量化到 int8、int4，统计含缩放因子的每权重位数，测量困惑度影响，解释 GPTQ、AWQ 和 SmoothQuant 的改进。</li><li>推导投机采样接受规则，证明其保留目标输出分布，根据接受率、草稿长度和成本计算期望加速比。</li><li>为 24 GB GPU 上案例 9.5B 模型的混合 int4 部署格式规划权重、缓存预算、并发数、低负载与满负载时延、吞吐量、每百万 token 成本，以及实际利用率的成本影响。</li><li>定义 TTFT、TPOT、token 间时延、吞吐量、有效吞吐量和百分位；设计开环负载测试，设置服务等级目标，并寻找其下可持续请求率。</li><li>明确自行部署模型的可靠性措施：哈希版本、来源记录、健康检查、超时、重试、演练的备用路径、计量与保护隐私的日志，并说明确定性限制。</li><li>采用注明日期、保守的推理，为负载选择硬件与部署引擎，并读取规格表中的三个关键数字。</li></ul></div>
 <div class="glance-col"><h3 class="glance-h">预备知识</h3><ul><li>模块 06：注意力、多头与分组查询注意力、RoPE、现代解码器块、参数与 FLOP 计数（每 token 为 2·N_matmul FLOPs 加注意力，内存按全部 N 参数计算），以及其中介绍的 KV cache</li><li>模块 07：语言建模目标与困惑度、分词、解码与采样（贪心、温度、top-p）、上下文窗口、从第一原理计算成本，以及贯穿案例的模型、负载与假设价格</li><li>模块 08：训练浮点格式（fp32、bf16、fp16、fp8）、内存核算，以及张量与流水线并行的概念</li><li>模块 09：对话模板、LoRA 与 QLoRA、评估测试集，以及案例后训练，最终得到本模块量化并部署的合并模型</li><li>数学：矩阵向量与矩阵矩阵乘法的运算计数；离散概率（分布求和、期望与有限几何级数）</li><li>具备模块 02 和模块 06 实验所需的 Python 与 PyTorch 基础</li></ul>
-<h3 class="glance-h">所需环境</h3><ul><li>Python 3.11+</li><li>PyTorch 2.x（CPU 版本即可；CPU 模型使用 float32）</li><li>NumPy</li><li>matplotlib</li><li>Hugging Face transformers 与 huggingface_hub</li><li>pandas 与 pyarrow（实验 4 读取一个 parquet 文件）</li><li>可选：仅实验 6 的 GPU 扩展需要 vLLM、受支持 GPU 和相应模型下载</li><li>可选：GPU，或 Google Colab 免费 GPU，用于 GPU 扩展</li></ul></div>
+<h3 class="glance-h">所需环境</h3><ul><li>Python 3.11+</li><li>PyTorch 2.x（CPU 版本即可；CPU 模型使用 float32）</li><li>NumPy</li><li>matplotlib</li><li>Hugging Face transformers 与 huggingface_hub</li><li>pandas 与 pyarrow（实验 4 读取一个 parquet 文件）</li><li>可选：仅实验 6 的 GPU 扩展需要 vLLM、受支持 GPU 和相应模型下载</li><li>可选：GPU，或 Google Colab 免费 GPU，用于 GPU 扩展</li></ul>
+<p class="lab-links"><a href="index_ZH.html#setup">配置环境</a> · <a href="ai-labs.zip">下载全部实验代码（ZIP）</a></p></div>
 </section>
 <section class="plan" id="plan"><div class="plan-head"><h2 class="plan-title">学习计划</h2><span class="plan-total">10 小时 15 分钟</span></div><p class="plan-lead">分五次学习，计划活动约十小时。计入推导、重复实验和复习后，请预留 10–15 小时。每完成一次学习就勾选一次；进度保存在本浏览器中。</p><div class="sessions"><div class="session" data-session="1"><div class="session-head"><span class="session-n">第 1 次</span><span class="session-min">1 小时 59 分钟</span></div><div class="session-title">时间花在哪里</div><ul class="acts"><li class="act act-read"><span class="act-kind">阅读</span><span class="act-what"><a href="#s1">阅读第 1–2 节：回答提示的两个阶段与屋顶线模型</a></span><span class="act-min">35</span></li><li class="act act-lab"><span class="act-kind">实验</span><span class="act-what"><a href="#lab1">实验 1：屋顶线与容量计算器，以及自己机器的屋顶线</a></span><span class="act-min">25</span></li><li class="act act-read"><span class="act-kind">阅读</span><span class="act-what"><a href="#s3">阅读第 3 节：深入理解 KV cache</a></span><span class="act-min">19</span></li><li class="act act-lab"><span class="act-kind">实验</span><span class="act-what"><a href="#lab2">实验 2：小解码器 KV cache、两种位置缺陷与手工前缀缓存</a></span><span class="act-min">35</span></li><li class="act act-exercises"><span class="act-kind">练习</span><span class="act-what"><a href="#e1">练习 1：用 FLOPs 估算解码速度的常见错误</a></span><span class="act-min">5</span></li></ul><label class="session-done"><input type="checkbox" data-key="ai-series:m10:s1"> 已完成</label></div>
 <div class="session" data-session="2"><div class="session-head"><span class="session-n">第 2 次</span><span class="session-min">2 小时 7 分钟</span></div><div class="session-title">硬件、批处理与内存</div><ul class="acts"><li class="act act-exercises"><span class="act-kind">练习</span><span class="act-what"><a href="#e3">练习 3–4：根据配置计算 KV cache，以及分组查询注意力</a></span><span class="act-min">15</span></li><li class="act act-read"><span class="act-kind">阅读</span><span class="act-what"><a href="#s4">阅读第 4 节：硬件规格表上的三个数字</a></span><span class="act-min">13</span></li><li class="act act-exercises"><span class="act-kind">练习</span><span class="act-what"><a href="#e2">练习 2：算术强度与两种加速器上的计算平衡 batch</a></span><span class="act-min">10</span></li><li class="act act-read"><span class="act-kind">阅读</span><span class="act-what"><a href="#s5">阅读第 5–6 节：批处理、分页注意力与前缀缓存</a></span><span class="act-min">34</span></li><li class="act act-lab"><span class="act-kind">实验</span><span class="act-what"><a href="#lab3">实验 3：连续批处理模拟器</a></span><span class="act-min">30</span></li><li class="act act-exercises"><span class="act-kind">练习</span><span class="act-what"><a href="#e5">练习 5–6：缓存浪费、块大小与前缀缓存提示布局</a></span><span class="act-min">10</span></li><li class="act act-papers"><span class="act-kind">论文</span><span class="act-what"><a href="#reading">论文导读：Kwon 等人（2023），PagedAttention</a></span><span class="act-min">15</span></li></ul><label class="session-done"><input type="checkbox" data-key="ai-series:m10:s2"> 已完成</label></div>
@@ -145,7 +149,8 @@ I^*=\frac{P_{\mathrm{peak}}}{\mathrm{BW}}.</div>
 <p>不必对每一列单独读取整个矩阵。好的内核将其分块装入片上存储，并跨列复用。<span class="math-i">2B/b</span> 的近似描述了最初的增长；精确表达式还计入不断增长的激活流量。算术强度最终会饱和，而不是无限增长。实际分块复用、布局和缓存行为，可能使实测运算表现低于这个理想流量屋顶。</p>
 <div class="worked"><div class="worked-label">例题详解</div><div class="worked-title">沿着屋顶移动</div>
 <p>对于 <span class="math-i">d=4096</span> 和 bf16，有 <span class="math-i">I(B)=4096B/(4096+2B)</span>。当 <span class="math-i">B=1,16,64,256,2048</span> 时，算术强度约为 <span class="math-i">1.0,15.9,62.1,227.6,1024</span> FLOP/字节。前四项仍低于 H100 配置的 295 脊点，而最后一个达到预填充规模的乘积，在理想模型中具有足够复用，可进入计算受限区域。</p>
-<p>采用小 <span class="math-i">B</span> 近似，bf16 在 <span class="math-i">B=295</span> 附近到达脊点。在 165 FLOP/字节的消费级配置中，仅权重采用 int4 存储的投影平衡点为 <span class="math-i">4B=165</span>，即 <span class="math-i">B\approx41</span>。对于包含更高精度输出头的整个案例文件，仅考虑权重时的平衡点则为 <span class="math-i">B\approx165\times10^{12}\times5.5\times10^9/(2N_{\mathrm{matmul}}10^{12})
+<p>若只计权重读取，bf16 的小批量近似给出 <span class="math-i">B\approx295</span>。把输入和输出的搬运量也算进去，在 <span class="math-i">B=295</span> 时只有约 258 FLOP/字节。令 <span class="math-i">R=989/3.35</span>，解 <span class="math-i">I(B)=R</span>，得到 <span class="math-i">B=4096R/(4096-2R)\approx344.95</span>。因此，在这个模型中，最先达到脊点的整数批量大小是 345。</p>
+<p>在 165 FLOP/字节的消费级配置中，仅权重采用 int4 存储的投影平衡点为 <span class="math-i">4B=165</span>，即 <span class="math-i">B\approx41</span>。对于包含更高精度输出头的整个案例文件，仅考虑权重时的平衡点则为 <span class="math-i">B\approx165\times10^{12}\times5.5\times10^9/(2N_{\mathrm{matmul}}10^{12})
 \approx51</span>。这些是投影运算的平衡点，并非部署服务可支持的并发数。</p>
 </div>
 <h3>注意力为每个序列读取不同的缓存</h3>
@@ -2355,7 +2360,7 @@ L 72.822056 64.785592
 <div class="worked"><div class="worked-label">例题详解</div><div class="worked-title">安全论证助手的稳定前缀</div>
 <p>每个请求具有 3,000 个稳定 token、1,000 个可变 token，以及最多 2,000 个输出 token。冷启动的 4,000-token 预填充约需 <span class="math-i">7.61\times10^{13}</span> FLOPs。在缓存的 3,000 个位置之后，只计算 1,000 个新位置，约需 <span class="math-i">2N_{\mathrm{matmul}}1000+4Ld(1000\times3000+1000^2/2)
 \approx1.99\times10^{13}</span> FLOPs。参考时间为冷启动 0.92 s、热缓存 0.24 s：工作量约减少 3.8 倍，而非恰好四倍，因为仍有前缀注意力。</p>
-<p>理想的共享前缀存储只占用一次 0.442368 GB。每个完整请求随后有 3,000 个私有位置，也为 0.442368 GB。因此可容纳 <span class="math-i">\lfloor(16-0.442368)/0.442368\rfloor=35</span> 个请求，而非十八个。16-token 块引擎只将 3,000 个位置中的 2,992 个作为完整块复用；实现相关预算应包含小量边界开销。</p>
+<p>在理想模型中，共享前缀只需存一份，占 0.442368 GB。每个满长度请求还要单独存储 3,000 个位置，也占 0.442368 GB。按 16 GB 预算，可容纳的请求数从 18 增至 <span class="math-i">\lfloor(16-0.442368)/0.442368\rfloor=35</span>。若每块存储 16 个词元，3,000 个位置中只有 2,992 个凑得成完整的共享块。其余 8 个位置随每个请求单独存储。</p>
 </div>
 <p>开头的时间戳会改变第一个块，以及所有后续块的身份。用户名、重排的工具定义或不同对话模板渲染也会产生这种影响。应将稳定的系统指令、模式定义和公共文档放在前面，可变请求内容放在后面。共享要求 token id 相同，而不只是文本看起来相近。单独对前缀与后缀分词可能改变边界合并，因此实验 2 在明确相同的拼接 id 上比较两条路径。</p>
 <p>实验 2 实测热缓存前向时间为 0.063–0.076 s，冷启动为 2.413–2.511 s，此前先执行一次初始前缀前向传播。最后位置的 logits 最大差异为 <span class="math-i">3.34\times10^{-5}</span>。一次性成本、缓存复制和之后的淘汰，都影响端到端节省。<a href="module_07_ZH.html">模块 7</a>从客户端角度讨论提示缓存成本；这里关注复用的计算。任何托管服务的前缀缓存价格，仍取决于提供商。</p>
@@ -6080,7 +6085,7 @@ L 515.39976 237.469506
 </table></div>
 <p>引擎功能列表不证明每个版本中所有功能都可组合。量化、适配器、投机方法、前缀缓存和语法后端，可能有兼容性限制。应基准测试实际组合，并固定版本。有些引擎在共享基座权重上部署多个 LoRA 适配器；缓存身份必须区分适配器，因为即使输入 token 相同，其隐藏状态也不同。</p>
 <p>许多软件栈提供兼容 OpenAI 的 chat-completions 接口。典型请求使用 <code>POST /v1/chat/completions</code>、<code>model</code>、角色与内容消息、输出上限、采样设置和 <code>stream</code> 标志。流事件通常包含 <code>data: {json}</code> 片段，最后为 <code>data: [DONE]</code>。用量和结束原因报告，需要检查具体实现；输出上限字段名和可选结构化输出字段，并非普遍可互换。<code>length</code> 结束原因表示截断，应用需要处理。</p>
-<p>切换现有客户端，通常需修改基础 URL、凭据和部署模型名，再测试它使用的请求字段子集。不能将协议兼容视为模板、上下文窗口或采样行为完全相同。<a href="../agent/index.html">AI 智能体教程</a>深入讨论客户端、工具和应用验证。本模块将边界保持在部署计算与其可观察契约。</p>
+<p>切换现有客户端，通常需修改基础 URL、凭据和部署模型名，再测试它使用的请求字段子集。不能将协议兼容视为模板、上下文窗口或采样行为完全相同。<a href="../agent/index_ZH.html">AI 智能体教程</a>深入讨论客户端、工具和应用验证。本模块将边界保持在部署计算与其可观察契约。</p>
 <div class="check"><div class="check-label">检验理解</div>
 <p>仅靠语法掩码，能保证流式结果是完整、正确的安全论证吗？</p>
 </div>
@@ -6096,7 +6101,10 @@ L 515.39976 237.469506
 <p>每个块的注意力矩阵包含 41,943,040 个参数，SwiGLU 矩阵为 188,743,680，两个归一化为 8,192。36 个块，加上最终归一化和两个各含 622,854,144 项的表，总参数为 9,550,729,216。第 1 节介绍的矩阵 FLOP 约定为 8,927,875,072。</p>
 <p>假设的部署格式，将 8,304,721,920 个块内线性权重按每个 4.125 位存储：对称 int4，加每 128 个值一个 fp16 缩放因子。归一化采用 bf16，嵌入与输出头采用八位，尚未计入它们各自的缩放与打包元数据。得到的理想大小约为 5.528429 GB，在<strong>部署计算中舍入为 5.5 GB</strong>。全部参数采用 bf16，约需 19.101 GB。统一四位的 4.78 GB 计数，以及模块 9 的 QLoRA 基座存储估算，都不是这个混合部署产物。</p>
 <h3>按允许的最大长度规划内存</h3>
-<p>在保守的 24 十进制 GB 配置上，假设引擎上下文、工作区和图缓冲区占 2.5 GB。应在所选软件栈上测量该开销。剩余缓存预算为 <span class="math-i">24-5.5-2.5=16</span> GB。6,000-token 请求的 bf16 缓存为 0.884736 GB，因此理想计算可装下十八个完整长度请求。理想单字节缓存允许 36 个，尚未计入缩放因子元数据。共享 3,000-token 前缀，按前述块边界限制，可支持约 35 个 bf16 请求。</p>
+<p>在保守的 24 十进制 GB 配置上，假设引擎上下文、工作区和图缓冲区占 2.5 GB。应在所选软件栈上测量该开销。剩余缓存预算为 <span class="math-i">24-5.5-2.5=16</span> GB。6,000-token 请求的 bf16 缓存为 0.884736 GB，因此理想计算可装下十八个完整长度请求。理想单字节缓存允许 36 个，尚未计入缩放因子元数据。共享 3,000 个词元的前缀后，估计可容纳约 35 个使用 bf16 缓存的请求。</p>
+<div class="worked"><div class="worked-label">例题详解</div><div class="worked-title">35 个请求还剩多少余量？</div>
+<p>重新计入<a href="#s6">第 6 节</a>中的块边界。每个请求需单独存储 <span class="math-i">6000-2992=3008</span> 个位置。35 个请求共占 <span class="math-i">2992+35\times3008=108{,}272</span> 个缓存位置。每个位置占 147,456 字节，缓存合计 15.965356032 GB。代入未舍入的权重大小 5.528428544 GB，并预留 2.5 GB 给引擎，24 GB 中只剩约 <strong>6.2 MB</strong>。一小部分额外元数据就可能耗尽这点余量。若改为 34 个请求，余量约为 <strong>450 MB</strong>。设定接纳上限前，先测量实际分配量。</p>
+</div>
 <p>该计数只规划允许的负载。32,000-token 请求需要 4.72 GB 缓存，超过五个普通请求。应配置上下文和输出上限，预留余量，并决定长请求如何路由。按当前使用而非最大长度接纳的调度器，可以利用较短输出，但其抢占行为就成为时延估算的一部分。</p>
 <h3>区分低负载请求时延与带负载吞吐量</h3>
 <p>预填充 MFU 为 50% 时，冷启动 4,000-token 提示，在参考 165 TFLOP/s 设备上约需 0.923 s。理想模型中，热缓存前缀提示约需 0.241 s。平均解码上下文为 5,000 时，权重加缓存流量为 6.23728 GB，在峰值带宽下，步长约为 6.24 ms。低负载端到端估算为 <span class="math-i">0.923+1999\times0.006237\approx13.4</span> s。</p>
@@ -7891,7 +7899,7 @@ L 515.39976 343.859311
 <p>给定 logits，贪心选择是确定的。但产生 logits 的计算可能依赖 batch 形状、填充、归约顺序、精度、硬件、前缀复用和投机验证。浮点加法不满足结合律，因此不同内核可能改变最后几位。若最高两个 logits 的差距落在这种数值变化内，所选 token 就可能改变。后续 token 以不同前缀为条件，造成更大的文本分歧。</p>
 <p>实验 6 的首个提示，单独运行与八序列 batch 中均产生相同的 64 个 token。最大 logit 差异约为 <span class="math-i">5.77\times10^{-5}</span>，单独运行的最小前两名差距约为 0.0558，出现在输出步 22。该差距远大于观察到的噪声，解释了为什么这次测试的 argmax 稳定。它不证明所有提示或更低精度生产引擎都稳定。若复现要求很强，应检查受支持的 batch 不变或确定性内核，并在实际软件栈中测量性能成本。</p>
 <p>在代表性负载下检验论断，并记录数值条件。对安全论证助手，验收仍依赖完整模式验证、领域检查、证据审查和人的判断。字节相等对某些回归测试有用，但不证明重复答案正确。</p>
-<p>提示和缓存状态属于用户数据。默认可观察性可以记录大小、时间和受控标识，而非完整内容。内容日志需要明确访问与保留规则。共享前缀缓存可能通过时间暴露复用，因此在需要时隔离租户，或使用受支持的缓存加盐。可预测、低熵内容的哈希，不应被误认为自动匿名化。应用提示注入、工具权限与护栏，见 <a href="../agent/index.html">AI 智能体系列</a>。</p>
+<p>提示和缓存状态属于用户数据。默认可观察性可以记录大小、时间和受控标识，而非完整内容。内容日志需要明确访问与保留规则。共享前缀缓存可能通过时间暴露复用，因此在需要时隔离租户，或使用受支持的缓存加盐。可预测、低熵内容的哈希，不应被误认为自动匿名化。应用提示注入、工具权限与护栏，见 <a href="../agent/index_ZH.html">AI 智能体系列</a>。</p>
 <div class="check"><div class="check-label">检验理解</div>
 <p>部署后权重文件未变，但评估行为改变。在怀疑检查点前，应该比较哪些记录组件？</p>
 </div>
@@ -9260,7 +9268,7 @@ for label,device,price in profiles:
 <li>服务等级目标下的容量、客户端可见时延、实际到达与付费利用率，决定有用吞吐量与成本。</li>
 <li>完整产物来源、演练恢复路径、计量与复现测试，使部署变化可审查、可撤销。</li>
 </ul>
-<p>至此，十模块 AI 系列全部完成。返回<a href="index_ZH.html">中文目录</a>重温依赖，或继续学习 <a href="../agent/index.html">AI 智能体系列</a>中的客户端、工具和应用评估。一个有用的最终项目，是将同一个留出任务贯穿模型选择、适配、量化产物评估，以及明确测量的部署目标。</p>
+<p>至此，十模块 AI 系列全部完成。返回<a href="index_ZH.html">中文目录</a>重温依赖，或继续学习 <a href="../agent/index_ZH.html">AI 智能体系列</a>中的客户端、工具和应用评估。一个有用的最终项目，是将同一个留出任务贯穿模型选择、适配、量化产物评估，以及明确测量的部署目标。</p>
 <span class="section-anchor" id="terms"></span>
 <div class="section-header" data-sec="terms"><span class="section-num">25</span><h2>关键术语</h2></div>
 <div class="table-wrap"><table>
@@ -9435,7 +9443,7 @@ for label,device,price in profiles:
   </main>
 </div>
 <footer class="site-footer"><p>&copy; Ran Wei &middot; 许可协议 <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a></p></footer>
-<script src="https://cdn.jsdelivr.net/npm/katex@0.18.10/dist/katex.min.js" integrity="sha384-oeXTyN/gxEn/v98/oDFW+7XVfZrp59R6Tporzsg2uNs9g+G9Xel/Afxdamc4Mags" crossorigin="anonymous" defer></script>
+<script src="assets/katex.min.js" defer></script>
 <script src="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.11.1/build/highlight.min.js" integrity="sha384-RH2xi4eIQ/gjtbs9fUXM68sLSi99C7ZWBRX1vDrVv6GQXRibxXLbwO2NGZB74MbU" crossorigin="anonymous" defer></script>
 <script src="assets/widgets.js" defer></script>
 <script src="assets/tutorial.js" defer></script>

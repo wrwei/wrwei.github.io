@@ -17,8 +17,8 @@
 - [ ] 只要解码器是高斯的，就为零
 > 恒等式 $\log p_\theta(\mathbf{x}) = \text{ELBO} + D_{\KL}\big(q_\phi \,\|\, p_\theta(\mathbf{z}\mid\mathbf{x})\big)$ 表明，这个差值就是到真实后验的 KL 散度。到先验的 KL 散度是 ELBO 内部的一项，而不是这个差值；重构项是 ELBO 的另一项；而无论解码器属于哪一族，只有当 $q_\phi$ 等于真实后验时，差值才为零。
 
-? VAE 为什么需要重参数化技巧？
-- [x] 因为抽样 $\mathbf{z} \sim \mathcal{N}(\boldsymbol\mu, \boldsymbol\sigma^2)$ 不是 $\boldsymbol\mu$ 和 $\boldsymbol\sigma$ 的可微函数；写成 $\mathbf{z} = \boldsymbol\mu + \boldsymbol\sigma \odot \boldsymbol\epsilon$ 并把 $\boldsymbol\epsilon$ 当作输入，它就成了可微函数。
+? 高斯 VAE 如何借助重参数化技巧让梯度穿过采样步骤？
+- [x] 对于 $\mathbf{z} \sim \mathcal{N}(\boldsymbol\mu, \boldsymbol\sigma^2)$，要对 $\boldsymbol\mu$ 和 $\boldsymbol\sigma$ 求导，可以写成 $\mathbf{z} = \boldsymbol\mu + \boldsymbol\sigma \odot \boldsymbol\epsilon$，并在求导时固定 $\boldsymbol\epsilon$。
 - [ ] 因为两个高斯分布之间的 KL 散度没有闭式解。
 - [ ] 因为解码器不能接受随机输入。
 - [ ] 为了迫使近似后验等于先验。
@@ -29,7 +29,7 @@
 - [ ] 它让判别器训练得更快。
 - [ ] 它把 Jensen-Shannon 散度变成了 Wasserstein 距离。
 - [x] 训练初期 $D(G(\mathbf{z}))$ 接近 0，此时 $\log(1-D)$ 对 $D$ 的 logit 几乎没有梯度，而 $-\log D$ 的梯度接近 $-1$。
-> 设 $D = \sigma(a)$，$a$ 为 logit，则 $\partial_a \log(1-D) = -D$，$\partial_a(-\log D) = -(1-D)$。当 $D(G(\mathbf{z})) = 0.01$ 时，二者分别为 $-0.01$ 和 $-0.99$。两种损失有相同的不动点 $p_g = p_{\text{data}}$，所以这一改动影响的是训练动态，而不是最优点。它不能防止模式坍塌，不改变被最小化的散度，而且它关系到的是生成器的更新，而不是判别器的更新。
+> 设 $D = \sigma(a)$，$a$ 为 logit，则 $\partial_a \log(1-D) = -D$，$\partial_a(-\log D) = -(1-D)$。当 $D(G(\mathbf{z})) = 0.01$ 时，二者分别为 $-0.01$ 和 $-0.99$。两种损失有相同的不动点 $p_g = p_{\text{data}}$，但生成器目标不同。JSD 的推导适用于原始的极小极大博弈。改变生成器的更新既不能保证覆盖每个模式，也不会改变判别器的目标。
 
 ? 在 DDPM 训练中，对随机抽取的 $t$，带噪输入 $\mathbf{x}_t$ 是如何得到的？
 - [ ] 必须从 $\mathbf{x}_0$ 出发依次执行 $t$ 个加噪步骤来计算。

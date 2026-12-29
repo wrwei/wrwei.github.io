@@ -15,7 +15,7 @@ template: formal-methods-zh.html
 
 **10 个模块** · [English](../../ai/index.html) · [中文](../../ai/index_ZH.html)
 
-从线性预测器到神经网络和 Transformer，学习训练和评估模型。通过推导、CPU 实验、交互演示、论文导读与习题详解，探索预训练、后训练和推理服务。每个模块建议预留 10 至 15 小时。
+从线性预测器到神经网络和 Transformer，学习训练和评估模型。通过推导、CPU 实验、交互演示、论文导读与习题详解，探索预训练、后训练和推理服务。每个模块建议预留 10 至 15 小时。[配置 Python 环境](../../ai/index_ZH.html#setup)后，下载[全部 55 个实验脚本](../../ai/ai-labs.zip)，从[线性回归实验](../../ai/module_01_ZH.html#lab1)开始。
 
 ### 表格数据的监督学习
 

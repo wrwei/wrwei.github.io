@@ -441,19 +441,21 @@ The engine computes these local derivatives during the forward pass, when the op
 hand, and stores them in the node. The backward sweep then needs no knowledge of what the
 operation was: it only multiplies and adds.
 
-The class has four fields. `data` is the value, `grad` accumulates $\partial f/\partial v$ for
-the output $f$ of the whole computation (the **adjoint**), `_parents` and `_local` are the two
-tuples just described. `__slots__` makes each node smaller and faster, which matters when a
-single training step creates tens of thousands of them (Step 5 counts them). Each operator builds a new `Value`.
-Subtraction is addition of a negation and negation is multiplication by the constant $-1$, and
-division is multiplication by a power $-1$, so only five primitives need their own derivative:
-$+$, $\times$, a constant power, and the functions below. Plain Python numbers are wrapped into
+The class has four fields. `data` holds the value $v$. For the output $f$ of the whole
+computation, `grad` accumulates the **adjoint** $\partial f/\partial v$.
+`_parents` and `_local` are the two tuples just described. `__slots__` saves space when
+a single training step creates tens of thousands of nodes (Step 5 counts them).
+Each operator builds a new `Value`. Subtraction adds a negation, negation multiplies by $-1$,
+and division multiplies by a power $-1$. That leaves eight derivative rules, one each
+for $+$, $\times$, a constant power and the five functions below. Python numbers are wrapped into
 constant nodes by `_wrap`, which is also what makes `2 * x` and `1 + x` work through
 `__rmul__` and `__radd__`.
 
 The derivatives are the ones of [Section 4](#s4): for $v = u + w$ both local derivatives are 1;
-for $v = uw$ they are $w$ and $u$; for $v = u^k$ it is $ku^{k-1}$; for $\exp$, $\log$, $\sin$,
-$\tanh$ and ReLU they are $e^u$, $1/u$, $\cos u$, $1 - \tanh^2 u$ and $\mathbb{1}[u > 0]$.
+for $v = uw$ they are $w$ and $u$. For $v = u^k$ use $ku^{k-1}$ where defined,
+and handle $k = 0$ as a constant function to avoid evaluating a negative power of zero.
+For $\exp$, $\log$, $\sin$, $\tanh$ and ReLU the rules are $e^u$, $1/u$, $\cos u$,
+$1 - \tanh^2 u$ and $\mathbb{1}[u > 0]$, choosing zero at the ReLU kink.
 
 ```python
 import math
@@ -484,7 +486,8 @@ class Value:
 
     def __pow__(self, k):                # constant exponent only
         assert isinstance(k, (int, float))
-        return Value(self.data ** k, (self,), (k * self.data ** (k - 1),))
+        local = 0.0 if k == 0 else k * self.data ** (k - 1)
+        return Value(self.data ** k, (self,), (local,))
 
     def __neg__(self):
         return self * -1
@@ -1232,16 +1235,17 @@ to 0.002 is confident, and its confidence is penalised on the images it gets wro
 
 ### Step 6: schedules and the noise floor of SGD
 
-[Section 9](#s9) argues that with a constant rate, SGD does not converge to the minimum but to a
-noise floor whose excess loss is proportional to $\eta$, and that a decaying schedule removes
-the excess. This step measures it. The data are a noisy regression, $y = \sin 3x + 0.1\,\xi$
-with $\xi \sim \mathcal{N}(0, 1)$, 4,096 training and 2,048 validation points, so that even the true function has a validation
-MSE equal to the noise variance, about $0.01$: that number, computed in the first print, is the
-best that any model can reach, and the *excess* over it is what the schedule controls. A
-$1 \to 64 \to 64 \to 1$ ReLU network is trained with SGD, momentum 0.9, peak $\eta = 0.05$,
-batches of 32 and 20 epochs (2,560 steps) under three schedules: constant; step decay
-($\times 0.1$ at 50% and $\times 0.01$ at 75% of the steps); and 5% linear warmup followed by
-cosine decay to zero. The initial weights and the batch order are the same for all three.
+[Section 9](#s9) predicts expected excess loss approximately proportional to $\eta$
+for plain SGD at small constant rates on a noisy quadratic. Here we explore a related question
+on a neural network with momentum. We fit $y = \sin 3x + 0.1\,\xi$ with
+$\xi \sim \mathcal{N}(0, 1)$ using 4,096 training and 2,048 validation points.
+The true function minimises expected MSE on fresh data, at the noise variance $0.01$.
+The first print estimates this reference from the validation sample. It is possible to score
+below it on a finite sample. Train a $1 \to 64 \to 64 \to 1$ ReLU network with SGD,
+momentum 0.9, peak $\eta = 0.05$, batches of 32 and 20 epochs (2,560 steps).
+Compare a constant rate, step decay (multipliers $\times 0.1$ and $\times 0.01$ on the peak
+from 50% and 75% of the steps), and 5% linear warmup then cosine decay towards zero.
+Use the same initial weights and batch order for all three.
 
 ```python
 torch.manual_seed(0)
@@ -1411,4 +1415,3 @@ $h_i \delta_j$ of [Section 3](#s3) is zero on every example.
 4. Repeat Step 6 with three seeds at $\eta = 0.02$ and $\eta = 0.05$ and average the final MSE of
    the constant schedule, to separate the trend (excess proportional to $\eta$) from the
    randomness of the last point.
-

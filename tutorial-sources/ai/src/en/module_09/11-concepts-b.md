@@ -117,9 +117,10 @@ on outputs from a policy that has moved away from the training distribution.
 ::: worked title="What Lab 3 measures"
 The synthetic response has two features and true reward
 $r^*(z)=2z_1+z_2-\tfrac12\|z\|^2$. Four thousand noisy Bradley–Terry pairs train
-an MLP and a linear model. On 2,000 new pairs the MLP obtains 83.8% accuracy,
-ECE 0.027 and correlation 0.971 with true reward. Its mean reward, $-6.53$,
-is an arbitrary offset. The oracle ranks 85.2% of this particular sample's
+an MLP and a linear model. On 2,000 new pairs the MLP obtains 83.8% accuracy
+and ECE 0.027. On a separate 2,000 individual responses its scores have a
+correlation of 0.971 with true reward. Its mean score, $-6.53$, depends on
+an arbitrary offset. The oracle ranks 85.2% of this particular sample's
 labels correctly. Its expected Bayes accuracy for these pair features is
 83.9%; the finite observed accuracy can exceed that expectation.
 :::
@@ -196,7 +197,8 @@ $$
 
 The reference is usually a frozen starting policy. For each prompt, the
 expected second term is $-\beta\KL(\pi_\theta\|\pi_{\mathrm{ref}})$.
-We use the forward KL in this direction throughout this module. It penalises
+Throughout the module, KL takes the policy as its first argument and the
+reference as its second. It penalises
 putting probability where the reference puts little, helping restrict the
 search to regions where the reward model has evidence. It also protects some
 pre-existing behaviour and discourages collapse. It cannot make a biased
@@ -410,7 +412,7 @@ Gibbs' inequality gives nonnegative KL, zero only when the distributions agree.
 Therefore $\pi^*=q$ and $J(\pi^*)=\beta\log Z$. On an infinite response space
 the partition function must be finite; a finite-length response limit and
 bounded reward are sufficient practical conditions. Responses outside the
-reference's support cannot receive positive probability at finite forward KL.
+reference's support cannot receive positive probability at finite policy-to-reference KL.
 
 A second derivation introduces multiplier $\lambda$ for $\sum_y\pi(y)=1$.
 Stationarity of $J-\lambda(\sum_y\pi(y)-1)$ gives
@@ -432,7 +434,7 @@ At $\beta=1$, the unnormalised weights are $(0.500,0.815,1.478)$, giving
 $Z=2.793$ and $\pi^*=(0.179,0.292,0.529)$. Expected reward rises from 0.700
 to 1.350; KL is 0.323 nats and $J=1.027=\log Z$.
 At $\beta=0.5$, $\pi^*\approx(0.037,0.163,0.801)$, reward is 1.764 and KL
-0.916. As $\beta\to0$, all mass goes to response 3 and KL approaches
+0.915. As $\beta\to0$, all mass goes to response 3 and KL approaches
 $-\log0.2=1.609$. A concentrated policy can have finite KL against a reference
 that already assigned its chosen response positive probability.
 :::
@@ -525,7 +527,7 @@ where the displaced probability went.
 The recorded Lab 4 reference samples correct sums 47.8% of the time. After
 300 DPO updates on its own incorrect responses paired with correct ones,
 accuracy reaches 87.4% and the mean chosen log-ratio is +0.57. Against random
-three- or four-digit rejected strings, pair accuracy reaches 100% and loss
+three- or four-digit rejected strings, training pair accuracy reaches 100% and loss
 0.016, but sampled sum accuracy falls to 22.9%, with chosen log-ratio −0.93.
 This **likelihood displacement** is possible for several reasons, including
 shared representations studied by [Razin et al.](https://arxiv.org/abs/2410.08847).
@@ -673,7 +675,7 @@ Maintain a fixed prompt mixture across rounds, cap accepted examples, and
 include external demonstrations for tasks the sampler cannot solve.
 
 Lab 5 samples eight responses to each of its 100 toy addition prompts. Accepted
-fractions are 44.6%, 96.7% and 98.5% across three rounds; final sampled exact
+counts are 357, 774 and 788 out of 800 per round (44.625%, 96.75% and 98.5%); final sampled exact
 accuracy is 99.4%, with KL 0.734 nats. Every prompt is covered in this particular
 run, so expert iteration is especially effective. The result does not show
 that GRPO must outperform it: the closed task already supplies successful

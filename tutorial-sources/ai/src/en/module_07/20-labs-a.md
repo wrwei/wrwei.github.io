@@ -216,9 +216,11 @@ loss on Chinese can be lower while its bits per byte are higher: small tokens ma
 the next token easier, but more predictions are needed to encode the text. Reading
 the perplexity column alone would reverse that comparison.
 
-The second copy becomes much easier because earlier context already contains the
-paragraph. This is copying from the input, without a parameter update. It illustrates
-a form of in-context learning, rather than learning a new fact permanently.
+The two copies each take 89 tokens here. Their mean losses are 3.250 and
+0.208 nats, so the combined mean is 1.729. Exponentiate that mean to obtain
+the combined perplexity of 5.64. Averaging the two perplexities would be wrong.
+The drop on the second copy is consistent with using the earlier text as context.
+The weights have not changed.
 
 The random generator has entropy $\log_2 37\simeq5.21$ bits per ASCII character.
 This model usually pays more because its language prior is a poor match to that
@@ -602,7 +604,7 @@ measured on one tokenizer should not be transferred to another without counting.
 
 An optional fourth comparison uses `tiktoken`, outside this series' required
 environment. This fragment is not executed by the lab runner and no result above
-depends on it. Installing it also downloads its encoding file, about 1.7 MB.
+depends on it. The first call to load the encoding may download about 1.7 MB.
 
 ```python norun
 import tiktoken
@@ -712,17 +714,20 @@ N 8.440e+08  D 1.975e+08  loss 3.923
 
 ### Step 3: fit in log space, with an explicit gradient
 
-Parameterise $A=e^a$, $B_c=e^b$ and $E=e^e$. The log prediction is
-`logsumexp(a - alpha*log(N), b - beta*log(D), e)`, which avoids exponentiating
-very large raw terms. For residual $r$, the Huber penalty is $r^2/2$ inside
-$|r|\le\delta$, and $\delta(|r|-\delta/2)$ outside; its derivative clips $r$
-to $[-\delta,\delta]$.
+Use $A=\exp(a)$, $B_c=\exp(b)$ and $E=\exp(e)$. Here `e` in the code is the
+fitted log of the asymptote. The natural log of the predicted loss is
+`logsumexp(a - alpha*log(N), b - beta*log(D), e)`. For each run define
+$r=\ln L_{\mathrm{pred}}-\ln L_{\mathrm{obs}}$, the log of the predicted-to-observed
+loss ratio. The Huber penalty is $r^2/2$ for $|r|\le\delta$ and
+$\delta(|r|-\delta/2)$ otherwise. Its derivative clips $r$ to $[-\delta,\delta]$.
+Here $\delta=0.001$ is one tenth of the log-noise standard deviation. Most residuals at
+the generating parameters therefore lie in the linear tails.
 
 The three softmax weights of the log-sum give its derivatives. In parameter order
 $(a,b,e,\alpha,\beta)$, they are
-$(w_N,w_D,w_E,-w_N\ln N,-w_D\ln D)$. Supplying this gradient avoids numerical
-finite differences and lets us set convergence tolerances deliberately. Compare the
-gradient with finite differences before trusting a long multi-start search.
+$(w_N,w_D,w_E,-w_N\ln N,-w_D\ln D)$. Multiply each run's derivative vector by
+its clipped residual, then sum over runs to obtain the objective gradient.
+Check that vector against finite differences before starting the multi-start search.
 
 ```python
 DELTA = 1e-3
@@ -799,8 +804,11 @@ gradient small in absolute units. Inspect the termination message and compare st
 
 ### Step 4: compare allocations and a curve-vertex estimate
 
-A close loss fit may still shift the optimal model size. The exponent
-$\beta/(\alpha+\beta)$ is repeatedly multiplied by log compute during extrapolation.
+A close loss fit can still shift the optimum. In
+$\ln N_*=\ln G+[\beta/(\alpha+\beta)]\ln(C/6)$, small errors in the slope
+can be magnified over a long extrapolation, even if the intercept compensates
+within the fitted range. The base of the logarithm does not change a log-log slope
+when both axes use the same base.
 Also estimate the optimum from a quadratic in $\log_{10}N$ at each budget, then fit
 the relation between those vertices and compute. This resembles the IsoFLOP approach,
 but a parabola is only an approximation to this generated law over the sampled range.
@@ -841,10 +849,13 @@ alone, using the **same strict tolerances**. A single start is suspect when it s
 early or finds a poorer objective; it is acceptable when it finds the same solution.
 Multiple starts are a diagnostic, not a mathematical guarantee of honest uncertainty.
 
-These intervals describe this noise model and sampled design. They omit uncertainty
-about the power-law form, corpus changes and hardware-dependent training recipes.
-The [replication discussion](https://arxiv.org/abs/2404.10102) explains why fit and
-uncertainty details matter when drawing conclusions from real scaling experiments.
+This is a pairs bootstrap. It resamples whole runs, so the number of runs at each
+budget can change. To study noise alone at the original 45 fixed design points,
+keep model sizes and budgets fixed and draw new noise for every run. With only
+30 resamples, the 5th and 95th percentiles depend on just a few extreme results.
+Neither procedure accounts for a misspecified law or a change of corpus.
+The [replication study](https://arxiv.org/abs/2404.10102) discusses fitting and
+uncertainty in real scaling experiments.
 
 ```python
 RESAMPLES = 30
@@ -928,15 +939,16 @@ may indicate optimisation error rather than additional statistical information.
 The actual outputs above come from the executed code; elapsed times vary by machine.
 
 Here the fitted allocation at $10^{23}$ FLOPs is $2.552\times10^{10}$ parameters,
-about 19% below the generating optimum $3.132\times10^{10}$, despite only 0.71%
-maximum loss error at the observed runs. Both search methods give the same bootstrap
+about 19% below the generating optimum $3.132\times10^{10}$. At the observed
+design points, the maximum relative error in predicted loss against the **noise-free**
+law was only 0.71%. Both search methods give the same bootstrap
 interval to the printed precision. Its upper endpoint is below the known truth:
 a percentile interval from 30 resamples does not guarantee coverage in one experiment.
 Repeat both the resampling and the original noise draw before claiming a coverage rate.
 
 ### Try this
 
-1. Double the multiplicative noise and compare the allocation interval.
+1. Double the standard deviation of the noise in log space and compare allocation intervals.
 2. Drop the largest compute budget, then refit and extrapolate to $10^{23}$ FLOPs.
 3. Restore the optimiser's default tolerances. Compare objective values and the two
    bootstrap intervals before interpreting any narrower interval as greater certainty.
