@@ -7,14 +7,14 @@ lead: Decide stability from a loop's frequency response with the Nyquist criteri
 goals:
   - State the Nyquist criterion and apply it by counting encirclements of −1, checked against the closed-loop poles; $10/(s+1)^3$ circles −1 twice and has two closed-loop poles in the right half-plane
   - Compute gain and phase margins and the peak sensitivity by hand and with python-control, reading its names correctly; $2/(s+1)^3$ has gain margin 4 at $\sqrt3$ rad/s, phase margin 67.60° and peak sensitivity $M_s=5/3$
-  - Say what the sensitivity functions $S$ and $T$ limit, check Bode's sensitivity integral, and bound a delayed loop; for $ke^{-s\tau}/s$ the phase margin is $\pi/2-k\tau$ and the largest stable gain $\pi/(2\tau)$
+  - Say what the sensitivity functions $S$ and $T$ limit, check Bode's sensitivity integral, and bound a delayed loop; for $ke^{-s\tau}/s$ the phase margin is $\pi/2-k\tau$ and the critical gain $\pi/(2\tau)$
 ---
 
 Module 3 decided stability from the closed-loop poles. That takes a model good enough to compute poles from, and it answers only yes or no. A designer needs more. By how much can the plant's gain grow, how much extra lag can it pick up, and how late can the measurements arrive, before the loop oscillates? The answers come from the loop's frequency response $L(j\omega)$ (Module 5), which can be computed from a model or measured on a running system. This lesson derives the Nyquist criterion, which reads stability off the curve $L(j\omega)$; measures how far that curve stays from the point −1, as gain and phase margins and as the peak sensitivity; shows with Bode's sensitivity integral that no loop can reduce disturbances at every frequency; and prices a time delay, the defect of every computing system whose metrics arrive late. Two loops run through it: $L(s)=2/(s+1)^3$, which is stable with room to spare, and $10/(s+1)^3$, which is not.
 
 ## The Nyquist criterion {#nyquist}
 
-In the loop of Module 3, with loop transfer function $L=PC$ and unity negative feedback, the closed-loop poles are the roots of $1+L(s)=0$. With $L=n(s)/d(s)$ they are the roots of $d+n$: for $K/(s+1)^3$, the roots of $(s+1)^3+K$. The Nyquist criterion counts how many of them lie in the right half-plane without finding them.
+In the loop of Module 3, with loop transfer function $L=PC$ and unity negative feedback, the closed-loop poles are the roots of $1+L(s)=0$. With $L=n(s)/d(s)$ in lowest terms they are the roots of $d+n$: for $K/(s+1)^3$, the roots of $(s+1)^3+K$. The Nyquist criterion counts how many of them lie in the right half-plane without finding them.
 
 It rests on the **argument principle**. Let $f$ be a ratio of polynomials and let $s$ travel once clockwise round a closed curve that passes through no zero or pole of $f$. Then $f(s)$ travels round the origin clockwise $Z-P$ times, where $Z$ and $P$ count the zeros and the poles of $f$ inside the curve. The reason is that $f$ is a product of factors $s-z_i$ divided by factors $s-p_k$, and angles add. The angle of $s-z_i$ turns once, clockwise, if $z_i$ is inside the curve, and comes back to where it started without a full turn if $z_i$ is outside; a pole's factor divides, so it turns the other way.
 
@@ -22,9 +22,9 @@ Take $f=1+L$, and as the curve the **Nyquist contour**: up the imaginary axis fr
 $$
 Z=N+P .
 $$
-This is the **Nyquist criterion**. $Z$ is the number of closed-loop poles in the right half-plane, and $P$ the number of poles of $L$ there, which are known from the plant and the controller. The closed loop is stable when $Z=0$, that is when $N=-P$. For a stable $L$, $P=0$ and the rule is short: the closed loop is stable if and only if the **Nyquist plot**, the curve $L(j\omega)$, does not encircle −1. For negative frequencies $L(-j\omega)$ is the complex conjugate of $L(j\omega)$, so that half of the curve is the mirror image of the other in the real axis, and plots usually draw $\omega>0$ alone, as the widget does. A pole of $L$ on the imaginary axis, such as an integrator's, needs a small detour round it; the integrating loops of the last section are read by their margins instead.
+This is the **Nyquist criterion**. $Z$ is the number of closed-loop poles in the right half-plane, and $P$ the number of poles of $L$ there, which are known from the plant and the controller. Check first that the plot avoids −1. A hit would give a closed-loop pole on the imaginary axis. With that proviso the closed-loop transfer function is stable when $Z=0$, that is when $N=-P$. For a stable $L$, $P=0$ and the rule is short: the closed loop is stable if and only if the **Nyquist plot**, the curve $L(j\omega)$, avoids −1 and has zero net encirclements of it. For negative frequencies $L(-j\omega)$ is the complex conjugate of $L(j\omega)$, so that half of the curve is the mirror image of the other in the real axis, and plots usually draw $\omega>0$ alone, as the widget does. A pole of $L$ on the imaginary axis, such as an integrator's, needs a small detour into the right half-plane to leave the pole outside the contour. Check also for unstable modes hidden by cancellations before claiming internal stability. The integrating loops of the last section are read by their margins instead.
 
-Why not just compute the poles? Because the criterion needs nothing but $L(j\omega)$. It works for a time delay $e^{-s\tau}$, which is not a ratio of polynomials and gives infinitely many closed-loop poles, and for a frequency response measured on a running system with no model at all. And it shows how near the curve came to −1, which is what a margin measures.
+Why not just compute the poles? Given the unstable pole count and any required detours, the test uses the frequency response directly. It works for a time delay $e^{-s\tau}$, which is not a ratio of polynomials and gives infinitely many closed-loop poles, and for a frequency response measured on a running system with no model at all. And it shows how near the curve came to −1, which is what a margin measures.
 
 ::: example Three lags, stable and unstable
 For $L=K/(s+1)^3$ the phase is $-3\arctan\omega$, which reaches −180° at $\omega=\sqrt3$, since $\arctan\sqrt3=60°$. There $1+j\sqrt3=2e^{j\pi/3}$, so
@@ -58,7 +58,7 @@ same(expand((I*sqrt(3) + 1)**3 + 8), 0)
 
 ## Margins and the sensitivity functions {#margins}
 
-The **gain margin** $g_m$ is the factor by which the loop gain can grow before the closed loop goes unstable, and the **phase margin** $\varphi_m$ is the extra phase lag it can take. Each is read at a crossover. At the **phase crossover frequency** $\omega_{pc}$ the phase of $L$ is −180°, and
+For a stable closed loop with one ordinary downward crossing of each kind, the **gain margin** $g_m$ is the factor by which the loop gain can grow before the closed loop goes unstable, and the **phase margin** $\varphi_m$ is the extra phase lag it can take. Each is read at a crossover. At the **phase crossover frequency** $\omega_{pc}$ the phase of $L$ is −180°, and
 $$
 g_m=1/|L(j\omega_{pc})| .
 $$
@@ -66,7 +66,7 @@ At the **gain crossover frequency** $\omega_{gc}$ the gain $|L|$ is 1, and
 $$
 \varphi_m=180°+\arg L(j\omega_{gc}) .
 $$
-Both measure how far the Nyquist plot stays from −1, one along the negative real axis, the other round the unit circle. For a stable $L$ whose phase falls through −180° once and whose gain falls through 1 once, the closed loop is stable exactly when $g_m>1$ and $\varphi_m>0$. A third reading follows from the second: a delay $\tau$ takes $\omega_{gc}\tau$ radians of phase at the crossover without changing the gain (last section), so the **delay margin**, the largest delay the loop survives, is $\varphi_m/\omega_{gc}$ with $\varphi_m$ in radians.
+Both measure how far the Nyquist plot stays from −1, one along the negative real axis, the other round the unit circle. For a stable $L$ whose phase falls through −180° once and whose gain falls through 1 once, the closed loop is stable exactly when $g_m>1$ and $\varphi_m>0$. A third reading follows from the second: a delay $\tau$ takes $\omega_{gc}\tau$ radians of phase at the crossover without changing the gain (last section), so the **delay margin**, the first delay that brings this stable loop to the boundary, is $\varphi_m/\omega_{gc}$ with $\varphi_m$ in radians. With several crossovers, check every crossing for the first loss of stability.
 
 python-control computes the margins with `gm, pm, wcg, wcp = ct.margin(L)`, and its names need care. Its docstring describes `wcg` as "Crossover frequency associated with gain margin (phase crossover frequency), where phase crosses below -180 degrees", and `wcp` the one associated with the phase margin, where the gain crosses below 1. So `wcg` is the phase crossover, whatever its name suggests, and the gain margin is a factor, not decibels. `ct.stability_margins` returns `(gm, pm, sm, wpc, wgc, wms)`, with clearer names and two more numbers, which the next paragraphs explain.
 
@@ -76,15 +76,15 @@ y=Tr+Sd-Tn,
 $$
 with the **sensitivity function** $S=1/(1+L)$ and the **complementary sensitivity function** $T=L/(1+L)$, and $S+T=1$.
 
-- $|S(j\omega)|$ is the factor by which feedback changes a disturbance at frequency $\omega$; without feedback the disturbance would pass unchanged. It also scales model errors: $dT/T=S\,dP/P$, so where $|S|=0.1$ a 10% error in the plant changes the closed loop by 1%. A designer wants $|S|$ small where the disturbances and the model errors are, usually at low frequency.
-- $|T(j\omega)|$ is the share of sensor noise that reaches the output, and it limits how wrong the model may be. If the true plant is $P(1+\Delta)$ with $\Delta$ stable, the loop stays stable as long as $|\Delta(j\omega)|<1/|T(j\omega)|$ at every frequency, because then $|1+L(1+\Delta)|\ge|1+L|-|L||\Delta|>0$ and the Nyquist plot cannot be pushed across −1. A designer wants $|T|$ small where the model is poor, usually at high frequency, where unmodelled lags and delays live.
+- $|S(j\omega)|$ is the factor by which feedback changes a disturbance at frequency $\omega$; without feedback the disturbance would pass unchanged. It also scales model errors: $dT/T=S\,dP/P$, so where $|S|=0.1$ a 10% error in the plant changes the closed-loop response by approximately 1% to first order. A designer wants $|S|$ small where the disturbances and the model errors are, usually at low frequency.
+- $|T(j\omega)|$ is the share of sensor noise that reaches the output, and it limits how wrong the model may be. Assume a strictly proper nominal loop with internal stability under feedback. If the true plant is $P(1+\Delta)$ with $\Delta$ stable and proper, the loop stays stable as long as $|\Delta(j\omega)T(j\omega)|<1$ at every frequency, because then $|1+L(1+\Delta)|\ge|1+L|-|L||\Delta|>0$ and the Nyquist plot cannot be pushed across −1. A designer wants $|T|$ small where the model is poor, usually at high frequency, where unmodelled lags and delays live.
 - Since $S+T=1$, the two cannot both be small at the same frequency. The usual compromise makes $S$ small at low frequency and $T$ small at high. Designing a controller to keep both below chosen bounds at every frequency is $H_\infty$ control, beyond this series.
 
-The **peak sensitivity** $M_s=\max_\omega|S(j\omega)|=1/\min_\omega|1+L(j\omega)|$ is the inverse of the shortest distance from the Nyquist plot to −1, and it bounds both margins. The plot stays outside the circle of radius $1/M_s$ about −1. At the phase crossover the plot is at $-1/g_m$, so $1-1/g_m\ge1/M_s$; at the gain crossover it is on the unit circle at an angle $\varphi_m$ from −1, a distance $2\sin(\varphi_m/2)$ away. Hence
+The **peak sensitivity** $M_s=\max_\omega|S(j\omega)|=1/\min_\omega|1+L(j\omega)|$ is the inverse of the shortest distance from the Nyquist plot to −1, and it bounds both margins. The plot stays on or outside the circle of radius $1/M_s$ about −1. Consider an upward gain limit $g_m>1$, a positive phase margin and $M_s>1$. At the phase crossover the plot is at $-1/g_m$, so $1-1/g_m\ge1/M_s$; at the gain crossover it is on the unit circle at an angle $\varphi_m$ from −1, a distance $2\sin(\varphi_m/2)$ away. Hence
 $$
 g_m\ge\frac{M_s}{M_s-1},\qquad \varphi_m\ge2\arcsin\frac1{2M_s} .
 $$
-A common design target is $M_s\le2$, which guarantees $g_m\ge2$ and $\varphi_m\ge28.96°$ whatever shape the curve has. python-control's `sm` is $1/M_s$, and `wms` is the frequency where it occurs.
+A common design target is $M_s\le2$, which guarantees $g_m\ge2$ and $\varphi_m\ge28.96°$ under these conditions. For a **decrease** to a critical gain factor $g_m<1$, the distance is $1/g_m-1$, giving $g_m\le M_s/(M_s+1)$ instead. python-control's `sm` is $1/M_s$, and `wms` is the frequency where it occurs.
 ```check
 P_, C_ = symbols('P_ C_', positive=True)
 T_ = P_*C_/(1 + P_*C_)
@@ -204,7 +204,7 @@ $$
 \omega_{pc}&=\pi/(2\tau),\quad g_m=\pi/(2k\tau).
 \end{aligned}
 $$
-The closed loop is stable when $k\tau<\pi/2$, so the **largest stable gain** is $\pi/(2\tau)$. Since the crossover is $k$, the delay caps the speed of the loop too. A phase margin of 45° needs $k\tau=\pi/4$, a crossover of $0.785/\tau$, and 60° needs $0.524/\tau$: a loop cannot correct faster than about one radian per delay.
+For $\tau>0$ the closed loop is stable exactly when $0<k\tau<\pi/2$. At the **critical gain** $\pi/(2\tau)$, $s=\pm jk$ solves $s+ke^{-s\tau}=0$, so the endpoint is excluded. Since the crossover is $k$, the delay caps the speed of the loop too. A phase margin of 45° needs $k\tau=\pi/4$, a crossover of $0.785/\tau$, and 60° needs $0.524/\tau$: a loop cannot correct faster than about one radian per delay.
 ```check
 tau_, om_ = symbols('tau_ om_', positive=True)
 same(Abs(exp(-I*om_*tau_)), 1)
@@ -518,7 +518,7 @@ print(f"   the sampled loop e[k+1] = (1 - mu kp h) e[k]: stable for kp < 2/(mu h
 ```
 :::
 
-The count of encirclements, from NumPy and from python-control, gives $Z=N+P$ equal to the number of closed-loop poles in the right half-plane in every case, including the two loops with an unstable pole of their own. `loops.margins` agrees with `ct.margin` and `ct.stability_margins` to the digits shown once `wcg` is read as the phase crossover, and $1/$`sm` is $M_s$. The areas of $\ln|S|$ below and above 1 cancel, while the loop of relative degree 1 gives $-\pi k/2$. For the delayed integrator the formula, `loops.margins` and the sixth-order Padé approximation agree on the phase margin, and the sign of the margin matches the side of the imaginary axis on which Lambert's $W$ puts the rightmost pole and whether the simulated error dies or grows.
+The count of encirclements, from NumPy and from python-control, gives $Z=N+P$ equal to the number of closed-loop poles in the right half-plane in every case, including the two loops with an unstable pole of their own. `loops.margins` agrees with `ct.margin` and `ct.stability_margins` to the digits shown once `wcg` is read as the phase crossover, and $1/$`sm` is $M_s$. The areas of $\ln|S|$ below and above zero cancel, while the loop of relative degree 1 gives $-\pi k/2$. For the delayed integrator the formula, `loops.margins` and the sixth-order Padé approximation agree on the phase margin, and the sign of the margin matches the side of the imaginary axis on which Lambert's $W$ puts the rightmost pole and whether the simulated error dies or grows.
 
 ## Elsewhere on this site {#elsewhere}
 
@@ -554,7 +554,7 @@ rounds((180 - 3*atan(sqrt(2**Rational(2, 3) - 1))*180/pi) - (180 - 3*atan(w4_)*1
 :::: exercise An unstable plant {#ex-6-2} ★★
 The plant $1/(s-1)$ is unstable on its own, like an inverted pendulum. Close the loop with a gain of 2, so that $L(s)=2/(s-1)$. Apply the Nyquist criterion, find the closed-loop pole and the phase margin, and say what happens if the gain is lowered. What does python-control's `margin`, which returns `(0.5, 60.0, 0.0, 1.7321)` for this loop, mean by a gain margin of 0.5?
 ::: solution
-$L$ has one pole in the right half-plane, so $P=1$. Its Nyquist plot is $L(j\omega)=2/(j\omega-1)$, and $|1+L(j\omega)|=|1+j\omega|/|j\omega-1|=1$: a circle of radius 1 about −1, running from −2 at $\omega=0$ to the origin. As $\omega$ runs from $-\infty$ to $\infty$ it goes once anticlockwise round −1, so $N=-1$ and $Z=N+P=0$: the closed loop is stable, with its pole at $s=-1$, the root of $s-1+2$. The gain $2/\sqrt{1+\omega^2}$ is 1 at $\omega_{gc}=\sqrt3$, where the phase is $-180°+\arctan\sqrt3=-120°$, so $\varphi_m=60°$. With a gain $K$ the plot is a circle of radius $K/2$ about $-K/2$, which contains −1 only while $K>1$; below that $N=0$, $Z=1$, and the closed-loop pole $1-K$ is in the right half-plane. So the gain may fall by a factor of 0.5 before the loop goes unstable, and that is what python-control's 0.5 at frequency 0 reports. A gain margin below 1 means instability only for a stable $L$; here it means the loop is stable and cannot afford to lose half its gain. One more oddity: $|S(j\omega)|=1$ at every frequency, so this loop stabilises the plant but reduces no disturbance at any frequency, as Bode's integral for one unstable pole and relative degree 1, $\pi\cdot1-\frac\pi2\cdot2=0$, allows.
+$L$ has one pole in the right half-plane, so $P=1$. Its Nyquist plot is $L(j\omega)=2/(j\omega-1)$, and $|1+L(j\omega)|=|1+j\omega|/|j\omega-1|=1$: a circle of radius 1 about −1, running from −2 at $\omega=0$ to the origin. As $\omega$ runs from $-\infty$ to $\infty$ it goes once anticlockwise round −1, so $N=-1$ and $Z=N+P=0$: the closed loop is stable, with its pole at $s=-1$, the root of $s-1+2$. The gain $2/\sqrt{1+\omega^2}$ is 1 at $\omega_{gc}=\sqrt3$, where the phase is $-180°+\arctan\sqrt3=-120°$, so $\varphi_m=60°$. With a gain $K$ the plot is a circle of radius $K/2$ about $-K/2$, which contains −1 only while $K>1$; below that $N=0$, $Z=1$, and the closed-loop pole $1-K$ is in the right half-plane. So the gain may fall by a factor of 0.5 before the loop goes unstable, and that is what python-control's 0.5 at frequency 0 reports. The value 0.5 marks a **lower** limit. At $K=1$ the pole is zero. A margin by itself cannot replace the Nyquist count. One more oddity: $|S(j\omega)|=1$ at every frequency, so this loop stabilises the plant but reduces no disturbance at any frequency, as Bode's integral for one unstable pole and relative degree 1, $\pi\cdot1-\frac\pi2\cdot2=0$, allows.
 ```check
 om2_ = symbols('om2_', real=True)
 L2_ = 2/(I*om2_ - 1)
@@ -576,9 +576,9 @@ same(pi*1 - pi/2*limit(s*2/(s - 1), s, oo), 0)
 ::::
 
 :::: exercise How much delay can three lags take? {#ex-6-3} ★★★
-For $L(s)=Ke^{-s\tau}/(s+1)^3$: (a) with $K=2$, what is the largest delay the loop survives? (b) With $K=2$ and $\tau=1$ s, what phase margin is left? (c) With $\tau=1$ s, what is the largest stable gain, compared with 8 without a delay?
+For $L(s)=Ke^{-s\tau}/(s+1)^3$: (a) with $K=2$, what is the delay margin? (b) With $K=2$ and $\tau=1$ s, what phase margin is left? (c) With $\tau=1$ s, what is the critical gain, compared with 8 without a delay?
 ::: solution
-(a) The delay leaves the gain crossover at 0.7664 rad/s and takes $0.7664\,\tau$ radians of phase there, so the margin of 67.60° (1.1798 rad) is gone at $\tau=1.1798/0.7664=1.539$ s. (b) A delay of 1 s takes 0.7664 rad, 43.91°, leaving 23.69°. (c) The phase is now $-3\arctan\omega-\omega$, which reaches $-\pi$ where $3\arctan\omega+\omega=\pi$. That has no closed form; solving it numerically gives $\omega_{pc}=0.9163$ rad/s, down from $\sqrt3=1.732$, and the largest stable gain is $(1+\omega_{pc}^2)^{3/2}=2.495$, less than a third of 8. A delay of a second, in a loop whose own lags are a second each, costs most of its gain margin, and the compute block's `margins` with `delay=1.0` agrees.
+(a) The delay leaves the gain crossover at 0.7664 rad/s and takes $0.7664\,\tau$ radians of phase there, so the margin of 67.60° (1.1798 rad) is gone at $\tau=1.1798/0.7664=1.539$ s. (b) A delay of 1 s takes 0.7664 rad, 43.91°, leaving 23.69°. (c) The phase is now $-3\arctan\omega-\omega$, which reaches $-\pi$ where $3\arctan\omega+\omega=\pi$. That has no closed form; solving it numerically gives $\omega_{pc}=0.9163$ rad/s, down from $\sqrt3=1.732$, and the critical gain is $(1+\omega_{pc}^2)^{3/2}=2.495$, less than a third of 8. A delay of a second, in a loop whose own lags are a second each, costs most of its gain margin, and the compute block's `margins` with `delay=1.0` agrees.
 ```check
 wgc_ = sqrt(2**Rational(2, 3) - 1)
 pmr_ = pi - 3*atan(wgc_)
@@ -606,11 +606,11 @@ rounds(sqrt(3), "1.732")
 - [ ] The frequency of the peak sensitivity
 > python-control names each crossover after the margin read there: `wcg` goes with the gain margin, so it is where the phase crosses −180°. `ct.stability_margins` calls it `wpc`.
 
-? An integrating loop $ke^{-s\tau}/s$ acts on metrics that arrive 10 s late. What is the largest stable gain?
+? An integrating loop $ke^{-s\tau}/s$ acts on metrics that arrive 10 s late. What is the critical gain at which stability is lost?
 - [x] $\pi/20$, about 0.157 per second
 - [ ] $1/10$ per second
 - [ ] There is no limit, because a delay changes no gain
-> The phase margin is $\pi/2-k\tau$, which must stay positive, so $k<\pi/(2\tau)$.
+> The phase margin is $\pi/2-k\tau$, which must stay positive, so $0<k<\pi/(2\tau)$.
 
 ? A stable loop of relative degree 3 with a stable closed loop cuts slow disturbances by a factor of 5. What does Bode's sensitivity integral imply?
 - [ ] With enough gain, $|S|$ can be kept below 1 at every frequency

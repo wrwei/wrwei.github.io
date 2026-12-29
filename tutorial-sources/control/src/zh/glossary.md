@@ -46,7 +46,7 @@ lead: 查阅各课中使用的术语。
 | 稳定（stable） | 所有极点都在开左半平面：每个模态都衰减，有界输入产生有界输出。 |
 | 临界稳定（marginally stable） | 右半平面没有极点，虚轴上有极点且每个都是单极点，于是它们的模态既不增长也不衰减；虚轴上的重极点使系统不稳定。 |
 | 直流增益（DC gain） | $G(0)$，稳定系统在单位恒定输入下的稳态输出；即模块 2 的稳态增益。 |
-| 终值定理（final-value theorem） | $\lim_{t\to\infty}y(t)=\lim_{s\to0}sY(s)$，仅当 $sY(s)$ 的每个极点都有负实部时成立。 |
+| 终值定理（final-value theorem） | $\lim_{t\to\infty}y(t)=\lim_{s\to0}sY(s)$，对严格真有理函数 $Y(s)$，当且仅当 $sY(s)$ 的每个极点都有负实部时成立。 |
 | 闭环极点（closed-loop poles） | $1+L(s)=0$ 的根；它们决定回路是否稳定。 |
 | 劳斯表（Routh array） | 由多项式的系数构造的表；当第一列中没有零时，这一列的符号变化次数等于右半平面根的个数。 |
 | PID 控制器（PID controller） | 输出为 $k_pe+k_i\int e\,dt+k_d\,de/dt$ 的控制器，微分常常对 $-y$ 而不是对 $e$ 求取。 |
@@ -85,11 +85,11 @@ lead: 查阅各课中使用的术语。
 | 奈奎斯特围线（Nyquist contour） | 沿虚轴向上，再沿一个大半圆经右半平面返回：一条包围右半平面的顺时针曲线。 |
 | 奈奎斯特图（Nyquist plot） | 复平面上的曲线 $L(j\omega)$；通常只画 $\omega>0$ 的部分，负频率部分是它的镜像。 |
 | 奈奎斯特判据（Nyquist criterion） | $Z=N+P$：右半平面内的闭环极点数，等于顺时针包围 −1 的次数加上开环在右半平面的极点数。 |
-| 增益裕度（gain margin） | 闭环失稳之前回路增益能够增大的倍数，即相位为 −180° 处的 $1/\lvert L\rvert$。 |
+| 增益裕度（gain margin） | 达到稳定边界的增益倍数，可能小于 1，即相位为 −180° 处的 $1/\lvert L\rvert$。 |
 | 相位裕度（phase margin） | 回路还能承受的额外相位滞后，即 $\lvert L\rvert=1$ 处的 $180°+\arg L$。 |
 | 相位穿越频率（phase crossover frequency） | $\omega_{pc}$，即 $\arg L=-180°$ 处；python-control 的 `margin` 把它称为 `wcg`。 |
 | 增益穿越频率（gain crossover frequency） | $\omega_{gc}$，即 $\lvert L\rvert=1$ 处；python-control 的 `margin` 把它称为 `wcp`。 |
-| 时滞裕度（delay margin） | 回路能承受的最大时滞，$\varphi_m/\omega_{gc}$，其中 $\varphi_m$ 以弧度计。 |
+| 时滞裕度（delay margin） | 稳定回路首次失稳时的时滞。若只有一个增益穿越频率，则为$\varphi_m/\omega_{gc}$，其中 $\varphi_m$ 以弧度计。 |
 | 灵敏度函数（sensitivity function） | $S=1/(1+L)$，反馈使输出端扰动和被控对象相对误差改变的倍数。 |
 | 补灵敏度函数（complementary sensitivity function） | $T=L/(1+L)$，从参考值和从传感器噪声到输出的增益；$1/\lvert T\rvert$ 界定回路所能容忍的相对模型误差。 |
 | 灵敏度峰值（peak sensitivity） | $M_s=\max_\omega\lvert S(j\omega)\rvert$，奈奎斯特图到 −1 的最短距离的倒数；python-control 的 `sm` 是 $1/M_s$。 |
@@ -105,14 +105,14 @@ lead: 查阅各课中使用的术语。
 | 预畸变（prewarping） | 调整连续时间设计，使双线性变换弯曲的频率轴恰好把选定的一个频率对准。 |
 | 奈奎斯特频率（Nyquist frequency） | $\pi/h$，采样频率 $2\pi/h$ 的一半；只有低于它的频率才能从采样值中区分开。 |
 | 混叠分量（alias） | 高于奈奎斯特频率、在采样值中表现为较慢分量的分量，就像每 15 s 读一次的 20 s 突发看起来是 60 s 的波。 |
-| 无差拍（deadbeat） | 在有限个采样内到达目标：所有离散极点都在 $z=0$。指标是最新的时候，Kubernetes 的比值规则就是无差拍的。 |
+| 无差拍（deadbeat） | 在有限个采样内到达目标：所有离散极点都在 $z=0$。在负载恒定、指标实时且与副本数成反比、副本数可连续调节、无限幅或容差带时，理想比值规则具有这一性质。 |
 | 死区（dead zone） | 一个误差范围，在其中控制器什么也不做；即 Kubernetes 对指标与目标之比设置的 ±0.1 容差。 |
 | 速率限制（rate limit） | 对控制器输出变化快慢的限制；即 Kubernetes 每次同步最多扩容到 $\max(2\times\text{当前副本数},4)$ 个副本的上限。 |
 | 稳定窗口（stabilisation window） | Kubernetes 的缩容规则：副本数只能降到过去 300 s 内最大的推荐值；这个滑动最大值推迟了减少，但不限制减少的幅度。 |
 | 状态反馈（state feedback） | 使用整个状态的控制律 $u=-Kx$；闭环为 $\dot x=(A-BK)x$。 |
 | 可控（controllable） | 输入能在有限时间内把状态从任意一点带到任意另一点；$\operatorname{rank}W_c=n$。 |
 | 可控性矩阵（controllability matrix） | $W_c=\begin{bmatrix}B&AB&\cdots&A^{n-1}B\end{bmatrix}$，它的列张成输入所能到达的每个状态。 |
-| 可控性格拉姆矩阵（controllability Gramian） | 稳定系统的 $W=\int_0^\infty e^{At}BB^{\mathsf T}e^{A^{\mathsf T}t}dt$；$x^{\mathsf T}W^{-1}x$ 是从静止到达 $x$ 所需的最小输入能量。 |
+| 可控性格拉姆矩阵（controllability Gramian） | 稳定系统的 $W=\int_0^\infty e^{At}BB^{\mathsf T}e^{A^{\mathsf T}t}dt$。若系统可控，从静止到达 $x$ 所需的最小输入能量随时域的增长趋于 $x^{\mathsf T}W^{-1}x$。 |
 | 可观测（observable） | 根据有限时间内的输出和已知的输入，可以推算出初始状态；$\operatorname{rank}W_o=n$。 |
 | 可观测性矩阵（observability matrix） | $W_o$，由行 $C,CA,\dots,CA^{n-1}$ 堆叠而成，它把状态映射为输出及其各阶导数。 |
 | 对偶性（duality） | $(A,C)$ 的可观测性就是 $(A^{\mathsf T},C^{\mathsf T})$ 的可控性，所以观测器增益可以像状态反馈增益那样设计。 |
@@ -132,8 +132,8 @@ lead: 查阅各课中使用的术语。
 | 里卡蒂递推（Riccati recursion） | 动态规划为 LQR 给出的向后更新 $P_k=Q+A^\top P_{k+1}(A-BK_k)$：价值为二次型的价值迭代。 |
 | 离散代数里卡蒂方程（DARE） | 里卡蒂递推的不动点，它的解给出无限时域离散 LQR 的增益。 |
 | 连续代数里卡蒂方程（CARE） | $A^\top P+PA-PBR^{-1}B^\top P+Q=0$，它的解给出连续 LQR 增益 $K=R^{-1}B^\top P$。 |
-| 可镇定（stabilisable） | $A$ 的每个不稳定模态都能被输入改变；要有能镇定系统的 LQR 增益，这是必需的。 |
-| 可检测（detectable） | $A$ 的每个不稳定模态都会在输出中显现，对 LQR 来说是在代价 $x^\top Qx$ 中显现；里卡蒂递推要收敛到镇定解，这是必需的。 |
+| 可镇定（stabilisable） | $A$ 的每个不衰减的模态都能被输入改变；要有能镇定系统的 LQR 增益，这是必需的。 |
+| 可检测（detectable） | $A$ 的每个不衰减的模态都会在输出中显现，对 LQR 来说是在代价 $x^\top Qx$ 中显现；这是里卡蒂递推收敛的常用假设。 |
 | Bryson 法则（Bryson's rule） | 一条经验规则：按每个变量可容忍的最大值缩放它的权重，$Q_{ii}=1/x_{i,\max}^2$，$R_{jj}=1/u_{j,\max}^2$。 |
 | 李雅普诺夫函数（Lyapunov function） | 状态的一个函数，在平衡点为零，在其他地方为正，并且沿轨迹从不增大；LQR 的剩余代价就是其闭环的李雅普诺夫函数。 |
 | 在被控对象输入端断开的回路（loop broken at the plant input） | 从控制信号进入被控对象的地方看到的回路，对状态反馈为 $L(s)=K(sI-A)^{-1}B$；LQR 的裕度保证就是在这里陈述的。 |

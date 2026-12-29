@@ -53,7 +53,7 @@ Sequences have their own transform. The **$z$-transform** of $x_0,x_1,\dots$ is 
 $$
 H(z)=C(zI-A_d)^{-1}B_d+D .
 $$
-Its poles are the eigenvalues of $A_d=e^{Ah}$, which are $e^{\lambda h}$ for the eigenvalues $\lambda$ of $A$: diagonalise $A=V\Lambda V^{-1}$ and $e^{Ah}=Ve^{\Lambda h}V^{-1}$ ([Linear Algebra, Module 9](../linear-algebra/module_09_EN.html#diagonalisation)). Write $\lambda=-\sigma+j\omega$. Then $z=e^{\lambda h}$ has modulus $e^{-\sigma h}$ and angle $\omega h$, and a mode of the sampled plant is multiplied by $z$ at every step, so it decays exactly when $|z|<1$, that is when $\sigma>0$. **The left half-plane maps into the unit disc, and the imaginary axis onto the unit circle.** A discrete system is stable when all its poles lie inside the unit circle, which is to say its spectral radius is below 1 ([Maths for AI and LLMs, Module 17](../ai-maths/module_17_EN.html#products)). Two more facts follow. The point $z=1$ is the image of $s=0$, so $H(1)$ is the gain at rest, and under a hold it equals $P(0)$. And the same $s$ lands at a different $z$ for each $h$, so a discrete design belongs to its sample period.
+Every eigenvalue $\lambda$ of $A$ maps to $e^{\lambda h}$ in $A_d=e^{Ah}$. Indeed $Av=\lambda v$ gives $e^{Ah}v=e^{\lambda h}v$ by the exponential series. These eigenvalues give the poles of $H$ up to cancellations. When $A=V\Lambda V^{-1}$ is diagonalizable, $e^{Ah}=Ve^{\Lambda h}V^{-1}$ ([Linear Algebra, Module 9](../linear-algebra/module_09_EN.html#diagonalisation)). Write $\lambda=-\sigma+j\omega$. Then $z=e^{\lambda h}$ has modulus $e^{-\sigma h}$ and angle $\omega h$, and a mode of the sampled plant is multiplied by $z$ at every step, so it decays exactly when $|z|<1$, that is when $\sigma>0$. **The left half-plane maps into the unit disc, and the imaginary axis onto the unit circle.** The discrete state dynamics are asymptotically stable when all their eigenvalues lie inside the unit circle, which is to say the spectral radius of $A_d$ is below 1 ([Maths for AI and LLMs, Module 17](../ai-maths/module_17_EN.html#products)). Two more facts follow. For a stable plant a constant held input produces the same equilibrium as in continuous time, hence $H(1)=P(0)$. Changing $h$ generally changes the image $z$ of $s$, so a discrete design belongs to its sample period.
 
 ::: example Where the motor's poles land
 The DC motor of `dc_motor()` has $A=\begin{bmatrix}-10&1\\-0.02&-2\end{bmatrix}$, characteristic polynomial $s^2+12s+20.02$ and poles $s=-6\pm\sqrt{15.98}$, that is $-2.0025$ and $-9.9975$. Sampled every $h=0.1$ s, its poles are $e^{-0.20025}=0.8185$ and $e^{-0.99975}=0.3680$. The slow mode shrinks by a factor of 0.8185 per sample and is down to 2% after $\ln0.02/\ln0.8185=19.5$ samples, 1.95 s, as long as $e^{-2.0025t}$ takes. A pole at $s=-2$ would land at $e^{-0.2}=0.819$. The integrating autoscaler of Module 1 has its poles on the imaginary axis, at $\pm0.447j$, and its loop as simulated there at $h=1$ s has eigenvalues of modulus exactly 1 (compute block, item 6): on the circle, an oscillation that neither grows nor decays.
@@ -88,7 +88,7 @@ C_d&=C(I-\tfrac h2A)^{-1},\\
 D_d&=D+\tfrac12CB_d .
 \end{aligned}
 $$
-$C$ and $D$ change too. The discrete state is no longer the continuous state at the sampling instants, since the trapezoid mixes the inputs of two instants into it, and the output map has to undo that for $H(z)$ to equal the continuous transfer function under the map. Keep $C$ and $D$ and you have a different filter: for the motor at $h=0.1$ s its frequency response is off by up to $8.3\times10^{-3}$, against less than $10^{-13}$ on the same grid with $C_d$ and $D_d$ (compute block, item 2). Use the hold for a plant, whose input really is held, and the bilinear map for a controller.
+$C$ and $D$ change too. If $x_k$ denotes the trapezoidal approximation, define a new state $\xi_k=(I-hA/2)x_k-hBu_k/2$. The trapezoid equation gives $\xi_{k+1}=(I+hA/2)x_k+hBu_k/2$. Solve the definition for $x_k$ and substitute into this update and $y_k=Cx_k+Du_k$ to get the four matrices above. The new state removes the need to know $u_{k+1}$ in advance. Keep $C$ and $D$ and you have a different filter: for the motor at $h=0.1$ s its frequency response is off by up to $8.3\times10^{-3}$, against less than $10^{-13}$ on the same grid with $C_d$ and $D_d$ (compute block, item 2). Use the hold for a plant, whose input really is held, and the bilinear map for a controller.
 
 ::: example A PI controller by Tustin
 A PI controller $C(s)=k_p+k_i/s$ is the state-space system $\dot x=e$, $u=k_ix+k_pe$: $A=0$, $B=1$, $C=k_i$, $D=k_p$. Then $I-\tfrac h2A=1$, so $A_d=1$, $B_d=h$, $C_d=k_i$ and $D_d=k_p+k_ih/2$. As code, with $I_k=k_ix_k$: $u_k=I_k+(k_p+\tfrac12k_ih)e_k$ and then $I_{k+1}=I_k+k_ihe_k$, so the integral term is a trapezoidal sum that counts the current error with weight one half. For the autoscaler's PI, $k_p=0.0626$ and $k_i=0.02$, at $h=1$ s, $D_d=0.0726$: the code's proportional gain is 16% larger than the continuous $k_p$. Its transfer function $k_ih/(z-1)+k_p+k_ih/2$ is exactly $C(s)$ with $s=\tfrac2h\tfrac{z-1}{z+1}$.
@@ -818,13 +818,13 @@ holds(300 > 2*2*pi/arg(cplx_[0])*15)
 - [ ] At 0.8, one step of Euler's method
 - [x] At $e^{-0.2}\approx0.819$, inside the unit circle
 - [ ] At $-0.2$, since $z=sh$
-> Under a hold every pole maps to $z=e^{sh}$, and the left half-plane maps into the unit disc.
+> Under a hold every state eigenvalue maps to $z=e^{sh}$, and the left half-plane maps into the unit disc.
 
 ? Why does the bilinear map change $C$ and $D$ as well as $A$ and $B$?
 - [x] So that the discrete transfer function equals the continuous one with $s$ replaced by $\tfrac2h\tfrac{z-1}{z+1}$
 - [ ] Because its discrete state equals the continuous state at the sampling instants
 - [ ] To make the discrete controller causal
-> Its state mixes the inputs of two instants. Keeping $C$ and $D$ gives a different filter, off by $8.3\times10^{-3}$ for the motor at $h=0.1$ s.
+> The transformed state mixes the trapezoidal state and the current input. Keeping $C$ and $D$ gives a different filter, off by $8.3\times10^{-3}$ for the motor at $h=0.1$ s.
 
 ? A metric one sync old makes the HPA's ratio rule oscillate with a period of 90 s. Which feature of the rule stops that on the testbed?
 - [ ] The tolerance band of ±0.1

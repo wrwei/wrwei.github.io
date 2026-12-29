@@ -36,7 +36,7 @@ The real part $\sigma$ sets the size $e^{\sigma t}$, which decays if $\sigma<0$ 
 $$
 ce^{st}+\bar ce^{\bar st}=2|c|\,e^{\sigma t}\cos(\omega t+\angle c).
 $$
-So each root of a linear system's characteristic polynomial stands for one kind of motion, and where the root lies in the complex plane, which control calls the **s-plane**, says which kind. In the left half ($\sigma<0$) the motion dies away with time constant $1/|\sigma|$; in the right half it grows; on the imaginary axis a single root neither grows nor decays (a repeated one grows like $t$). A root off the real axis oscillates at $\omega$ rad/s, with period $2\pi/\omega$. The next section calls these roots poles.
+So each root of a linear system's characteristic polynomial stands for one kind of motion, and where the root lies in the complex plane, which control calls the **s-plane**, says which kind. In the left half ($\sigma<0$) the motion dies away with time constant $1/|\sigma|$; in the right half it grows; on the imaginary axis a single root neither grows nor decays. For a scalar equation a root $p$ of multiplicity $m$ gives the modes $t^k e^{pt}$, $0\le k<m$. Thus a double root on the axis gives a growing mode too. A nonreal root has angular frequency $\lvert\omega\rvert$ rad/s and period $2\pi/\lvert\omega\rvert$. The next section calls these roots poles.
 ```check
 same(solve(s**2 + Rational(12, 10)*s + 4, s), [-Rational(6, 10) - sqrt(Rational(144, 100) - 16)/2, -Rational(6, 10) + sqrt(Rational(144, 100) - 16)/2])
 z1_ = 3 + 4*I
@@ -57,12 +57,12 @@ For the second-order system $\omega_n^2/(s^2+2\zeta\omega_ns+\omega_n^2)$ with $
 $$
 s=-\zeta\omega_n\pm j\,\omega_n\sqrt{1-\zeta^2}.
 $$
-Their modulus is $\omega_n$, and $\zeta$ is the cosine of their angle from the negative real axis. Module 2's formulas are statements about this position. Write $\omega_d=\omega_n\sqrt{1-\zeta^2}$ for the imaginary part. The step response peaks after half an oscillation, at $\pi/\omega_d$, and in that time the envelope $e^{-\zeta\omega_nt}$ shrinks by the factor $e^{-\pi\zeta\omega_n/\omega_d}$, which is the overshoot.
+Their modulus is $\omega_n$, and $\zeta$ is the cosine of their angle from the negative real axis. Module 2's formulas are statements about this position. Write $\omega_d=\omega_n\sqrt{1-\zeta^2}$ for the positive imaginary part. The step response peaks after half an oscillation, at $\pi/\omega_d$, and in that time the envelope $e^{-\zeta\omega_nt}$ shrinks by the factor $e^{-\pi\zeta\omega_n/\omega_d}$, which is the overshoot.
 
 ::: example Two systems in the s-plane
 The reference system has poles $-0.6\pm1.908j$. Their modulus is 2 and $0.6/2=0.3=\zeta$. The envelope $e^{-0.6t}$ has a time constant of 1.667 s, and the oscillation runs at 1.908 rad/s, a period of 3.293 s. Read from the pole, the peak comes at $\pi/1.908=1.647$ s and the overshoot is $e^{-\pi\times0.6/1.908}=37.23\%$, the values Module 2's formulas give; the compute block's simulation peaks at 1.3723 at $t=1.647$ s.
 
-Module 1's autoscaler is the other kind. Its queue error $q-20$ obeys $q''=-\mu k_i(q-20)$ with $\mu=10$ requests per second per replica and $k_i=0.02$, so the characteristic equation is $r^2+0.2=0$, with roots $\pm0.4472j$. They lie on the imaginary axis, where nothing decays: the queue swings for ever with period $2\pi/0.4472=14.05$ s (Module 1's simulation, stepped once a second, comes round every 13.9 s: sampling shifts the period a little). That is Module 1's puzzle seen in the s-plane. An integrating controller on a queue, which integrates too, puts both roots on the imaginary axis, and no choice of $k_i$ moves them off it. [Module 4](module_04_EN.html#terms) adds a proportional term that does.
+Module 1's autoscaler is the other kind. Its queue error $q-20$ obeys $q''=-\mu k_i(q-20)$ with $\mu=10$ requests per second per replica and $k_i=0.02$, so the characteristic equation is $r^2+0.2=0$, with roots $\pm0.4472j$. They lie on the imaginary axis, where nothing decays: the queue swings for ever with period $2\pi/0.4472=14.05$ s (Module 1's simulation, stepped once a second, comes round every 13.9 s: sampling shifts the period a little). That is Module 1's puzzle seen in the s-plane. An integrating controller on a queue, which integrates too, puts both roots on the imaginary axis, and no choice of $k_i>0$ moves them off it. [Module 4](module_04_EN.html#terms) adds a proportional term that does.
 ```check
 z_, wn_ = Rational(3, 10), 2
 p_ = -z_*wn_ + I*wn_*sqrt(1 - z_**2)
@@ -148,7 +148,7 @@ $$
 $$
 gives the numerator as $\det(sI-A+BC)-\det(sI-A)$, two calls of NumPy's `np.poly`. The compute block's `ss2tf_siso` does exactly that, and agrees with SymPy's $C(sI-A)^{-1}B$ and python-control's `ss2tf` on the series' plants.
 
-**Poles decide stability.** A unit step has transform $1/s$, so the output is $Y(s)=G(s)/s$. Split into partial fractions, it is $c_0/s$ plus one term $c/(s-p)$ for each pole $p$ (with powers of $s-p$ for a repeated pole), and by the table the output is $c_0$ plus a sum of **modes** $c\,e^{pt}$. A system is **stable** when every pole has a negative real part: then every mode decays, and every bounded input gives a bounded output. One pole in the right half-plane makes its mode grow without limit. Simple poles on the imaginary axis give modes that neither grow nor decay, and an input at their frequency makes the output grow; such a system is called **marginally stable**. A repeated pole there, such as the double pole of $1/s^2$, gives a mode that grows like $t$, so the system is unstable. For the state itself to settle, every eigenvalue of $A$ must lie in the left half-plane; a cancellation can hide an eigenvalue from $G$, so check the state matrix when you have one. Zeros change the weights $c$ but not the modes. A real zero in the right half-plane makes a step response start in the wrong direction, and the PI controller of [Module 4](module_04_EN.html#terms) adds a zero that raises the overshoot.
+**Poles decide stability.** A unit step has transform $1/s$, so the output is $Y(s)=G(s)/s$. For proper rational $G$ split $Y$ into partial fractions, including any pole from the step. A term $c/(s-p)^k$ gives the **mode** $c\,t^{k-1}e^{pt}/(k-1)!$. A simple pole at $p=0$ supplies a constant. A transfer function is **stable** when every pole of $G$ has a negative real part: then every mode decays, and every bounded input gives a bounded output. One pole in the right half-plane makes its mode grow without limit. If all remaining poles lie in the open left half-plane, simple poles on the imaginary axis give modes that neither grow nor decay, and an input at their frequency makes the output grow; such a system is called **marginally stable**. A repeated pole there, such as the double pole of $1/s^2$, gives a mode that grows like $t$, so the system is unstable. For the state itself to settle, every eigenvalue of $A$ must lie in the left half-plane; a cancellation can hide an eigenvalue from $G$, so check the state matrix when you have one. Zeros change the weights $c$ but not the modes. A positive real zero $z$ of a stable $G$ with $G(0)>0$ forces the step response below zero at some time. Indeed $\int_0^\infty e^{-zt}y(t)\,dt=G(z)/z=0$, yet the final value is positive. This need not happen at the start. The PI controller of [Module 4](module_04_EN.html#terms) adds a zero that raises the overshoot.
 
 ::: example The DC motor, and a pole that grows
 The series' DC motor (`dc_motor`) has state (speed, current) and
@@ -202,11 +202,11 @@ rounds(log(2)/sqrt(ath_), "0.175")
 ```
 :::
 
-**Final values.** When $y(t)$ settles, its final value can be read without inverting the transform. The **final-value theorem** says
+**Final values.** When $y(t)$ settles, its final value can be read without inverting the transform. For the strictly proper rational $Y(s)$ considered here, the **final-value theorem** says
 $$
 \lim_{t\to\infty}y(t)=\lim_{s\to0}sY(s),
 $$
-provided every pole of $sY(s)$ has a negative real part. For a unit step, $sY(s)=G(s)$, so a stable system settles at $G(0)$, its **DC gain** (Module 2's steady-state gain), the steady output per unit of constant input: 0.0999 rad/s per volt for the motor, $1/60=0.0167$ m/s per newton for the car, and 0.3 K per watt for the series' CPU temperature model, $0.3/(15s+1)$, which therefore settles 12 K above ambient at 40 W. The proviso is not a formality. Where it fails, the limit still returns a number, and the number is wrong.
+provided every pole of $sY(s)$ has a negative real part. For a unit step, $sY(s)=G(s)$, so a stable system settles at $G(0)$, its **DC gain** (Module 2's steady-state gain), the steady output per unit of constant input: 0.0999 rad/s per volt for the motor, $1/60=0.0167$ m/s per newton for the car, and 0.3 K per watt for the series' CPU temperature model, $0.3/(15s+1)$, which therefore settles 12 K above ambient at 40 W. Without the pole condition, $\lim_{s\to0}sY(s)$ may fail to exist or may be finite even though the output never settles.
 ```check
 same(Rational(2, 1)/Rational(2002, 100), Rational(100, 1001))
 rounds(Rational(100, 1001), "0.0999")
@@ -218,7 +218,7 @@ same(limit(s*Gth_*40/s, s, 0), 12)
 same(inverse_laplace_transform(40*Gth_/s, s, t), 12*(1 - exp(-t/15))*Heaviside(t))
 ```
 
-::: example When the final-value theorem is wrong
+::: example When the final-value theorem does not apply
 Take Module 1's autoscaler that integrates the queue error, $n'=k_i(q-20)$, on the queue $q'=\lambda-\mu n$, and step the arrivals from 60 to 90 requests per second. In deviations from the old equilibrium (queue 20, 6 replicas), transforming from rest gives $sQ=\Lambda-\mu N$ and $sN=k_iQ$, so
 $$
 Q(s)=\frac{s\,\Lambda(s)}{s^2+\mu k_i},\qquad \Lambda(s)=\frac{30}{s}.
@@ -277,7 +277,7 @@ same(cancel(1/(1 + kp_*P_) + T_), 1)
 ```
 :::
 
-Closed-loop poles in closed form stop being practical beyond degree two, and with a gain left as a symbol the formulas say little. Routh (1877) and Hurwitz (1895) showed how to decide stability from the coefficients alone. Write the polynomial as $a_0s^n+a_1s^{n-1}+\dots+a_n$ with $a_0>0$. If every root has a negative real part, the polynomial is a product of factors $s+\alpha$ and $s^2+\beta s+\gamma$ with $\alpha,\beta,\gamma>0$, so every coefficient is positive: a zero or negative coefficient proves instability. For degree two, positive coefficients also suffice. Beyond that, build the **Routh array**. Its first row holds $a_0,a_2,a_4,\dots$ and its second $a_1,a_3,a_5,\dots$, and each later row comes from the two above it,
+Closed-loop poles in closed form stop being practical beyond degree two, and with a gain left as a symbol the formulas say little. Routh (1877) and Hurwitz (1895) showed how to decide stability from the coefficients alone. Write the polynomial as $a_0s^n+a_1s^{n-1}+\dots+a_n$ with $a_0>0$. If every root has a negative real part, the polynomial is a product of factors $s+\alpha$ and $s^2+\beta s+\gamma$ with $\alpha,\beta,\gamma>0$, so every coefficient is positive: a nonpositive coefficient rules out asymptotic stability. For degree two, positive coefficients also suffice. Beyond that, build the **Routh array**. Its first row holds $a_0,a_2,a_4,\dots$ and its second $a_1,a_3,a_5,\dots$, and each later row comes from the two above it,
 $$
 r_{i,j}=\frac{r_{i-1,0}\,r_{i-2,j+1}-r_{i-2,0}\,r_{i-1,j+1}}{r_{i-1,0}},
 $$
@@ -629,7 +629,7 @@ print(f"   K = 8: roots of s^3 + 3 s^2 + 3 s + 9: {fmt_roots(poles([1, 3, 3, 9])
 ```
 :::
 
-The examples' numbers appear above, each computed a second way. The poles of each plant are the eigenvalues of its state matrix, except for the CartPole's force-to-angle transfer function, which cancels the cart's two zero eigenvalues and keeps only $\pm3.972$. The partial-fraction formula for the motor agrees with the exact simulation to $10^{-6}$. The final-value theorem holds for the stable plants and returns a wrong answer for the autoscaler and for $1/(s-1)$, exactly where its proviso fails. The Routh array's sign changes count the unstable poles that NumPy and python-control find.
+The examples' numbers appear above, each computed a second way. The poles of each plant are the eigenvalues of its state matrix, except for the CartPole's force-to-angle transfer function, which cancels the cart's two zero eigenvalues and keeps only $\pm3.972$. The partial-fraction formula for the motor agrees with the exact simulation to $10^{-6}$. The final-value theorem holds for the stable plants but does not apply to the autoscaler or to $1/(s-1)$, whose responses never settle. The Routh array's sign changes count the unstable poles that NumPy and python-control find.
 
 ## Elsewhere on this site {#elsewhere}
 
@@ -723,7 +723,7 @@ rounds(sqrt(10*Rational(2, 100)), "0.4472")
 - [ ] A decay with time constant 0.5 s and no oscillation
 > The real part sets the envelope $e^{\sigma t}$ and the imaginary part the frequency: $e^{st}=e^{-0.5t}(\cos2t+j\sin2t)$, and the conjugate pair adds to a real damped cosine.
 
-? When may you read a final value as $\lim_{s\to0}sY(s)$?
+? For a strictly proper rational $Y(s)$, when may you read a final value as $\lim_{s\to0}sY(s)$?
 - [ ] Always, for a linear system
 - [ ] Whenever the limit exists and is finite
 - [x] Only when every pole of $sY(s)$ has a negative real part

@@ -100,7 +100,7 @@ which is Module 8's observer, with the **predictor gain** $L=AK$. python-control
 
 The gain converges fast. Started from $P=I$, it is $(0.8016,0.0794)$ after the first update, within 1% of the steady state from the 29th update on, and $(0.1822,0.1809)$ after the 300th, when the filter's own posterior standard deviation of the position is 0.2134. On the compute block's seeded run, the estimate's RMS position error over steps 50 to 299 (counted from 0, as the code and the widget count them) is 0.2436 against 0.5305 for the raw measurements.
 
-The filter knows only the $Q$ and $R$ it is told, and tuning them is most of the work. Scale both by the same factor and nothing in the estimate changes: $P$ scales by the factor and $K$ does not. So the estimate depends only on their ratio, and the scale matters only for the uncertainty the filter reports. A $Q$ that is too small, or an $R$ that is too large, makes the filter trust its model: a small gain and an estimate that lags real changes. A $Q$ that is too large, or an $R$ too small, makes it chase the measurements: a large gain that lets the noise through. The uncertainty it reports is wrong too, and which way depends on which covariance is wrong: with $Q$ too small it is smaller than the real error, with $Q$ too large somewhat larger, while a wrong $R$ also scales the reported variance, so an $R$ that is too large overstates the error and one that is too small understates it (the example below). On 20,000 steps, scaling the assumed $Q$ by $q$ gives these RMS position errors (the compute block also derives each exactly, below):
+The filter knows only the $Q$ and $R$ it is told, and tuning them is most of the work. Multiply $Q$, $R$ **and the initial covariance** by the same positive factor. The recursions show that every $P$ scales by that factor while $K$ and the estimates stay unchanged for the same data and initial mean. With the initial covariance fixed instead, the transient generally changes. The steady gain is still invariant if the Riccati recursion converges to the same stabilising branch. A $Q$ that is too small, or an $R$ that is too large, makes the filter trust its model: a small gain and an estimate that lags real changes. A $Q$ that is too large, or an $R$ too small, makes it chase the measurements: a large gain that lets the noise through. The uncertainty it reports is wrong too, and which way depends on which covariance is wrong: with $Q$ too small it is smaller than the real error, with $Q$ too large somewhat larger, while a wrong $R$ also scales the reported variance, so an $R$ that is too large overstates the error and one that is too small understates it (the example below). On 20,000 steps, scaling the assumed $Q$ by $q$ gives these RMS position errors (the compute block also derives each exactly, below):
 
 | $q$ | real RMS error | filter's own $\sigma$ |
 |---|---|---|
@@ -185,7 +185,7 @@ rounds(own_b_/10/real_b_, "0.11")
 
 ## LQG, and the autoscaler's load {#lqg}
 
-Feed the estimate to the regulator, $u=-K\hat x$, with $K$ from LQR and $\hat x$ from a Kalman filter, and you have **linear quadratic Gaussian** (LQG) control. Two facts make it work. The **separation principle**: the closed loop's eigenvalues are those of $A-BK$ together with those of the estimator, as for Module 8's observers, so the two can be designed apart. And **certainty equivalence**: for a linear plant with Gaussian noise and a quadratic cost, the best controller that sees only the measurements is exactly the LQR gain applied to the Kalman estimate. In continuous time the filter (the Kalman–Bucy filter) has gain $L=PC^\top R^{-1}$ with $P$ from a CARE, which `lqr` computes when given $A^\top$ and $C^\top$.
+Feed the estimate to the regulator, $u=-K\hat x$, with $K$ from LQR and $\hat x$ from a Kalman filter, and you have **linear quadratic Gaussian** (LQG) control. Two facts make it work. The **separation principle**: the closed loop's eigenvalues are those of $A-BK$ together with those of the estimator, as for Module 8's observers, so the two can be designed apart. And **certainty equivalence**: for the unconstrained linear Gaussian model here with control-independent noise and a finite-horizon expected quadratic cost, the best controller that sees only the measurements is exactly the LQR gain applied to the Kalman estimate. In continuous time the filter (the Kalman–Bucy filter) has gain $L=PC^\top R^{-1}$ with $P$ from a CARE, which `lqr` computes when given $A^\top$ and $C^\top$.
 
 What the combination does not inherit is LQR's robustness. Doyle (1978), "Guaranteed margins for LQG regulators" (*IEEE Transactions on Automatic Control* 23(4), 756–757), showed that LQG regulators have no guaranteed stability margins at all: the 60° and the gain range from 1/2 to infinity of [Module 9](module_09_EN.html#guarantees) belong to the loop with the true state, and an estimator in the loop can shrink them to almost nothing. His own example, a two-state plant, shows it:
 $$
@@ -693,11 +693,11 @@ same((s3_*eye(2) - (A3_ - m3_*B3_*f3_*Matrix([[1, 1]]))).det().expand(), s3_**2 
 - [ ] One of them has not converged
 > $L=AK$ adds $0.1\times0.1809$ to the position entry. Use $K$ in $\hat x^+=\hat x^-+K(y-C\hat x^-)$ and $L$ in $\hat x^-_{k+1}=A\hat x^-_k+Bu_k+L(y_k-C\hat x^-_k)$.
 
-? You multiply both the $Q$ and the $R$ that the filter assumes by 10. What changes?
+? You multiply the assumed $Q$, $R$ and initial covariance by 10, keeping the data and initial mean fixed. What changes?
 - [ ] The gain rises and the estimate gets noisier
 - [ ] Nothing at all
 - [x] The steady gain and the estimate stay the same, and the reported variance grows tenfold
-> The gain depends only on the ratio of $Q$ to $R$; only the uncertainty the filter reports scales.
+> A common scale cancels from the gain at every step. If only $Q$ and $R$ were scaled, the first few gains could change.
 
 ? What did Doyle (1978) show about LQG regulators?
 - [ ] They keep LQR's 60° phase margin if the filter is well tuned

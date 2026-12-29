@@ -170,10 +170,10 @@ Subtract the operating point, $v=r$ and $u=1{,}500$, and the error $e_k=r-v_k$ o
 $$
 e_{k+1}=(a-b_h k_p)\,e_k-b_h d_k .
 $$
-Each period multiplies the error by $a-b_hk_p$. If that factor lies between −1 and 1 the error dies away, to the same steady value as in continuous time, $-d/(60+k_p)$, since $(1-a)/b_h=60$. If it falls below −1 the error flips sign and grows at every sample. In continuous time a larger gain only makes this loop faster; sampled, it has a limit, $k_p<(1+a)/b_h$.
+For constant $d_k=d$ the equilibrium error is $e_*=-d/(60+k_p)$, since $(1-a)/b_h=60$. Subtract the equilibrium equation from the recurrence. Each period multiplies the **deviation** $e_k-e_*$ by $a-b_hk_p$. This deviation dies away exactly when $\lvert a-b_hk_p\rvert<1$. For $k_p\ge0$ that requires $k_p<(1+a)/b_h$. At the threshold a nonzero deviation reverses sign every sample without shrinking. Above it the oscillation grows.
 
 ::: example Sampling the cruise control
-At $h=1$ s, $a=e^{-1/20}=0.951229$ and $b_h=(1-a)/60=8.1284\times10^{-4}$ m/s per newton, so the loop diverges above $k_p=(1+a)/b_h=2{,}400.5$ N per m/s. At $k_p=600$ the error is multiplied by $+0.4635$ each second; at 2,000 by $-0.6745$, so it alternates in sign but dies away, to $235.2/2{,}060=0.1142$ m/s on the grade; at 3,000 by $-1.4873$, and it grows without limit.
+At $h=1$ s, $a=e^{-1/20}=0.951229$ and $b_h=(1-a)/60=8.1284\times10^{-4}$ m/s per newton, so the loop diverges above $k_p=(1+a)/b_h=2{,}400.5$ N per m/s. At $k_p=600$ the deviation from equilibrium is multiplied by $+0.4635$ each second; at 2,000 by $-0.6745$, so the error oscillates about and approaches $235.2/2{,}060=0.1142$ m/s on the grade; at 3,000 by $-1.4873$, and it grows without limit.
 ```check
 ad_ = exp(-Rational(1, 20))
 bd_ = (1 - ad_)/60
@@ -540,13 +540,13 @@ same(150 + 30*(70 - Rational(708, 10)), 126)
 ::::
 
 :::: exercise How much gain a steep hill needs {#ex-1-2} ★★
-The car must stay within 0.5 m/s of 25 m/s on a 4% grade. (a) What is the smallest proportional gain $k_p$ that achieves it, and what loop gain is that? (b) Is the loop stable if it is sampled once a second? (c) What is the longest sampling period at which that gain is still stable?
+The car's steady speed must stay within 0.5 m/s of 25 m/s on a 4% grade. (a) What is the smallest proportional gain $k_p$ that achieves it, and what loop gain is that? (b) Is the loop stable if it is sampled once a second? (c) For which sampling periods is the loop stable with that gain?
 ::: solution
 (a) The grade pulls back with $1{,}200\times9.8\times0.04=470.4$ N, and the speed falls by $470.4/(60+k_p)$, which is at most 0.5 when $k_p\ge470.4/0.5-60=880.8$ N per m/s, a loop gain of $880.8/60=14.68$.
 
-(b) At $h=1$ s the limit is 2,400.5 N per m/s, so yes: each second multiplies the error by $0.951229-8.1284\times10^{-4}\times880.8=0.2353$.
+(b) At $h=1$ s the limit is 2,400.5 N per m/s, so yes: each second multiplies the deviation from equilibrium by $0.951229-8.1284\times10^{-4}\times880.8=0.2353$.
 
-(c) With $a=e^{-h/20}$ and $b_h=(1-a)/60$, the limit $(1+a)/b_h=60\,(1+e^{-h/20})/(1-e^{-h/20})$ is $60\coth(h/40)$. It falls to 880.8 when $\coth(h/40)=14.68$, that is, $h=40\,\operatorname{artanh}(1/14.68)=2.729$ s. Sampled more slowly, the gain the specification needs makes the loop diverge.
+(c) With $a=e^{-h/20}$ and $b_h=(1-a)/60$, the limit $(1+a)/b_h=60\,(1+e^{-h/20})/(1-e^{-h/20})$ is $60\coth(h/40)$. It falls to 880.8 when $\coth(h/40)=14.68$, that is, $h=40\,\operatorname{artanh}(1/14.68)=2.729$ s. Thus $0<h<40\,\operatorname{artanh}(1/14.68)$ s. At the upper endpoint the multiplier equals $-1$, so the endpoint is excluded.
 ```check
 dg_ = 1200*Rational(98, 10)*Rational(4, 100)
 rounds(dg_, "470.4")
@@ -606,11 +606,11 @@ same(limit((Rational(392, 100) + Rational(1, 2)*Ls_)/(1 + Ls_), Ls_, oo), Ration
 
 ? The cruise control is sampled once a second with $k_p=3{,}000$ N per m/s. What happens after a disturbance?
 - [ ] It settles faster than at 600 N per m/s, with a smaller error
-- [x] It diverges: each second multiplies the error by about −1.49
+- [x] It diverges because each second multiplies the deviation from equilibrium by about −1.49
 - [ ] It settles, but oscillates on the way
 > The limit at $h=1$ s is $(1+a)/b_h=2{,}400.5$ N per m/s. In continuous time no limit exists; sampling creates one.
 
-? Which error can feedback not correct?
+? Which steady error persists as the proportional gain grows arbitrarily large in this continuous-time negative-feedback loop?
 - [ ] A disturbance it was not told about
 - [ ] An error of 20% in the plant's gain
 - [x] An error in its own sensor

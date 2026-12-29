@@ -28,7 +28,7 @@ A real input $\sin\omega t$ is the imaginary part of $e^{j\omega t}$. Since $A$,
 $$
 y_{\mathrm{ss}}(t)=|G(j\omega)|\sin(\omega t+\varphi).
 $$
-This is the **frequency response**. Its **gain** $|G(j\omega)|$ scales the amplitude and its **phase** $\varphi=\arg G(j\omega)$ shifts the sinusoid; a negative phase is a lag of $-\varphi/\omega$ seconds. The frequency itself never changes: a linear system cannot make frequencies its input lacks. Only the transient depends on where the system started.
+This is the **frequency response**. Its **gain** $|G(j\omega)|$ scales the amplitude and its **phase** $\varphi=\arg G(j\omega)$ shifts the sinusoid; a negative phase is a lag of $-\varphi/\omega$ seconds. In steady state a linear **time-invariant** system contributes no new frequencies. A time-varying gain can, even in a linear system. Only the transient depends on where the system started.
 
 ::: example A CPU's temperature under a periodic load
 The CPU package of `thermal()` obeys $C_{\mathrm{th}}\dot T=P-T/R$, with $T$ its temperature above ambient, $R=0.3$ K/W and $C_{\mathrm{th}}=50$ J/K, so $G(s)=R/(RC_{\mathrm{th}}s+1)=0.3/(15s+1)$ kelvin per watt. A job alternates its load so that the power is $P(t)=40+20\sin(2\pi t/60)$ W, with a period of 60 s. The constant part heats the package by $0.3\times40=12$ K. The swing has $\omega=2\pi/60=0.1047$ rad/s and $\omega RC_{\mathrm{th}}=\pi/2$, so $|G(j\omega)|=0.3/\sqrt{1+\pi^2/4}=0.1611$ K/W: the temperature swings by ±3.22 K, not the ±6 K that a slow swing of ±20 W would give. The phase is $-\arctan(\pi/2)=-57.52°$, so the hottest moment comes 9.59 s after the power's peak. The package's heat capacity smooths the load and delays it. The transient decays as $e^{-t/15}$: after 75 s, five time constants, a fraction $e^{-5}=0.0067$ of it remains.
@@ -180,9 +180,9 @@ The widget draws the Bode plot of $L(s)=Ke^{-s\tau}G(s)$ for a choice of $G$, be
 
 ## Bandwidth and the Fourier view {#bandwidth}
 
-The **bandwidth** $\omega_{bw}$ of a system is the frequency at which its gain has fallen to $1/\sqrt2$ of its value at zero frequency, 3.01 dB down, where the power of a sinusoid is halved. Below it the system follows its input; above it, it filters the input out. For a closed loop $T=L/(1+L)$ it says how fast the loop follows its reference. A first-order system $1/(\tau s+1)$ has $\omega_{bw}=1/\tau$ exactly, and its 10–90% rise time is $\tau\ln9=2.197\tau$, so $t_r\,\omega_{bw}=\ln9$ whatever $\tau$ is. For the CPU package $\omega_{bw}=1/15=0.0667$ rad/s, and the rise time is 33.0 s. python-control's `bandwidth` looks for a drop of exactly 3 dB, a factor of $10^{-3/20}=0.70795$ rather than $1/\sqrt2=0.70711$, so for the same model it returns 0.06651 rad/s, 0.24% lower. Either is a bandwidth; say which one you mean.
+For the low-pass systems here, **bandwidth** $\omega_{bw}$ is the first positive frequency at which its gain has fallen to $1/\sqrt2$ of its value at zero frequency, 3.01 dB down, corresponding to half the power gain at DC. The attenuation is gradual, so a sinusoid just above this frequency still produces an appreciable output. For a closed loop $T=L/(1+L)$ it says how fast the loop follows its reference. A first-order system $1/(\tau s+1)$ has $\omega_{bw}=1/\tau$ exactly, and its 10–90% rise time is $\tau\ln9=2.197\tau$, so $t_r\,\omega_{bw}=\ln9$ whatever $\tau$ is. For the CPU package $\omega_{bw}=1/15=0.0667$ rad/s, and the rise time is 33.0 s. python-control's `bandwidth` looks for a drop of exactly 3 dB, a factor of $10^{-3/20}=0.70795$ rather than $1/\sqrt2=0.70711$, so for the same model it returns 0.06651 rad/s, 0.24% lower. Either is a bandwidth; say which one you mean.
 
-The second-order reference is the closed loop of $L(s)=4/(s(s+1.2))$: $T=L/(1+L)=4/(s^2+1.2s+4)$. Its bandwidth is 2.907 rad/s and its simulated rise time 0.661 s, so $t_r\,\omega_{bw}=1.92$, close to the first-order value. The loop's gain crossover, where $|L|=1$, is at 1.829 rad/s, and the bandwidth is 1.59 times that. The two are close, which is why designers set a loop's speed through its crossover, as Module 6 does when it bounds a loop with a delay. The same loop shows what feedback can filter. A disturbance added at the output reaches it multiplied by $S=1/(1+L)$ (Module 6 derives this), and here $|S(j\omega)|<1$ only below $\sqrt2=1.414$ rad/s. Disturbances slower than that are reduced; faster ones are amplified, by up to 1.995 near 2.15 rad/s, before $|S|$ returns to 1. Feedback rejects only what is slower than the loop.
+The second-order reference is the closed loop of $L(s)=4/(s(s+1.2))$: $T=L/(1+L)=4/(s^2+1.2s+4)$. Its bandwidth is 2.907 rad/s and its simulated rise time 0.661 s, so $t_r\,\omega_{bw}=1.92$, close to the first-order value. The loop's gain crossover, where $|L|=1$, is at 1.829 rad/s, and the bandwidth is 1.59 times that. The two are close, which is why designers set a loop's speed through its crossover, as Module 6 does when it bounds a loop with a delay. The same loop shows what feedback can filter. A disturbance added at the output reaches it multiplied by $S=1/(1+L)$ (Module 6 derives this), and here $|S(j\omega)|<1$ only below $\sqrt2=1.414$ rad/s. Disturbances slower than that are reduced; faster ones are amplified, by up to 1.995 near 2.15 rad/s, before $|S|$ returns to 1. In this example disturbance rejection ends well below the tracking bandwidth.
 ```check
 rounds(1/sqrt(2), "0.70711")
 rounds(10**(-Rational(3, 20)), "0.70795")
@@ -619,7 +619,7 @@ rounds(atan(wgc_a/z_a)*180/pi, "65.16")
 ::::
 
 :::: exercise Resonance and bandwidth of a second-order system {#ex-5-3} ★★★
-For $G(s)=\omega_n^2/(s^2+2\zeta\omega_ns+\omega_n^2)$, find the frequency of the largest gain, the largest gain, and the bandwidth, as formulas in $\zeta$ and $\omega_n$. Evaluate them for the second-order reference, $\zeta=0.3$ and $\omega_n=2$ rad/s. For which damping ratios is there no peak at all?
+Take $\zeta>0$ and $\omega_n>0$. For $G(s)=\omega_n^2/(s^2+2\zeta\omega_ns+\omega_n^2)$, find the frequency of the largest gain, the largest gain, and the bandwidth, as formulas in $\zeta$ and $\omega_n$. Evaluate them for the second-order reference, $\zeta=0.3$ and $\omega_n=2$ rad/s. For which damping ratios is there no peak at all?
 ::: solution
 $|G(j\omega)|^2=\omega_n^4/D(\omega^2)$ with $D(x)=(\omega_n^2-x)^2+4\zeta^2\omega_n^2x$. The gain is largest where $D$ is smallest: $D'(x)=-2(\omega_n^2-x)+4\zeta^2\omega_n^2=0$ at $x=\omega_n^2(1-2\zeta^2)$, so
 $$
@@ -661,21 +661,21 @@ same(expand((1 - 2*zz**2)**2 + 1), expand(4*zz**4 - 4*zz**2 + 2))
 ## Check yourself {#quiz}
 
 ```quiz
-? A stable system has $G(j0.5)=0.2\,e^{-j\pi/3}$. It is driven by $3\sin(0.5t)$. Once the transient has died away, what is the output?
+? A stable linear time-invariant system has $G(j0.5)=0.2\,e^{-j\pi/3}$. It is driven by $3\sin(0.5t)$. Once the transient has died away, what is the output?
 - [x] $0.6\sin(0.5t-\pi/3)$, a sinusoid that lags the input by 2.09 s
 - [ ] $0.6\sin(0.5t)$, followed after 60 s by a phase jump
 - [ ] A sum of sinusoids at 0.5 rad/s and its harmonics
-> The gain multiplies the amplitude by 0.2 and the phase shifts the sinusoid by $-\pi/3$, a lag of $(\pi/3)/0.5$ seconds. A linear system makes no new frequencies.
+> The gain multiplies the amplitude by 0.2 and the phase shifts the sinusoid by $-\pi/3$, a lag of $(\pi/3)/0.5$ seconds. A linear time-invariant system in steady state makes no new frequencies.
 
-? At the corner frequency of a single real pole, how far is the exact Bode curve from the straight-line sketch?
+? At the corner frequency of the pole factor $1/(1+s/p)$ with $p>0$, how far is the exact Bode curve from the straight-line sketch?
 - [x] 3.01 dB below the sketch, with phase −45°
 - [ ] On the sketch, with phase −90°
 - [ ] 6.02 dB below the sketch, with phase −45°
 > $|1/(1+j)|=1/\sqrt2$, which is −3.01 dB, and $\arg 1/(1+j)=-45°$. At a triple corner the errors add up to 9.03 dB.
 
-? Why does one complex function, $G(j\omega)$, give a linear system's response to any input?
+? Why does $G(j\omega)$ determine the zero-state response of a stable linear time-invariant system to an absolutely integrable input?
 - [ ] Because every input of interest is a sinusoid
 - [x] Because the output is the convolution of the input with the impulse response, whose Fourier transform is $G(j\omega)$, so each frequency of the input is scaled and shifted on its own
 - [ ] Because the poles of a stable system lie on the imaginary axis
-> Complex exponentials are eigenfunctions of every convolution: $Y(j\omega)=G(j\omega)U(j\omega)$.
+> The Fourier transform turns convolution into multiplication, $Y(j\omega)=G(j\omega)U(j\omega)$. A nonzero initial state could contribute a separate transient.
 ```

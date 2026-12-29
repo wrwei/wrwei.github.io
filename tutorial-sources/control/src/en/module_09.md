@@ -47,7 +47,7 @@ P={}&Q+A^\top PA\\
 &-A^\top PB(R+B^\top PB)^{-1}B^\top PA,
 \end{aligned}
 $$
-and the gain becomes a constant $K$: the infinite-horizon LQR. Reinforcement learning proved its convergence by a contraction with factor $\gamma<1$ ([Module 3](../rl/module_03_EN.html#contraction)); here there is no discount, and what makes the recursion converge instead is that the plant can be stabilised, $(A,B)$ **stabilisable**, and that every unstable motion shows up in the cost, $(A,Q^{1/2})$ **detectable**. Then the fixed point is the one positive semidefinite $P$ whose gain puts every eigenvalue of $A-BK$ inside the unit circle. SciPy's `solve_discrete_are` does not iterate: by its documentation, it finds the stable invariant subspace of a matrix pencil with a QZ decomposition, and `loops.dlqr` calls it.
+and the gain becomes a constant $K$: the infinite-horizon LQR. Reinforcement learning proved its convergence by a contraction with factor $\gamma<1$ ([Module 3](../rl/module_03_EN.html#contraction)); here there is no discount, and what makes the recursion converge instead is that the plant can be stabilised, $(A,B)$ **stabilisable**, and that every nondecaying mode of $A$, including one with $\lvert\lambda\rvert=1$, shows up in the state cost, $(A,Q^{1/2})$ **detectable**. Then the fixed point is the one positive semidefinite $P$ whose gain puts every eigenvalue of $A-BK$ inside the unit circle. SciPy's `solve_discrete_are` does not iterate: by its documentation, it finds the stable invariant subspace of a matrix pencil with a QZ decomposition, and `loops.dlqr` calls it.
 
 In continuous time, with $\dot x=Ax+Bu$ and the cost $\int_0^\infty(x^\top Qx+u^\top Ru)\,dt$, apply the same argument to a short interval $dt$: the cost-to-go is the cost of the interval, $(x^\top Qx+u^\top Ru)\,dt$, plus the cost-to-go from $x+\dot x\,dt$. With $V(x)=x^\top Px$ and $V(x+\dot x\,dt)\approx V(x)+2x^\top P\dot x\,dt$, cancelling $V(x)$ and dividing by $dt$ leaves
 $$
@@ -57,7 +57,7 @@ The gradient in $u$, $2Ru+2B^\top Px$, vanishes at $u=-Kx$ with $K=R^{-1}B^\top 
 $$
 A^\top P+PA-PBR^{-1}B^\top P+Q=0 .
 $$
-python-control's `lqr` and `dlqr` return $K$, $P$ and the closed-loop eigenvalues; without the optional Slycot library, which is not installed here, both call SciPy's solvers, as `loops.lqr` and `loops.dlqr` do. Scaling $Q$ and $R$ together changes nothing, since the inputs that minimise $J$ also minimise $\rho J$: only their ratio matters.
+python-control's `lqr` and `dlqr` return $K$, $P$ and the closed-loop eigenvalues; without the optional Slycot library, which is not installed here, both call SciPy's solvers, as `loops.lqr` and `loops.dlqr` do. Multiplying $Q$ and $R$ by the same $\rho>0$ keeps $K$ and the closed-loop poles unchanged, since the inputs that minimise $J$ also minimise $\rho J$. Both $P$ and the optimal cost scale by $\rho$.
 
 ::: example Value iteration to the golden ratio
 Take the scalar integrator $x_{k+1}=x_k+u_k$ with $Q=R=Q_f=1$. Then $K=p/(1+p)$ and a sweep is $p\leftarrow1+p-p^2/(1+p)=(1+2p)/(1+p)$. From $p=1$ the sweeps give $3/2$, $8/5$, $21/13$, $55/34$, $144/89$: ratios of Fibonacci numbers, $F_{2k+2}/F_{2k+1}$. The fixed point solves $p(1+p)=1+2p$, that is $p^2-p-1=0$, so $p=\varphi=(1+\sqrt5)/2=1.618$, the golden ratio. The gain is $K=\varphi/(1+\varphi)=1/\varphi=0.618$, because $1+\varphi=\varphi^2$, and the closed loop is $x_{k+1}=(1-1/\varphi)x_k=x_k/\varphi^2=0.382\,x_k$. Each sweep shrinks the error of $p$ by about $1/\varphi^4=0.146$, the square of that pole: after five sweeps $p=1.617978$, $5.6\times10^{-5}$ below $\varphi$, and the last sweep cut the error by 0.146.
@@ -692,8 +692,8 @@ holds(Rational(6421, 100) > 60 and Rational(6125, 100) > 60)
 > $P_k=Q+A^\top P_{k+1}(A-BK_k)$ is value iteration: the optimal cost of $N-k$ steps is a quadratic form, so one matrix holds it.
 
 ? Continuous-time LQR with one input and the full state fed back guarantees what at the plant input?
-- [x] $|1+L(j\omega)|\ge1$, so a phase margin of at least 60° and a gain margin from 1/2 to infinity
-- [ ] A delay margin of at least 60° divided by the crossover frequency, whatever the weights
+- [x] $|1+L(j\omega)|\ge1$, so a phase margin of at least 60° and stability for every input gain factor $m>1/2$
+- [ ] A delay margin of at least 60 ms for all plants and weights
 - [ ] The same margins with a Kalman filter in the loop
 > The return difference equality gives the disc around $-1$; the delay margin depends on the crossover, and an estimator removes the guarantee ([Module 10](module_10_EN.html#lqg)).
 

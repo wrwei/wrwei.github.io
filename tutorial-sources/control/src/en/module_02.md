@@ -588,7 +588,7 @@ The exact step and Euler's agree at $h=1$ s and part beyond: at $h=20$ s Euler's
 ## Exercises {#exercises}
 
 :::: exercise The processor after a power step {#ex-2-1} ★
-The processor ($\tau=15$ s, $R=0.3$ K/W) is at rest when its power steps up by 100 W. (a) What is its final temperature rise, its rise after 10 s, and when is it within 2% of the final value? (b) A firmware loop predicts the temperature with Euler's method every 20 s. What does it predict after 20, 40 and 60 s, and what are the true values? (c) What is the longest Euler step that is stable, and the longest that does not alternate?
+The processor ($\tau=15$ s, $R=0.3$ K/W) is at rest when its power steps up by 100 W. (a) What is its final temperature rise, its rise after 10 s, and when is it within 2% of the final value? (b) A firmware loop predicts the temperature with Euler's method every 20 s. What does it predict after 20, 40 and 60 s, and what are the true values? (c) Which Euler steps give decay, and which give decay without alternation?
 ::: solution
 (a) $0.3\times100=30$ K. After 10 s, $30\,(1-e^{-10/15})=14.60$ K. Within 2% after $15\ln50=58.68$ s.
 
@@ -645,11 +645,11 @@ same(Rational(2, 100)*Rational(5, 100), Rational(1, 1000))
 ::::
 
 :::: exercise A fast mode that limits Euler {#ex-2-3} ★★★
-(a) Show that Euler's step for $\dot x=Ax$, $x_{k+1}=(I+hA)\,x_k$, multiplies each mode of $A$ by $1+h\lambda_i$ where the exact step multiplies it by $e^{\lambda_ih}$, and conclude that for real negative eigenvalues Euler's step is stable if and only if $h<2/|\lambda_i|$ for every $i$. (b) For the DC motor, find the longest stable Euler step, and compare it with the time constant that governs the response. Compare Euler's factors with the exact ones at $h=0.1$ s. (c) How short must $h$ be for Euler's factor for the slow mode to be within 1% of the exact one?
+(a) Assume $A$ has a basis of real eigenvectors and $h>0$. Show that Euler's step for $\dot x=Ax$, $x_{k+1}=(I+hA)\,x_k$, multiplies each mode of $A$ by $1+h\lambda_i$ where the exact step multiplies it by $e^{\lambda_ih}$, and conclude that for real negative eigenvalues Euler's step is stable if and only if $h<2/|\lambda_i|$ for every $i$. (b) For the DC motor, find the upper limit on a stable Euler step, and compare it with the time constant that governs the response. Compare Euler's factors with the exact ones at $h=0.1$ s. (c) How short must $h$ be for Euler's factor for the slow mode to be within 1% of the exact one?
 ::: solution
 (a) With $A=V\Lambda V^{-1}$, $I+hA=V(I+h\Lambda)V^{-1}$, so $(I+hA)^k=V(I+h\Lambda)^kV^{-1}$: in eigenvector coordinates each mode is multiplied by $1+h\lambda_i$ at every step, while $e^{Ah}=Ve^{\Lambda h}V^{-1}$ multiplies it by $e^{\lambda_ih}$. A mode with $\lambda_i<0$ decays under Euler's step if and only if $|1+h\lambda_i|<1$, that is $0<h<2/|\lambda_i|$; all modes decay if this holds for the largest $|\lambda_i|$.
 
-(b) The fast mode, $\lambda=-9.9975$, sets the limit: $h<2/9.9975=0.2001$ s. The response is governed by the slow mode, with time constant 0.4994 s, and settles in 2.066 s, yet the fast mode, which has all but vanished after half a second, forces Euler's step below 0.2 s. A model whose modes have very different speeds is called **stiff**. At $h=0.1$ s, Euler's factors are 0.7997 for the slow mode against an exact 0.8185, and 0.0003 for the fast mode against 0.3680. The exact step of `c2d_zoh` has no such limit.
+(b) The fast mode, $\lambda=-9.9975$, sets the limit: $h<2/9.9975=0.2001$ s. The response is governed by the slow mode, with time constant 0.4994 s, and settles in 2.066 s, yet the fast mode, which has all but vanished after half a second, sets the step limit near 0.2 s. In fact $h=0.2$ s still works, just inside the boundary. If fast decaying modes force an explicit method to take much shorter steps than accuracy on the slow response requires, the problem is **stiff**. At $h=0.1$ s, Euler's factors are 0.7997 for the slow mode against an exact 0.8185, and 0.0003 for the fast mode against 0.3680. The exact step of `c2d_zoh` has no such limit.
 
 (c) With $s=|\lambda|h$, the relative error of Euler's factor is $\big(e^{-s}-(1-s)\big)/e^{-s}=1-(1-s)\,e^{s}$, which reaches 1% at $s=0.1352$, so $h\le0.1352/2.0025=0.0675$ s: about a seventh of the slow time constant, for 1% per step.
 ```check
@@ -676,13 +676,13 @@ rounds((-1/ls_)/(s3_/(-ls_)), "7.4")
 ## Check yourself {#quiz}
 
 ```quiz
-? A first-order system with time constant 15 s receives a step input. What fraction of its final change has it made after 15 s?
+? A system $15\dot y+y=u$ receives a step input from rest. What fraction of its final change has it made after 15 s?
 - [ ] 50%
 - [x] 63.2%
 - [ ] 90%
 > $1-e^{-1}=0.632$. It reaches 90% at $\tau\ln10=2.30\,\tau$ and stays within 2% from $\tau\ln50=3.91\,\tau$.
 
-? Two second-order systems have $\zeta=0.3$; one has $\omega_n=2$ rad/s and the other 20 rad/s. How do their step responses compare?
+? Two standard second-order systems without zeros have $\zeta=0.3$; one has $\omega_n=2$ rad/s and the other 20 rad/s. How do their unit-step responses from rest compare?
 - [x] The same overshoot, 37.23%; the faster one peaks ten times sooner, at 0.165 s
 - [ ] The faster one overshoots ten times less
 - [ ] The faster one overshoots more, because it moves faster

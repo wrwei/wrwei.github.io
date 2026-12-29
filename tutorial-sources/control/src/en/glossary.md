@@ -46,7 +46,7 @@ lead: Look up the terms used in the lessons.
 | Stable | Every pole in the open left half-plane: every mode decays, and bounded inputs give bounded outputs. |
 | Marginally stable | No pole in the right half-plane and some on the imaginary axis, each of them simple, so that their modes neither grow nor decay; a repeated pole on the axis makes the system unstable. |
 | DC gain | $G(0)$, the steady output per unit of constant input of a stable system; Module 2's steady-state gain. |
-| Final-value theorem | $\lim_{t\to\infty}y(t)=\lim_{s\to0}sY(s)$, true only when every pole of $sY(s)$ has a negative real part. |
+| Final-value theorem | $\lim_{t\to\infty}y(t)=\lim_{s\to0}sY(s)$, for strictly proper rational $Y(s)$ exactly when every pole of $sY(s)$ has a negative real part. |
 | Closed-loop poles | The roots of $1+L(s)=0$; they decide whether a loop is stable. |
 | Routh array | A table built from a polynomial's coefficients; when its first column has no zero, the column's sign changes count the roots in the right half-plane. |
 | PID controller | A controller whose output is $k_pe+k_i\int e\,dt+k_d\,de/dt$, often with the derivative taken of $-y$ instead of $e$. |
@@ -85,11 +85,11 @@ lead: Look up the terms used in the lessons.
 | Nyquist contour | Up the imaginary axis and back round a large half-circle through the right half-plane: a clockwise curve enclosing it. |
 | Nyquist plot | The curve $L(j\omega)$ in the complex plane; usually drawn for $\omega>0$, the negative frequencies giving its mirror image. |
 | Nyquist criterion | $Z=N+P$: closed-loop poles in the right half-plane equal the clockwise encirclements of −1 plus the open-loop poles there. |
-| Gain margin | The factor by which the loop gain can grow before the closed loop goes unstable, $1/\lvert L\rvert$ where the phase is −180°. |
+| Gain margin | A critical gain factor, possibly below one, $1/\lvert L\rvert$ where the phase is −180°. |
 | Phase margin | The extra phase lag the loop can take, $180°+\arg L$ where $\lvert L\rvert=1$. |
 | Phase crossover frequency | $\omega_{pc}$, where $\arg L=-180°$; python-control's `margin` calls it `wcg`. |
 | Gain crossover frequency | $\omega_{gc}$, where $\lvert L\rvert=1$; python-control's `margin` calls it `wcp`. |
-| Delay margin | The largest delay a loop survives, $\varphi_m/\omega_{gc}$ with $\varphi_m$ in radians. |
+| Delay margin | The delay at which a stable loop first loses stability. For a single gain crossover this is $\varphi_m/\omega_{gc}$ with $\varphi_m$ in radians. |
 | Sensitivity function | $S=1/(1+L)$, the factor by which feedback changes an output disturbance and a relative error in the plant. |
 | Complementary sensitivity function | $T=L/(1+L)$, the gain from reference and from sensor noise to the output; $1/\lvert T\rvert$ bounds the relative model error the loop tolerates. |
 | Peak sensitivity | $M_s=\max_\omega\lvert S(j\omega)\rvert$, the inverse of the shortest distance from the Nyquist plot to −1; python-control's `sm` is $1/M_s$. |
@@ -105,14 +105,14 @@ lead: Look up the terms used in the lessons.
 | Prewarping | Adjusting a continuous design so that the bilinear map's bent frequency axis lands one chosen frequency exactly. |
 | Nyquist frequency | $\pi/h$, half the sampling frequency $2\pi/h$; only frequencies below it can be told apart from samples. |
 | Alias | A component above the Nyquist frequency that appears in the samples as a slower one, as a 20 s burst read every 15 s appears as a 60 s wave. |
-| Deadbeat | Reaching the target in a finite number of samples: every discrete pole at $z=0$. Kubernetes' ratio rule is deadbeat when its metric is current. |
+| Deadbeat | Reaching the target in a finite number of samples: every discrete pole at $z=0$. The ideal ratio rule has this property for constant load with a current inverse-replica metric, continuous counts and no limits or tolerance band. |
 | Dead zone | A band of error inside which a controller does nothing; Kubernetes' tolerance of ±0.1 on the ratio of metric to target. |
 | Rate limit | A bound on how fast a controller's output may change; Kubernetes' scale-up cap of $\max(2\times\text{current},4)$ replicas per sync. |
 | Stabilisation window | Kubernetes' scale-down rule: the replica count may fall only to the largest recommendation of the last 300 s, a running maximum that delays decreases without limiting their size. |
 | State feedback | A control law $u=-Kx$ that uses the whole state; the closed loop is $\dot x=(A-BK)x$. |
 | Controllable | The input can take the state from any point to any other in finite time; $\operatorname{rank}W_c=n$. |
 | Controllability matrix | $W_c=\begin{bmatrix}B&AB&\cdots&A^{n-1}B\end{bmatrix}$, whose columns span every state the input can reach. |
-| Controllability Gramian | $W=\int_0^\infty e^{At}BB^{\mathsf T}e^{A^{\mathsf T}t}dt$ of a stable system; $x^{\mathsf T}W^{-1}x$ is the least input energy that reaches $x$ from rest. |
+| Controllability Gramian | $W=\int_0^\infty e^{At}BB^{\mathsf T}e^{A^{\mathsf T}t}dt$ of a stable system. For a controllable pair the minimum energy to reach $x$ from rest approaches $x^{\mathsf T}W^{-1}x$ as the horizon grows. |
 | Observable | The initial state can be worked out from the output and the known input over a finite time; $\operatorname{rank}W_o=n$. |
 | Observability matrix | $W_o$, the rows $C,CA,\dots,CA^{n-1}$ stacked, which map the state to the output and its derivatives. |
 | Duality | Observability of $(A,C)$ is controllability of $(A^{\mathsf T},C^{\mathsf T})$, so an observer gain is designed as a state-feedback gain. |
@@ -132,8 +132,8 @@ lead: Look up the terms used in the lessons.
 | Riccati recursion | The backward update $P_k=Q+A^\top P_{k+1}(A-BK_k)$ that dynamic programming gives for LQR: value iteration with quadratic values. |
 | Discrete algebraic Riccati equation (DARE) | The fixed point of the Riccati recursion, whose solution gives the infinite-horizon discrete LQR gain. |
 | Continuous algebraic Riccati equation (CARE) | $A^\top P+PA-PBR^{-1}B^\top P+Q=0$, whose solution gives the continuous LQR gain $K=R^{-1}B^\top P$. |
-| Stabilisable | Every unstable mode of $A$ can be moved by the input; needed for an LQR gain that stabilises. |
-| Detectable | Every unstable mode of $A$ shows up in the output or, for LQR, in the cost $x^\top Qx$; needed for the Riccati recursion to converge to a stabilising solution. |
+| Stabilisable | Every nondecaying mode of $A$ can be moved by the input; needed for an LQR gain that stabilises. |
+| Detectable | Every nondecaying mode of $A$ shows up in the output or, for LQR, in the cost $x^\top Qx$; a standard hypothesis for convergence of the Riccati recursion. |
 | Bryson's rule | A rule of thumb that scales each weight by the largest tolerable value of its variable, $Q_{ii}=1/x_{i,\max}^2$, $R_{jj}=1/u_{j,\max}^2$. |
 | Lyapunov function | A function of the state that is zero at the equilibrium, positive elsewhere, and never increases along trajectories; LQR's cost-to-go is one for its closed loop. |
 | Loop broken at the plant input | The loop seen from where the control signal enters the plant, $L(s)=K(sI-A)^{-1}B$ for state feedback; LQR's margin guarantees are stated there. |

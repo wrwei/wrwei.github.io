@@ -26,7 +26,7 @@ Tuning rules and many products write the same controller in the **standard form*
 
 **Proportional.** The proportional term pushes in proportion to the present error. On its own it leaves an error whenever the plant has a finite DC gain: [Module 3](module_03_EN.html#routh)'s cruise controller with $k_p=540$ settled 10% short, because a constant force needs a constant error to produce it. A stable loop under a unit step leaves the error $S(0)=1/(1+L(0))$. A larger $k_p$ shrinks that error, makes the loop faster and drives the actuator harder, but never removes the error (Exercise 4.1).
 
-**Integral.** The integral term adds up the past error, and the argument that it removes the error is short. If the loop settles, every signal in it becomes constant, the integral included; an integral stays constant only if what it integrates is zero; so the error is zero. That holds whatever the plant's gain, for steps in the reference and for constant disturbances, provided the closed loop is stable. The price is a pole at $s=0$ in the controller, and integral action without enough damping makes a loop oscillate: Module 1's autoscaler, all integral, oscillates for every $k_i$.
+**Integral.** The integral term adds up the past error, and the argument that it removes the error is short. Assume the error and the integrator state both settle, with $\dot I=k_i e$ and $k_i>0$. If $e$ tended to a nonzero limit, $\dot I$ would eventually keep one sign and stay away from zero, contradicting convergence of $I$. So the steady error vanishes. This covers steps in the reference and constant disturbances in an internally stable linear loop. A saturated actuator with a frozen integral can leave a persistent error. The price is a pole at $s=0$ in the controller, and integral action without enough damping makes a loop oscillate: Module 1's autoscaler, all integral, oscillates in continuous time for every $k_i>0$.
 
 **Derivative.** The derivative term reacts to how fast the error changes, which anticipates where it is heading and adds damping. For a plant $1/(s^2+a_1s+a_0)$ and $C=k_p+k_ds$, the closed-loop polynomial is $s^2+(a_1+k_d)s+(a_0+k_p)$: $k_d$ adds to the very coefficient that damping sets. Its weakness is noise, since a derivative amplifies fast changes, so it is always filtered in practice (next section).
 
@@ -38,7 +38,7 @@ Tuning rules and many products write the same controller in the **standard form*
 | 1 | 0 | $1/\lim_{s\to0}sL(s)$ |
 | 2 | 0 | 0 |
 
-A disturbance that enters at the plant's input is different: only the integrators in the controller, between the error and the disturbance, remove its effect, not those in the plant after it.
+For a disturbance added at the plant input, $Y/D=P/(1+PC)$. With a nonzero finite plant DC gain, or an integrating plant, this ratio tends to zero at DC if the controller integrates the error and the closed loop is internally stable. An integrator in the plant alone leaves $Y/D\to1/C(0)$ for $0<\lvert C(0)\rvert<\infty$.
 ```check
 L0_ = symbols('L_0', positive=True)
 Kv_ = symbols('K_v', positive=True)
@@ -182,7 +182,7 @@ Five decisions are written into it.
 
 1. **A fixed period.** The terms $k_ihe$ and $k_d(y_k-y_{k-1})/h$ assume the loop runs every $h$ seconds. A loop that runs late integrates too little and differentiates too much; keep the period fixed, or use the measured interval.
 2. **When the integral is updated.** `PID` adds $k_ihe$ after computing the output, so the output at step $k$ uses the errors up to step $k-1$; the incremental form of the autoscaler includes the current error. While $h$ is small against the loop's time scale the difference does not matter. The autoscaler samples once a second against $\omega_n=0.447$ rad/s, and there it does. With the integral alone, the incremental form's eigenvalues have modulus 1 and `PID`'s 1.0954, so with `PID` the oscillation grows by 9.5% every second; with $k_p=0.0626$ the moduli are 0.6115 and 0.7576. The two orderings differ by exactly $hk_i$ of proportional gain: the incremental form with $k_p$ is `PID` with $k_p+hk_i$ (Exercise 4.3), so pass that to `PID` to reproduce it. Sampling more slowly costs more. With these gains the incremental form is unstable for any $h$ above 2.33 s, where an eigenvalue reaches $-1$ and the replica count alternates from sample to sample; Kubernetes' autoscaler runs every 15 s (`config/v1alpha1/defaults.go` in its `pkg/controller/podautoscaler`). Module 7 designs sampled loops exactly.
-3. **Saturation and windup.** Every actuator has limits: an engine's force, a replica cap, a CPU's power budget. While the output is clipped the loop is effectively open, but a plain integral keeps adding the error. When the output comes back inside its limits, that stored integral can only be undone by an error of the opposite sign, which means overshoot. This is **integral windup**. **Clamping**, also called conditional integration, is the simplest cure: freeze the integral while the output is saturated and the error pushes it further into saturation. `PID` clamps unless `anti_windup=False`. Its test assumes that more output raises the measurement. For a loop that acts the other way, such as replicas against a queue, negate the reference and the measurement ($r=-20$, $y=-q$), not the gains: with negative gains the clamp freezes the integral exactly when it should unwind, and a capped autoscaler stays at its cap. Another common cure, back-calculation, bleeds the integral by the amount the output was clipped.
+3. **Saturation and windup.** Every actuator has limits: an engine's force, a replica cap, a CPU's power budget. While the output is clipped the loop is effectively open, but a plain integral keeps adding the error. If the integral builds up beyond the value needed to hold the new target, reaching equilibrium requires an error of the opposite sign. For an upward step that means overshoot. This is **integral windup**. **Clamping**, also called conditional integration, is the simplest cure: freeze the integral while the output is saturated and the error pushes it further into saturation. `PID` clamps unless `anti_windup=False`. Its test assumes that more output raises the measurement. For a loop that acts the other way, such as replicas against a queue, negate the reference and the measurement ($r=-20$, $y=-q$), not the gains: with negative gains the clamp freezes the integral exactly when it should unwind, and a capped autoscaler stays at its cap. Another common cure, back-calculation, bleeds the integral by the amount the output was clipped.
 4. **Derivative kick.** A derivative of the error turns a step in the reference into an impulse; in discrete time, a spike of $k_d\Delta r/h$ in the output for one sample. Since $de/dt=-dy/dt$ whenever $r$ is constant, a derivative on the measurement, $-k_d\,dy/dt$, responds to disturbances exactly as before and ignores reference steps. `PID` does this.
 5. **A derivative filter.** Measurement noise of standard deviation $\sigma$ makes the difference $(y_k-y_{k-1})/h$ vary with standard deviation $\sqrt2\,\sigma/h$. A first-order filter, $k_ds/(T_fs+1)$, caps the derivative's gain at high frequencies at $k_d/T_f$. Discretised with a backward difference, it is `PID`'s update $D\leftarrow\big(T_fD-k_d(y_k-y_{k-1})\big)/(T_f+h)$.
 ```check
@@ -863,13 +863,13 @@ same(M_.subs(kpq_, kpq_ + hq_*kiq_), Mi_)
 ## Check yourself {#quiz}
 
 ```quiz
-? Why does a PI controller in a stable loop leave no steady-state error after a step in the reference?
+? Why does an unsaturated PI controller in a stable loop leave no steady-state error after a step in the reference?
 - [x] Once the loop settles the integral is constant, which needs its input, the error, to be zero
 - [ ] Its proportional gain cancels the plant's DC gain
 - [ ] The derivative of a constant reference is zero
-> The argument needs only that the loop settles. The cruise controller ($k_p=780$, $k_i=300$) has $T(0)=1$; with $k_p=540$ alone it settles 10% short.
+> The loop must settle with its integrator still active. The cruise controller ($k_p=780$, $k_i=300$) has $T(0)=1$; with $k_p=540$ alone it settles 10% short.
 
-? A PI controller's output stays at its limit for 12 s while the error stays positive. Without anti-windup, what happens when the output comes back inside its limits?
+? Following a step up in speed, a PI controller at its upper limit accumulates more integral action than the new target needs. Without anti-windup, what must happen for the speed to settle at the target?
 - [ ] Nothing: saturation only delays the response
 - [x] The integral it stored must be undone by an error of the opposite sign, so the output overshoots
 - [ ] The loop settles with a steady-state error
