@@ -12,7 +12,7 @@ goals:
 
 ## 一步一步加噪声 {#forward}
 
-扩散模型从一个数据值 $x_0$ 出发，分 $T$ 个小步加入高斯噪声。给定一列介于 0 和 1 之间的调度值 $\beta_1,\dots,\beta_T$，第 $t$ 步为
+扩散模型从数据值 $x_0$ 出发，分 $T$ 个小步加入高斯噪声。选取满足 $0<\beta_t<1$ 的调度值，让各步噪声相互独立，也与 $x_0$ 独立。第 $t$ 步取
 $$
 x_t=\sqrt{1-\beta_t}\,x_{t-1}+\sqrt{\beta_t}\,\varepsilon_t,\qquad \varepsilon_t\sim\mathcal N(0,1)\ \text{相互独立}.
 $$
@@ -22,7 +22,7 @@ $$
 $$
 x_t=\sqrt{\bar\alpha_t}\,x_0+\sqrt{1-\bar\alpha_t}\,\varepsilon,\qquad \varepsilon\sim\mathcal N(0,1),
 $$
-因此可以直接从 $x_0$ 采样任意一步，不必逐步运行这条链。一旦 $\bar\alpha_t$ 接近零，无论数据是什么，$x_t$ 都接近 $\mathcal N(0,1)$。对向量，每个坐标都满足同样的关系。
+因此可以从 $x_0$ 直接采样任一时刻的值。要让整条轨迹保留时刻之间的依赖关系，就按原链逐步采样。固定 $x_0$ 时，随着 $\bar\alpha_t\to0$，分布趋于 $\mathcal N(0,1)$。在有限步时，还要检查残余信号 $\sqrt{\bar\alpha_t}\,x_0$ 是否足够小。对于各坐标分别加入独立高斯噪声的向量，可以逐坐标做同样的计算。
 
 ::: example 两步
 取 $\beta_1=0.1$，$\beta_2=0.2$，则 $\bar\alpha_2=0.9\times0.8=0.72$。从 $x_0=2$ 出发，$x_2$ 的均值为 $2\sqrt{0.72}\approx1.697$，方差为 $0.28$。
@@ -40,18 +40,22 @@ same((1 - Rational(1,5))*Rational(1,10) + Rational(1,5), 1 - ab)
 $$
 x_0=\frac{x_t-\sqrt{1-\bar\alpha_t}\,\varepsilon}{\sqrt{\bar\alpha_t}}.
 $$
-网络能看到 $x_t$ 和 $t$，所以噪声是唯一的未知量。因此训练一个网络 $\varepsilon_\theta(x_t,t)$ 来预测它，在前向规则生成的样本对上使用损失 $\lVert\varepsilon-\varepsilon_\theta(x_t,t)\rVert^2$，网络对数据的估计为 $\hat x_0=\big(x_t-\sqrt{1-\bar\alpha_t}\,\varepsilon_\theta\big)/\sqrt{\bar\alpha_t}$。在相差常数的意义下，[模块 9](module_09_ZH.html#elbo) 的证据下界对整条链取负后，是这类平方误差的加权和，每一步一项。这个损失去掉了这些权重，所以不再是一个界。
+给定 $x_t$ 和 $t$，$x_0$ 与 $\varepsilon$ 仍有多种可能的组合。训练时，带噪样本由我们生成，因此两者都已知。我们用损失 $\lVert\varepsilon-\varepsilon_\theta(x_t,t)\rVert^2$ 训练网络 $\varepsilon_\theta(x_t,t)$。代入预测值得到估计 $\hat x_0=\big(x_t-\sqrt{1-\bar\alpha_t}\,\varepsilon_\theta\big)/\sqrt{\bar\alpha_t}$。
 
-要退回一步，采样器需要在已知两端时 $x_{t-1}$ 的分布，即这一步的**后验**：
+若反向各步为方差固定的高斯分布，均值由下文的噪声估计得到，则[证据下界](module_09_ZH.html#elbo) 取负后的中间项（$t\ge2$）可化为加权的期望平方误差加上常数。整条链还包含 $t=1$ 时的重构项和末端的先验项。简单的不加权噪声损失可用来训练，一般不能保证它仍然给出一个界。
+
+先考虑训练样本，此时两端都已知。对 $t\ge2$，前一时刻的值服从以下**后验分布**
 $$
 q(x_{t-1}\mid x_t,x_0)=\mathcal N\big(\tilde\mu_t,\tilde\beta_t\big),\qquad
 \tilde\mu_t=\frac{\sqrt{\bar\alpha_{t-1}}\,\beta_t}{1-\bar\alpha_t}\,x_0+\frac{\sqrt{\alpha_t}\,(1-\bar\alpha_{t-1})}{1-\bar\alpha_t}\,x_t,\qquad
 \tilde\beta_t=\frac{1-\bar\alpha_{t-1}}{1-\bar\alpha_t}\,\beta_t,
 $$
-其中 $\bar\alpha_0=1$。由贝叶斯法则，$q(x_{t-1}\mid x_t,x_0)\propto q(x_t\mid x_{t-1})\,q(x_{t-1}\mid x_0)$；第一个因子不涉及 $x_0$，因为这条链是马尔可夫链。第二个因子的均值为 $\sqrt{\bar\alpha_{t-1}}\,x_0$，方差为 $1-\bar\alpha_{t-1}$。作为 $x_{t-1}$ 的函数，第一个因子是 $q(x_t\mid x_{t-1})\propto\exp\big(-\alpha_t(x_{t-1}-x_t/\sqrt{\alpha_t})^2/2\beta_t\big)$，即均值为 $x_t/\sqrt{\alpha_t}$、方差为 $\beta_t/\alpha_t$ 的高斯形状。两个密度相乘时，精度（方差的倒数）相加，均值是按精度加权的平均。采样时，用 $\hat x_0$ 代替未知的 $x_0$。
+其中 $\bar\alpha_0=1$。由贝叶斯法则，$q(x_{t-1}\mid x_t,x_0)\propto q(x_t\mid x_{t-1})\,q(x_{t-1}\mid x_0)$；第一个因子不涉及 $x_0$，因为这条链是马尔可夫链。第二个因子的均值为 $\sqrt{\bar\alpha_{t-1}}\,x_0$，方差为 $1-\bar\alpha_{t-1}$。作为 $x_{t-1}$ 的函数，第一个因子是 $q(x_t\mid x_{t-1})\propto\exp\big(-\alpha_t(x_{t-1}-x_t/\sqrt{\alpha_t})^2/(2\beta_t)\big)$，即均值为 $x_t/\sqrt{\alpha_t}$、方差为 $\beta_t/\alpha_t$ 的高斯形状。两个密度相乘时，精度（方差的倒数）相加，均值是按精度加权的平均。当 $t=1$ 时，后验的全部质量都集中在 $x_0$。
+
+采样器只知道 $x_t$ 和 $t$。它在均值公式里用 $\hat x_0$ 代替 $x_0$，再配上选定的反向方差。这个高斯模型是对反向转移的近似。按给定 $x_t$ 时 $x_0$ 的分布对训练后验求平均，一般会得到混合分布。
 
 ::: example 退回一步的数值
-沿用上面的调度，取 $x_0=2$，$x_2=1.5$。从 $x_0$ 看，$x_1$ 的均值为 $2\sqrt{0.9}\approx1.897$，方差为 $0.1$；从 $x_2$ 看，它的均值为 $1.5/\sqrt{0.8}\approx1.677$，方差为 $0.2/0.8$。两个精度分别为 $10$ 和 $4$，所以 $\tilde\beta_2=1/14\approx0.0714$；无论用公式还是用加权平均，都得到 $\tilde\mu_2\approx1.834$。
+沿用上面的调度，取 $x_0=2$，$x_2=1.5$。从 $x_0$ 看，$x_1$ 的均值为 $2\sqrt{0.9}\approx1.897$，方差为 $0.1$。把 $x_2$ 的似然视为 $x_1$ 的函数，可得到中心为 $1.5/\sqrt{0.8}\approx1.677$，方差为 $0.2/0.8$ 的高斯曲线。两个精度分别为 $10$ 和 $4$，所以 $\tilde\beta_2=1/14\approx0.0714$；无论用公式还是用加权平均，都得到 $\tilde\mu_2\approx1.834$。
 ```check
 bt = (1 - Rational(9,10))*Rational(1,5)/(1 - Rational(18,25))
 same(bt, Rational(1,14))
@@ -67,11 +71,16 @@ same(mt, (10*sqrt(Rational(9,10))*2 + 4*Rational(3,2)/sqrt(Rational(4,5)))/preci
 
 ## 同一个损失，从分数估计的角度看 {#score}
 
-一个密度的**分数**（score）是其对数对变量的梯度 $\nabla_x\ln p(x)$，它指向密度更高的方向。统计学也用 score 一词指对参数的梯度，[模块 12](module_12_ZH.html#log-derivative) 求的正是这种梯度；这里的梯度是对 $x$ 求的。对 $\mathcal N(\mu,\sigma^2)$，分数为 $-(x-\mu)/\sigma^2$。对前向分布 $q(x_t\mid x_0)=\mathcal N\big(\sqrt{\bar\alpha_t}\,x_0,\,1-\bar\alpha_t\big)$，代入 $x_t-\sqrt{\bar\alpha_t}\,x_0=\sqrt{1-\bar\alpha_t}\,\varepsilon$：
+一个密度的**分数**（score）是其对数对变量的梯度 $\nabla_x\ln p(x)$，梯度非零时，它指向局部密度增大的方向。统计学也用 score 一词指对参数的梯度，[模块 12](module_12_ZH.html#log-derivative) 求的正是这种梯度；这里的梯度是对 $x$ 求的。对 $\mathcal N(\mu,\sigma^2)$，分数为 $-(x-\mu)/\sigma^2$。对前向分布 $q(x_t\mid x_0)=\mathcal N\big(\sqrt{\bar\alpha_t}\,x_0,\,1-\bar\alpha_t\big)$，代入 $x_t-\sqrt{\bar\alpha_t}\,x_0=\sqrt{1-\bar\alpha_t}\,\varepsilon$：
 $$
 \nabla_{x_t}\ln q(x_t\mid x_0)=-\frac{\varepsilon}{\sqrt{1-\bar\alpha_t}}.
 $$
-因此，一个预测噪声的网络，相差因子 $-1/\sqrt{1-\bar\alpha_t}$，就是一个预测分数的网络。网络能看到 $x_t$，但看不到 $x_0$，所以它在平方误差下的最优预测，是它的目标在可能产生 $x_t$ 的那些 $x_0$ 上的平均。对 $p_t(x_t)=\int p(x_0)\,q(x_t\mid x_0)\,dx_0$ 求导可知，这个平均就是 $\nabla\ln p_t(x_t)$，即带噪数据的分数，也就是采样器从噪声走回数据时所沿的方向。
+固定 $t$ 时，平方误差下最优的噪声预测为 $\mathbb E[\varepsilon\mid x_t]$。来看它与带噪数据密度 $p_t(x_t)=\int q(x_t\mid x_0)\,dP(x_0)$ 的关系。对高斯核求导，再除以 $p_t$。噪声方差固定为正时，高斯核的导数有界，因此可以在积分号下求导。
+$$
+\nabla\ln p_t(x_t)=\int \nabla_{x_t}\ln q(x_t\mid x_0)\,\frac{q(x_t\mid x_0)}{p_t(x_t)}\,dP(x_0)
+=-\frac{\mathbb E[\varepsilon\mid x_t]}{\sqrt{1-\bar\alpha_t}}.
+$$
+积分中的权重对应给定 $x_t$ 时 $x_0$ 的后验分布。因此，把最优噪声预测乘以上式中的系数，就得到带噪数据的分数。
 
 ::: example 分数的数值
 取 $\bar\alpha_2=0.72$，$x_0=2$，$x_2=1.5$，噪声为 $\varepsilon=(1.5-2\sqrt{0.72})/\sqrt{0.28}\approx-0.372$。分数 $-(1.5-2\sqrt{0.72})/0.28\approx0.704$ 等于 $-\varepsilon/\sqrt{0.28}$。它为正：密度更高的地方在更大的值那一侧。
@@ -165,9 +174,9 @@ same(sqrt(a1)*(1 - 1)/(1 - a1), 0)
 - [ ] 先验
 - [x] 带噪数据的分数
 - [ ] 到先验的 KL 散度
-> 目标 $-\varepsilon/\sqrt{1-\bar\alpha_t}$ 是 $q(x_t\mid x_0)$ 的分数。对可能的 $x_0$ 求平均后，它就是带噪数据的分数。
+> 目标 $-\varepsilon/\sqrt{1-\bar\alpha_t}$ 是 $q(x_t\mid x_0)$ 的分数。按给定 $x_t$ 时 $x_0$ 的后验分布求平均后，它就是带噪数据的分数。
 
-? 当 $\bar\alpha_t$ 接近零时，$x_t$ 接近什么？
+? 固定 $x_0$ 时，随着 $\bar\alpha_t\to0$，$x_t$ 的分布趋于什么？
 - [ ] $x_0$
 - [x] 服从 $\mathcal N(0,1)$ 的纯噪声
 - [ ] 恰好为零

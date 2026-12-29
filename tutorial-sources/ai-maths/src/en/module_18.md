@@ -12,11 +12,11 @@ goals:
 
 ## How noisy is one score? {#standard-error}
 
-A model with true accuracy $p$, scored on $n$ independent test cases, gets a binomial number of them right. The observed accuracy $\hat p$ therefore has variance $p(1-p)/n$ and **standard error**
+A fixed model with population accuracy $p$, scored on $n$ independent cases drawn from the same population, gets a binomial number of them right. The observed accuracy $\hat p$ therefore has variance $p(1-p)/n$ and **standard error**
 $$
 \operatorname{SE}(\hat p)=\sqrt{\frac{p(1-p)}{n}}.
 $$
-Since $p$ is unknown, an approximate 95% interval puts $\hat p$ in its place: $\hat p\pm1.96\sqrt{\hat p(1-\hat p)/n}$. Inverting the formula sizes a test set: for a half-width $h$ you need about $n=1.96^2\,p(1-p)/h^2$ cases. The approximation needs at least about ten errors and ten successes. Below that, use an exact binomial or a Wilson interval. The bootstrap is no better there: with no errors, every resample is perfect and its interval is $[1,1]$.
+Since $p$ is unknown, an approximate 95% interval puts $\hat p$ in its place: $\hat p\pm1.96\sqrt{\hat p(1-\hat p)/n}$. Inverting the formula sizes a test set: for a half-width $h$ you need about $n=1.96^2\,p(1-p)/h^2$ cases. Expecting at least ten errors and ten successes is a rough guide, with no guarantee of nominal coverage. Below that, use an exact binomial or a Wilson interval. A percentile bootstrap can also fail. With no errors, every resample is perfect and its interval is $[1,1]$.
 
 ::: example A reasoning benchmark
 At 80% accuracy on a test set of 1,319 problems, $\operatorname{SE}=\sqrt{0.8\times0.2/1319}\approx0.0110$, so the 95% interval is about $\pm2.2$ points. Pinning the accuracy down to $\pm1$ point would need about $6{,}147$ problems.
@@ -31,16 +31,20 @@ rounds(n_needed, "6147")
 
 ## Paired evidence {#paired}
 
-When two models answer the same cases, the cases both get right or both get wrong say nothing about which is better. Only the **discordant** cases do: $n_{10}$ that model A alone gets right, and $n_{01}$ that model B alone gets right. If the models are equally good, each discordant case is a fair coin, so $n_{10}\sim\operatorname{Binomial}(n_{10}+n_{01},\tfrac12)$, and the exact two-sided p-value is
+When the same independent, identically distributed cases are given to both models, let $n_{10}$ count cases only A gets right and $n_{01}$ cases only B gets right. These **discordant** cases determine the direction of the difference. Under equal population accuracies, $P(A\text{ only})=P(B\text{ only})$, since the probability both are correct cancels. Conditional on $m=n_{10}+n_{01}$ discordant cases, the null distribution of $n_{10}$ is $\operatorname{Binomial}(m,\tfrac12)$. The exact two-sided p-value is
 $$
 p=\min\big(1,\ 2\,P(X\le\min(n_{10},n_{01}))\big),\qquad X\sim\operatorname{Binomial}\big(n_{10}+n_{01},\tfrac12\big).
 $$
-This is **McNemar's exact test**. The statistic $(n_{10}-n_{01})^2/(n_{10}+n_{01})$, compared with a $\chi^2$ distribution with one degree of freedom, approximates it for large counts but rejects too easily for small ones; AI Module 7 writes it with $b$ and $c$. Pairing also tightens intervals. With $d_i=a_i-b_i$ per case, where $a_i$ and $b_i$ are 1 for a correct answer and 0 otherwise, the difference in accuracy is the mean of $d$. Since $d_i^2=1$ exactly on the discordant cases, the $d_i$ have mean $\hat p_A-\hat p_B$ and variance $(n_{10}+n_{01})/n-(\hat p_A-\hat p_B)^2$; divide by $n$ and take the square root for the standard error. In general the variance of a difference is $\operatorname{Var}\hat p_A+\operatorname{Var}\hat p_B-2\operatorname{Cov}(\hat p_A,\hat p_B)$. Two separate intervals drop the covariance, which is positive when the models find the same cases hard, and so overstate the uncertainty of the difference. For metrics that are not accuracies, a **paired bootstrap** resamples whole cases, keeping both models' results for each case together. With few discordant cases its interval is too narrow; trust the exact test.
+This is **McNemar's exact test**. Even with no discordant cases the formula works, giving $p=1$. For large $m$, comparing $(n_{10}-n_{01})^2/m$ with a $\chi^2$ distribution with one degree of freedom approximates the test. For small $m$ that approximation can be inaccurate.
 
-Running $m$ tests at level $\alpha$, across many models or many benchmarks, raises the chance of at least one false alarm to up to about $m\alpha$. **Bonferroni** compares each of the $m$ p-values with $\alpha/m$. **Holm** sorts them and compares the $j$-th smallest with $\alpha/(m-j+1)$; it rejects every hypothesis before the first that fails, and none from it on. Both keep the chance of any false alarm at most $\alpha$, and Holm rejects whatever Bonferroni rejects, and sometimes more.
+Let $d_i=a_i-b_i$, where $a_i$ and $b_i$ indicate correctness. The observed difference in accuracy is $\bar d=\hat p_A-\hat p_B$. Since $d_i^2=1$ exactly on discordant cases, the empirical variance with divisor $n$ is $m/n-\bar d^2$. Divide by $n$ and take the square root for a plug-in standard error. The usual sample variance with divisor $n-1$ would give $\sqrt{(m/n-\bar d^2)/(n-1)}$ for $n>1$.
+
+The population variance of the difference is $\operatorname{Var}(\hat p_A)+\operatorname{Var}(\hat p_B)-2\operatorname{Cov}(\hat p_A,\hat p_B)$. Treating the results as independent overstates uncertainty when the covariance is positive, as often happens when both models find the same cases hard. For other metrics too, a **paired bootstrap** resamples whole cases, keeping both results together and recomputing the metric difference each time. With very few discordant cases a bootstrap interval for the accuracy difference can be misleading. For testing equal accuracies use the exact test above.
+
+Now let $m$ denote the number of tests across models or benchmarks. If each has level $\alpha$, the union bound gives an upper bound of $\min(1,m\alpha)$ on the probability of at least one false rejection, regardless of dependence. **Bonferroni** compares each of the $m$ p-values with $\alpha/m$. **Holm** sorts them and compares the $j$-th smallest with $\alpha/(m-j+1)$; it rejects every hypothesis before the first that fails, and none from it on. Both keep the chance of any false alarm at most $\alpha$, and Holm rejects whatever Bonferroni rejects, and sometimes more.
 
 ::: example Fifteen against five
-On 200 cases, A alone is right on 15 and B alone on 5. Then $p=2\,P(X\le5)$ with $X\sim\operatorname{Binomial}(20,\tfrac12)$, which is $2\times21{,}700/2^{20}\approx0.041$. A's advantage is $10/200=0.05$, with paired standard error $\sqrt{(20/200-0.05^2)/200}\approx0.022$. If both models were near 80% accuracy, two separate standard errors would combine to $\sqrt{2\times0.8\times0.2/200}=0.040$, almost twice as large. The $\chi^2$ approximation, with statistic $10^2/20=5$, gives $p\approx0.025$, smaller than the exact $0.041$.
+On 200 cases, A alone is right on 15 and B alone on 5. Then $p=2\,P(X\le5)$ with $X\sim\operatorname{Binomial}(20,\tfrac12)$, which is $2\times21{,}700/2^{20}\approx0.041$. A's advantage is $10/200=0.05$, with paired standard error $\sqrt{(20/200-0.05^2)/200}\approx0.022$. If both models were near 80% accuracy, assuming independence would give an estimated standard error equal to $\sqrt{2\times0.8\times0.2/200}=0.040$, almost twice as large. The $\chi^2$ approximation, with statistic $10^2/20=5$, gives $p\approx0.025$, smaller than the exact $0.041$.
 ```check
 tail = sum(binomial(20, j) for j in range(6))
 same(tail, 21700)
@@ -131,7 +135,7 @@ same([ps[j] <= alpha/(3 - j) for j in range(3)], [True, True, True])
 - [ ] Only those both models get wrong
 > Agreement says nothing about which model is better.
 
-? Why is a paired comparison usually more precise than two separate intervals?
+? Why is a paired comparison usually more precise than treating the results as independent?
 - [x] The models tend to find the same cases hard, and pairing removes that shared variation
 - [ ] It uses more test cases
 - [ ] It assumes the models are equally good

@@ -14,11 +14,11 @@ goals:
 
 在用奖励训练时，生成答案是最昂贵的部分。因此 PPO 采样一批答案，把产生它们的策略冻结为 $\pi_{\rm old}$，然后在同一批数据上走好几步梯度。走完第一步后，这些答案就不再来自正在训练的策略 $\pi_\theta$。一个分布下的期望可以通过重新加权，用另一个分布的样本来计算：
 $$
-\mathbb E_{y\sim\pi_\theta}[f(y)]=\sum_y\pi_{\rm old}(y)\,\frac{\pi_\theta(y)}{\pi_{\rm old}(y)}\,f(y)=\mathbb E_{y\sim\pi_{\rm old}}\big[\rho(y)\,f(y)\big],\qquad \rho=\frac{\pi_\theta}{\pi_{\rm old}},
+\mathbb E_{y\sim\pi_\theta}[f(y)]=\sum_{y:\,\pi_{\rm old}(y)>0}\pi_{\rm old}(y)\,\frac{\pi_\theta(y)}{\pi_{\rm old}(y)}\,f(y)=\mathbb E_{y\sim\pi_{\rm old}}\big[\rho(y)\,f(y)\big],\qquad \rho=\frac{\pi_\theta}{\pi_{\rm old}},
 $$
-前提是凡是 $\pi_\theta$ 为正的地方 $\pi_{\rm old}$ 也为正。这就是**重要性采样**，$\rho$ 称为**重要性比率**。这里 $\pi_{\rm old}(y)$ 和 $A$ 是随这批数据记录下来的数；只有 $\rho$ 分子中的 $\pi_\theta(y)$ 带有梯度。在 $\theta=\theta_{\rm old}$ 处每个比率都为 1，代理目标 $\mathbb E_{\pi_{\rm old}}[\rho A]$ 的梯度就是[模块 12](module_12_ZH.html#baseline) 的策略梯度。离 $\theta_{\rm old}$ 越远，比率越分散，基于它们的估计也越嘈杂。
+前提是凡是 $\pi_\theta$ 为正的地方 $\pi_{\rm old}$ 也为正。这就是**重要性采样**，$\rho$ 称为**重要性比率**。这里 $\pi_{\rm old}(y)$ 和优势 $A=R(y)-b$（基线与答案独立） 是随这批数据记录下来的数；只有 $\rho$ 分子中的 $\pi_\theta(y)$ 带有梯度。在 $\theta=\theta_{\rm old}$ 处每个比率都为 1，代理目标 $\mathbb E_{\pi_{\rm old}}[\rho A]$ 的梯度就是[模块 12](module_12_ZH.html#baseline) 的策略梯度。答案概率变化较大时，比率可能很分散，估计也可能有较大的噪声。
 
-PPO 通过裁剪比率让每次更新保持接近。对一个优势为 $A$ 的答案（或词元），它最大化
+PPO 通过裁剪目标来抑制过大的更新。下式给出优势为 $A$ 的答案对最大化目标的贡献。逐词元计算时，使用给定已记录前缀时的条件概率之比。只用该比率，前缀的分布仍然不变。
 $$
 L=\min\big(\rho A,\ \operatorname{clip}(\rho,1-\epsilon,1+\epsilon)\,A\big),
 $$
@@ -48,7 +48,13 @@ k_1=-\ln u=\ln\frac{\pi_\theta(y)}{\pi_{\rm ref}(y)},\qquad k_3=u-\ln u-1.
 $$
 假设两个策略在相同的答案上给出正概率。那么由定义 $\mathbb E[k_1]=D_{\rm KL}(\pi_\theta\|\pi_{\rm ref})$；又 $\mathbb E[u]=\sum_{y:\,\pi_\theta(y)>0}\pi_{\rm ref}(y)=1$，所以 $\mathbb E[k_3]=\mathbb E[k_1]$：两者都是无偏的。单个 $k_1$ 可以为负，尽管散度从不为负。单个 $k_3$ 不会为负，因为对每个 $u>0$ 都有 $\ln u\le u-1$。实践中，两者都逐词元计算，用词元概率代替答案概率。
 
-这些平均假设样本来自当前策略。从 $\pi_{\rm old}$ 重复使用的答案估计的则是 $\mathbb E_{\pi_{\rm old}}[k]$。用 $\rho$ 给每个答案加权可以恢复 $\mathbb E_{\pi_\theta}[k]$，但对于小步更新，实现中接受这个近似。此外，无偏的值并不给出无偏的梯度。在固定的样本上，$k_3$ 的梯度为 $(1-u)\nabla_\theta\ln\pi_\theta(y)$，它的平均是 $D_{\rm KL}(\pi_{\rm ref}\|\pi_\theta)$ 的梯度，即方向相反的散度。只有当两个策略接近时，它才接近想要的梯度。
+这些期望使用当前策略。直接重复使用 $\pi_{\rm old}$ 采样的答案，估计的就是 $\mathbb E_{\pi_{\rm old}}[k]$。在上面的支撑集条件下，用 $\rho$ 给每个完整答案加权可恢复 $\mathbb E_{\pi_\theta}[k]$。
+
+即使对数值的估计无偏，固定样本求导也不一定给出无偏的梯度。对单个答案有 $\nabla_\theta k_3=(1-u)\nabla_\theta\ln\pi_\theta(y)$。在当前策略下取平均得到
+$$
+\mathbb E_{\pi_\theta}[\nabla_\theta k_3]=-\mathbb E_{\pi_{\rm ref}}[\nabla_\theta\ln\pi_\theta(y)]=\nabla_\theta D_{\rm KL}(\pi_{\rm ref}\|\pi_\theta).
+$$
+KL 散度中两个分布的顺序反了。若直接对原来的期望求导，还要考虑采样概率的变化。逐词元做同样的计算，涉及的是固定前缀下的条件分布。
 
 ::: example 三个答案
 $\pi_\theta=(0.5,0.3,0.2)$ 与 $\pi_{\rm ref}=(0.4,0.4,0.2)$ 给出 $D_{\rm KL}\approx0.0253$。比率为 $u=(0.8,4/3,1)$，所以 $k_1$ 取值 $0.223$、$-0.288$ 和 $0$，$k_3$ 取值 $0.023$、$0.046$ 和 $0$。按 $\pi_\theta$ 加权后，两者的平均都是 $0.0253$。若 $\pi_\theta$ 是三个 logit 的 softmax，$k_3$ 的梯度平均为 $\pi_\theta-\pi_{\rm ref}=(0.1,-0.1,0)$，而散度本身的梯度在第 $a$ 个坐标上为 $\pi_\theta(a)\big(\ln\frac{\pi_\theta(a)}{\pi_{\rm ref}(a)}-D_{\rm KL}\big)$，约为 $(0.099,-0.094,-0.005)$。
@@ -111,7 +117,7 @@ k3: mean 0.0253, variance 0.00025
 ```
 :::
 
-这里 $k_3$ 的方差约为 $k_1$ 的两百分之一。当两个策略接近时这很典型，但并非对每一对分布都成立。
+这里 $k_3$ 的方差约为 $k_1$ 的两百分之一。当 $u$ 接近 1 时，$-\ln u$ 展开式中的一次项在 $k_3$ 中被抵消。方差能否减小以及减小多少取决于比率的分布。
 
 ## 在 AI 系列中 {#ai}
 
@@ -146,7 +152,7 @@ rounds(Rational(5,2) - log(Rational(5,2)) - 1, "0.584")
 ::::
 
 :::: exercise $k_3$ 为什么有效 {#ex-13-3} ★★★
-对两个答案，设 $\pi_\theta=(p,1-p)$，$\pi_{\rm ref}=(q,1-q)$，证明 $\mathbb E_{\pi_\theta}[k_3]=D_{\rm KL}(\pi_\theta\|\pi_{\rm ref})$。再证明 $g(u)=u-\ln u-1$ 从不为负。
+取 $0<p,q<1$。对两个答案，设 $\pi_\theta=(p,1-p)$，$\pi_{\rm ref}=(q,1-q)$，证明 $\mathbb E_{\pi_\theta}[k_3]=D_{\rm KL}(\pi_\theta\|\pi_{\rm ref})$。再证明 $g(u)=u-\ln u-1$ 从不为负。
 ::: solution
 各项 $p\cdot q/p+(1-p)(1-q)/(1-p)=1$ 抵消了按 $p$ 和 $1-p$ 加权的两个 $-1$，剩下 $-p\ln(q/p)-(1-p)\ln\big((1-q)/(1-p)\big)$，这正是散度。对 $g$：$g(1)=0$，$g'(u)=1-1/u$ 只在 $u=1$ 处为零，$g''(u)=1/u^2>0$，所以 $u=1$ 是最小值点。
 ```check

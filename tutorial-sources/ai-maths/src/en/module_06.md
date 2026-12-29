@@ -12,7 +12,7 @@ goals:
 
 ## Estimate a full gradient {#mini-batch}
 
-An empirical loss is the average of $n$ example losses. Its gradient is the mean of the $n$ per-example gradients at a fixed parameter vector. If a mini-batch contains $b$ independently and uniformly drawn indices with replacement, its mean gradient is unbiased. Independence gives covariance $\Sigma/b$, where $\Sigma$ is the covariance of a single draw. Sampling a uniformly chosen subset of fixed size without replacement also gives an unbiased mean, but the covariance uses a finite-population correction.
+An empirical loss is the average of $n$ example losses. Its gradient is the mean of the $n$ per-example gradients at a fixed parameter vector. If a mini-batch contains $b$ independently and uniformly drawn indices with replacement, its mean gradient is unbiased. Independence gives covariance $\Sigma/b$, where $\Sigma$ is the covariance of a single draw. Sampling a uniformly chosen subset of fixed size without replacement also gives an unbiased mean, and for $n>1$ and $1\le b\le n$ the covariance is $\frac{n-b}{n-1}\frac{\Sigma}{b}$. It vanishes when the batch contains the entire data set.
 
 ::: example Average over draws
 For scalar per-example gradients $2$ and $-6$, the full gradient is $-2$. With one uniform draw the expected update gradient is still $-2$, although neither draw returns that value. The single-draw variance is $16$. For four independent draws, the variance of their average is $4$.

@@ -12,11 +12,11 @@ goals:
 
 ## Operations {#flops}
 
-Multiplying an $m\times k$ matrix by a $k\times n$ matrix computes $mn$ dot products of length $k$: $mnk$ multiplications and about as many additions, so $2mnk$ **FLOPs** (floating-point operations). A layer with a $d_{\rm out}\times d_{\rm in}$ weight matrix applied to one token costs $2d_{\rm in}d_{\rm out}$ FLOPs, two per weight. A transformer's forward pass therefore costs about $2N$ FLOPs per token, where $N$ counts the weights in its matrix products. The backward pass needs gradients with respect to both the activations and the weights, which costs about twice the forward pass. Training on $D$ tokens thus costs about
+Multiplying an $m\times k$ matrix by a $k\times n$ matrix computes $mn$ dot products of length $k$: $mnk$ multiplications and $mn(k-1)$ additions in the direct formula. We count each multiply–accumulate as two **FLOPs** (floating-point operations), giving the conventional $2mnk$ FLOPs. A layer with a $d_{\rm out}\times d_{\rm in}$ weight matrix applied to one token costs $2d_{\rm in}d_{\rm out}$ FLOPs, two per weight. A transformer's forward pass therefore costs about $2N$ FLOPs per token, where $N$ counts the weights in its matrix products. The backward pass needs gradients with respect to both the activations and the weights, which costs about twice the forward pass. Training on $D$ tokens thus costs about
 $$
 C\approx6ND\ \text{FLOPs}.
 $$
-Attention adds a term that grows with the context length: with $L$ layers of width $d$, a token that sees $t$ earlier tokens costs about $4Ldt$ forward FLOPs for its scores and weighted sums, which averages $2LdT$ over a causal sequence of $T$ tokens. The $6ND$ shortcut leaves it out. Dividing $C$ by the sustained rate, the number of devices times their peak rate times the **model FLOPs utilisation** (the fraction of peak achieved), gives the training time.
+Attention adds a term that grows with the context length: with $L$ layers of width $d$, a token attending to $t$ positions including itself costs about $4Ldt$ forward FLOPs for scores and weighted sums. Averaging $t=1,\ldots,T$ over a causal sequence gives $2Ld(T+1)\approx2LdT$ for large $T$. The $6ND$ shortcut leaves it out. Dividing $C$ by the sustained rate, the number of devices times their peak rate times the **model FLOPs utilisation** (the fraction of peak achieved), gives the training time.
 
 ::: example A small model's budget
 A 135-million-parameter model trained on $2\times10^{12}$ tokens needs $6\times1.35\times10^8\times2\times10^{12}=1.62\times10^{21}$ FLOPs. A GPU with a 989 TFLOP/s peak, running at 40% utilisation, would take about 47 days.
@@ -39,10 +39,10 @@ Moving bytes takes time too. The **arithmetic intensity** of an operation is $I=
 $$
 P(I)=\min\big(P_{\rm peak},\ I\cdot\mathrm{BW}\big),\qquad I^*=\frac{P_{\rm peak}}{\mathrm{BW}}.
 $$
-Operations below the **ridge point** $I^*$ are **bandwidth-bound**; operations above it are **compute-bound**. A bf16 $d\times d$ weight matrix applied to $B$ vectors does $2Bd^2$ FLOPs, and moves $2d^2$ bytes of weights and $4Bd$ bytes of inputs and outputs. Its intensity is therefore $I=Bd/(d+2B)$ FLOP/byte: about $B$ while $B$ is much smaller than $d$, and never more than $d/2$. Decoding one sequence ($B=1$) is deeply bandwidth-bound: every new token reads every weight once, so each token takes at least $(W+kt)/\mathrm{BW}$ seconds for $W$ bytes of weights and a cache of $t$ tokens at $k$ bytes each. Serving $B$ sequences together reuses each weight $B$ times.
+In the roofline model operations below the **ridge point** $I^*$ are **bandwidth-bound**; operations above it are **compute-bound**. A bf16 $d\times d$ weight matrix applied to $B$ vectors does $2Bd^2$ FLOPs, and, assuming one transfer per element, moves $2d^2$ bytes of weights and $4Bd$ bytes of inputs and outputs. Its intensity is therefore $I=Bd/(d+2B)$ FLOP/byte: about $B$ while $B$ is much smaller than $d$, and never more than $d/2$. Consider dense single-sequence decoding ($B=1$) with weights and cache streamed from device memory at each step. Then each token takes at least $(W+kt)/\mathrm{BW}$ seconds for $W$ bytes of weights and a cache of $t$ tokens at $k$ bytes each. Serving $B$ sequences together reuses each weight $B$ times.
 
 ::: example The KV cache and the ridge
-Llama-3.1-8B has $L=32$, $n_{\rm kv}=8$ and $d_{\rm head}=128$. In bf16 its cache is $2\times32\times8\times128\times2=131{,}072$ bytes per token, so 4,096 tokens take $0.537$ GB per sequence. An H100 SXM has $P_{\rm peak}=989$ TFLOP/s and $\mathrm{BW}=3.35$ TB/s, so its ridge point is $989/3.35\approx295$ FLOP/byte, far above the intensity of 1 of single-sequence decoding.
+Llama-3.1-8B has $L=32$, $n_{\rm kv}=8$ and $d_{\rm head}=128$. In bf16 its cache is $2\times32\times8\times128\times2=131{,}072$ bytes per token, so 4,096 tokens take $0.537$ GB per sequence. An H100 SXM has $P_{\rm peak}=989$ TFLOP/s and $\mathrm{BW}=3.35$ TB/s, so its ridge point is $989/3.35\approx295$ FLOP/byte, far above the roughly 1 FLOP/byte of a single-sequence bf16 weight product.
 ```check
 k = 2*32*8*128*2
 same(k, 131072)
@@ -56,7 +56,7 @@ Keep the H100 and $B=1$: the point sits far down the sloping, bandwidth-bound pa
 :::
 
 ::: compute A planning calculator
-Estimate a training budget, the model states of an 8-billion-parameter model, a KV cache, and each device's ridge point and decode limit for 16 GB of weights.
+Estimate a training budget, the model states of an 8-billion-parameter model, a KV cache, and each device's ridge point and single-sequence decode limit for 16 GB of weights. We ignore cache traffic in this optimistic limit and use decimal GB and TB.
 ```python
 def training_flops(params, tokens):
     return 6 * params * tokens
@@ -119,9 +119,9 @@ same(Rational(k, 131072), Rational(7, 16))
 ::::
 
 :::: exercise Where decoding sits {#ex-20-3} ★★★
-An L4 has a peak of 121 TFLOP/s and a bandwidth of 0.300 TB/s. Is single-sequence decoding compute-bound or bandwidth-bound on it? About what batch would bring a $4096\times4096$ bf16 weight product to the ridge, and why does attention stay bandwidth-bound even then?
+An L4 has a peak of 121 TFLOP/s and a bandwidth of 0.300 TB/s. Is single-sequence decoding compute-bound or bandwidth-bound on it? About what batch would bring a $4096\times4096$ bf16 weight product to the ridge, and why does standard multi-head attention with separate bf16 caches stay bandwidth-bound even then?
 ::: solution
-The ridge is $121/0.3\approx403$ FLOP/byte, while a matrix–vector product has intensity about 1: deeply bandwidth-bound. The weight products have intensity $Bd/(d+2B)$, about $B$ for small batches. With $d=4096$ it reaches 403 at $B=403d/(d-806)\approx502$. Attention reads a different KV cache for every sequence, so batching does not reuse those bytes, and its intensity stays low.
+The ridge is $121/0.3\approx403$ FLOP/byte, while a matrix–vector product has intensity about 1: deeply bandwidth-bound. The weight products have intensity $Bd/(d+2B)$, about $B$ for small batches. At $d=4096$ the continuous crossing is $B=I^*d/(d-2I^*)\approx502.25$, so the first integer batch at or above the ridge is 503. Each sequence reads its own KV cache. With one KV head per query head, each cached key and value pair of width $d_{\rm head}$ supplies about $4d_{\rm head}$ FLOPs for $4d_{\rm head}$ bytes, roughly 1 FLOP/byte even at that batch size.
 ```check
 rounds(Rational(121, 1)/Rational(3, 10), "403")
 d = 4096
@@ -129,9 +129,12 @@ I1 = Rational(2*d*d, 2*d*d + 4*d)
 holds(I1 < 1)
 rounds(I1, "0.9995")
 same(I1, Rational(d, d + 2))
-B_ridge = Rational(403*d, d - 806)
-rounds(B_ridge, "502")
-same(B_ridge*d/(d + 2*B_ridge), 403)
+ridge = Rational(1210, 3)
+B_ridge = ridge*d/(d - 2*ridge)
+rounds(B_ridge, "502.25")
+holds(502 < B_ridge)
+holds(B_ridge < 503)
+same(B_ridge*d/(d + 2*B_ridge), ridge)
 ```
 :::
 ::::
@@ -151,7 +154,7 @@ same(B_ridge*d/(d + 2*B_ridge), 403)
 - [ ] The feed-forward weights
 > $6ND$ counts two FLOPs per weight forward and four backward, for every token; attention adds a term that grows with the context length.
 
-? Why is decoding a single sequence bandwidth-bound?
+? Why is the streamed bf16 matrix–vector product for a single sequence bandwidth-bound?
 - [ ] The softmax is expensive
 - [x] Each token reads every weight once but does only about two FLOPs with it, far below the ridge point
 - [ ] The KV cache is stored in fp8

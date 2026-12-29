@@ -12,7 +12,7 @@ goals:
 
 ## Rounding and range {#precision}
 
-Finite floating-point formats round most real numbers to nearby representable values. In binary64, the next value above $1$ is $1+2^{-52}$. Under round-to-nearest, adding $2^{-54}$ to $1$ leaves the rounded result at $1$. At a larger magnitude the gap between adjacent numbers grows. Floating point also has finite exponent range. A large exponential can overflow, and a sufficiently small positive exponential can round to zero.
+Finite floating-point formats round most real numbers to nearby representable values. In binary64, the next value above $1$ is $1+2^{-52}$. Under round-to-nearest, adding $2^{-54}$ to $1$ leaves the rounded result at $1$. For positive normal numbers the gap is constant within each interval $[2^k,2^{k+1})$ and doubles at the next power of two, within the format's range. Floating point also has finite exponent range. A large exponential can overflow, and a sufficiently small positive exponential can round to zero.
 
 In a mixed-precision computation, format choices may differ for storage, products and accumulation. Accumulating reduced-precision products in wider precision can reduce additional rounding in the sum. It cannot restore bits already lost when values were converted to a narrower format.
 
@@ -74,7 +74,7 @@ same(exp(8)/(exp(7)+exp(8)),exp(1)/(1+exp(1)))
 :::
 ::::
 
-:::: exercise A tiny target probability {#ex-7-3} ★★★
+:::: exercise A tiny target loss {#ex-7-3} ★★★
 For logits $(0,-1000)$, give a bound on how far the first token's negative log probability lies above zero.
 ::: solution
 It equals $\ln(1+e^{-1000})$. For $u>0$, $0<\ln(1+u)<u$, so the loss is strictly between $0$ and $e^{-1000}$ in exact arithmetic. A float can round it to zero.
@@ -98,7 +98,7 @@ same(diff(u1-log(1+u1),u1),u1/(1+u1))
 
 ? Which method can still return a finite log probability when softmax underflows?
 - [ ] Take the logarithm of the rounded zero probability
-- [x] Subtract the log normalizer from the shifted target logit
+- [x] Subtract the log of the shifted exponential sum from the shifted target logit
 - [ ] Round the target probability to one
 > Stay on the log scale to represent large negative scores.
 

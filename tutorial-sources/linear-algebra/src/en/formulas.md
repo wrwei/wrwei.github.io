@@ -7,8 +7,8 @@ lead: Look up a linear algebra rule, its conditions, and the lesson that explain
 
 | Quantity | Rule and conditions |
 |---|---|
-| Dot product and norm | $\mathbf u\cdot\mathbf v=\sum_i u_i v_i$ for vectors with the same number of coordinates, and $\|\mathbf v\|=\sqrt{\mathbf v\cdot\mathbf v}$. [Module 1](module_01_EN.html#dot) |
-| Angle | $\cos\theta=(\mathbf u\cdot\mathbf v)/(\|\mathbf u\|\|\mathbf v\|)$ for nonzero vectors. [Module 1](module_01_EN.html#dot) |
+| Dot product and norm | $\mathbf u\cdot\mathbf v=\sum_i u_i v_i$ for vectors with the same number of coordinates, and $\lVert\mathbf v\rVert=\sqrt{\mathbf v\cdot\mathbf v}$. [Module 1](module_01_EN.html#dot) |
+| Angle | $\cos\theta=(\mathbf u\cdot\mathbf v)/(\lVert\mathbf u\rVert\lVert\mathbf v\rVert)$ for nonzero vectors. [Module 1](module_01_EN.html#dot) |
 | Composition | $AB\mathbf v=A(B\mathbf v)$ for matrices of compatible sizes. [Module 3](module_03_EN.html#composition) |
 | Transpose of a product | $(AB)^\mathsf T=B^\mathsf T A^\mathsf T$. [Module 3](module_03_EN.html#composition) |
 | Coordinates in a basis | $B\mathbf c=\mathbf v$ when $B$ has the ordered basis columns and $\mathbf c$ contains the coordinates. [Module 4](module_04_EN.html#coordinates) |
@@ -52,7 +52,7 @@ same(A*R.upper_triangular_solve(Q.T*b),p)
 | Singular values | For $m\times n$ matrix $A$, use the square roots of the largest $\min(m,n)$ eigenvalues of $A^\mathsf TA$, with multiplicity. For $\sigma_i>0$, $\mathbf u_i=A\mathbf v_i/\sigma_i$. [Module 11](module_11_EN.html#svd) |
 | Condition number | $\kappa_2(A)=\sigma_{\max}/\sigma_{\min}$ for full column rank, and $\kappa_2(A^\mathsf TA)=\kappa_2(A)^2$. [Module 11](module_11_EN.html#sizes) |
 | Pseudoinverse | $A^+=\sum_{\sigma_i>0}\mathbf v_i\mathbf u_i^\mathsf T/\sigma_i$. It gives the minimum-norm least-squares coefficients $A^+\mathbf b$. [Module 11](module_11_EN.html#pseudoinverse) |
-| Truncation error | $\|A-A_k\|_F^2=\sum_{i>k}\sigma_i^2$ when $A_k$ keeps the first $k$ singular values. [Module 12](module_12_EN.html#low-rank) |
+| Truncation error | $\lVert A-A_k\rVert_F^2=\sum_{i>k}\sigma_i^2$ when $A_k$ keeps the first $k$ singular values. [Module 12](module_12_EN.html#low-rank) |
 | PCA | For $m>1$ centred observations in the rows of $X$, the sample covariance is $X^\mathsf TX/(m-1)$. The first $k$ right singular directions give centred reconstruction $XV_kV_k^\mathsf T$. [Module 12](module_12_EN.html#pca) |
 
 ```check

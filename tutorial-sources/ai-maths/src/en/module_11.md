@@ -12,7 +12,7 @@ goals:
 
 ## Find the partner {#infonce}
 
-Contrastive learning has no labels, only pairs that belong together: two augmented copies of one image, an image and its caption, two windows of one signal. Encoders map each side to a vector, and the loss asks each example to recognise its partner among the other examples in the batch. With $N$ pairs $(u_i,v_i)$, each vector normalised to unit length, the similarity of $u_i$ and $v_j$ is the cosine $s_{ij}=u_i\cdot v_j$. The loss for row $i$ is a softmax cross-entropy whose correct class is $j=i$:
+Here we learn without class labels, using pairs such as two augmented copies of one image, an image and its caption, or two windows of one signal. Encoders map each side to a vector, and the loss asks each example to recognise its partner among the other examples in the batch. With $N$ pairs $(u_i,v_i)$, each vector normalised to unit length, the similarity of $u_i$ and $v_j$ is the cosine $s_{ij}=u_i\cdot v_j$. At temperature $\tau>0$, the loss for row $i$ is a softmax cross-entropy whose correct class is $j=i$:
 $$
 \mathcal L_i=-\ln\frac{e^{s_{ii}/\tau}}{\sum_{j=1}^{N}e^{s_{ij}/\tau}}.
 $$
@@ -27,15 +27,21 @@ rounds(-log(E/(E + 2)), "0.551")
 
 ## Temperature and the bound {#bound}
 
-Unit vectors keep every similarity in $[-1,1]$, so the temperature $\tau$ sets how far apart the logits $s_{ij}/\tau$ can be. With $\tau=0.1$ the batch above has logits 10 and 0, and each row's loss falls to $\ln\big(1+2e^{-10}\big)\approx9.08\times10^{-5}$. A small temperature concentrates the gradient on the negatives that score highest; too small, and a few negatives that are near-copies of $u_i$ dominate the loss.
+Unit vectors keep every similarity in $[-1,1]$, so the temperature $\tau$ sets how far apart the logits $s_{ij}/\tau$ can be. With $\tau=0.1$ the batch above has logits 10 and 0, and each row's loss falls to $\ln\big(1+2e^{-10}\big)\approx9.08\times10^{-5}$. Among negatives, the relative gradient weights are proportional to $e^{s_{ij}/\tau}$. A lower temperature favours the highest-scoring negatives when the scores differ. If the positive wins by a fixed gap, all the negative gradients tend to zero as $\tau\to0$.
 
-The expected loss also bounds how much information the two views share. Write $X$ and $Y$ for the two sides of a pair. Their **mutual information** $I(X;Y)$ is the KL divergence from their joint distribution to the product of their marginals, so it is zero exactly when the views are independent. For the expected loss $\mathcal L$ over batches of $N$ pairs drawn independently from the joint distribution,
+The expected loss also bounds how much information the two views share. Write $X$ and $Y$ for the two sides of a pair. Their **mutual information** $I(X;Y)$ is the KL divergence from their joint distribution to the product of their marginals, so it is zero exactly when the views are independent. Fix a scoring rule that takes just one $X$ and one $Y$ as input. For the expected loss $\mathcal L$ over batches of $N$ pairs drawn independently from the joint distribution,
 $$
 I(X;Y)\ \ge\ \ln N-\mathcal L.
 $$
-Because $\mathcal L\ge0$, the right-hand side never exceeds $\ln N$: a batch of $N$ candidates can certify at most $\ln N$ nats. This is one reason contrastive methods use large batches or long queues of negatives.
+Here is a proof for finite alphabets. Hide the true partner at a uniformly random position $J$ among $N$ candidates. Given $J=j$, draw $(X,Y_j)$ from the joint law and all other candidates independently from the marginal of $Y$. Write $Z=(X,Y_1,\ldots,Y_N)$, $P_j$ for its law given $J=j$, $P$ for their average and $R$ for the law with all entries independent and the same marginals. In $D_{\rm KL}(P_j\|R)$ the independent candidates cancel. Splitting $\ln(P_j/R)=\ln(P_j/P)+\ln(P/R)$ on the support of $P_j$ gives
+$$
+I(X;Y)=\frac1N\sum_j D_{\rm KL}(P_j\|R)=I(J;Z)+D_{\rm KL}(P\|R)\ge\ln N-H(J\mid Z).
+$$
+The expected classification loss $\mathcal L$ is a cross-entropy for predicting $J$ given $Z$, so it is at least the conditional entropy $H(J\mid Z)$. Randomising the slot leaves the expected loss unchanged since each slot uses the same scoring rule. This proves the bound.
 
-::: example What a batch can certify
+Because $\mathcal L\ge0$, the bound cannot exceed $\ln N$. A larger batch raises this ceiling. A single observed batch gives a sample loss, which can differ from its expectation.
+
+::: example What the expected loss can certify
 With $N=3$ the bound is at most $\ln3\approx1.099$ nats, and with $N=256$ at most $\ln256\approx5.545$ nats. An expected loss of $2.0$ with $N=256$ certifies $I(X;Y)\ge3.545$ nats.
 ```check
 rounds(log(1 + 2*exp(-10)), "9.08e-5")
@@ -46,7 +52,7 @@ rounds(log(256) - 2, "3.545")
 :::
 
 ::: compute InfoNCE for a similarity matrix
-Compute the mean row loss for a $3\times3$ matrix of cosine similarities at two temperatures. The bound it prints treats this matrix as typical of every batch, so that its loss stands in for the expected loss. The log-sum-exp is shifted by the largest logit, as in [Module 7](module_07_EN.html#stable).
+Compute the mean row loss for a $3\times3$ matrix of cosine similarities at two temperatures. The printed batch statistic $\ln N-\mathcal L_{\rm batch}$ estimates the right-hand side. One matrix alone cannot certify a population lower bound. The log-sum-exp is shifted by the largest logit, as in [Module 7](module_07_EN.html#stable).
 ```python
 from math import exp, log
 
@@ -64,11 +70,11 @@ def info_nce(S, tau):
     return sum(losses) / len(losses)
 
 for tau in (1.0, 0.1):
-    print(f"tau={tau}: loss {info_nce(S, tau):.4f}, bound {log(3) - info_nce(S, tau):.4f}")
+    print(f"tau={tau}: loss {info_nce(S, tau):.4f}, batch statistic {log(3) - info_nce(S, tau):.4f}")
 ```
 ```output
-tau=1.0: loss 0.7173, bound 0.3813
-tau=0.1: loss 0.0208, bound 1.0778
+tau=1.0: loss 0.7173, batch statistic 0.3813
+tau=0.1: loss 0.0208, batch statistic 1.0778
 ```
 :::
 
@@ -80,7 +86,7 @@ tau=0.1: loss 0.0208, bound 1.0778
 
 ## Exercises {#exercises}
 
-:::: exercise A warmer temperature {#ex-11-1} ★
+:::: exercise Halving the temperature {#ex-11-1} ★
 For the batch of three in Example 11.1, compute each row's loss at $\tau=0.5$.
 ::: solution
 The logits are 2 and 0, so the loss is $-\ln\big(e^2/(e^2+2)\big)=\ln\big(1+2e^{-2}\big)\approx0.240$ nats.
@@ -92,9 +98,9 @@ same(-log(exp(2)/(exp(2) + 2)), log(1 + 2*exp(-2)))
 ::::
 
 :::: exercise More negatives {#ex-11-2} ★★
-Positives score 1 and negatives 0, with $\tau=1$. Compute the loss and the bound $\ln N-\mathcal L$ for $N=3$ and for $N=101$.
+Positives score 1 and negatives 0, with $\tau=1$. Compute the batch loss and the statistic $\ln N-\mathcal L_{\rm batch}$ for $N=3$ and for $N=101$.
 ::: solution
-The loss is $\ln\big(1+(N-1)/e\big)$: about $0.551$ for $N=3$ and $3.632$ for $N=101$. The bounds are $1.0986-0.5514\approx0.547$ and $4.6151-3.6320\approx0.983$ nats. The loss grows with more negatives, yet the certified information grows too.
+The loss is $\ln\big(1+(N-1)/e\big)$: about $0.551$ for $N=3$ and $3.632$ for $N=101$. The statistics are $1.0986-0.5514\approx0.547$ and $4.6151-3.6320\approx0.983$ nats. The loss grows with more negatives, and the increase in $\ln N$ is even larger.
 ```check
 L3 = log(1 + 2/E)
 L101 = log(1 + 100/E)
@@ -107,9 +113,9 @@ rounds(log(101) - L101, "0.983")
 ::::
 
 :::: exercise A margin {#ex-11-3} ★★★
-Suppose that in every batch, every positive beats every negative in its row by at least a margin $\delta>0$. Show that each row's loss is at most $\ln\big(1+(N-1)e^{-\delta/\tau}\big)$, and evaluate it for $N=256$, $\delta=0.5$ and $\tau=0.1$.
+Suppose that in a particular batch, every positive beats every negative in its row by at least a margin $\delta>0$. Show that each row's loss is at most $\ln\big(1+(N-1)e^{-\delta/\tau}\big)$, and evaluate it for $N=256$, $\delta=0.5$ and $\tau=0.1$.
 ::: solution
-Divide the numerator and denominator by $e^{s_{ii}/\tau}$: $\mathcal L_i=\ln\big(1+\sum_{j\ne i}e^{(s_{ij}-s_{ii})/\tau}\big)$. Each of the $N-1$ exponents is at most $-\delta/\tau$, so the sum is at most $(N-1)e^{-\delta/\tau}$, and the logarithm is increasing. With the numbers given, $255e^{-5}\approx1.718$ and the bound is $\ln2.718\approx1.000$ nat. The expected loss is then at most $1.000$ too, so the batches certify at least $\ln256-1.000\approx4.545$ nats.
+Divide the numerator and denominator by $e^{s_{ii}/\tau}$: $\mathcal L_i=\ln\big(1+\sum_{j\ne i}e^{(s_{ij}-s_{ii})/\tau}\big)$. Each of the $N-1$ exponents is at most $-\delta/\tau$, so the sum is at most $(N-1)e^{-\delta/\tau}$, and the logarithm is increasing. With the numbers given, $255e^{-5}\approx1.718$ and the bound is $B=\ln(1+255e^{-5})\approx1.000$ nat. If we separately establish $\mathcal L\le B$ for the expected loss, the information bound gives $I(X;Y)\ge\ln256-B\approx4.545$ nats.
 ```check
 bound = log(1 + 255*exp(-5))
 rounds(255*exp(-5), "1.718")
@@ -128,7 +134,7 @@ rounds(log(256) - bound, "4.545")
 - [ ] The tokens of a vocabulary
 > Each row is a classification over the batch, with its partner as the correct class.
 
-? What happens to the logits when $\tau$ decreases?
+? What happens to two logits with different fixed similarities when $\tau$ decreases?
 - [x] They spread further apart, which sharpens the softmax
 - [ ] They move closer together
 - [ ] Nothing, because the vectors are normalised

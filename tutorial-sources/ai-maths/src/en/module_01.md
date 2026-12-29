@@ -14,7 +14,7 @@ goals:
 
 A language model returns a distribution over its vocabulary at each prefix. All probabilities are nonnegative and the sum over the vocabulary is one. Treat a token as a discrete outcome. In practice a token can be a word fragment, punctuation, or a special symbol. Here we use letters and a stop token.
 
-For events $A$ and $B$ with $P(B)>0$, $P(A\mid B)=P(A\cap B)/P(B)$. The denominator restricts the sample space to outcomes with $B$. The marginal $P(A)$ can be recovered by summing joint probabilities over a partition. For a binary partition, $P(A)=P(A\cap B)+P(A\cap B^\mathsf c)$.
+For events $A$ and $B$ with $P(B)>0$, $P(A\mid B)=P(A\cap B)/P(B)$. The intersection restricts attention to outcomes in $B$. Dividing by $P(B)$ rescales their total probability to one. The marginal $P(A)$ can be recovered by summing joint probabilities over a partition. For a binary partition, $P(A)=P(A\cap B)+P(A\cap B^\mathsf c)$.
 
 ## Score a continuation {#chain}
 
@@ -22,7 +22,7 @@ For events $A$ and $B$ with $P(B)>0$, $P(A\mid B)=P(A\cap B)/P(B)$. The denomina
 $$
 P(t_1,\ldots,t_T)=\prod_{i=1}^T P(t_i\mid t_1,\ldots,t_{i-1}).
 $$
-For a given prompt, condition every factor on that prompt as well. Repeatedly expand the probability of a prefix and its next token as a product. Factors for the specified path suffice, even though each factor comes from a distribution over all possible next tokens. For an exact completed sequence, include the probability of the stop token. Stop is unnecessary when the question is whether the sequence begins with a prefix.
+For a given prompt, condition every factor on that prompt as well. If a prefix has probability zero, every continuation of it also has probability zero. In that case stop multiplying at the first zero factor. Repeatedly expand the probability of a prefix and its next token as a product. Factors for the specified path suffice, even though each factor comes from a distribution over all possible next tokens. For an exact completed sequence, include the probability of the stop token. Stop is unnecessary when the question is whether the sequence begins with a prefix.
 :::
 
 ::: example Prefix versus completed string
@@ -76,7 +76,7 @@ same(1-Rational(3,10)-Rational(1,2),Rational(1,5))
 ::::
 
 :::: exercise The other path {#ex-1-2} ★★
-If $P(A)=1/4$ and $P(A\mid A)=2/5$, find $P(AA)$ as a prefix.
+Let $T_i$ denote the token at position $i$. If $P(T_1=A)=1/4$ and $P(T_2=A\mid T_1=A)=2/5$, find the probability that the sequence begins with $AA$.
 ::: solution
 The two factors are $1/4$ and $2/5$, giving $1/10$.
 ```check
@@ -85,7 +85,7 @@ same(Rational(1,4)*Rational(2,5),Rational(1,10))
 :::
 ::::
 
-:::: exercise Posterior odds {#ex-1-3} ★★★
+:::: exercise Posterior probability {#ex-1-3} ★★★
 Keep the two-source Bayes example above, but observe a token $B$ with $P(B\mid S)=P(B\mid T)=1/5$. Find $P(S\mid B)$.
 ::: solution
 $P(B)=1/5$. Its conditional probability is the same under either source, so the common factor cancels and the posterior remains $1/4$.
@@ -100,9 +100,9 @@ same(Rational(1,4)*Rational(1,5)/Rational(1,5),Rational(1,4))
 ```quiz
 ? What is multiplied in the sequence chain rule?
 - [ ] The unconditional probabilities of all tokens
-- [x] The observed next-token probabilities at each successive prefix
+- [x] The conditional probabilities assigned to the observed tokens at successive prefixes
 - [ ] Every vocabulary probability at a single prefix
-> Each factor depends on the preceding tokens.
+> Each factor is the probability of the next observed token given its preceding tokens.
 
 ? When can you divide by $P(B)$ to define $P(A\mid B)$?
 - [x] When $P(B)>0$

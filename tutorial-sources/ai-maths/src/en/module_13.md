@@ -14,11 +14,11 @@ goals:
 
 Generating answers is the expensive part of training on rewards. PPO therefore samples a batch, freezes the policy that produced it as $\pi_{\rm old}$, and takes several gradient steps on the same batch. After the first step the answers no longer come from the policy being trained, $\pi_\theta$. An expectation under one distribution can be computed from samples of another by reweighting:
 $$
-\mathbb E_{y\sim\pi_\theta}[f(y)]=\sum_y\pi_{\rm old}(y)\,\frac{\pi_\theta(y)}{\pi_{\rm old}(y)}\,f(y)=\mathbb E_{y\sim\pi_{\rm old}}\big[\rho(y)\,f(y)\big],\qquad \rho=\frac{\pi_\theta}{\pi_{\rm old}},
+\mathbb E_{y\sim\pi_\theta}[f(y)]=\sum_{y:\,\pi_{\rm old}(y)>0}\pi_{\rm old}(y)\,\frac{\pi_\theta(y)}{\pi_{\rm old}(y)}\,f(y)=\mathbb E_{y\sim\pi_{\rm old}}\big[\rho(y)\,f(y)\big],\qquad \rho=\frac{\pi_\theta}{\pi_{\rm old}},
 $$
-provided $\pi_{\rm old}$ is positive wherever $\pi_\theta$ is. This is **importance sampling**, and $\rho$ is the **importance ratio**. Here $\pi_{\rm old}(y)$ and $A$ are numbers recorded with the batch; only $\pi_\theta(y)$, in the numerator of $\rho$, carries a gradient. At $\theta=\theta_{\rm old}$ every ratio is 1, and the gradient of the surrogate $\mathbb E_{\pi_{\rm old}}[\rho A]$ is the policy gradient of [Module 12](module_12_EN.html#baseline). Far from $\theta_{\rm old}$ the ratios spread out, and estimates built on them become noisy.
+provided $\pi_{\rm old}$ is positive wherever $\pi_\theta$ is. This is **importance sampling**, and $\rho$ is the **importance ratio**. Here $\pi_{\rm old}(y)$ and the advantage $A=R(y)-b$ with an answer-independent baseline are numbers recorded with the batch; only $\pi_\theta(y)$, in the numerator of $\rho$, carries a gradient. At $\theta=\theta_{\rm old}$ every ratio is 1, and the gradient of the surrogate $\mathbb E_{\pi_{\rm old}}[\rho A]$ is the policy gradient of [Module 12](module_12_EN.html#baseline). Large changes in answer probabilities can produce widely dispersed ratios and noisy estimates.
 
-PPO keeps each update close by clipping the ratio. For an answer, or a token, with advantage $A$ it maximises
+PPO clips the objective to discourage large updates. For an answer with advantage $A$, its contribution to the objective being maximised is given below. For a single token use the conditional probability ratio at the recorded prefix. That ratio alone leaves the distribution of prefixes unchanged.
 $$
 L=\min\big(\rho A,\ \operatorname{clip}(\rho,1-\epsilon,1+\epsilon)\,A\big),
 $$
@@ -48,7 +48,13 @@ k_1=-\ln u=\ln\frac{\pi_\theta(y)}{\pi_{\rm ref}(y)},\qquad k_3=u-\ln u-1.
 $$
 Suppose the two policies give positive probability to the same answers. Then $\mathbb E[k_1]=D_{\rm KL}(\pi_\theta\|\pi_{\rm ref})$ by definition, and $\mathbb E[u]=\sum_{y:\,\pi_\theta(y)>0}\pi_{\rm ref}(y)=1$, so $\mathbb E[k_3]=\mathbb E[k_1]$: both are unbiased. A single $k_1$ can be negative, although the divergence never is. A single $k_3$ cannot, because $\ln u\le u-1$ for every $u>0$. In practice both are computed for each token, with token probabilities in place of answer probabilities.
 
-These averages assume samples from the current policy. Answers reused from $\pi_{\rm old}$ estimate $\mathbb E_{\pi_{\rm old}}[k]$ instead. Weighting each answer by $\rho$ would restore $\mathbb E_{\pi_\theta}[k]$, but implementations accept the approximation for small steps. Also, an unbiased value does not give an unbiased gradient. On fixed samples, the gradient of $k_3$ is $(1-u)\nabla_\theta\ln\pi_\theta(y)$, whose average is the gradient of $D_{\rm KL}(\pi_{\rm ref}\|\pi_\theta)$, the divergence the other way round. It is close to the intended gradient only when the policies are close.
+These expectations use the current policy. Unweighted answers reused from $\pi_{\rm old}$ estimate $\mathbb E_{\pi_{\rm old}}[k]$ instead. Weighting each whole answer by $\rho$ restores $\mathbb E_{\pi_\theta}[k]$ under the support condition above.
+
+An unbiased value estimate need not give an unbiased gradient when samples are held fixed. For one answer, $\nabla_\theta k_3=(1-u)\nabla_\theta\ln\pi_\theta(y)$. Averaging under the current policy gives
+$$
+\mathbb E_{\pi_\theta}[\nabla_\theta k_3]=-\mathbb E_{\pi_{\rm ref}}[\nabla_\theta\ln\pi_\theta(y)]=\nabla_\theta D_{\rm KL}(\pi_{\rm ref}\|\pi_\theta).
+$$
+The KL arguments are reversed. Differentiating the original expectation would also account for how the sampling probabilities change. The same calculation for a token concerns the conditional distributions at a fixed prefix.
 
 ::: example Three answers
 $\pi_\theta=(0.5,0.3,0.2)$ and $\pi_{\rm ref}=(0.4,0.4,0.2)$ give $D_{\rm KL}\approx0.0253$. The ratios are $u=(0.8,4/3,1)$, so $k_1$ takes the values $0.223$, $-0.288$ and $0$, and $k_3$ the values $0.023$, $0.046$ and $0$. Weighted by $\pi_\theta$, both average $0.0253$. If $\pi_\theta$ is a softmax of three logits, the gradient of $k_3$ averages $\pi_\theta-\pi_{\rm ref}=(0.1,-0.1,0)$, while the gradient of the divergence itself, $\pi_\theta(a)\big(\ln\frac{\pi_\theta(a)}{\pi_{\rm ref}(a)}-D_{\rm KL}\big)$ in coordinate $a$, is about $(0.099,-0.094,-0.005)$.
@@ -111,7 +117,7 @@ k3: mean 0.0253, variance 0.00025
 ```
 :::
 
-Here $k_3$ has about a two-hundredth of the variance of $k_1$. That is typical when the policies are close, but it is not guaranteed for every pair of distributions.
+Here $k_3$ has about a two-hundredth of the variance of $k_1$. For $u$ near 1 the linear term in $-\ln u$ cancels in $k_3$. The variance reduction depends on how the ratios are distributed.
 
 ## In the AI series {#ai}
 
@@ -146,7 +152,7 @@ rounds(Rational(5,2) - log(Rational(5,2)) - 1, "0.584")
 ::::
 
 :::: exercise Why $k_3$ works {#ex-13-3} ★★★
-For two answers with $\pi_\theta=(p,1-p)$ and $\pi_{\rm ref}=(q,1-q)$, show that $\mathbb E_{\pi_\theta}[k_3]=D_{\rm KL}(\pi_\theta\|\pi_{\rm ref})$. Then show that $g(u)=u-\ln u-1$ is never negative.
+Take $0<p,q<1$. For two answers with $\pi_\theta=(p,1-p)$ and $\pi_{\rm ref}=(q,1-q)$, show that $\mathbb E_{\pi_\theta}[k_3]=D_{\rm KL}(\pi_\theta\|\pi_{\rm ref})$. Then show that $g(u)=u-\ln u-1$ is never negative.
 ::: solution
 The terms $p\cdot q/p+(1-p)(1-q)/(1-p)=1$ cancel the two $-1$ terms weighted by $p$ and $1-p$, leaving $-p\ln(q/p)-(1-p)\ln\big((1-q)/(1-p)\big)$, which is the divergence. For $g$: $g(1)=0$, $g'(u)=1-1/u$ is zero only at $u=1$, and $g''(u)=1/u^2>0$, so $u=1$ is the minimum.
 ```check

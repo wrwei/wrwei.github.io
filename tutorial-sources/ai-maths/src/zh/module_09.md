@@ -12,7 +12,7 @@ goals:
 
 ## 和的对数的下界 {#elbo}
 
-隐变量模型通过一个观察不到的值 $z$ 来解释观测 $x$：$p(x)=\sum_z p(z)\,p(x\mid z)$。当隐变量取值很多，或 $z$ 是连续的，这个和无法计算，于是 $\ln p(x)$ 也无法直接最大化。任选一个在 $p(z)\,p(x\mid z)$ 为正处都为正的分布 $q(z)$，把这个和（$z$ 连续时是积分）写成 $q$ 下的平均：
+隐变量模型通过未观测的 $z$ 解释观测值 $x$。离散情形下，$p(x)=\sum_z p(z)\,p(x\mid z)$。若 $z$ 连续，就把求和改为对密度积分。大型模型中精确计算边缘量可能很困难。固定 $0<p(x)<\infty$ 的观测 $x$。以下推导假设除零测集外，$q(z)$ 与 $p(z)p(x\mid z)$ 同时为正或同时为零，且下面各个对数的期望都有限。这样就可以将边缘量写成 $q$ 下的平均。
 $$
 \ln p(x)=\ln\mathbb E_q\!\left[\frac{p(z)\,p(x\mid z)}{q(z)}\right]\ \ge\ \mathbb E_q\!\left[\ln\frac{p(z)\,p(x\mid z)}{q(z)}\right]=\mathrm{ELBO}(q).
 $$
@@ -24,7 +24,7 @@ $$
 $$
 \ln p(x)=\mathrm{ELBO}(q)+D_{\rm KL}\big(q\,\|\,p(z\mid x)\big).
 $$
-差距就是从 $q$ 到后验的 KL 散度。它从不为负，并且恰好在 $q$ 等于后验时为零。
+差距就是从 $q$ 到后验的 KL 散度。它从不为负，并且恰好在 $q$ 几乎处处等于后验时为零。若 $q$ 给后验为零的区域分配了正概率，则 KL 散度为无穷大，上述求和会出现无穷大相减。
 
 ::: example 两个隐状态
 设 $p(z=0)=p(z=1)=1/2$，$p(x\mid z=0)=0.2$，$p(x\mid z=1)=0.6$。于是 $p(x)=0.4$，$\ln p(x)\approx-0.916$。取 $q=(1/2,1/2)$，即先验本身，KL 项为零，下界就是重构项：$\tfrac12\ln0.2+\tfrac12\ln0.6\approx-1.060$。后验为 $p(z\mid x)=(0.25,0.75)$，从 $q$ 到它的 KL 散度约为 $0.144$，正好等于差距。
@@ -44,11 +44,11 @@ same(log(px), elbo + gap)
 
 ## 高斯分布 {#gaussians}
 
-在变分自编码器中，每个隐坐标的先验是 $\mathcal N(0,1)$，编码器为 $q$ 给出均值 $\mu$ 和标准差 $\sigma$。这时 KL 项有闭式解。对一个坐标，
+在一种常见的变分自编码器中，每个隐坐标的先验是 $\mathcal N(0,1)$，编码器为 $q$ 给出均值 $\mu$ 和标准差 $\sigma>0$。这时 KL 项有闭式解。对一个坐标，
 $$
 D_{\rm KL}\big(\mathcal N(\mu_1,\sigma_1^2)\,\|\,\mathcal N(\mu_2,\sigma_2^2)\big)=\ln\frac{\sigma_2}{\sigma_1}+\frac{\sigma_1^2+(\mu_1-\mu_2)^2}{2\sigma_2^2}-\frac12,
 $$
-相互独立的坐标的 KL 散度相加。对数项惩罚比先验更窄的 $q$；第二项惩罚比先验更宽的分布，以及远离先验的均值。
+其中 $\sigma_1,\sigma_2>0$。当两个分布都能按坐标分解时，各坐标的 KL 散度相加。对数项惩罚比先验更窄的 $q$；第二项惩罚比先验更宽的分布，以及远离先验的均值。
 
 ::: example 平移且变窄的分布
 对 $q=\mathcal N(1,0.5^2)$ 与 $\mathcal N(0,1)$，公式给出 $\ln2+(0.25+1)/2-1/2\approx0.818$ 纳特。直接积分 $q\ln(q/p)$ 得到同样的值。
@@ -62,11 +62,11 @@ same(integrate(q*(log(2) - 2*(x - 1)**2 + x**2/2), (x, -oo, oo)), kl)
 
 ## 穿过样本的梯度 {#reparameterisation}
 
-解码器是神经网络时，重构项 $\mathbb E_q[\ln p(x\mid z)]$ 没有闭式解，所以训练用样本来估计它。记 $f(z)=\ln p(x\mid z)$。训练需要 $\mathbb E_{z\sim q}[f(z)]$ 对 $\mu$ 和 $\sigma$ 的梯度，但一个已经抽出的数对抽取它的参数没有导数。改为把抽样写成参数和一个与参数无关的噪声的固定函数：
+使用神经网络解码器时，重构项 $\mathbb E_q[\ln p(x\mid z)]$ 常常没有便于计算的闭式表达式，因此训练时用采样估计它。记 $f(z)=\ln p(x\mid z)$。要求出期望对 $\mu$ 和 $\sigma$ 的导数，需要说明当这些参数变化时，样本 $z$ 如何随之变化。为此先抽取与参数无关的噪声，求导时固定这份噪声。
 $$
 z=\mu+\sigma\varepsilon,\qquad \varepsilon\sim\mathcal N(0,1).
 $$
-于是 $\mathbb E_q[f(z)]=\mathbb E_\varepsilon[f(\mu+\sigma\varepsilon)]$。$\varepsilon$ 的分布不涉及 $\mu$ 或 $\sigma$，所以对可微的 $f$，求导可以移到平均里面：对 $\mu$ 的梯度是 $\mathbb E[f'(z)]$，对 $\sigma$ 的梯度是 $\mathbb E[f'(z)\,\varepsilon]$。对采样的 $\varepsilon$ 求平均就能估计这两者。这就是**重参数化技巧**。它要求 $z$ 连续、$f$ 可微。[模块 12](module_12_ZH.html) 介绍另一条路线：它对概率而不是对样本求导，也适用于离散选择。
+于是 $\mathbb E_q[f(z)]=\mathbb E_\varepsilon[f(\mu+\sigma\varepsilon)]$。设 $f$ 可微，并且在所考察参数附近，样本对参数的导数的绝对值都由同一个关于 $\varepsilon$ 的可积函数控制。此时对差商用控制收敛定理，就可以将求导移入期望。关于 $\mu$ 和 $\sigma$ 的导数分别为 $\mathbb E[f'(z)]$ 和 $\mathbb E[f'(z)\varepsilon]$。**重参数化技巧**通过采样噪声来估计这两个期望。[模块 12](module_12_ZH.html) 介绍对概率求导的方法，它也适用于离散选择。
 
 ::: example 一个有精确答案的情形
 对 $f(z)=z^2$，$\mathbb E[z^2]=\mu^2+\sigma^2$，所以梯度是 $2\mu$ 和 $2\sigma$。重参数化后的平均与之一致：$\mathbb E[2(\mu+\sigma\varepsilon)]=2\mu$，$\mathbb E[2(\mu+\sigma\varepsilon)\varepsilon]=2\sigma$，因为 $\mathbb E[\varepsilon]=0$，$\mathbb E[\varepsilon^2]=1$。
@@ -160,5 +160,5 @@ same(elbo, log(Rational(2,5)))
 - [ ] 为了让样本彼此独立
 - [x] 让参数通过一个可微函数进入，而噪声与参数无关
 - [ ] 为了让 KL 项为零
-> 期望变成对 $\varepsilon$ 的期望，求导可以移到期望里面。
+> 在上述可积控制条件下，可以把求导放进对 $\varepsilon$ 的期望之内。
 ```

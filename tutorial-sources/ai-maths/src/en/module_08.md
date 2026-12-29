@@ -73,7 +73,7 @@ same(-7*Rational(1,10),Rational(-7,10))
 :::: exercise An exact rounding tie {#ex-8-2} ★★
 At scale $1/4$, which code does $5/8$ get with ties to even and $K=3$?
 ::: solution
-The scaled input is $5/2$. Its nearest even integer is $2$. The reconstructed value is $1/2$ and the absolute error is $1/8$.
+The scaled input is $5/2$. It lies halfway between $2$ and $3$, so ties to even selects $2$. The reconstructed value is $1/2$ and the absolute error is $1/8$.
 ```check
 same(round(Rational(5,2)),2)
 same(Rational(5,8)-Rational(1,2),Rational(1,8))

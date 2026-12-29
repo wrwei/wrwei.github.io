@@ -7,8 +7,8 @@ lead: 查找一个线性代数规则，它的条件，以及解释该规则的�
 
 |量|规则和条件|
 |---|---|
-|点积和范数|对分量个数相同的向量，$\mathbf u\cdot\mathbf v=\sum_i u_i v_i$，且 $\|\mathbf v\|=\sqrt{\mathbf v\cdot\mathbf v}$。[模块 1](module_01_ZH.html#dot)|
-|角度|$\cos\theta=(\mathbf u\cdot\mathbf v)/(\|\mathbf u\|\|\mathbf v\|)$ 对于非零向量。[模块 1](module_01_ZH.html#dot)|
+|点积和范数|对分量个数相同的向量，$\mathbf u\cdot\mathbf v=\sum_i u_i v_i$，且 $\lVert\mathbf v\rVert=\sqrt{\mathbf v\cdot\mathbf v}$。[模块 1](module_01_ZH.html#dot)|
+|角度|$\cos\theta=(\mathbf u\cdot\mathbf v)/(\lVert\mathbf u\rVert\lVert\mathbf v\rVert)$ 对于非零向量。[模块 1](module_01_ZH.html#dot)|
 |复合|$AB\mathbf v=A(B\mathbf v)$ 对于相容尺寸的矩阵。[模块 3](module_03_ZH.html#composition)|
 |乘积的转置|$(AB)^\mathsf T=B^\mathsf T A^\mathsf T$. [模块 3](module_03_ZH.html#composition)|
 |给定基下的坐标|$B\mathbf c=\mathbf v$ 当 $B$ 有有序基列且 $\mathbf c$ 包含坐标时。 [模块 4](module_04_ZH.html#coordinates)|
@@ -52,7 +52,7 @@ same(A*R.upper_triangular_solve(Q.T*b),p)
 |奇异值|对 $m\times n$ 矩阵 $A$，取 $A^\mathsf TA$ 最大的 $\min(m,n)$ 个特征值的平方根，按重数计。当 $\sigma_i>0$ 时，$\mathbf u_i=A\mathbf v_i/\sigma_i$。[模块 11](module_11_ZH.html#svd)|
 |条件数|$\kappa_2(A)=\sigma_{\max}/\sigma_{\min}$ 对于满列秩，以及 $\kappa_2(A^\mathsf TA)=\kappa_2(A)^2$. [模块 11](module_11_ZH.html#sizes)|
 |伪逆|$A^+=\sum_{\sigma_i>0}\mathbf v_i\mathbf u_i^\mathsf T/\sigma_i$ 它给出最小范数的最小二乘系数 $A^+\mathbf b$. [模块 11](module_11_ZH.html#pseudoinverse)|
-|截断误差|$\|A-A_k\|_F^2=\sum_{i>k}\sigma_i^2$ 当 $A_k$ 保留前 $k$ 个奇异值时。 [模块 12](module_12_ZH.html#low-rank)|
+|截断误差|$\lVert A-A_k\rVert_F^2=\sum_{i>k}\sigma_i^2$ 当 $A_k$ 保留前 $k$ 个奇异值时。 [模块 12](module_12_ZH.html#low-rank)|
 |主成分分析|若将 $m>1$ 个中心化的观测值放在 $X$ 的各行中，则样本协方差矩阵为 $X^\mathsf TX/(m-1)$。用前 $k$ 个右奇异向量可得到中心化重构 $XV_kV_k^\mathsf T$。参见[模块 12](module_12_ZH.html#pca)|
 
 ```check

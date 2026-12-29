@@ -12,7 +12,7 @@ goals:
 
 ## Adding noise step by step {#forward}
 
-A diffusion model starts from a data value $x_0$ and adds Gaussian noise in $T$ small steps. With a schedule $\beta_1,\dots,\beta_T$ of numbers between 0 and 1, step $t$ is
+A diffusion model starts from a data value $x_0$ and adds Gaussian noise in $T$ small steps. Choose a schedule $0<\beta_t<1$ and independent noises, also independent of $x_0$. At step $t$ we set
 $$
 x_t=\sqrt{1-\beta_t}\,x_{t-1}+\sqrt{\beta_t}\,\varepsilon_t,\qquad \varepsilon_t\sim\mathcal N(0,1)\ \text{independent}.
 $$
@@ -22,7 +22,7 @@ Two steps give $x_2=\sqrt{(1-\beta_2)(1-\beta_1)}\,x_0+\sqrt{1-\beta_2}\sqrt{\be
 $$
 x_t=\sqrt{\bar\alpha_t}\,x_0+\sqrt{1-\bar\alpha_t}\,\varepsilon,\qquad \varepsilon\sim\mathcal N(0,1),
 $$
-so any step can be sampled from $x_0$ directly, without running the chain. Once $\bar\alpha_t$ is close to zero, $x_t$ is close to $\mathcal N(0,1)$ whatever the data were. For vectors the same holds in each coordinate.
+so we can sample any one time directly from $x_0$. To obtain a whole trajectory with the right dependence between times, use the chain. For fixed $x_0$, the law approaches $\mathcal N(0,1)$ as $\bar\alpha_t\to0$. At a finite step, check that the residual signal $\sqrt{\bar\alpha_t}\,x_0$ is small too. For vectors with independent Gaussian noise in each coordinate, the same calculation applies coordinate by coordinate.
 
 ::: example Two steps
 With $\beta_1=0.1$ and $\beta_2=0.2$, $\bar\alpha_2=0.9\times0.8=0.72$. From $x_0=2$, the value $x_2$ has mean $2\sqrt{0.72}\approx1.697$ and variance $0.28$.
@@ -40,18 +40,22 @@ Rearranging the closed form gives the data value from a noisy value and the nois
 $$
 x_0=\frac{x_t-\sqrt{1-\bar\alpha_t}\,\varepsilon}{\sqrt{\bar\alpha_t}}.
 $$
-The network sees $x_t$ and $t$, so the noise is the only unknown. A network $\varepsilon_\theta(x_t,t)$ is therefore trained to predict it, with the loss $\lVert\varepsilon-\varepsilon_\theta(x_t,t)\rVert^2$ on pairs that the forward rule makes, and its estimate of the data is $\hat x_0=\big(x_t-\sqrt{1-\bar\alpha_t}\,\varepsilon_\theta\big)/\sqrt{\bar\alpha_t}$. Up to constants, the negative ELBO of [Module 9](module_09_EN.html#elbo) for the whole chain is a weighted sum of such squared errors, one for each step. This loss drops the weights, so it is no longer a bound.
+Given $x_t$ and $t$, many combinations of $x_0$ and $\varepsilon$ are possible. During training we know both because we generated the noisy example. We train a network $\varepsilon_\theta(x_t,t)$ with the loss $\lVert\varepsilon-\varepsilon_\theta(x_t,t)\rVert^2$. Substituting its prediction gives the estimate $\hat x_0=\big(x_t-\sqrt{1-\bar\alpha_t}\,\varepsilon_\theta\big)/\sqrt{\bar\alpha_t}$.
 
-To go back one step, the sampler needs the distribution of $x_{t-1}$ given both ends, the **posterior** of the step:
+For Gaussian reverse steps with fixed variance and the noise-based mean below, the intermediate terms ($t\ge2$) of the negative [ELBO](module_09_EN.html#elbo) reduce to weighted expected squared errors plus constants. The chain also has a reconstruction term at $t=1$ and a terminal prior term. The simple unweighted noise loss is a training objective with no general bound guarantee.
+
+First consider a training example, where we know both ends. For $t\ge2$ the **posterior** of the preceding value is
 $$
 q(x_{t-1}\mid x_t,x_0)=\mathcal N\big(\tilde\mu_t,\tilde\beta_t\big),\qquad
 \tilde\mu_t=\frac{\sqrt{\bar\alpha_{t-1}}\,\beta_t}{1-\bar\alpha_t}\,x_0+\frac{\sqrt{\alpha_t}\,(1-\bar\alpha_{t-1})}{1-\bar\alpha_t}\,x_t,\qquad
 \tilde\beta_t=\frac{1-\bar\alpha_{t-1}}{1-\bar\alpha_t}\,\beta_t,
 $$
-with $\bar\alpha_0=1$. By Bayes' rule, $q(x_{t-1}\mid x_t,x_0)\propto q(x_t\mid x_{t-1})\,q(x_{t-1}\mid x_0)$; the first factor does not involve $x_0$ because the chain is Markov. The second factor has mean $\sqrt{\bar\alpha_{t-1}}\,x_0$ and variance $1-\bar\alpha_{t-1}$. As a function of $x_{t-1}$, the first is $q(x_t\mid x_{t-1})\propto\exp\big(-\alpha_t(x_{t-1}-x_t/\sqrt{\alpha_t})^2/2\beta_t\big)$, a Gaussian shape with mean $x_t/\sqrt{\alpha_t}$ and variance $\beta_t/\alpha_t$. Multiplying the two densities adds their precisions (inverse variances), and the mean is the precision-weighted average. At sampling time $\hat x_0$ replaces the unknown $x_0$.
+with $\bar\alpha_0=1$. By Bayes' rule, $q(x_{t-1}\mid x_t,x_0)\propto q(x_t\mid x_{t-1})\,q(x_{t-1}\mid x_0)$; the first factor does not involve $x_0$ because the chain is Markov. The second factor has mean $\sqrt{\bar\alpha_{t-1}}\,x_0$ and variance $1-\bar\alpha_{t-1}$. As a function of $x_{t-1}$, the first is $q(x_t\mid x_{t-1})\propto\exp\big(-\alpha_t(x_{t-1}-x_t/\sqrt{\alpha_t})^2/(2\beta_t)\big)$, a Gaussian shape with mean $x_t/\sqrt{\alpha_t}$ and variance $\beta_t/\alpha_t$. Multiplying the two densities adds their precisions (inverse variances), and the mean is the precision-weighted average. At $t=1$ the posterior puts all its mass at $x_0$.
+
+A sampler knows only $x_t$ and $t$. It substitutes $\hat x_0$ for $x_0$ in the mean and uses a chosen reverse variance. This Gaussian model approximates the reverse transition. Averaging the training posterior over the possible $x_0$ given $x_t$ generally gives a mixture.
 
 ::: example One step back
-With the schedule above, $x_0=2$ and $x_2=1.5$. Seen from $x_0$, $x_1$ has mean $2\sqrt{0.9}\approx1.897$ and variance $0.1$; seen from $x_2$, it has mean $1.5/\sqrt{0.8}\approx1.677$ and variance $0.2/0.8$. The precisions are $10$ and $4$, so $\tilde\beta_2=1/14\approx0.0714$, and $\tilde\mu_2\approx1.834$ from the formula and from the weighted average alike.
+With the schedule above, $x_0=2$ and $x_2=1.5$. Seen from $x_0$, $x_1$ has mean $2\sqrt{0.9}\approx1.897$ and variance $0.1$. As a function of $x_1$, the likelihood of $x_2$ has Gaussian shape with centre $1.5/\sqrt{0.8}\approx1.677$ and variance $0.2/0.8$. The precisions are $10$ and $4$, so $\tilde\beta_2=1/14\approx0.0714$, and $\tilde\mu_2\approx1.834$ from the formula and from the weighted average alike.
 ```check
 bt = (1 - Rational(9,10))*Rational(1,5)/(1 - Rational(18,25))
 same(bt, Rational(1,14))
@@ -67,11 +71,16 @@ same(mt, (10*sqrt(Rational(9,10))*2 + 4*Rational(3,2)/sqrt(Rational(4,5)))/preci
 
 ## The same loss as score estimation {#score}
 
-The **score** of a density is the gradient of its logarithm with respect to the variable, $\nabla_x\ln p(x)$. It points towards higher density. Statistics also uses the word for the gradient with respect to the parameters, which is what [Module 12](module_12_EN.html#log-derivative) differentiates; here the gradient is with respect to $x$. For $\mathcal N(\mu,\sigma^2)$ it is $-(x-\mu)/\sigma^2$. For the forward distribution $q(x_t\mid x_0)=\mathcal N\big(\sqrt{\bar\alpha_t}\,x_0,\,1-\bar\alpha_t\big)$, substitute $x_t-\sqrt{\bar\alpha_t}\,x_0=\sqrt{1-\bar\alpha_t}\,\varepsilon$:
+The **score** of a density is the gradient of its logarithm with respect to the variable, $\nabla_x\ln p(x)$. Where nonzero, it points locally towards higher density. Statistics also uses the word for the gradient with respect to the parameters, which is what [Module 12](module_12_EN.html#log-derivative) differentiates; here the gradient is with respect to $x$. For $\mathcal N(\mu,\sigma^2)$ it is $-(x-\mu)/\sigma^2$. For the forward distribution $q(x_t\mid x_0)=\mathcal N\big(\sqrt{\bar\alpha_t}\,x_0,\,1-\bar\alpha_t\big)$, substitute $x_t-\sqrt{\bar\alpha_t}\,x_0=\sqrt{1-\bar\alpha_t}\,\varepsilon$:
 $$
 \nabla_{x_t}\ln q(x_t\mid x_0)=-\frac{\varepsilon}{\sqrt{1-\bar\alpha_t}}.
 $$
-A network that predicts the noise is therefore, up to the factor $-1/\sqrt{1-\bar\alpha_t}$, a network that predicts the score. The network sees $x_t$ but not $x_0$, so its best squared-error prediction averages its target over the $x_0$ that could have produced $x_t$. Differentiating $p_t(x_t)=\int p(x_0)\,q(x_t\mid x_0)\,dx_0$ shows that this average is $\nabla\ln p_t(x_t)$, the score of the noisy data: the direction a sampler follows from noise back towards data.
+At each fixed $t$, the best squared-error noise prediction is $\mathbb E[\varepsilon\mid x_t]$. To see the link to the noisy data density $p_t(x_t)=\int q(x_t\mid x_0)\,dP(x_0)$, differentiate the Gaussian kernel and divide by $p_t$. Its derivative is bounded at fixed positive noise variance, so differentiation under the integral is valid.
+$$
+\nabla\ln p_t(x_t)=\int \nabla_{x_t}\ln q(x_t\mid x_0)\,\frac{q(x_t\mid x_0)}{p_t(x_t)}\,dP(x_0)
+=-\frac{\mathbb E[\varepsilon\mid x_t]}{\sqrt{1-\bar\alpha_t}}.
+$$
+The weighting in the integral is the posterior law of $x_0$ given $x_t$. Scaling the optimal noise prediction therefore gives the score of the noisy data.
 
 ::: example A score in numbers
 With $\bar\alpha_2=0.72$, $x_0=2$ and $x_2=1.5$, the noise is $\varepsilon=(1.5-2\sqrt{0.72})/\sqrt{0.28}\approx-0.372$. The score $-(1.5-2\sqrt{0.72})/0.28\approx0.704$ equals $-\varepsilon/\sqrt{0.28}$. It is positive: higher density lies towards larger values.
@@ -165,9 +174,9 @@ same(sqrt(a1)*(1 - 1)/(1 - a1), 0)
 - [ ] The prior
 - [x] The score of the noisy data
 - [ ] The KL divergence to the prior
-> The target $-\varepsilon/\sqrt{1-\bar\alpha_t}$ is the score of $q(x_t\mid x_0)$. Averaged over the possible $x_0$, it is the score of the noisy data.
+> The target $-\varepsilon/\sqrt{1-\bar\alpha_t}$ is the score of $q(x_t\mid x_0)$. Averaged over the posterior of $x_0$ given $x_t$, it is the score of the noisy data.
 
-? When $\bar\alpha_t$ is close to zero, what is $x_t$ close to?
+? For fixed $x_0$, what distribution does $x_t$ approach as $\bar\alpha_t\to0$?
 - [ ] $x_0$
 - [x] Pure noise, distributed as $\mathcal N(0,1)$
 - [ ] Exactly zero

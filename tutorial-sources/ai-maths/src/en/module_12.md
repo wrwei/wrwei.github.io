@@ -16,11 +16,11 @@ For one prompt, a language model is a **policy** $\pi_\theta$: it samples an ans
 $$
 J(\theta)=\mathbb E_{y\sim\pi_\theta}[R(y)]=\sum_y\pi_\theta(y)\,R(y).
 $$
-Answers are discrete and a checker need not be differentiable, so there is no derivative through the sample. Differentiate the probabilities instead. Since $\nabla\pi=\pi\,\nabla\ln\pi$,
+Assume a fixed finite answer set, differentiable positive probabilities and rewards independent of $\theta$ once $y$ is fixed. For infinitely many answers, interchanging the sum and derivative needs separate justification. Answers are discrete and a checker need not be differentiable, so there is no derivative through the sample. Differentiate the probabilities instead. Since $\nabla\pi=\pi\,\nabla\ln\pi$,
 $$
 \nabla_\theta J=\sum_y R(y)\,\nabla_\theta\pi_\theta(y)=\mathbb E_{y\sim\pi_\theta}\big[R(y)\,\nabla_\theta\ln\pi_\theta(y)\big].
 $$
-This **log-derivative trick** turns the gradient into an average over sampled answers, each contributing the gradient of its log-probability, weighted by its reward. One sample gives the REINFORCE estimate $R(y)\,\nabla_\theta\ln\pi_\theta(y)$. For a softmax policy with logits $\theta$, $\ln\pi_\theta(a)=\theta_a-\ln\sum_je^{\theta_j}$, so $\partial\ln\pi_\theta(a)/\partial\theta_j=[j=a]-\pi_j$, where $[j=a]$ is 1 if $j=a$ and 0 otherwise. That is, $\nabla_\theta\ln\pi_\theta(a)=e_a-\pi_\theta$, where $e_a$ is the indicator vector of answer $a$: a rewarded sample raises its own logit and lowers the others in proportion to their probabilities. For a sequence, $\ln\pi_\theta(y)$ is the sum of its token log-probabilities, so one reward weights the gradient of every token in the answer.
+This **log-derivative trick** turns the gradient into an average over sampled answers, each contributing the gradient of its log-probability, weighted by its reward. One sample gives the REINFORCE estimate $R(y)\,\nabla_\theta\ln\pi_\theta(y)$. For a softmax policy with logits $\theta$, $\ln\pi_\theta(a)=\theta_a-\ln\sum_je^{\theta_j}$, so $\partial\ln\pi_\theta(a)/\partial\theta_j=[j=a]-\pi_j$, where $[j=a]$ is 1 if $j=a$ and 0 otherwise. That is, $\nabla_\theta\ln\pi_\theta(a)=e_a-\pi_\theta$, where $e_a$ is the indicator vector of answer $a$: an ascent step for a positive reward raises the sampled answer's logit and lowers the others in proportion to their probabilities. For a sequence, $\ln\pi_\theta(y)$ is the sum of its token log-probabilities, so one reward weights the gradient of every token in the answer.
 
 ::: example Three answers
 Logits $\theta=(0,0,0)$ give $\pi=(1/3,1/3,1/3)$, and the rewards are $R=(1,0,0)$: only the first answer is right. The exact gradient is $\sum_a\pi_aR_a(e_a-\pi)=\tfrac13(e_1-\pi)=(2/9,-1/9,-1/9)$. Differentiating $J$ directly gives the same vector.
@@ -39,7 +39,7 @@ Probabilities sum to one, so $\mathbb E_{y\sim\pi_\theta}[\nabla\ln\pi_\theta(y)
 $$
 \mathbb E\big[(R(y)-b)\,\nabla\ln\pi_\theta(y)\big]=\nabla_\theta J.
 $$
-The mean stays the same, but the variance can change a great deal. The centred reward $A=R(y)-b$ is the **advantage**: a positive advantage pushes its answer up, a negative one pushes it down. A baseline close to the expected reward of the prompt is a good choice, though not always the one that minimises the variance. PPO learns one with a value model; GRPO uses the mean reward of a group of answers to the same prompt.
+The mean stays the same, but the variance can change a great deal. The centred reward $A=R(y)-b$ is the **advantage**: a positive advantage pushes its answer up, a negative one pushes it down. The expected reward of the prompt is a common baseline, though it need not reduce the variance. PPO learns one with a value model; GRPO uses the mean reward of a group of answers to the same prompt.
 
 ::: example Variance with and without a baseline
 In the three-answer example, the first coordinate of a single-sample estimate is $R(a)(e_a-\pi)_1$: $2/3$ for answer 1 and $0$ for the others. Its mean is $2/9$ and its variance $\tfrac13(2/3)^2-(2/9)^2=8/81\approx0.099$. With $b=\mathbb E[R]=1/3$ the estimate is $(R(a)-1/3)(e_a-\pi)_1$: $4/9$ for answer 1 and $1/9$ for each of the others. The mean is still $2/9$, and the variance falls to $2/81\approx0.025$. The other two coordinates keep variance $2/81$, so the total variance $\mathbb E\lVert\hat g-g\rVert^2$ halves, from $12/81$ to $6/81$.
@@ -61,11 +61,13 @@ same(3*Rational(2,81), Rational(6,81))
 
 ## Advantages within a group {#groups}
 
-GRPO samples a group of $G$ answers to the same prompt, scores them $r_1,\dots,r_G$, and standardises within the group:
+In this version of GRPO, we independently sample $G\ge2$ answers to the same prompt, assign rewards $r_1,\dots,r_G$, and standardise within the group when the sample standard deviation $s_r$ is positive.
 $$
 A_i=\frac{r_i-\bar r}{s_r},
 $$
-where $\bar r$ is the group mean and $s_r$ the sample standard deviation. The group mean is the baseline: it estimates the prompt's expected reward without a value model. Every group's advantages sum to zero. If all answers score the same, every $r_i-\bar r$ is zero, so the group teaches nothing about the task, however good or bad the answers are. The prompts the model sometimes solves are the ones that teach. The group mean includes answer $i$ itself, which seems to break the rule that a baseline must not depend on the sampled answer. But $r_i-\bar r=\tfrac{G-1}{G}(r_i-\bar r_{-i})$, and the mean of the other answers, $\bar r_{-i}$, does not depend on answer $i$. So the group mean only scales the expected gradient by $(G-1)/G$. Dividing by $s_r$, which depends on $r_i$, is different: the result is no longer REINFORCE times a constant, and groups whose rewards vary little get larger advantages.
+Here $\bar r$ is the group mean. It estimates the prompt's expected reward without a value model. When $s_r=0$, define all task advantages to be zero. Then $\sum_i A_i=0$ in every group. Only groups with different rewards contribute a task gradient.
+
+The group mean includes answer $i$ itself. However, $r_i-\bar r=\tfrac{G-1}{G}(r_i-\bar r_{-i})$, where $\bar r_{-i}$ is the mean of the other answers and is independent of answer $i$ for a fixed prompt. Before standardisation, this centring scales the expected REINFORCE gradient by $(G-1)/G$. Dividing by $s_r$ can change its direction as well. A smaller spread gives a larger multiplier, but every nonconstant group has $\sum_i A_i^2=G-1$.
 
 ::: example Four answers, two right
 Rewards $(1,0,0,1)$ have mean $0.5$ and sample standard deviation $\sqrt{1/3}\approx0.577$, so the advantages are $\pm0.866$. Rewards $(1,1,1,1)$ have $s_r=0$ and every $r_i-\bar r$ is zero; implementations give such a group zero advantage instead of dividing by zero.
@@ -149,7 +151,7 @@ same(2*Rational(1,32), Rational(1,16))
 :::: exercise One success among eight {#ex-12-3} ★★★
 A group of eight answers has rewards $(1,0,0,0,0,0,0,0)$. Compute the standardised advantages, check that they sum to zero, and verify $r_1-\bar r=\tfrac{G-1}{G}(r_1-\bar r_{-1})$, where $\bar r_{-1}$ is the mean of the other seven rewards.
 ::: solution
-The mean is $0.125$ and the sample variance $(0.875^2+7\times0.125^2)/7=0.125$, so $s_r\approx0.354$. The success has advantage $0.875/0.354\approx2.475$ and each failure $-0.125/0.354\approx-0.354$; the sum is $(0.875-7\times0.125)/s_r=0$. With $\bar r_{-1}=0$, $\tfrac78(1-0)=0.875=r_1-\bar r$.
+The mean is $0.125$ and the sample variance $(0.875^2+7\times0.125^2)/7=0.125$, so $s_r\approx0.354$. The success has advantage $0.875/\sqrt{0.125}\approx2.475$ and each failure $-0.125/\sqrt{0.125}\approx-0.354$; the sum is $(0.875-7\times0.125)/s_r=0$. With $\bar r_{-1}=0$, $\tfrac78(1-0)=0.875=r_1-\bar r$.
 ```check
 r = [1] + [0]*7
 mean_r = Rational(1,8)
@@ -172,13 +174,13 @@ same(Rational(7,8)*(1 - 0), 1 - mean_r)
 - [ ] It backpropagates through the sampling step
 > The reward only weights $\nabla_\theta\ln\pi_\theta(y)$.
 
-? Which baseline would bias the gradient?
+? Which baseline can bias the gradient?
 - [ ] The expected reward of the prompt
 - [ ] A constant
 - [x] One that depends on the sampled answer itself
-> The argument uses $\mathbb E[b\,\nabla\ln\pi]=b\,\mathbb E[\nabla\ln\pi]=0$, which needs $b$ fixed with respect to the sample.
+> For an answer-independent baseline the term $\mathbb E[b\,\nabla\ln\pi]$ vanishes. Taking $b=R(y)$ would erase the entire gradient estimate even when $\nabla J\ne0$.
 
-? A group of eight answers all fail. What do their task advantages contribute?
+? A group of eight answers all receive the same failure score. What do their task advantages contribute?
 - [x] Nothing: every advantage is zero
 - [ ] A push away from all eight answers
 - [ ] A push towards the reference model

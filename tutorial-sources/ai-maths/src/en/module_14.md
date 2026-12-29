@@ -7,16 +7,18 @@ lead: Turn pairwise preferences into a reward, then find the best policy that st
 goals:
   - Fit the Bradley–Terry model $P(y_w\succ y_l)=\sigma(r_w-r_l)$ and say what it can and cannot identify
   - Solve $\max_\pi\ \mathbb E_\pi[r]-\beta D_{\rm KL}(\pi\|\pi_{\rm ref})$ over a finite set of answers
-  - Derive the DPO loss for one preference pair, and the direction in which its gradient moves each answer
+  - Derive the DPO loss for one preference pair, and how its gradient changes their log-probability difference
 ---
 
 ## From choices to a reward {#bradley-terry}
 
-People compare two answers to the same prompt more reliably than they score one on an absolute scale. The **Bradley–Terry model** gives each answer a reward $r$ and makes the probability that $y_w$ is preferred to $y_l$ a logistic function of the difference:
+Suppose we ask people to choose between two answers to the same prompt. The **Bradley–Terry model** gives each answer a reward $r$ and makes the probability that $y_w$ is preferred to $y_l$ a logistic function of the difference:
 $$
 P(y_w\succ y_l)=\sigma(r_w-r_l),\qquad \sigma(z)=\frac1{1+e^{-z}}.
 $$
-A reward model is fitted by maximising the log-likelihood of the observed choices, $\sum\ln\sigma(r_w-r_l)$: logistic regression on differences of rewards. Only differences enter, so adding the same constant to every reward of a prompt changes nothing, and the rewards are identified only up to that shift. It is also only a model. No single score can make $a$ beat $b$, $b$ beat $c$ and $c$ beat $a$, each more than half the time.
+For independent comparisons we fit the model by maximising the log-likelihood $\sum\ln\sigma(r_w-r_l)$ of the observed choices. Only differences enter. Connect two answers if they are compared. Given the model's comparison probabilities, the log odds determine each edge difference. Adding differences along paths identifies all rewards up to one additive constant per connected component. Finite data need care. If $a$ always beats $b$ in their only comparisons, the two-answer likelihood keeps increasing as $r_a-r_b\to\infty$.
+
+There is also a limitation of the model itself. No single score can make $a$ beat $b$, $b$ beat $c$ and $c$ beat $a$, each more than half the time.
 
 ::: example A difference of one
 If $r_a-r_b=1$, answer $a$ is preferred with probability $\sigma(1)\approx0.731$. A difference of $\ln3\approx1.099$ gives exactly $3/4$: the odds of preferring $a$ are $e^{r_a-r_b}$.
@@ -29,11 +31,11 @@ rounds(log(3), "1.099")
 
 ## The best policy near a reference {#optimum}
 
-Maximising a learned reward alone drives a policy towards the reward model's mistakes. Post-training therefore maximises the reward minus a KL penalty to a reference policy $\pi_{\rm ref}$, usually the supervised model:
+Maximising a learned reward alone can drive a policy towards the reward model's mistakes. Post-training therefore maximises the reward minus a KL penalty to a reference policy $\pi_{\rm ref}$, usually the supervised model:
 $$
 J(\pi)=\sum_y\pi(y)\,r(y)-\beta\sum_y\pi(y)\ln\frac{\pi(y)}{\pi_{\rm ref}(y)}.
 $$
-For one prompt, a finite set of answers and $\beta>0$, the best policy has a closed form. Define
+For one prompt, a finite set of answers and $\beta>0$, the best policy has a closed form. Restrict the sums to answers with $\pi_{\rm ref}(y)>0$, since any policy putting mass elsewhere has infinite KL. Use $0\ln0=0$. Define
 $$
 Z=\sum_y\pi_{\rm ref}(y)\,e^{r(y)/\beta},\qquad \pi^*(y)=\frac{\pi_{\rm ref}(y)\,e^{r(y)/\beta}}{Z}.
 $$
@@ -41,7 +43,7 @@ $Z$ depends on the prompt, through $\pi_{\rm ref}$ and $r$. Substituting $\ln\pi
 $$
 J(\pi)=\sum_y\pi r-\beta\sum_y\pi\ln\pi+\beta\sum_y\pi\Big(\ln\pi^*-\frac r\beta+\ln Z\Big)=\beta\ln Z-\beta D_{\rm KL}(\pi\|\pi^*).
 $$
-The divergence is never negative and is zero only at $\pi^*$, so $\pi^*$ is the maximiser and $J(\pi^*)=\beta\ln Z$. The optimum reweights the reference by $e^{r/\beta}$. A large $\beta$ keeps it close to $\pi_{\rm ref}$, a small $\beta$ concentrates it on the highest reward, and an answer the reference never produces keeps probability zero.
+The divergence is never negative and is zero only at $\pi^*$, so $\pi^*$ is the maximiser and $J(\pi^*)=\beta\ln Z$. The optimum reweights the reference by $e^{r/\beta}$. A large $\beta$ keeps it close to $\pi_{\rm ref}$, a small $\beta$ concentrates it on the highest-reward answers in the support, and an answer the reference never produces keeps probability zero.
 
 ::: example Three answers
 For $\pi_{\rm ref}=(0.5,0.3,0.2)$, rewards $r=(1,0,0)$ and $\beta=1$, the weights are $(0.5e,0.3,0.2)$, $Z\approx1.859$ and $\pi^*\approx(0.731,0.161,0.108)$. Its objective, $\ln Z\approx0.620$, beats the $0.5$ that the reference itself scores.
@@ -66,7 +68,7 @@ Taking logarithms of the optimum and rearranging gives the reward for which a po
 $$
 r(y)=\beta\ln\frac{\pi^*(y)}{\pi_{\rm ref}(y)}+\beta\ln Z.
 $$
-In the difference between two answers to the same prompt, $\beta\ln Z$ cancels. Substitute into Bradley–Terry and replace the unknown optimum by the policy being trained. The result is a loss on preference pairs that needs no reward model and no sampling:
+In the difference between two answers to the same prompt, $\beta\ln Z$ cancels. Substitute into Bradley–Terry and replace the unknown optimum by the policy being trained. For pairs assigned positive probability by both policies, we can use existing preference data without training a separate reward model or sampling new answers from $\pi_\theta$.
 $$
 u_\theta=\beta\left[\ln\frac{\pi_\theta(y_w)}{\pi_{\rm ref}(y_w)}-\ln\frac{\pi_\theta(y_l)}{\pi_{\rm ref}(y_l)}\right],\qquad \mathcal L_{\rm DPO}=-\ln\sigma(u_\theta).
 $$
@@ -74,10 +76,10 @@ This is **direct preference optimisation**. Since $\tfrac{d}{du}\big(-\ln\sigma(
 $$
 \nabla_\theta\mathcal L_{\rm DPO}=-\beta\,\sigma(-u_\theta)\big[\nabla_\theta\ln\pi_\theta(y_w)-\nabla_\theta\ln\pi_\theta(y_l)\big].
 $$
-A descent step raises the chosen answer's log-probability relative to the rejected answer's, most strongly when the implicit rewards $\beta\ln(\pi_\theta/\pi_{\rm ref})$ rank the pair the wrong way round ($u_\theta<0$).
+For this pair alone, a sufficiently small descent step along a nonzero gradient increases $\ln\pi_\theta(y_w)-\ln\pi_\theta(y_l)$. The multiplier $\beta\sigma(-u_\theta)$ grows as the margin $u_\theta$ falls. The chosen answer's absolute probability can still fall, as Exercise 14.3 shows.
 
 ::: example One pair
-With $\beta=0.1$, suppose $\ln(\pi_\theta/\pi_{\rm ref})$ is $0.5$ for the chosen answer and $-0.5$ for the rejected one. Then $u_\theta=0.1$, $\sigma(0.1)\approx0.525$ and the loss is about $0.644$. At the start of training $\pi_\theta=\pi_{\rm ref}$, so $u_\theta=0$ and the loss is $\ln2\approx0.693$.
+With $\beta=0.1$, suppose $\ln(\pi_\theta/\pi_{\rm ref})$ is $0.5$ for the chosen answer and $-0.5$ for the rejected one. Then $u_\theta=0.1$, $\sigma(0.1)\approx0.525$ and the loss is about $0.644$. If training starts from $\pi_\theta=\pi_{\rm ref}$, then $u_\theta=0$ and the loss is $\ln2\approx0.693$.
 ```check
 u_ = Rational(1,10)*(Rational(1,2) - (-Rational(1,2)))
 same(u_, Rational(1,10))
@@ -92,12 +94,13 @@ same(diff(-log(1/(1 + exp(-v_))), v_), -1/(1 + exp(v_)))
 ::: compute The optimum and the loss
 Compute $\pi^*$ and $J(\pi^*)=\beta\ln Z$ for three values of $\beta$, then the DPO loss of the pair above.
 ```python
-from math import exp, log
+from math import exp, log, log1p
 
 def optimum(p_ref, r, beta):
-    w = [p * exp(ri / beta) for p, ri in zip(p_ref, r)]
+    m = max(ri for p, ri in zip(p_ref, r) if p > 0)
+    w = [p * exp((ri - m) / beta) if p > 0 else 0.0 for p, ri in zip(p_ref, r)]
     z = sum(w)
-    return [v / z for v in w], beta * log(z)
+    return [v / z for v in w], m + beta * log(z)
 
 p_ref, r = (0.5, 0.3, 0.2), (1.0, 0.0, 0.0)
 for beta in (0.25, 1.0, 4.0):
@@ -106,7 +109,7 @@ for beta in (0.25, 1.0, 4.0):
 
 def dpo_loss(chosen_log_ratio, rejected_log_ratio, beta):
     u = beta * (chosen_log_ratio - rejected_log_ratio)
-    return log(1 + exp(-u))
+    return max(-u, 0.0) + log1p(exp(-abs(u)))
 
 print(f"DPO loss {dpo_loss(0.5, -0.5, 0.1):.4f}")
 ```
@@ -142,7 +145,7 @@ same(diff(loglik, d).subs(d, log(3)), 0)
 :::: exercise A smaller $\beta$ {#ex-14-2} ★★
 Repeat Example 14.2 with $\beta=0.5$.
 ::: solution
-The weights are $(0.5e^2,0.3,0.2)$, $Z\approx4.195$ and $\pi^*\approx(0.881,0.072,0.048)$. The smaller penalty lets the optimum move further from the reference.
+The weights are $(0.5e^2,0.3,0.2)$, $Z\approx4.195$ and $\pi^*\approx(0.881,0.072,0.048)$. The value is $J(\pi^*)=0.5\ln Z\approx0.717$, compared with $0.5$ at the reference. The smaller penalty lets the optimum move further from the reference.
 ```check
 w = [Rational(1,2)*exp(2), Rational(3,10), Rational(1,5)]
 Z = sum(w)
@@ -150,14 +153,15 @@ rounds(Z, "4.195")
 rounds(w[0]/Z, "0.881")
 rounds(w[1]/Z, "0.072")
 rounds(w[2]/Z, "0.048")
+rounds(log(Z)/2, "0.717")
 ```
 :::
 ::::
 
 :::: exercise Both probabilities fall {#ex-14-3} ★★★
-Starting from $\pi_\theta=\pi_{\rm ref}$ with $\beta=0.1$, an update lowers $\ln\pi_\theta(y_w)$ by $0.1$ and $\ln\pi_\theta(y_l)$ by $0.5$. Does the DPO loss fall? Where did the probability go?
+With at least three supported answers, starting from $\pi_\theta=\pi_{\rm ref}$ with $\beta=0.1$, an update lowers $\ln\pi_\theta(y_w)$ by $0.1$ and $\ln\pi_\theta(y_l)$ by $0.5$. Does the DPO loss fall? Where did the probability go?
 ::: solution
-The margin becomes $u_\theta=0.1\,(-0.1+0.5)=0.04$, so the loss falls from $\ln2\approx0.693$ to $\ln(1+e^{-0.04})\approx0.673$. Both answers became less likely, by factors $e^{-0.1}\approx0.905$ and $e^{-0.5}\approx0.607$. The loss only constrains their difference; the probability moved to other answers.
+The margin becomes $u_\theta=0.1\,(-0.1+0.5)=0.04$, so the loss falls from $\ln2\approx0.693$ to $\ln(1+e^{-0.04})\approx0.673$. Both answers became less likely, by factors $e^{-0.1}\approx0.905$ and $e^{-0.5}\approx0.607$. The loss depends on their log-probability difference; the probability moved to other answers.
 ```check
 u_ = Rational(1,10)*(-Rational(1,10) - (-Rational(1,2)))
 same(u_, Rational(1,25))
@@ -174,7 +178,7 @@ rounds(exp(-Rational(1,2)), "0.607")
 ```quiz
 ? What can the Bradley–Terry model identify from preferences alone?
 - [ ] Each answer's absolute reward
-- [x] Differences of rewards between answers to the same prompt
+- [x] Differences of rewards within one connected comparison graph
 - [ ] The probability of each answer
 > Adding a constant to every reward leaves every $\sigma(r_w-r_l)$ unchanged.
 

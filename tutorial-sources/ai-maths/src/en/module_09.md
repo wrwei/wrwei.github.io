@@ -12,7 +12,7 @@ goals:
 
 ## A bound on the log of a sum {#elbo}
 
-A latent-variable model explains an observation $x$ through an unobserved value $z$: $p(x)=\sum_z p(z)\,p(x\mid z)$. With many latent values, or a continuous $z$, this sum cannot be computed, so $\ln p(x)$ cannot be maximised directly. Choose any distribution $q(z)$ that is positive wherever $p(z)\,p(x\mid z)$ is, and write the sum (an integral, for continuous $z$) as an average under $q$:
+A latent-variable model explains an observation $x$ through an unobserved value $z$. For discrete $z$, $p(x)=\sum_z p(z)\,p(x\mid z)$. For continuous $z$ use an integral of densities. In a large model, computing this marginal exactly can be impractical. Fix $x$ with $0<p(x)<\infty$. For the derivation below, assume $q(z)$ and $p(z)p(x\mid z)$ have the same positive support up to null sets and all displayed logarithmic expectations are finite. We can then rewrite the marginal as an average under $q$.
 $$
 \ln p(x)=\ln\mathbb E_q\!\left[\frac{p(z)\,p(x\mid z)}{q(z)}\right]\ \ge\ \mathbb E_q\!\left[\ln\frac{p(z)\,p(x\mid z)}{q(z)}\right]=\mathrm{ELBO}(q).
 $$
@@ -24,7 +24,7 @@ a reconstruction term minus a charge for moving away from the prior. Bayes' rule
 $$
 \ln p(x)=\mathrm{ELBO}(q)+D_{\rm KL}\big(q\,\|\,p(z\mid x)\big).
 $$
-The gap is the KL divergence from $q$ to the posterior. It is never negative, and it is zero exactly when $q$ is the posterior.
+The gap is the KL divergence from $q$ to the posterior. It is never negative, and it is zero exactly when $q$ equals the posterior almost everywhere. If $q$ puts positive mass where the posterior is zero, the KL divergence is infinite and the displayed sum would involve subtracting infinities.
 
 ::: example Two latent states
 Let $p(z=0)=p(z=1)=1/2$, $p(x\mid z=0)=0.2$ and $p(x\mid z=1)=0.6$. Then $p(x)=0.4$ and $\ln p(x)\approx-0.916$. With $q=(1/2,1/2)$, the prior itself, the KL term is zero and the bound is the reconstruction term: $\tfrac12\ln0.2+\tfrac12\ln0.6\approx-1.060$. The posterior is $p(z\mid x)=(0.25,0.75)$, and the KL divergence from $q$ to it, about $0.144$, is exactly the gap.
@@ -44,11 +44,11 @@ same(log(px), elbo + gap)
 
 ## Gaussians {#gaussians}
 
-In a variational autoencoder the prior of each latent coordinate is $\mathcal N(0,1)$, and the encoder gives $q$ a mean $\mu$ and a standard deviation $\sigma$. The KL term then has a closed form. For one coordinate,
+In a common variational autoencoder the prior of each latent coordinate is $\mathcal N(0,1)$, and the encoder gives $q$ a mean $\mu$ and a standard deviation $\sigma>0$. The KL term then has a closed form. For one coordinate,
 $$
 D_{\rm KL}\big(\mathcal N(\mu_1,\sigma_1^2)\,\|\,\mathcal N(\mu_2,\sigma_2^2)\big)=\ln\frac{\sigma_2}{\sigma_1}+\frac{\sigma_1^2+(\mu_1-\mu_2)^2}{2\sigma_2^2}-\frac12,
 $$
-and independent coordinates add. The logarithm charges a $q$ narrower than the prior; the second term charges a spread wider than the prior and a mean far from it.
+for $\sigma_1,\sigma_2>0$. When both distributions factor across coordinates, these KL terms add. The logarithm charges a $q$ narrower than the prior; the second term charges a spread wider than the prior and a mean far from it.
 
 ::: example A shifted, narrow distribution
 For $q=\mathcal N(1,0.5^2)$ against $\mathcal N(0,1)$ the formula gives $\ln2+(0.25+1)/2-1/2\approx0.818$ nats. Integrating $q\ln(q/p)$ directly gives the same value.
@@ -62,11 +62,11 @@ same(integrate(q*(log(2) - 2*(x - 1)**2 + x**2/2), (x, -oo, oo)), kl)
 
 ## A gradient through the sample {#reparameterisation}
 
-With a neural-network decoder the reconstruction term $\mathbb E_q[\ln p(x\mid z)]$ has no closed form, so training estimates it from samples. Write $f(z)=\ln p(x\mid z)$. Training needs the gradient of $\mathbb E_{z\sim q}[f(z)]$ with respect to $\mu$ and $\sigma$, but a drawn number has no derivative with respect to the parameters that drew it. Write the draw as a fixed function of the parameters and of noise that does not depend on them:
+With a neural-network decoder the reconstruction term $\mathbb E_q[\ln p(x\mid z)]$ often has no convenient closed form, so training estimates it from samples. Write $f(z)=\ln p(x\mid z)$. To differentiate the average with respect to $\mu$ and $\sigma$, we need to specify how the sampled $z$ changes as those parameters vary. Draw noise independently of the parameters and hold it fixed while differentiating.
 $$
 z=\mu+\sigma\varepsilon,\qquad \varepsilon\sim\mathcal N(0,1).
 $$
-Now $\mathbb E_q[f(z)]=\mathbb E_\varepsilon[f(\mu+\sigma\varepsilon)]$. The distribution of $\varepsilon$ does not involve $\mu$ or $\sigma$, so for a differentiable $f$ the derivative passes inside the average: the gradient with respect to $\mu$ is $\mathbb E[f'(z)]$, and with respect to $\sigma$ it is $\mathbb E[f'(z)\,\varepsilon]$. Averages over sampled $\varepsilon$ estimate both. This is the **reparameterisation trick**. It needs a continuous $z$ and a differentiable $f$. [Module 12](module_12_EN.html) meets the other route, which differentiates the probabilities instead of the sample and also works for discrete choices.
+Now $\mathbb E_q[f(z)]=\mathbb E_\varepsilon[f(\mu+\sigma\varepsilon)]$. Suppose $f$ is differentiable and the sample derivatives near the parameter values are bounded in magnitude by an integrable function of $\varepsilon$. Then dominated convergence applied to the difference quotients lets us differentiate inside the average. The derivatives with respect to $\mu$ and $\sigma$ are $\mathbb E[f'(z)]$ and $\mathbb E[f'(z)\varepsilon]$. The **reparameterisation trick** estimates these averages using sampled noise. [Module 12](module_12_EN.html) develops an alternative that differentiates the probabilities and also works for discrete choices.
 
 ::: example A case with an exact answer
 For $f(z)=z^2$, $\mathbb E[z^2]=\mu^2+\sigma^2$, so the gradients are $2\mu$ and $2\sigma$. The reparameterised averages agree: $\mathbb E[2(\mu+\sigma\varepsilon)]=2\mu$ and $\mathbb E[2(\mu+\sigma\varepsilon)\varepsilon]=2\sigma$, because $\mathbb E[\varepsilon]=0$ and $\mathbb E[\varepsilon^2]=1$.
@@ -160,5 +160,5 @@ same(elbo, log(Rational(2,5)))
 - [ ] To make the samples independent of each other
 - [x] So that the parameters enter through a differentiable function and the noise does not depend on them
 - [ ] To make the KL term zero
-> The expectation becomes one over $\varepsilon$, and the derivative passes inside it.
+> With the stated integrability bound, we can differentiate the sample function inside the expectation over $\varepsilon$.
 ```

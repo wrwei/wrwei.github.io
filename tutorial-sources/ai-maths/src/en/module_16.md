@@ -12,11 +12,11 @@ goals:
 
 ## A sliding dot product is a matrix {#toeplitz}
 
-A convolution layer slides a kernel $w$ along its input and takes a dot product at each position: $y_i=\sum_u w_u\,x_{i+u}$. Strictly this is a cross-correlation; the convolution of signal processing flips the kernel first, and a learned kernel simply learns the flipped weights. The operation is linear in $x$, so it is a matrix product $y=Mx$. For the kernel $w=(1,0,-1)$ and an input of length 5, the three complete windows give
+A real, single-channel convolution layer without bias slides a kernel $w$ along its input and takes a dot product at each position: $y_i=\sum_u w_u\,x_{i+u}$. Strictly this is a cross-correlation; the convolution of signal processing flips the kernel first, and a learned kernel simply learns the flipped weights. The operation is linear in $x$, so it is a matrix product $y=Mx$. For the kernel $w=(1,0,-1)$ and an input of length 5, the three complete windows give
 $$
 M=\begin{bmatrix}1&0&-1&0&0\\0&1&0&-1&0\\0&0&1&0&-1\end{bmatrix}.
 $$
-Each row is the previous one shifted one place right, so $M$ is constant along its diagonals: a banded **Toeplitz** matrix. A dense layer from 5 inputs to 3 outputs has 15 weights; this one has 3, shared by every row. For an image of $n$ pixels and a $k\times k$ kernel, a dense layer from $n$ pixels to $n$ outputs has $n^2$ weights against the kernel's $k^2$. A stride of 2 keeps every second row.
+Each row is the previous one shifted one place right, so $M$ is constant along its diagonals: a banded **Toeplitz** matrix. A dense layer from 5 inputs to 3 outputs has 15 weights; this one has 3, shared by every row. For a single-channel image of $n$ pixels and a $k\times k$ kernel, a dense layer from $n$ pixels to $n$ outputs has $n^2$ weights against the kernel's $k^2$. For the one-dimensional example, stride 2 keeps every second row starting with the first.
 
 The backward pass follows from the matrix. If $y=Mx$ and the gradient $g=\partial\mathcal L/\partial y$ arrives from the layer above, then
 $$
@@ -40,12 +40,12 @@ $$
 X_k=\sum_{n=0}^{N-1}x_n\,e^{-2\pi\mathrm i\,kn/N},\qquad k=0,\dots,N-1,
 $$
 whose inverse is $x_n=\tfrac1N\sum_kX_k\,e^{2\pi\mathrm i\,kn/N}$.
-The **convolution theorem** says that the transform of $w\circledast x$ is $W_kX_k$, one product per frequency. To see why, transform the convolution and substitute $n'=(n-m)\bmod N$. The exponential has period $N$ in $n$, so $e^{-2\pi\mathrm ikn/N}=e^{-2\pi\mathrm ikm/N}\,e^{-2\pi\mathrm ikn'/N}$, and $n'$ runs over $0,\dots,N-1$ as $n$ does. The double sum therefore splits into $W_k$ times $X_k$. This is where the wrap-around is needed: for an ordinary convolution of signals of lengths $N_w$ and $N_x$, first pad both with zeros to a length of at least $N_w+N_x-1$. Here the kernel is flipped, as in signal processing; for the cross-correlation of the first section the transform is $\overline{W_k}X_k$ when $w$ is real. Each complex exponential $e^{2\pi\mathrm ikn/N}$ is an eigenvector of every circular convolution, with eigenvalue $W_k$.
+The **convolution theorem** says that the transform of $w\circledast x$ is $W_kX_k$, one product per frequency. To see why, transform the convolution and substitute $n'=(n-m)\bmod N$. The exponential has period $N$ in $n$, so $e^{-2\pi\mathrm ikn/N}=e^{-2\pi\mathrm ikm/N}\,e^{-2\pi\mathrm ikn'/N}$, and $n'$ runs over $0,\dots,N-1$ as $n$ does. The double sum therefore splits into $W_k$ times $X_k$. This is where the wrap-around is needed: for an ordinary convolution of signals of lengths $N_w$ and $N_x$, first pad both with zeros to a length of at least $N_w+N_x-1$. Here the kernel is flipped, as in signal processing; for **circular** cross-correlation with a real kernel the transform is $\overline{W_k}X_k$. To recover the valid windows of the first section, pad the kernel to the input length, compute the circular correlation and keep only the windows that do not wrap. Each complex exponential $e^{2\pi\mathrm ikn/N}$ is an eigenvector of every circular convolution, with eigenvalue $W_k$.
 
-So a kernel as wide as the whole signal costs one multiplication per frequency once the signals are transformed. The fast Fourier transform computes a transform with about $\tfrac N2\log_2N$ complex multiplications instead of $N^2$. The **Fourier neural operator** builds its layers on this: a layer computes $\sigma\big(Wv+\mathcal F^{-1}(R\,\mathcal Fv)\big)$. The spectral part transforms its input $v$, multiplies the lowest $k_{\max}$ frequencies by learned weights $R$, sets the rest to zero and transforms back. It couples every point with every other, and its output is smooth. A pointwise linear map $W$ is added and a nonlinearity $\sigma$ applied. No weight depends on the grid's size.
+So a kernel as wide as the whole signal costs one multiplication per frequency once the signals are transformed. For a power-of-two length the radix-2 fast Fourier transform computes a transform with about $\tfrac N2\log_2N$ complex multiplications instead of $N^2$. The **Fourier neural operator** builds its layers on this: a layer computes $\sigma\big(Wv+\mathcal F^{-1}(R\,\mathcal Fv)\big)$. The spectral part transforms its input $v$, multiplies the lowest $k_{\max}$ frequencies by learned weights $R$, sets the rest to zero and transforms back. Its output is a sampled trigonometric polynomial and can depend on every input point. A pointwise linear map $W$ is added and a nonlinearity $\sigma$ applied. No weight depends on the grid's size.
 
 ::: example Four points
-Take $N=4$, $x=(1,2,3,4)$ and $w=(1,1,0,0)$, so $(w\circledast x)_n=x_n+x_{n-1}$, which is $(5,3,5,7)$ with the wrap-around. With $e^{-2\pi\mathrm i/4}=-\mathrm i$, the transforms are $X=(10,-2+2\mathrm i,-2,-2-2\mathrm i)$ and $W=(2,1-\mathrm i,0,1+\mathrm i)$. Their products are $(20,4\mathrm i,0,-4\mathrm i)$, which is exactly the transform of $(5,3,5,7)$. The kernel has $W_2=0$: it removes the fastest oscillation $(1,-1,1,-1)$ completely, so it is a low-pass filter. The transforms also show a symmetry: for a real signal $X_{N-k}=\overline{X_k}$, so $k$ and $N-k$ are one frequency. The slow ones sit at both ends of $0,\dots,N-1$, and the fastest is at $k=N/2$. Keeping the low frequencies keeps both ends.
+Take $N=4$, $x=(1,2,3,4)$ and $w=(1,1,0,0)$, so $(w\circledast x)_n=x_n+x_{n-1}$, which is $(5,3,5,7)$ with the wrap-around. With $e^{-2\pi\mathrm i/4}=-\mathrm i$, the transforms are $X=(10,-2+2\mathrm i,-2,-2-2\mathrm i)$ and $W=(2,1-\mathrm i,0,1+\mathrm i)$. Their products are $(20,4\mathrm i,0,-4\mathrm i)$, which is exactly the transform of $(5,3,5,7)$. The kernel has $W_2=0$: it removes the fastest oscillation $(1,-1,1,-1)$ completely, so it is a low-pass filter. The transforms also show a symmetry: for a real signal $X_{(-k)\bmod N}=\overline{X_k}$. Bins $k$ and $N-k$ form a positive and negative frequency pair for $0<k<N/2$. The slow modes sit at both ends of $0,\dots,N-1$, and for even $N$ the fastest is at $k=N/2$. Keeping the low frequencies keeps both ends.
 ```check
 def dft(v):
     N = len(v)
@@ -99,7 +99,7 @@ k=7: +0.2+4.4i +0.2+4.4i
 
 [Module 3](../ai/module_03_EN.html#s2) of the AI series introduces convolution in "Cross-correlation or convolution", writes it as a Toeplitz matrix in "The convolution as a matrix", and derives the backward pass in "The backward pass, and the transposed convolution". [Its section on segmentation](../ai/module_03_EN.html#s12) uses the transposed convolution to upsample. [Module 5](../ai/module_05_EN.html#s10) builds the Fourier neural operator.
 
-[Module 5 of the Control Theory series](../control/module_05_EN.html#bandwidth) uses the continuous form of this theorem. A linear system's output is the convolution of its input with its impulse response, so its frequency response is the Fourier transform of the impulse response, and each sinusoid in the input is scaled and shifted on its own. A CPU package whose power switches between 50 W and 30 W every 30 s turns the square wave's harmonics of ±12.732, ±4.244 and ±2.546 W into temperature swings of ±2.0513, ±0.2643 and ±0.0965 K, falling as $1/k^2$ instead of $1/k$, and together they add up to ±2.2848 K, the swing that a solution in the time domain gives.
+[Module 5 of the Control Theory series](../control/module_05_EN.html#bandwidth) uses the continuous form of this theorem. A stable linear time-invariant system's zero-state output is the convolution of its input with its impulse response, so its frequency response is the Fourier transform of the impulse response, and each sinusoid in the input is scaled and shifted on its own. A CPU package whose power switches between 50 W and 30 W every 30 s turns the square wave's harmonics of ±12.732, ±4.244 and ±2.546 W into temperature swings of ±2.0513, ±0.2643 and ±0.0965 K, for $k=1,3,5$. At high frequencies the power amplitudes decay as $1/k$ and the temperature amplitudes as $1/k^2$. Combining **all** the harmonics with their phase shifts recovers the steady periodic swing of ±2.2848 K from the time-domain solution.
 
 ## Exercises {#exercises}
 
@@ -128,9 +128,9 @@ same(M.T*Matrix([1, 0, 2]), Matrix([1, 0, 1, 0, -2]))
 ::::
 
 :::: exercise The cost of a wide kernel {#ex-16-3} ★★★
-A circular convolution of length $N=1024$ uses a kernel as wide as the signal. Count the multiplications of the direct sum, taken as $N^2$, and of the route through the Fourier domain: two forward transforms and one inverse, each $\tfrac N2\log_2N$ complex multiplications, plus $N$ products. How many times cheaper is the second route?
+A complex circular convolution of length $N=1024$ uses a kernel as wide as the signal. Count the multiplications of the direct sum, taken as $N^2$, and of the route through the Fourier domain: two forward transforms and one inverse, each $\tfrac N2\log_2N$ complex multiplications, plus $N$ products. By what factor does the multiplication count fall in this model?
 ::: solution
-Directly, $1024^2=1{,}048{,}576$. Through the Fourier domain, $3\times512\times10+1024=16{,}384$. The second route is 64 times cheaper, and the factor grows like $N/\log_2N$.
+Directly, $1024^2=1{,}048{,}576$. Through the Fourier domain, $3\times512\times10+1024=16{,}384$. The second route uses 1/64 as many complex multiplications. That saving factor grows like $N/\log_2N$.
 ```check
 N = 1024
 direct = N**2
@@ -146,11 +146,11 @@ same(log(N, 2), 10)
 ## Check yourself {#quiz}
 
 ```quiz
-? Why can a convolution layer be written as a matrix product?
+? Why can the bias-free convolution layer be written as a matrix product?
 - [x] Each output is a fixed weighted sum of the inputs, so the layer is linear
 - [ ] Its kernel is a square matrix
 - [ ] It is computed with the Fourier transform
-> Linearity in $x$ is all that is needed; the matrix is Toeplitz because the weights are shared.
+> Linearity in $x$ is all that is needed; at stride 1 the matrix is Toeplitz because the weights are shared.
 
 ? What does the backward pass of $y=Mx$ compute?
 - [ ] $Mg$

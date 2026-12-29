@@ -17,7 +17,7 @@ $$
 \ell=-\frac{1}{N}\sum_{i=1}^N \ln q(t_i\mid t_{<i}),
 \qquad \operatorname{PPL}=e^\ell.
 $$
-Training can feed the actual preceding tokens at every position. This is called **teacher forcing**. Prompts, padding and other masked positions can be excluded from the loss by omitting them from both numerator and denominator. A corpus-level mean divides the total loss by the total number of scored tokens. An unweighted average of per-document means answers a different question when document lengths differ.
+Training can feed the actual preceding tokens at every position. This is called **teacher forcing**. Prompts, padding and other masked positions can be excluded from the loss by omitting them from both numerator and denominator. An unscored prompt may still supply the context used to predict later tokens. A corpus-level mean divides the total loss by the total number of scored tokens. An unweighted average of per-document means answers a different question when document lengths differ.
 
 ::: example Two tokens
 If the assigned probabilities were $1/2$ and $1/8$, the total negative log-likelihood is $\ln16$, the mean is $\ln4$, and perplexity is $4$.
@@ -31,7 +31,7 @@ Compare perplexities on the same data, tokenization and scored positions. Using 
 
 ## Generate a continuation {#sampling}
 
-Each generated token becomes part of the next prefix. With logits $z_i$ and temperature $T>0$, the sampling probabilities are proportional to $e^{z_i/T}$. The odds of token $i$ against token $j$ are $e^{(z_i-z_j)/T}$. A lower temperature increases the odds in favour of the higher logit. Greedy decoding selects a largest logit at each step. Top-$k$ sampling retains $k$ candidates selected by the largest scores, with a tie rule if needed, then renormalises the selected probabilities. Changing the sampling rule changes the generation distribution. Evaluate the original model's perplexity with the original probabilities.
+Each generated token becomes part of the next prefix. With logits $z_i$ and temperature $T>0$, the sampling probabilities are proportional to $e^{z_i/T}$. The odds of token $i$ against token $j$ are $e^{(z_i-z_j)/T}$. A lower temperature increases the odds in favour of the higher logit. Greedy decoding selects a largest logit at each step. Top-$k$ sampling retains $k$ candidates selected by the largest scores, with a tie rule if needed, then renormalises the selected probabilities. Changing the sampling rule can change the generation distribution. Evaluate the original model's perplexity with the original probabilities.
 
 ::: compute Compare two temperatures
 For two logits separated by $\ln3$, halve the temperature and compare the resulting odds.
@@ -48,7 +48,7 @@ for temperature in (1.0, 0.5):
 ```
 :::
 
-[Module 1 of the Foundation Models and Pre-training series](../llm/module_01_EN.html#loss) compares models with different tokenizers in bits per byte, and [its Module 5](../llm/module_05_EN.html#training) trains a small language model against the floor that no model can beat.
+[Module 1 of the Foundation Models and Pre-training series](../llm/module_01_EN.html#loss) compares models with different tokenizers in bits per byte, and [its Module 5](../llm/module_05_EN.html#training) trains a small language model and compares its mean loss with the entropy lower bound on expected log loss under the source distribution.
 
 ## Exercises {#exercises}
 

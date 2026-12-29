@@ -36,7 +36,7 @@
 </tr>
 <tr>
 <td>Marginal probability</td>
-<td>Probability for an event obtained by summing over other possible outcomes.</td>
+<td>Probability for an event obtained by summing or integrating over other possible outcomes.</td>
 </tr>
 <tr>
 <td>Prior and posterior</td>
@@ -44,7 +44,7 @@
 </tr>
 <tr>
 <td>Likelihood</td>
-<td>Probability of fixed observations viewed as a function of candidate parameters.</td>
+<td>Probability or density of fixed observations viewed as a function of candidate parameters.</td>
 </tr>
 <tr>
 <td>Held-out data</td>
@@ -160,7 +160,7 @@
 </tr>
 <tr>
 <td>Score</td>
-<td>The gradient of a log-density, <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi mathvariant="normal">∇</mi><mi>x</mi></msub><mi>ln</mi><mo>⁡</mo><mi>p</mi><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo><mo lspace="0em" rspace="0em"><mtext>,</mtext></mo></mrow><annotation encoding="application/x-tex">\nabla_x\ln p(x)\mathclose{\text{,}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord"><span class="mord">∇</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">x</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mop">ln</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal">p</span><span class="mopen">(</span><span class="mord mathnormal">x</span><span class="mclose">)</span><span class="mclose"><span class="mord text"><span class="mord">,</span></span></span></span></span></span> which points towards higher density.</td>
+<td>The gradient of a log-density, <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi mathvariant="normal">∇</mi><mi>x</mi></msub><mi>ln</mi><mo>⁡</mo><mi>p</mi><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo><mo lspace="0em" rspace="0em"><mtext>,</mtext></mo></mrow><annotation encoding="application/x-tex">\nabla_x\ln p(x)\mathclose{\text{,}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord"><span class="mord">∇</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">x</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mop">ln</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal">p</span><span class="mopen">(</span><span class="mord mathnormal">x</span><span class="mclose">)</span><span class="mclose"><span class="mord text"><span class="mord">,</span></span></span></span></span></span> which points locally towards higher density where nonzero.</td>
 </tr>
 <tr>
 <td>Contrastive learning</td>
@@ -188,7 +188,7 @@
 </tr>
 <tr>
 <td>Log-derivative trick</td>
-<td>The identity <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">∇</mi><mi>π</mi><mo>=</mo><mi>π</mi><mtext> </mtext><mi mathvariant="normal">∇</mi><mi>ln</mi><mo>⁡</mo><mi>π</mi><mo lspace="0em" rspace="0em"><mtext>,</mtext></mo></mrow><annotation encoding="application/x-tex">\nabla\pi=\pi\,\nabla\ln\pi\mathclose{\text{,}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord">∇</span><span class="mord mathnormal" style="margin-right:0.0359em;">π</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">π</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">∇</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mop">ln</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">π</span><span class="mclose"><span class="mord text"><span class="mord">,</span></span></span></span></span></span> which turns the gradient of an expectation into an expectation.</td>
+<td>For <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>π</mi><mo>&gt;</mo><mn>0</mn><mo lspace="0em" rspace="0em"><mtext>,</mtext></mo></mrow><annotation encoding="application/x-tex">\pi&gt;0\mathclose{\text{,}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.5782em;vertical-align:-0.0391em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">π</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">&gt;</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.8389em;vertical-align:-0.1944em;"></span><span class="mord">0</span><span class="mclose"><span class="mord text"><span class="mord">,</span></span></span></span></span></span> the identity <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">∇</mi><mi>π</mi><mo>=</mo><mi>π</mi><mtext> </mtext><mi mathvariant="normal">∇</mi><mi>ln</mi><mo>⁡</mo><mi>π</mi><mo lspace="0em" rspace="0em"><mtext>,</mtext></mo></mrow><annotation encoding="application/x-tex">\nabla\pi=\pi\,\nabla\ln\pi\mathclose{\text{,}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord">∇</span><span class="mord mathnormal" style="margin-right:0.0359em;">π</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">π</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">∇</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mop">ln</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">π</span><span class="mclose"><span class="mord text"><span class="mord">,</span></span></span></span></span></span> which turns the gradient of an expectation into an expectation.</td>
 </tr>
 <tr>
 <td>Baseline</td>
@@ -248,7 +248,7 @@
 </tr>
 <tr>
 <td>Over-smoothing</td>
-<td>Repeated averaging over neighbourhoods making all node features alike.</td>
+<td>Repeated averaging over neighbourhoods reduces the differences between node features within each connected component.</td>
 </tr>
 </tbody>
 </table></div>
@@ -272,11 +272,11 @@
 </tr>
 <tr>
 <td>Subnormal number</td>
-<td>A floating-point number below the smallest normal value, stored with less precision.</td>
+<td>A nonzero floating-point number whose magnitude is below the smallest positive normal, with reduced relative precision.</td>
 </tr>
 <tr>
 <td>Loss scaling</td>
-<td>Multiplying the loss by a factor so that small gradients do not underflow.</td>
+<td>Multiplying the loss by a factor to reduce underflow in small gradients.</td>
 </tr>
 <tr>
 <td>Master weights</td>
@@ -284,7 +284,7 @@
 </tr>
 <tr>
 <td>FLOP</td>
-<td>One floating-point addition or multiplication.</td>
+<td>One floating-point operation, such as an addition or a multiplication.</td>
 </tr>
 <tr>
 <td>Arithmetic intensity</td>

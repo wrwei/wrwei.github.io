@@ -6,7 +6,7 @@ needs: Module 5, and eigenvalues and singular values
 lead: Multiply by the same matrix again and again, through time in a recurrent network and across the edges of a graph.
 goals:
   - Bound a product of Jacobians by a product of largest singular values, and explain vanishing and exploding gradients
-  - Predict the long-run size of $h_{t+1}=Wh_t$ from the eigenvalues of $W$, and clip a gradient by its norm
+  - Predict the exponential growth rate of $h_{t+1}=Wh_t$ from the eigenvalues of $W$, and clip a gradient by its norm
   - Build the normalised adjacency $\hat A=\tilde D^{-1/2}(A+I)\tilde D^{-1/2}$ of a small graph, apply one propagation step, and show that repeating it smooths the features
 ---
 
@@ -17,9 +17,9 @@ $$
 \frac{\partial\mathcal L_T}{\partial h_t}=J_{t+1}^{\mathsf T}J_{t+2}^{\mathsf T}\cdots J_T^{\mathsf T}\,\frac{\partial\mathcal L_T}{\partial h_T}.
 $$
 A loss at every step adds one such product per step.
-For a linear recurrence $h_{t+1}=Wh_t$, every Jacobian is $W$ and the product is a power of $W^{\mathsf T}$. If $W=V\Lambda V^{-1}$ is diagonalisable, then $W^k=V\Lambda^kV^{-1}$, and each eigen-direction is scaled by $\lambda_i^k$. Directions with $|\lambda_i|>1$ grow exponentially and those with $|\lambda_i|<1$ decay. For almost every starting vector, the largest $|\lambda_i|$, the **spectral radius** $\rho(W)$, decides the long run. Diagonalisable or not, $\lVert W^k\rVert^{1/k}\to\rho(W)$ (Gelfand's formula). $W^{\mathsf T}$ has the same eigenvalues and singular values as $W$.
+For a linear recurrence $h_{t+1}=Wh_t$, every Jacobian is $W$ and the product is a power of $W^{\mathsf T}$. If $W=V\Lambda V^{-1}$ is diagonalisable, then $W^k=V\Lambda^kV^{-1}$, and each eigen-direction is scaled by $\lambda_i^k$. Directions with $|\lambda_i|>1$ grow exponentially and those with $|\lambda_i|<1$ decay. For almost every starting vector, the largest $|\lambda_i|$, the **spectral radius** $\rho(W)$, sets the exponential growth rate. The case $\rho=1$ needs care. The identity has bounded powers, while $\begin{pmatrix}1&1\\0&1\end{pmatrix}^k=\begin{pmatrix}1&k\\0&1\end{pmatrix}$ grows linearly. Diagonalisable or not, $\lVert W^k\rVert^{1/k}\to\rho(W)$ (Gelfand's formula). $W^{\mathsf T}$ has the same eigenvalues and singular values as $W$.
 
-Eigenvalues describe the long run; singular values bound every single step. Since $\lVert Wx\rVert\le\sigma_{\max}(W)\lVert x\rVert$, a product of $k$ factors is at most $\sigma_{\max}^k$ in norm. With a nonlinearity, $h_s=\phi(z_s)$ with $z_s=Wh_{s-1}+W_xx_s+b$, the Jacobian of a step is $\operatorname{diag}(\phi'(z_s))\,W$, whose norm is at most $\gamma\,\sigma_{\max}(W)$ with $\gamma=\sup|\phi'|$: 1 for tanh and ReLU, $1/4$ for the logistic sigmoid. So $\gamma\sigma_{\max}<1$ guarantees **vanishing gradients**, and $\gamma\sigma_{\max}>1$ is needed for **exploding** ones. When a gradient does become huge, **clipping by norm** replaces $g$ by $c\,g/\lVert g\rVert$ whenever $\lVert g\rVert>c$. The direction is kept and the step bounded.
+Singular values bound each step in Euclidean norm. Since $\lVert Wx\rVert\le\sigma_{\max}(W)\lVert x\rVert$, a product of $k$ factors is at most $\sigma_{\max}^k$ in norm. With a nonlinearity, $h_s=\phi(z_s)$ with $z_s=Wh_{s-1}+W_xx_s+b$, the Jacobian of a step is $\operatorname{diag}(\phi'(z_s))\,W$, whose norm is at most $\gamma\,\sigma_{\max}(W)$ with $\gamma=\sup|\phi'|$: 1 for tanh and ReLU, $1/4$ for the logistic sigmoid. At a ReLU kink we use the convention $\phi'(0)=0$. For a bounded terminal gradient, $\gamma\sigma_{\max}<1$ guarantees **vanishing gradients** along this path. For the product to **explode** we need $\gamma\sigma_{\max}>1$, which alone does not ensure growth. When a gradient does become huge, **clipping by norm** replaces $g$ by $c\,g/\lVert g\rVert$ whenever $\lVert g\rVert>c$. For $c>0$ this preserves the direction and bounds the gradient norm.
 
 ::: example Fifty steps
 For $W=\operatorname{diag}(0.9,1.1)$, fifty steps scale the two directions by $0.9^{50}\approx0.005$ and $1.1^{50}\approx117$. A gradient $(3,4)$ of norm 5 clipped to norm 1 becomes $(0.6,0.8)$.
@@ -34,11 +34,17 @@ same(g/g.norm(), Matrix([Rational(3,5), Rational(4,5)]))
 
 ## Averaging over neighbours {#graphs}
 
-A graph neural network updates each node from its neighbours. Let $A$ be the adjacency matrix ($A_{ij}=1$ when nodes $i$ and $j$ are joined). Add self-loops, $\tilde A=A+I$, let $\tilde D$ be the diagonal matrix of the degrees $\tilde d_i$ of $\tilde A$, and normalise symmetrically:
+A graph neural network updates each node from its neighbours. Take a finite undirected simple graph with adjacency matrix $A$ ($A_{ij}=1$ when nodes $i$ and $j$ are joined). Add self-loops, $\tilde A=A+I$, let $\tilde D$ be the diagonal matrix of the row sums $\tilde d_i$ of $\tilde A$, and normalise symmetrically:
 $$
 \hat A=\tilde D^{-1/2}\tilde A\tilde D^{-1/2},\qquad \hat A_{ij}=\frac{\tilde A_{ij}}{\sqrt{\tilde d_i\,\tilde d_j}}.
 $$
-A graph convolutional layer computes $H'=\phi(\hat AHW)$ from the node features $H$, one row per node. Without the weights and the nonlinearity, $k$ layers apply $\hat A^k$. The matrix $\hat A$ is symmetric, its largest eigenvalue is 1 with an eigenvector proportional to $(\sqrt{\tilde d_1},\dots,\sqrt{\tilde d_n})$, and for a connected graph every other eigenvalue has $|\lambda|<1$. The reason: $\hat A$ has the eigenvalues of $\tilde D^{-1}\tilde A$, whose rows are non-negative and sum to 1, so none exceeds 1 in size, and the self-loops rule out $-1$. So $\hat A^kX$ converges to the projection of $X$ onto that eigenvector, and every node's features approach the same profile, scaled by $\sqrt{\tilde d_i}$. This is **over-smoothing**: stacking many averaging layers erases the differences between nodes.
+A graph convolutional layer computes $H'=\phi(\hat AHW)$ from the node features $H$, one row per node. With identity weights and activation, $k$ layers apply $\hat A^k$. On a connected graph, set $v_i=\sqrt{\tilde d_i}$. Then $\hat Av=v$. To see why all other eigenvalues have modulus less than 1, consider $P=\tilde D^{-1}\tilde A$, similar to the symmetric matrix $\hat A=\tilde D^{1/2}P\tilde D^{-1/2}$. Each row of $P$ averages neighbouring values, including the node itself.
+
+Take a real eigenvector of $P$ and choose a component of largest absolute value. Averaging cannot increase this maximum, so $|\lambda|\le1$. Equality requires all entries in that average to agree, including the chosen component. This forces $\lambda=1$, and connectivity propagates the equality to every node. Thus 1 has a one-dimensional eigenspace. By the spectral theorem,
+$$
+\hat A^kH\longrightarrow \frac{vv^{\mathsf T}}{v^{\mathsf T}v}H.
+$$
+Each node approaches the same feature profile scaled by $\sqrt{\tilde d_i}$. This loss of node-specific information is called **over-smoothing**. Disconnected graphs have one such profile per component.
 
 ::: example A path of three nodes
 For the path $1-2-3$, $\tilde A$ has rows $(1,1,0)$, $(1,1,1)$ and $(0,1,1)$, with degrees $(2,3,2)$. The eigenvector $(\sqrt2,\sqrt3,\sqrt2)$ has eigenvalue 1, and $(1,0,-1)$ has eigenvalue $1/2$. The third eigenvalue is $-1/6$. One step takes the feature $x=(1,0,0)$ to $(0.5,0.408,0)$; many steps take it to $(2,\sqrt6,2)/7\approx(0.286,0.350,0.286)$.
@@ -97,13 +103,13 @@ limit: 0.2857 0.3499 0.2857
 ```
 :::
 
-The first matrix doubles the length of the vector in one step and keeps it there for a second, before its eigenvalues of $0.5$ take over: eigenvalues decide the long run, singular values each step. This $W$ is not diagonalisable. For a symmetric $W$, $\sigma_{\max}=\rho$, and nothing grows first.
+The first multiplication more than doubles the vector's length. It falls slightly at step two and eventually tends to zero. This $W$ is not diagonalisable. For a symmetric $W$ with the same spectral radius $0.5$, $\sigma_{\max}=\rho$ bounds each step by a factor of $0.5$, ruling out even transient growth.
 
 ## In the AI series {#ai}
 
 [Module 4](../ai/module_04_EN.html#s4) of the AI series studies vanishing and exploding gradients, including "A bound from the singular values" and "Cliffs, and clipping". [Module 5](../ai/module_05_EN.html#s7) builds the GCN in "From message passing to the GCN", and [its next section](../ai/module_05_EN.html#s8) explains over-smoothing and "What message passing cannot tell apart".
 
-[Module 7 of the Control Theory series](../control/module_07_EN.html#zoh) samples a linear system $\dot x=Ax+Bu$ every $\Delta$ seconds, with the input held in between, and gets the recurrence $x_{k+1}=e^{A\Delta}x_k+\bar Bu_k$. The eigenvalues of $e^{A\Delta}$ are $e^{\lambda\Delta}$, so a stable system becomes a recurrence with spectral radius below 1, and a digital control loop is stable exactly when its spectral radius is below 1: a DC motor sampled every 0.1 s has eigenvalues 0.8185 and 0.3680, and its slow mode falls to 2% in 19.5 steps. Mamba discretises its state-space layers the same way, $\bar A=\exp(\Delta A)$.
+[Module 7 of the Control Theory series](../control/module_07_EN.html#zoh) samples a linear system $\dot x=Ax+Bu$ every $\Delta$ seconds, with the input held in between, and gets the recurrence $x_{k+1}=e^{A\Delta}x_k+\bar Bu_k$. The eigenvalues of $e^{A\Delta}$ are $e^{\lambda\Delta}$, so an asymptotically stable system becomes a recurrence with spectral radius below 1, and a finite-dimensional linear time-invariant digital control loop is asymptotically stable exactly when the closed-loop spectral radius is below 1. A DC motor sampled every 0.1 s has eigenvalues 0.8185 and 0.3680, and its slow mode falls below 2% at step 20 (the continuous crossing is at about 19.5 sample periods). Mamba discretises its state-space layers the same way, $\bar A=\exp(\Delta A)$.
 
 ## Exercises {#exercises}
 
@@ -135,7 +141,7 @@ same(clipped.norm(), 5)
 :::: exercise Two graphs that look alike {#ex-17-3} ★★★
 Graph P is a cycle of six nodes; graph Q is two separate triangles. Give every node the feature 1 and apply one step of $\hat A$ in each graph. What do you find, and what does it mean for message passing?
 ::: solution
-Every node in both graphs has two neighbours, so $\tilde d_i=3$ and each row of $\hat A$ has three entries equal to $1/3$. Every node's new feature is $1$, in both graphs and after any number of steps. Each node receives two identical messages. So, with any weights and nonlinearity, all twelve nodes stay equal after every layer, and no readout separates P from Q. Message passing sees how many neighbours a node has and what they send, not whether they are joined to each other. This is the Weisfeiler–Lehman limit.
+Every node in both graphs has two neighbours, so $\tilde d_i=3$ and each row of $\hat A$ has three entries equal to $1/3$. Every node's new feature is $1$, in both graphs and after any number of steps. Each node receives two identical messages. So, with any shared weights and pointwise nonlinearity, all twelve nodes stay equal after every layer, and any readout using only the multiset of these node features returns the same result for P and Q. These updates see identical neighbour messages even though Q has triangles. This illustrates a limitation shared by one-dimensional Weisfeiler–Lehman colour refinement.
 ```check
 def ahat(edges, n):
     At = eye(n)
@@ -156,7 +162,7 @@ same(P**3*ones6, Q**3*ones6)
 ## Check yourself {#quiz}
 
 ```quiz
-? For $h_{t+1}=Wh_t$, what decides whether $h_t$ eventually grows or decays, for a typical start?
+? For $h_{t+1}=Wh_t$ with $\rho(W)\ne1$, what decides whether $h_t$ eventually grows or decays, for a typical start?
 - [x] The largest $|\lambda_i|$ of $W$, its spectral radius
 - [ ] The smallest eigenvalue of $W$
 - [ ] The trace of $W$
@@ -168,9 +174,9 @@ same(P**3*ones6, Q**3*ones6)
 - [ ] The sign of each coordinate
 > $g$ becomes $c\,g/\lVert g\rVert$ when $\lVert g\rVert>c$.
 
-? Why can many stacked averaging layers hurt a graph network?
-- [x] Repeated averaging drives every node's features towards the same profile
+? Why can many stacked averaging layers hurt a network on a connected graph?
+- [x] Repeated averaging drives every node's features towards a common profile scaled by degree factors
 - [ ] The weights always explode
 - [ ] The graph loses edges
-> $\hat A^kX$ approaches the projection onto the eigenvector with eigenvalue 1.
+> $\hat A^kH$ approaches the projection onto the eigenvector with eigenvalue 1.
 ```

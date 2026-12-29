@@ -9,9 +9,9 @@ lead: Read the terms used in the probability, training and inference examples.
 |---|---|
 | Token | One item from a model's vocabulary. |
 | Joint probability | Probability that events occur together. |
-| Marginal probability | Probability for an event obtained by summing over other possible outcomes. |
+| Marginal probability | Probability for an event obtained by summing or integrating over other possible outcomes. |
 | Prior and posterior | A probability before and after conditioning on observed evidence. |
-| Likelihood | Probability of fixed observations viewed as a function of candidate parameters. |
+| Likelihood | Probability or density of fixed observations viewed as a function of candidate parameters. |
 | Held-out data | Observations reserved for an evaluation. |
 | Standard error | Standard deviation of a sampling distribution, often estimated from observed data. |
 
@@ -46,7 +46,7 @@ lead: Read the terms used in the probability, training and inference examples.
 | Evidence lower bound | A lower bound on a log-likelihood; its gap is the KL divergence to the posterior. |
 | Reparameterisation trick | Writing a sample as a differentiable function of the parameters and of noise that does not depend on them. |
 | Diffusion model | A generator trained to undo many small steps of added Gaussian noise. |
-| Score | The gradient of a log-density, $\nabla_x\ln p(x)$, which points towards higher density. |
+| Score | The gradient of a log-density, $\nabla_x\ln p(x)$, which points locally towards higher density where nonzero. |
 | Contrastive learning | Learning a representation by telling matching pairs from non-matching ones. |
 | Mutual information | The KL divergence from a joint distribution to the product of its marginals. |
 
@@ -55,7 +55,7 @@ lead: Read the terms used in the probability, training and inference examples.
 | Term | Meaning |
 |---|---|
 | Policy | A distribution over answers or actions that a model samples from. |
-| Log-derivative trick | The identity $\nabla\pi=\pi\,\nabla\ln\pi$, which turns the gradient of an expectation into an expectation. |
+| Log-derivative trick | For $\pi>0$, the identity $\nabla\pi=\pi\,\nabla\ln\pi$, which turns the gradient of an expectation into an expectation. |
 | Baseline | A value subtracted from the reward that does not depend on the sampled answer. |
 | Advantage | A reward minus its baseline. |
 | Importance ratio | $\pi_\theta/\pi_{\rm old}$, which reweights answers sampled from an older policy. |
@@ -72,7 +72,7 @@ lead: Read the terms used in the probability, training and inference examples.
 | Transposed convolution | Multiplication by the transpose of a convolution's matrix, which scatters values back. |
 | Circular convolution | A convolution in which indices wrap round modulo the length. |
 | Spectral radius | The largest absolute value of a matrix's eigenvalues. |
-| Over-smoothing | Repeated averaging over neighbourhoods making all node features alike. |
+| Over-smoothing | Repeated averaging over neighbourhoods reduces the differences between node features within each connected component. |
 
 ## Measuring and costing models {#costing}
 
@@ -80,10 +80,10 @@ lead: Read the terms used in the probability, training and inference examples.
 |---|---|
 | Discordant case | A test case on which exactly one of two models is right. |
 | Paired bootstrap | Resampling whole test cases while keeping both models' results for each case together. |
-| Subnormal number | A floating-point number below the smallest normal value, stored with less precision. |
-| Loss scaling | Multiplying the loss by a factor so that small gradients do not underflow. |
+| Subnormal number | A nonzero floating-point number whose magnitude is below the smallest positive normal, with reduced relative precision. |
+| Loss scaling | Multiplying the loss by a factor to reduce underflow in small gradients. |
 | Master weights | A high-precision copy of the weights to which the updates are applied. |
-| FLOP | One floating-point addition or multiplication. |
+| FLOP | One floating-point operation, such as an addition or a multiplication. |
 | Arithmetic intensity | FLOPs per byte moved between memory and the compute units. |
 | Ridge point | The intensity at which a device's bandwidth limit meets its compute limit. |
 | KV cache | The stored keys and values of earlier tokens, reused at each decoding step. |

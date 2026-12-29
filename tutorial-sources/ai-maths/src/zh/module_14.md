@@ -7,16 +7,18 @@ lead: 把成对的偏好变成奖励，再找出不偏离参考模型太远的�
 goals:
   - 拟合 Bradley–Terry 模型 $P(y_w\succ y_l)=\sigma(r_w-r_l)$，并说明它能识别什么、不能识别什么
   - 在有限个答案上求解 $\max_\pi\ \mathbb E_\pi[r]-\beta D_{\rm KL}(\pi\|\pi_{\rm ref})$
-  - 推导一个偏好对的 DPO 损失，以及它的梯度把每个答案往哪个方向移动
+  - 推导一个偏好对的 DPO 损失，以及它的梯度如何改变两个答案的对数概率差
 ---
 
 ## 从选择到奖励 {#bradley-terry}
 
-比较同一个提示的两个答案，比在绝对尺度上给一个答案打分更可靠。**Bradley–Terry 模型**给每个答案一个奖励 $r$，并把 $y_w$ 被偏好于 $y_l$ 的概率设为奖励差的逻辑斯谛函数：
+设想请人从同一个提示的两个答案中选出更好的一个。**Bradley–Terry 模型**给每个答案一个奖励 $r$，并把 $y_w$ 被偏好于 $y_l$ 的概率设为奖励差的逻辑斯谛函数：
 $$
 P(y_w\succ y_l)=\sigma(r_w-r_l),\qquad \sigma(z)=\frac1{1+e^{-z}}.
 $$
-奖励模型通过最大化观测到的选择的对数似然 $\sum\ln\sigma(r_w-r_l)$ 来拟合：这是对奖励差做逻辑斯谛回归。式中只出现差值，所以给一个提示的每个奖励加上同一个常数不会改变任何东西，奖励只能识别到相差这样一个平移。它也只是一个模型。任何单一分数都无法让 $a$ 胜过 $b$、$b$ 胜过 $c$、$c$ 又胜过 $a$，而且每一对的胜率都超过一半。
+对于相互独立的比较，我们通过最大化观测选择的对数似然 $\sum\ln\sigma(r_w-r_l)$ 来拟合模型。式中只出现奖励差。若两个答案比较过，就在它们之间连一条边。给定模型的比较概率，取对数赔率可确定每条边上的奖励差。沿路径将差值相加，即可在每个连通分量内确定所有奖励的相对值，各分量可分别加上任意常数。数据有限时还需小心。若只比较 $a$ 和 $b$ 且 $a$ 每次都胜出，则当 $r_a-r_b\to\infty$ 时，似然会一直增大。
+
+模型本身也有局限。任何单一分数都无法让 $a$ 胜过 $b$、$b$ 胜过 $c$、$c$ 又胜过 $a$，而且每一对的胜率都超过一半。
 
 ::: example 相差为一
 若 $r_a-r_b=1$，答案 $a$ 被偏好的概率为 $\sigma(1)\approx0.731$。相差 $\ln3\approx1.099$ 时恰好为 $3/4$：偏好 $a$ 的赔率为 $e^{r_a-r_b}$。
@@ -29,11 +31,11 @@ rounds(log(3), "1.099")
 
 ## 靠近参考模型的最优策略 {#optimum}
 
-只最大化学到的奖励，会把策略推向奖励模型的错误。因此后训练最大化奖励减去到参考策略 $\pi_{\rm ref}$（通常是监督微调后的模型）的 KL 惩罚：
+只最大化学到的奖励，可能把策略推向奖励模型的错误。因此后训练最大化奖励减去到参考策略 $\pi_{\rm ref}$（通常是监督微调后的模型）的 KL 惩罚：
 $$
 J(\pi)=\sum_y\pi(y)\,r(y)-\beta\sum_y\pi(y)\ln\frac{\pi(y)}{\pi_{\rm ref}(y)}.
 $$
-对一个提示、有限个答案和 $\beta>0$，最优策略有闭式解。定义
+对一个提示、有限个答案和 $\beta>0$，最优策略有闭式解。若策略在参考策略的支撑集之外分配正概率，KL 散度就会无穷大。因此只对 $\pi_{\rm ref}(y)>0$ 的答案求和，并约定 $0\ln0=0$。定义
 $$
 Z=\sum_y\pi_{\rm ref}(y)\,e^{r(y)/\beta},\qquad \pi^*(y)=\frac{\pi_{\rm ref}(y)\,e^{r(y)/\beta}}{Z}.
 $$
@@ -41,7 +43,7 @@ $Z$ 通过 $\pi_{\rm ref}$ 和 $r$ 依赖于提示。把 $\ln\pi_{\rm ref}=\ln\p
 $$
 J(\pi)=\sum_y\pi r-\beta\sum_y\pi\ln\pi+\beta\sum_y\pi\Big(\ln\pi^*-\frac r\beta+\ln Z\Big)=\beta\ln Z-\beta D_{\rm KL}(\pi\|\pi^*).
 $$
-散度从不为负，并且只在 $\pi^*$ 处为零，所以 $\pi^*$ 是最大值点，$J(\pi^*)=\beta\ln Z$。最优策略用 $e^{r/\beta}$ 对参考策略重新加权。$\beta$ 大时它靠近 $\pi_{\rm ref}$，$\beta$ 小时它集中在奖励最高的答案上，而参考模型从不产生的答案概率保持为零。
+散度从不为负，并且只在 $\pi^*$ 处为零，所以 $\pi^*$ 是最大值点，$J(\pi^*)=\beta\ln Z$。最优策略用 $e^{r/\beta}$ 对参考策略重新加权。$\beta$ 大时它靠近 $\pi_{\rm ref}$，$\beta$ 小时它集中在支撑集内奖励最高的答案上，而参考模型从不产生的答案概率保持为零。
 
 ::: example 三个答案
 对 $\pi_{\rm ref}=(0.5,0.3,0.2)$、奖励 $r=(1,0,0)$ 和 $\beta=1$，权重为 $(0.5e,0.3,0.2)$，$Z\approx1.859$，$\pi^*\approx(0.731,0.161,0.108)$。它的目标值 $\ln Z\approx0.620$ 高于参考策略自身的 $0.5$。
@@ -66,7 +68,7 @@ rounds(log(Z), "0.620")
 $$
 r(y)=\beta\ln\frac{\pi^*(y)}{\pi_{\rm ref}(y)}+\beta\ln Z.
 $$
-在同一提示的两个答案之差中，$\beta\ln Z$ 被消去。把它代入 Bradley–Terry 模型，并用正在训练的策略代替未知的最优策略，就得到一个作用于偏好对的损失，它既不需要奖励模型，也不需要采样：
+在同一提示的两个答案之差中，$\beta\ln Z$ 被消去。把它代入 Bradley–Terry 模型，并用正在训练的策略代替未知的最优策略。当两个策略对偏好对中的两个答案都给出正概率时，就可以直接利用已有的偏好数据，无需另训奖励模型或从 $\pi_\theta$ 采样新答案。
 $$
 u_\theta=\beta\left[\ln\frac{\pi_\theta(y_w)}{\pi_{\rm ref}(y_w)}-\ln\frac{\pi_\theta(y_l)}{\pi_{\rm ref}(y_l)}\right],\qquad \mathcal L_{\rm DPO}=-\ln\sigma(u_\theta).
 $$
@@ -74,10 +76,10 @@ $$
 $$
 \nabla_\theta\mathcal L_{\rm DPO}=-\beta\,\sigma(-u_\theta)\big[\nabla_\theta\ln\pi_\theta(y_w)-\nabla_\theta\ln\pi_\theta(y_l)\big].
 $$
-梯度下降的一步会提高被选答案相对于被拒答案的对数概率；当隐式奖励 $\beta\ln(\pi_\theta/\pi_{\rm ref})$ 把这一对排反（$u_\theta<0$）时，作用最强。
+只考虑这一对答案时，若梯度非零，沿负梯度走足够小的一步会增大 $\ln\pi_\theta(y_w)-\ln\pi_\theta(y_l)$。间隔 $u_\theta$ 越小，系数 $\beta\sigma(-u_\theta)$ 越大。被选答案本身的概率仍可能下降，见练习 14.3。
 
 ::: example 一个偏好对
-取 $\beta=0.1$，设被选答案的 $\ln(\pi_\theta/\pi_{\rm ref})$ 为 $0.5$，被拒答案为 $-0.5$。则 $u_\theta=0.1$，$\sigma(0.1)\approx0.525$，损失约为 $0.644$。训练开始时 $\pi_\theta=\pi_{\rm ref}$，所以 $u_\theta=0$，损失为 $\ln2\approx0.693$。
+取 $\beta=0.1$，设被选答案的 $\ln(\pi_\theta/\pi_{\rm ref})$ 为 $0.5$，被拒答案为 $-0.5$。则 $u_\theta=0.1$，$\sigma(0.1)\approx0.525$，损失约为 $0.644$。若训练从 $\pi_\theta=\pi_{\rm ref}$ 开始，则 $u_\theta=0$，损失为 $\ln2\approx0.693$。
 ```check
 u_ = Rational(1,10)*(Rational(1,2) - (-Rational(1,2)))
 same(u_, Rational(1,10))
@@ -92,12 +94,13 @@ same(diff(-log(1/(1 + exp(-v_))), v_), -1/(1 + exp(v_)))
 ::: compute 最优策略与损失
 对三个 $\beta$ 计算 $\pi^*$ 和 $J(\pi^*)=\beta\ln Z$，然后计算上面那个偏好对的 DPO 损失。
 ```python
-from math import exp, log
+from math import exp, log, log1p
 
 def optimum(p_ref, r, beta):
-    w = [p * exp(ri / beta) for p, ri in zip(p_ref, r)]
+    m = max(ri for p, ri in zip(p_ref, r) if p > 0)
+    w = [p * exp((ri - m) / beta) if p > 0 else 0.0 for p, ri in zip(p_ref, r)]
     z = sum(w)
-    return [v / z for v in w], beta * log(z)
+    return [v / z for v in w], m + beta * log(z)
 
 p_ref, r = (0.5, 0.3, 0.2), (1.0, 0.0, 0.0)
 for beta in (0.25, 1.0, 4.0):
@@ -106,7 +109,7 @@ for beta in (0.25, 1.0, 4.0):
 
 def dpo_loss(chosen_log_ratio, rejected_log_ratio, beta):
     u = beta * (chosen_log_ratio - rejected_log_ratio)
-    return log(1 + exp(-u))
+    return max(-u, 0.0) + log1p(exp(-abs(u)))
 
 print(f"DPO loss {dpo_loss(0.5, -0.5, 0.1):.4f}")
 ```
@@ -142,7 +145,7 @@ same(diff(loglik, d).subs(d, log(3)), 0)
 :::: exercise 更小的 $\beta$ {#ex-14-2} ★★
 取 $\beta=0.5$，重做例 14.2。
 ::: solution
-权重为 $(0.5e^2,0.3,0.2)$，$Z\approx4.195$，$\pi^*\approx(0.881,0.072,0.048)$。惩罚越小，最优策略离参考策略越远。
+权重为 $(0.5e^2,0.3,0.2)$，$Z\approx4.195$，$\pi^*\approx(0.881,0.072,0.048)$。目标值为 $J(\pi^*)=0.5\ln Z\approx0.717$，参考策略的目标值为 $0.5$。惩罚越小，最优策略离参考策略越远。
 ```check
 w = [Rational(1,2)*exp(2), Rational(3,10), Rational(1,5)]
 Z = sum(w)
@@ -150,14 +153,15 @@ rounds(Z, "4.195")
 rounds(w[0]/Z, "0.881")
 rounds(w[1]/Z, "0.072")
 rounds(w[2]/Z, "0.048")
+rounds(log(Z)/2, "0.717")
 ```
 :::
 ::::
 
 :::: exercise 两个概率都下降 {#ex-14-3} ★★★
-从 $\pi_\theta=\pi_{\rm ref}$、$\beta=0.1$ 出发，一次更新使 $\ln\pi_\theta(y_w)$ 下降 $0.1$，$\ln\pi_\theta(y_l)$ 下降 $0.5$。DPO 损失下降了吗？概率去了哪里？
+当支撑集至少含三个答案时，从 $\pi_\theta=\pi_{\rm ref}$、$\beta=0.1$ 出发，一次更新使 $\ln\pi_\theta(y_w)$ 下降 $0.1$，$\ln\pi_\theta(y_l)$ 下降 $0.5$。DPO 损失下降了吗？概率去了哪里？
 ::: solution
-间隔变为 $u_\theta=0.1\,(-0.1+0.5)=0.04$，所以损失从 $\ln2\approx0.693$ 降到 $\ln(1+e^{-0.04})\approx0.673$。两个答案的可能性都降低了，分别乘以 $e^{-0.1}\approx0.905$ 和 $e^{-0.5}\approx0.607$。损失只约束两者之差；概率转移到了其他答案上。
+间隔变为 $u_\theta=0.1\,(-0.1+0.5)=0.04$，所以损失从 $\ln2\approx0.693$ 降到 $\ln(1+e^{-0.04})\approx0.673$。两个答案的可能性都降低了，分别乘以 $e^{-0.1}\approx0.905$ 和 $e^{-0.5}\approx0.607$。损失取决于两个答案的对数概率差；概率转移到了其他答案上。
 ```check
 u_ = Rational(1,10)*(-Rational(1,10) - (-Rational(1,2)))
 same(u_, Rational(1,25))
@@ -174,7 +178,7 @@ rounds(exp(-Rational(1,2)), "0.607")
 ```quiz
 ? 仅凭偏好，Bradley–Terry 模型能识别什么？
 - [ ] 每个答案的绝对奖励
-- [x] 同一提示下不同答案之间的奖励差
+- [x] 同一比较图中相互连通的答案之间的奖励差
 - [ ] 每个答案的概率
 > 给每个奖励加上同一个常数，每个 $\sigma(r_w-r_l)$ 都不变。
 
