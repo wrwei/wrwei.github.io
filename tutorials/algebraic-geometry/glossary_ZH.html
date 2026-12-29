@@ -1,0 +1,203 @@
+<!doctype html>
+  <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>双语术语表 · 代数几何</title>
+  <meta name="description" content="以下采用复数域上经典代数几何的约定。">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="algebraic-geometry" data-lessons="8" class="reference">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index_ZH.html">代数几何</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">参考</button>
+  <div class="dropdown-menu"><a href="module_01_ZH.html"><span class="dd-n">1</span>仿射代数集<span class="dd-done" data-lesson="1"></span></a><a href="module_02_ZH.html"><span class="dd-n">2</span>消失理想与零点定理<span class="dd-done" data-lesson="2"></span></a><a href="module_03_ZH.html"><span class="dd-n">3</span>不可约性与坐标环<span class="dd-done" data-lesson="3"></span></a><a href="module_04_ZH.html"><span class="dd-n">4</span>多项式映射与有理逆映射<span class="dd-done" data-lesson="4"></span></a><a href="module_05_ZH.html"><span class="dd-n">5</span>切空间与奇点<span class="dd-done" data-lesson="5"></span></a><a href="module_06_ZH.html"><span class="dd-n">6</span>射影空间及其坐标图<span class="dd-done" data-lesson="6"></span></a><a href="module_07_ZH.html"><span class="dd-n">7</span>射影闭包<span class="dd-done" data-lesson="7"></span></a><a href="module_08_ZH.html"><span class="dd-n">8</span>计算二次曲线上的交点数<span class="dd-done" data-lesson="8"></span></a><div class="dd-sep"></div><a href="formulas_ZH.html">公式表</a><a href="glossary_ZH.html">双语术语表</a><a href="mistakes_ZH.html">常见错误</a></div></div><a class="lang-switch" href="glossary_EN.html" hreflang="en">English</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">本页内容</div><nav><a href="#affine"><span class="num">1</span><span class="side-t">点与方程</span></a><a href="#functions"><span class="num">2</span><span class="side-t">函数与方向</span></a><a href="#projective"><span class="num">3</span><span class="side-t">射影曲线</span></a></nav>
+  <div class="sidebar-label">参考</div><div class="side-links"><a href="formulas_ZH.html">公式表</a><a href="glossary_ZH.html">双语术语表</a><a href="mistakes_ZH.html">常见错误</a><a href="algebraic-geometry-code.zip">全部 Python 代码（ZIP）</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">代数几何 · 参考</div>
+  <h1 class="module-title">双语术语表</h1>
+  <p class="module-lead">以下采用复数域上经典代数几何的约定。</p></div>
+  <div class="content"><span class="section-anchor" id="affine"></span>
+<div class="section-header"><span class="section-num">1</span><h2>点与方程</h2></div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>English</th>
+<th>中文</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Affine space</td>
+<td>仿射空间</td>
+<td><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi mathvariant="double-struck">A</mi><mi>n</mi></msup><mo lspace="0em" rspace="0em"><mtext>，</mtext></mo></mrow><annotation encoding="application/x-tex">\mathbb A^n\mathclose{\text{，}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6889em;"></span><span class="mord"><span class="mord mathbb">A</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.6644em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">n</span></span></span></span></span></span></span></span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">，</span></span></span></span></span></span>复坐标元组构成的空间。</td>
+</tr>
+<tr>
+<td>Algebraic set</td>
+<td>代数集</td>
+<td>一族多项式方程的公共零点集。</td>
+</tr>
+<tr>
+<td>Zariski topology</td>
+<td>扎里斯基拓扑</td>
+<td>环境空间中以代数集为闭集的拓扑。</td>
+</tr>
+<tr>
+<td>Basic open set</td>
+<td>基本开集</td>
+<td><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>D</mi><mo stretchy="false">(</mo><mi>f</mi><mo stretchy="false">)</mo><mo lspace="0em" rspace="0em"><mtext>，</mtext></mo></mrow><annotation encoding="application/x-tex">D(f)\mathclose{\text{，}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.0278em;">D</span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.1076em;">f</span><span class="mclose">)</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">，</span></span></span></span></span></span>使 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi></mrow><annotation encoding="application/x-tex">f</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.1076em;">f</span></span></span></span> 非零的所有点。</td>
+</tr>
+<tr>
+<td>Vanishing ideal</td>
+<td>消失理想</td>
+<td>在给定仿射子集的各点取零的所有多项式。</td>
+</tr>
+<tr>
+<td>Radical of an ideal</td>
+<td>理想的根</td>
+<td>某个正整数次幂属于给定理想的所有元素。</td>
+</tr>
+<tr>
+<td>Nullstellensatz</td>
+<td>零点定理</td>
+<td>此处指 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="double-struck">C</mi></mrow><annotation encoding="application/x-tex">\mathbb C</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6889em;"></span><span class="mord mathbb">C</span></span></span></span> 上的等式 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>I</mi><mo stretchy="false">(</mo><mi>V</mi><mo stretchy="false">(</mo><mi>J</mi><mo stretchy="false">)</mo><mo stretchy="false">)</mo><mo>=</mo><msqrt><mi>J</mi></msqrt><mo lspace="0em" rspace="0em"><mtext>。</mtext></mo></mrow><annotation encoding="application/x-tex">I(V(J))=\sqrt J\mathclose{\text{。}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.0785em;">I</span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.2222em;">V</span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.0962em;">J</span><span class="mclose">))</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1.04em;vertical-align:-0.1133em;"></span><span class="mord sqrt"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.9267em;"><span class="svg-align" style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="mord mathnormal" style="margin-right:0.0962em;padding-left:0.833em;">J</span></span><span style="top:-2.8867em;"><span class="pstrut" style="height:3em;"></span><span class="hide-tail" style="min-width:0.853em;height:1.08em;"><svg xmlns="http://www.w3.org/2000/svg" width="400em" height="1.08em" viewBox="0 0 400000 1080" preserveAspectRatio="xMinYMin slice"><path d="M95,702
+c-2.7,0,-7.17,-2.7,-13.5,-8c-5.8,-5.3,-9.5,-10,-9.5,-14
+c0,-2,0.3,-3.3,1,-4c1.3,-2.7,23.83,-20.7,67.5,-54
+c44.2,-33.3,65.8,-50.3,66.5,-51c1.3,-1.3,3,-2,5,-2c4.7,0,8.7,3.3,12,10
+s173,378,173,378c0.7,0,35.3,-71,104,-213c68.7,-142,137.5,-285,206.5,-429
+c69,-144,104.5,-217.7,106.5,-221
+l0 -0
+c5.3,-9.3,12,-14,20,-14
+H400000v40H845.2724
+s-225.272,467,-225.272,467s-235,486,-235,486c-2.7,4.7,-9,7,-19,7
+c-6,0,-10,-1,-12,-3s-194,-422,-194,-422s-65,47,-65,47z
+M834 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.1133em;"><span></span></span></span></span></span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">。</span></span></span></span></span></span></td>
+</tr>
+<tr>
+<td>Irreducible</td>
+<td>不可约</td>
+<td>非空且不能被两个真闭子集覆盖。</td>
+</tr>
+<tr>
+<td>Variety</td>
+<td>簇</td>
+<td>本课程中指非空不可约代数集。</td>
+</tr>
+<tr>
+<td>Irreducible component</td>
+<td>不可约分支</td>
+<td>极大不可约闭子集。</td>
+</tr>
+<tr>
+<td>Noetherian ring</td>
+<td>诺特环</td>
+<td>每个理想都有限生成的环。</td>
+</tr>
+</tbody>
+</table></div>
+<span class="section-anchor" id="functions"></span>
+<div class="section-header"><span class="section-num">2</span><h2>函数与方向</h2></div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>English</th>
+<th>中文</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Coordinate ring</td>
+<td>坐标环</td>
+<td>仿射代数集上的多项式函数所成的环。</td>
+</tr>
+<tr>
+<td>Pullback</td>
+<td>拉回</td>
+<td>与给定映射 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi></mrow><annotation encoding="application/x-tex">F</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">F</span></span></span></span> 复合的运算 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>g</mi><mo>↦</mo><mi>g</mi><mo>∘</mo><mi>F</mi><mo lspace="0em" rspace="0em"><mtext>。</mtext></mo></mrow><annotation encoding="application/x-tex">g\mapsto g\circ F\mathclose{\text{。}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7054em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">g</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">↦</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6389em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">g</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">∘</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">F</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">。</span></span></span></span></span></span></td>
+</tr>
+<tr>
+<td>Regular function</td>
+<td>正则函数</td>
+<td>局部可写成分母不消失的多项式商的函数。</td>
+</tr>
+<tr>
+<td>Morphism</td>
+<td>态射</td>
+<td>局部由正则坐标函数给出的映射。</td>
+</tr>
+<tr>
+<td>Isomorphism</td>
+<td>同构</td>
+<td>具有逆态射的态射。</td>
+</tr>
+<tr>
+<td>Birational map</td>
+<td>双有理映射</td>
+<td>在稠密开子集之间给出同构的有理映射。</td>
+</tr>
+<tr>
+<td>Zariski tangent space</td>
+<td>扎里斯基切空间</td>
+<td>消失理想中各方程线性化后的公共核。</td>
+</tr>
+<tr>
+<td>Singular point</td>
+<td>奇点</td>
+<td>在约化平面曲线上，两个一阶偏导数均为零的点。</td>
+</tr>
+<tr>
+<td>Tangent cone</td>
+<td>切锥</td>
+<td>对平面曲线，指在一点展开后最低次非零齐次部分的零点集。</td>
+</tr>
+</tbody>
+</table></div>
+<span class="section-anchor" id="projective"></span>
+<div class="section-header"><span class="section-num">3</span><h2>射影曲线</h2></div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>English</th>
+<th>中文</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Homogeneous coordinates</td>
+<td>齐次坐标</td>
+<td>相差整体非零标量倍时视为等价的非零元组。</td>
+</tr>
+<tr>
+<td>Affine chart</td>
+<td>仿射坐标图</td>
+<td>通过将一个非零坐标归一化而与仿射空间对应的开区域。</td>
+</tr>
+<tr>
+<td>Homogenisation</td>
+<td>齐次化</td>
+<td>利用新变量使各项总次数相同的过程。</td>
+</tr>
+<tr>
+<td>Projective closure</td>
+<td>射影闭包</td>
+<td>所选射影空间中包含给定集合的最小闭集。</td>
+</tr>
+<tr>
+<td>Conic</td>
+<td>二次曲线</td>
+<td>由齐次二次方程定义的射影平面曲线。</td>
+</tr>
+<tr>
+<td>Intersection multiplicity</td>
+<td>交点重数</td>
+<td>在二次曲线项目中，指限制后的方程在局部参数坐标图中的零点阶数。</td>
+</tr>
+</tbody>
+</table></div>
+</div><nav class="module-nav"><a class="mnav prev" href="index_ZH.html"><span class="mnav-label">全部模块</span><span class="mnav-title">代数几何</span></a>
+  </nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">教程</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>
