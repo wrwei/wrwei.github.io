@@ -9,7 +9,7 @@ lead: 推导冷却、振动与波动模型。用它们的解判断哪些量变�
 
 模块 1 至 3 会用到[微积分](../calculus/index_ZH.html)中的导数与积分。学习模块 4 前可复习[特征向量](../linear-algebra/module_09_ZH.html)，研究随空间和时间变化的场之前可复习[偏导数](../calculus/module_17_ZH.html)。熟悉一阶方程的读者可从[振动](module_03_ZH.html)开始。
 
-每一课都包含可以复现的计算、三道附解答的练习和自测。你还可以操作欧拉步与二次型两个交互演示。[Python 示例](differential-equations-code.zip)只用到标准库。
+每一课都包含可以复现的计算、三道附解答的练习和自测。每一课的交互实验都能改变数据。试着让解[在零点等一会儿再出发](module_01_ZH.html#wait)，或找出[无解的边界条件](module_06_ZH.html#shooting)。[Python 示例](differential-equations-code.zip)只用到标准库。
 
 <!-- modules -->
 

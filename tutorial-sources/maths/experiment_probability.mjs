@@ -14,6 +14,14 @@ export function checkProbability(load, lang) {
   estimation(load, lang)
   coverage(load, lang)
   prediction(load, lang)
+  delay(load, lang)
+  cooling(load, lang)
+  driven(load, lang)
+  exchange(load, lang)
+  harvest(load, lang)
+  boundary(load, lang)
+  heatSum(load, lang)
+  wave(load, lang)
 }
 
 function alarms(load, lang) {
@@ -235,5 +243,151 @@ function prediction(load,lang) {
     near(fit,2+3*target+d*weights[4],.000501)
     near(h1,3.182*Math.sqrt(variance),.000501)
     near(h2,3.182*Math.sqrt(variance+s2),.000501)
+  }
+}
+
+function delay(load,lang) {
+  const depart=load('differential-equations','delayed-start',lang)
+  for(let a=0;a<=3;a+=.25) for(let time=0;time<=3;time+=.125) {
+    const [immediate,y,slope,rhs]=depart({a,time})
+    near(immediate,time*time)
+    const exact=time<=a?0:time*time-2*time*a+a*a
+    near(y,exact)
+    const h=1e-6
+    const value=x=>x<=a?0:(x-a)**2
+    near(slope,(value(time+h)-value(time-h))/(2*h))
+    near(rhs,2*Math.sqrt(exact))
+  }
+}
+
+function cooling(load,lang) {
+  const cool=load('differential-equations','euler-cooling',lang)
+  for(let rate=1;rate<=3;rate+=.5) for(let j=1;j<=25;j++) for(let n=1;n<=10;n++) {
+    const h=j/20
+    const [factor,time,y,approx]=cool({rate,h,n})
+    near(factor,(20-rate*j)/20)
+    near(time,j*n/20)
+    near(y,1/Math.exp(rate*n*h),.000000501)
+    near(approx,((20-rate*j)/20)**n,.00000051)
+  }
+}
+
+function driven(load,lang) {
+  const forced=load('differential-equations','drive-response',lang)
+  for(let d=1;d<=25;d++) for(let i=0;i<=80;i++) {
+    const gamma=d/10, omega=i/20
+    const [u,p,peak,phase]=forced({gamma,omega}).map(Number)
+    // Substitute the two sinusoid coefficients in the actual force equation.
+    const a=u*Math.cos(phase), b=u*Math.sin(phase)
+    near(a*(4-omega*omega)+b*2*gamma*omega,1,.00014)
+    near(b*(4-omega*omega)-a*2*gamma*omega,0,.00014)
+    if(gamma*gamma>=2) {
+      near(p,0)
+      near(peak,.25)
+    } else {
+      near(p*p+2*gamma*gamma,4,.0000202)
+      near(peak,1/(2*gamma*Math.sqrt(4-gamma*gamma)))
+    }
+    assert.ok(peak>=u)
+    assert.ok(phase>=0&&phase<Math.PI)
+  }
+}
+
+function exchange(load,lang) {
+  const heat=load('differential-equations','exchange-modes',lang)
+  for(let mean=-3;mean<=3;mean+=.5) for(let gap=-3;gap<=3;gap+=.5)
+    for(let i=0;i<=30;i++) {
+      const time=i/10
+      const [u,v,e,d]=heat({mean,gap,time})
+      // exp(t[-2,1;1,-2]) via cosh and sinh.
+      const x=mean+gap,y=mean-gap,a=Math.exp(-2*time)
+      const U=a*(x*Math.cosh(time)+y*Math.sinh(time))
+      const V=a*(x*Math.sinh(time)+y*Math.cosh(time))
+      near(u,U,.000000501)
+      near(v,V,.000000501)
+      near(e,(U*U+V*V)/4,.000000501)
+      near(d,-U*U+U*V-V*V,.000000501)
+    }
+}
+
+function harvest(load,lang) {
+  const threshold=load('differential-equations','harvest-threshold',lang)
+  for(let harvest=50;harvest<=120;harvest++) for(let stock=1;stock<=20;stock++) {
+    const [equilibria,rate,result,time]=threshold({harvest,stock})
+    const x=stock/10, H=harvest/100
+    const net=u=>u*(2-u)-H
+    near(rate,net(x))
+    const roots=equilibria==='—'?[]:equilibria.split(', ').map(Number)
+    assert.equal(roots.length,harvest<100?2:harvest===100?1:0)
+    for(const r of roots) near(net(r),0,.000072)
+    const depletes=harvest>100||(stock<10&&net(x)<-1e-12)
+    const labels=lang==='en'?['Depletion','Equilibrium','Approach 1','Upper branch']:['耗尽','平衡','趋向 1','上分支']
+    assert.equal(result,labels[depletes?0:Math.abs(net(x))<1e-12?1:harvest===100?2:3])
+    if(!depletes) assert.equal(time,'—')
+    else {
+      // Quadrature of dt/dx from separation; no use of the closed forms.
+      const dx=x/2400
+      let sum=0
+      for(let j=0;j<=2400;j++) sum+=(j===0||j===2400?1:j%2?4:2)/(-net(j*dx))
+      near(time,dx*sum/3,.0000052)
+    }
+  }
+}
+
+function boundary(load,lang) {
+  const sine=load('differential-equations','boundary-sine',lang)
+  for(let wave=50;wave<=350;wave++) for(const right of ['1','0','-1']) for(let trial=-2;trial<=2;trial+=.5) {
+    const [end,miss,B,status]=sine({wave,right,trial})
+    const x=Math.PI*wave/100
+    const s=2*Math.sin(x/2)*Math.cos(x/2)
+    near(end,trial*s,.000000501)
+    near(miss,trial*s-Number(right),.000000501)
+    if(Math.abs(s)<1e-10) {
+      assert.equal(B,'—')
+      assert.equal(status,right==='0'?(lang==='en'?'Any B':'B 任意'):(lang==='en'?'No solution':'无解'))
+    } else {
+      near(Number(B)*s,Number(right),.000000501)
+      assert.equal(status,lang==='en'?'Unique':'唯一解')
+    }
+  }
+}
+
+function heatSum(load,lang) {
+  const heat=load('differential-equations','heat-sum',lang)
+  for(let count=1;count<=8;count++) for(let sensor=0;sensor<=10;sensor++) for(let tick=0;tick<=20;tick++) {
+    const [start,part,bound]=heat({count,tick,sensor})
+    const x=Math.PI*sensor/10, N=2*count-1
+    let a=0, b=Math.sin(x), sum=0
+    for(let j=1;j<=N;j++) {
+      const coef=4*(1-(-1)**j)/(j**3*Math.PI)
+      sum+=coef*b*Math.pow(Math.exp(-tick/20),j*j)
+      ;[a,b]=[b,2*Math.cos(x)*b-a]
+    }
+    near(start,x*(Math.PI-x),.000000501)
+    near(part,sum,.000000501)
+    near(Math.log(Number(bound)),Math.log(4/Math.PI)-2*Math.log(N)-(N+1)**2*tick/20,.0000501)
+    if(tick===0)assert.ok(Math.abs(sum-x*(Math.PI-x))<=1.00006*Number(bound))
+  }
+}
+
+function wave(load,lang) {
+  const run=load('differential-equations','heat-vs-wave',lang)
+  for(const mode of ['2','3','5']) for(let tick=0;tick<=24;tick++) for(let sensor=0;sensor<=20;sensor++) {
+    const [T,u,K,E]=run({mode,tick,sensor})
+    const t=Math.PI*tick/12,x=Math.PI*sensor/20,n=+mode
+    const f=x=>Math.sin(x)+Math.sin(n*x)/4
+    const g=x=>Math.cos(x)+n*Math.cos(n*x)/4
+    const q=Math.exp(-t)
+    near(T,q*Math.sin(x)+q**(n*n)*Math.sin(n*x)/4,.000000501)
+    near(u,(f(x-t)+f(x+t))/2,.000000501)
+    // Midpoints integrate the cosine products exactly up to frequency 10.
+    let kin=0,pot=0
+    for(let i=0;i<16;i++) {
+      const z=Math.PI*(i+.5)/16
+      kin+=(g(z+t)-g(z-t))**2/8
+      pot+=(g(z+t)+g(z-t))**2/8
+    }
+    near(K,kin*Math.PI/16,.000000501)
+    near(E,(kin+pot)*Math.PI/16,.000000501)
   }
 }

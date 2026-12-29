@@ -99,6 +99,35 @@ same([res_.subs(t,0),diff(res_,t).subs(t,0)],[0,0])
 ```
 :::
 
+## 输入功率去了哪里？ {#phase}
+
+重新令 $\gamma>0$。复系数还记录了位移相对驱动力的滞后。记 $C=Ae^{-i\phi}$，其中 $A=|C|$。分母的辐角 $\phi$ 位于 $[0,\pi]$ 内。因此即使 $\omega>\omega_0$、分母实部为负，也能确定正确的象限。
+
+$$
+x_p(t)=A\cos(\omega t-\phi),\qquad
+\phi=\operatorname{atan2}(2\gamma\omega,\omega_0^2-\omega^2).
+$$
+
+::: widget name=drive-response
+这里 $f_0=1$ 且 $\omega_0=2$。保持 $\omega=2$ 不变并调节阻尼，相位滞后是否变化？然后逐渐增加阻尼，观察位移振幅峰值的位置。
+:::
+
+在 $\omega=\omega_0$ 时分母是正虚数，故 $\phi=\pi/2$。位移滞后四分之一个周期，此时**速度**与外力同相。对任意 $\omega>0$，稳态下每过一个周期能量就回到初始值。因此平均输入功率等于平均耗散功率，
+
+$$
+\langle F x'\rangle=c\langle(x')^2\rangle
+=\frac{cA^2\omega^2}{2}
+=\frac{cf_0^2}{2\left[(\omega_0^2/\omega-\omega)^2+4\gamma^2\right]}.
+$$
+
+最后一个表达式恰在 $\omega_0$ 处达到最大。因此把问题从位移最大改为吸收功率最大，就会改变应选的驱动频率。
+```check
+g_,w_,w0_=symbols("g_ w_ w0_",positive=True)
+D_=(w0_**2-w_**2)**2+4*g_**2*w_**2
+same(D_/w_**2,(w0_**2/w_-w_)**2+4*g_**2)
+same(integrate(sin(t)**2,(t,0,2*pi))/(2*pi),Rational(1,2))
+```
+
 ## 练习 {#exercises}
 
 :::: exercise 两种衰减速率 {#ex-3-1} ★

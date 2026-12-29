@@ -96,6 +96,26 @@ To see the role of the derivative, bound its absolute value by $M$ on a small cl
 Even a smooth right-hand side can give a finite lifetime. For $y'=y^2$ and $y(0)=1$ the solution $1/(1-t)$ diverges at $t=1$. Its maximal interval containing zero is $(-\infty,1)$. The same formula on $t>1$ lies on a separate branch.
 :::
 
+### How do we know a solution exists? {#picard}
+
+The integral argument also gives a way to build a solution. Choose a rectangle with time radius $r$ and height $2b$ centred on the initial point. Suppose $|f|\le B$ and $|f_y|\le M$ there. Take $0<h\le r$ so small that $hB<b$ and $q=hM<1$. Start with the constant guess $u_0(t)=y_0$ and keep correcting it on $|t-t_0|\le h$.
+
+$$
+u_{j+1}(t)=y_0+\int_{t_0}^t f(s,u_j(s))\,ds.
+$$
+
+Every update stays in the rectangle because its distance from $y_0$ is at most $hB$. The first change is therefore at most $hB$ in absolute value. By the same mean value estimate as above the next is at most $qhB$, then $q^2hB$, and so on. From $u_j$ onwards the **total** remaining change is bounded by $hBq^j/(1-q)$ at every time.
+
+This geometric bound tends to zero independently of $t$. The guesses converge uniformly to a continuous function $u$. The integrands also converge uniformly, since $|f(s,u_j)-f(s,u)|\le M|u_j-u|$. Passing to the limit gives the same integral equation with $u$ on both sides. The fundamental theorem of calculus now gives $u'=f(t,u)$ and substitution gives the required initial value. This construction is called **Picard iteration**.
+
+## When the curve can wait {#wait}
+
+Take $y'=2\sqrt{|y|}$ with $y(0)=0$. Separation on a positive branch gives $(\sqrt y)'=1$. Extending that branch back to its first zero gives a departure time $a$ and the formula $y=(t-a)^2$ for $t>a$. How long could the solution have stayed at zero beforehand?
+
+::: widget name=delayed-start
+Choose a positive waiting time. Read the slopes just before departure, at departure and just after it. Check the join with a difference quotient in Exercise 3.
+:::
+
 ## Exercises {#exercises}
 
 :::: exercise Check before solving {#ex-1-1} ★
@@ -124,7 +144,7 @@ same(solve(1+2*t,t),[-Rational(1,2)])
 :::: exercise A delayed departure {#ex-1-3} ★★★
 Show that $y'=2\sqrt{|y|}$, $y(0)=0$ admits a solution that waits until any chosen time $a\ge0$ and then leaves zero. Why is there no contradiction?
 ::: solution
-Use $y=0$ for $t\le a$ and $y=(t-a)^2$ for $t>a$. Both branches have derivative zero at the join. For $t>a$, $2\sqrt{(t-a)^2}=2(t-a)=y'$. The derivative of the right-hand side with respect to $y$ fails to exist at zero, so our criterion does not apply.
+Use $y=0$ for $t\le a$ and $y=(t-a)^2$ for $t>a$. At $t=a$ the difference quotient is zero for a negative increment $h$ and $h^2/h=h$ for a positive one. Both limits are zero, as the equation requires. For $t>a$, $2\sqrt{(t-a)^2}=2(t-a)=y'$. The derivative of the right-hand side with respect to $y$ fails to exist at zero, so our criterion does not apply.
 ```check
 d_=symbols("d_",positive=True)
 same(diff((t-a)**2,t).subs(t,a+d_),2*sqrt(d_**2))

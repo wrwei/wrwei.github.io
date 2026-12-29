@@ -78,9 +78,21 @@ for t in (0, 0.5, 1, 2):
 ```
 :::
 
-::: widget name=spectra
-Select the negative definite matrix with diagonal $(-1,-3)$. Think of the inputs as scaled $m,d$. The displayed quadratic form equals the rate of change of $(m^2+d^2)/2$. Compare $(1,0)$ with $(0,1)$.
+::: widget name=exchange-modes
+Start with the temperatures in the example divided by ten. Watch $v$ rise and then fall. At time zero compare the initial pairs $(m,d)=(1,0)$ and $(0,1)$. Which loses its squared distance from equilibrium faster?
 :::
+
+A single block can warm up while a measure of the whole system declines. Set $E=(m^2+d^2)/2$. Differentiation gives a negative definite quadratic form,
+
+$$
+E'=mm'+dd'=-m^2-3d^2=-2E-2d^2\le-2E.
+$$
+
+At the two proposed starting points the rates are $-1$ and $-3$ respectively. More generally, $(e^{2t}E)'=e^{2t}(E'+2E)\le0$, so $E(t)\le E(0)e^{-2t}$ for $t\ge0$. The pure mean mode attains the bound. The pure difference mode loses its squared distance at three times that exponential rate.
+```check
+e_=(a**2*exp(-2*t)+b**2*exp(-6*t))/2
+same(diff(e_,t)+2*e_,-2*b**2*exp(-6*t))
+```
 
 ## Matrix exponentials {#exponential}
 
@@ -90,7 +102,7 @@ $$
 e^{At}=I+tA+\frac{t^2A^2}{2!}+\cdots .
 $$
 
-Differentiate term by term on a bounded time interval. The derivative is $Ae^{At}$, with $e^{A0}=I$. Hence the solution for a continuous input from time zero is
+Why may we differentiate term by term? For $|t|\le T$ use a matrix norm satisfying $\|AB\|\le\|A\|\|B\|$, such as the largest absolute row sum. The term of order $j\ge1$ is bounded in norm by $(T\|A\|)^j/j!$ and its derivative by $\|A\|(T\|A\|)^{j-1}/(j-1)!$. Both numerical series converge by the exponential series. This gives uniform convergence of the original and differentiated series. The derivative is $Ae^{At}$, with $e^{A0}=I$. Hence the solution for a continuous input from time zero is
 
 $$
 \mathbf y(t)=e^{At}\mathbf y(0)+\int_0^t e^{A(t-s)}\mathbf b(s)\,ds .
@@ -120,7 +132,7 @@ e^{At}=e^{at}\begin{pmatrix}
 \end{pmatrix}.
 $$
 
-The eigenvalues $a\pm ib$ tell us the radial growth rate and the magnitude of angular speed. For $b>0$ motion is anticlockwise. With $a<0$ a nonzero trajectory spirals inward, with $a=0$ it stays on a circle, and with $a>0$ it spirals outward.
+The eigenvalues $a\pm ib$ tell us the radial growth rate and the magnitude of angular speed. For $b>0$ motion is anticlockwise and for $b<0$ clockwise. In either case a nonzero trajectory spirals inward when $a<0$, stays on a circle when $a=0$ and spirals outward when $a>0$. If $b=0$, there is no rotation. The state scales along its initial ray and is constant if $a$ also vanishes.
 
 ## Exercises {#exercises}
 

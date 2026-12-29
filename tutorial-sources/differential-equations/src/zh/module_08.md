@@ -95,6 +95,52 @@ same(E1_+E2_,pi/4)
 在 $t=\pi/2$ 时，弦的两个位移模态都处处为零。判断运动状态前，先对时间求导。[模块 7](module_07_ZH.html#separation) 中的热方程解在每个有限的非负时刻中点温度都为正。
 :::
 
+::: widget name=heat-vs-wave
+在 $t=\pi/2$ 时比较附加第三模态和第二模态的情况。先把探头移离中点，再判断整条弦是否伸直。然后观察在 $t=2\pi$ 时哪些量回到初值。
+:::
+
+### 比较过程与解答 {#comparison}
+
+设 $n>1$ 为附加模态。杆温 $U$ 和弦位移 $V$ 分别为
+
+$$
+\begin{aligned}
+U(x,t)&=e^{-t}\sin x+\tfrac14 e^{-n^2t}\sin(nx),\\
+V(x,t)&=\cos t\sin x+\tfrac14\cos(nt)\sin(nx).
+\end{aligned}
+$$
+
+每个空间因子在两端都为零。对于 $j=1,n$，空间二阶导数带来因子 $-j^2$。这恰好对应于 $e^{-j^2t}$ 的时间一阶导数和 $\cos(jt)$ 的时间二阶导数。时间因子从 1 开始，且弦的时间因子初始斜率为零。取 $n=3$ 得到以下中点读数。
+
+| $t$ | $U(\pi/2,t)$ | $V(\pi/2,t)$ |
+|---|---|---|
+| $0$ | $3/4$ | $3/4$ |
+| $\pi/2$ | $e^{-\pi/2}-e^{-9\pi/2}/4$ | $0$ |
+| $\pi$ | $e^{-\pi}-e^{-9\pi}/4$ | $-3/4$ |
+| $2\pi$ | $e^{-2\pi}-e^{-18\pi}/4$ | $3/4$ |
+
+速度平方后积分，交叉项由正交性消失。空间导数中的余弦因子也具有同样的性质。因此动能 $K$ 与总能量 $E$ 满足
+
+$$
+K=\frac\pi4\left(\sin^2t+\frac{n^2}{16}\sin^2(nt)\right),\qquad
+E=\frac\pi4\left(1+\frac{n^2}{16}\right).
+$$
+
+在附加第三模态的例子中，读数首次为零时，弦伸直且 $K=E=25\pi/64$。若 $n=2$，同样的中点读数却可能掩盖弯曲的弦，因为此时 $V(x,\pi/2)=-\sin(2x)/4$。将第三模态换为第五模态，热衰减因子从 $e^{-9t}$ 变成 $e^{-25t}$。弦上对应的振动加快，位移振幅不变。各模态在 $2\pi$ 后都恢复初始位移。
+```check
+for j_ in (2,3,5):
+    U_=exp(-t)*sin(x)+exp(-j_**2*t)*sin(j_*x)/4
+    V_=cos(t)*sin(x)+cos(j_*t)*sin(j_*x)/4
+    same(diff(U_,t),diff(U_,x,2))
+    same(diff(V_,t,2),diff(V_,x,2))
+    same(diff(V_,t).subs(t,0),0)
+    same(U_.subs(t,0),V_.subs(t,2*pi))
+    if j_==3:
+        same([V_.subs({x:pi/2,t:z_}) for z_ in (0,pi/2,pi,2*pi)],
+             [Rational(3,4),0,-Rational(3,4),Rational(3,4)])
+        same(integrate(diff(V_,t).subs(t,pi/2)**2/2,(x,0,pi)),25*pi/64)
+```
+
 ## 练习 {#exercises}
 
 :::: exercise 到达时间 {#ex-8-1} ★

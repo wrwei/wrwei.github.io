@@ -27,7 +27,7 @@ same([sign(f_.subs(x,i_)) for i_ in (-2,-Rational(1,2),Rational(1,2),2)],[1,-1,1
 
 ## The local linear rule {#linearisation}
 
-At an equilibrium $x_*$ of a differentiable system $\mathbf x'=\mathbf f(\mathbf x)$, write $\mathbf z=\mathbf x-\mathbf x_*$. A first-order expansion gives
+At an equilibrium $\mathbf x_*$ of a differentiable system $\mathbf x'=\mathbf f(\mathbf x)$, write $\mathbf z=\mathbf x-\mathbf x_*$. A first-order expansion gives
 
 $$
 \mathbf z'=J\mathbf z+\mathbf r(\mathbf z),\qquad
@@ -70,6 +70,29 @@ for harvest in (0.75, 0.96, 0.99, 0.9999):
 0.9999 0.99 1.01 50.0
 ```
 :::
+
+### How long until depletion? {#depletion}
+
+::: widget name=harvest-threshold
+Keep $H=0.96$ and try $x_0=0.7,0.8,0.9$. A small change in initial stock changes the eventual outcome. Then start with $x_0=2$ and compare the time to depletion for $H=1.01$ and $H=1.20$.
+:::
+
+When the rate is strictly negative on $[0,x_0]$, separation gives the exact time to reach zero. Write $z=x-1$. For $H>1$ let $r=\sqrt{H-1}$. Then
+
+$$
+T=\int_{-1}^{x_0-1}\frac{dz}{z^2+H-1}
+=\frac{\arctan((x_0-1)/r)+\arctan(1/r)}{r}.
+$$
+
+Starting from 2 gives $T=2\arctan(1/r)/r$. At $H=1.01$ this is about $29.42$, although the initial rate is $-1.01$. Most of the time is spent passing near the vanished equilibrium at 1. As $H$ decreases to 1 from above, $rT\to\pi$. Even after both equilibria have disappeared, their meeting point still determines the long time scale.
+
+For $H=1$ and $x_0<1$ the integrand is $1/z^2$ and $T=x_0/(1-x_0)$. For $0<H<1$ and $x_0<x_-$, set $s=\sqrt{1-H}$. Partial fractions give the antiderivative $\log|(z-s)/(z+s)|/(2s)$. In every case the integral stops at zero stock. Extrapolating to negative values would leave the model's physical domain.
+```check
+r_,z_=symbols("r_ z_",real=True)
+same(diff(atan(z_/r_)/r_,z_),1/(z_**2+r_**2))
+same(diff(log((z_-r_)/(z_+r_))/(2*r_),z_),1/(z_**2-r_**2))
+same(round(2000*atan(10)),2942)
+```
 
 ## A pendulum in the phase plane {#pendulum}
 

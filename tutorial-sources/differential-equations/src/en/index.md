@@ -9,7 +9,7 @@ Start with a quantity you can measure. Decide which variable it depends on, writ
 
 Modules 1–3 require derivatives and integrals from [Calculus](../calculus/index.html). Review [eigenvectors](../linear-algebra/module_09_EN.html) before Module 4 and [partial derivatives](../calculus/module_17_EN.html) before studying fields that vary over space and time. Readers familiar with first-order equations can start with [oscillations](module_03_EN.html).
 
-Each lesson has a calculation you can reproduce, three exercises with solutions and a quiz. Try the two interactive demonstrations on Euler steps and quadratic forms. The [Python download](differential-equations-code.zip) uses the standard library only.
+Each lesson has a calculation you can reproduce, three exercises with solutions and a quiz. Each interactive experiment lets you change the data. Try making a solution [wait before leaving zero](module_01_EN.html#wait) or finding a boundary condition with [no solution](module_06_EN.html#shooting). The [Python download](differential-equations-code.zip) uses the standard library only.
 
 <!-- modules -->
 

@@ -68,6 +68,21 @@ for k in (0.5, 0.9, 0.99, 0.999):
 当 $k=1$ 时，这个边值问题无解。浮点计算得到的 $\sin\pi$ 可能很小却不等于零。此时算出的巨大系数源于舍入误差。
 :::
 
+### 把初始斜率作为调节量 {#shooting}
+
+取 $k>0$。从 $u(0)=0$ 出发，初始斜率 $u'(0)=kB$ 给出曲线 $u=B\sin(kx)$。选定目标右端值 $r$。**打靶法**通过调节初始斜率使偏差 $R(B)=B\sin(k\pi)-r$ 变为零。这里偏差是试探系数的仿射函数，因此当 $\sin(k\pi)\ne0$ 时只需做一次除法。
+
+::: widget name=boundary-sine
+选 $k=1$，调节 $B$，比较目标值 0 和 1。再把目标值固定为 1，让波数从 $k=0.99$ 变为 $k=1.01$。为什么拟合的曲线在中点附近变号？
+:::
+
+当 $k$ 为整数时，任意初始斜率都能命中零目标，非零目标则无法命中。设 $k=1+\varepsilon$，其中 $\varepsilon$ 很小且非零，则 $\sin(k\pi)=-\sin(\pi\varepsilon)\approx-\pi\varepsilon$。因此 $B\approx-r/(\pi\varepsilon)$，而 $\sin(k\pi/2)$ 仍接近 1。在 1 两侧，端点值都唯一确定解，但微小的绝对误差 $\Delta r$ 会产生系数误差 $\Delta B=\Delta r/\sin(k\pi)$，它可能比原误差大得多。
+```check
+e_=symbols("e_",real=True)
+same(limit(e_/sin(pi*(1+e_)), e_, 0),-1/pi)
+same(sin(pi*Rational(99,100)),-sin(pi*Rational(101,100)))
+```
+
 ## 用积分证明正交性 {#orthogonality}
 
 连续实函数的一种内积为 $\langle f,g\rangle=\int_0^L f(x)g(x)\,dx$。若该值为零，就称两个函数**正交**。设 $u,v$ 二阶连续可微且在两端都取零值，分部积分得

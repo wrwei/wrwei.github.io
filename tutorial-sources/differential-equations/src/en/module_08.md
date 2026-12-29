@@ -95,6 +95,52 @@ Take $L=\pi$, $c=\kappa=1$ and $f(x)=\sin x+\tfrac14\sin(3x)$. Use zero initial 
 At $t=\pi/2$ both string displacement modes vanish everywhere. Differentiate in time before drawing conclusions about the motion. The heat solution in [Module 7](module_07_EN.html#separation) has positive midpoint temperature at every finite nonnegative time.
 :::
 
+::: widget name=heat-vs-wave
+At $t=\pi/2$, compare the third and second modes. Move the sensor away from the midpoint before deciding whether the whole string is straight. Then check what returns to its initial value at $t=2\pi$.
+:::
+
+### A worked comparison {#comparison}
+
+Let $n>1$ be the added mode. The rod temperature $U$ and string displacement $V$ are
+
+$$
+\begin{aligned}
+U(x,t)&=e^{-t}\sin x+\tfrac14 e^{-n^2t}\sin(nx),\\
+V(x,t)&=\cos t\sin x+\tfrac14\cos(nt)\sin(nx).
+\end{aligned}
+$$
+
+Each spatial factor vanishes at both ends. Its second derivative introduces $-j^2$ for $j=1,n$. This matches one time derivative of $e^{-j^2t}$ and two of $\cos(jt)$. The time factors start at 1, and those for the string have zero initial slope. With $n=3$, the midpoint readings are therefore
+
+| $t$ | $U(\pi/2,t)$ | $V(\pi/2,t)$ |
+|---|---|---|
+| $0$ | $3/4$ | $3/4$ |
+| $\pi/2$ | $e^{-\pi/2}-e^{-9\pi/2}/4$ | $0$ |
+| $\pi$ | $e^{-\pi}-e^{-9\pi}/4$ | $-3/4$ |
+| $2\pi$ | $e^{-2\pi}-e^{-18\pi}/4$ | $3/4$ |
+
+Squaring the velocity and integrating kills the cross term by orthogonality. The same holds for the cosine factors in the gradient. Hence kinetic energy $K$ and total energy $E$ satisfy
+
+$$
+K=\frac\pi4\left(\sin^2t+\frac{n^2}{16}\sin^2(nt)\right),\qquad
+E=\frac\pi4\left(1+\frac{n^2}{16}\right).
+$$
+
+At the first zero reading for the third-mode example, the string is straight and $K=E=25\pi/64$. With $n=2$ the same midpoint reading conceals a curved string, since at that instant $V(x,\pi/2)=-\sin(2x)/4$. Changing from the third mode to the fifth changes heat decay from $e^{-9t}$ to $e^{-25t}$. On the string it gives a faster oscillation with the same displacement amplitude. Each mode recovers its initial displacement after $2\pi$.
+```check
+for j_ in (2,3,5):
+    U_=exp(-t)*sin(x)+exp(-j_**2*t)*sin(j_*x)/4
+    V_=cos(t)*sin(x)+cos(j_*t)*sin(j_*x)/4
+    same(diff(U_,t),diff(U_,x,2))
+    same(diff(V_,t,2),diff(V_,x,2))
+    same(diff(V_,t).subs(t,0),0)
+    same(U_.subs(t,0),V_.subs(t,2*pi))
+    if j_==3:
+        same([V_.subs({x:pi/2,t:z_}) for z_ in (0,pi/2,pi,2*pi)],
+             [Rational(3,4),0,-Rational(3,4),Rational(3,4)])
+        same(integrate(diff(V_,t).subs(t,pi/2)**2/2,(x,0,pi)),25*pi/64)
+```
+
 ## Exercises {#exercises}
 
 :::: exercise Arrival time {#ex-8-1} ★

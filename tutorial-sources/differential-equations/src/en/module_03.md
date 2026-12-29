@@ -99,6 +99,35 @@ same([res_.subs(t,0),diff(res_,t).subs(t,0)],[0,0])
 ```
 :::
 
+## Where does the input power go? {#phase}
+
+Take $\gamma>0$ again. The complex coefficient also records the delay of the displacement behind the forcing. Write $C=Ae^{-i\phi}$ with $A=|C|$. The argument $\phi$ of the denominator lies in $[0,\pi]$. This determines the quadrant even when $\omega>\omega_0$ and the real part of the denominator is negative.
+
+$$
+x_p(t)=A\cos(\omega t-\phi),\qquad
+\phi=\operatorname{atan2}(2\gamma\omega,\omega_0^2-\omega^2).
+$$
+
+::: widget name=drive-response
+Here $f_0=1$ and $\omega_0=2$. Keep $\omega=2$ and vary the damping. Does the phase lag change? Then follow the peak in displacement amplitude as you increase damping.
+:::
+
+At $\omega=\omega_0$ the denominator is positive imaginary, so $\phi=\pi/2$. Displacement lags by a quarter period. **Velocity** is then in phase with the applied force. For any $\omega>0$ in steady state, energy returns to its starting value each cycle. The average input power therefore equals the average dissipation,
+
+$$
+\langle F x'\rangle=c\langle(x')^2\rangle
+=\frac{cA^2\omega^2}{2}
+=\frac{cf_0^2}{2\left[(\omega_0^2/\omega-\omega)^2+4\gamma^2\right]}.
+$$
+
+The last expression peaks exactly at $\omega_0$. Thus changing the question from largest displacement to most power absorbed changes which driving frequency to choose.
+```check
+g_,w_,w0_=symbols("g_ w_ w0_",positive=True)
+D_=(w0_**2-w_**2)**2+4*g_**2*w_**2
+same(D_/w_**2,(w0_**2/w_-w_)**2+4*g_**2)
+same(integrate(sin(t)**2,(t,0,2*pi))/(2*pi),Rational(1,2))
+```
+
 ## Exercises {#exercises}
 
 :::: exercise Two decay rates {#ex-3-1} ★

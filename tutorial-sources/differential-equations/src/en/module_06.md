@@ -68,6 +68,21 @@ for k in (0.5, 0.9, 0.99, 0.999):
 At $k=1$ the exact boundary problem has no solution. A floating-point approximation to $\sin\pi$ may be tiny and nonzero. A huge coefficient in that calculation would reflect roundoff.
 :::
 
+### Use the initial slope as a control {#shooting}
+
+Take $k>0$. Starting with $u(0)=0$, an initial slope $u'(0)=kB$ launches $u=B\sin(kx)$. Choose a desired right endpoint $r$. The **shooting method** adjusts the initial slope to make the mismatch $R(B)=B\sin(k\pi)-r$ vanish. Here the mismatch is linear in the trial coefficient up to an additive constant, so it takes just one division when $\sin(k\pi)\ne0$.
+
+::: widget name=boundary-sine
+Choose $k=1$ and move $B$. Compare the targets 0 and 1. Next keep the target at 1 and move from $k=0.99$ to $k=1.01$. Why do the fitted shapes change sign near the midpoint?
+:::
+
+For integer $k$, all slopes hit the target zero and none hit a nonzero target. For $k=1+\varepsilon$ with small nonzero $\varepsilon$, we have $\sin(k\pi)=-\sin(\pi\varepsilon)\approx-\pi\varepsilon$. Thus $B\approx-r/(\pi\varepsilon)$, while $\sin(k\pi/2)$ stays close to 1. The endpoint uniquely specifies the solution on either side of 1, but a small absolute error $\Delta r$ produces the coefficient error $\Delta B=\Delta r/\sin(k\pi)$. Its size can be much larger than the original error.
+```check
+e_=symbols("e_",real=True)
+same(limit(e_/sin(pi*(1+e_)), e_, 0),-1/pi)
+same(sin(pi*Rational(99,100)),-sin(pi*Rational(101,100)))
+```
+
 ## Orthogonality by integration {#orthogonality}
 
 An inner product for continuous real functions is $\langle f,g\rangle=\int_0^L f(x)g(x)\,dx$. Two functions are **orthogonal** if this number is zero. For twice continuously differentiable $u,v$ vanishing at both ends, integration by parts gives

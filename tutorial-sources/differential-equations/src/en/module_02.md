@@ -102,9 +102,19 @@ for t in (0, 0.5, 1, 1.5, 2, 3):
 
 After switching off, an exact step of duration $h$ multiplies the state by $e^{-2h}$. Approximating the derivative by a forward difference gives Euler's step $y_{j+1}=(1-2h)y_j$. The factor can turn negative even when the true temperature excess stays positive.
 
-::: widget name=accumulation
-Choose Euler decay. Compare steps 0.25, 0.75 and 1.05 starting from unit excess. Which calculation decays with an alternating sign? Which one grows?
+::: widget name=euler-cooling
+Start with one degree of excess and $a=2$. Compare $h=0.25,0.5,0.75,1,1.05$. Which run alternates and decays? Which oscillates without dying away? Change $a$ and try to restore positive decay.
 :::
+
+For general $a>0$, Euler's multiplier is $1-ah$. There are two separate requirements. Decay in magnitude needs $|1-ah|<1$, or $0<ah<2$. A positive initial excess stays strictly positive only for $ah<1$. At $ah=1$ the entire excess disappears in one step. For $a=2$, the step $0.75$ gives the multiplier $-1/2$ and $1.05$ gives $-1.1$. A zigzag can be purely numerical.
+
+To compare accuracy at a **fixed** elapsed time $T$, use $n$ steps of length $T/n$. The answer for unit initial excess is $(1-aT/n)^n$, which tends to $e^{-aT}$. For $aT=1$ the values for two, four and eight steps are approximately $0.2500,0.3164,0.3436$ against $e^{-1}\approx0.3679$. Halving a step with the number of steps unchanged would also change the final time.
+```check
+for j_,digits_ in [(2,2500),(4,3164),(8,3436)]:
+    same(round(10000*(1-Rational(1,j_))**j_),digits_)
+same(1-2*Rational(3,4),-Rational(1,2))
+same(1-2*Rational(105,100),-Rational(11,10))
+```
 
 ## Exercises {#exercises}
 

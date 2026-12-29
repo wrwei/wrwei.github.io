@@ -95,6 +95,27 @@ for t in (0, 0.1, 0.5, 1):
 ```
 :::
 
+## Check a truncation against a known profile {#truncation}
+
+Retain the first $m$ odd modes, up to $N=2m-1$, and call the sum $S_N$. At time zero the difference from the parabola is the actual error. At positive times the rod has also lost heat, so that comparison no longer isolates truncation. Instead, factor the largest possible remaining exponential out of the tail. Using the bound proved in Exercise 3 gives
+
+$$
+|u(x,t)-S_N(x,t)|\le e^{-(N+1)^2t}
+\frac{8}{\pi}\sum_{n>N}\frac1{n^3}
+\le \frac{4e^{-(N+1)^2t}}{\pi N^2}.
+$$
+
+::: widget name=heat-sum
+At $t=0$ and $x=\pi/2$, compare one odd mode with two. Then fix two modes and advance time. Move the sensor. Which quantity stays fixed as the sensor moves?
+:::
+
+For $m=2$, $N=3$. At $t=0.5$ the bound is $4e^{-8}/(9\pi)<0.000048$ at **every** position. It bounds the analytic truncation error before rounding, even when the bound is smaller than floating-point precision. It says nothing about the precision of the input measurements.
+
+There is a subtlety at the two initial corners. The sine terms and their second derivatives vanish at the ends, whereas the parabola has $f''=-2$ right up to the ends. If $u_t$ and $u_{xx}$ extended continuously to the corners, the fixed endpoint would give $u_t=0$ there while the PDE would give $u_t=-2$. This explains why the earlier justification of termwise differentiation kept a positive distance from time zero.
+```check
+same(round(10**7*4*exp(-8)/(9*pi)),475)
+```
+
 ## Uniqueness by an energy estimate {#energy}
 
 Suppose two solutions are continuous up to the initial time, have the required continuous derivatives up to the spatial boundaries for $t>0$, and share all data. Their difference $w$ solves the same homogeneous PDE with zero initial and boundary values. Define $E(t)=\tfrac12\int_0^L w^2\,dx$. For $t>0$, integration by parts gives
