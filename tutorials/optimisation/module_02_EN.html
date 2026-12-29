@@ -4,7 +4,7 @@
   <meta name="description" content="Where should a service point sit along a straight street? Vary the cost of distance to see an average turn into a median, then prove the criterion at a corner.">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
-  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"><link rel="stylesheet" href="assets/experiments.css"></head>
   <body data-series="optimisation" data-lessons="8" data-lesson="2">
   <div id="progress-bar"></div>
   <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
@@ -78,6 +78,9 @@ for last in (1, 2):
 2 10 18 (0, 4) True</code></pre></div>
 <p>For the doubled last weight, any point between 2 and 10 balances two visits on each side in the open interval. The endpoints satisfy the same weak inequalities. The entire closed interval is optimal, including the noninteger points absent from the printout.</p>
 </div>
+<div class="widget-wrap"><div class="widget-label">Try it</div><div class="widget" data-widget="median"></div><div class="widget-caption">
+<p>Keep one visit at position 2. The dashed line uses the supporting slope closest to zero at the proposed point. First keep the default weights and move the point along the flat section. Then add another visit at 10. Which endpoint remains optimal? Can you change the weights to make the whole segment from 0 to 2 optimal?</p>
+</div></div>
 <span class="section-anchor" id="exercises"></span>
 <div class="section-header"><span class="section-num">4</span><h2>Exercises</h2></div>
 <div class="exercise" id="ex-2-1"><div class="ex-label"><span class="ex-num">Exercise 2.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">Repeated demand</span></div>
@@ -108,5 +111,5 @@ for last in (1, 2):
 </div><section class="done-box" data-lesson="2"><div class="done-q">Finished this module?</div><button type="button" class="done-btn" data-yes="Done" data-no="Mark as done" data-undo="Mark as not done">Mark as done</button><div class="done-progress" data-label="{d} of {n} modules done"></div></section><nav class="module-nav"><a class="mnav prev" href="module_01_EN.html"><span class="mnav-label">Previous</span><span class="mnav-title">Projection and separating hyperplanes</span></a>
   <a class="mnav next" href="module_03_EN.html"><span class="mnav-label">Next</span><span class="mnav-title">Linear programming and the simplex method</span></a></nav></main></div>
   <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">Tutorials</a></p></footer>
-  <script src="assets/tutorial.js" defer></script>
+  <script src="assets/widgets.js" defer></script><script src="assets/tutorial.js" defer></script>
   </body></html>
