@@ -1,0 +1,96 @@
+<!doctype html>
+  <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Mathematical modelling glossary · Mathematical Modelling</title>
+  <meta name="description" content="Each entry links to a point where the distinction changes the calculation or the design of an experiment.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="mathematical-modelling" data-lessons="8" class="reference">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index.html">Mathematical Modelling</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">Reference</button>
+  <div class="dropdown-menu"><a href="module_01_EN.html"><span class="dd-n">1</span>Choosing quantities and checking units<span class="dd-done" data-lesson="1"></span></a><a href="module_02_EN.html"><span class="dd-n">2</span>Conservation and a continuous balance<span class="dd-done" data-lesson="2"></span></a><a href="module_03_EN.html"><span class="dd-n">3</span>Batch rinses and the continuous limit<span class="dd-done" data-lesson="3"></span></a><a href="module_04_EN.html"><span class="dd-n">4</span>Fitting a decay rate<span class="dd-done" data-lesson="4"></span></a><a href="module_05_EN.html"><span class="dd-n">5</span>Identifiability and better experiments<span class="dd-done" data-lesson="5"></span></a><a href="module_06_EN.html"><span class="dd-n">6</span>Testing predictions on later observations<span class="dd-done" data-lesson="6"></span></a><a href="module_07_EN.html"><span class="dd-n">7</span>Sensitivity and worst-case bounds<span class="dd-done" data-lesson="7"></span></a><a href="module_08_EN.html"><span class="dd-n">8</span>A rinse plan with a water budget<span class="dd-done" data-lesson="8"></span></a><div class="dd-sep"></div><a href="formulas_EN.html">Balances, fits and bounds</a><a href="glossary_EN.html">Mathematical modelling glossary</a><a href="mistakes_EN.html">Common modelling mistakes</a></div></div><a class="lang-switch" href="glossary_ZH.html" hreflang="zh-CN">中文</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">On this page</div><nav><a href="#terms"><span class="num">1</span><span class="side-t">From a quantity to a decision</span></a></nav>
+  <div class="sidebar-label">Reference</div><div class="side-links"><a href="formulas_EN.html">Balances, fits and bounds</a><a href="glossary_EN.html">Mathematical modelling glossary</a><a href="mistakes_EN.html">Common modelling mistakes</a><a href="mathematical-modelling-code.zip">All the Python (ZIP)</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">Mathematical Modelling · Reference</div>
+  <h1 class="module-title">Mathematical modelling glossary</h1>
+  <p class="module-lead">Each entry links to a point where the distinction changes the calculation or the design of an experiment.</p></div>
+  <div class="content"><span class="section-anchor" id="terms"></span>
+<div class="section-header"><span class="section-num">1</span><h2>From a quantity to a decision</h2></div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Term</th>
+<th>中文</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="module_01_EN.html#roles">State</a></td>
+<td>状态</td>
+<td>Information sufficient for predicting evolution given the model, parameters and future inputs.</td>
+</tr>
+<tr>
+<td><a href="module_01_EN.html#roles">Input</a></td>
+<td>输入</td>
+<td>A supplied quantity such as a pump setting.</td>
+</tr>
+<tr>
+<td><a href="module_01_EN.html#question">Observation</a></td>
+<td>观测值</td>
+<td>A reading related to the state by a measurement model.</td>
+</tr>
+<tr>
+<td><a href="module_01_EN.html#dimensions">Dimensionless group</a></td>
+<td>无量纲组合</td>
+<td>A combination whose value survives consistent unit changes.</td>
+</tr>
+<tr>
+<td><a href="module_02_EN.html#balance">Balance</a></td>
+<td>平衡方程</td>
+<td>An accounting of storage, flow and internal production or loss.</td>
+</tr>
+<tr>
+<td><a href="module_03_EN.html#batch">Recurrence</a></td>
+<td>递推式</td>
+<td>A rule for computing a new state from earlier states.</td>
+</tr>
+<tr>
+<td><a href="module_04_EN.html#loss">Loss function</a></td>
+<td>损失函数</td>
+<td>A numerical penalty for discrepancies between predictions and observations.</td>
+</tr>
+<tr>
+<td><a href="module_05_EN.html#confounding">Identifiability</a></td>
+<td>可辨识性</td>
+<td>Whether the observations distinguish values of a parameter under a given design.</td>
+</tr>
+<tr>
+<td><a href="module_06_EN.html#protocol">Residual</a></td>
+<td>残差</td>
+<td>An observation minus its fitted or predicted value.</td>
+</tr>
+<tr>
+<td><a href="module_06_EN.html#validation">Validation</a></td>
+<td>验证</td>
+<td>Comparing predictions with observations set aside for that purpose.</td>
+</tr>
+<tr>
+<td><a href="module_07_EN.html#local">Sensitivity</a></td>
+<td>灵敏度</td>
+<td>How a prediction responds to a change in a specified quantity.</td>
+</tr>
+<tr>
+<td><a href="module_08_EN.html#exchange">Exchange argument</a></td>
+<td>交换论证</td>
+<td>Transforming a candidate step by step without worsening the objective.</td>
+</tr>
+</tbody>
+</table></div>
+</div><nav class="module-nav"><a class="mnav prev" href="index.html"><span class="mnav-label">All modules</span><span class="mnav-title">Mathematical Modelling</span></a>
+  </nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">Tutorials</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

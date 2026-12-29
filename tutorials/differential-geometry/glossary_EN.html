@@ -1,0 +1,172 @@
+<!doctype html>
+  <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Bilingual glossary · Differential Geometry</title>
+  <meta name="description" content="Look up each term alongside the quantity it measures. Some terms depend on the orientation of a plane or a surface.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="differential-geometry" data-lessons="8" class="reference">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index.html">Differential Geometry</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">Reference</button>
+  <div class="dropdown-menu"><a href="module_01_EN.html"><span class="dd-n">1</span>Arc length and plane curvature<span class="dd-done" data-lesson="1"></span></a><a href="module_02_EN.html"><span class="dd-n">2</span>Frames along space curves<span class="dd-done" data-lesson="2"></span></a><a href="module_03_EN.html"><span class="dd-n">3</span>Surface patches and tangent planes<span class="dd-done" data-lesson="3"></span></a><a href="module_04_EN.html"><span class="dd-n">4</span>The first fundamental form<span class="dd-done" data-lesson="4"></span></a><a href="module_05_EN.html"><span class="dd-n">5</span>Normal and principal curvatures<span class="dd-done" data-lesson="5"></span></a><a href="module_06_EN.html"><span class="dd-n">6</span>Geodesics on surfaces<span class="dd-done" data-lesson="6"></span></a><a href="module_07_EN.html"><span class="dd-n">7</span>Parallel transport<span class="dd-done" data-lesson="7"></span></a><a href="module_08_EN.html"><span class="dd-n">8</span>Curvature and area on the sphere<span class="dd-done" data-lesson="8"></span></a><div class="dd-sep"></div><a href="formulas_EN.html">Formula sheet</a><a href="glossary_EN.html">Bilingual glossary</a><a href="mistakes_EN.html">Common mistakes</a></div></div><a class="lang-switch" href="glossary_ZH.html" hreflang="zh-CN">中文</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">On this page</div><nav><a href="#curves"><span class="num">1</span><span class="side-t">Curves and frames</span></a><a href="#surface"><span class="num">2</span><span class="side-t">Surface data</span></a><a href="#motion"><span class="num">3</span><span class="side-t">Motion and angles</span></a></nav>
+  <div class="sidebar-label">Reference</div><div class="side-links"><a href="formulas_EN.html">Formula sheet</a><a href="glossary_EN.html">Bilingual glossary</a><a href="mistakes_EN.html">Common mistakes</a><a href="differential-geometry-code.zip">All the Python (ZIP)</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">Differential Geometry · Reference</div>
+  <h1 class="module-title">Bilingual glossary</h1>
+  <p class="module-lead">Look up each term alongside the quantity it measures. Some terms depend on the orientation of a plane or a surface.</p></div>
+  <div class="content"><span class="section-anchor" id="curves"></span>
+<div class="section-header"><span class="section-num">1</span><h2>Curves and frames</h2></div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>English</th>
+<th>中文</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Regular curve</td>
+<td>正则曲线</td>
+<td>A differentiable parametrised curve whose velocity never vanishes.</td>
+</tr>
+<tr>
+<td>Arc length</td>
+<td>弧长</td>
+<td>Distance accumulated along a path, counting repeated travel.</td>
+</tr>
+<tr>
+<td>Signed curvature</td>
+<td>有向曲率</td>
+<td>Change of heading per unit length, positive for left turns.</td>
+</tr>
+<tr>
+<td>Principal normal</td>
+<td>主法向量</td>
+<td>Unit direction of change of the unit tangent where curvature is positive.</td>
+</tr>
+<tr>
+<td>Binormal</td>
+<td>副法向量</td>
+<td>The cross product of the unit tangent with the principal normal.</td>
+</tr>
+<tr>
+<td>Osculating plane</td>
+<td>密切平面</td>
+<td>Plane through the curve point spanned by tangent and principal normal.</td>
+</tr>
+<tr>
+<td>Torsion</td>
+<td>挠率</td>
+<td>Signed rotation rate of the osculating plane per unit length about the tangent.</td>
+</tr>
+</tbody>
+</table></div>
+<span class="section-anchor" id="surface"></span>
+<div class="section-header"><span class="section-num">2</span><h2>Surface data</h2></div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>English</th>
+<th>中文</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Regular patch</td>
+<td>正则参数片</td>
+<td>A smooth coordinate parametrisation with two independent partial derivatives.</td>
+</tr>
+<tr>
+<td>Tangent space</td>
+<td>切空间</td>
+<td>The vector space of possible velocities of surface curves at a point.</td>
+</tr>
+<tr>
+<td>Orientation</td>
+<td>定向</td>
+<td>A continuous choice of unit normal on a regular surface in three-space.</td>
+</tr>
+<tr>
+<td>First fundamental form</td>
+<td>第一基本形式</td>
+<td>The tangent dot product expressed in surface coordinates.</td>
+</tr>
+<tr>
+<td>Shape operator</td>
+<td>形算子</td>
+<td>Minus the derivative of the unit normal in tangent directions.</td>
+</tr>
+<tr>
+<td>Second fundamental form</td>
+<td>第二基本形式</td>
+<td>Pair the image of one tangent under the shape operator with another tangent by dot product.</td>
+</tr>
+<tr>
+<td>Principal curvatures</td>
+<td>主曲率</td>
+<td>The eigenvalues of the shape operator.</td>
+</tr>
+<tr>
+<td>Gaussian curvature</td>
+<td>高斯曲率</td>
+<td>Product of the principal curvatures.</td>
+</tr>
+<tr>
+<td>Mean curvature</td>
+<td>平均曲率</td>
+<td>Arithmetic mean of the two signed principal curvatures.</td>
+</tr>
+</tbody>
+</table></div>
+<span class="section-anchor" id="motion"></span>
+<div class="section-header"><span class="section-num">3</span><h2>Motion and angles</h2></div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>English</th>
+<th>中文</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Geodesic</td>
+<td>测地线</td>
+<td>A path with parallel velocity in an affine parametrisation.</td>
+</tr>
+<tr>
+<td>Covariant derivative</td>
+<td>协变导数</td>
+<td>Tangent projection of the derivative of a tangent field along a path.</td>
+</tr>
+<tr>
+<td>Parallel transport</td>
+<td>平行移动</td>
+<td>Carry a tangent vector while keeping the covariant derivative zero.</td>
+</tr>
+<tr>
+<td>Holonomy</td>
+<td>闭路平行移动</td>
+<td>The linear map on the initial tangent space after following a closed path.</td>
+</tr>
+<tr>
+<td>Colatitude</td>
+<td>余纬</td>
+<td>Polar angle measured from the north pole.</td>
+</tr>
+<tr>
+<td>Spherical excess</td>
+<td>球面超额</td>
+<td>Angle sum of a spherical triangle minus <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>π</mi><mo lspace="0em" rspace="0em"><mtext>,</mtext></mo></mrow><annotation encoding="application/x-tex">\pi\mathclose{\text{,}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">π</span><span class="mclose"><span class="mord text"><span class="mord">,</span></span></span></span></span></span> in radians.</td>
+</tr>
+</tbody>
+</table></div>
+</div><nav class="module-nav"><a class="mnav prev" href="index.html"><span class="mnav-label">All modules</span><span class="mnav-title">Differential Geometry</span></a>
+  </nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">Tutorials</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

@@ -1,0 +1,96 @@
+<!doctype html>
+  <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>数学建模术语表 · 数学建模</title>
+  <meta name="description" content="每个词条都链接到相关段落，说明概念的区别如何影响计算或实验设计。">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="mathematical-modelling" data-lessons="8" class="reference">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index_ZH.html">数学建模</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">参考</button>
+  <div class="dropdown-menu"><a href="module_01_ZH.html"><span class="dd-n">1</span>选择变量与检查量纲<span class="dd-done" data-lesson="1"></span></a><a href="module_02_ZH.html"><span class="dd-n">2</span>守恒与连续过程的平衡方程<span class="dd-done" data-lesson="2"></span></a><a href="module_03_ZH.html"><span class="dd-n">3</span>分批冲洗与连续极限<span class="dd-done" data-lesson="3"></span></a><a href="module_04_ZH.html"><span class="dd-n">4</span>拟合衰减速率<span class="dd-done" data-lesson="4"></span></a><a href="module_05_ZH.html"><span class="dd-n">5</span>可辨识性与实验设计<span class="dd-done" data-lesson="5"></span></a><a href="module_06_ZH.html"><span class="dd-n">6</span>用后续观测检验预测<span class="dd-done" data-lesson="6"></span></a><a href="module_07_ZH.html"><span class="dd-n">7</span>灵敏度与最坏情形界<span class="dd-done" data-lesson="7"></span></a><a href="module_08_ZH.html"><span class="dd-n">8</span>用水受限时的冲洗方案<span class="dd-done" data-lesson="8"></span></a><div class="dd-sep"></div><a href="formulas_ZH.html">收支、拟合与误差界</a><a href="glossary_ZH.html">数学建模术语表</a><a href="mistakes_ZH.html">数学建模中的常见错误</a></div></div><a class="lang-switch" href="glossary_EN.html" hreflang="en">English</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">本页内容</div><nav><a href="#terms"><span class="num">1</span><span class="side-t">从一个量到一项决策</span></a></nav>
+  <div class="sidebar-label">参考</div><div class="side-links"><a href="formulas_ZH.html">收支、拟合与误差界</a><a href="glossary_ZH.html">数学建模术语表</a><a href="mistakes_ZH.html">数学建模中的常见错误</a><a href="mathematical-modelling-code.zip">全部 Python 代码（ZIP）</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">数学建模 · 参考</div>
+  <h1 class="module-title">数学建模术语表</h1>
+  <p class="module-lead">每个词条都链接到相关段落，说明概念的区别如何影响计算或实验设计。</p></div>
+  <div class="content"><span class="section-anchor" id="terms"></span>
+<div class="section-header"><span class="section-num">1</span><h2>从一个量到一项决策</h2></div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>术语</th>
+<th>English</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="module_01_ZH.html#roles">状态</a></td>
+<td>State</td>
+<td>给定模型、参数和未来输入后，足以预测演化的信息。</td>
+</tr>
+<tr>
+<td><a href="module_01_ZH.html#roles">输入</a></td>
+<td>Input</td>
+<td>从外部给定的量，例如泵的设置。</td>
+</tr>
+<tr>
+<td><a href="module_01_ZH.html#question">观测值</a></td>
+<td>Observation</td>
+<td>通过测量模型与状态关联的读数。</td>
+</tr>
+<tr>
+<td><a href="module_01_ZH.html#dimensions">无量纲组合</a></td>
+<td>Dimensionless group</td>
+<td>一致换算单位后数值不变的组合。</td>
+</tr>
+<tr>
+<td><a href="module_02_ZH.html#balance">平衡方程</a></td>
+<td>Balance</td>
+<td>记录存量、流动和内部产生或损失的关系式。</td>
+</tr>
+<tr>
+<td><a href="module_03_ZH.html#batch">递推式</a></td>
+<td>Recurrence</td>
+<td>根据先前状态计算新状态的规则。</td>
+</tr>
+<tr>
+<td><a href="module_04_ZH.html#loss">损失函数</a></td>
+<td>Loss function</td>
+<td>对预测与观测之间的偏差给出的数值惩罚。</td>
+</tr>
+<tr>
+<td><a href="module_05_ZH.html#confounding">可辨识性</a></td>
+<td>Identifiability</td>
+<td>给定实验设计下，观测能否区分参数的不同取值。</td>
+</tr>
+<tr>
+<td><a href="module_06_ZH.html#protocol">残差</a></td>
+<td>Residual</td>
+<td>观测值减去拟合值或预测值。</td>
+</tr>
+<tr>
+<td><a href="module_06_ZH.html#validation">验证</a></td>
+<td>Validation</td>
+<td>将预测与预先为此留出的观测进行比较。</td>
+</tr>
+<tr>
+<td><a href="module_07_ZH.html#local">灵敏度</a></td>
+<td>Sensitivity</td>
+<td>预测对指定量的变化作出的响应。</td>
+</tr>
+<tr>
+<td><a href="module_08_ZH.html#exchange">交换论证</a></td>
+<td>Exchange argument</td>
+<td>逐步改变候选方案且不使目标变差的论证。</td>
+</tr>
+</tbody>
+</table></div>
+</div><nav class="module-nav"><a class="mnav prev" href="index_ZH.html"><span class="mnav-label">全部模块</span><span class="mnav-title">数学建模</span></a>
+  </nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">教程</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>
