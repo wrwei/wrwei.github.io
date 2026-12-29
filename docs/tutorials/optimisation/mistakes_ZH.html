@@ -1,7 +1,7 @@
 <!doctype html>
   <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
   <title>最优化中的常见错误 · 最优化</title>
-  <meta name="description" content="undefined">
+  <meta name="description" content="构造一个可能使论证失效的小例子，是检验该论证的有效办法。">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
   <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
@@ -15,7 +15,7 @@
   <div class="sidebar-label">参考</div><div class="side-links"><a href="formulas_ZH.html">最优性检验与界</a><a href="glossary_ZH.html">最优化术语表</a><a href="mistakes_ZH.html">最优化中的常见错误</a><a href="optimisation-code.zip">全部 Python 代码（ZIP）</a></div></aside>
   <main id="main"><div class="module-hero"><div class="series">最优化 · 参考</div>
   <h1 class="module-title">最优化中的常见错误</h1>
-  <p class="module-lead"></p></div>
+  <p class="module-lead">构造一个可能使论证失效的小例子，是检验该论证的有效办法。</p></div>
   <div class="content"><span class="section-anchor" id="existence"></span>
 <div class="section-header"><span class="section-num">1</span><h2>解一定存在吗？</h2></div>
 <p><strong>成本有下界，所以必有一点取到它。</strong> 考虑 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">(</mo><mn>0</mn><mo separator="true">,</mo><mn>1</mn><mo stretchy="false">]</mo></mrow><annotation encoding="application/x-tex">(0,1]</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord">0</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">1</span><span class="mclose">]</span></span></span></span> 上的 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo><mo>=</mo><mi>x</mi><mo lspace="0em" rspace="0em"><mtext>，</mtext></mo></mrow><annotation encoding="application/x-tex">f(x)=x\mathclose{\text{，}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.1076em;">f</span><span class="mopen">(</span><span class="mord mathnormal">x</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal">x</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">，</span></span></span></span></span></span>每个可行点附近都有更优点。检查<a href="module_01_ZH.html#projection">闭性和有界的下水平集</a>，或直接给出能取到下界的点。</p>

@@ -47,6 +47,9 @@ function renderCourse(lang) {
 
   for (const name of ['index', ...core, ...lessons.map(lesson => lesson.name)]) {
     const {meta, body} = frontMatter(fs.readFileSync(path.join(source, name + '.md'), 'utf8'))
+    if (!meta.title?.trim() || !meta.lead?.trim()) {
+      problems.push(lang + '/' + name + ': title and lead are required on every page')
+    }
     const env = newEnv(lang)
     env.moduleNo = lessons.find(lesson => lesson.name === name)?.n || 0
     env.plainHeadings = name === 'index'
