@@ -16,7 +16,7 @@ For specified sets $A,B$, a function $f:A\to B$ assigns to each $a\in A$ exactly
 
 For $S\subseteq A$, the **image** $f[S]$ contains the values $f(a)$ attained for $a\in S$. For $T\subseteq B$, the **preimage** is $f^{-1}[T]=\{a\in A:f(a)\in T\}$. This notation works even if there is no inverse function. The **fibre** over $b$ is $F_b=f^{-1}[\{b\}]$.
 
-An **injection** has at most one point in each fibre. A **surjection** has at least one. A **bijection** has exactly one and therefore an inverse, obtained by sending $b$ to its unique preimage. Fixing the codomain matters. The squaring function from $\mathbb R$ onto $[0,\infty)$ stops being onto if its codomain becomes $\mathbb R$.
+Look at the fibres over **every** $b\in B$, including values the function might miss. For an **injection**, each fibre has at most one point. For a **surjection**, each has at least one. For a **bijection**, each has exactly one. Its inverse sends each $b$ to the unique $a$ with $f(a)=b$. Fixing the codomain matters. The squaring function from $\mathbb R$ onto $[0,\infty)$ stops being onto if its codomain becomes $\mathbb R$.
 
 ::: example Two dice
 Take $A=\{1,\ldots,6\}^2$ and $f(i,j)=i+j$. With codomain $\{2,\ldots,12\}$ every fibre is nonempty. For a sum up to seven, use $(1,s-1)$. Above seven, use $(6,s-6)$. The fibre $F_4$ contains $(1,3),(2,2),(3,1)$, so the map is not injective.

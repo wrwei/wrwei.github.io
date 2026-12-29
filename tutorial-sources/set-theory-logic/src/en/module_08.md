@@ -44,6 +44,8 @@ Take any $\phi\in\Gamma$. Because $\phi$ has finitely many variables, there is a
 
 The test “preserves finite satisfiability” can concern infinitely many finite subsets. The proof gives existence without promising a terminating test at each step. It proves compactness for the propositional setting above. Compactness for full first-order logic requires a further theorem.
 
+This also connects to the distinction in Module 7. Every finite proof uses only finitely many premises. Here we have a corresponding **semantic** result for the countable propositional language. If $\Gamma\models\phi$, then $\Gamma\cup\{\neg\phi\}$ is unsatisfiable. By compactness some finite subset is already unsatisfiable. Keep its premises from $\Gamma$ in a finite set $F$ and include $\neg\phi$ even if it was absent. Then $F\cup\{\neg\phi\}$ is unsatisfiable, so $F\models\phi$.
+
 ## Colour a countable graph {#colouring}
 
 Let $G=(V,E)$ be a countable undirected graph without loops and fix a positive integer $k$. Suppose **every finite induced subgraph** admits a proper colouring with the same palette $\{1,\ldots,k\}$. An induced subgraph on $W\subseteq V$ keeps all edges with both endpoints in $W$. We will construct a logical specification of proper colouring.

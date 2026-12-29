@@ -30,7 +30,7 @@ A **well-order** is a total order in which every nonempty subset has a least ele
 
 ## Making many selections {#choice}
 
-Given nonempty sets $(A_i)_{i\in I}$, a **choice function** selects $c(i)\in A_i$ for every index. For a finite family its existence follows by induction, extending a selection by one more element. Even for infinitely many subsets of a fixed well-ordered set there is an explicit rule, namely to take the least member.
+Given a family $(A_i)_{i\in I}$ in which every $A_i$ is nonempty, a **choice function** selects $c(i)\in A_i$ for every index. For a finite family its existence follows by induction, extending a selection by one more element. Even for infinitely many subsets of a fixed well-ordered set there is an explicit rule, namely to take the least member.
 
 The **axiom of choice** asserts that a choice function exists for every set-indexed family of nonempty sets. It supplies existence even without a specified selection method. We will say explicitly when using it. Requiring the sets to be nonempty is essential. An empty index set, however, has the empty choice function.
 
@@ -46,7 +46,7 @@ Conversely, given the family, form the tagged union $X=\{(i,a):i\in I,\ a\in A_i
 
 ## Maximal independent sets beyond finite graphs {#zorn}
 
-We now **invoke Zorn’s lemma** as an external result equivalent to choice in the usual set theory without choice. We do not prove that equivalence here. The lemma says that a nonempty partially ordered set in which every chain has an upper bound in that set has a maximal element.
+We now **invoke Zorn’s lemma**, assuming choice. Over the Zermelo–Fraenkel axioms of set theory (ZF), this lemma is equivalent to the axiom of choice. We use the equivalence without proof. The lemma says that a nonempty partially ordered set in which every chain has an upper bound in that set has a maximal element.
 
 Let $G$ be an undirected graph with a set of vertices and no loops. Fix an independent set $S$, possibly empty. Order all independent sets containing $S$ by inclusion. There is at least one such set, $S$ itself.
 

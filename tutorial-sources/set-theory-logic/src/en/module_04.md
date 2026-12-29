@@ -12,7 +12,7 @@ goals:
 
 ## A rule for choosing a direction {#reach}
 
-Given injections $f:A\to B$ and $g:B\to A$, draw two columns labelled $A$ and $B$, even when the sets overlap. Every vertex emits one arrow. Each receives at most one because the maps are injective. We want to match every point in one column to exactly one point in the other.
+Given injections $f:A\to B$ and $g:B\to A$, draw two columns labelled $A$ and $B$, even when the sets overlap. Every vertex emits one arrow. Each receives at most one because the maps are injective. We want to pair off the two columns so that each point has exactly one partner. We restrict our search to pairs joined by one of the given arrows, in either direction.
 
 We could try to send $a$ backwards along $g$. The points in $A_0=A\setminus g[B]$ have no such arrow. For them use $f$ instead. This uses up $f[A_0]$ on the right. The points $g[f[A_0]]$ on the left must now use $f$ too, otherwise they would reuse those partners. Repeat this forced step.
 
@@ -51,6 +51,16 @@ def swap(j): return j+1 if j%2==0 else j-1
 same([swap(i) for i in range(6)],[1,0,3,2,5,4])
 same([swap(swap(i)) for i in range(12)],list(range(12)))
 ```
+:::
+
+Now let $f(n)=n+p$ and $g(n)=n+q$ for nonnegative integers $p,q$. The first stage contains the $q$ numbers starting at zero. Each step adds $p+q$ to every member, so by induction
+
+$$
+A_j=\{j(p+q)+r:0\le r<q,\ r\in\mathbb N\}.
+$$
+
+::: widget name=shift-matching
+Use $f$ (solid) on the selected stages and $g^{-1}$ (dashed) elsewhere. Start with just $A_0$. Which two inputs share the circled output? Add $A_1$ and then all stages. Explain why setting $q=0$ changes the need to propagate.
 :::
 
 ::: compute Follow the forced matches

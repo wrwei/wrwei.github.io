@@ -4,6 +4,7 @@ export function checkAlgebra(load, lang) {
   abstract(load, lang)
   geometry(load, lang)
   complex(load, lang)
+  logic(load, lang)
 }
 
 function abstract(load, lang) {
@@ -113,5 +114,36 @@ function complex(load,lang) {
       }
       assert.ok(Math.abs(+value-(way==='ccw'?1:-1)*total/512)<1e-10)
     }
+  }
+}
+
+function logic(load, lang) {
+  const match=load('set-theory-logic','shift-matching',lang)
+  const display=Array.from({length:10},(_,i)=>i)
+  const asList=items=>items.join(', ')||'∅'
+  for (let p=0;p<=2;p++) for(let q=0;q<=2;q++) for(const stop of ['0','1','all']){
+    // Construct C from the reachability recurrence without using residue classes.
+    let stage=display.filter(a=>!display.some(b=>b+q===a))
+    const reached=new Set()
+    for(let j=0;stage.length&&(stop==='all'||j<=Number(stop));j++){
+      for(const a of stage) reached.add(a)
+      stage=stage.map(x=>x+p+q).filter(x=>x<10)
+    }
+    const images=display.map(a=>reached.has(a)?a+p:a-q)
+    const collisions=Array.from(new Set(images.filter((b,i)=>images.indexOf(b)<i))).sort((a,b)=>a-b)
+    assert.equal(!collisions.length,!q||stop==='all')
+    assert.deepEqual(Array.from(match({p,q,stop})),[asList(images),asList(collisions),String(reached.size)])
+  }
+
+  const quantify=load('set-theory-logic','quantifier-order',lang)
+  const truth=value=>lang==='zh'?(value?'真':'假'):(value?'True':'False')
+  for(let a=0;a<8;a++) for(let b=0;b<8;b++) for(let c=0;c<8;c++){
+    const common=a&b&c
+    const missing=[0,1,2].filter(x=>![a,b,c][x])
+    const witnesses=[0,1,2].filter(y=>common&(1<<y))
+    const row={r0:String(a),r1:String(b),r2:String(c)}
+    assert.deepEqual(Array.from(quantify(row)),[
+      truth(!missing.length),truth(common),asList(witnesses),asList(missing)])
+    assert.ok(!common||!missing.length)
   }
 }

@@ -3,7 +3,7 @@ title: Sets, families and constructions
 part: 1
 minutes: 55
 needs: Basic logic and direct proof
-lead: Three teams submit lists of rooms they can use. Which rooms can host any one of them? Which could host them all? An empty list of teams makes the distinction especially sharp.
+lead: Three teams submit lists of rooms they can use. Which rooms can host at least one team? Which could host them all? An empty list of teams makes the distinction especially sharp.
 goals:
   - Distinguish membership from inclusion and prove a set equality
   - Build sets using separation, pairing, union and power set
@@ -14,7 +14,7 @@ goals:
 
 Let $U=\{1,2,3,4\}$ be the available rooms. The lists $1,2,2$ and $2,1$ both describe the set $\{1,2\}$. A set records membership. Order and repetition disappear. **Extensionality** says that sets having exactly the same elements are equal.
 
-Write $A\subseteq B$ if every $x\in A$ also belongs to $B$. Proving $A=B$ by two inclusions is a direct use of extensionality. By contrast $A\in B$ says that $A$ itself is one of the objects in $B$. For $B=\{\varnothing,\{1\}\}$, we have $\{1\}\in B$ but $\{1\}\nsubseteq B$, since $1\notin B$. The empty set is a subset of every set because there is no element that could violate inclusion.
+Write $A\subseteq B$ if every $x\in A$ also belongs to $B$. Proving $A=B$ by two inclusions is a direct use of extensionality. Membership $A\in B$ says that $A$ itself is one of the objects in $B$. For $B=\{\varnothing,\{1\}\}$, we have $\{1\}\in B$ but $\{1\}\nsubseteq B$, since $1\notin B$. The empty set is a subset of every set because there is no element that could violate inclusion.
 
 ## Which collections exist? {#construction}
 

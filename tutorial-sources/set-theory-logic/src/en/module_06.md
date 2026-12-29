@@ -47,6 +47,10 @@ same([u for u in nodes if (u,(u+1)%3) in cycle],[0,1,2])
 ```
 :::
 
+::: widget name=quantifier-order
+Choose the possible successors $y$ separately for each $x$. The right margin asks whether that row has a 1. The bottom asks whether the whole column consists of ones. Starting from the cycle, try to make 1 a common successor by adding just two edges.
+:::
+
 ## Substitute without changing a scope {#substitution}
 
 Let $\phi[t/x]$ replace free occurrences of $x$ by $t$. First rename bound variables to fresh names as needed so that no variable of $t$ becomes bound. Renaming a binder and just the occurrences it binds to an unused variable preserves truth. The quantifier still tries the same domain values, now under the fresh name.
