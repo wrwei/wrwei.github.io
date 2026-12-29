@@ -1,0 +1,113 @@
+<!doctype html>
+  <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>按谁的时钟衡量成效？ · 系统思维与生命周期</title>
+  <meta name="description" content="更快的取物柜反而让早晨的借用情况变差了。跟踪十名学生，看看学校为何买到了更好的设备，却让借用服务变差。">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="systems-thinking" data-lessons="7" data-lesson="1">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index_ZH.html">系统思维与生命周期</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">模块 1 / 7</button>
+  <div class="dropdown-menu"><a href="module_01_ZH.html" class="active"><span class="dd-n">1</span>按谁的时钟衡量成效？<span class="dd-done" data-lesson="1"></span></a><a href="module_02_ZH.html"><span class="dd-n">2</span>责任边界在哪里？<span class="dd-done" data-lesson="2"></span></a><a href="module_03_ZH.html"><span class="dd-n">3</span>为什么两个架子都满了，周转反而停了？<span class="dd-done" data-lesson="3"></span></a><a href="module_04_ZH.html"><span class="dd-n">4</span>用昨天的队列安排今天的班次<span class="dd-done" data-lesson="4"></span></a><a href="module_05_ZH.html"><span class="dd-n">5</span>试点要回答什么问题？<span class="dd-done" data-lesson="5"></span></a><a href="module_06_ZH.html"><span class="dd-n">6</span>最后一套由谁接收？<span class="dd-done" data-lesson="6"></span></a><a href="module_07_ZH.html"><span class="dd-n">7</span>项目实战——服务台要调班吗？<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_ZH.html">系统思维速查表</a><a href="glossary_ZH.html">系统思维术语表</a><a href="mistakes_ZH.html">系统思维中的常见错误</a></div></div><a class="lang-switch" href="module_01_EN.html" hreflang="en">English</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">本页内容</div><nav><a href="#mission"><span class="num">1</span><span class="side-t">上课前必须满足什么条件？</span></a><a href="#measure"><span class="num">2</span><span class="side-t">分母里有哪些人？</span></a><a href="#decision"><span class="num">3</span><span class="side-t">数据能支持什么判断？</span></a><a href="#exercises"><span class="num">4</span><span class="side-t">练习</span></a><a href="#quiz"><span class="num">5</span><span class="side-t">自测</span></a></nav>
+  <div class="sidebar-label">参考</div><div class="side-links"><a href="formulas_ZH.html">系统思维速查表</a><a href="glossary_ZH.html">系统思维术语表</a><a href="mistakes_ZH.html">系统思维中的常见错误</a><a href="systems-thinking-code.zip">全部 Python 代码（ZIP）</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">系统思维与生命周期 · 目的与边界</div>
+  <h1 class="module-title"><span class="title-n">模块 1</span>按谁的时钟衡量成效？</h1>
+  <p class="module-lead">更快的取物柜反而让早晨的借用情况变差了。跟踪十名学生，看看学校为何买到了更好的设备，却让借用服务变差。</p><div class="hero-chips"><span class="chip chip-time">40 分钟</span><span class="chip chip-needs">开始之前 分数与 Python 列表基础</span></div></div><section class="goals"><h2 class="goals-h">在本模块中，你将</h2><ul><li>用可观察的结果描述使命</li><li>区分设备性能与服务成效</li><li>用同一组对象比较两种设计</li></ul></section>
+  <div class="content"><span class="section-anchor" id="mission"></span>
+<div class="section-header"><span class="section-num">1</span><h2>上课前必须满足什么条件？</h2></div>
+<p>某大学出借野外录音套件。院系提议把柜门开启时间缩短一半。先问采购的目的。教师希望每名预约成功的学生都能在 09:00 开始录音练习。领到的套件如果缺了麦克风，学生还是无法开始练习。</p>
+<p><strong>系统</strong>是为了某个目的而作为整体考察的一组相互作用的要素。要解释上述结果，需要把人、规程与设备一起考虑。技术员准备套件，管理员分配套件，学生领取并试录。我们用能否在截止时刻或之前首次成功录音来反映准备情况。这个指标还取决于学生的操作。比较方案前，双方约定按相同脚本试用。</p>
+<span class="section-anchor" id="measure"></span>
+<div class="section-header"><span class="section-num">2</span><h2>分母里有哪些人？</h2></div>
+<p><strong>性能指标</strong>描述某个要素的行为，例如从接受指令到柜门打开的秒数。<strong>效能指标</strong>衡量使命的达成程度。试用前确定十份预约，每份只计一次，用准备就绪的人数除以十。没有领到套件的学生仍算在分母中。并列观察这两类指标，有助于查找损失发生在哪里。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>试验</th>
+<th>分到套件</th>
+<th>已开门</th>
+<th>按时录音</th>
+<th>每次开门用时（秒）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A</td>
+<td>10</td>
+<td>9</td>
+<td>8</td>
+<td>4</td>
+</tr>
+<tr>
+<td>B</td>
+<td>8</td>
+<td>8</td>
+<td>7</td>
+<td>2</td>
+</tr>
+</tbody>
+</table></div>
+<div class="box box-compute"><div class="box-label">动手计算<span class="box-title">按预约重建两次试验</span></div>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="def report(allocated, opened, ready):
+    cohort = set(range(1, 11))
+    assert ready &lt;= opened &lt;= allocated &lt;= cohort
+    losses = [cohort - allocated, allocated - opened, opened - ready]
+    print([sorted(group) for group in losses])
+    print(f'{len(ready)/len(cohort):.0%}', 'ready')
+
+all_ids = set(range(1, 11))
+report(all_ids, all_ids - {5}, all_ids - {5, 9})
+report(all_ids - {2, 4}, all_ids - {2, 4}, all_ids - {2, 4, 7})">复制</button></div><pre class="pycode-body"><code><span class="py-kw">def</span> <span class="py-def">report</span>(allocated, opened, ready):
+    cohort = <span class="py-bi">set</span>(<span class="py-bi">range</span>(<span class="py-num">1</span>, <span class="py-num">11</span>))
+    <span class="py-kw">assert</span> ready &lt;= opened &lt;= allocated &lt;= cohort
+    losses = [cohort - allocated, allocated - opened, opened - ready]
+    <span class="py-bi">print</span>([<span class="py-bi">sorted</span>(group) <span class="py-kw">for</span> group <span class="py-kw">in</span> losses])
+    <span class="py-bi">print</span>(<span class="py-str">f'{len(ready)/len(cohort):.0%}'</span>, <span class="py-str">'ready'</span>)
+
+all_ids = <span class="py-bi">set</span>(<span class="py-bi">range</span>(<span class="py-num">1</span>, <span class="py-num">11</span>))
+<span class="py-fn">report</span>(all_ids, all_ids - {<span class="py-num">5</span>}, all_ids - {<span class="py-num">5</span>, <span class="py-num">9</span>})
+<span class="py-fn">report</span>(all_ids - {<span class="py-num">2</span>, <span class="py-num">4</span>}, all_ids - {<span class="py-num">2</span>, <span class="py-num">4</span>}, all_ids - {<span class="py-num">2</span>, <span class="py-num">4</span>, <span class="py-num">7</span>})</code></pre></div>
+<div class="pyout"><div class="pyout-bar">输出</div><pre class="pyout-body"><code>[[], [5], [9]]
+80% ready
+[[2, 4], [], [7]]
+70% ready</code></pre></div>
+<p>B 中有两人未分到套件，问题出在开门之前。逐层包含的集合体现了约定的流程。如果某人未开柜却被记为就绪，断言会报错。删除记录前，应先查明是否存在其他领取途径。</p>
+</div>
+<span class="section-anchor" id="decision"></span>
+<div class="section-header"><span class="section-num">3</span><h2>数据能支持什么判断？</h2></div>
+<p>按分配数统计，开门成功率从十分之九升至八分之八。就绪率却下降了十个百分点。这两次试验说明两种指标的排序相反。仅凭这些数据，无法把下降归因于新柜门。应检查备货排班和到达规律，再按相同的备货量与发放时间表重试。若备货环节限制了服务能力，缩短开门过程可能收效甚微。</p>
+<span class="section-anchor" id="exercises"></span>
+<div class="section-header"><span class="section-num">4</span><h2>练习</h2></div>
+<div class="exercise" id="ex-1-1"><div class="ex-label"><span class="ex-num">练习 1.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">找出未就绪者</span></div>
+<p>A 在分配后有几人未就绪，分别在哪一步？</p>
+<details class="solution"><summary>查看解答<span class="chk" title="课程测试脚本已验证本框中的一项计算">&#10003; 已检验</span></summary><div class="details-body">
+<p>两人。预约 5 未能开门，预约 9 已开门却未能按时录音。两个集合没有交集。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-1-2"><div class="ex-label"><span class="ex-num">练习 1.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">修正过于乐观的报表</span></div>
+<p>供应商给 B 报出 87.5%，并与 A 的 80% 就绪率比较。还原前一个百分数，再作公平比较。</p>
+<details class="solution"><summary>查看解答<span class="chk" title="课程测试脚本已验证本框中的一项计算">&#10003; 已检验</span></summary><div class="details-body">
+<p>八名领取者中七人按时录音。把预约 2 和 4 算回来，全部预约的就绪率为 70%。按此指标 A 高出十个百分点。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-1-3"><div class="ex-label"><span class="ex-num">练习 1.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">服务台的备用套件</span></div>
+<p>B 中预约 2 改由服务台直接提供备用套件，按时录音。程序与结论应怎样改？</p>
+<details class="solution"><summary>查看解答</summary><div class="details-body">
+<p>另设集合记录服务台交付。要求就绪者属于开柜领取者与服务台领取者的并集。按时成功的预约编号也要取并集，防止有人走了两条路径。B 达到十人中八人就绪，与 A 持平。开门人数仍为八。</p>
+</div></details>
+</div>
+<span class="section-anchor" id="quiz"></span>
+<div class="section-header"><span class="section-num">5</span><h2>自测</h2></div>
+<div class="quiz" data-n="3">
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">1</span><div>哪项直接衡量约定的结果？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">接受的指令数</button></li><li><button type="button" class="quiz-opt" data-i="1">每份预约按时录音成功的比例</button></li><li><button type="button" class="quiz-opt" data-i="2">最短开门时间</button></li></ol><div class="quiz-expl" hidden>教师希望学生带齐设备开始练习。</div></div>
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">2</span><div>B 在哪一步损失了两份预约？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">录音后</button></li><li><button type="button" class="quiz-opt" data-i="1">开门期间</button></li><li><button type="button" class="quiz-opt" data-i="2">完成分配前</button></li></ol><div class="quiz-expl" hidden>只有八人分到套件。</div></div>
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">3</span><div>哪项检查有助于分辨柜门的影响？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">让两次试验的备货量一致</button></li><li><button type="button" class="quiz-opt" data-i="1">剔除迟到者</button></li><li><button type="button" class="quiz-opt" data-i="2">把重试算作新预约</button></li></ol><div class="quiz-expl" hidden>备货情况会改变能走到开门环节的人数。</div></div>
+<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">重新作答</button></div></div>
+</div><section class="done-box" data-lesson="1"><div class="done-q">学完这个模块了吗？</div><button type="button" class="done-btn" data-yes="已完成" data-no="标记为已完成" data-undo="标记为未完成">标记为已完成</button><div class="done-progress" data-label="已完成 {d} / {n} 个模块"></div></section><nav class="module-nav"><a class="mnav prev" href="index_ZH.html"><span class="mnav-label">全部模块</span><span class="mnav-title">系统思维与生命周期</span></a>
+  <a class="mnav next" href="module_02_ZH.html"><span class="mnav-label">下一模块</span><span class="mnav-title">责任边界在哪里？</span></a></nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">教程</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

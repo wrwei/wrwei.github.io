@@ -1,0 +1,96 @@
+<!doctype html>
+  <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Which results survive a change? · Integration, Verification and Validation</title>
+  <meta name="description" content="The club replaces initials with unique stage names. A longer label wraps onto a second line. Which green ticks belong to yesterday’s design?">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="systems-integration" data-lessons="7" data-lesson="6">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index.html">Integration, Verification and Validation</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">Module 6 of 7</button>
+  <div class="dropdown-menu"><a href="module_01_EN.html"><span class="dd-n">1</span>Which promise did the board keep?<span class="dd-done" data-lesson="1"></span></a><a href="module_02_EN.html"><span class="dd-n">2</span>In what order should parts meet?<span class="dd-done" data-lesson="2"></span></a><a href="module_03_EN.html"><span class="dd-n">3</span>A test that can fail for the right reason<span class="dd-done" data-lesson="3"></span></a><a href="module_04_EN.html"><span class="dd-n">4</span>Is 296 milliseconds fast enough?<span class="dd-done" data-lesson="4"></span></a><a href="module_05_EN.html"><span class="dd-n">5</span>Who really understood the label?<span class="dd-done" data-lesson="5"></span></a><a href="module_06_EN.html" class="active"><span class="dd-n">6</span>Which results survive a change?<span class="dd-done" data-lesson="6"></span></a><a href="module_07_EN.html"><span class="dd-n">7</span>Project — recommend a rehearsal build<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_EN.html">Integration and review sheet</a><a href="glossary_EN.html">Integration glossary</a><a href="mistakes_EN.html">Common mistakes in integration reviews</a></div></div><a class="lang-switch" href="module_06_ZH.html" hreflang="zh-CN">中文</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">On this page</div><nav><a href="#record"><span class="num">1</span><span class="side-t">Reproduce before changing</span></a><a href="#impact"><span class="num">2</span><span class="side-t">Trace indirect effects</span></a><a href="#closure"><span class="num">3</span><span class="side-t">Account for open items</span></a><a href="#exercises"><span class="num">4</span><span class="side-t">Exercises</span></a><a href="#quiz"><span class="num">5</span><span class="side-t">Check yourself</span></a></nav>
+  <div class="sidebar-label">Reference</div><div class="side-links"><a href="formulas_EN.html">Integration and review sheet</a><a href="glossary_EN.html">Integration glossary</a><a href="mistakes_EN.html">Common mistakes in integration reviews</a><a href="systems-integration-code.zip">Python examples (ZIP)</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">Integration, Verification and Validation · Evidence and acceptance</div>
+  <h1 class="module-title"><span class="title-n">Module 6</span>Which results survive a change?</h1>
+  <p class="module-lead">The club replaces initials with unique stage names. A longer label wraps onto a second line. Which green ticks belong to yesterday’s design?</p><div class="hero-chips"><span class="chip chip-time">55 min</span><span class="chip chip-needs">You need The visitor trial and Python sets</span></div></div><section class="goals"><h2 class="goals-h">In this module you will</h2><ul><li>Pin evidence to a configuration</li><li>Follow a change through dependent checks</li><li>Separate a fix confirmation from regression testing</li></ul></section>
+  <div class="content"><span class="section-anchor" id="record"></span>
+<div class="section-header"><span class="section-num">1</span><h2>Reproduce before changing</h2></div>
+<p>Record incident A17 against build 1, script S4, board layout L2 and the back-row trial. Include the expected name, observed answer, time, prompt and frame. Distinguish observation from explanation. The visitor needed help. The initials are a plausible cause. An independent reader should be able to reconstruct the incident even if that hypothesis turns out to be wrong.</p>
+<p>The club revises R3 to require a unique stage name matching the script. Call this R3b and its inspection I3b. Keep R3 and I3 with the historical baseline. Reproduce the old collision, inspect both revised names and run new visitor tasks. Retesting A17 checks the targeted change. <strong>Regression testing</strong> looks for damage elsewhere, such as a late last line caused by wrapping.</p>
+<span class="section-anchor" id="impact"></span>
+<div class="section-header"><span class="section-num">2</span><h2>Trace indirect effects</h2></div>
+<p>Draw an arrow from a changed item to each item that may need review. A name affects layout, which affects drawing time and the visitor task. Here T2 is a relay-only check of emitted events. Its evidence can remain relevant if the relay and event contract are unchanged. Keep the separate board-level replay for the whole of R2.</p>
+<div class="box box-compute"><div class="box-label">Compute it<span class="box-title">Compute the review list to a fixed point</span></div>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="edges = {'name': {'layout', 'I3b'}, 'layout': {'draw', 'V1'},
+         'draw': {'T1', 'replay'}, 'relay': {'T2', 'replay'}}
+checks = {'I3b', 'V1', 'T1', 'T2', 'replay'}
+
+def affected(item):
+    seen, todo = set(), [item]
+    while todo:
+        node = todo.pop()
+        if node not in seen:
+            seen.add(node)
+            todo.extend(edges.get(node, ()))
+    return sorted(seen &amp; checks)
+
+for change in ['name', 'relay']:
+    print(change, affected(change))
+assert 'T1' in affected('name')">Copy</button></div><pre class="pycode-body"><code>edges = {<span class="py-str">'name'</span>: {<span class="py-str">'layout'</span>, <span class="py-str">'I3b'</span>}, <span class="py-str">'layout'</span>: {<span class="py-str">'draw'</span>, <span class="py-str">'V1'</span>},
+         <span class="py-str">'draw'</span>: {<span class="py-str">'T1'</span>, <span class="py-str">'replay'</span>}, <span class="py-str">'relay'</span>: {<span class="py-str">'T2'</span>, <span class="py-str">'replay'</span>}}
+checks = {<span class="py-str">'I3b'</span>, <span class="py-str">'V1'</span>, <span class="py-str">'T1'</span>, <span class="py-str">'T2'</span>, <span class="py-str">'replay'</span>}
+
+<span class="py-kw">def</span> <span class="py-def">affected</span>(item):
+    seen, todo = <span class="py-bi">set</span>(), [item]
+    <span class="py-kw">while</span> todo:
+        node = todo.<span class="py-fn">pop</span>()
+        <span class="py-kw">if</span> node <span class="py-kw">not</span> <span class="py-kw">in</span> seen:
+            seen.<span class="py-fn">add</span>(node)
+            todo.<span class="py-fn">extend</span>(edges.<span class="py-fn">get</span>(node, ()))
+    <span class="py-kw">return</span> <span class="py-bi">sorted</span>(seen &amp; checks)
+
+<span class="py-kw">for</span> change <span class="py-kw">in</span> [<span class="py-str">'name'</span>, <span class="py-str">'relay'</span>]:
+    <span class="py-bi">print</span>(change, <span class="py-fn">affected</span>(change))
+<span class="py-kw">assert</span> <span class="py-str">'T1'</span> <span class="py-kw">in</span> <span class="py-fn">affected</span>(<span class="py-str">'name'</span>)</code></pre></div>
+<div class="pyout"><div class="pyout-bar">Output</div><pre class="pyout-body"><code>name ['I3b', 'T1', 'V1', 'replay']
+relay ['T2', 'replay']</code></pre></div>
+<p>Each item expands once, even if arrows form a cycle. A missing arrow can omit a necessary check. Ask the relay owner whether it now serialises the full name. If so, add that dependency and run the analysis again.</p>
+</div>
+<span class="section-anchor" id="closure"></span>
+<div class="section-header"><span class="section-num">3</span><h2>Account for open items</h2></div>
+<p>Assign an owner to each reachable check. Record whether it needs a rerun, has a justified case for reuse or awaits review. Never replace a failing trace with a new passing one. Link both to the change. If I3b passes but V1 is pending, report progress on the label requirement while leaving use by visitors unresolved.</p>
+<span class="section-anchor" id="exercises"></span>
+<div class="section-header"><span class="section-num">4</span><h2>Exercises</h2></div>
+<div class="exercise" id="ex-6-1"><div class="ex-label"><span class="ex-num">Exercise 6.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">Follow the arrows</span></div>
+<p>Give a path from name to T1.</p>
+<details class="solution"><summary>Show solution</summary><div class="details-body">
+<p>Name affects layout, layout affects drawing, and drawing affects the timed result T1. This is an indirect dependency.</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-6-2"><div class="ex-label"><span class="ex-num">Exercise 6.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">A new payload</span></div>
+<p>Add the edge from name to relay. Which extra check appears?</p>
+<details class="solution"><summary>Show solution</summary><div class="details-body">
+<p>T2 joins the review list. Board replay was already reachable through drawing. Multiple paths to one check do not multiply the evidence.</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-6-3"><div class="ex-label"><span class="ex-num">Exercise 6.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">Reuse a recording</span></div>
+<p>A build is unchanged but the room is twice as deep. Decide what to reuse from T1 and V1.</p>
+<details class="solution"><summary>Show solution</summary><div class="details-body">
+<p>If the recording measured full painting at the same board and load, the timing remains relevant. The previous back row represents a different viewing distance. Retain it as history and repeat V1 from the new seats.</p>
+</div></details>
+</div>
+<span class="section-anchor" id="quiz"></span>
+<div class="section-header"><span class="section-num">5</span><h2>Check yourself</h2></div>
+<div class="quiz" data-n="3">
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">1</span><div>What fixes the meaning of an old result?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">Today’s requirement only</button></li><li><button type="button" class="quiz-opt" data-i="1">Its recorded baseline</button></li><li><button type="button" class="quiz-opt" data-i="2">The newest pass rate</button></li></ol><div class="quiz-expl" hidden>Versions and conditions define what was tested.</div></div>
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">2</span><div>Which test probes a side effect of names?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">Timing the wrapped caption</button></li><li><button type="button" class="quiz-opt" data-i="1">Reading the change title</button></li><li><button type="button" class="quiz-opt" data-i="2">Counting incident IDs</button></li></ol><div class="quiz-expl" hidden>Wrapping may delay painting.</div></div>
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">3</span><div>What can reachability miss?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">A listed direct edge</button></li><li><button type="button" class="quiz-opt" data-i="1">An already visited cycle</button></li><li><button type="button" class="quiz-opt" data-i="2">An undocumented dependency</button></li></ol><div class="quiz-expl" hidden>The traversal only knows the supplied edges.</div></div>
+<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">Try again</button></div></div>
+</div><section class="done-box" data-lesson="6"><div class="done-q">Finished this module?</div><button type="button" class="done-btn" data-yes="Done" data-no="Mark as done" data-undo="Mark as not done">Mark as done</button><div class="done-progress" data-label="{d} of {n} modules done"></div></section><nav class="module-nav"><a class="mnav prev" href="module_05_EN.html"><span class="mnav-label">Previous</span><span class="mnav-title">Who really understood the label?</span></a>
+  <a class="mnav next" href="module_07_EN.html"><span class="mnav-label">Next</span><span class="mnav-title">Project — recommend a rehearsal build</span></a></nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">Tutorials</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

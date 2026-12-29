@@ -1,0 +1,130 @@
+<!doctype html>
+  <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>What would make the argument fail? · System Safety and Assurance</title>
+  <meta name="description" content="A folder contains fifty passing tests. None mentions which board revision was checked. Decide whether the club can defend its claim.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="system-safety" data-lessons="7" data-lesson="6">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index.html">System Safety and Assurance</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">Module 6 of 7</button>
+  <div class="dropdown-menu"><a href="module_01_EN.html"><span class="dd-n">1</span>A lost mosaic and a hazardous state<span class="dd-done" data-lesson="1"></span></a><a href="module_02_EN.html"><span class="dd-n">2</span>Follow one failure through the club<span class="dd-done" data-lesson="2"></span></a><a href="module_03_EN.html"><span class="dd-n">3</span>Which combinations open the gate?<span class="dd-done" data-lesson="3"></span></a><a href="module_04_EN.html"><span class="dd-n">4</span>How often could a pattern disappear?<span class="dd-done" data-lesson="4"></span></a><a href="module_05_EN.html"><span class="dd-n">5</span>When correct actions come in the wrong order<span class="dd-done" data-lesson="5"></span></a><a href="module_06_EN.html" class="active"><span class="dd-n">6</span>What would make the argument fail?<span class="dd-done" data-lesson="6"></span></a><a href="module_07_EN.html"><span class="dd-n">7</span>Project — challenge the mosaic handover<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_EN.html">Safety analysis reference sheet</a><a href="glossary_EN.html">System safety glossary</a><a href="mistakes_EN.html">Common safety analysis mistakes</a></div></div><a class="lang-switch" href="module_06_ZH.html" hreflang="zh-CN">中文</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">On this page</div><nav><a href="#claim"><span class="num">1</span><span class="side-t">Bound the claim first</span></a><a href="#reason"><span class="num">2</span><span class="side-t">Show how the pieces fit</span></a><a href="#audit"><span class="num">3</span><span class="side-t">Inspect evidence records</span></a><a href="#review"><span class="num">4</span><span class="side-t">Keep objections visible</span></a><a href="#exercises"><span class="num">5</span><span class="side-t">Exercises</span></a><a href="#quiz"><span class="num">6</span><span class="side-t">Check yourself</span></a></nav>
+  <div class="sidebar-label">Reference</div><div class="side-links"><a href="formulas_EN.html">Safety analysis reference sheet</a><a href="glossary_EN.html">System safety glossary</a><a href="mistakes_EN.html">Common safety analysis mistakes</a><a href="system-safety-code.zip">Python examples (ZIP)</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">System Safety and Assurance · Arguments and challenges</div>
+  <h1 class="module-title"><span class="title-n">Module 6</span>What would make the argument fail?</h1>
+  <p class="module-lead">A folder contains fifty passing tests. None mentions which board revision was checked. Decide whether the club can defend its claim.</p><div class="hero-chips"><span class="chip chip-time">55 min</span><span class="chip chip-needs">You need The hazard register, fault tree and interleaving experiment</span></div></div><section class="goals"><h2 class="goals-h">In this module you will</h2><ul><li>Build a claim, argument and evidence structure</li><li>Challenge assumptions with specific counterexamples</li><li>Find stale evidence without mistaking coverage for proof</li></ul></section>
+  <div class="content"><span class="section-anchor" id="claim"></span>
+<div class="section-header"><span class="section-num">1</span><h2>Bound the claim first</h2></div>
+<p>An <strong>assurance case</strong> explains why evidence supports a claim under stated assumptions. A reviewer must be able to follow the inference and challenge it. See the <a href="https://www.sei.cmu.edu/blog/assurance-cases-and-confidence/" target="_blank" rel="noopener">Software Engineering Institute’s account of assurance cases</a>. Start with a narrow claim G for puzzle version 2. During one session every completed clear preserves a complete copy of the board as it was immediately before removal.</p>
+<p>The club assumes a complete saved record remains unchanged for that session. G concerns loss L1 only. It says nothing about whether the panel misleads the facilitator or how soon the next player can begin. Those need separate claims.</p>
+<span class="section-anchor" id="reason"></span>
+<div class="section-header"><span class="section-num">2</span><h2>Show how the pieces fit</h2></div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Subclaim</th>
+<th>Candidate evidence</th>
+<th>Challenge</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>G1 Every removal goes through one guarded action</td>
+<td>E1 inventory of all clear paths</td>
+<td>Does restart also erase?</td>
+</tr>
+<tr>
+<td>G2 That action requires an exact saved copy</td>
+<td>E2 mismatched-cell and incomplete-copy tests</td>
+<td>Does comparison read a shared preview?</td>
+</tr>
+<tr>
+<td>G3 No edit can intervene between comparison and removal</td>
+<td>E3 transition review and interleaving tests</td>
+<td>Are the steps indivisible in version 2?</td>
+</tr>
+</tbody>
+</table></div>
+<p>Take any completed removal. G1 brings it under the guard. G2 supplies the copy. G3 keeps that comparison valid until removal. Persistence preserves the record afterwards. This reasoning explains why the three claims together would suffice, conditional on persistence. It leaves open whether the evidence actually establishes them.</p>
+<span class="section-anchor" id="audit"></span>
+<div class="section-header"><span class="section-num">3</span><h2>Inspect evidence records</h2></div>
+<div class="box box-compute"><div class="box-label">Compute it<span class="box-title">Check explicit links, version and unresolved challenges</span></div>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="needed = {'G1': 'E1', 'G2': 'E2', 'G3': 'E3'}
+records = {'E1': (2, 'pass'), 'E2': (1, 'pass')}
+open_questions = {'G2'}
+
+def gaps(version):
+    issues = []
+    for claim, ref in needed.items():
+        if ref not in records:
+            issues.append((claim, 'missing'))
+        elif records[ref] != (version, 'pass'):
+            issues.append((claim, 'review'))
+        if claim in open_questions:
+            issues.append((claim, 'challenge'))
+    return issues
+
+print(gaps(2))
+records.update(E2=(2, 'pass'), E3=(2, 'pass'))
+print(gaps(2))
+assert gaps(2) == [('G2', 'challenge')]">Copy</button></div><pre class="pycode-body"><code>needed = {<span class="py-str">'G1'</span>: <span class="py-str">'E1'</span>, <span class="py-str">'G2'</span>: <span class="py-str">'E2'</span>, <span class="py-str">'G3'</span>: <span class="py-str">'E3'</span>}
+records = {<span class="py-str">'E1'</span>: (<span class="py-num">2</span>, <span class="py-str">'pass'</span>), <span class="py-str">'E2'</span>: (<span class="py-num">1</span>, <span class="py-str">'pass'</span>)}
+open_questions = {<span class="py-str">'G2'</span>}
+
+<span class="py-kw">def</span> <span class="py-def">gaps</span>(version):
+    issues = []
+    <span class="py-kw">for</span> claim, ref <span class="py-kw">in</span> needed.<span class="py-fn">items</span>():
+        <span class="py-kw">if</span> ref <span class="py-kw">not</span> <span class="py-kw">in</span> records:
+            issues.<span class="py-fn">append</span>((claim, <span class="py-str">'missing'</span>))
+        <span class="py-kw">elif</span> records[ref] != (version, <span class="py-str">'pass'</span>):
+            issues.<span class="py-fn">append</span>((claim, <span class="py-str">'review'</span>))
+        <span class="py-kw">if</span> claim <span class="py-kw">in</span> open_questions:
+            issues.<span class="py-fn">append</span>((claim, <span class="py-str">'challenge'</span>))
+    <span class="py-kw">return</span> issues
+
+<span class="py-bi">print</span>(<span class="py-fn">gaps</span>(<span class="py-num">2</span>))
+records.<span class="py-fn">update</span>(E2=(<span class="py-num">2</span>, <span class="py-str">'pass'</span>), E3=(<span class="py-num">2</span>, <span class="py-str">'pass'</span>))
+<span class="py-bi">print</span>(<span class="py-fn">gaps</span>(<span class="py-num">2</span>))
+<span class="py-kw">assert</span> <span class="py-fn">gaps</span>(<span class="py-num">2</span>) == [(<span class="py-str">'G2'</span>, <span class="py-str">'challenge'</span>)]</code></pre></div>
+<div class="pyout"><div class="pyout-bar">Output</div><pre class="pyout-body"><code>[('G2', 'review'), ('G2', 'challenge'), ('G3', 'missing')]
+[('G2', 'challenge')]</code></pre></div>
+<p>New passing records remove a version mismatch and a missing record. They do not answer the shared-preview challenge. A comparison against the preview could pass all tests that built their expectations from the same source. Independently construct a board and a conflicting stored record, and inspect the source actually read by the comparison.</p>
+</div>
+<span class="section-anchor" id="review"></span>
+<div class="section-header"><span class="section-num">4</span><h2>Keep objections visible</h2></div>
+<p>A <strong>defeater</strong> is a reason to doubt a claim or inference. Record who will investigate it, what would answer it and which claims reopen after a change. A clean register can show administrative completeness while a mistaken premise remains unchallenged.</p>
+<span class="section-anchor" id="exercises"></span>
+<div class="section-header"><span class="section-num">5</span><h2>Exercises</h2></div>
+<div class="exercise" id="ex-6-1"><div class="ex-label"><span class="ex-num">Exercise 6.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">A vacuous pass</span></div>
+<p>No player can ever clear. Does G hold?</p>
+<details class="solution"><summary>Show solution</summary><div class="details-body">
+<p>Yes, there are no completed clears to contradict G. This illustrates why the club needs a separate claim about successful handovers and L2.</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-6-2"><div class="ex-label"><span class="ex-num">Exercise 6.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">A new path</span></div>
+<p>An automatic reset removes a pattern outside the guard. Which subclaim is directly challenged and what evidence should change?</p>
+<details class="solution"><summary>Show solution</summary><div class="details-body">
+<p>G1 is challenged. Update E1 to include resets, inspect whether they preserve a copy and route them through the guard or narrow the claim explicitly.</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-6-3"><div class="ex-label"><span class="ex-num">Exercise 6.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">Persistence lost</span></div>
+<p>All three subclaims hold, but a cleanup step deletes the only saved record immediately after removal. Locate the gap and propose a repair to the argument.</p>
+<details class="solution"><summary>Show solution</summary><div class="details-body">
+<p>The persistence assumption fails. Promote retention to a subclaim, define its duration and test every cleanup path against that duration. Until then G lacks support beyond removal.</p>
+</div></details>
+</div>
+<span class="section-anchor" id="quiz"></span>
+<div class="section-header"><span class="section-num">6</span><h2>Check yourself</h2></div>
+<div class="quiz" data-n="3">
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">1</span><div>What connects evidence to a claim?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">The file count</button></li><li><button type="button" class="quiz-opt" data-i="1">An argument explaining relevance</button></li><li><button type="button" class="quiz-opt" data-i="2">The newest date alone</button></li></ol><div class="quiz-expl" hidden>A reviewer needs a reason to accept the inference.</div></div>
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">2</span><div>What remains after the register update?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">An absent E3</button></li><li><button type="button" class="quiz-opt" data-i="1">An old E2</button></li><li><button type="button" class="quiz-opt" data-i="2">A challenge to G2</button></li></ol><div class="quiz-expl" hidden>A passing flag does not answer a question about independence.</div></div>
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">3</span><div>Which subclaim addresses an edit during removal?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">G3</button></li><li><button type="button" class="quiz-opt" data-i="1">G2 only</button></li><li><button type="button" class="quiz-opt" data-i="2">G1 only</button></li></ol><div class="quiz-expl" hidden>G3 keeps the comparison valid through the action.</div></div>
+<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">Try again</button></div></div>
+</div><section class="done-box" data-lesson="6"><div class="done-q">Finished this module?</div><button type="button" class="done-btn" data-yes="Done" data-no="Mark as done" data-undo="Mark as not done">Mark as done</button><div class="done-progress" data-label="{d} of {n} modules done"></div></section><nav class="module-nav"><a class="mnav prev" href="module_05_EN.html"><span class="mnav-label">Previous</span><span class="mnav-title">When correct actions come in the wrong order</span></a>
+  <a class="mnav next" href="module_07_EN.html"><span class="mnav-label">Next</span><span class="mnav-title">Project — challenge the mosaic handover</span></a></nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">Tutorials</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

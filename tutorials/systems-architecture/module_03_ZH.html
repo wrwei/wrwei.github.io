@@ -1,0 +1,158 @@
+<!doctype html>
+  <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>两个团队能实现同一份接口约定吗？ · 系统架构与接口</title>
+  <meta name="description" content="一条迟到的状态回复说“就绪”，柜位正确，却对应昨天的尝试。编写一份收发双方都能独立测试的约定。">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="systems-architecture" data-lessons="7" data-lesson="3">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index_ZH.html">系统架构与接口</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">模块 3 / 7</button>
+  <div class="dropdown-menu"><a href="module_01_ZH.html"><span class="dd-n">1</span>允许开柜前必须发生什么？<span class="dd-done" data-lesson="1"></span></a><a href="module_02_ZH.html"><span class="dd-n">2</span>谁负责作出决定？<span class="dd-done" data-lesson="2"></span></a><a href="module_03_ZH.html" class="active"><span class="dd-n">3</span>两个团队能实现同一份接口约定吗？<span class="dd-done" data-lesson="3"></span></a><a href="module_04_ZH.html"><span class="dd-n">4</span>两秒钟花在了哪里？<span class="dd-done" data-lesson="4"></span></a><a href="module_05_ZH.html"><span class="dd-n">5</span>链路负载很低也会超预算吗？<span class="dd-done" data-lesson="5"></span></a><a href="module_06_ZH.html"><span class="dd-n">6</span>共用要素故障后还能提供什么？<span class="dd-done" data-lesson="6"></span></a><a href="module_07_ZH.html"><span class="dd-n">7</span>项目实战——评审六台终端的设计<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_ZH.html">架构速查表</a><a href="glossary_ZH.html">架构与接口术语表</a><a href="mistakes_ZH.html">架构设计中的常见错误</a></div></div><a class="lang-switch" href="module_03_EN.html" hreflang="en">English</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">本页内容</div><nav><a href="#contract"><span class="num">1</span><span class="side-t">明确双方的义务</span></a><a href="#receiver"><span class="num">2</span><span class="side-t">保护汇合点</span></a><a href="#change"><span class="num">3</span><span class="side-t">约定如何演进</span></a><a href="#exercises"><span class="num">4</span><span class="side-t">练习</span></a><a href="#quiz"><span class="num">5</span><span class="side-t">自测</span></a></nav>
+  <div class="sidebar-label">参考</div><div class="side-links"><a href="formulas_ZH.html">架构速查表</a><a href="glossary_ZH.html">架构与接口术语表</a><a href="mistakes_ZH.html">架构设计中的常见错误</a><a href="systems-architecture-code.zip">全部 Python 代码（ZIP）</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">系统架构与接口 · 接口与预算</div>
+  <h1 class="module-title"><span class="title-n">模块 3</span>两个团队能实现同一份接口约定吗？</h1>
+  <p class="module-lead">一条迟到的状态回复说“就绪”，柜位正确，却对应昨天的尝试。编写一份收发双方都能独立测试的约定。</p><div class="hero-chips"><span class="chip chip-time">55 分钟</span><span class="chip chip-needs">开始之前 模块 2 的终端分配方案</span></div></div><section class="goals"><h2 class="goals-h">在本模块中，你将</h2><ul><li>规定语法、语义、时序与失效行为</li><li>拒绝过期回复与冲突的重复消息</li><li>区分收到状态与获得放行权限</li></ul></section>
+  <div class="content"><span class="section-anchor" id="contract"></span>
+<div class="section-header"><span class="section-num">1</span><h2>明确双方的义务</h2></div>
+<p><strong>接口契约</strong>记录双方对彼此的假设，以及在这些假设成立时各自的承诺。K 方案中，终端向控制器 L 发送尝试编号和候选柜位。L 在收到请求后采样传感器并回复 K。另一个预约服务仍须给出一致结果。仅有电缆规格无法告诉 K 该回复描述的是不是本次尝试。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>解码回复中的字段</th>
+<th>版本 1 的规则</th>
+<th>故障处理</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>版本</td>
+<td>整数 1</td>
+<td>拒绝未知版本</td>
+</tr>
+<tr>
+<td>尝试</td>
+<td>正整数，在旧回复仍可能到达期间保持唯一</td>
+<td>忽略其他尝试</td>
+</tr>
+<tr>
+<td>柜位</td>
+<td>正整数，与请求柜位相同</td>
+<td>拒绝不匹配</td>
+</tr>
+<tr>
+<td>状态</td>
+<td>本次尝试采样所得的 READY 或 BUSY</td>
+<td>拒绝其他标记</td>
+</tr>
+</tbody>
+</table></div>
+<p>在传输边界，双方约定消息帧和字段顺序。这里仅测试按表中顺序解码的元组。K 用自己的时钟从登记时起测量经过的整数毫秒。等待期间只接收严格早于 1,600 毫秒的状态。完全相同的重复消息不产生额外影响。决策前出现冲突的重复消息则强制转入复核。任何状态都不能重新打开已关闭的尝试。这些是本候选架构的设计选择。</p>
+<span class="section-anchor" id="receiver"></span>
+<div class="section-header"><span class="section-num">2</span><h2>保护汇合点</h2></div>
+<p>采用尝试 42 和柜位 7。实验中让预约检查一直处于未完成状态。按经过时间的顺序输入事件。超时与到达同时发生时，超时优先。运行时还必须用独立定时器处理一直没有回复的情况。</p>
+<div class="box box-compute"><div class="box-label">动手计算<span class="box-title">逐条查看接收端的状态</span></div>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="def receive(state, elapsed, reply):
+    if state in ('review', 'closed'):
+        return state, 'ignore'
+    if elapsed &gt;= 1600:
+        return 'review', 'timeout'
+    if len(reply) != 4 or any(type(x) is not int for x in reply[:3]):
+        return state, 'reject'
+    version, attempt, bay, status = reply
+    if version != 1 or status not in ('READY', 'BUSY'):
+        return state, 'reject'
+    if attempt != 42:
+        return state, 'ignore'
+    if bay != 7:
+        return state, 'reject'
+    if state == 'waiting':
+        return status, 'store'
+    if state == status:
+        return state, 'duplicate'
+    return 'review', 'conflict'
+
+valid = (1, 42, 7, 'READY')
+state = 'waiting'
+for ms, data in [(200, (1,41,7,'READY')), (300, (2,42,7,'READY')),
+                 (400, valid), (500, valid), (600, (1,42,7,'BUSY')),
+                 (700, valid)]:
+    state, action = receive(state, ms, data)
+    print(ms, state, action)
+print(receive('waiting', 1600, valid))
+assert receive('waiting', 1599, valid)[0] == 'READY'">复制</button></div><pre class="pycode-body"><code><span class="py-kw">def</span> <span class="py-def">receive</span>(state, elapsed, reply):
+    <span class="py-kw">if</span> state <span class="py-kw">in</span> (<span class="py-str">'review'</span>, <span class="py-str">'closed'</span>):
+        <span class="py-kw">return</span> state, <span class="py-str">'ignore'</span>
+    <span class="py-kw">if</span> elapsed &gt;= <span class="py-num">1600</span>:
+        <span class="py-kw">return</span> <span class="py-str">'review'</span>, <span class="py-str">'timeout'</span>
+    <span class="py-kw">if</span> <span class="py-bi">len</span>(reply) != <span class="py-num">4</span> <span class="py-kw">or</span> <span class="py-bi">any</span>(<span class="py-bi">type</span>(x) <span class="py-kw">is</span> <span class="py-kw">not</span> int <span class="py-kw">for</span> x <span class="py-kw">in</span> reply[:<span class="py-num">3</span>]):
+        <span class="py-kw">return</span> state, <span class="py-str">'reject'</span>
+    version, attempt, bay, status = reply
+    <span class="py-kw">if</span> version != <span class="py-num">1</span> <span class="py-kw">or</span> status <span class="py-kw">not</span> <span class="py-kw">in</span> (<span class="py-str">'READY'</span>, <span class="py-str">'BUSY'</span>):
+        <span class="py-kw">return</span> state, <span class="py-str">'reject'</span>
+    <span class="py-kw">if</span> attempt != <span class="py-num">42</span>:
+        <span class="py-kw">return</span> state, <span class="py-str">'ignore'</span>
+    <span class="py-kw">if</span> bay != <span class="py-num">7</span>:
+        <span class="py-kw">return</span> state, <span class="py-str">'reject'</span>
+    <span class="py-kw">if</span> state == <span class="py-str">'waiting'</span>:
+        <span class="py-kw">return</span> status, <span class="py-str">'store'</span>
+    <span class="py-kw">if</span> state == status:
+        <span class="py-kw">return</span> state, <span class="py-str">'duplicate'</span>
+    <span class="py-kw">return</span> <span class="py-str">'review'</span>, <span class="py-str">'conflict'</span>
+
+valid = (<span class="py-num">1</span>, <span class="py-num">42</span>, <span class="py-num">7</span>, <span class="py-str">'READY'</span>)
+state = <span class="py-str">'waiting'</span>
+<span class="py-kw">for</span> ms, data <span class="py-kw">in</span> [(<span class="py-num">200</span>, (<span class="py-num">1</span>,<span class="py-num">41</span>,<span class="py-num">7</span>,<span class="py-str">'READY'</span>)), (<span class="py-num">300</span>, (<span class="py-num">2</span>,<span class="py-num">42</span>,<span class="py-num">7</span>,<span class="py-str">'READY'</span>)),
+                 (<span class="py-num">400</span>, valid), (<span class="py-num">500</span>, valid), (<span class="py-num">600</span>, (<span class="py-num">1</span>,<span class="py-num">42</span>,<span class="py-num">7</span>,<span class="py-str">'BUSY'</span>)),
+                 (<span class="py-num">700</span>, valid)]:
+    state, action = <span class="py-fn">receive</span>(state, ms, data)
+    <span class="py-bi">print</span>(ms, state, action)
+<span class="py-bi">print</span>(<span class="py-fn">receive</span>(<span class="py-str">'waiting'</span>, <span class="py-num">1600</span>, valid))
+<span class="py-kw">assert</span> <span class="py-fn">receive</span>(<span class="py-str">'waiting'</span>, <span class="py-num">1599</span>, valid)[<span class="py-num">0</span>] == <span class="py-str">'READY'</span></code></pre></div>
+<div class="pyout"><div class="pyout-bar">输出</div><pre class="pyout-body"><code>200 waiting ignore
+300 waiting reject
+400 READY store
+500 READY duplicate
+600 review conflict
+700 review ignore
+('review', 'timeout')</code></pre></div>
+<p>这里 READY 只表示已经存下肯定的柜位观测。即使在 1,599 毫秒接收回复，也没有足够时间完成耗时较长的决策。要区分接收消息与完成服务。后续矛盾观测会使待汇合的结果失效，最后一份有效回复也无法撤销复核。</p>
+</div>
+<span class="section-anchor" id="change"></span>
+<div class="section-header"><span class="section-num">3</span><h2>约定如何演进</h2></div>
+<p>记录接口双方负责人、约定版本与成对的测试向量。若 L 增加 UNKNOWN 状态，在 K 能解码新版本且双方商定不确定状态如何影响领取之前，应保留版本 1 的行为。针对每种受支持的组合回放新旧帧。若无计划地先改发送方，可能悄然增加转人工次数。</p>
+<span class="section-anchor" id="exercises"></span>
+<div class="section-header"><span class="section-num">4</span><h2>练习</h2></div>
+<div class="exercise" id="ex-3-1"><div class="ex-label"><span class="ex-num">练习 3.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">柜位错误</span></div>
+<p>等待到 300 毫秒时收到 <code>(1,42,8,'READY')</code> 会怎样？</p>
+<details class="solution"><summary>查看解答</summary><div class="details-body">
+<p>尝试编号匹配，但 8 号柜位与请求的 7 号不同。拒绝消息并继续等待。定时器继续运行。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-3-2"><div class="ex-label"><span class="ex-num">练习 3.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">到期时重复的状态</span></div>
+<p>900 毫秒时存下 READY，决策前同一消息在恰好 1,600 毫秒到达。哪个分支优先？</p>
+<details class="solution"><summary>查看解答<span class="chk" title="课程测试脚本已验证本框中的一项计算">&#10003; 已检验</span></summary><div class="details-body">
+<p>等待中的决策超时进入复核。超时条件先于重复检查，因此接收重复消息不会延长尝试。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-3-3"><div class="ex-label"><span class="ex-num">练习 3.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">重启后复用编号</span></div>
+<p>重启使计数器回到 42。构造一条能通过所有字段检查的过期回复，并提出修复办法。</p>
+<details class="solution"><summary>查看解答</summary><div class="details-body">
+<p>旧尝试 42 对 7 号柜位的版本 1 READY 回复迟到，恰能匹配同一柜位的新请求。可采用持久化且不重复的尝试序号，或把持久化重启世代号与计数器配对。请求与回复都携带完整标识，双方解码器都要修改。</p>
+</div></details>
+</div>
+<span class="section-anchor" id="quiz"></span>
+<div class="section-header"><span class="section-num">5</span><h2>自测</h2></div>
+<div class="quiz" data-n="3">
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">1</span><div>谁测量经过时间？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">教师</button></li><li><button type="button" class="quiz-opt" data-i="1">发送方的日历时钟</button></li><li><button type="button" class="quiz-opt" data-i="2">K 使用本地时钟</button></li></ol><div class="quiz-expl" hidden>两个测量端点都在 K。</div></div>
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">2</span><div>待决策时回复互相矛盾会怎样？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">第二次放行</button></li><li><button type="button" class="quiz-opt" data-i="1">复核</button></li><li><button type="button" class="quiz-opt" data-i="2">自动接受</button></li></ol><div class="quiz-expl" hidden>冲突使观测失效。</div></div>
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">3</span><div>存下 READY 后还需要什么？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">匹配的预约批准及按时完成的决策</button></li><li><button type="button" class="quiz-opt" data-i="1">同一回复的第二份副本</button></li><li><button type="button" class="quiz-opt" data-i="2">任意旧许可</button></li></ol><div class="quiz-expl" hidden>单有柜位观测无权放行。</div></div>
+<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">重新作答</button></div></div>
+</div><section class="done-box" data-lesson="3"><div class="done-q">学完这个模块了吗？</div><button type="button" class="done-btn" data-yes="已完成" data-no="标记为已完成" data-undo="标记为未完成">标记为已完成</button><div class="done-progress" data-label="已完成 {d} / {n} 个模块"></div></section><nav class="module-nav"><a class="mnav prev" href="module_02_ZH.html"><span class="mnav-label">上一模块</span><span class="mnav-title">谁负责作出决定？</span></a>
+  <a class="mnav next" href="module_04_ZH.html"><span class="mnav-label">下一模块</span><span class="mnav-title">两秒钟花在了哪里？</span></a></nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">教程</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

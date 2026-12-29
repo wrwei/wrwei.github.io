@@ -1,0 +1,119 @@
+<!doctype html>
+  <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>可靠性术语表 · 可靠性与维修性</title>
+  <meta name="description" content="区分失效事件、故障状态与恢复耗时。">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="reliability-engineering" data-lessons="7" class="reference">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index_ZH.html">可靠性与维修性</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">参考</button>
+  <div class="dropdown-menu"><a href="module_01_ZH.html"><span class="dd-n">1</span>整场演出都要连续运行吗？<span class="dd-done" data-lesson="1"></span></a><a href="module_02_ZH.html"><span class="dd-n">2</span>从小时失效率到任务成功概率<span class="dd-done" data-lesson="2"></span></a><a href="module_03_ZH.html"><span class="dd-n">3</span>第二台渲染器能挽救多少场演出？<span class="dd-done" data-lesson="3"></span></a><a href="module_04_ZH.html"><span class="dd-n">4</span>星空多久才能重新动起来？<span class="dd-done" data-lesson="4"></span></a><a href="module_05_ZH.html"><span class="dd-n">5</span>展厅维修后的可用度如何变化<span class="dd-done" data-lesson="5"></span></a><a href="module_06_ZH.html"><span class="dd-n">6</span>仍在运行的单元提供了哪些信息？<span class="dd-done" data-lesson="6"></span></a><a href="module_07_ZH.html"><span class="dd-n">7</span>项目——为展厅升级提出方案<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_ZH.html">可靠性与维修公式速查表</a><a href="glossary_ZH.html">可靠性术语表</a><a href="mistakes_ZH.html">可靠性分析常见错误</a></div></div><a class="lang-switch" href="glossary_EN.html" hreflang="en">English</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">本页内容</div><nav><a href="#failure"><span class="num">1</span><span class="side-t">任务度量</span></a><a href="#restore"><span class="num">2</span><span class="side-t">恢复度量</span></a></nav>
+  <div class="sidebar-label">参考</div><div class="side-links"><a href="formulas_ZH.html">可靠性与维修公式速查表</a><a href="glossary_ZH.html">可靠性术语表</a><a href="mistakes_ZH.html">可靠性分析常见错误</a><a href="reliability-engineering-code.zip">全部 Python 代码（ZIP）</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">可靠性与维修性 · 参考</div>
+  <h1 class="module-title">可靠性术语表</h1>
+  <p class="module-lead">区分失效事件、故障状态与恢复耗时。</p></div>
+  <div class="content"><span class="section-anchor" id="failure"></span>
+<div class="section-header"><span class="section-num">1</span><h2>任务度量</h2></div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>English</th>
+<th>中文</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Failure</td>
+<td>失效</td>
+<td>丧失规定功能</td>
+</tr>
+<tr>
+<td>Reliability</td>
+<td>可靠度</td>
+<td>规定任务期间连续提供所需服务的概率</td>
+</tr>
+<tr>
+<td>Hazard rate</td>
+<td>失效率</td>
+<td>给定存活条件下的瞬时失效率</td>
+</tr>
+<tr>
+<td>Mean time to failure</td>
+<td>平均失效前时间</td>
+<td>首次失效前运行寿命的期望</td>
+</tr>
+<tr>
+<td>Common cause</td>
+<td>共因</td>
+<td>影响多个功能或副本的同一原因</td>
+</tr>
+<tr>
+<td>Right censoring</td>
+<td>右删失</td>
+<td>观察结束时寿命尚未结束</td>
+</tr>
+<tr>
+<td>Exposure</td>
+<td>暴露量</td>
+<td>处于失效风险下的累计运行时间</td>
+</tr>
+</tbody>
+</table></div>
+<span class="section-anchor" id="restore"></span>
+<div class="section-header"><span class="section-num">2</span><h2>恢复度量</h2></div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>English</th>
+<th>中文</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Availability</td>
+<td>可用度</td>
+<td>指定时刻能够提供服务的概率</td>
+</tr>
+<tr>
+<td>Maintainability</td>
+<td>维修度</td>
+<td>规定条件下在期限内完成指定维修的概率</td>
+</tr>
+<tr>
+<td>Mean time between failures</td>
+<td>平均故障间隔时间</td>
+<td>本课程按相邻失效之间的平均运行时间计</td>
+</tr>
+<tr>
+<td>Downtime</td>
+<td>停机时间</td>
+<td>规定服务不可用的时长</td>
+</tr>
+<tr>
+<td>Restoration</td>
+<td>恢复</td>
+<td>回到能够提供规定服务的状态</td>
+</tr>
+<tr>
+<td>Empirical quantile</td>
+<td>经验分位数</td>
+<td>达到给定累积比例的最小观测时长</td>
+</tr>
+<tr>
+<td>Changeover</td>
+<td>切换</td>
+<td>将服务转移给另一单元</td>
+</tr>
+</tbody>
+</table></div>
+</div><nav class="module-nav"><a class="mnav prev" href="index_ZH.html"><span class="mnav-label">全部模块</span><span class="mnav-title">可靠性与维修性</span></a>
+  </nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">教程</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

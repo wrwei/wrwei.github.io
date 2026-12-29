@@ -1,0 +1,87 @@
+<!doctype html>
+  <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>When does the connection disappear? · Systems of Systems and Resilience</title>
+  <meta name="description" content="A three-minute delay turns into a fifteen-minute delay at the theatre. Follow one passenger across two timetables.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="systems-of-systems" data-lessons="7" data-lesson="3">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index.html">Systems of Systems and Resilience</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">Module 3 of 7</button>
+  <div class="dropdown-menu"><a href="module_01_EN.html"><span class="dd-n">1</span>Who can deliver a festival journey?<span class="dd-done" data-lesson="1"></span></a><a href="module_02_EN.html"><span class="dd-n">2</span>Two valid tickets, one disputed entry<span class="dd-done" data-lesson="2"></span></a><a href="module_03_EN.html" class="active"><span class="dd-n">3</span>When does the connection disappear?<span class="dd-done" data-lesson="3"></span></a><a href="module_04_EN.html"><span class="dd-n">4</span>Where does the queue move?<span class="dd-done" data-lesson="4"></span></a><a href="module_05_EN.html"><span class="dd-n">5</span>When has service recovered?<span class="dd-done" data-lesson="5"></span></a><a href="module_06_EN.html"><span class="dd-n">6</span>Which partner upgrades first?<span class="dd-done" data-lesson="6"></span></a><a href="module_07_EN.html"><span class="dd-n">7</span>Project — negotiate a festival service agreement<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_EN.html">Joint service reference sheet</a><a href="glossary_EN.html">Systems of systems glossary</a><a href="mistakes_EN.html">Mistakes at organisational boundaries</a></div></div><a class="lang-switch" href="module_03_ZH.html" hreflang="zh-CN">中文</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">On this page</div><nav><a href="#clock"><span class="num">1</span><span class="side-t">Use one time axis</span></a><a href="#step"><span class="num">2</span><span class="side-t">The next feasible departure</span></a><a href="#negotiate"><span class="num">3</span><span class="side-t">Who can offer a hold?</span></a><a href="#exercises"><span class="num">4</span><span class="side-t">Exercises</span></a><a href="#quiz"><span class="num">5</span><span class="side-t">Check yourself</span></a></nav>
+  <div class="sidebar-label">Reference</div><div class="side-links"><a href="formulas_EN.html">Joint service reference sheet</a><a href="glossary_EN.html">Systems of systems glossary</a><a href="mistakes_EN.html">Mistakes at organisational boundaries</a><a href="systems-of-systems-code.zip">Python examples (ZIP)</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">Systems of Systems and Resilience · Interactions and disruption</div>
+  <h1 class="module-title"><span class="title-n">Module 3</span>When does the connection disappear?</h1>
+  <p class="module-lead">A three-minute delay turns into a fifteen-minute delay at the theatre. Follow one passenger across two timetables.</p><div class="hero-chips"><span class="chip chip-time">55 min</span><span class="chip chip-needs">You need Time conventions in Module 2 and minima</span></div></div><section class="goals"><h2 class="goals-h">In this module you will</h2><ul><li>Find a time-respecting path through separate services</li><li>Separate transfer margin from margin at the destination</li><li>Test a proposed hold against commitments to other travellers</li></ul></section>
+  <div class="content"><span class="section-anchor" id="clock"></span>
+<div class="section-header"><span class="section-num">1</span><h2>Use one time axis</h2></div>
+<p>Count minutes from 19:00 on the theatre clock. A train reaches the interchange at minute 6. Walking to the shuttle takes four minutes. A ferry passenger reaches the same shuttle stop directly at minute 13. Shuttles depart at minutes 12, 27 and 42 and take ten minutes. Admission processing takes three minutes and must finish strictly before minute 30. All times are deterministic for now.</p>
+<p>A passenger ready at departure may board. Train passengers therefore have two minutes of transfer margin. The first shuttle gives completion at minute 25, five minutes before closing. These margins protect different events. Giving away the full five minutes at the interchange would miss the shuttle.</p>
+<span class="section-anchor" id="step"></span>
+<div class="section-header"><span class="section-num">2</span><h2>The next feasible departure</h2></div>
+<p>For ready time <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo lspace="0em" rspace="0em"><mtext>,</mtext></mo></mrow><annotation encoding="application/x-tex">r\mathclose{\text{,}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.0278em;">r</span><span class="mclose"><span class="mord text"><span class="mord">,</span></span></span></span></span></span> choose the earliest listed departure <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mo>≥</mo><mi>r</mi><mo lspace="0em" rspace="0em"><mtext>.</mtext></mo></mrow><annotation encoding="application/x-tex">d\ge r\mathclose{\text{.}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8304em;vertical-align:-0.136em;"></span><span class="mord mathnormal">d</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≥</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.0278em;">r</span><span class="mclose"><span class="mord text"><span class="mord">.</span></span></span></span></span></span> This works here because trips have equal durations, seats are available and no later departure can overtake an earlier one. Report a missing service explicitly.</p>
+<div class="box box-compute"><div class="box-label">Compute it<span class="box-title">Change one arrival without moving the timetable</span></div>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="def journey(ready, hold=0):
+    for dep in [12+hold,27,42]:
+        if dep &gt;= ready:
+            finish = dep + 10 + 3
+            return dep, finish, finish &lt; 30
+    return None
+
+for delay in (0,2,3,33):
+    print(delay, journey(6+delay+4))
+print(&quot;ferry&quot;, journey(13), journey(13,1))">Copy</button></div><pre class="pycode-body"><code><span class="py-kw">def</span> <span class="py-def">journey</span>(ready, hold=<span class="py-num">0</span>):
+    <span class="py-kw">for</span> dep <span class="py-kw">in</span> [<span class="py-num">12</span>+hold,<span class="py-num">27</span>,<span class="py-num">42</span>]:
+        <span class="py-kw">if</span> dep &gt;= ready:
+            finish = dep + <span class="py-num">10</span> + <span class="py-num">3</span>
+            <span class="py-kw">return</span> dep, finish, finish &lt; <span class="py-num">30</span>
+    <span class="py-kw">return</span> <span class="py-kw">None</span>
+
+<span class="py-kw">for</span> delay <span class="py-kw">in</span> (<span class="py-num">0</span>,<span class="py-num">2</span>,<span class="py-num">3</span>,<span class="py-num">33</span>):
+    <span class="py-bi">print</span>(delay, <span class="py-fn">journey</span>(<span class="py-num">6</span>+delay+<span class="py-num">4</span>))
+<span class="py-bi">print</span>(<span class="py-str">&quot;ferry&quot;</span>, <span class="py-fn">journey</span>(<span class="py-num">13</span>), <span class="py-fn">journey</span>(<span class="py-num">13</span>,<span class="py-num">1</span>))</code></pre></div>
+<div class="pyout"><div class="pyout-bar">Output</div><pre class="pyout-body"><code>0 (12, 25, True)
+2 (12, 25, True)
+3 (27, 40, False)
+33 None
+ferry (27, 40, False) (13, 26, True)</code></pre></div>
+<p>The third minute of delay jumps a gap in the timetable. At minute 43 no shuttle remains. A one-minute hold lets the ferry passenger finish at minute 26. It makes the passengers already on board one minute later too.</p>
+</div>
+<span class="section-anchor" id="negotiate"></span>
+<div class="section-header"><span class="section-num">3</span><h2>Who can offer a hold?</h2></div>
+<p>The shuttle operator also promises to deliver a performer to a side door by minute 22 inclusive. The normal ten-minute ride just meets this promise. Moving the first departure requires renegotiating it or arranging another ride. A feasible path for a single passenger can conflict with other missions.</p>
+<span class="section-anchor" id="exercises"></span>
+<div class="section-header"><span class="section-num">4</span><h2>Exercises</h2></div>
+<div class="exercise" id="ex-3-1"><div class="ex-label"><span class="ex-num">Exercise 3.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">Last train arrival</span></div>
+<p>What is the latest train arrival for the unmodified first shuttle?</p>
+<details class="solution"><summary>Show solution<span class="chk" title="The course test script verified a calculation in this box">&#10003; Checked</span></summary><div class="details-body">
+<p>Minute 8. Four minutes of walking leave the passenger at the stop exactly at departure.</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-3-2"><div class="ex-label"><span class="ex-num">Exercise 3.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">Hold limit</span></div>
+<p>Ignoring the performer, what is the longest whole-minute hold consistent with admission on the first shuttle?</p>
+<details class="solution"><summary>Show solution</summary><div class="details-body">
+<p>Four minutes. A five-minute hold gives completion exactly at closing and fails.</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-3-3"><div class="ex-label"><span class="ex-num">Exercise 3.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">Add an express</span></div>
+<p>A different service departs at 15 and takes five minutes. Can a ferry passenger enter, and does the earliest departure always give earliest arrival now?</p>
+<details class="solution"><summary>Show solution</summary><div class="details-body">
+<p>Yes, completion is at 23. A passenger ready by 12 could also arrive earlier by waiting for the express. Compare feasible arrival times.</p>
+</div></details>
+</div>
+<span class="section-anchor" id="quiz"></span>
+<div class="section-header"><span class="section-num">5</span><h2>Check yourself</h2></div>
+<div class="quiz" data-n="3">
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">1</span><div>What happens for a train delay of two minutes?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">The first shuttle is caught.</button></li><li><button type="button" class="quiz-opt" data-i="1">The first shuttle is missed.</button></li><li><button type="button" class="quiz-opt" data-i="2">The theatre closes early.</button></li></ol><div class="quiz-expl" hidden>Boarding at the instant of departure is allowed.</div></div>
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">2</span><div>Which inequality governs completion?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">Finish at or before 30</button></li><li><button type="button" class="quiz-opt" data-i="1">Depart after 30</button></li><li><button type="button" class="quiz-opt" data-i="2">Finish strictly before 30</button></li></ol><div class="quiz-expl" hidden>The end of the admission window is excluded.</div></div>
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">3</span><div>Who is delayed by holding the shuttle?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">The previous train on its completed trip</button></li><li><button type="button" class="quiz-opt" data-i="1">Passengers already aboard</button></li><li><button type="button" class="quiz-opt" data-i="2">Nobody</button></li></ol><div class="quiz-expl" hidden>Other commitments belong in the decision.</div></div>
+<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">Try again</button></div></div>
+</div><section class="done-box" data-lesson="3"><div class="done-q">Finished this module?</div><button type="button" class="done-btn" data-yes="Done" data-no="Mark as done" data-undo="Mark as not done">Mark as done</button><div class="done-progress" data-label="{d} of {n} modules done"></div></section><nav class="module-nav"><a class="mnav prev" href="module_02_EN.html"><span class="mnav-label">Previous</span><span class="mnav-title">Two valid tickets, one disputed entry</span></a>
+  <a class="mnav next" href="module_04_EN.html"><span class="mnav-label">Next</span><span class="mnav-title">Where does the queue move?</span></a></nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">Tutorials</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

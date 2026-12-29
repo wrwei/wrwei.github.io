@@ -1,0 +1,92 @@
+<!doctype html>
+  <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>一名工程师，两项并行工作 · 技术规划、风险与变更</title>
+  <meta name="description" content="开发人员和外壳设计人员原来是同一个人。重新排期，避免在同一时段安排两项工作。">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"><link rel="stylesheet" href="assets/experiments.css"></head>
+  <body data-series="engineering-management" data-lessons="7" data-lesson="3">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index_ZH.html">技术规划、风险与变更</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">模块 3 / 7</button>
+  <div class="dropdown-menu"><a href="module_01_ZH.html"><span class="dd-n">1</span>先规划交付，再安排工作<span class="dd-done" data-lesson="1"></span></a><a href="module_02_ZH.html"><span class="dd-n">2</span>找出决定工期的路径<span class="dd-done" data-lesson="2"></span></a><a href="module_03_ZH.html" class="active"><span class="dd-n">3</span>一名工程师，两项并行工作<span class="dd-done" data-lesson="3"></span></a><a href="module_04_ZH.html"><span class="dd-n">4</span>让风险登记册指导计划<span class="dd-done" data-lesson="4"></span></a><a href="module_05_ZH.html"><span class="dd-n">5</span>在统一时点报告进展<span class="dd-done" data-lesson="5"></span></a><a href="module_06_ZH.html"><span class="dd-n">6</span>变更受控配置<span class="dd-done" data-lesson="6"></span></a><a href="module_07_ZH.html"><span class="dd-n">7</span>项目实践：主持就绪评审<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_ZH.html">规划速查表</a><a href="glossary_ZH.html">技术管理术语表</a><a href="mistakes_ZH.html">规划中的常见错误</a></div></div><a class="lang-switch" href="module_03_EN.html" hreflang="en">English</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">本页内容</div><nav><a href="#load"><span class="num">1</span><span class="side-t">找出超载时段</span></a><a href="#orders"><span class="num">2</span><span class="side-t">穷举可行次序</span></a><a href="#baseline"><span class="num">3</span><span class="side-t">记录分工安排</span></a><a href="#exercises"><span class="num">4</span><span class="side-t">练习</span></a><a href="#quiz"><span class="num">5</span><span class="side-t">自测</span></a></nav>
+  <div class="sidebar-label">参考</div><div class="side-links"><a href="formulas_ZH.html">规划速查表</a><a href="glossary_ZH.html">技术管理术语表</a><a href="mistakes_ZH.html">规划中的常见错误</a><a href="engineering-management-code.zip">全部 Python 代码（ZIP）</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">技术规划、风险与变更 · 资源与项目风险</div>
+  <h1 class="module-title"><span class="title-n">模块 3</span>一名工程师，两项并行工作</h1>
+  <p class="module-lead">开发人员和外壳设计人员原来是同一个人。重新排期，避免在同一时段安排两项工作。</p><div class="hero-chips"><span class="chip chip-time">55 分钟</span><span class="chip chip-needs">开始之前 模块 2 的网络与日期</span></div></div><section class="goals"><h2 class="goals-h">在本模块中，你将</h2><ul><li>区分工作量、工期与可用时间</li><li>比较满足资源限制的次序</li><li>在明确假设下论证最短工期</li></ul></section>
+  <div class="content"><span class="section-anchor" id="load"></span>
+<div class="section-header"><span class="section-num">1</span><h2>找出超载时段</h2></div>
+<p>B 需要四个完整工程师人日，C 需要三个。两者均不可中断或分摊。最早计划中 B 占第 2 至 6 天，C 占第 2 至 5 天。重叠区间 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">[</mo><mn>2</mn><mo separator="true">,</mo><mn>5</mn><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">[2,5)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">[</span><span class="mord">2</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">5</span><span class="mclose">)</span></span></span></span> 需要两名工程师，一人无法在三个工作日内提供六个人日。两支报告团队彼此独立，可以在工程师忙碌时工作。</p>
+<p>可用一条额外依赖表示资源占用次序。若先做 B，C 就在 6 开始、9 完成。D 也在 9 完成。E 接着用两天，决定路线试验在 11 开始。如此安排，项目到第 14 天完成。新增边表示资源分配决定，若增加合格工程师，可以撤销这条边。</p>
+<span class="section-anchor" id="orders"></span>
+<div class="section-header"><span class="section-num">2</span><h2>穷举可行次序</h2></div>
+<div class="box box-compute"><div class="box-label">动手计算<span class="box-title">比较两种分配</span></div>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="def schedule(order, bench=3, fit=2):
+    clock = 2
+    slots = {}
+    for job in order:
+        start = clock
+        clock += {'B':4, 'C':3}[job]
+        slots[job] = (start, clock)
+    d = slots['B'][1] + bench
+    e = slots['C'][1] + fit
+    return slots, d, e, max(d, e) + 3
+
+for order in ['BC','CB']:
+    print(order, *schedule(order))">复制</button></div><pre class="pycode-body"><code><span class="py-kw">def</span> <span class="py-def">schedule</span>(order, bench=<span class="py-num">3</span>, fit=<span class="py-num">2</span>):
+    clock = <span class="py-num">2</span>
+    slots = {}
+    <span class="py-kw">for</span> job <span class="py-kw">in</span> order:
+        start = clock
+        clock += {<span class="py-str">'B'</span>:<span class="py-num">4</span>, <span class="py-str">'C'</span>:<span class="py-num">3</span>}[job]
+        slots[job] = (start, clock)
+    d = slots[<span class="py-str">'B'</span>][<span class="py-num">1</span>] + bench
+    e = slots[<span class="py-str">'C'</span>][<span class="py-num">1</span>] + fit
+    <span class="py-kw">return</span> slots, d, e, <span class="py-bi">max</span>(d, e) + <span class="py-num">3</span>
+
+<span class="py-kw">for</span> order <span class="py-kw">in</span> [<span class="py-str">'BC'</span>,<span class="py-str">'CB'</span>]:
+    <span class="py-bi">print</span>(order, *<span class="py-fn">schedule</span>(order))</code></pre></div>
+<div class="pyout"><div class="pyout-bar">输出</div><pre class="pyout-body"><code>BC {'B': (2, 6), 'C': (6, 9)} 9 11 14
+CB {'C': (2, 5), 'B': (5, 9)} 12 7 15</code></pre></div>
+<p>次序和工期固定后，故意闲置不会让任一报告提前。两项工作都在 2 就绪，每项尽早开始即可使对应次序下的工期最短。两项工作不能重叠或拆分，所以两个次序涵盖全部可能。在这些假设下，14 天最短。</p>
+</div>
+<div class="widget-wrap"><div class="widget-label">动手试试</div><div class="widget" data-widget="crew-order"></div><div class="widget-caption">
+<p>把装配测试从两天延长至五天。此时哪种安排先完工？找出两种安排工期相同的条件。</p>
+</div></div>
+<span class="section-anchor" id="baseline"></span>
+<div class="section-header"><span class="section-num">3</span><h2>记录分工安排</h2></div>
+<p>按原工期采用 B 优先方案。不受资源限制时的最早完成时间 12 仍是有用的下界。多出的两天源自已知资源限制。若又把它们当作备用时间，就会重复承诺。若工程师每天只能投入半天，需重新换算日历工期并检查各次交接时的人员可用性。</p>
+<span class="section-anchor" id="exercises"></span>
+<div class="section-header"><span class="section-num">4</span><h2>练习</h2></div>
+<div class="exercise" id="ex-3-1"><div class="ex-label"><span class="ex-num">练习 3.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">计算负荷</span></div>
+<p>B 与 C 共需多少工程师人日？</p>
+<details class="solution"><summary>查看解答<span class="chk" title="课程测试脚本已验证本框中的一项计算">&#10003; 已检验</span></summary><div class="details-body">
+<p>四加三共七人日。一人从第 2 天起工作，两项最早在 9 完成。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-3-2"><div class="ex-label"><span class="ex-num">练习 3.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">反转次序</span></div>
+<p>若装配报告用五天，台架仍用三天，比较两个次序的完工时刻。</p>
+<details class="solution"><summary>查看解答<span class="chk" title="课程测试脚本已验证本框中的一项计算">&#10003; 已检验</span></summary><div class="details-body">
+<p>B 优先时两份报告在 9 和 14 完成，项目在 17 完成。C 优先时分别为 12 和 10，项目在 15 完成。现在 C 后续的工作更长。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-3-3"><div class="ex-label"><span class="ex-num">练习 3.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">论证增加工程师的效果</span></div>
+<p>另一名合格工程师从第 3 天起才能做 C。按原测试工期，项目仍能在 12 完成吗？给出安排与下界。</p>
+<details class="solution"><summary>查看解答<span class="chk" title="课程测试脚本已验证本框中的一项计算">&#10003; 已检验</span></summary><div class="details-body">
+<p>B 保持在 2 至 6，C 排在 3 至 6，E 随后做到 8。D 在 9 结束，F 与 G 接续进行，到 12 全部完成。经 B 和 D 的无资源约束路径仍长 12 天，因此该安排最优。</p>
+</div></details>
+</div>
+<span class="section-anchor" id="quiz"></span>
+<div class="section-header"><span class="section-num">5</span><h2>自测</h2></div>
+<div class="quiz" data-n="3">
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">1</span><div>新增依赖边源于什么？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">共用工程师</button></li><li><button type="button" class="quiz-opt" data-i="1">导入格式改变</button></li><li><button type="button" class="quiz-opt" data-i="2">增加交接报告</button></li></ol><div class="quiz-expl" hidden>C 在技术上并不使用 B 的成果。</div></div>
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">2</span><div>哪项表示工作量？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">第 9 天</button></li><li><button type="button" class="quiz-opt" data-i="1">七个工程师人日</button></li><li><button type="button" class="quiz-opt" data-i="2">一名工程师</button></li></ol><div class="quiz-expl" hidden>工作量同时计入时间与人力投入。</div></div>
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">3</span><div>为何只比较两个次序就够了？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">所有项目都只有两个次序。</button></li><li><button type="button" class="quiz-opt" data-i="1">两项任务相同。</button></li><li><button type="button" class="quiz-opt" data-i="2">仅两项任务共用资源，且不可拆分，都在第 2 天就绪。</button></li></ol><div class="quiz-expl" hidden>在本例中等待无法使后续任务提前。</div></div>
+<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">重新作答</button></div></div>
+</div><section class="done-box" data-lesson="3"><div class="done-q">学完这个模块了吗？</div><button type="button" class="done-btn" data-yes="已完成" data-no="标记为已完成" data-undo="标记为未完成">标记为已完成</button><div class="done-progress" data-label="已完成 {d} / {n} 个模块"></div></section><nav class="module-nav"><a class="mnav prev" href="module_02_ZH.html"><span class="mnav-label">上一模块</span><span class="mnav-title">找出决定工期的路径</span></a>
+  <a class="mnav next" href="module_04_ZH.html"><span class="mnav-label">下一模块</span><span class="mnav-title">让风险登记册指导计划</span></a></nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">教程</a></p></footer>
+  <script src="assets/widgets.js" defer></script><script src="assets/tutorial.js" defer></script>
+  </body></html>

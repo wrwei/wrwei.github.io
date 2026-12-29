@@ -1,0 +1,143 @@
+<!doctype html>
+  <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>项目：协商艺术节服务协议 · 体系工程与韧性</title>
+  <meta name="description" content="艺术节可以租用共用大巴并为备用服务台配人。决定哪些资源需要提前预订，哪些选择可等到调度员获悉扰动后再做。">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="systems-of-systems" data-lessons="7" data-lesson="7">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index_ZH.html">体系工程与韧性</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">模块 7 / 7</button>
+  <div class="dropdown-menu"><a href="module_01_ZH.html"><span class="dd-n">1</span>谁能保障一趟艺术节行程？<span class="dd-done" data-lesson="1"></span></a><a href="module_02_ZH.html"><span class="dd-n">2</span>两张有效票，一次入场争议<span class="dd-done" data-lesson="2"></span></a><a href="module_03_ZH.html"><span class="dd-n">3</span>何时会错过接驳？<span class="dd-done" data-lesson="3"></span></a><a href="module_04_ZH.html"><span class="dd-n">4</span>队伍移到哪里去了？<span class="dd-done" data-lesson="4"></span></a><a href="module_05_ZH.html"><span class="dd-n">5</span>服务何时算恢复？<span class="dd-done" data-lesson="5"></span></a><a href="module_06_ZH.html"><span class="dd-n">6</span>哪一方先升级？<span class="dd-done" data-lesson="6"></span></a><a href="module_07_ZH.html" class="active"><span class="dd-n">7</span>项目：协商艺术节服务协议<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_ZH.html">联合服务速查表</a><a href="glossary_ZH.html">体系工程术语表</a><a href="mistakes_ZH.html">组织边界上的常见错误</a></div></div><a class="lang-switch" href="module_07_EN.html" hreflang="en">English</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">本页内容</div><nav><a href="#offer"><span class="num">1</span><span class="side-t">与两镇协商</span></a><a href="#plans"><span class="num">2</span><span class="side-t">说明方案如何运作</span></a><a href="#evidence"><span class="num">3</span><span class="side-t">取得各方确认</span></a><a href="#exercises"><span class="num">4</span><span class="side-t">练习</span></a><a href="#quiz"><span class="num">5</span><span class="side-t">自测</span></a></nav>
+  <div class="sidebar-label">参考</div><div class="side-links"><a href="formulas_ZH.html">联合服务速查表</a><a href="glossary_ZH.html">体系工程术语表</a><a href="mistakes_ZH.html">组织边界上的常见错误</a><a href="systems-of-systems-code.zip">全部 Python 代码（ZIP）</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">体系工程与韧性 · 演化与恢复</div>
+  <h1 class="module-title"><span class="title-n">模块 7</span>项目：协商艺术节服务协议</h1>
+  <p class="module-lead">艺术节可以租用共用大巴并为备用服务台配人。决定哪些资源需要提前预订，哪些选择可等到调度员获悉扰动后再做。</p><div class="hero-chips"><span class="chip chip-time">80 分钟</span><span class="chip chip-needs">开始之前 模块 1 至 6 的行程、容量与恢复模型</span></div></div><section class="goals"><h2 class="goals-h">在本模块中，你将</h2><ul><li>制定包含各地区最低保障的总体目标</li><li>区分预先承诺与应变决策</li><li>为每种情形构造可行方案并识别未覆盖的情况</li></ul></section>
+  <div class="content"><span class="section-anchor" id="offer"></span>
+<div class="section-header"><span class="section-num">1</span><h2>与两镇协商</h2></div>
+<p>在之后的一场音乐会中，东镇有 60 人出行，西镇有 40 人。两镇要求总入场至少 90 人，且各镇入场比例至少 80%。因此各自下限是 48 人和 32 人。选择在每种所列情形下都满足三项条件、预订成本最低的方案。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>情形</th>
+<th>东镇座位</th>
+<th>西镇座位</th>
+<th>入口名额</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>正常</td>
+<td>60</td>
+<td>40</td>
+<td>100</td>
+</tr>
+<tr>
+<td>东镇受阻</td>
+<td>35</td>
+<td>40</td>
+<td>100</td>
+</tr>
+<tr>
+<td>西镇受阻</td>
+<td>60</td>
+<td>20</td>
+<td>100</td>
+</tr>
+<tr>
+<td>读票器故障</td>
+<td>60</td>
+<td>40</td>
+<td>70</td>
+</tr>
+</tbody>
+</table></div>
+<p>一辆大巴花四分，可为<strong>一个</strong>镇增加十五个座位。兼容的备用服务台花三分，可增加二十个入口名额。每项至多预订一次。及时的报告允许调度大巴前往任一镇。所有计入的座位均能在开始办理入场前到达。车场和服务台分别确认人员配置。</p>
+<span class="section-anchor" id="plans"></span>
+<div class="section-header"><span class="section-num">2</span><h2>说明方案如何运作</h2></div>
+<div class="box box-compute"><div class="box-label">动手计算<span class="box-title">为每种情形找出调度方案及两镇入场人数</span></div>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="from itertools import product
+
+cases = [(60,40,100),(35,40,100),(60,20,100),(60,40,70)]
+def response(case, coach, desk):
+    e,w,g = case
+    for route in (['-', 'E', 'W'] if coach else ['-']):
+        east = min(60,e+15*(route == 'E'))
+        west = min(40,w+15*(route == 'W'))
+        for x in range(48,east+1):
+            for y in range(32,west+1):
+                if 90 &lt;= x+y &lt;= g+20*desk:
+                    return route,x,y
+    return None
+
+plans = []
+for c,d in product((0,1),repeat=2):
+    replies = [response(s,c,d) for s in cases]
+    print(c,d,replies)
+    if all(replies):
+        plans.append(4*c+3*d)
+assert min(plans) == 7">复制</button></div><pre class="pycode-body"><code><span class="py-kw">from</span> itertools <span class="py-kw">import</span> product
+
+cases = [(<span class="py-num">60</span>,<span class="py-num">40</span>,<span class="py-num">100</span>),(<span class="py-num">35</span>,<span class="py-num">40</span>,<span class="py-num">100</span>),(<span class="py-num">60</span>,<span class="py-num">20</span>,<span class="py-num">100</span>),(<span class="py-num">60</span>,<span class="py-num">40</span>,<span class="py-num">70</span>)]
+<span class="py-kw">def</span> <span class="py-def">response</span>(<span class="py-kw">case</span>, coach, desk):
+    e,w,g = <span class="py-kw">case</span>
+    <span class="py-kw">for</span> route <span class="py-kw">in</span> ([<span class="py-str">'-'</span>, <span class="py-str">'E'</span>, <span class="py-str">'W'</span>] <span class="py-kw">if</span> coach <span class="py-kw">else</span> [<span class="py-str">'-'</span>]):
+        east = <span class="py-bi">min</span>(<span class="py-num">60</span>,e+<span class="py-num">15</span>*(route == <span class="py-str">'E'</span>))
+        west = <span class="py-bi">min</span>(<span class="py-num">40</span>,w+<span class="py-num">15</span>*(route == <span class="py-str">'W'</span>))
+        <span class="py-kw">for</span> x <span class="py-kw">in</span> <span class="py-bi">range</span>(<span class="py-num">48</span>,east+<span class="py-num">1</span>):
+            <span class="py-kw">for</span> y <span class="py-kw">in</span> <span class="py-bi">range</span>(<span class="py-num">32</span>,west+<span class="py-num">1</span>):
+                <span class="py-kw">if</span> <span class="py-num">90</span> &lt;= x+y &lt;= g+<span class="py-num">20</span>*desk:
+                    <span class="py-kw">return</span> route,x,y
+    <span class="py-kw">return</span> <span class="py-kw">None</span>
+
+plans = []
+<span class="py-kw">for</span> c,d <span class="py-kw">in</span> <span class="py-fn">product</span>((<span class="py-num">0</span>,<span class="py-num">1</span>),repeat=<span class="py-num">2</span>):
+    replies = [<span class="py-fn">response</span>(s,c,d) <span class="py-kw">for</span> s <span class="py-kw">in</span> cases]
+    <span class="py-bi">print</span>(c,d,replies)
+    <span class="py-kw">if</span> <span class="py-bi">all</span>(replies):
+        plans.<span class="py-fn">append</span>(<span class="py-num">4</span>*c+<span class="py-num">3</span>*d)
+<span class="py-kw">assert</span> <span class="py-bi">min</span>(plans) == <span class="py-num">7</span></code></pre></div>
+<div class="pyout"><div class="pyout-bar">输出</div><pre class="pyout-body"><code>0 0 [('-', 50, 40), None, None, None]
+0 1 [('-', 50, 40), None, None, ('-', 50, 40)]
+1 0 [('-', 50, 40), ('E', 50, 40), ('W', 55, 35), None]
+1 1 [('-', 50, 40), ('E', 50, 40), ('W', 55, 35), ('-', 50, 40)]</code></pre></div>
+<p>搜索找到首个充分分配即停止。实际运行可以继续使用富余座位。没有备用服务台时，故障将入场限制在 70 人。没有大巴时，两个镇都有可能低于各自下限。即使两项资源都有，固定大巴目的地也会在一种扰动下失败。</p>
+</div>
+<span class="section-anchor" id="evidence"></span>
+<div class="section-header"><span class="section-num">3</span><h2>取得各方确认</h2></div>
+<p>提交预订清单、各情形应对措施、计时演练支持的最迟调度通知时刻以及大巴改派权限。请服务台演示两个版本的验票。安排一次报告晚到的联合演练，并将下一次时刻表变更设为复核触发条件。注明协议未覆盖的结果。</p>
+<span class="section-anchor" id="exercises"></span>
+<div class="section-header"><span class="section-num">4</span><h2>练习</h2></div>
+<div class="exercise" id="ex-7-1"><div class="ex-label"><span class="ex-num">练习 7.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">只看总量</span></div>
+<p>东镇 60 人、西镇 30 人能否通过？</p>
+<details class="solution"><summary>查看解答<span class="chk" title="课程测试脚本已验证本框中的一项计算">&#10003; 已检验</span></summary><div class="details-body">
+<p>总数是 90，但西镇至少要 32 人，不符合协议。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-7-2"><div class="ex-label"><span class="ex-num">练习 7.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">两处同时受损</span></div>
+<p>检验表外情形，东镇 35 个座位、西镇 20 个座位、入口 100 个名额。</p>
+<details class="solution"><summary>查看解答</summary><div class="details-body">
+<p>即使有大巴，也只有 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>35</mn><mo>+</mo><mn>20</mn><mo>+</mo><mn>15</mn><mo>=</mo><mn>70</mn></mrow><annotation encoding="application/x-tex">35+20+15=70</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">35</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">20</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">15</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">70</span></span></span></span> 人能出行。增加入口容量没有帮助。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-7-3"><div class="ex-label"><span class="ex-num">练习 7.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">信息未到</span></div>
+<p>报告现在要到发车后才送达。论证的哪部分失效？</p>
+<details class="solution"><summary>查看解答</summary><div class="details-body">
+<p>原方案针对各个已观察情形采用不同调度。现在一次调度要覆盖无法区分的情形。派去东镇则西镇受阻时只剩 20 个座位，派去西镇则东镇受阻时只剩 35 个座位。</p>
+</div></details>
+</div>
+<span class="section-anchor" id="quiz"></span>
+<div class="section-header"><span class="section-num">5</span><h2>自测</h2></div>
+<div class="quiz" data-n="3">
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">1</span><div>收到报告之前什么已经固定？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">哪种扰动发生</button></li><li><button type="button" class="quiz-opt" data-i="1">资源预订</button></li><li><button type="button" class="quiz-opt" data-i="2">哪个镇需要大巴</button></li></ol><div class="quiz-expl" hidden>调度可根据及时报告决定。</div></div>
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">2</span><div>为什么测试服务台的消息版本？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">只有可用名额才能计入方案。</button></li><li><button type="button" class="quiz-opt" data-i="1">测试能产生大巴座位。</button></li><li><button type="button" class="quiz-opt" data-i="2">服务台控制天气。</button></li></ol><div class="quiz-expl" hidden>互操作性是容量假设的基础。</div></div>
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">3</span><div>搜索证明了什么？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">保证应付所有可能扰动</button></li><li><button type="button" class="quiz-opt" data-i="1">未来成功概率</button></li><li><button type="button" class="quiz-opt" data-i="2">假设成立时对每个所列情形都可行</button></li></ol><div class="quiz-expl" hidden>结论受情形清单限制。</div></div>
+<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">重新作答</button></div></div>
+</div><section class="done-box" data-lesson="7"><div class="done-q">学完这个模块了吗？</div><button type="button" class="done-btn" data-yes="已完成" data-no="标记为已完成" data-undo="标记为未完成">标记为已完成</button><div class="done-progress" data-label="已完成 {d} / {n} 个模块"></div></section><nav class="module-nav"><a class="mnav prev" href="module_06_ZH.html"><span class="mnav-label">上一模块</span><span class="mnav-title">哪一方先升级？</span></a>
+  </nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">教程</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

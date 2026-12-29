@@ -1,0 +1,126 @@
+<!doctype html>
+  <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>修理只需两小时，为什么等了一整天？ · 运行与全生命周期保障</title>
+  <meta name="description" content="技术员有空，故障播放器也在等修，所需零件却要五小时后才到。比较两种安排维修工位的规则。">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="lifecycle-support" data-lessons="7" data-lesson="4">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index_ZH.html">运行与全生命周期保障</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">模块 4 / 7</button>
+  <div class="dropdown-menu"><a href="module_01_ZH.html"><span class="dd-n">1</span>博物馆能接管这批设备吗？<span class="dd-done" data-lesson="1"></span></a><a href="module_02_ZH.html"><span class="dd-n">2</span>高可用度会掩盖未满足的需求吗？<span class="dd-done" data-lesson="2"></span></a><a href="module_03_ZH.html"><span class="dd-n">3</span>仓库该备多少件备件？<span class="dd-done" data-lesson="3"></span></a><a href="module_04_ZH.html" class="active"><span class="dd-n">4</span>修理只需两小时，为什么等了一整天？<span class="dd-done" data-lesson="4"></span></a><a href="module_05_ZH.html"><span class="dd-n">5</span>按龄更换还是等到故障？<span class="dd-done" data-lesson="5"></span></a><a href="module_06_ZH.html"><span class="dd-n">6</span>何时可以让旧播放器退役？<span class="dd-done" data-lesson="6"></span></a><a href="module_07_ZH.html"><span class="dd-n">7</span>项目：保障展览持续开放<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_ZH.html">运行与保障速查表</a><a href="glossary_ZH.html">保障术语表</a><a href="mistakes_ZH.html">保障计划容易出错的地方</a></div></div><a class="lang-switch" href="module_04_EN.html" hreflang="en">English</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">本页内容</div><nav><a href="#clock"><span class="num">1</span><span class="side-t">计的是哪段时间？</span></a><a href="#bench"><span class="num">2</span><span class="side-t">后来者能否先修？</span></a><a href="#area"><span class="num">3</span><span class="side-t">从两个方向读记录</span></a><a href="#exercises"><span class="num">4</span><span class="side-t">练习</span></a><a href="#quiz"><span class="num">5</span><span class="side-t">自测</span></a></nav>
+  <div class="sidebar-label">参考</div><div class="side-links"><a href="formulas_ZH.html">运行与保障速查表</a><a href="glossary_ZH.html">保障术语表</a><a href="mistakes_ZH.html">保障计划容易出错的地方</a><a href="lifecycle-support-code.zip">全部 Python 代码（ZIP）</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">运行与全生命周期保障 · 设备使用与保障</div>
+  <h1 class="module-title"><span class="title-n">模块 4</span>修理只需两小时，为什么等了一整天？</h1>
+  <p class="module-lead">技术员有空，故障播放器也在等修，所需零件却要五小时后才到。比较两种安排维修工位的规则。</p><div class="hero-chips"><span class="chip chip-time">55 分钟</span><span class="chip chip-needs">开始之前 时间区间与模块 3 的补货实例</span></div></div><section class="goals"><h2 class="goals-h">在本模块中，你将</h2><ul><li>区分实际维修工时与周转时间</li><li>根据可开工时间和优先规则安排进度</li><li>用维修记录核对停用设备数量</li></ul></section>
+  <div class="content"><span class="section-anchor" id="clock"></span>
+<div class="section-header"><span class="section-num">1</span><h2>计的是哪段时间？</h2></div>
+<p>将设备撤出服务时开始计算周转时间，通过返用测试、可再次借出时停止。期间可能涉及诊断、运输、等备件、等技术员和实际操作。若技术员忙碌的同时零件正在运输，两种等待时长相加可能重复计算同一小时。</p>
+<p>下表时间均以开馆为零点，单位为小时。一名技术员开工后连续工作到完成返用测试。各项任务需要各自的零件，其他延迟均为零。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>设备</th>
+<th>撤出时刻</th>
+<th>备件就绪时刻</th>
+<th>工时</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A</td>
+<td>0</td>
+<td>5</td>
+<td>2</td>
+</tr>
+<tr>
+<td>B</td>
+<td>1</td>
+<td>1</td>
+<td>2</td>
+</tr>
+<tr>
+<td>C</td>
+<td>2</td>
+<td>2</td>
+<td>3</td>
+</tr>
+</tbody>
+</table></div>
+<span class="section-anchor" id="bench"></span>
+<div class="section-header"><span class="section-num">2</span><h2>后来者能否先修？</h2></div>
+<p>严格遵守到达顺序会使工位闲置到第 5 小时。另一种规则是，技术员一有空，就从可开工的任务中选择最早到达的。第 1 小时只有 B 就绪，第 3 小时可以开始修 C。看看规则改变后谁吃了亏。</p>
+<div class="box box-compute"><div class="box-label">动手计算<span class="box-title">重放两种顺序，计入工位外的时间</span></div>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="jobs = {'A':(0,5,2),'B':(1,1,2),'C':(2,2,3)}
+def schedule(order):
+    free = 0
+    span = {}
+    for unit in order:
+        a, part, work = jobs[unit]
+        free = max(a,part,free) + work
+        span[unit] = (a,free)
+    area = sum(sum(a &lt;= t &lt; f for a,f in span.values())
+               for t in range(12))
+    assert free &lt;= 12
+    assert area == sum(f-a for a,f in span.values())
+    print(order, span, area)
+
+schedule('ABC')
+schedule('BCA')">复制</button></div><pre class="pycode-body"><code>jobs = {<span class="py-str">'A'</span>:(<span class="py-num">0</span>,<span class="py-num">5</span>,<span class="py-num">2</span>),<span class="py-str">'B'</span>:(<span class="py-num">1</span>,<span class="py-num">1</span>,<span class="py-num">2</span>),<span class="py-str">'C'</span>:(<span class="py-num">2</span>,<span class="py-num">2</span>,<span class="py-num">3</span>)}
+<span class="py-kw">def</span> <span class="py-def">schedule</span>(order):
+    free = <span class="py-num">0</span>
+    span = {}
+    <span class="py-kw">for</span> unit <span class="py-kw">in</span> order:
+        a, part, work = jobs[unit]
+        free = <span class="py-bi">max</span>(a,part,free) + work
+        span[unit] = (a,free)
+    area = <span class="py-bi">sum</span>(<span class="py-bi">sum</span>(a &lt;= t &lt; f <span class="py-kw">for</span> a,f <span class="py-kw">in</span> span.<span class="py-fn">values</span>())
+               <span class="py-kw">for</span> t <span class="py-kw">in</span> <span class="py-bi">range</span>(<span class="py-num">12</span>))
+    <span class="py-kw">assert</span> free &lt;= <span class="py-num">12</span>
+    <span class="py-kw">assert</span> area == <span class="py-bi">sum</span>(f-a <span class="py-kw">for</span> a,f <span class="py-kw">in</span> span.<span class="py-fn">values</span>())
+    <span class="py-bi">print</span>(order, span, area)
+
+<span class="py-fn">schedule</span>(<span class="py-str">'ABC'</span>)
+<span class="py-fn">schedule</span>(<span class="py-str">'BCA'</span>)</code></pre></div>
+<div class="pyout"><div class="pyout-bar">输出</div><pre class="pyout-body"><code>ABC {'A': (0, 7), 'B': (1, 9), 'C': (2, 12)} 25
+BCA {'B': (1, 3), 'C': (2, 6), 'A': (0, 8)} 14</code></pre></div>
+<p>第二种规则下 A 晚一小时返用，总停用量从 25 台时减至 14 台时。两种方案技术员都工作七小时。若合同对单台周转时间有限制，选择可能反过来。</p>
+</div>
+<span class="section-anchor" id="area"></span>
+<div class="section-header"><span class="section-num">3</span><h2>从两个方向读记录</h2></div>
+<p>每台设备画一行，停用一小时就标一个格。按行相加得到各台周转时间，按列相加得到各小时停用台数。两者统计同一批格子。总和除以十二得到时间平均停用台数。在这份起止都无遗留任务的记录中，它也等于每小时完成量乘以平均周转时间。</p>
+<span class="section-anchor" id="exercises"></span>
+<div class="section-header"><span class="section-num">4</span><h2>练习</h2></div>
+<div class="exercise" id="ex-4-1"><div class="ex-label"><span class="ex-num">练习 4.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">C 的开工时刻</span></div>
+<p>按到达顺序，C 何时能开工？</p>
+<details class="solution"><summary>查看解答<span class="chk" title="课程测试脚本已验证本框中的一项计算">&#10003; 已检验</span></summary><div class="details-body">
+<p>第 9 小时。A 在第 7 小时返用，B 又用了两小时。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-4-2"><div class="ex-label"><span class="ex-num">练习 4.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">平均停用台数</span></div>
+<p>计算第二种安排下的时间平均值。</p>
+<details class="solution"><summary>查看解答</summary><div class="details-body">
+<p>为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>14</mn><mi mathvariant="normal">/</mi><mn>12</mn><mo>=</mo><mn>7</mn><mi mathvariant="normal">/</mi><mn>6</mn></mrow><annotation encoding="application/x-tex">14/12=7/6</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">14/12</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">7/6</span></span></span></span> 台。每小时完成 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3</mn><mi mathvariant="normal">/</mi><mn>12</mn></mrow><annotation encoding="application/x-tex">3/12</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">3/12</span></span></span></span> 台，平均周转时间为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>14</mn><mi mathvariant="normal">/</mi><mn>3</mn></mrow><annotation encoding="application/x-tex">14/3</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">14/3</span></span></span></span> 小时，两者乘积相符。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-4-3"><div class="ex-label"><span class="ex-num">练习 4.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">提前结束记录</span></div>
+<p>第一种安排在第 5 小时时刻结束观察，尚无完工。只统计完工任务会漏掉什么？</p>
+<details class="solution"><summary>查看解答</summary><div class="details-body">
+<p>漏掉全部 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>5</mn><mo>+</mo><mn>4</mn><mo>+</mo><mn>3</mn><mo>=</mo><mn>12</mn></mrow><annotation encoding="application/x-tex">5+4+3=12</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">5</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">4</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">3</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">12</span></span></span></span> 台时。应将每次停用区间裁到观察窗口内，包括未完工任务。</p>
+</div></details>
+</div>
+<span class="section-anchor" id="quiz"></span>
+<div class="section-header"><span class="section-num">5</span><h2>自测</h2></div>
+<div class="quiz" data-n="3">
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">1</span><div>本例何时停止计时？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">初次诊断时</button></li><li><button type="button" class="quiz-opt" data-i="1">设备可供借出时</button></li><li><button type="button" class="quiz-opt" data-i="2">备件到达时</button></li></ol><div class="quiz-expl" hidden>计时涵盖设备的测试。</div></div>
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">2</span><div>第二种安排中哪项任务等待更久？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">A</button></li><li><button type="button" class="quiz-opt" data-i="1">B</button></li><li><button type="button" class="quiz-opt" data-i="2">C</button></li></ol><div class="quiz-expl" hidden>A 就绪时，C 尚未修完。</div></div>
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">3</span><div>停用台数曲线下的面积表示什么？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">用掉的零件数</button></li><li><button type="button" class="quiz-opt" data-i="1">技术员人数</button></li><li><button type="button" class="quiz-opt" data-i="2">损失的台时</button></li></ol><div class="quiz-expl" hidden>每小时的贡献是该小时停用台数。</div></div>
+<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">重新作答</button></div></div>
+</div><section class="done-box" data-lesson="4"><div class="done-q">学完这个模块了吗？</div><button type="button" class="done-btn" data-yes="已完成" data-no="标记为已完成" data-undo="标记为未完成">标记为已完成</button><div class="done-progress" data-label="已完成 {d} / {n} 个模块"></div></section><nav class="module-nav"><a class="mnav prev" href="module_03_ZH.html"><span class="mnav-label">上一模块</span><span class="mnav-title">仓库该备多少件备件？</span></a>
+  <a class="mnav next" href="module_05_ZH.html"><span class="mnav-label">下一模块</span><span class="mnav-title">按龄更换还是等到故障？</span></a></nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">教程</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

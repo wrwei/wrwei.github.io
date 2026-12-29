@@ -1,0 +1,132 @@
+<!doctype html>
+  <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Which designs deserve a comparison? · Engineering Decisions and Trade Studies</title>
+  <meta name="description" content="A campus print room needs a collection point. Decide which combinations can serve the same mission before asking which is best.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="decision-analysis" data-lessons="7" data-lesson="1">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index.html">Engineering Decisions and Trade Studies</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">Module 1 of 7</button>
+  <div class="dropdown-menu"><a href="module_01_EN.html" class="active"><span class="dd-n">1</span>Which designs deserve a comparison?<span class="dd-done" data-lesson="1"></span></a><a href="module_02_EN.html"><span class="dd-n">2</span>Put costs on one date<span class="dd-done" data-lesson="2"></span></a><a href="module_03_EN.html"><span class="dd-n">3</span>How much is another hour worth?<span class="dd-done" data-lesson="3"></span></a><a href="module_04_EN.html"><span class="dd-n">4</span>When does the ranking change?<span class="dd-done" data-lesson="4"></span></a><a href="module_05_EN.html"><span class="dd-n">5</span>Choose before demand is known<span class="dd-done" data-lesson="5"></span></a><a href="module_06_EN.html"><span class="dd-n">6</span>Is the timetable pilot worth running?<span class="dd-done" data-lesson="6"></span></a><a href="module_07_EN.html"><span class="dd-n">7</span>Project — sign a conditional recommendation<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_EN.html">Trade study reference sheet</a><a href="glossary_EN.html">Decision glossary</a><a href="mistakes_EN.html">Common trade study mistakes</a></div></div><a class="lang-switch" href="module_01_ZH.html" hreflang="zh-CN">中文</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">On this page</div><nav><a href="#frame"><span class="num">1</span><span class="side-t">Write a decision statement</span></a><a href="#generate"><span class="num">2</span><span class="side-t">Combine ways of doing the work</span></a><a href="#screen"><span class="num">3</span><span class="side-t">Keep the rejected rows</span></a><a href="#exercises"><span class="num">4</span><span class="side-t">Exercises</span></a><a href="#quiz"><span class="num">5</span><span class="side-t">Check yourself</span></a></nav>
+  <div class="sidebar-label">Reference</div><div class="side-links"><a href="formulas_EN.html">Trade study reference sheet</a><a href="glossary_EN.html">Decision glossary</a><a href="mistakes_EN.html">Common trade study mistakes</a><a href="decision-analysis-code.zip">Python examples (ZIP)</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">Engineering Decisions and Trade Studies · Feasible designs and whole-life cost</div>
+  <h1 class="module-title"><span class="title-n">Module 1</span>Which designs deserve a comparison?</h1>
+  <p class="module-lead">A campus print room needs a collection point. Decide which combinations can serve the same mission before asking which is best.</p><div class="hero-chips"><span class="chip chip-time">45 min</span><span class="chip chip-needs">You need Ratios, inequalities and Python loops</span></div></div><section class="goals"><h2 class="goals-h">In this module you will</h2><ul><li>Separate constraints from preferences</li><li>Generate alternatives by combining functions</li><li>Record a reason for each exclusion</li></ul></section>
+  <div class="content"><span class="section-anchor" id="frame"></span>
+<div class="section-header"><span class="section-num">1</span><h2>Write a decision statement</h2></div>
+<p>The print manager has one room for two years. Choose how students will collect sealed packs before placing the fit-out order. Printing and payment stay upstream. Count floor space for circulation and storage inside the room. Count staff time for loading as well as handover. A locker moves work from students’ visits to staff loading rounds. Excluding those rounds would quietly favour automation.</p>
+<p>The room must fit within 12 square metres and release at least 100 packs over the agreed test day. A pack counts once at collection. The test fixes pack sizes, collection pattern and staffing. Students also want longer daily access. Extra hours may justify extra expense, but cannot make a room larger. See <a href="../requirements-engineering/index.html">Requirements Engineering</a> for ways to specify test conditions.</p>
+<span class="section-anchor" id="generate"></span>
+<div class="section-header"><span class="section-num">2</span><h2>Combine ways of doing the work</h2></div>
+<p>List ways to <strong>store</strong> packs (shelf, compartments) and <strong>release</strong> them (clerk, code). An open shelf with a code on the entrance door still exposes other people’s packs, so reject that pairing at design review. Include a split service with staffed oversize collection and coded compartments for standard packs. Its capacity comes from a trial of the combined service. Both routes share loading staff.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Design</th>
+<th>Packs</th>
+<th>Area in square metres</th>
+<th>Hours</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>R</td>
+<td>Existing desk</td>
+<td>84</td>
+<td>8</td>
+<td>8</td>
+</tr>
+<tr>
+<td>A</td>
+<td>Extended desk</td>
+<td>100</td>
+<td>10</td>
+<td>10</td>
+</tr>
+<tr>
+<td>B</td>
+<td>Full locker bank</td>
+<td>120</td>
+<td>12</td>
+<td>18</td>
+</tr>
+<tr>
+<td>C</td>
+<td>Split service</td>
+<td>110</td>
+<td>11</td>
+<td>14</td>
+</tr>
+<tr>
+<td>D</td>
+<td>Staffed compartments</td>
+<td>105</td>
+<td>12</td>
+<td>12</td>
+</tr>
+<tr>
+<td>E</td>
+<td>Two banks</td>
+<td>160</td>
+<td>16</td>
+<td>18</td>
+</tr>
+</tbody>
+</table></div>
+<span class="section-anchor" id="screen"></span>
+<div class="section-header"><span class="section-num">3</span><h2>Keep the rejected rows</h2></div>
+<div class="box box-compute"><div class="box-label">Compute it<span class="box-title">Report signed margins</span></div>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="designs = {'R': (84, 8), 'A': (100, 10), 'B': (120, 12),
+           'C': (110, 11), 'D': (105, 12), 'E': (160, 16)}
+for name, (packs, area) in designs.items():
+    margins = (packs - 100, 12 - area)
+    print(name, margins, all(m &gt;= 0 for m in margins))">Copy</button></div><pre class="pycode-body"><code>designs = {<span class="py-str">'R'</span>: (<span class="py-num">84</span>, <span class="py-num">8</span>), <span class="py-str">'A'</span>: (<span class="py-num">100</span>, <span class="py-num">10</span>), <span class="py-str">'B'</span>: (<span class="py-num">120</span>, <span class="py-num">12</span>),
+           <span class="py-str">'C'</span>: (<span class="py-num">110</span>, <span class="py-num">11</span>), <span class="py-str">'D'</span>: (<span class="py-num">105</span>, <span class="py-num">12</span>), <span class="py-str">'E'</span>: (<span class="py-num">160</span>, <span class="py-num">16</span>)}
+<span class="py-kw">for</span> name, (packs, area) <span class="py-kw">in</span> designs.<span class="py-fn">items</span>():
+    margins = (packs - <span class="py-num">100</span>, <span class="py-num">12</span> - area)
+    <span class="py-bi">print</span>(name, margins, <span class="py-bi">all</span>(m &gt;= <span class="py-num">0</span> <span class="py-kw">for</span> m <span class="py-kw">in</span> margins))</code></pre></div>
+<div class="pyout"><div class="pyout-bar">Output</div><pre class="pyout-body"><code>R (-16, 4) False
+A (0, 2) True
+B (20, 0) True
+C (10, 1) True
+D (5, 0) True
+E (60, -4) False</code></pre></div>
+<p>Each margin is positive on the acceptable side. Preserve the units. Adding spare packs to a deficit in square metres has no meaning. A zero margin passes the rule but warrants checking how the quantity was measured. For a missing trial result, mark the design pending and name the evidence needed to admit it.</p>
+</div>
+<span class="section-anchor" id="exercises"></span>
+<div class="section-header"><span class="section-num">4</span><h2>Exercises</h2></div>
+<div class="exercise" id="ex-1-1"><div class="ex-label"><span class="ex-num">Exercise 1.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">Read a margin</span></div>
+<p>What prevents E from passing?</p>
+<details class="solution"><summary>Show solution<span class="chk" title="The course test script verified a calculation in this box">&#10003; Checked</span></summary><div class="details-body">
+<p>It exceeds the area limit by <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>16</mn><mo>−</mo><mn>12</mn><mo>=</mo><mn>4</mn></mrow><annotation encoding="application/x-tex">16-12=4</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">16</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">12</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">4</span></span></span></span> square metres even with 60 spare collections.</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-1-2"><div class="ex-label"><span class="ex-num">Exercise 1.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">Allow for measurement error</span></div>
+<p>A survey may have understated each area by up to 0.4 square metres. Which accepted designs are guaranteed to fit?</p>
+<details class="solution"><summary>Show solution<span class="chk" title="The course test script verified a calculation in this box">&#10003; Checked</span></summary><div class="details-body">
+<p>Test the upper ends. A and C reach at most 10.4 and 11.4. B and D may need 12.4, so measure again before treating them as feasible.</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-1-3"><div class="ex-label"><span class="ex-num">Exercise 1.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">Challenge the test</span></div>
+<p>A hybrid trial collects 20 large and 90 standard packs. A revised day requires 30 large and 70 standard. Can the total alone certify C? Design a discriminating test.</p>
+<details class="solution"><summary>Show solution</summary><div class="details-body">
+<p>The large-pack desk may stop at 20 even with spare compartments. Replay the revised mix at the agreed arrival times with shared loaders. Check both class counts and log any missed collection.</p>
+</div></details>
+</div>
+<span class="section-anchor" id="quiz"></span>
+<div class="section-header"><span class="section-num">5</span><h2>Check yourself</h2></div>
+<div class="quiz" data-n="3">
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">1</span><div>Which quantity is a preference here?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">Maximum permitted area</button></li><li><button type="button" class="quiz-opt" data-i="1">Daily access hours</button></li><li><button type="button" class="quiz-opt" data-i="2">Minimum acceptable output</button></li></ol><div class="quiz-expl" hidden>Longer access can be traded against cost.</div></div>
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">2</span><div>Which design just meets the throughput rule?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">A</button></li><li><button type="button" class="quiz-opt" data-i="1">R</button></li><li><button type="button" class="quiz-opt" data-i="2">C</button></li></ol><div class="quiz-expl" hidden>Equality is acceptable at 100.</div></div>
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">3</span><div>Why keep R in the record?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">It must win if cheapest.</button></li><li><button type="button" class="quiz-opt" data-i="1">It passes both rules.</button></li><li><button type="button" class="quiz-opt" data-i="2">It exposes the gap in the existing service.</button></li></ol><div class="quiz-expl" hidden>The baseline falls short by 16 packs.</div></div>
+<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">Try again</button></div></div>
+</div><section class="done-box" data-lesson="1"><div class="done-q">Finished this module?</div><button type="button" class="done-btn" data-yes="Done" data-no="Mark as done" data-undo="Mark as not done">Mark as done</button><div class="done-progress" data-label="{d} of {n} modules done"></div></section><nav class="module-nav"><a class="mnav prev" href="index.html"><span class="mnav-label">All modules</span><span class="mnav-title">Engineering Decisions and Trade Studies</span></a>
+  <a class="mnav next" href="module_02_EN.html"><span class="mnav-label">Next</span><span class="mnav-title">Put costs on one date</span></a></nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">Tutorials</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

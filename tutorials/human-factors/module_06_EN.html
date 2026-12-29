@@ -1,0 +1,86 @@
+<!doctype html>
+  <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Did the redesign help? · Human Factors Engineering</title>
+  <meta name="description" content="A new screen looks faster. The team timed only successful returns and always tested the new layout second. Design a comparison that can reveal both problems.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="human-factors" data-lessons="7" data-lesson="6">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index.html">Human Factors Engineering</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">Module 6 of 7</button>
+  <div class="dropdown-menu"><a href="module_01_EN.html"><span class="dd-n">1</span>What counts as a successful return?<span class="dd-done" data-lesson="1"></span></a><a href="module_02_EN.html"><span class="dd-n">2</span>Who should handle an exception?<span class="dd-done" data-lesson="2"></span></a><a href="module_03_EN.html"><span class="dd-n">3</span>When should a warning interrupt?<span class="dd-done" data-lesson="3"></span></a><a href="module_04_EN.html"><span class="dd-n">4</span>Can a visitor tell what happened?<span class="dd-done" data-lesson="4"></span></a><a href="module_05_EN.html"><span class="dd-n">5</span>Can the same person complete every step?<span class="dd-done" data-lesson="5"></span></a><a href="module_06_EN.html" class="active"><span class="dd-n">6</span>Did the redesign help?<span class="dd-done" data-lesson="6"></span></a><a href="module_07_EN.html"><span class="dd-n">7</span>Project — decide whether to open the kiosk<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_EN.html">Human factors reference sheet</a><a href="glossary_EN.html">Human factors glossary</a><a href="mistakes_EN.html">Common human factors mistakes</a></div></div><a class="lang-switch" href="module_06_ZH.html" hreflang="zh-CN">中文</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">On this page</div><nav><a href="#design"><span class="num">1</span><span class="side-t">Give each person both designs</span></a><a href="#pairs"><span class="num">2</span><span class="side-t">Compare like with like</span></a><a href="#interpret"><span class="num">3</span><span class="side-t">Look at the order labels</span></a><a href="#exercises"><span class="num">4</span><span class="side-t">Exercises</span></a><a href="#quiz"><span class="num">5</span><span class="side-t">Check yourself</span></a></nav>
+  <div class="sidebar-label">Reference</div><div class="side-links"><a href="formulas_EN.html">Human factors reference sheet</a><a href="glossary_EN.html">Human factors glossary</a><a href="mistakes_EN.html">Common human factors mistakes</a><a href="human-factors-code.zip">Python examples (ZIP)</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">Human Factors Engineering · Evidence for a design</div>
+  <h1 class="module-title"><span class="title-n">Module 6</span>Did the redesign help?</h1>
+  <p class="module-lead">A new screen looks faster. The team timed only successful returns and always tested the new layout second. Design a comparison that can reveal both problems.</p><div class="hero-chips"><span class="chip chip-time">60 min</span><span class="chip chip-needs">You need Paired observations, medians and simple experiments</span></div></div><section class="goals"><h2 class="goals-h">In this module you will</h2><ul><li>Separate effectiveness from time on successful tasks</li><li>Preserve pairing and balance presentation order</li><li>Limit a conclusion to the conditions tested</li></ul></section>
+  <div class="content"><span class="section-anchor" id="design"></span>
+<div class="section-header"><span class="section-num">1</span><h2>Give each person both designs</h2></div>
+<p>Let A be the old interface and B the redesign. Define success in advance as completing the correct return and reporting its status unaided within 60 seconds. Time starts at the first instruction and stops at the status report. Keep failures in the success denominator. Mark their completion times as missing. A timeout is evidence that completion was not observed by the deadline.</p>
+<p>Using each person as their own comparison reduces variation due to previous experience. It also introduces learning and fatigue. Randomly assign half to AB and half to BA, using comparable books and the same prompts. This <strong>counterbalancing</strong> lets us inspect order effects. It cannot remove every carry-over effect.</p>
+<span class="section-anchor" id="pairs"></span>
+<div class="section-header"><span class="section-num">2</span><h2>Compare like with like</h2></div>
+<p>Each row lists order, time on A and time on B, even for someone who saw B first. A negative difference <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>B</mi><mo>−</mo><mi>A</mi></mrow><annotation encoding="application/x-tex">B-A</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7667em;vertical-align:-0.0833em;"></span><span class="mord mathnormal" style="margin-right:0.0502em;">B</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal">A</span></span></span></span> favours B for time. A completed pair contributes one difference.</p>
+<div class="box box-compute"><div class="box-label">Compute it<span class="box-title">Separate changes of outcome from changes of time</span></div>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="from statistics import median
+
+rows = [('AB',40,28), ('AB',39,31), ('AB',None,42),
+        ('BA',30,33), ('BA',33,34), ('BA',29,None)]
+for col in (1,2):
+    values = [row[col] for row in rows if row[col] is not None]
+    print(col, len(values), 'of', len(rows), median(values))
+paired = [(o,b-a) for o,a,b in rows if None not in (a,b)]
+print(paired)
+print(median(d for _,d in paired))">Copy</button></div><pre class="pycode-body"><code><span class="py-kw">from</span> statistics <span class="py-kw">import</span> median
+
+rows = [(<span class="py-str">'AB'</span>,<span class="py-num">40</span>,<span class="py-num">28</span>), (<span class="py-str">'AB'</span>,<span class="py-num">39</span>,<span class="py-num">31</span>), (<span class="py-str">'AB'</span>,<span class="py-kw">None</span>,<span class="py-num">42</span>),
+        (<span class="py-str">'BA'</span>,<span class="py-num">30</span>,<span class="py-num">33</span>), (<span class="py-str">'BA'</span>,<span class="py-num">33</span>,<span class="py-num">34</span>), (<span class="py-str">'BA'</span>,<span class="py-num">29</span>,<span class="py-kw">None</span>)]
+<span class="py-kw">for</span> col <span class="py-kw">in</span> (<span class="py-num">1</span>,<span class="py-num">2</span>):
+    values = [row[col] <span class="py-kw">for</span> row <span class="py-kw">in</span> rows <span class="py-kw">if</span> row[col] <span class="py-kw">is</span> <span class="py-kw">not</span> <span class="py-kw">None</span>]
+    <span class="py-bi">print</span>(col, <span class="py-bi">len</span>(values), <span class="py-str">'of'</span>, <span class="py-bi">len</span>(rows), <span class="py-fn">median</span>(values))
+paired = [(o,b-a) <span class="py-kw">for</span> o,a,b <span class="py-kw">in</span> rows <span class="py-kw">if</span> <span class="py-kw">None</span> <span class="py-kw">not</span> <span class="py-kw">in</span> (a,b)]
+<span class="py-bi">print</span>(paired)
+<span class="py-bi">print</span>(<span class="py-fn">median</span>(d <span class="py-kw">for</span> _,d <span class="py-kw">in</span> paired))</code></pre></div>
+<div class="pyout"><div class="pyout-bar">Output</div><pre class="pyout-body"><code>1 5 of 6 33
+2 5 of 6 33
+[('AB', -12), ('AB', -8), ('BA', 3), ('BA', 1)]
+-3.5</code></pre></div>
+<p>Each layout succeeds five times. One person improves from failure to success and another loses a success. The medians of successful times are 33 and 33, yet the median of the four differences is <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">(</mo><mo>−</mo><mn>8</mn><mo>+</mo><mn>1</mn><mo stretchy="false">)</mo><mi mathvariant="normal">/</mi><mn>2</mn><mo>=</mo><mo>−</mo><mn>3.5</mn></mrow><annotation encoding="application/x-tex">(-8+1)/2=-3.5</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord">−</span><span class="mord">8</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">1</span><span class="mclose">)</span><span class="mord">/2</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">−</span><span class="mord">3.5</span></span></span></span> seconds. Taking a difference of medians and taking the median of paired differences answer different questions.</p>
+</div>
+<span class="section-anchor" id="interpret"></span>
+<div class="section-header"><span class="section-num">3</span><h2>Look at the order labels</h2></div>
+<p>In both complete AB pairs B wins. In both complete BA pairs A wins. A second-attempt advantage could explain the signs. Inspect the failed trials, recruit across relevant experience levels and repeat with fresh tasks. For a large learning effect, compare independent groups on their first attempt. Seek consent and use synthetic accounts.</p>
+<span class="section-anchor" id="exercises"></span>
+<div class="section-header"><span class="section-num">4</span><h2>Exercises</h2></div>
+<div class="exercise" id="ex-6-1"><div class="ex-label"><span class="ex-num">Exercise 6.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">Recover the differences</span></div>
+<p>List the four paired differences in sorted order.</p>
+<details class="solution"><summary>Show solution<span class="chk" title="The course test script verified a calculation in this box">&#10003; Checked</span></summary><div class="details-body">
+<p>They are <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>−</mo><mn>12</mn><mo separator="true">,</mo><mo>−</mo><mn>8</mn><mo separator="true">,</mo><mn>1</mn><mo separator="true">,</mo><mn>3</mn><mo lspace="0em" rspace="0em"><mtext>.</mtext></mo></mrow><annotation encoding="application/x-tex">-12,-8,1,3\mathclose{\text{.}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8389em;vertical-align:-0.1944em;"></span><span class="mord">−</span><span class="mord">12</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">−</span><span class="mord">8</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">1</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">3</span><span class="mclose"><span class="mord text"><span class="mord">.</span></span></span></span></span></span> Neither failure gives a measured difference.</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-6-2"><div class="ex-label"><span class="ex-num">Exercise 6.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">Replace missing data?</span></div>
+<p>Could the team set both missing times to 60 seconds?</p>
+<details class="solution"><summary>Show solution</summary><div class="details-body">
+<p>It could define a separate score that charges each failure 60 units. Report that rule explicitly. Neither participant has been observed completing at 60 seconds.</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-6-3"><div class="ex-label"><span class="ex-num">Exercise 6.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">Distinguish two explanations</span></div>
+<p>Propose a change that separates layout familiarity from memory of a particular book.</p>
+<details class="solution"><summary>Show solution</summary><div class="details-body">
+<p>Cross layout order with whether the second book is repeated or new, balancing book difficulty. Compare order effects within each condition and keep a first-use group as a reference.</p>
+</div></details>
+</div>
+<span class="section-anchor" id="quiz"></span>
+<div class="section-header"><span class="section-num">5</span><h2>Check yourself</h2></div>
+<div class="quiz" data-n="3">
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">1</span><div>How many people contribute paired times?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">Four</button></li><li><button type="button" class="quiz-opt" data-i="1">Five</button></li><li><button type="button" class="quiz-opt" data-i="2">Six</button></li></ol><div class="quiz-expl" hidden>Both times must be observed.</div></div>
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">2</span><div>Which trials count towards effectiveness?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">Only fast completions</button></li><li><button type="button" class="quiz-opt" data-i="1">Only complete pairs</button></li><li><button type="button" class="quiz-opt" data-i="2">All starts under the trial definition</button></li></ol><div class="quiz-expl" hidden>Failure is a task outcome.</div></div>
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">3</span><div>What pattern deserves investigation?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">B always wins.</button></li><li><button type="button" class="quiz-opt" data-i="1">The second layout tried always wins in the complete pairs.</button></li><li><button type="button" class="quiz-opt" data-i="2">Every trial succeeds.</button></li></ol><div class="quiz-expl" hidden>The order labels reveal a possible learning effect.</div></div>
+<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">Try again</button></div></div>
+</div><section class="done-box" data-lesson="6"><div class="done-q">Finished this module?</div><button type="button" class="done-btn" data-yes="Done" data-no="Mark as done" data-undo="Mark as not done">Mark as done</button><div class="done-progress" data-label="{d} of {n} modules done"></div></section><nav class="module-nav"><a class="mnav prev" href="module_05_EN.html"><span class="mnav-label">Previous</span><span class="mnav-title">Can the same person complete every step?</span></a>
+  <a class="mnav next" href="module_07_EN.html"><span class="mnav-label">Next</span><span class="mnav-title">Project — decide whether to open the kiosk</span></a></nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">Tutorials</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

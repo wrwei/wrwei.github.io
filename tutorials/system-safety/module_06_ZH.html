@@ -1,0 +1,130 @@
+<!doctype html>
+  <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>什么会使论证失效？ · 系统安全与安全保障</title>
+  <meta name="description" content="一个文件夹里有五十项通过的测试，却都没说明检查的是哪个棋盘版本。判断社团能否为自己的主张辩护。">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="system-safety" data-lessons="7" data-lesson="6">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index_ZH.html">系统安全与安全保障</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">模块 6 / 7</button>
+  <div class="dropdown-menu"><a href="module_01_ZH.html"><span class="dd-n">1</span>拼图丢失与危险状态<span class="dd-done" data-lesson="1"></span></a><a href="module_02_ZH.html"><span class="dd-n">2</span>追踪一次失效如何传遍社团<span class="dd-done" data-lesson="2"></span></a><a href="module_03_ZH.html"><span class="dd-n">3</span>哪些组合会放行？<span class="dd-done" data-lesson="3"></span></a><a href="module_04_ZH.html"><span class="dd-n">4</span>图案丢失可能有多频繁？<span class="dd-done" data-lesson="4"></span></a><a href="module_05_ZH.html"><span class="dd-n">5</span>正确的动作以错误的顺序发生<span class="dd-done" data-lesson="5"></span></a><a href="module_06_ZH.html" class="active"><span class="dd-n">6</span>什么会使论证失效？<span class="dd-done" data-lesson="6"></span></a><a href="module_07_ZH.html"><span class="dd-n">7</span>项目——质疑拼图交接方案<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_ZH.html">安全分析速查表</a><a href="glossary_ZH.html">系统安全术语表</a><a href="mistakes_ZH.html">安全分析常见错误</a></div></div><a class="lang-switch" href="module_06_EN.html" hreflang="en">English</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">本页内容</div><nav><a href="#claim"><span class="num">1</span><span class="side-t">先限定主张</span></a><a href="#reason"><span class="num">2</span><span class="side-t">说明各部分如何衔接</span></a><a href="#audit"><span class="num">3</span><span class="side-t">审查证据记录</span></a><a href="#review"><span class="num">4</span><span class="side-t">保留质疑</span></a><a href="#exercises"><span class="num">5</span><span class="side-t">练习</span></a><a href="#quiz"><span class="num">6</span><span class="side-t">自测</span></a></nav>
+  <div class="sidebar-label">参考</div><div class="side-links"><a href="formulas_ZH.html">安全分析速查表</a><a href="glossary_ZH.html">系统安全术语表</a><a href="mistakes_ZH.html">安全分析常见错误</a><a href="system-safety-code.zip">全部 Python 代码（ZIP）</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">系统安全与安全保障 · 论证与质疑</div>
+  <h1 class="module-title"><span class="title-n">模块 6</span>什么会使论证失效？</h1>
+  <p class="module-lead">一个文件夹里有五十项通过的测试，却都没说明检查的是哪个棋盘版本。判断社团能否为自己的主张辩护。</p><div class="hero-chips"><span class="chip chip-time">55 分钟</span><span class="chip chip-needs">开始之前 危险登记表、故障树与交错实验</span></div></div><section class="goals"><h2 class="goals-h">在本模块中，你将</h2><ul><li>组织主张、论证与证据</li><li>用具体反例质疑假设</li><li>找出过期证据并区分覆盖与证明</li></ul></section>
+  <div class="content"><span class="section-anchor" id="claim"></span>
+<div class="section-header"><span class="section-num">1</span><h2>先限定主张</h2></div>
+<p><strong>保障论证</strong>解释在给定假设下证据为什么能支持主张。评审人需要能追踪并质疑推理。可参阅<a href="https://www.sei.cmu.edu/blog/assurance-cases-and-confidence/" target="_blank" rel="noopener">软件工程研究所对保障论证的说明</a>。先为拼图版本 2 限定主张 G。在一次场次内，每次完成清空后，都保留一份内容与移除前棋盘完全一致的副本。</p>
+<p>社团假设完整保存的记录在本场次内保持不变。G 只涉及损失 L1，没有涉及面板是否误导主持人，也没有涉及下一位玩家何时能开始。这些需要单独的主张。</p>
+<span class="section-anchor" id="reason"></span>
+<div class="section-header"><span class="section-num">2</span><h2>说明各部分如何衔接</h2></div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>子主张</th>
+<th>候选证据</th>
+<th>质疑</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>G1 所有移除都经过同一受约束动作</td>
+<td>E1 所有清空路径清单</td>
+<td>重启是否也会擦除？</td>
+</tr>
+<tr>
+<td>G2 该动作要求存在完全相符的已存副本</td>
+<td>E2 方格不符及副本不完整测试</td>
+<td>比较是否读取共享预览？</td>
+</tr>
+<tr>
+<td>G3 比较和移除之间无法编辑</td>
+<td>E3 状态转移评审与交错测试</td>
+<td>版本 2 中两步是否不可分割？</td>
+</tr>
+</tbody>
+</table></div>
+<p>任取一次已完成的移除。由 G1，移除受约束。由 G2，已有副本。由 G3，比较结果一直有效到移除时。持久性假设保证之后记录仍存在。这样说明了在持久性假设下三项主张共同成立为何足够。证据能否真正建立这些主张，仍需审查。</p>
+<span class="section-anchor" id="audit"></span>
+<div class="section-header"><span class="section-num">3</span><h2>审查证据记录</h2></div>
+<div class="box box-compute"><div class="box-label">动手计算<span class="box-title">检查明确关联、版本与未解决的质疑</span></div>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="needed = {'G1': 'E1', 'G2': 'E2', 'G3': 'E3'}
+records = {'E1': (2, 'pass'), 'E2': (1, 'pass')}
+open_questions = {'G2'}
+
+def gaps(version):
+    issues = []
+    for claim, ref in needed.items():
+        if ref not in records:
+            issues.append((claim, 'missing'))
+        elif records[ref] != (version, 'pass'):
+            issues.append((claim, 'review'))
+        if claim in open_questions:
+            issues.append((claim, 'challenge'))
+    return issues
+
+print(gaps(2))
+records.update(E2=(2, 'pass'), E3=(2, 'pass'))
+print(gaps(2))
+assert gaps(2) == [('G2', 'challenge')]">复制</button></div><pre class="pycode-body"><code>needed = {<span class="py-str">'G1'</span>: <span class="py-str">'E1'</span>, <span class="py-str">'G2'</span>: <span class="py-str">'E2'</span>, <span class="py-str">'G3'</span>: <span class="py-str">'E3'</span>}
+records = {<span class="py-str">'E1'</span>: (<span class="py-num">2</span>, <span class="py-str">'pass'</span>), <span class="py-str">'E2'</span>: (<span class="py-num">1</span>, <span class="py-str">'pass'</span>)}
+open_questions = {<span class="py-str">'G2'</span>}
+
+<span class="py-kw">def</span> <span class="py-def">gaps</span>(version):
+    issues = []
+    <span class="py-kw">for</span> claim, ref <span class="py-kw">in</span> needed.<span class="py-fn">items</span>():
+        <span class="py-kw">if</span> ref <span class="py-kw">not</span> <span class="py-kw">in</span> records:
+            issues.<span class="py-fn">append</span>((claim, <span class="py-str">'missing'</span>))
+        <span class="py-kw">elif</span> records[ref] != (version, <span class="py-str">'pass'</span>):
+            issues.<span class="py-fn">append</span>((claim, <span class="py-str">'review'</span>))
+        <span class="py-kw">if</span> claim <span class="py-kw">in</span> open_questions:
+            issues.<span class="py-fn">append</span>((claim, <span class="py-str">'challenge'</span>))
+    <span class="py-kw">return</span> issues
+
+<span class="py-bi">print</span>(<span class="py-fn">gaps</span>(<span class="py-num">2</span>))
+records.<span class="py-fn">update</span>(E2=(<span class="py-num">2</span>, <span class="py-str">'pass'</span>), E3=(<span class="py-num">2</span>, <span class="py-str">'pass'</span>))
+<span class="py-bi">print</span>(<span class="py-fn">gaps</span>(<span class="py-num">2</span>))
+<span class="py-kw">assert</span> <span class="py-fn">gaps</span>(<span class="py-num">2</span>) == [(<span class="py-str">'G2'</span>, <span class="py-str">'challenge'</span>)]</code></pre></div>
+<div class="pyout"><div class="pyout-bar">输出</div><pre class="pyout-body"><code>[('G2', 'review'), ('G2', 'challenge'), ('G3', 'missing')]
+[('G2', 'challenge')]</code></pre></div>
+<p>新的通过记录消除了版本不符和记录缺失，却没有回答共享预览的问题。若所有测试都从同一预览构造预期，与预览比较就可能全部通过。应独立构造棋盘及冲突的存储记录，并检查比较过程实际读取的来源。</p>
+</div>
+<span class="section-anchor" id="review"></span>
+<div class="section-header"><span class="section-num">4</span><h2>保留质疑</h2></div>
+<p><strong>反驳理由</strong>是质疑主张或推理的依据。记录调查负责人、怎样才能回应，以及变更后哪些主张需重审。即使登记表没有缺项，错误前提仍可能从未受过质疑。</p>
+<span class="section-anchor" id="exercises"></span>
+<div class="section-header"><span class="section-num">5</span><h2>练习</h2></div>
+<div class="exercise" id="ex-6-1"><div class="ex-label"><span class="ex-num">练习 6.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">空真</span></div>
+<p>所有玩家都无法清空。G 成立吗？</p>
+<details class="solution"><summary>查看解答</summary><div class="details-body">
+<p>成立，没有已完成的清空能反驳 G。这说明社团还需要针对成功交接与 L2 的独立主张。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-6-2"><div class="ex-label"><span class="ex-num">练习 6.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">新路径</span></div>
+<p>自动重置绕过约束移除图案。直接质疑哪个子主张？应修改什么证据？</p>
+<details class="solution"><summary>查看解答</summary><div class="details-body">
+<p>直接质疑 G1。更新 E1 纳入重置，检查它是否保留副本，并使其经过约束动作，或明确缩小主张。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-6-3"><div class="ex-label"><span class="ex-num">练习 6.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">持久性失效</span></div>
+<p>三个子主张都成立，但清理步骤在移除后立即删除唯一记录。找出缺口并修补论证。</p>
+<details class="solution"><summary>查看解答</summary><div class="details-body">
+<p>持久性假设失效。将保留记录提升为子主张，明确期限，并按期限测试每条清理路径。在此之前，G 对移除之后的情形缺乏支持。</p>
+</div></details>
+</div>
+<span class="section-anchor" id="quiz"></span>
+<div class="section-header"><span class="section-num">6</span><h2>自测</h2></div>
+<div class="quiz" data-n="3">
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">1</span><div>什么将证据与主张连接起来？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">文件数量</button></li><li><button type="button" class="quiz-opt" data-i="1">解释相关性的论证</button></li><li><button type="button" class="quiz-opt" data-i="2">仅看最新日期</button></li></ol><div class="quiz-expl" hidden>评审人需要接受推理的理由。</div></div>
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">2</span><div>登记表更新后还剩什么？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">E3 缺失</button></li><li><button type="button" class="quiz-opt" data-i="1">E2 过旧</button></li><li><button type="button" class="quiz-opt" data-i="2">针对 G2 的质疑</button></li></ol><div class="quiz-expl" hidden>通过标记无法回答独立性问题。</div></div>
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">3</span><div>哪个子主张涉及移除过程中插入编辑？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">G3</button></li><li><button type="button" class="quiz-opt" data-i="1">仅 G2</button></li><li><button type="button" class="quiz-opt" data-i="2">仅 G1</button></li></ol><div class="quiz-expl" hidden>G3 保证比较在动作完成前持续有效。</div></div>
+<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">重新作答</button></div></div>
+</div><section class="done-box" data-lesson="6"><div class="done-q">学完这个模块了吗？</div><button type="button" class="done-btn" data-yes="已完成" data-no="标记为已完成" data-undo="标记为未完成">标记为已完成</button><div class="done-progress" data-label="已完成 {d} / {n} 个模块"></div></section><nav class="module-nav"><a class="mnav prev" href="module_05_ZH.html"><span class="mnav-label">上一模块</span><span class="mnav-title">正确的动作以错误的顺序发生</span></a>
+  <a class="mnav next" href="module_07_ZH.html"><span class="mnav-label">下一模块</span><span class="mnav-title">项目——质疑拼图交接方案</span></a></nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">教程</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

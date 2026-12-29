@@ -1,0 +1,96 @@
+<!doctype html>
+  <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>星空多久才能重新动起来？ · 可靠性与维修性</title>
+  <meta name="description" content="维修只用了六分钟，展厅却可能闲置半小时。维修团队与策展人各需要哪种计时？">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="reliability-engineering" data-lessons="7" data-lesson="4">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index_ZH.html">可靠性与维修性</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">模块 4 / 7</button>
+  <div class="dropdown-menu"><a href="module_01_ZH.html"><span class="dd-n">1</span>整场演出都要连续运行吗？<span class="dd-done" data-lesson="1"></span></a><a href="module_02_ZH.html"><span class="dd-n">2</span>从小时失效率到任务成功概率<span class="dd-done" data-lesson="2"></span></a><a href="module_03_ZH.html"><span class="dd-n">3</span>第二台渲染器能挽救多少场演出？<span class="dd-done" data-lesson="3"></span></a><a href="module_04_ZH.html" class="active"><span class="dd-n">4</span>星空多久才能重新动起来？<span class="dd-done" data-lesson="4"></span></a><a href="module_05_ZH.html"><span class="dd-n">5</span>展厅维修后的可用度如何变化<span class="dd-done" data-lesson="5"></span></a><a href="module_06_ZH.html"><span class="dd-n">6</span>仍在运行的单元提供了哪些信息？<span class="dd-done" data-lesson="6"></span></a><a href="module_07_ZH.html"><span class="dd-n">7</span>项目——为展厅升级提出方案<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_ZH.html">可靠性与维修公式速查表</a><a href="glossary_ZH.html">可靠性术语表</a><a href="mistakes_ZH.html">可靠性分析常见错误</a></div></div><a class="lang-switch" href="module_04_EN.html" hreflang="en">English</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">本页内容</div><nav><a href="#task"><span class="num">1</span><span class="side-t">确定计时起止点</span></a><a href="#sample"><span class="num">2</span><span class="side-t">将已完成任务排序</span></a><a href="#tail"><span class="num">3</span><span class="side-t">检查样本尾部</span></a><a href="#exercises"><span class="num">4</span><span class="side-t">练习</span></a><a href="#quiz"><span class="num">5</span><span class="side-t">自测</span></a></nav>
+  <div class="sidebar-label">参考</div><div class="side-links"><a href="formulas_ZH.html">可靠性与维修公式速查表</a><a href="glossary_ZH.html">可靠性术语表</a><a href="mistakes_ZH.html">可靠性分析常见错误</a><a href="reliability-engineering-code.zip">全部 Python 代码（ZIP）</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">可靠性与维修性 · 冗余与维修</div>
+  <h1 class="module-title"><span class="title-n">模块 4</span>星空多久才能重新动起来？</h1>
+  <p class="module-lead">维修只用了六分钟，展厅却可能闲置半小时。维修团队与策展人各需要哪种计时？</p><div class="hero-chips"><span class="chip chip-time">50 分钟</span><span class="chip chip-needs">开始之前 平均数与累积比例</span></div></div><section class="goals"><h2 class="goals-h">在本模块中，你将</h2><ul><li>定义恢复任务与所需资源</li><li>估计维修度曲线与分位数</li><li>区分实际作业、等待与检查</li></ul></section>
+  <div class="content"><span class="section-anchor" id="task"></span>
+<div class="section-header"><span class="section-num">1</span><h2>确定计时起止点</h2></div>
+<p>本研究假设一名受过培训的志愿者配有常规恢复工具。实际维修时间 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>X</mi></mrow><annotation encoding="application/x-tex">X</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0785em;">X</span></span></span></span> 从志愿者开始诊断算起，到渲染器可以接受单独的播放检查为止。用 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>M</mi><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo><mo>=</mo><mi>P</mi><mo stretchy="false">(</mo><mi>X</mi><mo>≤</mo><mi>t</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">M(t)=P(X\le t)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.109em;">M</span><span class="mopen">(</span><span class="mord mathnormal">t</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">P</span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.0785em;">X</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≤</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal">t</span><span class="mclose">)</span></span></span></span> 表示这些条件下的<strong>维修度</strong>。若展厅关心服务恢复，则从服务中断起测量 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>D</mi><mo>=</mo><mi>W</mi><mo>+</mo><mi>X</mi><mo>+</mo><mi>V</mi><mo lspace="0em" rspace="0em"><mtext>，</mtext></mo></mrow><annotation encoding="application/x-tex">D=W+X+V\mathclose{\text{，}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0278em;">D</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.7667em;vertical-align:-0.0833em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">W</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7667em;vertical-align:-0.0833em;"></span><span class="mord mathnormal" style="margin-right:0.0785em;">X</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.2222em;">V</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">，</span></span></span></span></span></span>包括等待 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>W</mi></mrow><annotation encoding="application/x-tex">W</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">W</span></span></span></span> 与播放检查 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>V</mi><mo lspace="0em" rspace="0em"><mtext>。</mtext></mo></mrow><annotation encoding="application/x-tex">V\mathclose{\text{。}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.2222em;">V</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">。</span></span></span></span></span></span>这里三个阶段不重叠。</p>
+<p>一次实际维修耗时六分钟，等待 20 分钟，检查四分钟，恢复共需 30 分钟。若把两种均值都简称为 MTTR 而不写明起止点，两个团队可能从相同观察得到不同答案。</p>
+<span class="section-anchor" id="sample"></span>
+<div class="section-header"><span class="section-num">2</span><h2>将已完成任务排序</h2></div>
+<p>对五次已完成的任务，统计时长不超过十分钟的次数，估计满足十分钟期限的概率。把经验第 80 百分位数定义为至少 80% 的任务已经完成的最早时刻。本例取排序后的第四个时长。</p>
+<div class="box box-compute"><div class="box-label">动手计算<span class="box-title">比较两种计时，单位为分钟</span></div>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="from math import ceil
+from statistics import mean
+
+jobs = [(2, 4, 2), (1, 6, 2), (20, 6, 4), (3, 8, 2), (4, 16, 2)]
+active = [x for w, x, v in jobs]
+down = [sum(job) for job in jobs]
+
+def describe(values):
+    n = len(values)
+    return (mean(values), sum(x &lt;= 10 for x in values) / n,
+            sorted(values)[ceil(0.8*n)-1])
+
+for values in (active, down):
+    print(sorted(values), describe(values))
+assert describe(active)[1] == 0.8
+assert describe(down)[1] == 0.4">复制</button></div><pre class="pycode-body"><code><span class="py-kw">from</span> math <span class="py-kw">import</span> ceil
+<span class="py-kw">from</span> statistics <span class="py-kw">import</span> mean
+
+jobs = [(<span class="py-num">2</span>, <span class="py-num">4</span>, <span class="py-num">2</span>), (<span class="py-num">1</span>, <span class="py-num">6</span>, <span class="py-num">2</span>), (<span class="py-num">20</span>, <span class="py-num">6</span>, <span class="py-num">4</span>), (<span class="py-num">3</span>, <span class="py-num">8</span>, <span class="py-num">2</span>), (<span class="py-num">4</span>, <span class="py-num">16</span>, <span class="py-num">2</span>)]
+active = [x <span class="py-kw">for</span> w, x, v <span class="py-kw">in</span> jobs]
+down = [<span class="py-bi">sum</span>(job) <span class="py-kw">for</span> job <span class="py-kw">in</span> jobs]
+
+<span class="py-kw">def</span> <span class="py-def">describe</span>(values):
+    n = <span class="py-bi">len</span>(values)
+    <span class="py-kw">return</span> (<span class="py-fn">mean</span>(values), <span class="py-bi">sum</span>(x &lt;= <span class="py-num">10</span> <span class="py-kw">for</span> x <span class="py-kw">in</span> values) / n,
+            <span class="py-bi">sorted</span>(values)[<span class="py-fn">ceil</span>(<span class="py-num">0.8</span>*n)-<span class="py-num">1</span>])
+
+<span class="py-kw">for</span> values <span class="py-kw">in</span> (active, down):
+    <span class="py-bi">print</span>(<span class="py-bi">sorted</span>(values), <span class="py-fn">describe</span>(values))
+<span class="py-kw">assert</span> <span class="py-fn">describe</span>(active)[<span class="py-num">1</span>] == <span class="py-num">0.8</span>
+<span class="py-kw">assert</span> <span class="py-fn">describe</span>(down)[<span class="py-num">1</span>] == <span class="py-num">0.4</span></code></pre></div>
+<div class="pyout"><div class="pyout-bar">输出</div><pre class="pyout-body"><code>[4, 6, 6, 8, 16] (8, 0.8, 8)
+[8, 9, 13, 22, 30] (16.4, 0.4, 22)</code></pre></div>
+<p>最长实际维修为 16 分钟。停机最长的却是另一次任务，其中等待就用了 20 分钟。改进诊断可能缩短两种时间，把工具放近些则可能缩短等待而不改变实际维修时间的分布。</p>
+</div>
+<span class="section-anchor" id="tail"></span>
+<div class="section-header"><span class="section-num">3</span><h2>检查样本尾部</h2></div>
+<p>若关门时第六次维修已进行 40 分钟仍未结束，剔除它会偏向短任务。应保留已用时间并标记未完成。若 40 分钟全是实际作业，就已知未满足十分钟的维修期限，但最终时长仍未知。</p>
+<span class="section-anchor" id="exercises"></span>
+<div class="section-header"><span class="section-num">4</span><h2>练习</h2></div>
+<div class="exercise" id="ex-4-1"><div class="ex-label"><span class="ex-num">练习 4.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">取消等待</span></div>
+<p>第三次任务若仅去掉等待，能在十分钟内恢复服务吗？</p>
+<details class="solution"><summary>查看解答<span class="chk" title="课程测试脚本已验证本框中的一项计算">&#10003; 已检验</span></summary><div class="details-body">
+<p>能。<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>6</mn><mo>+</mo><mn>4</mn><mo>=</mo><mn>10</mn><mo lspace="0em" rspace="0em"><mtext>，</mtext></mo></mrow><annotation encoding="application/x-tex">6+4=10\mathclose{\text{，}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">6</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">4</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord">10</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">，</span></span></span></span></span></span>期限包含端点。实际维修时间不变。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-4-2"><div class="ex-label"><span class="ex-num">练习 4.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">均值相同</span></div>
+<p>按十分钟期限比较实际维修样本 (8,8,8,8,8) 与 (4,6,6,8,16)。</p>
+<details class="solution"><summary>查看解答<span class="chk" title="课程测试脚本已验证本框中的一项计算">&#10003; 已检验</span></summary><div class="details-body">
+<p>两组均值都是八分钟。第一组五次都达标，第二组只有四次。均值无法还原尾部。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-4-3"><div class="ex-label"><span class="ex-num">练习 4.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">未完成任务</span></div>
+<p>加入已实际维修 40 分钟的未完成任务。六次最终作业时长的十分钟达标比例、第 80 百分位数和均值中，哪些可以精确计算？</p>
+<details class="solution"><summary>查看解答<span class="chk" title="课程测试脚本已验证本框中的一项计算">&#10003; 已检验</span></summary><div class="details-body">
+<p>比例是 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>4</mn><mi mathvariant="normal">/</mi><mn>6</mn><mo lspace="0em" rspace="0em"><mtext>。</mtext></mo></mrow><annotation encoding="application/x-tex">4/6\mathclose{\text{。}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">4/6</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">。</span></span></span></span></span></span>排序位置为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">⌈</mo><mn>0.8</mn><mo stretchy="false">(</mo><mn>6</mn><mo stretchy="false">)</mo><mo stretchy="false">⌉</mo><mo>=</mo><mn>5</mn><mo lspace="0em" rspace="0em"><mtext>，</mtext></mo></mrow><annotation encoding="application/x-tex">\lceil0.8(6)\rceil=5\mathclose{\text{，}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">⌈</span><span class="mord">0.8</span><span class="mopen">(</span><span class="mord">6</span><span class="mclose">)⌉</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord">5</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">，</span></span></span></span></span></span>对应 16，因为未完成任务已经更长。它的最终值未知，所以均值无法确定。</p>
+</div></details>
+</div>
+<span class="section-anchor" id="quiz"></span>
+<div class="section-header"><span class="section-num">5</span><h2>自测</h2></div>
+<div class="quiz" data-n="3">
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">1</span><div>哪种时间包含等待？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">仅实际维修</button></li><li><button type="button" class="quiz-opt" data-i="1">停机时间</button></li><li><button type="button" class="quiz-opt" data-i="2">都不含</button></li></ol><div class="quiz-expl" hidden>停机从服务中断开始。</div></div>
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">2</span><div>本例哪项统计量取排序后的第四个时长？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">经验第 80 百分位数</button></li><li><button type="button" class="quiz-opt" data-i="1">均值</button></li><li><button type="button" class="quiz-opt" data-i="2">最大值</button></li></ol><div class="quiz-expl" hidden>五次中至少四次在该时间内完成。</div></div>
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">3</span><div>维修度主张应附带什么？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">只有价格</button></li><li><button type="button" class="quiz-opt" data-i="1">只有失效次数</button></li><li><button type="button" class="quiz-opt" data-i="2">资源与任务边界</button></li></ol><div class="quiz-expl" hidden>改变工具或计时口径都可能改变结果。</div></div>
+<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">重新作答</button></div></div>
+</div><section class="done-box" data-lesson="4"><div class="done-q">学完这个模块了吗？</div><button type="button" class="done-btn" data-yes="已完成" data-no="标记为已完成" data-undo="标记为未完成">标记为已完成</button><div class="done-progress" data-label="已完成 {d} / {n} 个模块"></div></section><nav class="module-nav"><a class="mnav prev" href="module_03_ZH.html"><span class="mnav-label">上一模块</span><span class="mnav-title">第二台渲染器能挽救多少场演出？</span></a>
+  <a class="mnav next" href="module_05_ZH.html"><span class="mnav-label">下一模块</span><span class="mnav-title">展厅维修后的可用度如何变化</span></a></nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">教程</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

@@ -1,0 +1,119 @@
+<!doctype html>
+  <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>拼图丢失与危险状态 · 系统安全与安全保障</title>
+  <meta name="description" content="桌上拼图被错误地允许清空，最终却保住了。没有发生损失，社团该记录什么？">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="system-safety" data-lessons="7" data-lesson="1">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index_ZH.html">系统安全与安全保障</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">模块 1 / 7</button>
+  <div class="dropdown-menu"><a href="module_01_ZH.html" class="active"><span class="dd-n">1</span>拼图丢失与危险状态<span class="dd-done" data-lesson="1"></span></a><a href="module_02_ZH.html"><span class="dd-n">2</span>追踪一次失效如何传遍社团<span class="dd-done" data-lesson="2"></span></a><a href="module_03_ZH.html"><span class="dd-n">3</span>哪些组合会放行？<span class="dd-done" data-lesson="3"></span></a><a href="module_04_ZH.html"><span class="dd-n">4</span>图案丢失可能有多频繁？<span class="dd-done" data-lesson="4"></span></a><a href="module_05_ZH.html"><span class="dd-n">5</span>正确的动作以错误的顺序发生<span class="dd-done" data-lesson="5"></span></a><a href="module_06_ZH.html"><span class="dd-n">6</span>什么会使论证失效？<span class="dd-done" data-lesson="6"></span></a><a href="module_07_ZH.html"><span class="dd-n">7</span>项目——质疑拼图交接方案<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_ZH.html">安全分析速查表</a><a href="glossary_ZH.html">系统安全术语表</a><a href="mistakes_ZH.html">安全分析常见错误</a></div></div><a class="lang-switch" href="module_01_EN.html" hreflang="en">English</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">本页内容</div><nav><a href="#boundary"><span class="num">1</span><span class="side-t">选定要保护的对象</span></a><a href="#chain"><span class="num">2</span><span class="side-t">说清各环节</span></a><a href="#trace"><span class="num">3</span><span class="side-t">检查行动前的快照</span></a><a href="#compete"><span class="num">4</span><span class="side-t">另一种损失</span></a><a href="#exercises"><span class="num">5</span><span class="side-t">练习</span></a><a href="#quiz"><span class="num">6</span><span class="side-t">自测</span></a></nav>
+  <div class="sidebar-label">参考</div><div class="side-links"><a href="formulas_ZH.html">安全分析速查表</a><a href="glossary_ZH.html">系统安全术语表</a><a href="mistakes_ZH.html">安全分析常见错误</a><a href="system-safety-code.zip">全部 Python 代码（ZIP）</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">系统安全与安全保障 · 损失与成因</div>
+  <h1 class="module-title"><span class="title-n">模块 1</span>拼图丢失与危险状态</h1>
+  <p class="module-lead">桌上拼图被错误地允许清空，最终却保住了。没有发生损失，社团该记录什么？</p><div class="hero-chips"><span class="chip chip-time">45 分钟</span><span class="chip chip-needs">开始之前 布尔逻辑与简单事件序列</span></div></div><section class="goals"><h2 class="goals-h">在本模块中，你将</h2><ul><li>区分损失、危险状态与成因</li><li>在系统边界上表述约束</li><li>即使无人行动也能检出危险暴露</li></ul></section>
+  <div class="content"><span class="section-anchor" id="boundary"></span>
+<div class="section-header"><span class="section-num">1</span><h2>选定要保护的对象</h2></div>
+<p>虚构拼图社团的玩家在虚拟棋盘上排列彩色方块。每次编辑产生一个新版本。图册可以保存当前图案的完整副本。下一位玩家需要空棋盘，主持人只能在面板允许时按下清空，清空后棋盘内容立即消失。即使还留有旧版，玩家也珍视最新的图案。</p>
+<p>课堂模型只考虑图案丢失和错过回合两种后果。边界包括玩家、主持人、棋盘、图册与面板。模型不涉及实际设备或物理危险。</p>
+<span class="section-anchor" id="chain"></span>
+<div class="section-header"><span class="section-num">2</span><h2>说清各环节</h2></div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>ID</th>
+<th>描述</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>L1</td>
+<td>当前图案的最后一份副本消失</td>
+<td>社团希望避免的损失</td>
+</tr>
+<tr>
+<td>H1</td>
+<td>当前图案在图册中无完整副本，却允许清空</td>
+<td>可导致 L1 的危险状态</td>
+</tr>
+<tr>
+<td>S1</td>
+<td>仅在当前版本已有完整副本时允许清空</td>
+<td>排除 H1 的约束</td>
+</tr>
+<tr>
+<td>C1</td>
+<td>迟到的回执指向旧版本</td>
+<td>若被接受，可能引发 H1</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>危险状态</strong>是在相关情境下可能导致损失的系统状态或条件。若主持人在纠正之前按下清空，H1 就可能导致 L1。若面板核对版本，回执迟到也未必出现 H1。提出控制措施前，应从损失逆推原因，再正向推演后果。</p>
+<span class="section-anchor" id="trace"></span>
+<div class="section-header"><span class="section-num">3</span><h2>检查行动前的快照</h2></div>
+<div class="box box-compute"><div class="box-label">动手计算<span class="box-title">找出未造成损失的危险机会</span></div>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="def classify(revision, complete, enabled, pressed):
+    assert not pressed or enabled
+    hazard = enabled and revision not in complete
+    return hazard, hazard and pressed
+
+turns = [(3, {2}, True, False), (3, {2}, True, True),
+         (3, {2, 3}, True, True), (3, set(), False, False)]
+for turn in turns:
+    print(*classify(*turn))
+assert sum(classify(*x)[0] for x in turns) == 2">复制</button></div><pre class="pycode-body"><code><span class="py-kw">def</span> <span class="py-def">classify</span>(revision, complete, enabled, pressed):
+    <span class="py-kw">assert</span> <span class="py-kw">not</span> pressed <span class="py-kw">or</span> enabled
+    hazard = enabled <span class="py-kw">and</span> revision <span class="py-kw">not</span> <span class="py-kw">in</span> complete
+    <span class="py-kw">return</span> hazard, hazard <span class="py-kw">and</span> pressed
+
+turns = [(<span class="py-num">3</span>, {<span class="py-num">2</span>}, <span class="py-kw">True</span>, <span class="py-kw">False</span>), (<span class="py-num">3</span>, {<span class="py-num">2</span>}, <span class="py-kw">True</span>, <span class="py-kw">True</span>),
+         (<span class="py-num">3</span>, {<span class="py-num">2</span>, <span class="py-num">3</span>}, <span class="py-kw">True</span>, <span class="py-kw">True</span>), (<span class="py-num">3</span>, <span class="py-bi">set</span>(), <span class="py-kw">False</span>, <span class="py-kw">False</span>)]
+<span class="py-kw">for</span> turn <span class="py-kw">in</span> turns:
+    <span class="py-bi">print</span>(*<span class="py-fn">classify</span>(*turn))
+<span class="py-kw">assert</span> <span class="py-bi">sum</span>(<span class="py-fn">classify</span>(*x)[<span class="py-num">0</span>] <span class="py-kw">for</span> x <span class="py-kw">in</span> turns) == <span class="py-num">2</span></code></pre></div>
+<div class="pyout"><div class="pyout-bar">输出</div><pre class="pyout-body"><code>True False
+True True
+False False
+False False</code></pre></div>
+<p>每行是独立回合，快照与可能的点按之间没有变化。第一行虽未点按，仍违反 S1。第二行发生 L1。第三行清空了棋盘但保住图案。第四行阻止了操作。</p>
+</div>
+<span class="section-anchor" id="compete"></span>
+<div class="section-header"><span class="section-num">4</span><h2>另一种损失</h2></div>
+<p>在模型中永久隐藏清空按钮可满足 S1，却会阻止下一位玩家开始。将错过回合记为 L2，将已有完整当前副本且等待交接时面板仍持续阻止清空直至回合期限的状态记为 H2。评估变更时要兼顾两项约束。</p>
+<span class="section-anchor" id="exercises"></span>
+<div class="section-header"><span class="section-num">5</span><h2>练习</h2></div>
+<div class="exercise" id="ex-1-1"><div class="ex-label"><span class="ex-num">练习 1.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">旧副本</span></div>
+<p>棋盘为版本 8，仅保存了版本 7，却允许清空。若无人行动，指出危险状态与损失。</p>
+<details class="solution"><summary>查看解答</summary><div class="details-body">
+<p>版本 8 尚无副本，存在 H1。若无人清空或以其他方式改变棋盘，就没有发生 L1。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-1-2"><div class="ex-label"><span class="ex-num">练习 1.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">逆命题</span></div>
+<p>S1 是否要求只要存在副本就必须允许清空？</p>
+<details class="solution"><summary>查看解答</summary><div class="details-body">
+<p>不要求。S1 表述的是允许清空蕴含存在副本。逆命题需要另定规则，引入时限与交接条件来处理 H2。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-1-3"><div class="ex-label"><span class="ex-num">练习 1.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">遗漏的路径</span></div>
+<p>新增快捷操作可在面板阻止时清空棋盘。说明为何 S1 不再覆盖 L1，并修改约束。</p>
+<details class="solution"><summary>查看解答</summary><div class="details-body">
+<p>初始无当前副本且面板阻止清空，随后触发快捷操作。面板满足 S1，仍发生 L1。应要求所有清空路径在移除内容的时刻检查当前完整副本，并列出所有路径。</p>
+</div></details>
+</div>
+<span class="section-anchor" id="quiz"></span>
+<div class="section-header"><span class="section-num">6</span><h2>自测</h2></div>
+<div class="quiz" data-n="3">
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">1</span><div>哪一项描述实际损失？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">H1</button></li><li><button type="button" class="quiz-opt" data-i="1">C1</button></li><li><button type="button" class="quiz-opt" data-i="2">L1</button></li></ol><div class="quiz-expl" hidden>L1 中图案已消失。</div></div>
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">2</span><div>什么构成 H1？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">没有当前副本却允许清空</button></li><li><button type="button" class="quiz-opt" data-i="1">只有回执延迟</button></li><li><button type="button" class="quiz-opt" data-i="2">当前副本已保存</button></li></ol><div class="quiz-expl" hidden>危险组合包括清空许可。</div></div>
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">3</span><div>为何跟踪 L2？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">它会改变方块颜色</button></li><li><button type="button" class="quiz-opt" data-i="1">阻止所有交接会牺牲回合</button></li><li><button type="button" class="quiz-opt" data-i="2">它让 H1 无法发生</button></li></ol><div class="quiz-expl" hidden>一项控制可能带来另一种损失。</div></div>
+<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">重新作答</button></div></div>
+</div><section class="done-box" data-lesson="1"><div class="done-q">学完这个模块了吗？</div><button type="button" class="done-btn" data-yes="已完成" data-no="标记为已完成" data-undo="标记为未完成">标记为已完成</button><div class="done-progress" data-label="已完成 {d} / {n} 个模块"></div></section><nav class="module-nav"><a class="mnav prev" href="index_ZH.html"><span class="mnav-label">全部模块</span><span class="mnav-title">系统安全与安全保障</span></a>
+  <a class="mnav next" href="module_02_ZH.html"><span class="mnav-label">下一模块</span><span class="mnav-title">追踪一次失效如何传遍社团</span></a></nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">教程</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

@@ -1,0 +1,87 @@
+<!doctype html>
+  <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>一次仿真代表什么？ · 建模与仿真</title>
+  <meta name="description" content="下课后学生归还六台相机。器材室想知道增派一名检查员能否缩短等待。编写排队程序前，先确定要观察什么。">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="systems-simulation" data-lessons="7" data-lesson="1">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index_ZH.html">建模与仿真</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">模块 1 / 7</button>
+  <div class="dropdown-menu"><a href="module_01_ZH.html" class="active"><span class="dd-n">1</span>一次仿真代表什么？<span class="dd-done" data-lesson="1"></span></a><a href="module_02_ZH.html"><span class="dd-n">2</span>存量、流量与时间步长<span class="dd-done" data-lesson="2"></span></a><a href="module_03_ZH.html"><span class="dd-n">3</span>小房间的事件日历<span class="dd-done" data-lesson="3"></span></a><a href="module_04_ZH.html"><span class="dd-n">4</span>用两种方法验证排队程序<span class="dd-done" data-lesson="4"></span></a><a href="module_05_ZH.html"><span class="dd-n">5</span>用一个班校准，用另一个班确认<span class="dd-done" data-lesson="5"></span></a><a href="module_06_ZH.html"><span class="dd-n">6</span>用配对班次比较人员配置<span class="dd-done" data-lesson="6"></span></a><a href="module_07_ZH.html"><span class="dd-n">7</span>项目实践：安排归还时段<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_ZH.html">仿真速查表</a><a href="glossary_ZH.html">仿真术语表</a><a href="mistakes_ZH.html">仿真中的常见错误</a></div></div><a class="lang-switch" href="module_01_EN.html" hreflang="en">English</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">本页内容</div><nav><a href="#boundary"><span class="num">1</span><span class="side-t">画出观测边界</span></a><a href="#replay"><span class="num">2</span><span class="side-t">回放六次归还</span></a><a href="#resolution"><span class="num">3</span><span class="side-t">选择细节层次</span></a><a href="#exercises"><span class="num">4</span><span class="side-t">练习</span></a><a href="#quiz"><span class="num">5</span><span class="side-t">自测</span></a></nav>
+  <div class="sidebar-label">参考</div><div class="side-links"><a href="formulas_ZH.html">仿真速查表</a><a href="glossary_ZH.html">仿真术语表</a><a href="mistakes_ZH.html">仿真中的常见错误</a><a href="systems-simulation-code.zip">全部 Python 代码（ZIP）</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">建模与仿真 · 从服务问题到模型</div>
+  <h1 class="module-title"><span class="title-n">模块 1</span>一次仿真代表什么？</h1>
+  <p class="module-lead">下课后学生归还六台相机。器材室想知道增派一名检查员能否缩短等待。编写排队程序前，先确定要观察什么。</p><div class="hero-chips"><span class="chip chip-time">45 分钟</span><span class="chip chip-needs">开始之前 平均数与 Python 列表</span></div></div><section class="goals"><h2 class="goals-h">在本模块中，你将</h2><ul><li>确定边界与时钟</li><li>区分等待时间与系统逗留时间</li><li>根据到达记录重建一次运行</li></ul></section>
+  <div class="content"><span class="section-anchor" id="boundary"></span>
+<div class="section-header"><span class="section-num">1</span><h2>画出观测边界</h2></div>
+<p>还机柜台开门时无人排队，此时开始计时。学生排队等候，检查员空闲时交出一台相机，检查结束后离开。维修另行处理。以开门后经过的分钟数记录到达 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mo lspace="0em" rspace="0em"><mtext>、</mtext></mo></mrow><annotation encoding="application/x-tex">a\mathclose{\text{、}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal">a</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">、</span></span></span></span></span></span>开始 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi></mrow><annotation encoding="application/x-tex">s</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">s</span></span></span></span> 和结束 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mo lspace="0em" rspace="0em"><mtext>。</mtext></mo></mrow><annotation encoding="application/x-tex">f\mathclose{\text{。}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.1076em;">f</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">。</span></span></span></span></span></span>等待为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi><mo>−</mo><mi>a</mi><mo lspace="0em" rspace="0em"><mtext>，</mtext></mo></mrow><annotation encoding="application/x-tex">s-a\mathclose{\text{，}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6667em;vertical-align:-0.0833em;"></span><span class="mord mathnormal">s</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal">a</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">，</span></span></span></span></span></span>检查为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mo>−</mo><mi>s</mi><mo lspace="0em" rspace="0em"><mtext>，</mtext></mo></mrow><annotation encoding="application/x-tex">f-s\mathclose{\text{，}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.1076em;">f</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal">s</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">，</span></span></span></span></span></span>学生在系统内共逗留 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mo>−</mo><mi>a</mi></mrow><annotation encoding="application/x-tex">f-a</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.1076em;">f</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">a</span></span></span></span> 分钟。仅靠排队区的摄像头无法判断检查何时结束。</p>
+<p>一次运行覆盖一个班的到达过程，随后继续处理，直至最后一位获接待的学生离开。只有前一班已全部离开才能从空系统开始。器材室要看平均等待时间和等待严格超过四分钟的人数。若观察十分钟就停，会遗漏多个结果。</p>
+<span class="section-anchor" id="replay"></span>
+<div class="section-header"><span class="section-num">2</span><h2>回放六次归还</h2></div>
+<p>设只有一名检查员，空间不限，每台检查三分钟。按到达顺序服务，同时到达按列表顺序处理。下一次开始时间取到达时间与上一次结束时间中较晚者。第三人第 2 分钟到达，第 6 分钟才开始检查。</p>
+<div class="box box-compute"><div class="box-label">动手计算<span class="box-title">记录完整过程</span></div>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="arrivals = [0, 1, 2, 5, 5, 9]
+free = 0
+waits = []
+for job, arrival in enumerate(arrivals, 1):
+    start = max(arrival, free)
+    free = start + 3
+    waits.append(start - arrival)
+    print(job, arrival, start, free)
+print(waits, round(sum(waits)/len(waits), 2), sum(w &gt; 4 for w in waits))">复制</button></div><pre class="pycode-body"><code>arrivals = [<span class="py-num">0</span>, <span class="py-num">1</span>, <span class="py-num">2</span>, <span class="py-num">5</span>, <span class="py-num">5</span>, <span class="py-num">9</span>]
+free = <span class="py-num">0</span>
+waits = []
+<span class="py-kw">for</span> job, arrival <span class="py-kw">in</span> <span class="py-bi">enumerate</span>(arrivals, <span class="py-num">1</span>):
+    start = <span class="py-bi">max</span>(arrival, free)
+    free = start + <span class="py-num">3</span>
+    waits.<span class="py-fn">append</span>(start - arrival)
+    <span class="py-bi">print</span>(job, arrival, start, free)
+<span class="py-bi">print</span>(waits, <span class="py-bi">round</span>(<span class="py-bi">sum</span>(waits)/<span class="py-bi">len</span>(waits), <span class="py-num">2</span>), <span class="py-bi">sum</span>(w &gt; <span class="py-num">4</span> <span class="py-kw">for</span> w <span class="py-kw">in</span> waits))</code></pre></div>
+<div class="pyout"><div class="pyout-bar">输出</div><pre class="pyout-body"><code>1 0 0 3
+2 1 3 6
+3 2 6 9
+4 5 9 12
+5 5 12 15
+6 9 15 18
+[0, 2, 4, 4, 7, 6] 3.83 2</code></pre></div>
+<p>第四人也等了四分钟。只有第五和第六人超过时限。若把检查时间算进去，超时名单就会改变。</p>
+</div>
+<span class="section-anchor" id="resolution"></span>
+<div class="section-header"><span class="section-num">3</span><h2>选择细节层次</h2></div>
+<p>规划存放空间时，汇总积压量或许已经够用。若要研究个人延迟与拒收，就要保留每台相机这个实体。若要预测学生看见长队就离开的行为，须先收集相关证据。重复使用同一条到达记录，意味着假定政策不会改变到达的人群。</p>
+<span class="section-anchor" id="exercises"></span>
+<div class="section-header"><span class="section-num">4</span><h2>练习</h2></div>
+<div class="exercise" id="ex-1-1"><div class="ex-label"><span class="ex-num">练习 1.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">区分时间区间</span></div>
+<p>第五人在系统内待了多久？</p>
+<details class="solution"><summary>查看解答<span class="chk" title="课程测试脚本已验证本框中的一项计算">&#10003; 已检验</span></summary><div class="details-body">
+<p>第 5 分钟到达，第 15 分钟结束，共 10 分钟，其中等待七分钟，检查三分钟。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-1-2"><div class="ex-label"><span class="ex-num">练习 1.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">提前停止</span></div>
+<p>第 10 分钟有多少次检查已经完成？仅看这些记录会得到怎样的平均等待时间？</p>
+<details class="solution"><summary>查看解答<span class="chk" title="课程测试脚本已验证本框中的一项计算">&#10003; 已检验</span></summary><div class="details-body">
+<p>第 3、6、9 分钟结束的三次检查已有完整记录，平均等待两分钟。未结束的记录包含最长等待，因此这个估计偏低。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-1-3"><div class="ex-label"><span class="ex-num">练习 1.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">带入未完成的工作</span></div>
+<p>开门时检查员还需两分钟才能处理完上个班的相机。重算等待超过四分钟的人数，报告中不计上个班的学生。</p>
+<details class="solution"><summary>查看解答<span class="chk" title="课程测试脚本已验证本框中的一项计算">&#10003; 已检验</span></summary><div class="details-body">
+<p>把初始空闲时刻设为 2。没有空闲时段可以消化延迟。等待时间变为 2、4、6、6、9、8，其中四人超时。</p>
+</div></details>
+</div>
+<span class="section-anchor" id="quiz"></span>
+<div class="section-header"><span class="section-num">5</span><h2>自测</h2></div>
+<div class="quiz" data-n="3">
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">1</span><div>本例中何时结束一次运行？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">最后一人到达时</button></li><li><button type="button" class="quiz-opt" data-i="1">停止接收新到达者且最后一人离开时</button></li><li><button type="button" class="quiz-opt" data-i="2">第一个空闲区间</button></li></ol><div class="quiz-expl" hidden>柜台需要跟踪所有获接待的归还。</div></div>
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">2</span><div>哪个时间表示等待？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi><mo>−</mo><mi>a</mi></mrow><annotation encoding="application/x-tex">s-a</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6667em;vertical-align:-0.0833em;"></span><span class="mord mathnormal">s</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">a</span></span></span></span></button></li><li><button type="button" class="quiz-opt" data-i="1"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mo>−</mo><mi>a</mi></mrow><annotation encoding="application/x-tex">f-a</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.1076em;">f</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">a</span></span></span></span></button></li><li><button type="button" class="quiz-opt" data-i="2"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mo>−</mo><mi>s</mi></mrow><annotation encoding="application/x-tex">f-s</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.1076em;">f</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">s</span></span></span></span></button></li></ol><div class="quiz-expl" hidden>检查从 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi></mrow><annotation encoding="application/x-tex">s</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">s</span></span></span></span> 开始。</div></div>
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">3</span><div>恰等四分钟算超时吗？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">总是算</button></li><li><button type="button" class="quiz-opt" data-i="1">只有排最后才算</button></li><li><button type="button" class="quiz-opt" data-i="2">不算</button></li></ol><div class="quiz-expl" hidden>规则使用严格不等式。</div></div>
+<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">重新作答</button></div></div>
+</div><section class="done-box" data-lesson="1"><div class="done-q">学完这个模块了吗？</div><button type="button" class="done-btn" data-yes="已完成" data-no="标记为已完成" data-undo="标记为未完成">标记为已完成</button><div class="done-progress" data-label="已完成 {d} / {n} 个模块"></div></section><nav class="module-nav"><a class="mnav prev" href="index_ZH.html"><span class="mnav-label">全部模块</span><span class="mnav-title">建模与仿真</span></a>
+  <a class="mnav next" href="module_02_ZH.html"><span class="mnav-label">下一模块</span><span class="mnav-title">存量、流量与时间步长</span></a></nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">教程</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

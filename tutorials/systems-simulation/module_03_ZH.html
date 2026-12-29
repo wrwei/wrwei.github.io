@@ -1,0 +1,122 @@
+<!doctype html>
+  <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>小房间的事件日历 · 建模与仿真</title>
+  <meta name="description" content="一人正好在另一人离开时赶到。房间只有三个位置。哪一个事件先占用或释放名额？">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"><link rel="stylesheet" href="assets/experiments.css"></head>
+  <body data-series="systems-simulation" data-lessons="7" data-lesson="3">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index_ZH.html">建模与仿真</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">模块 3 / 7</button>
+  <div class="dropdown-menu"><a href="module_01_ZH.html"><span class="dd-n">1</span>一次仿真代表什么？<span class="dd-done" data-lesson="1"></span></a><a href="module_02_ZH.html"><span class="dd-n">2</span>存量、流量与时间步长<span class="dd-done" data-lesson="2"></span></a><a href="module_03_ZH.html" class="active"><span class="dd-n">3</span>小房间的事件日历<span class="dd-done" data-lesson="3"></span></a><a href="module_04_ZH.html"><span class="dd-n">4</span>用两种方法验证排队程序<span class="dd-done" data-lesson="4"></span></a><a href="module_05_ZH.html"><span class="dd-n">5</span>用一个班校准，用另一个班确认<span class="dd-done" data-lesson="5"></span></a><a href="module_06_ZH.html"><span class="dd-n">6</span>用配对班次比较人员配置<span class="dd-done" data-lesson="6"></span></a><a href="module_07_ZH.html"><span class="dd-n">7</span>项目实践：安排归还时段<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_ZH.html">仿真速查表</a><a href="glossary_ZH.html">仿真术语表</a><a href="mistakes_ZH.html">仿真中的常见错误</a></div></div><a class="lang-switch" href="module_03_EN.html" hreflang="en">English</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">本页内容</div><nav><a href="#state"><span class="num">1</span><span class="side-t">描述状态</span></a><a href="#calendar"><span class="num">2</span><span class="side-t">跳到下一个事件</span></a><a href="#area"><span class="num">3</span><span class="side-t">累计各人数水平的持续时间</span></a><a href="#exercises"><span class="num">4</span><span class="side-t">练习</span></a><a href="#quiz"><span class="num">5</span><span class="side-t">自测</span></a></nav>
+  <div class="sidebar-label">参考</div><div class="side-links"><a href="formulas_ZH.html">仿真速查表</a><a href="glossary_ZH.html">仿真术语表</a><a href="mistakes_ZH.html">仿真中的常见错误</a><a href="systems-simulation-code.zip">全部 Python 代码（ZIP）</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">建模与仿真 · 事件与实现验证</div>
+  <h1 class="module-title"><span class="title-n">模块 3</span>小房间的事件日历</h1>
+  <p class="module-lead">一人正好在另一人离开时赶到。房间只有三个位置。哪一个事件先占用或释放名额？</p><div class="hero-chips"><span class="chip chip-time">60 分钟</span><span class="chip chip-needs">开始之前 到达记录以及工作量与人数的区别</span></div></div><section class="goals"><h2 class="goals-h">在本模块中，你将</h2><ul><li>安排到达与离开事件</li><li>指定同时事件的优先次序</li><li>计算在场人数与拒收次数</li></ul></section>
+  <div class="content"><span class="section-anchor" id="state"></span>
+<div class="section-header"><span class="section-num">1</span><h2>描述状态</h2></div>
+<p>一名检查员按先来先服务的顺序工作。房间限三人，<strong>包括</strong>正在接受检查的一人。遇到满员的学生离开，本次运行不再返回。状态包括正在处理的任务、有序等候队列和未来事件日历。事件之间人数不变。</p>
+<p>离开时先释放位置。同一时刻先处理离开，再按学号顺序处理到达。第 5 分钟，2 号与 3 号在场。4 号占用最后一个位置，5 号被拒。第 9 分钟，3 号先离开，6 号才到达。</p>
+<span class="section-anchor" id="calendar"></span>
+<div class="section-header"><span class="section-num">2</span><h2>跳到下一个事件</h2></div>
+<div class="box box-compute"><div class="box-label">动手计算<span class="box-title">仅在开始服务时安排结束事件</span></div>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="from collections import deque
+from heapq import heapify, heappop, heappush
+
+arrivals = [0, 1, 2, 5, 5, 9]
+calendar = [(t, 1, j) for j,t in enumerate(arrivals, 1)]
+heapify(calendar)
+line = deque()
+current = None
+missed = []
+while calendar:
+    time, kind, job = heappop(calendar)
+    if kind == 0:
+        assert job == current
+        current = None
+    elif len(line) + (current is not None) &lt; 3:
+        line.append(job)
+    else:
+        missed.append(job)
+    if current is None and line:
+        current = line.popleft()
+        heappush(calendar, (time + 3, 0, current))
+    print(time, 'out' if kind == 0 else 'in', job, current, list(line))
+print('missed', missed)">复制</button></div><pre class="pycode-body"><code><span class="py-kw">from</span> collections <span class="py-kw">import</span> deque
+<span class="py-kw">from</span> heapq <span class="py-kw">import</span> heapify, heappop, heappush
+
+arrivals = [<span class="py-num">0</span>, <span class="py-num">1</span>, <span class="py-num">2</span>, <span class="py-num">5</span>, <span class="py-num">5</span>, <span class="py-num">9</span>]
+calendar = [(t, <span class="py-num">1</span>, j) <span class="py-kw">for</span> j,t <span class="py-kw">in</span> <span class="py-bi">enumerate</span>(arrivals, <span class="py-num">1</span>)]
+<span class="py-fn">heapify</span>(calendar)
+line = <span class="py-fn">deque</span>()
+current = <span class="py-kw">None</span>
+missed = []
+<span class="py-kw">while</span> calendar:
+    time, kind, job = <span class="py-fn">heappop</span>(calendar)
+    <span class="py-kw">if</span> kind == <span class="py-num">0</span>:
+        <span class="py-kw">assert</span> job == current
+        current = <span class="py-kw">None</span>
+    <span class="py-kw">elif</span> <span class="py-bi">len</span>(line) + (current <span class="py-kw">is</span> <span class="py-kw">not</span> <span class="py-kw">None</span>) &lt; <span class="py-num">3</span>:
+        line.<span class="py-fn">append</span>(job)
+    <span class="py-kw">else</span>:
+        missed.<span class="py-fn">append</span>(job)
+    <span class="py-kw">if</span> current <span class="py-kw">is</span> <span class="py-kw">None</span> <span class="py-kw">and</span> line:
+        current = line.<span class="py-fn">popleft</span>()
+        <span class="py-fn">heappush</span>(calendar, (time + <span class="py-num">3</span>, <span class="py-num">0</span>, current))
+    <span class="py-bi">print</span>(time, <span class="py-str">'out'</span> <span class="py-kw">if</span> kind == <span class="py-num">0</span> <span class="py-kw">else</span> <span class="py-str">'in'</span>, job, current, <span class="py-bi">list</span>(line))
+<span class="py-bi">print</span>(<span class="py-str">'missed'</span>, missed)</code></pre></div>
+<div class="pyout"><div class="pyout-bar">输出</div><pre class="pyout-body"><code>0 in 1 1 []
+1 in 2 1 [2]
+2 in 3 1 [2, 3]
+3 out 1 2 [3]
+5 in 4 2 [3, 4]
+5 in 5 2 [3, 4]
+6 out 2 3 [4]
+9 out 3 4 []
+9 in 6 4 [6]
+12 out 4 6 []
+15 out 6 None []
+missed [5]</code></pre></div>
+<p>堆每次返回最小元组，依次比较时间、事件类型与学号。类型 0 在同时刻优先。输出的到达标签表示一次尝试，需同时检查正在服务的编号与等候队列，判断学生是否进入。最后一次离开后，检查员空闲，队列也为空。</p>
+</div>
+<div class="widget-wrap"><div class="widget-label">动手试试</div><div class="widget" data-widget="return-room"></div><div class="widget-caption">
+<p>把房间容量设为二。若每次检查五分钟，谁会占用第 5 分钟腾出的空位？把检查时长增加到六分钟，观察现在有几人未获接待就离开。</p>
+</div></div>
+<span class="section-anchor" id="area"></span>
+<div class="section-header"><span class="section-num">3</span><h2>累计各人数水平的持续时间</h2></div>
+<p>将每个事件处理后的人数乘以到下一事件的时长。同时事件之间的时长为零。完整运行所得的人分钟应等于所有获接待学生的逗留时间之和，因为每人恰在自己逗留的区间中贡献一人。下一课将用此等式验证实现。</p>
+<span class="section-anchor" id="exercises"></span>
+<div class="section-header"><span class="section-num">4</span><h2>练习</h2></div>
+<div class="exercise" id="ex-3-1"><div class="ex-label"><span class="ex-num">练习 3.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">读取日志</span></div>
+<p>有三个位置时，谁在第 6 分钟开始接受检查？</p>
+<details class="solution"><summary>查看解答</summary><div class="details-body">
+<p>2 号离开，等候最久的 3 号开始检查，4 号继续排队。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-3-2"><div class="ex-label"><span class="ex-num">练习 3.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">计算人分钟</span></div>
+<p>区间 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">[</mo><mn>0</mn><mo separator="true">,</mo><mn>3</mn><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">[0,3)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">[</span><span class="mord">0</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">3</span><span class="mclose">)</span></span></span></span> 内累计占用多少人分钟？</p>
+<details class="solution"><summary>查看解答<span class="chk" title="课程测试脚本已验证本框中的一项计算">&#10003; 已检验</span></summary><div class="details-body">
+<p>三个一分钟区间分别有 1、2、3 人，合计六人分钟。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-3-3"><div class="ex-label"><span class="ex-num">练习 3.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">改变优先次序</span></div>
+<p>容量减到二。按原规则谁会被拒？若第 9 分钟先到达后离开呢？</p>
+<details class="solution"><summary>查看解答</summary><div class="details-body">
+<p>3 号到达时 1、2 号都在场。第 5 分钟，4 号进来与 2 号占满房间，5 号被拒。4 号在第 9 分钟结束，释放位置给 6 号。即使调换优先级，第 9 分钟前也已有一个空位。两种规则都只拒收 3、5 号。要看出差别，可设容量为一，到达时刻为 0 和 3。</p>
+</div></details>
+</div>
+<span class="section-anchor" id="quiz"></span>
+<div class="section-header"><span class="section-num">5</span><h2>自测</h2></div>
+<div class="quiz" data-n="3">
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">1</span><div>谁占用位置？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">仅排队者</button></li><li><button type="button" class="quiz-opt" data-i="1">仅接受检查者</button></li><li><button type="button" class="quiz-opt" data-i="2">两种人都占用</button></li></ol><div class="quiz-expl" hidden>容量按在场总人数计算。</div></div>
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">2</span><div>何时安排离开事件？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">开始检查时</button></li><li><button type="button" class="quiz-opt" data-i="1">每次尝试到达时</button></li><li><button type="button" class="quiz-opt" data-i="2">运行结束时</button></li></ol><div class="quiz-expl" hidden>被拒任务不会进入服务。</div></div>
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">3</span><div>人数对时间积分的单位是什么？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">人每分钟</button></li><li><button type="button" class="quiz-opt" data-i="1">人分钟</button></li><li><button type="button" class="quiz-opt" data-i="2">台相机</button></li></ol><div class="quiz-expl" hidden>人数与经过的时间相乘。</div></div>
+<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">重新作答</button></div></div>
+</div><section class="done-box" data-lesson="3"><div class="done-q">学完这个模块了吗？</div><button type="button" class="done-btn" data-yes="已完成" data-no="标记为已完成" data-undo="标记为未完成">标记为已完成</button><div class="done-progress" data-label="已完成 {d} / {n} 个模块"></div></section><nav class="module-nav"><a class="mnav prev" href="module_02_ZH.html"><span class="mnav-label">上一模块</span><span class="mnav-title">存量、流量与时间步长</span></a>
+  <a class="mnav next" href="module_04_ZH.html"><span class="mnav-label">下一模块</span><span class="mnav-title">用两种方法验证排队程序</span></a></nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">教程</a></p></footer>
+  <script src="assets/widgets.js" defer></script><script src="assets/tutorial.js" defer></script>
+  </body></html>

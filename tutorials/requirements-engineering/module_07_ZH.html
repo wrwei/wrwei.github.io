@@ -1,0 +1,136 @@
+<!doctype html>
+  <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>项目实战——主持验收评审 · 需求工程</title>
+  <meta name="description" content="试点达到了计时目标，管理员却整个早晨都在处理停滞的领取。判断证据支持什么决定，并处理最后提出的变更请求。">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="requirements-engineering" data-lessons="7" data-lesson="7">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index_ZH.html">需求工程</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">模块 7 / 7</button>
+  <div class="dropdown-menu"><a href="module_01_ZH.html"><span class="dd-n">1</span>谁参与决定领取方式？<span class="dd-done" data-lesson="1"></span></a><a href="module_02_ZH.html"><span class="dd-n">2</span>柜位没有反应时怎么办？<span class="dd-done" data-lesson="2"></span></a><a href="module_03_ZH.html"><span class="dd-n">3</span>一次写清一项可检验的义务<span class="dd-done" data-lesson="3"></span></a><a href="module_04_ZH.html"><span class="dd-n">4</span>允许多少次响应超时？<span class="dd-done" data-lesson="4"></span></a><a href="module_05_ZH.html"><span class="dd-n">5</span>测试能发现错误放行吗？<span class="dd-done" data-lesson="5"></span></a><a href="module_06_ZH.html"><span class="dd-n">6</span>变更后哪些证据会失效？<span class="dd-done" data-lesson="6"></span></a><a href="module_07_ZH.html" class="active"><span class="dd-n">7</span>项目实战——主持验收评审<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_ZH.html">需求评审速查表</a><a href="glossary_ZH.html">需求工程术语表</a><a href="mistakes_ZH.html">需求工程中的常见错误</a></div></div><a class="lang-switch" href="module_07_EN.html" hreflang="en">English</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">本页内容</div><nav><a href="#board"><span class="num">1</span><span class="side-t">制定试点验收条件</span></a><a href="#audit"><span class="num">2</span><span class="side-t">汇总试验记录</span></a><a href="#deliver"><span class="num">3</span><span class="side-t">提交可由另一评审组复现的决定</span></a><a href="#exercises"><span class="num">4</span><span class="side-t">练习</span></a><a href="#quiz"><span class="num">5</span><span class="side-t">自测</span></a></nav>
+  <div class="sidebar-label">参考</div><div class="side-links"><a href="formulas_ZH.html">需求评审速查表</a><a href="glossary_ZH.html">需求工程术语表</a><a href="mistakes_ZH.html">需求工程中的常见错误</a><a href="requirements-engineering-code.zip">全部 Python 代码（ZIP）</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">需求工程 · 变更与验收</div>
+  <h1 class="module-title"><span class="title-n">模块 7</span>项目实战——主持验收评审</h1>
+  <p class="module-lead">试点达到了计时目标，管理员却整个早晨都在处理停滞的领取。判断证据支持什么决定，并处理最后提出的变更请求。</p><div class="hero-chips"><span class="chip chip-time">85 分钟</span><span class="chip chip-needs">开始之前 需要、测试设计、基线和追溯链接</span></div></div><section class="goals"><h2 class="goals-h">在本模块中，你将</h2><ul><li>协商一项衡量遗漏需要的结果指标</li><li>按相互独立的义务评估指定版本的批次</li><li>区分拒绝、证据不足和限定范围内的验收通过</li></ul></section>
+  <div class="content"><span class="section-anchor" id="board"></span>
+<div class="section-header"><span class="section-num">1</span><h2>制定试点验收条件</h2></div>
+<p>教师补充了 N4。学生通常应能自行完成领取，无需找服务台。小组观察管理员处理三次转人工后，为本次试验采用 R4。在同一批 20 份预约中，至少 17 份要在刷卡登记后 60 秒内完成确认交付，且未进入复核。出资方批准由 2,000 毫秒限值的 R1 和 R2、R3、R4 构成基线 B1。提议中的 B2 只把 R1 降到 1,800 毫秒。</p>
+<p>评审组要求证据完整且未观察到任何违反义务的情况。证据缺失就不能批准。即使其他证据不完整，也要记录已知违规。通过只授权本次按脚本执行的试点。扩大部署还要请手机无法使用的学生走一遍流程，并检查教师的课堂能否按时开始。</p>
+<span class="section-anchor" id="audit"></span>
+<div class="section-header"><span class="section-num">2</span><h2>汇总试验记录</h2></div>
+<p>每个不同的预约有一份签认摘要。字段依次为有效指引用时（毫秒）、首次确认交付用时（毫秒）、是否进入复核、不同确认交付的次数、复核期间自动指令数。假定原始日志已经与录像核对。完整观察后仍未出现的响应或交付记为 <code>None</code>。缺少摘要则表示证据不完整。</p>
+<div class="box box-compute"><div class="box-label">动手计算<span class="box-title">比较两个构建版本与拟议的更严格限值</span></div>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="def review(rows, limit):
+    expected = set(range(1, 21))
+    present = expected &amp; rows.keys()
+    timed, direct, faults = 0, 0, []
+    for key in sorted(present):
+        msg, first, manual, count, auto = rows[key]
+        timed += msg is not None and 0 &lt;= msg &lt;= limit
+        direct += (not manual and first is not None
+                   and 0 &lt;= first &lt;= 60000 and count &gt;= 1)
+        if count &gt; 1:
+            faults.append(('R2', key))
+        if auto:
+            faults.append(('R3', key))
+    missing = len(expected - present)
+    if timed + missing &lt; 19:
+        faults.append(('R1', timed))
+    if direct + missing &lt; 17:
+        faults.append(('R4', direct))
+    complete = rows.keys() == expected
+    status = 'reject' if faults else 'pass' if complete else 'hold'
+    return status, timed, direct, faults, complete
+
+a = {k: (1500, 40000, False, 1, 0) for k in range(1, 17)}
+for k, ms in zip(range(17, 21), [1600, 1700, 1950, 2200]):
+    a[k] = (ms, 70000, True, 1, 0)
+b = a.copy()
+b[17] = (1600, 60000, False, 1, 0)
+print(review(a, 2000))
+print(review(b, 2000))
+print(review(b, 1800))
+del b[20]
+print(review(b, 2000))
+b[18] = (1700, 70000, True, 2, 1)
+print(review(b, 2000))">复制</button></div><pre class="pycode-body"><code><span class="py-kw">def</span> <span class="py-def">review</span>(rows, limit):
+    expected = <span class="py-bi">set</span>(<span class="py-bi">range</span>(<span class="py-num">1</span>, <span class="py-num">21</span>))
+    present = expected &amp; rows.<span class="py-fn">keys</span>()
+    timed, direct, faults = <span class="py-num">0</span>, <span class="py-num">0</span>, []
+    <span class="py-kw">for</span> key <span class="py-kw">in</span> <span class="py-bi">sorted</span>(present):
+        msg, first, manual, count, auto = rows[key]
+        timed += msg <span class="py-kw">is</span> <span class="py-kw">not</span> <span class="py-kw">None</span> <span class="py-kw">and</span> <span class="py-num">0</span> &lt;= msg &lt;= limit
+        direct += (<span class="py-kw">not</span> manual <span class="py-kw">and</span> first <span class="py-kw">is</span> <span class="py-kw">not</span> <span class="py-kw">None</span>
+                   <span class="py-kw">and</span> <span class="py-num">0</span> &lt;= first &lt;= <span class="py-num">60000</span> <span class="py-kw">and</span> count &gt;= <span class="py-num">1</span>)
+        <span class="py-kw">if</span> count &gt; <span class="py-num">1</span>:
+            faults.<span class="py-fn">append</span>((<span class="py-str">'R2'</span>, key))
+        <span class="py-kw">if</span> auto:
+            faults.<span class="py-fn">append</span>((<span class="py-str">'R3'</span>, key))
+    missing = <span class="py-bi">len</span>(expected - present)
+    <span class="py-kw">if</span> timed + missing &lt; <span class="py-num">19</span>:
+        faults.<span class="py-fn">append</span>((<span class="py-str">'R1'</span>, timed))
+    <span class="py-kw">if</span> direct + missing &lt; <span class="py-num">17</span>:
+        faults.<span class="py-fn">append</span>((<span class="py-str">'R4'</span>, direct))
+    complete = rows.<span class="py-fn">keys</span>() == expected
+    status = <span class="py-str">'reject'</span> <span class="py-kw">if</span> faults <span class="py-kw">else</span> <span class="py-str">'pass'</span> <span class="py-kw">if</span> complete <span class="py-kw">else</span> <span class="py-str">'hold'</span>
+    <span class="py-kw">return</span> status, timed, direct, faults, complete
+
+a = {k: (<span class="py-num">1500</span>, <span class="py-num">40000</span>, <span class="py-kw">False</span>, <span class="py-num">1</span>, <span class="py-num">0</span>) <span class="py-kw">for</span> k <span class="py-kw">in</span> <span class="py-bi">range</span>(<span class="py-num">1</span>, <span class="py-num">17</span>)}
+<span class="py-kw">for</span> k, ms <span class="py-kw">in</span> <span class="py-bi">zip</span>(<span class="py-bi">range</span>(<span class="py-num">17</span>, <span class="py-num">21</span>), [<span class="py-num">1600</span>, <span class="py-num">1700</span>, <span class="py-num">1950</span>, <span class="py-num">2200</span>]):
+    a[k] = (ms, <span class="py-num">70000</span>, <span class="py-kw">True</span>, <span class="py-num">1</span>, <span class="py-num">0</span>)
+b = a.<span class="py-fn">copy</span>()
+b[<span class="py-num">17</span>] = (<span class="py-num">1600</span>, <span class="py-num">60000</span>, <span class="py-kw">False</span>, <span class="py-num">1</span>, <span class="py-num">0</span>)
+<span class="py-bi">print</span>(<span class="py-fn">review</span>(a, <span class="py-num">2000</span>))
+<span class="py-bi">print</span>(<span class="py-fn">review</span>(b, <span class="py-num">2000</span>))
+<span class="py-bi">print</span>(<span class="py-fn">review</span>(b, <span class="py-num">1800</span>))
+<span class="py-kw">del</span> b[<span class="py-num">20</span>]
+<span class="py-bi">print</span>(<span class="py-fn">review</span>(b, <span class="py-num">2000</span>))
+b[<span class="py-num">18</span>] = (<span class="py-num">1700</span>, <span class="py-num">70000</span>, <span class="py-kw">True</span>, <span class="py-num">2</span>, <span class="py-num">1</span>)
+<span class="py-bi">print</span>(<span class="py-fn">review</span>(b, <span class="py-num">2000</span>))</code></pre></div>
+<div class="pyout"><div class="pyout-bar">输出</div><pre class="pyout-body"><code>('reject', 19, 16, [('R4', 16)], True)
+('pass', 19, 17, [], True)
+('reject', 18, 17, [('R1', 18)], True)
+('hold', 19, 17, [], False)
+('reject', 19, 17, [('R2', 18), ('R3', 18)], False)</code></pre></div>
+<p>状态后依次是及时数、直接完成数、发现的问题和完整性。首个版本通过 R1，却未满足 R4。构建 B 恰好在第 60 秒多完成一笔直接领取。它通过 B1，但按 B2 只有十八次及时。移除预约 20 后，已观察到的成功数仍达到 B1 两个门槛，但无法检查该预约的 R2、R3。最后注入的故障仍足以支持拒绝。</p>
+</div>
+<span class="section-anchor" id="deliver"></span>
+<div class="section-header"><span class="section-num">3</span><h2>提交可由另一评审组复现的决定</h2></div>
+<p>提交利益相关方确认记录、一条正常轨迹和一条恢复轨迹、四条需求文本，以及带构建版本与基线编号的需要、测试和结果追溯表。加入缺记录与重复交付的反例。扩展加载程序，在形成字典前检测重复预约摘要。说明谁能批准 B2，何时必须重新测试。区分变更提议与偏离已批准基线的缺陷。</p>
+<p>合理建议是只按 B1 的脚本试点接受构建 B 的完整运行结果，并记录与 B2 的差距。改变定时器前，先问提前转人工是否会增加服务台负担，影响 R4。把管理员的答复记入影响评审。</p>
+<span class="section-anchor" id="exercises"></span>
+<div class="section-header"><span class="section-num">4</span><h2>练习</h2></div>
+<div class="exercise" id="ex-7-1"><div class="ex-label"><span class="ex-num">练习 7.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">找出决定性记录</span></div>
+<p>两个完整版本间，哪一份预约改变了 R4 的结果？它为何符合条件？</p>
+<details class="solution"><summary>查看解答<span class="chk" title="课程测试脚本已验证本框中的一项计算">&#10003; 已检验</span></summary><div class="details-body">
+<p>预约 17 从 70 秒后的人工监督交付变为 60 秒时的自主交付。边界值也算成功，因此计数从十六增至十七。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-7-2"><div class="ex-label"><span class="ex-num">练习 7.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">缺失一次成功</span></div>
+<p>在完整构建 B 的新副本中删除预约 1，按 B2 评估。恢复它能挽救 R1 吗？</p>
+<details class="solution"><summary>查看解答<span class="chk" title="课程测试脚本已验证本框中的一项计算">&#10003; 已检验</span></summary><div class="details-body">
+<p>剩十七次及时。即使缺失项及时，也只能达到十八次，仍低于十九次。根据 R1 拒绝，同时记录证据不完整。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-7-3"><div class="ex-label"><span class="ex-num">练习 7.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">重复的源记录</span></div>
+<p>预约 17 有两行，对是否复核说法不一。字典只留最后一行。提出录入规则，说明这可能怎样改变决定。</p>
+<details class="solution"><summary>查看解答</summary><div class="details-body">
+<p>汇总前按预约收集记录，标记重复编号，对照签认事件日志核实。在此之前把 17 标为未决。选自主领取的行会得到十七次成功，选人工监督的行只有十六次。不能让行序决定验收。</p>
+</div></details>
+</div>
+<span class="section-anchor" id="quiz"></span>
+<div class="section-header"><span class="section-num">5</span><h2>自测</h2></div>
+<div class="quiz" data-n="3">
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">1</span><div>哪份提案收紧了计时要求？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">B2</button></li><li><button type="button" class="quiz-opt" data-i="1">B1</button></li><li><button type="button" class="quiz-opt" data-i="2">都没有</button></li></ol><div class="quiz-expl" hidden>B2 将限值降低了 200 毫秒。</div></div>
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">2</span><div>完整的构建 B 按 B1 应怎样处理？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">因 R4 拒绝</button></li><li><button type="button" class="quiz-opt" data-i="1">要求二十次都及时</button></li><li><button type="button" class="quiz-opt" data-i="2">接受脚本试点</button></li></ol><div class="quiz-expl" hidden>两个门槛都达到，且未观察到禁止事件。</div></div>
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">3</span><div>拒绝之后为何仍保留完整性标记？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">隐藏缺陷</button></li><li><button type="button" class="quiz-opt" data-i="1">区分已知故障和未检查的义务</button></li><li><button type="button" class="quiz-opt" data-i="2">改写 R1</button></li></ol><div class="quiz-expl" hidden>已有失败与证据缺口可以同时存在。</div></div>
+<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">重新作答</button></div></div>
+</div><section class="done-box" data-lesson="7"><div class="done-q">学完这个模块了吗？</div><button type="button" class="done-btn" data-yes="已完成" data-no="标记为已完成" data-undo="标记为未完成">标记为已完成</button><div class="done-progress" data-label="已完成 {d} / {n} 个模块"></div></section><nav class="module-nav"><a class="mnav prev" href="module_06_ZH.html"><span class="mnav-label">上一模块</span><span class="mnav-title">变更后哪些证据会失效？</span></a>
+  </nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">教程</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

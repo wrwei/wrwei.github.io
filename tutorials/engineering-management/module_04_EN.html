@@ -1,0 +1,113 @@
+<!doctype html>
+  <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>A risk register that changes the plan · Technical Planning, Risk and Change</title>
+  <meta name="description" content="A missing test fixture may delay the bench. A distorted housing may delay the fit report. When do those delays actually move handover?">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="engineering-management" data-lessons="7" data-lesson="4">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index.html">Technical Planning, Risk and Change</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">Module 4 of 7</button>
+  <div class="dropdown-menu"><a href="module_01_EN.html"><span class="dd-n">1</span>Plan the handover before the work<span class="dd-done" data-lesson="1"></span></a><a href="module_02_EN.html"><span class="dd-n">2</span>Find the path that sets the date<span class="dd-done" data-lesson="2"></span></a><a href="module_03_EN.html"><span class="dd-n">3</span>One engineer, two parallel jobs<span class="dd-done" data-lesson="3"></span></a><a href="module_04_EN.html" class="active"><span class="dd-n">4</span>A risk register that changes the plan<span class="dd-done" data-lesson="4"></span></a><a href="module_05_EN.html"><span class="dd-n">5</span>Report progress at a common cut-off<span class="dd-done" data-lesson="5"></span></a><a href="module_06_EN.html"><span class="dd-n">6</span>Change a controlled configuration<span class="dd-done" data-lesson="6"></span></a><a href="module_07_EN.html"><span class="dd-n">7</span>Project — chair a readiness review<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_EN.html">Planning reference sheet</a><a href="glossary_EN.html">Technical management glossary</a><a href="mistakes_EN.html">Common planning mistakes</a></div></div><a class="lang-switch" href="module_04_ZH.html" hreflang="zh-CN">中文</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">On this page</div><nav><a href="#register"><span class="num">1</span><span class="side-t">Make each entry actionable</span></a><a href="#joint"><span class="num">2</span><span class="side-t">Model the join</span></a><a href="#dependence"><span class="num">3</span><span class="side-t">Revisit dependence</span></a><a href="#exercises"><span class="num">4</span><span class="side-t">Exercises</span></a><a href="#quiz"><span class="num">5</span><span class="side-t">Check yourself</span></a></nav>
+  <div class="sidebar-label">Reference</div><div class="side-links"><a href="formulas_EN.html">Planning reference sheet</a><a href="glossary_EN.html">Technical management glossary</a><a href="mistakes_EN.html">Common planning mistakes</a><a href="engineering-management-code.zip">Python examples (ZIP)</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">Technical Planning, Risk and Change · Resources and project risk</div>
+  <h1 class="module-title"><span class="title-n">Module 4</span>A risk register that changes the plan</h1>
+  <p class="module-lead">A missing test fixture may delay the bench. A distorted housing may delay the fit report. When do those delays actually move handover?</p><div class="hero-chips"><span class="chip chip-time">55 min</span><span class="chip chip-needs">You need The B-first resource plan and elementary probabilities</span></div></div><section class="goals"><h2 class="goals-h">In this module you will</h2><ul><li>Describe cause, event and consequence</li><li>Propagate joint risks through a schedule</li><li>Assign a trigger, owner and response</li></ul></section>
+  <div class="content"><span class="section-anchor" id="register"></span>
+<div class="section-header"><span class="section-num">1</span><h2>Make each entry actionable</h2></div>
+<p>Plan to finish at day 14, with a commitment no later than 16. Keep two days of explicit schedule reserve. Each risk below is still uncertain. If the fixture is confirmed missing, record an issue and update remaining work. Continuing to multiply a known delay by its old probability understates the forecast.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Risk</th>
+<th>Cause and possible effect</th>
+<th>Owner and trigger</th>
+<th>Response</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>R1</td>
+<td>Supplier backlog may add 4 days to D</td>
+<td>Test lead, no dispatch note at day 4</td>
+<td>Reserve a loan fixture and check compatibility</td>
+</tr>
+<tr>
+<td>R2</td>
+<td>Housing distortion may add 3 days to E</td>
+<td>Designer, sample misses fit gauge</td>
+<td>Prepare a tested replacement shell</td>
+</tr>
+</tbody>
+</table></div>
+<span class="section-anchor" id="joint"></span>
+<div class="section-header"><span class="section-num">2</span><h2>Model the join</h2></div>
+<p>Assume occurrence probabilities 0.25 and 0.20 before any response, independently for this exercise. D normally finishes at 9 and E at 11. With indicators <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>X</mi><mo separator="true">,</mo><mi>Y</mi></mrow><annotation encoding="application/x-tex">X,Y</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8778em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.0785em;">X</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.2222em;">Y</span></span></span></span> for R1 and R2, handover finishes at <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>T</mi><mo>=</mo><mi>max</mi><mo>⁡</mo><mo stretchy="false">(</mo><mn>9</mn><mo>+</mo><mn>4</mn><mi>X</mi><mo separator="true">,</mo><mn>11</mn><mo>+</mo><mn>3</mn><mi>Y</mi><mo stretchy="false">)</mo><mo>+</mo><mn>3</mn><mo lspace="0em" rspace="0em"><mtext>.</mtext></mo></mrow><annotation encoding="application/x-tex">T=\max(9+4X,11+3Y)+3\mathclose{\text{.}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">T</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mop">max</span><span class="mopen">(</span><span class="mord">9</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.8778em;vertical-align:-0.1944em;"></span><span class="mord">4</span><span class="mord mathnormal" style="margin-right:0.0785em;">X</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">11</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">3</span><span class="mord mathnormal" style="margin-right:0.2222em;">Y</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">3</span><span class="mclose"><span class="mord text"><span class="mord">.</span></span></span></span></span></span> R1 alone consumes both reserve days. If both occur, E still controls the join.</p>
+<div class="box box-compute"><div class="box-label">Compute it<span class="box-title">Compare the original plan with a spare shell</span></div>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="from itertools import product
+
+for fit_delay in [3,1]:
+    distribution = {}
+    for x,y in product([0,1], repeat=2):
+        chance = [.75,.25][x] * [.80,.20][y]
+        finish = max(9 + 4*x, 11 + fit_delay*y) + 3
+        distribution[finish] = distribution.get(finish,0) + chance
+    expected = sum(t*p for t,p in distribution.items())
+    late = sum(p for t,p in distribution.items() if t &gt; 16)
+    print(sorted((t,round(p,3)) for t,p in distribution.items()))
+    print(round(expected,2), round(late,2))">Copy</button></div><pre class="pycode-body"><code><span class="py-kw">from</span> itertools <span class="py-kw">import</span> product
+
+<span class="py-kw">for</span> fit_delay <span class="py-kw">in</span> [<span class="py-num">3</span>,<span class="py-num">1</span>]:
+    distribution = {}
+    <span class="py-kw">for</span> x,y <span class="py-kw">in</span> <span class="py-fn">product</span>([<span class="py-num">0</span>,<span class="py-num">1</span>], repeat=<span class="py-num">2</span>):
+        chance = [<span class="py-num">.75</span>,<span class="py-num">.25</span>][x] * [<span class="py-num">.80</span>,<span class="py-num">.20</span>][y]
+        finish = <span class="py-bi">max</span>(<span class="py-num">9</span> + <span class="py-num">4</span>*x, <span class="py-num">11</span> + fit_delay*y) + <span class="py-num">3</span>
+        distribution[finish] = distribution.<span class="py-fn">get</span>(finish,<span class="py-num">0</span>) + chance
+    expected = <span class="py-bi">sum</span>(t*p <span class="py-kw">for</span> t,p <span class="py-kw">in</span> distribution.<span class="py-fn">items</span>())
+    late = <span class="py-bi">sum</span>(p <span class="py-kw">for</span> t,p <span class="py-kw">in</span> distribution.<span class="py-fn">items</span>() <span class="py-kw">if</span> t &gt; <span class="py-num">16</span>)
+    <span class="py-bi">print</span>(<span class="py-bi">sorted</span>((t,<span class="py-bi">round</span>(p,<span class="py-num">3</span>)) <span class="py-kw">for</span> t,p <span class="py-kw">in</span> distribution.<span class="py-fn">items</span>()))
+    <span class="py-bi">print</span>(<span class="py-bi">round</span>(expected,<span class="py-num">2</span>), <span class="py-bi">round</span>(late,<span class="py-num">2</span>))</code></pre></div>
+<div class="pyout"><div class="pyout-bar">Output</div><pre class="pyout-body"><code>[(14, 0.6), (16, 0.2), (17, 0.2)]
+15.0 0.2
+[(14, 0.6), (15, 0.15), (16, 0.25)]
+14.65 0</code></pre></div>
+<p>Assume the spare cuts R2’s added work to one day without changing its probability or consuming constrained resources. The modelled chance of missing the commitment falls from 20% to zero. This result covers just the two listed delays. Verify the spare fits and compare its cost with the value of the reduced exposure.</p>
+</div>
+<span class="section-anchor" id="dependence"></span>
+<div class="section-header"><span class="section-num">3</span><h2>Revisit dependence</h2></div>
+<p>If both parts travel in one shipment, ask for joint estimates. Record the source and date of each probability, the person authorised to spend reserve and a review point before procurement closes. Report residual exposure after an action separately from the original estimate.</p>
+<span class="section-anchor" id="exercises"></span>
+<div class="section-header"><span class="section-num">4</span><h2>Exercises</h2></div>
+<div class="exercise" id="ex-4-1"><div class="ex-label"><span class="ex-num">Exercise 4.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">Price a delay in days</span></div>
+<p>If only R1 occurs, how much does final delivery slip?</p>
+<details class="solution"><summary>Show solution<span class="chk" title="The course test script verified a calculation in this box">&#10003; Checked</span></summary><div class="details-body">
+<p>D moves to 13. E remains at 11. Adding three days yields 16, two days behind plan and exactly on the commitment.</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-4-2"><div class="ex-label"><span class="ex-num">Exercise 4.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">Read the tail</span></div>
+<p>Before mitigation, what is the probability of finishing on or after day 16?</p>
+<details class="solution"><summary>Show solution<span class="chk" title="The course test script verified a calculation in this box">&#10003; Checked</span></summary><div class="details-body">
+<p>Only the no-event case finishes earlier. Its probability is <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.75</mn><mo stretchy="false">(</mo><mn>0.8</mn><mo stretchy="false">)</mo><mo>=</mo><mn>0.6</mn><mo lspace="0em" rspace="0em"><mtext>.</mtext></mo></mrow><annotation encoding="application/x-tex">0.75(0.8)=0.6\mathclose{\text{.}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">0.75</span><span class="mopen">(</span><span class="mord">0.8</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0.6</span><span class="mclose"><span class="mord text"><span class="mord">.</span></span></span></span></span></span> The requested probability is 0.4, including the on-time day 16 outcome.</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-4-3"><div class="ex-label"><span class="ex-num">Exercise 4.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">A shared supplier</span></div>
+<p>Keep the original marginal probabilities but set the joint probability to 0.15. Find the unmitigated mean finish and the chance of missing 16.</p>
+<details class="solution"><summary>Show solution<span class="chk" title="The course test script verified a calculation in this box">&#10003; Checked</span></summary><div class="details-body">
+<p>R1 alone now has probability 0.10. Any R2 still finishes at 17 with probability 0.20. Neither occurs with probability 0.70. The mean is <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>14</mn><mo stretchy="false">(</mo><mn>0.70</mn><mo stretchy="false">)</mo><mo>+</mo><mn>16</mn><mo stretchy="false">(</mo><mn>0.10</mn><mo stretchy="false">)</mo><mo>+</mo><mn>17</mn><mo stretchy="false">(</mo><mn>0.20</mn><mo stretchy="false">)</mo><mo>=</mo><mn>14.8</mn><mo lspace="0em" rspace="0em"><mtext>.</mtext></mo></mrow><annotation encoding="application/x-tex">14(0.70)+16(0.10)+17(0.20)=14.8\mathclose{\text{.}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">14</span><span class="mopen">(</span><span class="mord">0.70</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">16</span><span class="mopen">(</span><span class="mord">0.10</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">17</span><span class="mopen">(</span><span class="mord">0.20</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">14.8</span><span class="mclose"><span class="mord text"><span class="mord">.</span></span></span></span></span></span> The late probability remains 0.20.</p>
+</div></details>
+</div>
+<span class="section-anchor" id="quiz"></span>
+<div class="section-header"><span class="section-num">5</span><h2>Check yourself</h2></div>
+<div class="quiz" data-n="3">
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">1</span><div>When does an uncertain risk become an issue here?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">At final handover only</button></li><li><button type="button" class="quiz-opt" data-i="1">When the adverse event is confirmed</button></li><li><button type="button" class="quiz-opt" data-i="2">Whenever its probability is low</button></li></ol><div class="quiz-expl" hidden>The response must address an actual condition.</div></div>
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">2</span><div>What combines the two report dates?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">Take the later date.</button></li><li><button type="button" class="quiz-opt" data-i="1">Add them.</button></li><li><button type="button" class="quiz-opt" data-i="2">Multiply them.</button></li></ol><div class="quiz-expl" hidden>The route needs both reports.</div></div>
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">3</span><div>Which quantity changes directly in the spare scenario?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">The R2 occurrence probability</button></li><li><button type="button" class="quiz-opt" data-i="1">The original planned date</button></li><li><button type="button" class="quiz-opt" data-i="2">Additional fit duration if R2 occurs</button></li></ol><div class="quiz-expl" hidden>The spare limits the consequence.</div></div>
+<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">Try again</button></div></div>
+</div><section class="done-box" data-lesson="4"><div class="done-q">Finished this module?</div><button type="button" class="done-btn" data-yes="Done" data-no="Mark as done" data-undo="Mark as not done">Mark as done</button><div class="done-progress" data-label="{d} of {n} modules done"></div></section><nav class="module-nav"><a class="mnav prev" href="module_03_EN.html"><span class="mnav-label">Previous</span><span class="mnav-title">One engineer, two parallel jobs</span></a>
+  <a class="mnav next" href="module_05_EN.html"><span class="mnav-label">Next</span><span class="mnav-title">Report progress at a common cut-off</span></a></nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">Tutorials</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

@@ -1,0 +1,146 @@
+<!doctype html>
+  <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>项目——为展厅升级提出方案 · 可靠性与维修性</title>
+  <meta name="description" content="策展人可以买第二台渲染器、快速恢复工具，或两者都买。判断展厅能支持哪些承诺，下一轮试验最值得做在哪里。">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="reliability-engineering" data-lessons="7" data-lesson="7">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index_ZH.html">可靠性与维修性</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">模块 7 / 7</button>
+  <div class="dropdown-menu"><a href="module_01_ZH.html"><span class="dd-n">1</span>整场演出都要连续运行吗？<span class="dd-done" data-lesson="1"></span></a><a href="module_02_ZH.html"><span class="dd-n">2</span>从小时失效率到任务成功概率<span class="dd-done" data-lesson="2"></span></a><a href="module_03_ZH.html"><span class="dd-n">3</span>第二台渲染器能挽救多少场演出？<span class="dd-done" data-lesson="3"></span></a><a href="module_04_ZH.html"><span class="dd-n">4</span>星空多久才能重新动起来？<span class="dd-done" data-lesson="4"></span></a><a href="module_05_ZH.html"><span class="dd-n">5</span>展厅维修后的可用度如何变化<span class="dd-done" data-lesson="5"></span></a><a href="module_06_ZH.html"><span class="dd-n">6</span>仍在运行的单元提供了哪些信息？<span class="dd-done" data-lesson="6"></span></a><a href="module_07_ZH.html" class="active"><span class="dd-n">7</span>项目——为展厅升级提出方案<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_ZH.html">可靠性与维修公式速查表</a><a href="glossary_ZH.html">可靠性术语表</a><a href="mistakes_ZH.html">可靠性分析常见错误</a></div></div><a class="lang-switch" href="module_07_EN.html" hreflang="en">English</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">本页内容</div><nav><a href="#brief"><span class="num">1</span><span class="side-t">阅读方案条件</span></a><a href="#screen"><span class="num">2</span><span class="side-t">检查所有方案</span></a><a href="#deliver"><span class="num">3</span><span class="side-t">为有条件的决定辩护</span></a><a href="#exercises"><span class="num">4</span><span class="side-t">练习</span></a><a href="#quiz"><span class="num">5</span><span class="side-t">自测</span></a></nav>
+  <div class="sidebar-label">参考</div><div class="side-links"><a href="formulas_ZH.html">可靠性与维修公式速查表</a><a href="glossary_ZH.html">可靠性术语表</a><a href="mistakes_ZH.html">可靠性分析常见错误</a><a href="reliability-engineering-code.zip">全部 Python 代码（ZIP）</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">可靠性与维修性 · 数据与决策</div>
+  <h1 class="module-title"><span class="title-n">模块 7</span>项目——为展厅升级提出方案</h1>
+  <p class="module-lead">策展人可以买第二台渲染器、快速恢复工具，或两者都买。判断展厅能支持哪些承诺，下一轮试验最值得做在哪里。</p><div class="hero-chips"><span class="chip chip-time">80 分钟</span><span class="chip chip-needs">开始之前 并联可靠度、维修分布、周期均值与不确定性</span></div></div><section class="goals"><h2 class="goals-h">在本模块中，你将</h2><ul><li>评估三个不同的服务目标</li><li>在两种共因情景下筛选预算内方案</li><li>撰写有条件的建议与数据计划</li></ul></section>
+  <div class="content"><span class="section-anchor" id="brief"></span>
+<div class="section-header"><span class="section-num">1</span><h2>阅读方案条件</h2></div>
+<p>虚构展厅有三个预算点。增加一台渲染器花两点，一套工具花一点。策展人要求从正常初态开始的一小时演出可靠度至少 0.975，持续开放时长期可用度至少 0.99，且五次有记录的恢复演练中至少四次在十分钟内完成。分别应用三条规则，最后一条仅评价这些演练。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>输入</th>
+<th>基准</th>
+<th>备选</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>任务显示板成功概率</td>
+<td>0.99</td>
+<td>不变</td>
+</tr>
+<tr>
+<td>文件完好时局部失效概率</td>
+<td>0.04</td>
+<td>两台条件独立，无缝选择</td>
+</tr>
+<tr>
+<td>每场文件失效概率</td>
+<td>0.01</td>
+<td>压力情景 0.02</td>
+</tr>
+<tr>
+<td>连续试验平均运行小时数</td>
+<td>15</td>
+<td>两台时为 24</td>
+</tr>
+<tr>
+<td>恢复分钟数</td>
+<td>8、9、30、13、22</td>
+<td>有工具时为 6、7、10、9、18</td>
+</tr>
+</tbody>
+</table></div>
+<p>把任务概率当作情景输入。另用连续试验拟合的周期模型，试验中不会每小时重置演出。暂用演练平均值作为两种架构的平均停机时间。这假设工具只影响恢复，维护两个副本也不增加停机时间。报告中要质疑这两个假设。</p>
+<span class="section-anchor" id="screen"></span>
+<div class="section-header"><span class="section-num">2</span><h2>检查所有方案</h2></div>
+<div class="box box-compute"><div class="box-label">动手计算<span class="box-title">打印成本、可靠度、可用度、演练达标次数与决定</span></div>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="from itertools import product
+from statistics import mean
+
+def evaluate(c, copies, kit):
+    cost = 2*(copies-1) + int(kit)
+    reliability = 0.99*(1-c)*(1-0.04**copies)
+    up = {1: 15, 2: 24}[copies]
+    drills = [6, 7, 10, 9, 18] if kit else [8, 9, 30, 13, 22]
+    down = mean(drills)/60
+    availability = up/(up+down)
+    quick = sum(d &lt;= 10 for d in drills)
+    ok = (cost &lt;= 3 and reliability &gt;= 0.975
+          and availability &gt;= 0.99 and quick &gt;= 4)
+    return cost, reliability, availability, quick, ok
+
+for c in [0.01, 0.02]:
+    for n, kit in product((1, 2), (False, True)):
+        cost, r, a, quick, ok = evaluate(c, n, kit)
+        print(c, cost, round(r, 6), round(a, 6), quick, ok)
+assert [c for c in [0.01, 0.02] if evaluate(c, 2, True)[-1]] == [0.01]">复制</button></div><pre class="pycode-body"><code><span class="py-kw">from</span> itertools <span class="py-kw">import</span> product
+<span class="py-kw">from</span> statistics <span class="py-kw">import</span> mean
+
+<span class="py-kw">def</span> <span class="py-def">evaluate</span>(c, copies, kit):
+    cost = <span class="py-num">2</span>*(copies-<span class="py-num">1</span>) + <span class="py-bi">int</span>(kit)
+    reliability = <span class="py-num">0.99</span>*(<span class="py-num">1</span>-c)*(<span class="py-num">1</span>-<span class="py-num">0.04</span>**copies)
+    up = {<span class="py-num">1</span>: <span class="py-num">15</span>, <span class="py-num">2</span>: <span class="py-num">24</span>}[copies]
+    drills = [<span class="py-num">6</span>, <span class="py-num">7</span>, <span class="py-num">10</span>, <span class="py-num">9</span>, <span class="py-num">18</span>] <span class="py-kw">if</span> kit <span class="py-kw">else</span> [<span class="py-num">8</span>, <span class="py-num">9</span>, <span class="py-num">30</span>, <span class="py-num">13</span>, <span class="py-num">22</span>]
+    down = <span class="py-fn">mean</span>(drills)/<span class="py-num">60</span>
+    availability = up/(up+down)
+    quick = <span class="py-bi">sum</span>(d &lt;= <span class="py-num">10</span> <span class="py-kw">for</span> d <span class="py-kw">in</span> drills)
+    ok = (cost &lt;= <span class="py-num">3</span> <span class="py-kw">and</span> reliability &gt;= <span class="py-num">0.975</span>
+          <span class="py-kw">and</span> availability &gt;= <span class="py-num">0.99</span> <span class="py-kw">and</span> quick &gt;= <span class="py-num">4</span>)
+    <span class="py-kw">return</span> cost, reliability, availability, quick, ok
+
+<span class="py-kw">for</span> c <span class="py-kw">in</span> [<span class="py-num">0.01</span>, <span class="py-num">0.02</span>]:
+    <span class="py-kw">for</span> n, kit <span class="py-kw">in</span> <span class="py-fn">product</span>((<span class="py-num">1</span>, <span class="py-num">2</span>), (<span class="py-kw">False</span>, <span class="py-kw">True</span>)):
+        cost, r, a, quick, ok = <span class="py-fn">evaluate</span>(c, n, kit)
+        <span class="py-bi">print</span>(c, cost, <span class="py-bi">round</span>(r, <span class="py-num">6</span>), <span class="py-bi">round</span>(a, <span class="py-num">6</span>), quick, ok)
+<span class="py-kw">assert</span> [c <span class="py-kw">for</span> c <span class="py-kw">in</span> [<span class="py-num">0.01</span>, <span class="py-num">0.02</span>] <span class="py-kw">if</span> <span class="py-fn">evaluate</span>(c, <span class="py-num">2</span>, <span class="py-kw">True</span>)[-<span class="py-num">1</span>]] == [<span class="py-num">0.01</span>]</code></pre></div>
+<div class="pyout"><div class="pyout-bar">输出</div><pre class="pyout-body"><code>0.01 0 0.940896 0.982104 2 False
+0.01 1 0.940896 0.989011 4 False
+0.01 2 0.978532 0.988739 2 False
+0.01 3 0.978532 0.993103 4 True
+0.02 0 0.931392 0.982104 2 False
+0.02 1 0.931392 0.989011 4 False
+0.02 2 0.968648 0.988739 2 False
+0.02 3 0.968648 0.993103 4 False</code></pre></div>
+<p>只有花三点的双机加工具方案通过了基准筛选。预测可用度采用运行 24 小时对应停机十分钟。没有工具时平均停机 16.4 分钟，即使两台也达不到 0.99。压力情景下文件与显示板决定的上限是 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.99</mn><mo stretchy="false">(</mo><mn>0.98</mn><mo stretchy="false">)</mo><mo>=</mo><mn>0.9702</mn><mo lspace="0em" rspace="0em"><mtext>。</mtext></mo></mrow><annotation encoding="application/x-tex">0.99(0.98)=0.9702\mathclose{\text{。}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">0.99</span><span class="mopen">(</span><span class="mord">0.98</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord">0.9702</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">。</span></span></span></span></span></span>按这些假设，增加多少台渲染器都无法达到 0.975。</p>
+</div>
+<span class="section-anchor" id="deliver"></span>
+<div class="section-header"><span class="section-num">3</span><h2>为有条件的决定辩护</h2></div>
+<p>提交两份带单位的决策表，用未舍入数值比较。只有基准输入可信时才建议试用双机加工具的组合。若策展人要求两种情景都成功，写明差距。本敏感性练习固定连续试验的输入。若文件问题也影响连续使用，还要重新拟合运行时间。</p>
+<p>以全额方案为起点，先单独把接管成功概率降为 0.90，再单独把每次恢复的登记时间增加一分钟。判断两项变化各会影响哪个目标。设计独立文件抽样、带记录的切换试验与双机计时维修。区分情景计算和对下一场演出的保证。</p>
+<span class="section-anchor" id="exercises"></span>
+<div class="section-header"><span class="section-num">4</span><h2>练习</h2></div>
+<div class="exercise" id="ex-7-1"><div class="ex-label"><span class="ex-num">练习 7.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">漏计一分钟</span></div>
+<p>每次工具演练增加一分钟后，几次在十分钟内完成？</p>
+<details class="solution"><summary>查看解答<span class="chk" title="课程测试脚本已验证本框中的一项计算">&#10003; 已检验</span></summary><div class="details-body">
+<p>时长变为 7、8、11、10、19。只有三次达标，因此即使全额方案也未满足演练要求。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-7-2"><div class="ex-label"><span class="ex-num">练习 7.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">文件上限</span></div>
+<p>双机完美切换时，文件失效概率最大允许多少？</p>
+<details class="solution"><summary>查看解答<span class="chk" title="课程测试脚本已验证本框中的一项计算">&#10003; 已检验</span></summary><div class="details-body">
+<p>解 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.99</mn><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><mi>c</mi><mo stretchy="false">)</mo><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><msup><mn>0.04</mn><mn>2</mn></msup><mo stretchy="false">)</mo><mo>≥</mo><mn>0.975</mn></mrow><annotation encoding="application/x-tex">0.99(1-c)(1-0.04^2)\ge0.975</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">0.99</span><span class="mopen">(</span><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal">c</span><span class="mclose">)</span><span class="mopen">(</span><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1.0641em;vertical-align:-0.25em;"></span><span class="mord">0.0</span><span class="mord"><span class="mord">4</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span></span></span></span></span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≥</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0.975</span></span></span></span> 得 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>c</mi><mo>≤</mo><mn>1</mn><mo>−</mo><mn>0.975</mn><mi mathvariant="normal">/</mi><mo stretchy="false">(</mo><mn>0.99</mn><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><msup><mn>0.04</mn><mn>2</mn></msup><mo stretchy="false">)</mo><mo stretchy="false">)</mo><mo lspace="0em" rspace="0em"><mtext>，</mtext></mo></mrow><annotation encoding="application/x-tex">c\le1-0.975/(0.99(1-0.04^2))\mathclose{\text{，}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7719em;vertical-align:-0.136em;"></span><span class="mord mathnormal">c</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≤</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">0.975/</span><span class="mopen">(</span><span class="mord">0.99</span><span class="mopen">(</span><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1.0641em;vertical-align:-0.25em;"></span><span class="mord">0.0</span><span class="mord"><span class="mord">4</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span></span></span></span></span><span class="mclose">))</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">，</span></span></span></span></span></span>约为 0.0136。基准假设与压力假设分处两侧。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-7-3"><div class="ex-label"><span class="ex-num">练习 7.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">不完美接管</span></div>
+<p>采用基准文件概率和原始演练数据，主机局部失效且备机正常时接管成功概率为 0.90，够用吗？</p>
+<details class="solution"><summary>查看解答<span class="chk" title="课程测试脚本已验证本框中的一项计算">&#10003; 已检验</span></summary><div class="details-body">
+<p>计算 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mn>0.99</mn><mn>2</mn></msup><mo stretchy="false">(</mo><mn>0.96</mn><mo>+</mo><mn>0.04</mn><mo stretchy="false">(</mo><mn>0.96</mn><mo stretchy="false">)</mo><mo stretchy="false">(</mo><mn>0.90</mn><mo stretchy="false">)</mo><mo stretchy="false">)</mo><mo>≈</mo><mn>0.9748</mn><mo lspace="0em" rspace="0em"><mtext>。</mtext></mo></mrow><annotation encoding="application/x-tex">0.99^2(0.96+0.04(0.96)(0.90))\approx0.9748\mathclose{\text{。}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1.0641em;vertical-align:-0.25em;"></span><span class="mord">0.9</span><span class="mord"><span class="mord">9</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span></span></span></span></span><span class="mopen">(</span><span class="mord">0.96</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">0.04</span><span class="mopen">(</span><span class="mord">0.96</span><span class="mclose">)</span><span class="mopen">(</span><span class="mord">0.90</span><span class="mclose">))</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≈</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord">0.9748</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">。</span></span></span></span></span></span>即使周期输入仍适用，可靠度也未达标。若先舍入到三位小数再比较，就会掩盖差距。</p>
+</div></details>
+</div>
+<span class="section-anchor" id="quiz"></span>
+<div class="section-header"><span class="section-num">5</span><h2>自测</h2></div>
+<div class="quiz" data-n="3">
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">1</span><div>哪种设计通过全部基准筛选？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">只买工具</button></li><li><button type="button" class="quiz-opt" data-i="1">只增渲染器</button></li><li><button type="button" class="quiz-opt" data-i="2">两者都买</button></li></ol><div class="quiz-expl" hidden>两项采购分别弥补不同的不足。</div></div>
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">2</span><div>什么限制了压力情景可靠度？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">文件和显示板的生存概率</button></li><li><button type="button" class="quiz-opt" data-i="1">工具价格</button></li><li><button type="button" class="quiz-opt" data-i="2">平均停机时间</button></li></ol><div class="quiz-expl" hidden>每条成功路径都依赖这两项共享功能。</div></div>
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">3</span><div>哪类数据可检验两种设计维修时间相同的假设？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">文件名</button></li><li><button type="button" class="quiz-opt" data-i="1">两种架构的计时维修记录</button></li><li><button type="button" class="quiz-opt" data-i="2">只有演出时长</button></li></ol><div class="quiz-expl" hidden>比较两种设计下的完整恢复任务。</div></div>
+<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">重新作答</button></div></div>
+</div><section class="done-box" data-lesson="7"><div class="done-q">学完这个模块了吗？</div><button type="button" class="done-btn" data-yes="已完成" data-no="标记为已完成" data-undo="标记为未完成">标记为已完成</button><div class="done-progress" data-label="已完成 {d} / {n} 个模块"></div></section><nav class="module-nav"><a class="mnav prev" href="module_06_ZH.html"><span class="mnav-label">上一模块</span><span class="mnav-title">仍在运行的单元提供了哪些信息？</span></a>
+  </nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">教程</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

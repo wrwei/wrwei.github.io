@@ -1,0 +1,125 @@
+<!doctype html>
+  <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Project — should the desk change its shifts? · Systems Thinking and Life Cycles</title>
+  <meta name="description" content="Two weeks have identical booking totals. Only one puts six students at the door on Monday. Make a pilot recommendation that the workshop and the lecturer can both check.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="systems-thinking" data-lessons="7" data-lesson="7">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index.html">Systems Thinking and Life Cycles</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">Module 7 of 7</button>
+  <div class="dropdown-menu"><a href="module_01_EN.html"><span class="dd-n">1</span>Whose clock measures success?<span class="dd-done" data-lesson="1"></span></a><a href="module_02_EN.html"><span class="dd-n">2</span>Where does responsibility stop?<span class="dd-done" data-lesson="2"></span></a><a href="module_03_EN.html"><span class="dd-n">3</span>Why two full shelves can halt circulation<span class="dd-done" data-lesson="3"></span></a><a href="module_04_EN.html"><span class="dd-n">4</span>When yesterday’s queue drives today’s shift<span class="dd-done" data-lesson="4"></span></a><a href="module_05_EN.html"><span class="dd-n">5</span>What should the pilot decide?<span class="dd-done" data-lesson="5"></span></a><a href="module_06_EN.html"><span class="dd-n">6</span>Who accepts the last return?<span class="dd-done" data-lesson="6"></span></a><a href="module_07_EN.html" class="active"><span class="dd-n">7</span>Project — should the desk change its shifts?<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_EN.html">Systems thinking reference sheet</a><a href="glossary_EN.html">Systems thinking glossary</a><a href="mistakes_EN.html">Common errors in systems thinking</a></div></div><a class="lang-switch" href="module_07_ZH.html" hreflang="zh-CN">中文</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">On this page</div><nav><a href="#brief"><span class="num">1</span><span class="side-t">Agree the question before running the trial</span></a><a href="#trial"><span class="num">2</span><span class="side-t">Make a prediction for Monday</span></a><a href="#recommendation"><span class="num">3</span><span class="side-t">Restrict the recommendation</span></a><a href="#submission"><span class="num">4</span><span class="side-t">Your decision record</span></a><a href="#exercises"><span class="num">5</span><span class="side-t">Exercises</span></a><a href="#quiz"><span class="num">6</span><span class="side-t">Check yourself</span></a></nav>
+  <div class="sidebar-label">Reference</div><div class="side-links"><a href="formulas_EN.html">Systems thinking reference sheet</a><a href="glossary_EN.html">Systems thinking glossary</a><a href="mistakes_EN.html">Common errors in systems thinking</a><a href="systems-thinking-code.zip">Python examples (ZIP)</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">Systems Thinking and Life Cycles · From trial to retirement</div>
+  <h1 class="module-title"><span class="title-n">Module 7</span>Project — should the desk change its shifts?</h1>
+  <p class="module-lead">Two weeks have identical booking totals. Only one puts six students at the door on Monday. Make a pilot recommendation that the workshop and the lecturer can both check.</p><div class="hero-chips"><span class="chip chip-time">85 min</span><span class="chip chip-needs">You need Mission measures, circulation and decision gates</span></div></div><section class="goals"><h2 class="goals-h">In this module you will</h2><ul><li>Compare policies on matched demand traces</li><li>Test an end-of-week obligation as well as throughput</li><li>Specify evidence for launching and reversing a pilot</li></ul></section>
+  <div class="content"><span class="section-anchor" id="brief"></span>
+<div class="section-header"><span class="section-num">1</span><h2>Agree the question before running the trial</h2></div>
+<p>Can the university serve every booking in two four-day scenarios without adding an inspection to the weekly allowance of 16? The bench can complete at most six inspections per morning and will accept at most six waiting kits at Thursday close. Its storage during the day is large enough for all nine kits. An issue counts as timely readiness in this simplified model only because we assume every issued kit passes the student’s trial recording before class. Check that link in the field.</p>
+<p>Start each week with one ready, four borrowed and four awaiting inspection. Every outstanding kit returns before the next inspection shift. Process returns, prepare kits, then issue. An unmet booking expires at class time. The fixed roster plans four inspections each day. The flexible roster reads today’s bookings and prepares enough for them plus one spare, subject to capacity and available stock.</p>
+<span class="section-anchor" id="trial"></span>
+<div class="section-header"><span class="section-num">2</span><h2>Make a prediction for Monday</h2></div>
+<p>With six bookings the fixed roster can supply only five kits on Monday. The flexible plan needs six inspections because one kit is already ready. Write down both end states before running all four days.</p>
+<div class="box box-compute"><div class="box-label">Compute it<span class="box-title">Keep the daily trail as well as the verdict</span></div>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="def trial(bookings, flexible):
+    ready, out, queue = 1, 4, 4
+    history = []
+    for count in bookings:
+        queue += out
+        out = 0
+        plan = max(0, count + 1 - ready) if flexible else 4
+        done = min(plan, 6, queue)
+        ready += done
+        queue -= done
+        out = min(ready, count)
+        ready -= out
+        assert ready + out + queue == 9
+        assert min(ready, out, queue) &gt;= 0
+        history.append((done, out, ready, queue))
+    work = sum(row[0] for row in history)
+    served = sum(row[1] for row in history)
+    passed = served == sum(bookings) and work &lt;= 16 and queue &lt;= 6
+    return history, work, served, passed
+
+for week in [[4]*4, [6,2,6,2]]:
+    for flex in (False, True):
+        trail, work, served, ok = trial(week, flex)
+        print(flex, trail)
+        print('inspections', work, 'served', served, 'pass', ok)
+assert not trial([8, 2, 4, 2], True)[-1]">Copy</button></div><pre class="pycode-body"><code><span class="py-kw">def</span> <span class="py-def">trial</span>(bookings, flexible):
+    ready, out, queue = <span class="py-num">1</span>, <span class="py-num">4</span>, <span class="py-num">4</span>
+    history = []
+    <span class="py-kw">for</span> count <span class="py-kw">in</span> bookings:
+        queue += out
+        out = <span class="py-num">0</span>
+        plan = <span class="py-bi">max</span>(<span class="py-num">0</span>, count + <span class="py-num">1</span> - ready) <span class="py-kw">if</span> flexible <span class="py-kw">else</span> <span class="py-num">4</span>
+        done = <span class="py-bi">min</span>(plan, <span class="py-num">6</span>, queue)
+        ready += done
+        queue -= done
+        out = <span class="py-bi">min</span>(ready, count)
+        ready -= out
+        <span class="py-kw">assert</span> ready + out + queue == <span class="py-num">9</span>
+        <span class="py-kw">assert</span> <span class="py-bi">min</span>(ready, out, queue) &gt;= <span class="py-num">0</span>
+        history.<span class="py-fn">append</span>((done, out, ready, queue))
+    work = <span class="py-bi">sum</span>(row[<span class="py-num">0</span>] <span class="py-kw">for</span> row <span class="py-kw">in</span> history)
+    served = <span class="py-bi">sum</span>(row[<span class="py-num">1</span>] <span class="py-kw">for</span> row <span class="py-kw">in</span> history)
+    passed = served == <span class="py-bi">sum</span>(bookings) <span class="py-kw">and</span> work &lt;= <span class="py-num">16</span> <span class="py-kw">and</span> queue &lt;= <span class="py-num">6</span>
+    <span class="py-kw">return</span> history, work, served, passed
+
+<span class="py-kw">for</span> week <span class="py-kw">in</span> [[<span class="py-num">4</span>]*<span class="py-num">4</span>, [<span class="py-num">6</span>,<span class="py-num">2</span>,<span class="py-num">6</span>,<span class="py-num">2</span>]]:
+    <span class="py-kw">for</span> flex <span class="py-kw">in</span> (<span class="py-kw">False</span>, <span class="py-kw">True</span>):
+        trail, work, served, ok = <span class="py-fn">trial</span>(week, flex)
+        <span class="py-bi">print</span>(flex, trail)
+        <span class="py-bi">print</span>(<span class="py-str">'inspections'</span>, work, <span class="py-str">'served'</span>, served, <span class="py-str">'pass'</span>, ok)
+<span class="py-kw">assert</span> <span class="py-kw">not</span> <span class="py-fn">trial</span>([<span class="py-num">8</span>, <span class="py-num">2</span>, <span class="py-num">4</span>, <span class="py-num">2</span>], <span class="py-kw">True</span>)[-<span class="py-num">1</span>]</code></pre></div>
+<div class="pyout"><div class="pyout-bar">Output</div><pre class="pyout-body"><code>False [(4, 4, 1, 4), (4, 4, 1, 4), (4, 4, 1, 4), (4, 4, 1, 4)]
+inspections 16 served 16 pass True
+True [(4, 4, 1, 4), (4, 4, 1, 4), (4, 4, 1, 4), (4, 4, 1, 4)]
+inspections 16 served 16 pass True
+False [(4, 5, 0, 4), (4, 2, 2, 5), (4, 6, 0, 3), (4, 2, 2, 5)]
+inspections 16 served 15 pass False
+True [(6, 6, 1, 2), (2, 2, 1, 6), (6, 6, 1, 2), (2, 2, 1, 6)]
+inspections 16 served 16 pass True</code></pre></div>
+<p>Each row holds inspections, issues, ready stock and waiting stock. On the uneven week the fixed roster ends with two ready kits but misses Monday. Its spare capacity arrived too late. Flexibility moves work to the two peak days and leaves six waiting at the end. It uses the entire allowance, so a further inspection has to displace other work.</p>
+</div>
+<span class="section-anchor" id="recommendation"></span>
+<div class="section-header"><span class="section-num">3</span><h2>Restrict the recommendation</h2></div>
+<p>Recommend a reversible trial of flexible shifts for these two schedules if the timetable team can send final counts before staffing is fixed. Eight Monday bookings already exceed the maximum of seven issues even with perfect information. Withhold a general promise. Record count timestamps, staff availability, kit IDs and first successful recordings during the trial. If counts arrive late, freeze further bookings and have the desk arrange alternatives before reverting the next roster.</p>
+<span class="section-anchor" id="submission"></span>
+<div class="section-header"><span class="section-num">4</span><h2>Your decision record</h2></div>
+<p>Submit a boundary diagram with the timetable handover, a table of daily balances for both rosters and a one-page decision. Add a run in which two kits stay out on Monday. Keep those separate from new issues and bring them back on Tuesday. Mark which claim depends on the return assumption. A reviewer should be able to reproduce the verdict, identify the first missed booking day and explain who accepts the last outstanding loan after the trial.</p>
+<span class="section-anchor" id="exercises"></span>
+<div class="section-header"><span class="section-num">5</span><h2>Exercises</h2></div>
+<div class="exercise" id="ex-7-1"><div class="ex-label"><span class="ex-num">Exercise 7.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">Reconcile Monday</span></div>
+<p>Give the Monday closing states in ready, borrowed, waiting order for the uneven week.</p>
+<details class="solution"><summary>Show solution<span class="chk" title="The course test script verified a calculation in this box">&#10003; Checked</span></summary><div class="details-body">
+<p>Eight await inspection after returns. Fixed prepares four and issues five, leaving (0,5,4). Flexible prepares six and issues six, leaving (1,6,2). Both totals equal nine.</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-7-2"><div class="ex-label"><span class="ex-num">Exercise 7.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">A delayed pair</span></div>
+<p>Do the two late kits in the submission change flexible service on the uneven week? Explain the stock path.</p>
+<details class="solution"><summary>Show solution<span class="chk" title="The course test script verified a calculation in this box">&#10003; Checked</span></summary><div class="details-body">
+<p>Six are still available for inspection on Monday. The closing state becomes (1,8,0), including the two overdue kits. All eight return on Tuesday, restoring the original pre-inspection state. The service verdict survives but the return assumption has failed.</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-7-3"><div class="ex-label"><span class="ex-num">Exercise 7.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">Remove the reserve</span></div>
+<p>On the uneven week prepare only enough for bookings. Does the saving justify replacing the flexible plan under the agreed gate?</p>
+<details class="solution"><summary>Show solution<span class="chk" title="The course test script verified a calculation in this box">&#10003; Checked</span></summary><div class="details-body">
+<p>The inspections become 5, 2, 6, 2 and every booking is served. Thursday closes with zero ready and two borrowed. Conservation leaves seven waiting, one above the limit. Saving one inspection transfers work across the trial boundary and fails the gate.</p>
+</div></details>
+</div>
+<span class="section-anchor" id="quiz"></span>
+<div class="section-header"><span class="section-num">6</span><h2>Check yourself</h2></div>
+<div class="quiz" data-n="3">
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">1</span><div>What is identical in both weeks?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">Total bookings</button></li><li><button type="button" class="quiz-opt" data-i="1">Daily demand</button></li><li><button type="button" class="quiz-opt" data-i="2">Peak demand</button></li></ol><div class="quiz-expl" hidden>Each schedule sums to sixteen.</div></div>
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">2</span><div>Which observation challenges the readiness proxy?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">A full Thursday queue</button></li><li><button type="button" class="quiz-opt" data-i="1">An early return</button></li><li><button type="button" class="quiz-opt" data-i="2">A student receives a faulty kit</button></li></ol><div class="quiz-expl" hidden>Issue no longer guarantees a successful recording.</div></div>
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">3</span><div>What makes the flexible policy executable?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">A Thursday total</button></li><li><button type="button" class="quiz-opt" data-i="1">Counts available before each roster closes</button></li><li><button type="button" class="quiz-opt" data-i="2">Removing the return ledger</button></li></ol><div class="quiz-expl" hidden>The plan uses same-day demand to set capacity.</div></div>
+<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">Try again</button></div></div>
+</div><section class="done-box" data-lesson="7"><div class="done-q">Finished this module?</div><button type="button" class="done-btn" data-yes="Done" data-no="Mark as done" data-undo="Mark as not done">Mark as done</button><div class="done-progress" data-label="{d} of {n} modules done"></div></section><nav class="module-nav"><a class="mnav prev" href="module_06_EN.html"><span class="mnav-label">Previous</span><span class="mnav-title">Who accepts the last return?</span></a>
+  </nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">Tutorials</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

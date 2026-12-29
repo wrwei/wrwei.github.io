@@ -1,0 +1,105 @@
+<!doctype html>
+  <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Calibrate on one class and validate on another · Modelling and Simulation</title>
+  <meta name="description" content="The average inspection lasts three minutes. Does a three-minute constant predict the wait when long jobs arrive together?">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="systems-simulation" data-lessons="7" data-lesson="5">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index.html">Modelling and Simulation</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">Module 5 of 7</button>
+  <div class="dropdown-menu"><a href="module_01_EN.html"><span class="dd-n">1</span>What should one run represent?<span class="dd-done" data-lesson="1"></span></a><a href="module_02_EN.html"><span class="dd-n">2</span>Stock, flow and the clock step<span class="dd-done" data-lesson="2"></span></a><a href="module_03_EN.html"><span class="dd-n">3</span>An event calendar for a small room<span class="dd-done" data-lesson="3"></span></a><a href="module_04_EN.html"><span class="dd-n">4</span>Verify a queue two ways<span class="dd-done" data-lesson="4"></span></a><a href="module_05_EN.html" class="active"><span class="dd-n">5</span>Calibrate on one class and validate on another<span class="dd-done" data-lesson="5"></span></a><a href="module_06_EN.html"><span class="dd-n">6</span>Compare crews on matched classes<span class="dd-done" data-lesson="6"></span></a><a href="module_07_EN.html"><span class="dd-n">7</span>Project — plan a return window<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_EN.html">Simulation reference sheet</a><a href="glossary_EN.html">Simulation glossary</a><a href="mistakes_EN.html">Common simulation mistakes</a></div></div><a class="lang-switch" href="module_05_ZH.html" hreflang="zh-CN">中文</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">On this page</div><nav><a href="#fit"><span class="num">1</span><span class="side-t">Separate two sources of evidence</span></a><a href="#holdout"><span class="num">2</span><span class="side-t">Predict before looking</span></a><a href="#revision"><span class="num">3</span><span class="side-t">Revise the model’s claim</span></a><a href="#exercises"><span class="num">4</span><span class="side-t">Exercises</span></a><a href="#quiz"><span class="num">5</span><span class="side-t">Check yourself</span></a></nav>
+  <div class="sidebar-label">Reference</div><div class="side-links"><a href="formulas_EN.html">Simulation reference sheet</a><a href="glossary_EN.html">Simulation glossary</a><a href="mistakes_EN.html">Common simulation mistakes</a><a href="systems-simulation-code.zip">Python examples (ZIP)</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">Modelling and Simulation · Evidence for a decision</div>
+  <h1 class="module-title"><span class="title-n">Module 5</span>Calibrate on one class and validate on another</h1>
+  <p class="module-lead">The average inspection lasts three minutes. Does a three-minute constant predict the wait when long jobs arrive together?</p><div class="hero-chips"><span class="chip chip-time">55 min</span><span class="chip chip-needs">You need The one-inspector reference calculation and squared errors</span></div></div><section class="goals"><h2 class="goals-h">In this module you will</h2><ul><li>Fit a service parameter from observations</li><li>Test predictions on held-out evidence</li><li>Trace a mismatch to a modelling assumption</li></ul></section>
+  <div class="content"><span class="section-anchor" id="fit"></span>
+<div class="section-header"><span class="section-num">1</span><h2>Separate two sources of evidence</h2></div>
+<p>A timing study records inspection durations 2, 4, 4, 2, 2, 4. Start the stopwatch at handover to exclude waiting. Fit a constant <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi></mrow><annotation encoding="application/x-tex">d</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal">d</span></span></span></span> by minimising <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mo>∑</mo><mi>i</mi></msub><mo stretchy="false">(</mo><msub><mi>t</mi><mi>i</mi></msub><mo>−</mo><mi>d</mi><msup><mo stretchy="false">)</mo><mn>2</mn></msup><mo lspace="0em" rspace="0em"><mtext>.</mtext></mo></mrow><annotation encoding="application/x-tex">\sum_i(t_i-d)^2\mathclose{\text{.}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1.0497em;vertical-align:-0.2997em;"></span><span class="mop"><span class="mop op-symbol small-op" style="position:relative;top:0em;">∑</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.162em;"><span style="top:-2.4003em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2997em;"><span></span></span></span></span></span></span><span class="mopen">(</span><span class="mord"><span class="mord mathnormal">t</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1.0641em;vertical-align:-0.25em;"></span><span class="mord mathnormal">d</span><span class="mclose"><span class="mclose">)</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span></span></span></span></span><span class="mclose"><span class="mord text"><span class="mord">.</span></span></span></span></span></span> Subtract and add the sample mean inside each square. The cross term sums to zero, leaving a constant plus <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo stretchy="false">(</mo><mi>d</mi><mo>−</mo><mover accent="true"><mi>t</mi><mo>ˉ</mo></mover><msup><mo stretchy="false">)</mo><mn>2</mn></msup><mo lspace="0em" rspace="0em"><mtext>.</mtext></mo></mrow><annotation encoding="application/x-tex">n(d-\bar t)^2\mathclose{\text{.}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal">n</span><span class="mopen">(</span><span class="mord mathnormal">d</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1.0641em;vertical-align:-0.25em;"></span><span class="mord accent"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.7519em;"><span style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="mord mathnormal">t</span></span><span style="top:-3.1841em;"><span class="pstrut" style="height:3em;"></span><span class="accent-body" style="left:-0.1667em;"><span class="mord">ˉ</span></span></span></span></span></span></span><span class="mclose"><span class="mclose">)</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span></span></span></span></span><span class="mclose"><span class="mord text"><span class="mord">.</span></span></span></span></span></span> Thus <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mo>=</mo><mn>3</mn><mo lspace="0em" rspace="0em"><mtext>.</mtext></mo></mrow><annotation encoding="application/x-tex">d=3\mathclose{\text{.}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal">d</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">3</span><span class="mclose"><span class="mord text"><span class="mord">.</span></span></span></span></span></span> The nonzero residuals still matter.</p>
+<p>Reserve another class for validation. Before opening its outcome log, agree to require the exact refusal count and mean admitted wait within half a minute of observation for this replay. These local tolerances reflect a staffing exercise. Passing one replay would supply only limited evidence.</p>
+<span class="section-anchor" id="holdout"></span>
+<div class="section-header"><span class="section-num">2</span><h2>Predict before looking</h2></div>
+<p>The held-out class arrives at the usual six times. Three places are available. Students 1, 2, 3, 4 and 6 actually start at 0, 4, 8, 10 and 12. Student 5 is refused. Predict using only the arrival times, then compare.</p>
+<div class="box box-compute"><div class="box-label">Compute it<span class="box-title">Audit the errors at two levels</span></div>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="from statistics import mean
+
+times = [2,4,4,2,2,4]
+duration = mean(times)
+arrivals = [0,1,2,5,5,9]
+observed = {1:0, 2:4, 3:8, 4:10, 6:12}
+ends = []
+predicted = {}
+for j,a in enumerate(arrivals, 1):
+    if sum(f &gt; a for f in ends) &lt; 3:
+        start = max(a, ends[-1] if ends else 0)
+        predicted[j] = start
+        ends.append(start + duration)
+
+def wait(starts):
+    return mean(start - arrivals[j-1] for j,start in starts.items())
+
+print(duration, sum((x-duration)**2 for x in times))
+print(predicted, wait(predicted), wait(observed))
+print(len(predicted) == len(observed), abs(wait(predicted)-wait(observed)) &lt;= .5)">Copy</button></div><pre class="pycode-body"><code><span class="py-kw">from</span> statistics <span class="py-kw">import</span> mean
+
+times = [<span class="py-num">2</span>,<span class="py-num">4</span>,<span class="py-num">4</span>,<span class="py-num">2</span>,<span class="py-num">2</span>,<span class="py-num">4</span>]
+duration = <span class="py-fn">mean</span>(times)
+arrivals = [<span class="py-num">0</span>,<span class="py-num">1</span>,<span class="py-num">2</span>,<span class="py-num">5</span>,<span class="py-num">5</span>,<span class="py-num">9</span>]
+observed = {<span class="py-num">1</span>:<span class="py-num">0</span>, <span class="py-num">2</span>:<span class="py-num">4</span>, <span class="py-num">3</span>:<span class="py-num">8</span>, <span class="py-num">4</span>:<span class="py-num">10</span>, <span class="py-num">6</span>:<span class="py-num">12</span>}
+ends = []
+predicted = {}
+<span class="py-kw">for</span> j,a <span class="py-kw">in</span> <span class="py-bi">enumerate</span>(arrivals, <span class="py-num">1</span>):
+    <span class="py-kw">if</span> <span class="py-bi">sum</span>(f &gt; a <span class="py-kw">for</span> f <span class="py-kw">in</span> ends) &lt; <span class="py-num">3</span>:
+        start = <span class="py-bi">max</span>(a, ends[-<span class="py-num">1</span>] <span class="py-kw">if</span> ends <span class="py-kw">else</span> <span class="py-num">0</span>)
+        predicted[j] = start
+        ends.<span class="py-fn">append</span>(start + duration)
+
+<span class="py-kw">def</span> <span class="py-def">wait</span>(starts):
+    <span class="py-kw">return</span> <span class="py-fn">mean</span>(start - arrivals[j-<span class="py-num">1</span>] <span class="py-kw">for</span> j,start <span class="py-kw">in</span> starts.<span class="py-fn">items</span>())
+
+<span class="py-bi">print</span>(duration, <span class="py-bi">sum</span>((x-duration)**<span class="py-num">2</span> <span class="py-kw">for</span> x <span class="py-kw">in</span> times))
+<span class="py-bi">print</span>(predicted, <span class="py-fn">wait</span>(predicted), <span class="py-fn">wait</span>(observed))
+<span class="py-bi">print</span>(<span class="py-bi">len</span>(predicted) == <span class="py-bi">len</span>(observed), <span class="py-bi">abs</span>(<span class="py-fn">wait</span>(predicted)-<span class="py-fn">wait</span>(observed)) &lt;= <span class="py-num">.5</span>)</code></pre></div>
+<div class="pyout"><div class="pyout-bar">Output</div><pre class="pyout-body"><code>3 6
+{1: 0, 2: 3, 3: 6, 4: 9, 6: 12} 2.6 3.4
+True False</code></pre></div>
+<p>The model predicts one refusal correctly. It underestimates the admitted mean by 0.8 minutes. Students 2 and 3 start one and two minutes too early. The first two inspections in this class each take four minutes, so the delay builds before later shorter jobs can absorb it.</p>
+</div>
+<span class="section-anchor" id="revision"></span>
+<div class="section-header"><span class="section-num">3</span><h2>Revise the model’s claim</h2></div>
+<p>Retain the constant for simple workload calculations. For a queue experiment, try durations 2 and 4 with equal probability, fitted to the timing frequencies. Independence between students is a new assumption. Equipment kits borrowed together may require similar checks. Once the held-out class has guided this revision, reserve fresh classes to assess the revised model, including busy days and refusals.</p>
+<span class="section-anchor" id="exercises"></span>
+<div class="section-header"><span class="section-num">4</span><h2>Exercises</h2></div>
+<div class="exercise" id="ex-5-1"><div class="ex-label"><span class="ex-num">Exercise 5.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">Check the fit</span></div>
+<p>What sum of squared errors would <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mo>=</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">d=2</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal">d</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">2</span></span></span></span> give?</p>
+<details class="solution"><summary>Show solution<span class="chk" title="The course test script verified a calculation in this box">&#10003; Checked</span></summary><div class="details-body">
+<p>Three observations differ by two minutes, giving 12 square minutes. At 3 all six differ by one, giving 6.</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-5-2"><div class="ex-label"><span class="ex-num">Exercise 5.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">Check the tail</span></div>
+<p>How many observed and predicted waits exceed four minutes?</p>
+<details class="solution"><summary>Show solution<span class="chk" title="The course test script verified a calculation in this box">&#10003; Checked</span></summary><div class="details-body">
+<p>Observed waits are 0, 3, 6, 5, 3. Two exceed four. Predicted waits are 0, 2, 4, 4, 3. None exceed four.</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-5-3"><div class="ex-label"><span class="ex-num">Exercise 5.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">Selection bias</span></div>
+<p>A new timing sheet contains only inspections finished by minute 10. Explain a bias and propose a repair.</p>
+<details class="solution"><summary>Show solution</summary><div class="details-body">
+<p>Among jobs starting at 8, a two-minute job can appear but a four-minute job cannot. Follow all starts in the chosen interval until completion. Record refused attempts separately because they never have a measured service time.</p>
+</div></details>
+</div>
+<span class="section-anchor" id="quiz"></span>
+<div class="section-header"><span class="section-num">5</span><h2>Check yourself</h2></div>
+<div class="quiz" data-n="3">
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">1</span><div>Which data set determines the fitted constant?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">The initial timing study</button></li><li><button type="button" class="quiz-opt" data-i="1">The withheld start log</button></li><li><button type="button" class="quiz-opt" data-i="2">The predicted refusal list</button></li></ol><div class="quiz-expl" hidden>The comparison class is reserved for assessment.</div></div>
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">2</span><div>Which agreed check fails?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">Refusal count</button></li><li><button type="button" class="quiz-opt" data-i="1">Admitted mean wait</button></li><li><button type="button" class="quiz-opt" data-i="2">Both</button></li></ol><div class="quiz-expl" hidden>The mean error exceeds half a minute.</div></div>
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">3</span><div>What needs new evidence after revision?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">The sum of the original six times</button></li><li><button type="button" class="quiz-opt" data-i="1">The syntax of a loop</button></li><li><button type="button" class="quiz-opt" data-i="2">Predictive performance on unseen classes</button></li></ol><div class="quiz-expl" hidden>The earlier comparison informed the revision.</div></div>
+<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">Try again</button></div></div>
+</div><section class="done-box" data-lesson="5"><div class="done-q">Finished this module?</div><button type="button" class="done-btn" data-yes="Done" data-no="Mark as done" data-undo="Mark as not done">Mark as done</button><div class="done-progress" data-label="{d} of {n} modules done"></div></section><nav class="module-nav"><a class="mnav prev" href="module_04_EN.html"><span class="mnav-label">Previous</span><span class="mnav-title">Verify a queue two ways</span></a>
+  <a class="mnav next" href="module_06_EN.html"><span class="mnav-label">Next</span><span class="mnav-title">Compare crews on matched classes</span></a></nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">Tutorials</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

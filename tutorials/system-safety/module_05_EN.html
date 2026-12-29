@@ -1,0 +1,131 @@
+<!doctype html>
+  <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>When correct actions come in the wrong order · System Safety and Assurance</title>
+  <meta name="description" content="Both checks approved revision 7 correctly. A last edit turned it into revision 8. The facilitator still sees permission to clear.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="system-safety" data-lessons="7" data-lesson="5">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index.html">System Safety and Assurance</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">Module 5 of 7</button>
+  <div class="dropdown-menu"><a href="module_01_EN.html"><span class="dd-n">1</span>A lost mosaic and a hazardous state<span class="dd-done" data-lesson="1"></span></a><a href="module_02_EN.html"><span class="dd-n">2</span>Follow one failure through the club<span class="dd-done" data-lesson="2"></span></a><a href="module_03_EN.html"><span class="dd-n">3</span>Which combinations open the gate?<span class="dd-done" data-lesson="3"></span></a><a href="module_04_EN.html"><span class="dd-n">4</span>How often could a pattern disappear?<span class="dd-done" data-lesson="4"></span></a><a href="module_05_EN.html" class="active"><span class="dd-n">5</span>When correct actions come in the wrong order<span class="dd-done" data-lesson="5"></span></a><a href="module_06_EN.html"><span class="dd-n">6</span>What would make the argument fail?<span class="dd-done" data-lesson="6"></span></a><a href="module_07_EN.html"><span class="dd-n">7</span>Project — challenge the mosaic handover<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_EN.html">Safety analysis reference sheet</a><a href="glossary_EN.html">System safety glossary</a><a href="mistakes_EN.html">Common safety analysis mistakes</a></div></div><a class="lang-switch" href="module_05_ZH.html" hreflang="zh-CN">中文</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">On this page</div><nav><a href="#loop"><span class="num">1</span><span class="side-t">What does the controller believe?</span></a><a href="#interleave"><span class="num">2</span><span class="side-t">A static tree misses a race</span></a><a href="#assumptions"><span class="num">3</span><span class="side-t">What must stay true?</span></a><a href="#exercises"><span class="num">4</span><span class="side-t">Exercises</span></a><a href="#quiz"><span class="num">5</span><span class="side-t">Check yourself</span></a></nav>
+  <div class="sidebar-label">Reference</div><div class="side-links"><a href="formulas_EN.html">Safety analysis reference sheet</a><a href="glossary_EN.html">System safety glossary</a><a href="mistakes_EN.html">Common safety analysis mistakes</a><a href="system-safety-code.zip">Python examples (ZIP)</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">System Safety and Assurance · Combinations and interactions</div>
+  <h1 class="module-title"><span class="title-n">Module 5</span>When correct actions come in the wrong order</h1>
+  <p class="module-lead">Both checks approved revision 7 correctly. A last edit turned it into revision 8. The facilitator still sees permission to clear.</p><div class="hero-chips"><span class="chip chip-time">55 min</span><span class="chip chip-needs">You need State transitions and the two mosaic losses</span></div></div><section class="goals"><h2 class="goals-h">In this module you will</h2><ul><li>Draw a control action and its feedback path</li><li>Identify context, timing and duration of a potentially unsafe action</li><li>Find a counterexample by interleaving events</li></ul></section>
+  <div class="content"><span class="section-anchor" id="loop"></span>
+<div class="section-header"><span class="section-num">1</span><h2>What does the controller believe?</h2></div>
+<p>The panel controls permission, the facilitator acts on the board and players can still edit. The board reports revisions and the scrapbook reports completed saves. The panel’s internal picture of the process can lag behind the state it controls. Sketch arrows for the command and both feedback paths. Label each arrow with its revision and the time it was sent and received.</p>
+<p>To analyse an action, ask how omission, provision, timing and duration interact with context. This exercise draws on the <a href="https://psas.scripts.mit.edu/home/get_file1.php?name=STPA_Handbook.pdf" target="_blank" rel="noopener">STPA Handbook</a>. A reason to withhold permission in one state may create another loss in a different state.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Permission behaviour</th>
+<th>Relevant context</th>
+<th>Hazard</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Omitted</td>
+<td>A saved board awaits handover until deadline</td>
+<td>H2</td>
+</tr>
+<tr>
+<td>Provided</td>
+<td>Latest edit has no complete copy</td>
+<td>H1</td>
+</tr>
+<tr>
+<td>Too early</td>
+<td>Last tile still being saved</td>
+<td>H1</td>
+</tr>
+<tr>
+<td>Persists too long</td>
+<td>A new edit follows approval</td>
+<td>H1</td>
+</tr>
+</tbody>
+</table></div>
+<span class="section-anchor" id="interleave"></span>
+<div class="section-header"><span class="section-num">2</span><h2>A static tree misses a race</h2></div>
+<p>Start with revision 7 saved. Consider one edit, one request for a check and one press attempt in every possible order. The first policy retains approval until used. The second stores which revision was approved and compares it with the actual board in the same indivisible action as clearing. End the trace on successful clearing.</p>
+<div class="box box-compute"><div class="box-label">Compute it<span class="box-title">Search six orders for a lost revision</span></div>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="from itertools import permutations
+
+def loss(order, guard):
+    current, saved, approved = 7, 7, None
+    for event in order:
+        if event == 'check':
+            approved = current if current == saved else None
+        elif event == 'edit':
+            current += 1
+        elif approved is not None and (not guard or approved == current):
+            return current != saved
+    return False
+
+orders = list(permutations(('check', 'edit', 'press')))
+for guard in (False, True):
+    bad = [order for order in orders if loss(order, guard)]
+    print(guard, bad)
+    assert len(bad) == (0 if guard else 1)">Copy</button></div><pre class="pycode-body"><code><span class="py-kw">from</span> itertools <span class="py-kw">import</span> permutations
+
+<span class="py-kw">def</span> <span class="py-def">loss</span>(order, guard):
+    current, saved, approved = <span class="py-num">7</span>, <span class="py-num">7</span>, <span class="py-kw">None</span>
+    <span class="py-kw">for</span> event <span class="py-kw">in</span> order:
+        <span class="py-kw">if</span> event == <span class="py-str">'check'</span>:
+            approved = current <span class="py-kw">if</span> current == saved <span class="py-kw">else</span> <span class="py-kw">None</span>
+        <span class="py-kw">elif</span> event == <span class="py-str">'edit'</span>:
+            current += <span class="py-num">1</span>
+        <span class="py-kw">elif</span> approved <span class="py-kw">is</span> <span class="py-kw">not</span> <span class="py-kw">None</span> <span class="py-kw">and</span> (<span class="py-kw">not</span> guard <span class="py-kw">or</span> approved == current):
+            <span class="py-kw">return</span> current != saved
+    <span class="py-kw">return</span> <span class="py-kw">False</span>
+
+orders = <span class="py-bi">list</span>(<span class="py-fn">permutations</span>((<span class="py-str">'check'</span>, <span class="py-str">'edit'</span>, <span class="py-str">'press'</span>)))
+<span class="py-kw">for</span> guard <span class="py-kw">in</span> (<span class="py-kw">False</span>, <span class="py-kw">True</span>):
+    bad = [order <span class="py-kw">for</span> order <span class="py-kw">in</span> orders <span class="py-kw">if</span> <span class="py-fn">loss</span>(order, guard)]
+    <span class="py-bi">print</span>(guard, bad)
+    <span class="py-kw">assert</span> <span class="py-bi">len</span>(bad) == (<span class="py-num">0</span> <span class="py-kw">if</span> guard <span class="py-kw">else</span> <span class="py-num">1</span>)</code></pre></div>
+<div class="pyout"><div class="pyout-bar">Output</div><pre class="pyout-body"><code>False [('check', 'edit', 'press')]
+True []</code></pre></div>
+<p>Check, edit, press loses revision 8 under the first policy. Neither check was faulty when made. The guarded action prevents this loss in the six traces. If a stale invitation remains visible, H1 as a misleading permission still needs attention. Check both the indication and the action it authorises.</p>
+</div>
+<span class="section-anchor" id="assumptions"></span>
+<div class="section-header"><span class="section-num">3</span><h2>What must stay true?</h2></div>
+<p>The guarded action relies on revisions never being reused within the session and a saved copy remaining intact. An edit between comparison and clearing would invalidate the reasoning. Ask whether the implementation can interleave those steps, and add an explicit edit at that point to challenge the model.</p>
+<span class="section-anchor" id="exercises"></span>
+<div class="section-header"><span class="section-num">4</span><h2>Exercises</h2></div>
+<div class="exercise" id="ex-5-1"><div class="ex-label"><span class="ex-num">Exercise 5.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">A blocked press</span></div>
+<p>Under the first policy, what happens for edit, check, press?</p>
+<details class="solution"><summary>Show solution</summary><div class="details-body">
+<p>The current revision becomes 8 while the saved one stays 7. The check refuses approval and the press has no effect.</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-5-2"><div class="ex-label"><span class="ex-num">Exercise 5.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">An old message</span></div>
+<p>The panel sees approval for 7 after the board reports 8. Give a feedback rule and one test.</p>
+<details class="solution"><summary>Show solution</summary><div class="details-body">
+<p>Bind approval to a revision. Ignore approval 7 while the current revision is 8. Deliver these messages in both orders and observe that any earlier permission is withdrawn when 8 arrives.</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-5-3"><div class="ex-label"><span class="ex-num">Exercise 5.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">Reused numbers</span></div>
+<p>A new session starts at revision 7 again. Give a counterexample to a revision-only guard and a stronger identity.</p>
+<details class="solution"><summary>Show solution</summary><div class="details-body">
+<p>Retain an old approval 7 and start a different unsaved board numbered 7. Equality passes despite unrelated content. Use a session and revision pair, reset pending permissions and check the actual saved content.</p>
+</div></details>
+</div>
+<span class="section-anchor" id="quiz"></span>
+<div class="section-header"><span class="section-num">5</span><h2>Check yourself</h2></div>
+<div class="quiz" data-n="3">
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">1</span><div>What changes after a valid approval?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">The old receipt’s spelling</button></li><li><button type="button" class="quiz-opt" data-i="1">The board revision</button></li><li><button type="button" class="quiz-opt" data-i="2">The definition of L1</button></li></ol><div class="quiz-expl" hidden>An edit can make accurate feedback stale.</div></div>
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">2</span><div>Which action threatens H2?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">Withholding permission through the deadline despite a saved handover</button></li><li><button type="button" class="quiz-opt" data-i="1">A timely correct permission</button></li><li><button type="button" class="quiz-opt" data-i="2">Rejecting an unsaved revision</button></li></ol><div class="quiz-expl" hidden>The next player needs a chance to start.</div></div>
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">3</span><div>What does the six-order check cover?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">Every long trace</button></li><li><button type="button" class="quiz-opt" data-i="1">Every implementation</button></li><li><button type="button" class="quiz-opt" data-i="2">The listed single occurrences</button></li></ol><div class="quiz-expl" hidden>More events create new interleavings.</div></div>
+<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">Try again</button></div></div>
+</div><section class="done-box" data-lesson="5"><div class="done-q">Finished this module?</div><button type="button" class="done-btn" data-yes="Done" data-no="Mark as done" data-undo="Mark as not done">Mark as done</button><div class="done-progress" data-label="{d} of {n} modules done"></div></section><nav class="module-nav"><a class="mnav prev" href="module_04_EN.html"><span class="mnav-label">Previous</span><span class="mnav-title">How often could a pattern disappear?</span></a>
+  <a class="mnav next" href="module_06_EN.html"><span class="mnav-label">Next</span><span class="mnav-title">What would make the argument fail?</span></a></nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">Tutorials</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

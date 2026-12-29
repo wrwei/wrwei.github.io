@@ -1,0 +1,142 @@
+<!doctype html>
+  <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Would the test catch a bad release? · Requirements Engineering</title>
+  <meta name="description" content="Every normal collection passes, yet a permission arriving just after referral can open the bay. Design a test that would expose the error.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="requirements-engineering" data-lessons="7" data-lesson="5">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index.html">Requirements Engineering</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">Module 5 of 7</button>
+  <div class="dropdown-menu"><a href="module_01_EN.html"><span class="dd-n">1</span>Who gets a say in collection?<span class="dd-done" data-lesson="1"></span></a><a href="module_02_EN.html"><span class="dd-n">2</span>What happens when the bay stays silent?<span class="dd-done" data-lesson="2"></span></a><a href="module_03_EN.html"><span class="dd-n">3</span>Write one testable obligation at a time<span class="dd-done" data-lesson="3"></span></a><a href="module_04_EN.html"><span class="dd-n">4</span>How many late responses are too many?<span class="dd-done" data-lesson="4"></span></a><a href="module_05_EN.html" class="active"><span class="dd-n">5</span>Would the test catch a bad release?<span class="dd-done" data-lesson="5"></span></a><a href="module_06_EN.html"><span class="dd-n">6</span>Which evidence expires after a change?<span class="dd-done" data-lesson="6"></span></a><a href="module_07_EN.html"><span class="dd-n">7</span>Project — chair the acceptance review<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_EN.html">Requirements review sheet</a><a href="glossary_EN.html">Requirements engineering glossary</a><a href="mistakes_EN.html">Common requirements mistakes</a></div></div><a class="lang-switch" href="module_05_ZH.html" hreflang="zh-CN">中文</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">On this page</div><nav><a href="#methods"><span class="num">1</span><span class="side-t">Separate two questions</span></a><a href="#protocol"><span class="num">2</span><span class="side-t">Define the expected observation first</span></a><a href="#scope"><span class="num">3</span><span class="side-t">Record what the oracle cannot see</span></a><a href="#exercises"><span class="num">4</span><span class="side-t">Exercises</span></a><a href="#quiz"><span class="num">5</span><span class="side-t">Check yourself</span></a></nav>
+  <div class="sidebar-label">Reference</div><div class="side-links"><a href="formulas_EN.html">Requirements review sheet</a><a href="glossary_EN.html">Requirements engineering glossary</a><a href="mistakes_EN.html">Common requirements mistakes</a><a href="requirements-engineering-code.zip">Python examples (ZIP)</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">Requirements Engineering · From need to evidence</div>
+  <h1 class="module-title"><span class="title-n">Module 5</span>Would the test catch a bad release?</h1>
+  <p class="module-lead">Every normal collection passes, yet a permission arriving just after referral can open the bay. Design a test that would expose the error.</p><div class="hero-chips"><span class="chip chip-time">55 min</span><span class="chip chip-needs">You need Review states, R2 and R3 from Modules 2 and 3</span></div></div><section class="goals"><h2 class="goals-h">In this module you will</h2><ul><li>Map requirements to appropriate verification methods</li><li>Identify event orderings and boundary cases</li><li>Assess a test suite using deliberately faulty traces</li></ul></section>
+  <div class="content"><span class="section-anchor" id="methods"></span>
+<div class="section-header"><span class="section-num">1</span><h2>Separate two questions</h2></div>
+<p><strong>Verification</strong> asks whether the delivered service meets the stated requirements. <strong>Validation</strong> asks whether the service meets the users’ real needs in the intended setting. A filmed REFER message might satisfy R1 while a first-time visitor still cannot find the help desk. Run a timed test for the former and observe visitors following the directions for the latter.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Evidence for the case</th>
+<th>Remaining doubt</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Inspection</td>
+<td>Review the displayed wording and bay labels</td>
+<td>Can a visitor follow it?</td>
+</tr>
+<tr>
+<td>Analysis</td>
+<td>Enumerate permitted transitions in the model</td>
+<td>Is the implemented order the same?</td>
+</tr>
+<tr>
+<td>Demonstration</td>
+<td>A clerk completes a supervised recovery</td>
+<td>How often does it work?</td>
+</tr>
+<tr>
+<td>Test</td>
+<td>Inject a late permit and record the command output</td>
+<td>Which timing cases were missed?</td>
+</tr>
+</tbody>
+</table></div>
+<span class="section-anchor" id="protocol"></span>
+<div class="section-header"><span class="section-num">2</span><h2>Define the expected observation first</h2></div>
+<p>Use a simulated actuator so the test can concentrate on command order. Assume every event is visible, the booking ID is fixed and the log orders simultaneous events according to a specified priority. For this pilot the timeout occurs at 1,800 ms and wins ties with permission. Inject at 1,799, 1,800 and 1,801 ms in separate runs. Expect a normal permit in the first run. In the other two, look for entry to review before processing the permission.</p>
+<p>An <strong>oracle</strong> decides whether observations satisfy a rule. Check R3 from the review event to the resolution event. Check R2 against distinct confirmed handovers across the entire booking. Supply complete, ordered logs with exact duplicate records already removed. Treat other questions such as whether review was entered on time as separate checks.</p>
+<div class="box box-compute"><div class="box-label">Compute it<span class="box-title">Challenge the oracle with faults that look harmless</span></div>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="def violations(events):
+    review = False
+    handovers = set()
+    failed = set()
+    for event in events.split():
+        if event == 'review':
+            review = True
+        elif event == 'resolved':
+            review = False
+        elif event == 'auto' and review:
+            failed.add('R3')
+        elif event.startswith('hand-'):
+            handovers.add(event)
+    if len(handovers) &gt; 1:
+        failed.add('R2')
+    return sorted(failed)
+
+for log in ['auto hand-1', 'review late resolved hand-1',
+            'review late auto resolved hand-1', 'auto hand-1 hand-2',
+            'review auto resolved hand-1 hand-2']:
+    print(violations(log))
+assert violations('review auto resolved') == ['R3']">Copy</button></div><pre class="pycode-body"><code><span class="py-kw">def</span> <span class="py-def">violations</span>(events):
+    review = <span class="py-kw">False</span>
+    handovers = <span class="py-bi">set</span>()
+    failed = <span class="py-bi">set</span>()
+    <span class="py-kw">for</span> event <span class="py-kw">in</span> events.<span class="py-fn">split</span>():
+        <span class="py-kw">if</span> event == <span class="py-str">'review'</span>:
+            review = <span class="py-kw">True</span>
+        <span class="py-kw">elif</span> event == <span class="py-str">'resolved'</span>:
+            review = <span class="py-kw">False</span>
+        <span class="py-kw">elif</span> event == <span class="py-str">'auto'</span> <span class="py-kw">and</span> review:
+            failed.<span class="py-fn">add</span>(<span class="py-str">'R3'</span>)
+        <span class="py-kw">elif</span> event.<span class="py-fn">startswith</span>(<span class="py-str">'hand-'</span>):
+            handovers.<span class="py-fn">add</span>(event)
+    <span class="py-kw">if</span> <span class="py-bi">len</span>(handovers) &gt; <span class="py-num">1</span>:
+        failed.<span class="py-fn">add</span>(<span class="py-str">'R2'</span>)
+    <span class="py-kw">return</span> <span class="py-bi">sorted</span>(failed)
+
+<span class="py-kw">for</span> log <span class="py-kw">in</span> [<span class="py-str">'auto hand-1'</span>, <span class="py-str">'review late resolved hand-1'</span>,
+            <span class="py-str">'review late auto resolved hand-1'</span>, <span class="py-str">'auto hand-1 hand-2'</span>,
+            <span class="py-str">'review auto resolved hand-1 hand-2'</span>]:
+    <span class="py-bi">print</span>(<span class="py-fn">violations</span>(log))
+<span class="py-kw">assert</span> <span class="py-fn">violations</span>(<span class="py-str">'review auto resolved'</span>) == [<span class="py-str">'R3'</span>]</code></pre></div>
+<div class="pyout"><div class="pyout-bar">Output</div><pre class="pyout-body"><code>[]
+[]
+['R3']
+['R2']
+['R2', 'R3']</code></pre></div>
+<p>The third trace ends with one handover but contains a forbidden automatic command. Counting only final handovers misses it. The fourth has a different fault. The fifth should trigger both findings, so avoid returning as soon as the first rule fails.</p>
+</div>
+<span class="section-anchor" id="scope"></span>
+<div class="section-header"><span class="section-num">3</span><h2>Record what the oracle cannot see</h2></div>
+<p>Remove the review event from a bad log. The same command now escapes the R3 check. Add an independent channel observing timeout inputs and review indications, reconcile event counts and mark incomplete logs inconclusive. Distinguish a failing product from a failing experiment before making an acceptance decision.</p>
+<span class="section-anchor" id="exercises"></span>
+<div class="section-header"><span class="section-num">4</span><h2>Exercises</h2></div>
+<div class="exercise" id="ex-5-1"><div class="ex-label"><span class="ex-num">Exercise 5.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">A boundary value</span></div>
+<p>A permit arrives at exactly 1,800 ms. Which event takes priority? Does the remaining display budget vanish?</p>
+<details class="solution"><summary>Show solution<span class="chk" title="The course test script verified a calculation in this box">&#10003; Checked</span></summary><div class="details-body">
+<p>Timeout takes priority. The service has 200 ms to show a complete referral within R1’s target, assuming the same start time.</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-5-2"><div class="ex-label"><span class="ex-num">Exercise 5.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">A misleading pass</span></div>
+<p>What does the oracle say about <code>review late</code> and what does that leave unresolved?</p>
+<details class="solution"><summary>Show solution</summary><div class="details-body">
+<p>It reports no R2 or R3 violation. No automatic command occurred and there are no handovers. The trace gives no evidence that review ever ended. Add a separate recovery objective and an observation interval.</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-5-3"><div class="ex-label"><span class="ex-num">Exercise 5.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">An oracle that checks the last state</span></div>
+<p>A colleague flags an automatic command only when the log ends in review. Give two traces with the same final state that distinguish the correct and faulty checks.</p>
+<details class="solution"><summary>Show solution</summary><div class="details-body">
+<p>Compare <code>review resolved</code> with <code>review auto resolved</code>. Both finish outside review. The faulty check clears both. The event-by-event rule flags the second because the command occurred before resolution.</p>
+</div></details>
+</div>
+<span class="section-anchor" id="quiz"></span>
+<div class="section-header"><span class="section-num">5</span><h2>Check yourself</h2></div>
+<div class="quiz" data-n="3">
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">1</span><div>Which activity directly probes validation?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">Counting log lines</button></li><li><button type="button" class="quiz-opt" data-i="1">Checking a timer register</button></li><li><button type="button" class="quiz-opt" data-i="2">Watching a visitor follow REFER</button></li></ol><div class="quiz-expl" hidden>The visitor’s outcome tests the intended use.</div></div>
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">2</span><div>Which observation matters to R3?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">Only total handovers</button></li><li><button type="button" class="quiz-opt" data-i="1">Command order relative to review</button></li><li><button type="button" class="quiz-opt" data-i="2">The number of bays</button></li></ol><div class="quiz-expl" hidden>R3 applies within an interval.</div></div>
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">3</span><div>What should a missing observation produce?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">An inconclusive result pending investigation</button></li><li><button type="button" class="quiz-opt" data-i="1">Automatic acceptance</button></li><li><button type="button" class="quiz-opt" data-i="2">A new booking</button></li></ol><div class="quiz-expl" hidden>A gap in the log can hide a violation.</div></div>
+<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">Try again</button></div></div>
+</div><section class="done-box" data-lesson="5"><div class="done-q">Finished this module?</div><button type="button" class="done-btn" data-yes="Done" data-no="Mark as done" data-undo="Mark as not done">Mark as done</button><div class="done-progress" data-label="{d} of {n} modules done"></div></section><nav class="module-nav"><a class="mnav prev" href="module_04_EN.html"><span class="mnav-label">Previous</span><span class="mnav-title">How many late responses are too many?</span></a>
+  <a class="mnav next" href="module_06_EN.html"><span class="mnav-label">Next</span><span class="mnav-title">Which evidence expires after a change?</span></a></nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">Tutorials</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

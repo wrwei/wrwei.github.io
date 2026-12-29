@@ -1,0 +1,113 @@
+<!doctype html>
+  <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>让风险登记册指导计划 · 技术规划、风险与变更</title>
+  <meta name="description" content="缺少测试夹具可能推迟台架测试，外壳变形可能推迟装配报告。哪些延迟真正影响交接？">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="engineering-management" data-lessons="7" data-lesson="4">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index_ZH.html">技术规划、风险与变更</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">模块 4 / 7</button>
+  <div class="dropdown-menu"><a href="module_01_ZH.html"><span class="dd-n">1</span>先规划交付，再安排工作<span class="dd-done" data-lesson="1"></span></a><a href="module_02_ZH.html"><span class="dd-n">2</span>找出决定工期的路径<span class="dd-done" data-lesson="2"></span></a><a href="module_03_ZH.html"><span class="dd-n">3</span>一名工程师，两项并行工作<span class="dd-done" data-lesson="3"></span></a><a href="module_04_ZH.html" class="active"><span class="dd-n">4</span>让风险登记册指导计划<span class="dd-done" data-lesson="4"></span></a><a href="module_05_ZH.html"><span class="dd-n">5</span>在统一时点报告进展<span class="dd-done" data-lesson="5"></span></a><a href="module_06_ZH.html"><span class="dd-n">6</span>变更受控配置<span class="dd-done" data-lesson="6"></span></a><a href="module_07_ZH.html"><span class="dd-n">7</span>项目实践：主持就绪评审<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_ZH.html">规划速查表</a><a href="glossary_ZH.html">技术管理术语表</a><a href="mistakes_ZH.html">规划中的常见错误</a></div></div><a class="lang-switch" href="module_04_EN.html" hreflang="en">English</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">本页内容</div><nav><a href="#register"><span class="num">1</span><span class="side-t">让每条风险都可处理</span></a><a href="#joint"><span class="num">2</span><span class="side-t">计算分支汇合时刻</span></a><a href="#dependence"><span class="num">3</span><span class="side-t">复核相关性</span></a><a href="#exercises"><span class="num">4</span><span class="side-t">练习</span></a><a href="#quiz"><span class="num">5</span><span class="side-t">自测</span></a></nav>
+  <div class="sidebar-label">参考</div><div class="side-links"><a href="formulas_ZH.html">规划速查表</a><a href="glossary_ZH.html">技术管理术语表</a><a href="mistakes_ZH.html">规划中的常见错误</a><a href="engineering-management-code.zip">全部 Python 代码（ZIP）</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">技术规划、风险与变更 · 资源与项目风险</div>
+  <h1 class="module-title"><span class="title-n">模块 4</span>让风险登记册指导计划</h1>
+  <p class="module-lead">缺少测试夹具可能推迟台架测试，外壳变形可能推迟装配报告。哪些延迟真正影响交接？</p><div class="hero-chips"><span class="chip chip-time">55 分钟</span><span class="chip chip-needs">开始之前 B 优先资源计划与初等概率</span></div></div><section class="goals"><h2 class="goals-h">在本模块中，你将</h2><ul><li>描述原因、事件与后果</li><li>计算多项风险对进度的共同影响</li><li>指定触发条件、责任人与应对措施</li></ul></section>
+  <div class="content"><span class="section-anchor" id="register"></span>
+<div class="section-header"><span class="section-num">1</span><h2>让每条风险都可处理</h2></div>
+<p>计划在第 14 天完成，承诺最迟到 16，明确保留两天进度储备。下列风险均尚未确定。若已确认夹具缺失，应登记为问题并更新剩余工作。把已知的延迟继续乘以原概率会低估工期。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>风险</th>
+<th>原因与可能后果</th>
+<th>责任人与触发条件</th>
+<th>应对</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>R1</td>
+<td>供应商积压可能使 D 增加四天</td>
+<td>测试负责人，第 4 天仍无发货单</td>
+<td>预留借用夹具并核对兼容性</td>
+</tr>
+<tr>
+<td>R2</td>
+<td>外壳变形可能使 E 增加三天</td>
+<td>设计人员，样件未通过装配量规检查</td>
+<td>准备已测试的替换外壳</td>
+</tr>
+</tbody>
+</table></div>
+<span class="section-anchor" id="joint"></span>
+<div class="section-header"><span class="section-num">2</span><h2>计算分支汇合时刻</h2></div>
+<p>本例假定应对前两项风险独立发生，概率分别为 0.25 和 0.20。D 通常在 9 完成，E 在 11 完成。用 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>X</mi><mo separator="true">,</mo><mi>Y</mi></mrow><annotation encoding="application/x-tex">X,Y</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8778em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.0785em;">X</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.2222em;">Y</span></span></span></span> 表示 R1 与 R2 是否发生，则交接完成时刻为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>T</mi><mo>=</mo><mi>max</mi><mo>⁡</mo><mo stretchy="false">(</mo><mn>9</mn><mo>+</mo><mn>4</mn><mi>X</mi><mo separator="true">,</mo><mn>11</mn><mo>+</mo><mn>3</mn><mi>Y</mi><mo stretchy="false">)</mo><mo>+</mo><mn>3</mn><mo lspace="0em" rspace="0em"><mtext>。</mtext></mo></mrow><annotation encoding="application/x-tex">T=\max(9+4X,11+3Y)+3\mathclose{\text{。}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">T</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mop">max</span><span class="mopen">(</span><span class="mord">9</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.8778em;vertical-align:-0.1944em;"></span><span class="mord">4</span><span class="mord mathnormal" style="margin-right:0.0785em;">X</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">11</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">3</span><span class="mord mathnormal" style="margin-right:0.2222em;">Y</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord">3</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">。</span></span></span></span></span></span>仅发生 R1 就用尽两天储备。两项都发生时仍由 E 决定汇合时间。</p>
+<div class="box box-compute"><div class="box-label">动手计算<span class="box-title">比较原计划与备用外壳方案</span></div>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="from itertools import product
+
+for fit_delay in [3,1]:
+    distribution = {}
+    for x,y in product([0,1], repeat=2):
+        chance = [.75,.25][x] * [.80,.20][y]
+        finish = max(9 + 4*x, 11 + fit_delay*y) + 3
+        distribution[finish] = distribution.get(finish,0) + chance
+    expected = sum(t*p for t,p in distribution.items())
+    late = sum(p for t,p in distribution.items() if t &gt; 16)
+    print(sorted((t,round(p,3)) for t,p in distribution.items()))
+    print(round(expected,2), round(late,2))">复制</button></div><pre class="pycode-body"><code><span class="py-kw">from</span> itertools <span class="py-kw">import</span> product
+
+<span class="py-kw">for</span> fit_delay <span class="py-kw">in</span> [<span class="py-num">3</span>,<span class="py-num">1</span>]:
+    distribution = {}
+    <span class="py-kw">for</span> x,y <span class="py-kw">in</span> <span class="py-fn">product</span>([<span class="py-num">0</span>,<span class="py-num">1</span>], repeat=<span class="py-num">2</span>):
+        chance = [<span class="py-num">.75</span>,<span class="py-num">.25</span>][x] * [<span class="py-num">.80</span>,<span class="py-num">.20</span>][y]
+        finish = <span class="py-bi">max</span>(<span class="py-num">9</span> + <span class="py-num">4</span>*x, <span class="py-num">11</span> + fit_delay*y) + <span class="py-num">3</span>
+        distribution[finish] = distribution.<span class="py-fn">get</span>(finish,<span class="py-num">0</span>) + chance
+    expected = <span class="py-bi">sum</span>(t*p <span class="py-kw">for</span> t,p <span class="py-kw">in</span> distribution.<span class="py-fn">items</span>())
+    late = <span class="py-bi">sum</span>(p <span class="py-kw">for</span> t,p <span class="py-kw">in</span> distribution.<span class="py-fn">items</span>() <span class="py-kw">if</span> t &gt; <span class="py-num">16</span>)
+    <span class="py-bi">print</span>(<span class="py-bi">sorted</span>((t,<span class="py-bi">round</span>(p,<span class="py-num">3</span>)) <span class="py-kw">for</span> t,p <span class="py-kw">in</span> distribution.<span class="py-fn">items</span>()))
+    <span class="py-bi">print</span>(<span class="py-bi">round</span>(expected,<span class="py-num">2</span>), <span class="py-bi">round</span>(late,<span class="py-num">2</span>))</code></pre></div>
+<div class="pyout"><div class="pyout-bar">输出</div><pre class="pyout-body"><code>[(14, 0.6), (16, 0.2), (17, 0.2)]
+15.0 0.2
+[(14, 0.6), (15, 0.15), (16, 0.25)]
+14.65 0</code></pre></div>
+<p>假设备件把 R2 的额外工作缩短至一天，发生概率不变，也不占用受限资源。模型中错过承诺日期的概率从 20% 降到零。这只覆盖所列两项延迟。还需核实备件适配性，并比较费用与风险降低带来的价值。</p>
+</div>
+<span class="section-anchor" id="dependence"></span>
+<div class="section-header"><span class="section-num">3</span><h2>复核相关性</h2></div>
+<p>若两种部件同批运输，应重新估计联合概率。记录每个概率的来源与日期、动用储备的授权人，以及采购截止前的评审时点。采取措施后的剩余风险应与原估计分开报告。</p>
+<span class="section-anchor" id="exercises"></span>
+<div class="section-header"><span class="section-num">4</span><h2>练习</h2></div>
+<div class="exercise" id="ex-4-1"><div class="ex-label"><span class="ex-num">练习 4.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">按天计算延迟</span></div>
+<p>仅发生 R1 时，最终交付推迟多少？</p>
+<details class="solution"><summary>查看解答<span class="chk" title="课程测试脚本已验证本框中的一项计算">&#10003; 已检验</span></summary><div class="details-body">
+<p>D 推迟至 13，E 仍在 11。再加三天到 16，比计划迟两天，恰好满足承诺。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-4-2"><div class="ex-label"><span class="ex-num">练习 4.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">计算尾部概率</span></div>
+<p>应对前，在第 16 天或更晚完成的概率是多少？</p>
+<details class="solution"><summary>查看解答<span class="chk" title="课程测试脚本已验证本框中的一项计算">&#10003; 已检验</span></summary><div class="details-body">
+<p>只有两项都不发生时更早完成，概率为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.75</mn><mo stretchy="false">(</mo><mn>0.8</mn><mo stretchy="false">)</mo><mo>=</mo><mn>0.6</mn><mo lspace="0em" rspace="0em"><mtext>。</mtext></mo></mrow><annotation encoding="application/x-tex">0.75(0.8)=0.6\mathclose{\text{。}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">0.75</span><span class="mopen">(</span><span class="mord">0.8</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord">0.6</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">。</span></span></span></span></span></span>所求概率是 0.4，包含恰好按期的第 16 天。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-4-3"><div class="ex-label"><span class="ex-num">练习 4.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">共用供应商</span></div>
+<p>边际概率不变，联合发生概率改为 0.15。求应对前的平均完工时刻与超过 16 的概率。</p>
+<details class="solution"><summary>查看解答<span class="chk" title="课程测试脚本已验证本框中的一项计算">&#10003; 已检验</span></summary><div class="details-body">
+<p>仅 R1 发生的概率变为 0.10。只要 R2 发生就到 17，概率仍为 0.20。均不发生的概率为 0.70。均值为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>14</mn><mo stretchy="false">(</mo><mn>0.70</mn><mo stretchy="false">)</mo><mo>+</mo><mn>16</mn><mo stretchy="false">(</mo><mn>0.10</mn><mo stretchy="false">)</mo><mo>+</mo><mn>17</mn><mo stretchy="false">(</mo><mn>0.20</mn><mo stretchy="false">)</mo><mo>=</mo><mn>14.8</mn><mo lspace="0em" rspace="0em"><mtext>，</mtext></mo></mrow><annotation encoding="application/x-tex">14(0.70)+16(0.10)+17(0.20)=14.8\mathclose{\text{，}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">14</span><span class="mopen">(</span><span class="mord">0.70</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">16</span><span class="mopen">(</span><span class="mord">0.10</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">17</span><span class="mopen">(</span><span class="mord">0.20</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord">14.8</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">，</span></span></span></span></span></span>超期概率仍为 0.20。</p>
+</div></details>
+</div>
+<span class="section-anchor" id="quiz"></span>
+<div class="section-header"><span class="section-num">5</span><h2>自测</h2></div>
+<div class="quiz" data-n="3">
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">1</span><div>本例中何时应把潜在风险登记为已发生问题？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">仅在最终交接时</button></li><li><button type="button" class="quiz-opt" data-i="1">确认不利事件已发生时</button></li><li><button type="button" class="quiz-opt" data-i="2">概率较低时</button></li></ol><div class="quiz-expl" hidden>此时要处理现实情况。</div></div>
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">2</span><div>如何合并两份报告的日期？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">取较晚者。</button></li><li><button type="button" class="quiz-opt" data-i="1">将两者相加。</button></li><li><button type="button" class="quiz-opt" data-i="2">将两者相乘。</button></li></ol><div class="quiz-expl" hidden>路线试验需要两份报告。</div></div>
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">3</span><div>备用外壳情景直接改变了哪个量？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">R2 发生概率</button></li><li><button type="button" class="quiz-opt" data-i="1">原计划日期</button></li><li><button type="button" class="quiz-opt" data-i="2">R2 发生时的额外装配工期</button></li></ol><div class="quiz-expl" hidden>备件减轻了后果。</div></div>
+<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">重新作答</button></div></div>
+</div><section class="done-box" data-lesson="4"><div class="done-q">学完这个模块了吗？</div><button type="button" class="done-btn" data-yes="已完成" data-no="标记为已完成" data-undo="标记为未完成">标记为已完成</button><div class="done-progress" data-label="已完成 {d} / {n} 个模块"></div></section><nav class="module-nav"><a class="mnav prev" href="module_03_ZH.html"><span class="mnav-label">上一模块</span><span class="mnav-title">一名工程师，两项并行工作</span></a>
+  <a class="mnav next" href="module_05_ZH.html"><span class="mnav-label">下一模块</span><span class="mnav-title">在统一时点报告进展</span></a></nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">教程</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

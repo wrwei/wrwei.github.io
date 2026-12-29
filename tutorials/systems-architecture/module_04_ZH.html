@@ -1,0 +1,128 @@
+<!doctype html>
+  <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>两秒钟花在了哪里？ · 系统架构与接口</title>
+  <meta name="description" content="两支检查团队都要一整秒，显示团队还要 300 毫秒。判断这些要求能否兼容，以及学生何时会看到转人工指引。">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"><link rel="stylesheet" href="assets/experiments.css"></head>
+  <body data-series="systems-architecture" data-lessons="7" data-lesson="4">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index_ZH.html">系统架构与接口</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">模块 4 / 7</button>
+  <div class="dropdown-menu"><a href="module_01_ZH.html"><span class="dd-n">1</span>允许开柜前必须发生什么？<span class="dd-done" data-lesson="1"></span></a><a href="module_02_ZH.html"><span class="dd-n">2</span>谁负责作出决定？<span class="dd-done" data-lesson="2"></span></a><a href="module_03_ZH.html"><span class="dd-n">3</span>两个团队能实现同一份接口约定吗？<span class="dd-done" data-lesson="3"></span></a><a href="module_04_ZH.html" class="active"><span class="dd-n">4</span>两秒钟花在了哪里？<span class="dd-done" data-lesson="4"></span></a><a href="module_05_ZH.html"><span class="dd-n">5</span>链路负载很低也会超预算吗？<span class="dd-done" data-lesson="5"></span></a><a href="module_06_ZH.html"><span class="dd-n">6</span>共用要素故障后还能提供什么？<span class="dd-done" data-lesson="6"></span></a><a href="module_07_ZH.html"><span class="dd-n">7</span>项目实战——评审六台终端的设计<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_ZH.html">架构速查表</a><a href="glossary_ZH.html">架构与接口术语表</a><a href="mistakes_ZH.html">架构设计中的常见错误</a></div></div><a class="lang-switch" href="module_04_EN.html" hreflang="en">English</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">本页内容</div><nav><a href="#path"><span class="num">1</span><span class="side-t">跟踪一次请求</span></a><a href="#cutoff"><span class="num">2</span><span class="side-t">保护后备路径</span></a><a href="#evidence"><span class="num">3</span><span class="side-t">预算要对应正确的性质</span></a><a href="#exercises"><span class="num">4</span><span class="side-t">练习</span></a><a href="#quiz"><span class="num">5</span><span class="side-t">自测</span></a></nav>
+  <div class="sidebar-label">参考</div><div class="side-links"><a href="formulas_ZH.html">架构速查表</a><a href="glossary_ZH.html">架构与接口术语表</a><a href="mistakes_ZH.html">架构设计中的常见错误</a><a href="systems-architecture-code.zip">全部 Python 代码（ZIP）</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">系统架构与接口 · 接口与预算</div>
+  <h1 class="module-title"><span class="title-n">模块 4</span>两秒钟花在了哪里？</h1>
+  <p class="module-lead">两支检查团队都要一整秒，显示团队还要 300 毫秒。判断这些要求能否兼容，以及学生何时会看到转人工指引。</p><div class="hero-chips"><span class="chip chip-time">55 分钟</span><span class="chip chip-needs">开始之前 汇合、消息契约与经过的毫秒数</span></div></div><section class="goals"><h2 class="goals-h">在本模块中，你将</h2><ul><li>沿串行与并行路径分配响应时间预算</li><li>区分内部决策期限与可见响应时限</li><li>估算裕量并识别影响裕量的变更</li></ul></section>
+  <div class="content"><span class="section-anchor" id="path"></span>
+<div class="section-header"><span class="section-num">1</span><h2>跟踪一次请求</h2></div>
+<p>可见响应目标为 2,000 毫秒，恰好达到也算成功。从读卡器登记计到屏幕完整显示指引。<a href="../requirements-engineering/module_03_ZH.html#obligations">需求工程课程</a>要求二十次尝试中有十九次达到目标。这里设计团队希望在规定负载下每次都达到。以下各项预算是假定在该负载下成立的上界，包括调度与通信。不能把样本平均值或百分位数当作这种上界。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>环节</th>
+<th>预算（毫秒）</th>
+<th>开始事件</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>P</td>
+<td>120</td>
+<td>读卡器登记</td>
+</tr>
+<tr>
+<td>B</td>
+<td>1,050</td>
+<td>P 完成</td>
+</tr>
+<tr>
+<td>C</td>
+<td>700</td>
+<td>P 完成</td>
+</tr>
+<tr>
+<td>D</td>
+<td>180</td>
+<td>两份回复都已到达</td>
+</tr>
+<tr>
+<td>M</td>
+<td>300</td>
+<td>决定提交或超时</td>
+</tr>
+</tbody>
+</table></div>
+<p>若 B 与 C 使用独立资源并同时开始，D 要等较慢的一方。正常路径在显示前的完成时间上界为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>J</mi><mo>=</mo><mi>P</mi><mo>+</mo><mi>max</mi><mo>⁡</mo><mo stretchy="false">(</mo><mi>B</mi><mo separator="true">,</mo><mi>C</mi><mo stretchy="false">)</mo><mo>+</mo><mi>D</mi><mo lspace="0em" rspace="0em"><mtext>。</mtext></mo></mrow><annotation encoding="application/x-tex">J=P+\max(B,C)+D\mathclose{\text{。}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0962em;">J</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.7667em;vertical-align:-0.0833em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">P</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mop">max</span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.0502em;">B</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.0715em;">C</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0278em;">D</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">。</span></span></span></span></span></span>这里 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>J</mi><mo>=</mo><mn>1350</mn></mrow><annotation encoding="application/x-tex">J=1350</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0962em;">J</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">1350</span></span></span></span> 毫秒，<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>J</mi><mo>+</mo><mi>M</mi><mo>=</mo><mn>1650</mn></mrow><annotation encoding="application/x-tex">J+M=1650</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7667em;vertical-align:-0.0833em;"></span><span class="mord mathnormal" style="margin-right:0.0962em;">J</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.109em;">M</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">1650</span></span></span></span> 毫秒。关键路径经过 B。把 C 缩短 100 毫秒不会改变这个上界。</p>
+<span class="section-anchor" id="cutoff"></span>
+<div class="section-header"><span class="section-num">2</span><h2>保护后备路径</h2></div>
+<p>终端在 1,600 毫秒处设超时点。正常决定必须严格早于该时刻提交才能生效。恰好相等时，终端提交 REFER，忽略正常结果并启动 M。我们假定即使检查卡住，超时处理仍能运行，截止后的所有显示工作也都能在 M 内完成。若定时器在阻塞的决策之后排队，这个论证就不成立。</p>
+<div class="box box-compute"><div class="box-label">动手计算<span class="box-title">比较关键路径与后备路径</span></div>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="def budget(booking, bay, parallel=True, display=300):
+    checks = max(booking, bay) if parallel else booking + bay
+    decision = 120 + checks + 180
+    route = 'normal' if decision &lt; 1600 else 'refer'
+    visible = min(decision, 1600) + display
+    return decision, route, visible, 2000-visible
+
+for b, c, overlap in [(1050,700,True), (1050,600,True),
+                      (1050,700,False), (1299,700,True), (1300,700,True)]:
+    print(budget(b, c, overlap))
+assert budget(1300, 700, display=401)[-1] == -1">复制</button></div><pre class="pycode-body"><code><span class="py-kw">def</span> <span class="py-def">budget</span>(booking, bay, parallel=<span class="py-kw">True</span>, display=<span class="py-num">300</span>):
+    checks = <span class="py-bi">max</span>(booking, bay) <span class="py-kw">if</span> parallel <span class="py-kw">else</span> booking + bay
+    decision = <span class="py-num">120</span> + checks + <span class="py-num">180</span>
+    route = <span class="py-str">'normal'</span> <span class="py-kw">if</span> decision &lt; <span class="py-num">1600</span> <span class="py-kw">else</span> <span class="py-str">'refer'</span>
+    visible = <span class="py-bi">min</span>(decision, <span class="py-num">1600</span>) + display
+    <span class="py-kw">return</span> decision, route, visible, <span class="py-num">2000</span>-visible
+
+<span class="py-kw">for</span> b, c, overlap <span class="py-kw">in</span> [(<span class="py-num">1050</span>,<span class="py-num">700</span>,<span class="py-kw">True</span>), (<span class="py-num">1050</span>,<span class="py-num">600</span>,<span class="py-kw">True</span>),
+                      (<span class="py-num">1050</span>,<span class="py-num">700</span>,<span class="py-kw">False</span>), (<span class="py-num">1299</span>,<span class="py-num">700</span>,<span class="py-kw">True</span>), (<span class="py-num">1300</span>,<span class="py-num">700</span>,<span class="py-kw">True</span>)]:
+    <span class="py-bi">print</span>(<span class="py-fn">budget</span>(b, c, overlap))
+<span class="py-kw">assert</span> <span class="py-fn">budget</span>(<span class="py-num">1300</span>, <span class="py-num">700</span>, display=<span class="py-num">401</span>)[-<span class="py-num">1</span>] == -<span class="py-num">1</span></code></pre></div>
+<div class="pyout"><div class="pyout-bar">输出</div><pre class="pyout-body"><code>(1350, 'normal', 1650, 350)
+(1350, 'normal', 1650, 350)
+(2050, 'refer', 1900, 100)
+(1599, 'normal', 1899, 101)
+(1600, 'refer', 1900, 100)</code></pre></div>
+<p>这些运行把耗时设为各自预算，并假定两项检查都会批准。串行检查的正常决策需 2,050 毫秒。超时路径仍能在 1,900 毫秒显示指引，但学生现在需要帮助。若预算只是上界，算出转人工意味着无法再保证正常路径。有些真实尝试仍可能提前完成。</p>
+</div>
+<div class="widget-wrap"><div class="widget-label">动手试试</div><div class="widget" data-widget="direction-budget"></div><div class="widget-caption">
+<p>用方向键逐毫秒将预约检查从 1,299 调至 1,300 毫秒。再只缩短柜位检查，每步 50 毫秒。以每步 25 毫秒增加显示用时，直至连转人工也超过目标。</p>
+</div></div>
+<span class="section-anchor" id="evidence"></span>
+<div class="section-header"><span class="section-num">3</span><h2>预算要对应正确的性质</h2></div>
+<p>正常计算有 350 毫秒的可见响应裕量，但 B 最多只能增加 249 个整毫秒，再多就失去正常放行。超时时可见响应裕量为 100 毫秒。要请显示团队测量两条渲染路径。如果只有分项百分位数，预测及时响应比例前应先采集联合轨迹。</p>
+<span class="section-anchor" id="exercises"></span>
+<div class="section-header"><span class="section-num">4</span><h2>练习</h2></div>
+<div class="exercise" id="ex-4-1"><div class="ex-label"><span class="ex-num">练习 4.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">哪条分支决定时间？</span></div>
+<p>B 用时 900 毫秒，C 用时 1,100 毫秒。计算正常决策和完成显示的时间。</p>
+<details class="solution"><summary>查看解答<span class="chk" title="课程测试脚本已验证本框中的一项计算">&#10003; 已检验</span></summary><div class="details-body">
+<p>C 决定汇合时刻。1,100 加上 120 和 180 得 1,400 毫秒。显示在 1,700 毫秒完成。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-4-2"><div class="ex-label"><span class="ex-num">练习 4.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">为最坏情况留出时间</span></div>
+<p>后备显示现在需要 440 毫秒。为满足可见响应目标，最晚可在何时超时？</p>
+<details class="solution"><summary>查看解答<span class="chk" title="课程测试脚本已验证本框中的一项计算">&#10003; 已检验</span></summary><div class="details-body">
+<p>2,000 减 440 得 1,560 毫秒。正常决策必须严格早于新截止时刻完成。若 440 毫秒未含定时器调度，还要再留时间。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-4-3"><div class="ex-label"><span class="ex-num">练习 4.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">两项看似可靠的百分位数</span></div>
+<p>二十次尝试中每项检查各自只有一次超预算。并行检查整体能否有两次超过较大的预算？</p>
+<details class="solution"><summary>查看解答<span class="chk" title="课程测试脚本已验证本框中的一项计算">&#10003; 已检验</span></summary><div class="details-body">
+<p>可以。让 B 在第 1 次用 1,400 毫秒，C 在第 2 次用 1,400 毫秒，其他检查均在预算内。最大值两次超过 1,050。分支统计无法说明超限是同时发生还是分开出现。</p>
+</div></details>
+</div>
+<span class="section-anchor" id="quiz"></span>
+<div class="section-header"><span class="section-num">5</span><h2>自测</h2></div>
+<div class="quiz" data-n="3">
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">1</span><div>真正重叠的检查如何合并耗时？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">取最大值</button></li><li><button type="button" class="quiz-opt" data-i="1">相加</button></li><li><button type="button" class="quiz-opt" data-i="2">取均值</button></li></ol><div class="quiz-expl" hidden>D 需要等较晚的回复。</div></div>
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">2</span><div>若 D 本应在 1,600 毫秒提交，会怎样？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">正常批准</button></li><li><button type="button" class="quiz-opt" data-i="1">转人工</button></li><li><button type="button" class="quiz-opt" data-i="2">不显示</button></li></ol><div class="quiz-expl" hidden>相等时超时优先。</div></div>
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">3</span><div>当前后备路径最多能用多少显示时间？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">最多 300 毫秒</button></li><li><button type="button" class="quiz-opt" data-i="1">1,600 毫秒</button></li><li><button type="button" class="quiz-opt" data-i="2">最多 400 毫秒</button></li></ol><div class="quiz-expl" hidden>可见响应限值允许恰好 2,000 毫秒。</div></div>
+<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">重新作答</button></div></div>
+</div><section class="done-box" data-lesson="4"><div class="done-q">学完这个模块了吗？</div><button type="button" class="done-btn" data-yes="已完成" data-no="标记为已完成" data-undo="标记为未完成">标记为已完成</button><div class="done-progress" data-label="已完成 {d} / {n} 个模块"></div></section><nav class="module-nav"><a class="mnav prev" href="module_03_ZH.html"><span class="mnav-label">上一模块</span><span class="mnav-title">两个团队能实现同一份接口约定吗？</span></a>
+  <a class="mnav next" href="module_05_ZH.html"><span class="mnav-label">下一模块</span><span class="mnav-title">链路负载很低也会超预算吗？</span></a></nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">教程</a></p></footer>
+  <script src="assets/widgets.js" defer></script><script src="assets/tutorial.js" defer></script>
+  </body></html>

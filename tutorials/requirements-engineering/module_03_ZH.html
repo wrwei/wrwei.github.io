@@ -1,0 +1,122 @@
+<!doctype html>
+  <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>一次写清一项可检验的义务 · 需求工程</title>
+  <meta name="description" content="“要快，也不能丢套件”听来明确，但迅速拒绝也会让学生无所适从。把这句话分成能分别取证的义务。">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="requirements-engineering" data-lessons="7" data-lesson="3">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index_ZH.html">需求工程</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">模块 3 / 7</button>
+  <div class="dropdown-menu"><a href="module_01_ZH.html"><span class="dd-n">1</span>谁参与决定领取方式？<span class="dd-done" data-lesson="1"></span></a><a href="module_02_ZH.html"><span class="dd-n">2</span>柜位没有反应时怎么办？<span class="dd-done" data-lesson="2"></span></a><a href="module_03_ZH.html" class="active"><span class="dd-n">3</span>一次写清一项可检验的义务<span class="dd-done" data-lesson="3"></span></a><a href="module_04_ZH.html"><span class="dd-n">4</span>允许多少次响应超时？<span class="dd-done" data-lesson="4"></span></a><a href="module_05_ZH.html"><span class="dd-n">5</span>测试能发现错误放行吗？<span class="dd-done" data-lesson="5"></span></a><a href="module_06_ZH.html"><span class="dd-n">6</span>变更后哪些证据会失效？<span class="dd-done" data-lesson="6"></span></a><a href="module_07_ZH.html"><span class="dd-n">7</span>项目实战——主持验收评审<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_ZH.html">需求评审速查表</a><a href="glossary_ZH.html">需求工程术语表</a><a href="mistakes_ZH.html">需求工程中的常见错误</a></div></div><a class="lang-switch" href="module_03_EN.html" hreflang="en">English</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">本页内容</div><nav><a href="#vocabulary"><span class="num">1</span><span class="side-t">给观察员一份词典</span></a><a href="#obligations"><span class="num">2</span><span class="side-t">拆分主张</span></a><a href="#gap"><span class="num">3</span><span class="side-t">检查整组需求的缺口</span></a><a href="#exercises"><span class="num">4</span><span class="side-t">练习</span></a><a href="#quiz"><span class="num">5</span><span class="side-t">自测</span></a></nav>
+  <div class="sidebar-label">参考</div><div class="side-links"><a href="formulas_ZH.html">需求评审速查表</a><a href="glossary_ZH.html">需求工程术语表</a><a href="mistakes_ZH.html">需求工程中的常见错误</a><a href="requirements-engineering-code.zip">全部 Python 代码（ZIP）</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">需求工程 · 从需要到证据</div>
+  <h1 class="module-title"><span class="title-n">模块 3</span>一次写清一项可检验的义务</h1>
+  <p class="module-lead">“要快，也不能丢套件”听来明确，但迅速拒绝也会让学生无所适从。把这句话分成能分别取证的义务。</p><div class="hero-chips"><span class="chip chip-time">50 分钟</span><span class="chip chip-needs">开始之前 模块 2 的领取状态</span></div></div><section class="goals"><h2 class="goals-h">在本模块中，你将</h2><ul><li>定义触发事件、适用对象、响应与限值</li><li>区分行为、性能与约束</li><li>为不完整的表述构造反例</li></ul></section>
+  <div class="content"><span class="section-anchor" id="vocabulary"></span>
+<div class="section-header"><span class="section-num">1</span><h2>给观察员一份词典</h2></div>
+<p>本课把<strong>需求</strong>定义为约定由领取服务承担且可检查的义务。教学试点仅包含在有人值守的地点刷卡、预约有效且已分配套件的情形。每份预约启动一次尝试。从读卡器首次登记该次刷卡开始计时，到终端首次完整显示消息为止。用同一个毫秒时钟记录两端。无法登记的请求要另记为服务入口失败，批准前必须调查。</p>
+<p>READY 消息指出分配的柜位并允许领取。REFER 指明有人值守的服务台，使尝试进入复核。空白、加载图标和内部响应都不算。练习采用整数毫秒，忽略测量误差。学生与管理员提出把 2,000 毫秒作为试验目标。服务可以在发现问题时立即转人工，也可以在超时后转人工。目标是否合适还有待确认。</p>
+<span class="section-anchor" id="obligations"></span>
+<div class="section-header"><span class="section-num">2</span><h2>拆分主张</h2></div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>编号</th>
+<th>服务需要履行的义务草案</th>
+<th>原因</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>R1</td>
+<td>每个约定的 20 次尝试批次中，至少 19 次须在 2,000 毫秒内显示 READY 或 REFER</td>
+<td>N1，及时指引</td>
+</tr>
+<tr>
+<td>R2</td>
+<td>在每份预约的整个存续期内，最多记录一次已确认交付</td>
+<td>N2，可追责</td>
+</tr>
+<tr>
+<td>R3</td>
+<td>从进入复核到人工处理完成，禁止对该预约发出自动放行指令</td>
+<td>N3，人工监督下恢复</td>
+</tr>
+</tbody>
+</table></div>
+<p>R1 是性能需求。R2 和 R3 限定行为。若出资方指定必须使用某款现有读卡器，那就是设计约束。应把这项决定与学生的需要分开记录。对 R2，先去掉完全相同的日志重放，再数不同的确认交易。另行核对实物交付。</p>
+<div class="box box-compute"><div class="box-label">动手计算<span class="box-title">满足一条草案，同时挑战另一条</span></div>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="def inspect(message, elapsed, confirmations, review_events):
+    timely = message in {'READY', 'REFER'} and 0 &lt;= elapsed &lt;= 2000
+    single = len(set(confirmations)) &lt;= 1
+    supervised = 'auto' not in review_events
+    return timely, single, supervised
+
+cases = [
+    ('READY', 2000, ['h1','h1'], []),
+    ('REFER', 800, [], ['auto']),
+    ('READY', 700, ['h2','h3'], []),
+    ('SPINNER', 2, [], [])
+]
+for case in cases:
+    print(inspect(*case))
+assert inspect('REFER', 900, [], []) == (True, True, True)">复制</button></div><pre class="pycode-body"><code><span class="py-kw">def</span> <span class="py-def">inspect</span>(message, elapsed, confirmations, review_events):
+    timely = message <span class="py-kw">in</span> {<span class="py-str">'READY'</span>, <span class="py-str">'REFER'</span>} <span class="py-kw">and</span> <span class="py-num">0</span> &lt;= elapsed &lt;= <span class="py-num">2000</span>
+    single = <span class="py-bi">len</span>(<span class="py-bi">set</span>(confirmations)) &lt;= <span class="py-num">1</span>
+    supervised = <span class="py-str">'auto'</span> <span class="py-kw">not</span> <span class="py-kw">in</span> review_events
+    <span class="py-kw">return</span> timely, single, supervised
+
+cases = [
+    (<span class="py-str">'READY'</span>, <span class="py-num">2000</span>, [<span class="py-str">'h1'</span>,<span class="py-str">'h1'</span>], []),
+    (<span class="py-str">'REFER'</span>, <span class="py-num">800</span>, [], [<span class="py-str">'auto'</span>]),
+    (<span class="py-str">'READY'</span>, <span class="py-num">700</span>, [<span class="py-str">'h2'</span>,<span class="py-str">'h3'</span>], []),
+    (<span class="py-str">'SPINNER'</span>, <span class="py-num">2</span>, [], [])
+]
+<span class="py-kw">for</span> <span class="py-kw">case</span> <span class="py-kw">in</span> cases:
+    <span class="py-bi">print</span>(<span class="py-fn">inspect</span>(*<span class="py-kw">case</span>))
+<span class="py-kw">assert</span> <span class="py-fn">inspect</span>(<span class="py-str">'REFER'</span>, <span class="py-num">900</span>, [], []) == (<span class="py-kw">True</span>, <span class="py-kw">True</span>, <span class="py-kw">True</span>)</code></pre></div>
+<div class="pyout"><div class="pyout-bar">输出</div><pre class="pyout-body"><code>(True, True, True)
+(True, True, False)
+(True, False, True)
+(False, True, True)</code></pre></div>
+<p>第一列表示对 R1 的单次贡献，不能决定整批结果。第二例转人工虽快，却违反 R3。这里假设观察员已检查消息内容，并给复核期间发生的事件作了标记。代码无法仅靠时间推断这两项。</p>
+</div>
+<span class="section-anchor" id="gap"></span>
+<div class="section-header"><span class="section-num">3</span><h2>检查整组需求的缺口</h2></div>
+<p>设二十次尝试全都立即显示 REFER，套件始终锁着，交付记录为零。三条草案都可能通过。向教师询问最低成功领取目标，向管理员询问能承担的转人工量。把这一缺口带入<a href="module_07_ZH.html">验收评审</a>。</p>
+<span class="section-anchor" id="exercises"></span>
+<div class="section-header"><span class="section-num">4</span><h2>练习</h2></div>
+<div class="exercise" id="ex-3-1"><div class="ex-label"><span class="ex-num">练习 3.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">找出停止事件</span></div>
+<p>内部决定在 300 毫秒时到达，完整 READY 消息在 2,010 毫秒时显示。这算一次成功吗？</p>
+<details class="solution"><summary>查看解答<span class="chk" title="课程测试脚本已验证本框中的一项计算">&#10003; 已检验</span></summary><div class="details-body">
+<p>不算。终点是可见消息，超过限值十毫秒。较早的内部决定有助于定位延迟。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-3-2"><div class="ex-label"><span class="ex-num">练习 3.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">一个标识，两行日志</span></div>
+<p>两条记录的交易编号相同，套件序列号却不同。仅靠确认编号集合能证明 R2 吗？</p>
+<details class="solution"><summary>查看解答</summary><div class="details-body">
+<p>不能。集合会丢失差异。去重前应比较完整记录，标记冲突并核对保管情况。实验假设相同编号代表完全相同的重放。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-3-3"><div class="ex-label"><span class="ex-num">练习 3.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">更强却不恰当的改写</span></div>
+<p>把 R2 的“最多一次”改成“恰好一次”。找出一条因此失败的合法轨迹，并修正表述。</p>
+<details class="solution"><summary>查看解答</summary><div class="details-body">
+<p>超时后确认套件锁好，最终取消，交付为零。保留每份预约的上限。另加一项义务，要求每笔完成的借出都应有一份相符的确认。</p>
+</div></details>
+</div>
+<span class="section-anchor" id="quiz"></span>
+<div class="section-header"><span class="section-num">5</span><h2>自测</h2></div>
+<div class="quiz" data-n="3">
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">1</span><div>哪项符合响应定义？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">加载图标</button></li><li><button type="button" class="quiz-opt" data-i="1">服务器时间戳</button></li><li><button type="button" class="quiz-opt" data-i="2">指向服务台的完整 REFER</button></li></ol><div class="quiz-expl" hidden>学生必须看到可用的指引。</div></div>
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">2</span><div>哪项需求禁止在复核期间自动放行？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">R3</button></li><li><button type="button" class="quiz-opt" data-i="1">R2</button></li><li><button type="button" class="quiz-opt" data-i="2">R1</button></li></ol><div class="quiz-expl" hidden>它从进入复核起适用，直到人工处理完成。</div></div>
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">3</span><div>在三条草案下仍可能出现什么？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">一份预约有两次不同的确认交付</button></li><li><button type="button" class="quiz-opt" data-i="1">二十次快速转人工</button></li><li><button type="button" class="quiz-opt" data-i="2">复核期间自动放行</button></li></ol><div class="quiz-expl" hidden>尚未规定成功领取的最低数量。</div></div>
+<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">重新作答</button></div></div>
+</div><section class="done-box" data-lesson="3"><div class="done-q">学完这个模块了吗？</div><button type="button" class="done-btn" data-yes="已完成" data-no="标记为已完成" data-undo="标记为未完成">标记为已完成</button><div class="done-progress" data-label="已完成 {d} / {n} 个模块"></div></section><nav class="module-nav"><a class="mnav prev" href="module_02_ZH.html"><span class="mnav-label">上一模块</span><span class="mnav-title">柜位没有反应时怎么办？</span></a>
+  <a class="mnav next" href="module_04_ZH.html"><span class="mnav-label">下一模块</span><span class="mnav-title">允许多少次响应超时？</span></a></nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">教程</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

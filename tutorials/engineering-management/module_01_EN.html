@@ -1,0 +1,146 @@
+<!doctype html>
+  <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Plan the handover before the work · Technical Planning, Risk and Change</title>
+  <meta name="description" content="A field team needs a portable scanner that can record equipment labels offline and synchronise at the depot. What exactly must the project hand over?">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="engineering-management" data-lessons="7" data-lesson="1">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index.html">Technical Planning, Risk and Change</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">Module 1 of 7</button>
+  <div class="dropdown-menu"><a href="module_01_EN.html" class="active"><span class="dd-n">1</span>Plan the handover before the work<span class="dd-done" data-lesson="1"></span></a><a href="module_02_EN.html"><span class="dd-n">2</span>Find the path that sets the date<span class="dd-done" data-lesson="2"></span></a><a href="module_03_EN.html"><span class="dd-n">3</span>One engineer, two parallel jobs<span class="dd-done" data-lesson="3"></span></a><a href="module_04_EN.html"><span class="dd-n">4</span>A risk register that changes the plan<span class="dd-done" data-lesson="4"></span></a><a href="module_05_EN.html"><span class="dd-n">5</span>Report progress at a common cut-off<span class="dd-done" data-lesson="5"></span></a><a href="module_06_EN.html"><span class="dd-n">6</span>Change a controlled configuration<span class="dd-done" data-lesson="6"></span></a><a href="module_07_EN.html"><span class="dd-n">7</span>Project — chair a readiness review<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_EN.html">Planning reference sheet</a><a href="glossary_EN.html">Technical management glossary</a><a href="mistakes_EN.html">Common planning mistakes</a></div></div><a class="lang-switch" href="module_01_ZH.html" hreflang="zh-CN">中文</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">On this page</div><nav><a href="#scope"><span class="num">1</span><span class="side-t">Define the promise</span></a><a href="#coverage"><span class="num">2</span><span class="side-t">Audit evidence coverage</span></a><a href="#outside"><span class="num">3</span><span class="side-t">Control the boundary</span></a><a href="#exercises"><span class="num">4</span><span class="side-t">Exercises</span></a><a href="#quiz"><span class="num">5</span><span class="side-t">Check yourself</span></a></nav>
+  <div class="sidebar-label">Reference</div><div class="side-links"><a href="formulas_EN.html">Planning reference sheet</a><a href="glossary_EN.html">Technical management glossary</a><a href="mistakes_EN.html">Common planning mistakes</a><a href="engineering-management-code.zip">Python examples (ZIP)</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">Technical Planning, Risk and Change · Work and dependencies</div>
+  <h1 class="module-title"><span class="title-n">Module 1</span>Plan the handover before the work</h1>
+  <p class="module-lead">A field team needs a portable scanner that can record equipment labels offline and synchronise at the depot. What exactly must the project hand over?</p><div class="hero-chips"><span class="chip chip-time">45 min</span><span class="chip chip-needs">You need Basic Python dictionaries and sets</span></div></div><section class="goals"><h2 class="goals-h">In this module you will</h2><ul><li>Set a scope boundary with named interfaces</li><li>Decompose deliverables into accountable work packages</li><li>Link completion to observable evidence</li></ul></section>
+  <div class="content"><span class="section-anchor" id="scope"></span>
+<div class="section-header"><span class="section-num">1</span><h2>Define the promise</h2></div>
+<p>The depot manager accepts one pilot unit, a bench test record, a supervised route trial and a recovery guide. Existing label printing and the depot database stay with operations. The project owns the export adaptor up to the agreed import interface. Operations must provide a sample import and a test account before work starts. Record these as external dependencies and check them at the planning review.</p>
+<p>A work breakdown structure organises the deliverables. A schedule later orders the work. Split the unit into an interface agreement, firmware and enclosure. Split evidence into bench and fit reports plus the route trial. Keep a handover package for the guide and receipt. A small task such as ordering a gasket sits inside the enclosure package. Count its effort there once.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Package</th>
+<th>Accountable role</th>
+<th>Evidence of completion</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A</td>
+<td>Interface</td>
+<td>Lead</td>
+<td>Agreed record example</td>
+</tr>
+<tr>
+<td>B</td>
+<td>Firmware</td>
+<td>Developer</td>
+<td>Versioned offline build</td>
+</tr>
+<tr>
+<td>C</td>
+<td>Enclosure</td>
+<td>Designer</td>
+<td>Identified prototype</td>
+</tr>
+<tr>
+<td>D</td>
+<td>Bench</td>
+<td>Test lead</td>
+<td>Import comparison report</td>
+</tr>
+<tr>
+<td>E</td>
+<td>Fit</td>
+<td>Technician</td>
+<td>Fit report for prototype</td>
+</tr>
+<tr>
+<td>F</td>
+<td>Route</td>
+<td>Field lead</td>
+<td>Reconciled scan list</td>
+</tr>
+<tr>
+<td>G</td>
+<td>Handover</td>
+<td>Depot manager</td>
+<td>Guide and receipt</td>
+</tr>
+</tbody>
+</table></div>
+<span class="section-anchor" id="coverage"></span>
+<div class="section-header"><span class="section-num">2</span><h2>Audit evidence coverage</h2></div>
+<p>The draft ledger below assigns the report twice and forgets the receipt. This audit checks one primary owner per evidence item. Several people may still contribute.</p>
+<div class="box box-compute"><div class="box-label">Compute it<span class="box-title">Reconcile a draft breakdown</span></div>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="from collections import Counter
+
+required = set('schema build shell bench fit scans guide receipt'.split())
+draft = {'A':['schema'], 'B':['build'], 'C':['shell'], 'D':['bench'],
+         'E':['fit'], 'F':['scans', 'bench'], 'G':['guide']}
+
+def audit(ledger):
+    counts = Counter(x for items in ledger.values() for x in items)
+    return sorted(required-counts.keys()), sorted(x for x in counts if counts[x]&gt;1)
+
+print(audit(draft))
+draft['F'].remove('bench')
+draft['G'].append('receipt')
+print(audit(draft))">Copy</button></div><pre class="pycode-body"><code><span class="py-kw">from</span> collections <span class="py-kw">import</span> Counter
+
+required = <span class="py-bi">set</span>(<span class="py-str">'schema build shell bench fit scans guide receipt'</span>.<span class="py-fn">split</span>())
+draft = {<span class="py-str">'A'</span>:[<span class="py-str">'schema'</span>], <span class="py-str">'B'</span>:[<span class="py-str">'build'</span>], <span class="py-str">'C'</span>:[<span class="py-str">'shell'</span>], <span class="py-str">'D'</span>:[<span class="py-str">'bench'</span>],
+         <span class="py-str">'E'</span>:[<span class="py-str">'fit'</span>], <span class="py-str">'F'</span>:[<span class="py-str">'scans'</span>, <span class="py-str">'bench'</span>], <span class="py-str">'G'</span>:[<span class="py-str">'guide'</span>]}
+
+<span class="py-kw">def</span> <span class="py-def">audit</span>(ledger):
+    counts = <span class="py-fn">Counter</span>(x <span class="py-kw">for</span> items <span class="py-kw">in</span> ledger.<span class="py-fn">values</span>() <span class="py-kw">for</span> x <span class="py-kw">in</span> items)
+    <span class="py-kw">return</span> <span class="py-bi">sorted</span>(required-counts.<span class="py-fn">keys</span>()), <span class="py-bi">sorted</span>(x <span class="py-kw">for</span> x <span class="py-kw">in</span> counts <span class="py-kw">if</span> counts[x]&gt;<span class="py-num">1</span>)
+
+<span class="py-bi">print</span>(<span class="py-fn">audit</span>(draft))
+draft[<span class="py-str">'F'</span>].<span class="py-fn">remove</span>(<span class="py-str">'bench'</span>)
+draft[<span class="py-str">'G'</span>].<span class="py-fn">append</span>(<span class="py-str">'receipt'</span>)
+<span class="py-bi">print</span>(<span class="py-fn">audit</span>(draft))</code></pre></div>
+<div class="pyout"><div class="pyout-bar">Output</div><pre class="pyout-body"><code>(['receipt'], ['bench'])
+([], [])</code></pre></div>
+<p>A clean list proves coverage of the declared items only. To close F, the field lead must reconcile the identifiers and order of all trial scans with the depot import, resolving unexplained omissions. An empty file with the right name cannot close the package.</p>
+</div>
+<span class="section-anchor" id="outside"></span>
+<div class="section-header"><span class="section-num">3</span><h2>Control the boundary</h2></div>
+<p>A request to distribute ten units changes quantity, training and evidence needs. Log it separately with a requester and decision date. Do not bury it inside one pilot task. Use <a href="../requirements-engineering/index.html">Requirements Engineering</a> to refine the measurable behaviour before estimating that extension.</p>
+<span class="section-anchor" id="exercises"></span>
+<div class="section-header"><span class="section-num">4</span><h2>Exercises</h2></div>
+<div class="exercise" id="ex-1-1"><div class="ex-label"><span class="ex-num">Exercise 1.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">Find the orphan</span></div>
+<p>What was missing from the draft?</p>
+<details class="solution"><summary>Show solution</summary><div class="details-body">
+<p>The receipt. A guide can exist before anyone accepts the unit, so the two need distinct evidence.</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-1-2"><div class="ex-label"><span class="ex-num">Exercise 1.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">Check effort</span></div>
+<p>C has 18 hours including a four-hour gasket order. B has 24 hours. A report adds all three numbers. Correct the total.</p>
+<details class="solution"><summary>Show solution<span class="chk" title="The course test script verified a calculation in this box">&#10003; Checked</span></summary><div class="details-body">
+<p>The order is a child of C. Count B and C once each for 42 hours. The draft overstates effort by four hours.</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-1-3"><div class="ex-label"><span class="ex-num">Exercise 1.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">Make a completion rule auditable</span></div>
+<p>Specify how D should close if a duplicate import is possible after reconnecting. Who supplies the comparison input?</p>
+<details class="solution"><summary>Show solution</summary><div class="details-body">
+<p>Operations provides an agreed sample and account. The test lead records the build and initial database state, interrupts a transfer, retries and compares imported IDs and counts with the sample. Resolve any duplicate or record a formal disposition before claiming completion.</p>
+</div></details>
+</div>
+<span class="section-anchor" id="quiz"></span>
+<div class="section-header"><span class="section-num">5</span><h2>Check yourself</h2></div>
+<div class="quiz" data-n="3">
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">1</span><div>What is outside the pilot scope?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">The export adaptor</button></li><li><button type="button" class="quiz-opt" data-i="1">Replacing the depot database</button></li><li><button type="button" class="quiz-opt" data-i="2">The recovery guide</button></li></ol><div class="quiz-expl" hidden>Operations retains the database.</div></div>
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">2</span><div>Which artefact groups deliverables?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">Work breakdown structure</button></li><li><button type="button" class="quiz-opt" data-i="1">A single completion date</button></li><li><button type="button" class="quiz-opt" data-i="2">A clock reading</button></li></ol><div class="quiz-expl" hidden>Grouping precedes sequencing here.</div></div>
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">3</span><div>What does the audit establish?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">The scanner works.</button></li><li><button type="button" class="quiz-opt" data-i="1">All risks are closed.</button></li><li><button type="button" class="quiz-opt" data-i="2">Declared evidence has no missing or duplicate assignment after repair.</button></li></ol><div class="quiz-expl" hidden>Content still requires review.</div></div>
+<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">Try again</button></div></div>
+</div><section class="done-box" data-lesson="1"><div class="done-q">Finished this module?</div><button type="button" class="done-btn" data-yes="Done" data-no="Mark as done" data-undo="Mark as not done">Mark as done</button><div class="done-progress" data-label="{d} of {n} modules done"></div></section><nav class="module-nav"><a class="mnav prev" href="index.html"><span class="mnav-label">All modules</span><span class="mnav-title">Technical Planning, Risk and Change</span></a>
+  <a class="mnav next" href="module_02_EN.html"><span class="mnav-label">Next</span><span class="mnav-title">Find the path that sets the date</span></a></nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">Tutorials</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

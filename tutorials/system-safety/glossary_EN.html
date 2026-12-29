@@ -1,0 +1,119 @@
+<!doctype html>
+  <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>System safety glossary · System Safety and Assurance</title>
+  <meta name="description" content="Follow a mosaic from a possible loss to a reviewable claim.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="system-safety" data-lessons="7" class="reference">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index.html">System Safety and Assurance</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">Reference</button>
+  <div class="dropdown-menu"><a href="module_01_EN.html"><span class="dd-n">1</span>A lost mosaic and a hazardous state<span class="dd-done" data-lesson="1"></span></a><a href="module_02_EN.html"><span class="dd-n">2</span>Follow one failure through the club<span class="dd-done" data-lesson="2"></span></a><a href="module_03_EN.html"><span class="dd-n">3</span>Which combinations open the gate?<span class="dd-done" data-lesson="3"></span></a><a href="module_04_EN.html"><span class="dd-n">4</span>How often could a pattern disappear?<span class="dd-done" data-lesson="4"></span></a><a href="module_05_EN.html"><span class="dd-n">5</span>When correct actions come in the wrong order<span class="dd-done" data-lesson="5"></span></a><a href="module_06_EN.html"><span class="dd-n">6</span>What would make the argument fail?<span class="dd-done" data-lesson="6"></span></a><a href="module_07_EN.html"><span class="dd-n">7</span>Project — challenge the mosaic handover<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_EN.html">Safety analysis reference sheet</a><a href="glossary_EN.html">System safety glossary</a><a href="mistakes_EN.html">Common safety analysis mistakes</a></div></div><a class="lang-switch" href="glossary_ZH.html" hreflang="zh-CN">中文</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">On this page</div><nav><a href="#hazards"><span class="num">1</span><span class="side-t">Losses and causes</span></a><a href="#case"><span class="num">2</span><span class="side-t">Control and assurance</span></a></nav>
+  <div class="sidebar-label">Reference</div><div class="side-links"><a href="formulas_EN.html">Safety analysis reference sheet</a><a href="glossary_EN.html">System safety glossary</a><a href="mistakes_EN.html">Common safety analysis mistakes</a><a href="system-safety-code.zip">Python examples (ZIP)</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">System Safety and Assurance · Reference</div>
+  <h1 class="module-title">System safety glossary</h1>
+  <p class="module-lead">Follow a mosaic from a possible loss to a reviewable claim.</p></div>
+  <div class="content"><span class="section-anchor" id="hazards"></span>
+<div class="section-header"><span class="section-num">1</span><h2>Losses and causes</h2></div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>English</th>
+<th>中文</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Loss</td>
+<td>损失</td>
+<td>An unwanted consequence for a stakeholder</td>
+</tr>
+<tr>
+<td>Hazard</td>
+<td>危险状态</td>
+<td>A condition that can lead to loss in the relevant context</td>
+</tr>
+<tr>
+<td>Safety constraint</td>
+<td>安全约束</td>
+<td>A required restriction on behaviour to prevent a hazardous condition</td>
+</tr>
+<tr>
+<td>Failure mode</td>
+<td>失效模式</td>
+<td>How a function deviates from its intended behaviour</td>
+</tr>
+<tr>
+<td>Top event</td>
+<td>顶事件</td>
+<td>The event being explained by a fault tree</td>
+</tr>
+<tr>
+<td>Minimal cut set</td>
+<td>最小割集</td>
+<td>Sufficient set of basic events with no sufficient proper subset</td>
+</tr>
+<tr>
+<td>Common cause</td>
+<td>共因</td>
+<td>One cause affecting several elements</td>
+</tr>
+<tr>
+<td>Severity</td>
+<td>严重度</td>
+<td>Extent of a consequence</td>
+</tr>
+</tbody>
+</table></div>
+<span class="section-anchor" id="case"></span>
+<div class="section-header"><span class="section-num">2</span><h2>Control and assurance</h2></div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>English</th>
+<th>中文</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Feedback</td>
+<td>反馈</td>
+<td>Information about the controlled process returned to the controller</td>
+</tr>
+<tr>
+<td>Unsafe control action</td>
+<td>不安全控制动作</td>
+<td>Provision or omission of an action that can lead to a hazard in context</td>
+</tr>
+<tr>
+<td>Assurance case</td>
+<td>保障论证</td>
+<td>Structured reasoning connecting evidence to a claim</td>
+</tr>
+<tr>
+<td>Defeater</td>
+<td>反驳理由</td>
+<td>Reason to doubt a claim or inference</td>
+</tr>
+<tr>
+<td>Invariant</td>
+<td>不变式</td>
+<td>Property maintained through the model’s transitions</td>
+</tr>
+<tr>
+<td>Counterexample</td>
+<td>反例</td>
+<td>A case contradicting a proposed general claim</td>
+</tr>
+</tbody>
+</table></div>
+</div><nav class="module-nav"><a class="mnav prev" href="index.html"><span class="mnav-label">All modules</span><span class="mnav-title">System Safety and Assurance</span></a>
+  </nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">Tutorials</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

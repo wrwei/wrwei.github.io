@@ -1,0 +1,127 @@
+<!doctype html>
+  <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>项目实践：主持就绪评审 · 技术规划、风险与变更</title>
+  <meta name="description" content="若今天增派一名工程师，变更就来得及。判断现在应授权哪些工作，以及某台扫描器能否开始外业试验。">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="engineering-management" data-lessons="7" data-lesson="7">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index_ZH.html">技术规划、风险与变更</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">模块 7 / 7</button>
+  <div class="dropdown-menu"><a href="module_01_ZH.html"><span class="dd-n">1</span>先规划交付，再安排工作<span class="dd-done" data-lesson="1"></span></a><a href="module_02_ZH.html"><span class="dd-n">2</span>找出决定工期的路径<span class="dd-done" data-lesson="2"></span></a><a href="module_03_ZH.html"><span class="dd-n">3</span>一名工程师，两项并行工作<span class="dd-done" data-lesson="3"></span></a><a href="module_04_ZH.html"><span class="dd-n">4</span>让风险登记册指导计划<span class="dd-done" data-lesson="4"></span></a><a href="module_05_ZH.html"><span class="dd-n">5</span>在统一时点报告进展<span class="dd-done" data-lesson="5"></span></a><a href="module_06_ZH.html"><span class="dd-n">6</span>变更受控配置<span class="dd-done" data-lesson="6"></span></a><a href="module_07_ZH.html" class="active"><span class="dd-n">7</span>项目实践：主持就绪评审<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_ZH.html">规划速查表</a><a href="glossary_ZH.html">技术管理术语表</a><a href="mistakes_ZH.html">规划中的常见错误</a></div></div><a class="lang-switch" href="module_07_EN.html" hreflang="en">English</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">本页内容</div><nav><a href="#project"><span class="num">1</span><span class="side-t">区分两次决定</span></a><a href="#gate"><span class="num">2</span><span class="side-t">检查准入条件</span></a><a href="#deliver"><span class="num">3</span><span class="side-t">提交评审纪要</span></a><a href="#exercises"><span class="num">4</span><span class="side-t">练习</span></a><a href="#quiz"><span class="num">5</span><span class="side-t">自测</span></a></nav>
+  <div class="sidebar-label">参考</div><div class="side-links"><a href="formulas_ZH.html">规划速查表</a><a href="glossary_ZH.html">技术管理术语表</a><a href="mistakes_ZH.html">规划中的常见错误</a><a href="engineering-management-code.zip">全部 Python 代码（ZIP）</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">技术规划、风险与变更 · 监控、变更与评审</div>
+  <h1 class="module-title"><span class="title-n">模块 7</span>项目实践：主持就绪评审</h1>
+  <p class="module-lead">若今天增派一名工程师，变更就来得及。判断现在应授权哪些工作，以及某台扫描器能否开始外业试验。</p><div class="hero-chips"><span class="chip chip-time">80 分钟</span><span class="chip chip-needs">开始之前 资源计划、进展台账与 CR7 影响图</span></div></div><section class="goals"><h2 class="goals-h">在本模块中，你将</h2><ul><li>在进展统计时点比较变更选项</li><li>对照评审准则评价证据</li><li>记录行动、责任人与放行条件</li></ul></section>
+  <div class="content"><span class="section-anchor" id="project"></span>
+<div class="section-header"><span class="section-num">1</span><h2>区分两次决定</h2></div>
+<p>第 9 天，原配置下的 A、B、D 已获认可。C 占用共用工程师至第 11 天，E 还需两天。交接承诺是第 16 天。运营方允许本次试用沿用原格式。CR7 可以省去人工标注路线的工作，因此评审人要求比较三种选择。</p>
+<ul>
+<li>暂缓 CR7，沿用原台架证据。</li>
+<li>C 完成后，由共用工程师实施 CR7。</li>
+<li>第 9 天增派一名合格工程师，另加 8 个费用单位。</li>
+</ul>
+<p>更新接口与构建合计需两个工程师人日。随后独立团队用两天重做台架测试，包括容量与恢复检查。假定输入、导入程序和修订指南能按需就绪，且无额外返工。两份报告齐备后路线试验需两天，交接再用一天。</p>
+<span class="section-anchor" id="gate"></span>
+<div class="section-header"><span class="section-num">2</span><h2>检查准入条件</h2></div>
+<p>假定已授权增派工程师。第 13 天评审要求台架与装配报告对应实物、已演示恢复、至少能存 500 条记录，低于 550 的容量预警须有处置记录。提交的台架附件仍标注 B1。测试负责人说有替代报告。请按手头实际证据作出判断。</p>
+<div class="box box-compute"><div class="box-label">动手计算<span class="box-title">分别计算日期与评审阻塞项</span></div>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="fit_end = 11 + 2
+for option, bench_end in [('defer',9), ('shared',11+2+2), ('extra',9+2+2)]:
+    entry = max(fit_end, bench_end)
+    print(option, entry, entry+3, 16-entry-3)
+
+def blockers(unit, report):
+    issues = []
+    for key in ['schema','build','shell']:
+        if report.get(key) != unit[key]:
+            issues.append(key)
+    if not report.get('recovered'):
+        issues.append('recovery')
+    count = report.get('records', 0)
+    if count &lt; 500:
+        issues.append('capacity')
+    elif count &lt; 550 and not report.get('disposition'):
+        issues.append('warning')
+    return issues
+
+unit = dict(schema='S2', build='B2', shell='C1')
+submitted = dict(schema='S1', build='B1', shell='C1',
+                 recovered=True, records=520, disposition=False)
+print(blockers(unit, submitted))
+verified = dict(schema='S2', build='B2', shell='C1',
+                recovered=True, records=535, disposition=True)
+print(blockers(unit, verified))
+assert blockers(unit, dict(verified, records=499)) == ['capacity']">复制</button></div><pre class="pycode-body"><code>fit_end = <span class="py-num">11</span> + <span class="py-num">2</span>
+<span class="py-kw">for</span> option, bench_end <span class="py-kw">in</span> [(<span class="py-str">'defer'</span>,<span class="py-num">9</span>), (<span class="py-str">'shared'</span>,<span class="py-num">11</span>+<span class="py-num">2</span>+<span class="py-num">2</span>), (<span class="py-str">'extra'</span>,<span class="py-num">9</span>+<span class="py-num">2</span>+<span class="py-num">2</span>)]:
+    entry = <span class="py-bi">max</span>(fit_end, bench_end)
+    <span class="py-bi">print</span>(option, entry, entry+<span class="py-num">3</span>, <span class="py-num">16</span>-entry-<span class="py-num">3</span>)
+
+<span class="py-kw">def</span> <span class="py-def">blockers</span>(unit, report):
+    issues = []
+    <span class="py-kw">for</span> key <span class="py-kw">in</span> [<span class="py-str">'schema'</span>,<span class="py-str">'build'</span>,<span class="py-str">'shell'</span>]:
+        <span class="py-kw">if</span> report.<span class="py-fn">get</span>(key) != unit[key]:
+            issues.<span class="py-fn">append</span>(key)
+    <span class="py-kw">if</span> <span class="py-kw">not</span> report.<span class="py-fn">get</span>(<span class="py-str">'recovered'</span>):
+        issues.<span class="py-fn">append</span>(<span class="py-str">'recovery'</span>)
+    count = report.<span class="py-fn">get</span>(<span class="py-str">'records'</span>, <span class="py-num">0</span>)
+    <span class="py-kw">if</span> count &lt; <span class="py-num">500</span>:
+        issues.<span class="py-fn">append</span>(<span class="py-str">'capacity'</span>)
+    <span class="py-kw">elif</span> count &lt; <span class="py-num">550</span> <span class="py-kw">and</span> <span class="py-kw">not</span> report.<span class="py-fn">get</span>(<span class="py-str">'disposition'</span>):
+        issues.<span class="py-fn">append</span>(<span class="py-str">'warning'</span>)
+    <span class="py-kw">return</span> issues
+
+unit = <span class="py-bi">dict</span>(schema=<span class="py-str">'S2'</span>, build=<span class="py-str">'B2'</span>, shell=<span class="py-str">'C1'</span>)
+submitted = <span class="py-bi">dict</span>(schema=<span class="py-str">'S1'</span>, build=<span class="py-str">'B1'</span>, shell=<span class="py-str">'C1'</span>,
+                 recovered=<span class="py-kw">True</span>, records=<span class="py-num">520</span>, disposition=<span class="py-kw">False</span>)
+<span class="py-bi">print</span>(<span class="py-fn">blockers</span>(unit, submitted))
+verified = <span class="py-bi">dict</span>(schema=<span class="py-str">'S2'</span>, build=<span class="py-str">'B2'</span>, shell=<span class="py-str">'C1'</span>,
+                recovered=<span class="py-kw">True</span>, records=<span class="py-num">535</span>, disposition=<span class="py-kw">True</span>)
+<span class="py-bi">print</span>(<span class="py-fn">blockers</span>(unit, verified))
+<span class="py-kw">assert</span> <span class="py-fn">blockers</span>(unit, <span class="py-bi">dict</span>(verified, records=<span class="py-num">499</span>)) == [<span class="py-str">'capacity'</span>]</code></pre></div>
+<div class="pyout"><div class="pyout-bar">输出</div><pre class="pyout-body"><code>defer 13 16 0
+shared 15 18 -2
+extra 13 16 0
+['schema', 'build', 'warning']
+[]</code></pre></div>
+<p>字典汇总了多项记录，外壳对应关系来自装配报告。第一组结果阻止准入。第二组假定测试负责人找到了另行保存的 S2/B2 完整试验记录，且评审人认可了书面预警处置。给旧文件改名不能补充证据。评审人还须查阅原始结果。</p>
+</div>
+<span class="section-anchor" id="deliver"></span>
+<div class="section-header"><span class="section-num">3</span><h2>提交评审纪要</h2></div>
+<p>提交三种完工日期、资源假设、已知额外费用，以及每次评审的签署决议。第 9 天可以建议暂缓，除非收益足以抵消额外费用且新工程师确能到岗。若平行实施 CR7，仅凭第 13 天提交的证据应暂缓试验。指定测试负责人找回记录或重做试验，外业负责人在出发前核实实物。说明若这些工作再花一天该如何处理。</p>
+<p>准入评审通过只允许开始 F。交接时仍须核对扫描清单、最终设备、指南、恢复证据、未结行动项和站点签收单。任何获批的进度变更都要与原承诺和当前预测一并保留。</p>
+<span class="section-anchor" id="exercises"></span>
+<div class="section-header"><span class="section-num">4</span><h2>练习</h2></div>
+<div class="exercise" id="ex-7-1"><div class="ex-label"><span class="ex-num">练习 7.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">计算缺口</span></div>
+<p>共用工程师方案会迟多久？</p>
+<details class="solution"><summary>查看解答<span class="chk" title="课程测试脚本已验证本框中的一项计算">&#10003; 已检验</span></summary><div class="details-body">
+<p>修订后的台架测试在 15 完成。试验和交接再用三天，至 18 完成，迟两天。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-7-2"><div class="ex-label"><span class="ex-num">练习 7.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">证据包迟到</span></div>
+<p>有效证据到 14 才获认可。不改变其他条件，外业负责人还能保证 16 交接吗？</p>
+<details class="solution"><summary>查看解答<span class="chk" title="课程测试脚本已验证本框中的一项计算">&#10003; 已检验</span></summary><div class="details-body">
+<p>不能。最早准入已推至 14，因此完工为 17。应上报一天的延期或寻求获批的补救计划。更新预测本身无权取消检查。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-7-3"><div class="ex-label"><span class="ex-num">练习 7.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">检验准入规则</span></div>
+<p>与 B2 对应的报告显示容量为 499 条，预警已签字处置。评审人该怎么做？若为 535 条又有何不同？</p>
+<details class="solution"><summary>查看解答</summary><div class="details-body">
+<p>499 未达到准入下限。预警处置只涉及裕量。应暂缓准入，安排整改并重测容量。535 已达到下限，若其余证据一致，获认可的处置记录即可解决预警问题。</p>
+</div></details>
+</div>
+<span class="section-anchor" id="quiz"></span>
+<div class="section-header"><span class="section-num">5</span><h2>自测</h2></div>
+<div class="quiz" data-n="3">
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">1</span><div>按所给计划，哪种方案能实施 CR7 且赶上 16？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">暂缓</button></li><li><button type="button" class="quiz-opt" data-i="1">增派工程师</button></li><li><button type="button" class="quiz-opt" data-i="2">仅用共用工程师</button></li></ol><div class="quiz-expl" hidden>并行工作使两份报告在同一天就绪。</div></div>
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">2</span><div>仅凭构建编号一致可证明什么？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">引用的构建标识相符。</button></li><li><button type="button" class="quiz-opt" data-i="1">装配报告正确。</button></li><li><button type="button" class="quiz-opt" data-i="2">路线试验完成。</button></li></ol><div class="quiz-expl" hidden>其他结论各需相应证据。</div></div>
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">3</span><div>谁可以仅凭试验准入就关闭交接？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">第二名工程师</button></li><li><button type="button" class="quiz-opt" data-i="1">供应商</button></li><li><button type="button" class="quiz-opt" data-i="2">约定范围下无人可以</button></li></ol><div class="quiz-expl" hidden>路线证据与签收单尚未齐备。</div></div>
+<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">重新作答</button></div></div>
+</div><section class="done-box" data-lesson="7"><div class="done-q">学完这个模块了吗？</div><button type="button" class="done-btn" data-yes="已完成" data-no="标记为已完成" data-undo="标记为未完成">标记为已完成</button><div class="done-progress" data-label="已完成 {d} / {n} 个模块"></div></section><nav class="module-nav"><a class="mnav prev" href="module_06_ZH.html"><span class="mnav-label">上一模块</span><span class="mnav-title">变更受控配置</span></a>
+  </nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">教程</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

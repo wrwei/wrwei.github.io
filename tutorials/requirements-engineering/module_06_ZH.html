@@ -1,0 +1,139 @@
+<!doctype html>
+  <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>变更后哪些证据会失效？ · 需求工程</title>
+  <meta name="description" content="教师要求在 1,800 毫秒内给出指引。一项显示通过的结果仍指向旧的两秒限值。批准变更前，追踪哪些内容需要复核。">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="requirements-engineering" data-lessons="7" data-lesson="6">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index_ZH.html">需求工程</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">模块 6 / 7</button>
+  <div class="dropdown-menu"><a href="module_01_ZH.html"><span class="dd-n">1</span>谁参与决定领取方式？<span class="dd-done" data-lesson="1"></span></a><a href="module_02_ZH.html"><span class="dd-n">2</span>柜位没有反应时怎么办？<span class="dd-done" data-lesson="2"></span></a><a href="module_03_ZH.html"><span class="dd-n">3</span>一次写清一项可检验的义务<span class="dd-done" data-lesson="3"></span></a><a href="module_04_ZH.html"><span class="dd-n">4</span>允许多少次响应超时？<span class="dd-done" data-lesson="4"></span></a><a href="module_05_ZH.html"><span class="dd-n">5</span>测试能发现错误放行吗？<span class="dd-done" data-lesson="5"></span></a><a href="module_06_ZH.html" class="active"><span class="dd-n">6</span>变更后哪些证据会失效？<span class="dd-done" data-lesson="6"></span></a><a href="module_07_ZH.html"><span class="dd-n">7</span>项目实战——主持验收评审<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_ZH.html">需求评审速查表</a><a href="glossary_ZH.html">需求工程术语表</a><a href="mistakes_ZH.html">需求工程中的常见错误</a></div></div><a class="lang-switch" href="module_06_EN.html" hreflang="en">English</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">本页内容</div><nav><a href="#baseline"><span class="num">1</span><span class="side-t">给每条链接明确的含义</span></a><a href="#impact"><span class="num">2</span><span class="side-t">沿受影响的链接追查</span></a><a href="#decide"><span class="num">3</span><span class="side-t">保留原有结论</span></a><a href="#exercises"><span class="num">4</span><span class="side-t">练习</span></a><a href="#quiz"><span class="num">5</span><span class="side-t">自测</span></a></nav>
+  <div class="sidebar-label">参考</div><div class="side-links"><a href="formulas_ZH.html">需求评审速查表</a><a href="glossary_ZH.html">需求工程术语表</a><a href="mistakes_ZH.html">需求工程中的常见错误</a><a href="requirements-engineering-code.zip">全部 Python 代码（ZIP）</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">需求工程 · 变更与验收</div>
+  <h1 class="module-title"><span class="title-n">模块 6</span>变更后哪些证据会失效？</h1>
+  <p class="module-lead">教师要求在 1,800 毫秒内给出指引。一项显示通过的结果仍指向旧的两秒限值。批准变更前，追踪哪些内容需要复核。</p><div class="hero-chips"><span class="chip chip-time">55 分钟</span><span class="chip chip-needs">开始之前 模块 4 和 5 的计时批次与测试判据</span></div></div><section class="goals"><h2 class="goals-h">在本模块中，你将</h2><ul><li>建立从需要来源到证据的带类型链接</li><li>从两个方向发现缺口</li><li>传播变更影响并区分待复核与不合格</li></ul></section>
+  <div class="content"><span class="section-anchor" id="baseline"></span>
+<div class="section-header"><span class="section-num">1</span><h2>给每条链接明确的含义</h2></div>
+<p><strong>基线</strong>记录获批的需求、定义、测试程序与相关配置的版本。可追溯性让我们能从需要找到证据，也能从测试追溯到支持它的决策。要保留每条链接的理由。需求细化需要，测试检查需求，结果记录某个指定构建版本按程序执行一次的情况。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>需要</th>
+<th>需求</th>
+<th>测试</th>
+<th>结果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>N1</td>
+<td>R1</td>
+<td>T1 消息计时</td>
+<td>构建 A 的 E1</td>
+</tr>
+<tr>
+<td>N2</td>
+<td>R2</td>
+<td>T2 重复刷卡</td>
+<td>构建 A 的 E2</td>
+</tr>
+<tr>
+<td>N3</td>
+<td>R3</td>
+<td>T3 迟到许可</td>
+<td>待执行</td>
+</tr>
+</tbody>
+</table></div>
+<p>三项需求都有计划中的测试。只有两项有执行记录，而失败记录也算执行。未关联的 T4 可能揭示一项遗漏需求，也可能是过时的程序。删除前应先问作者。</p>
+<span class="section-anchor" id="impact"></span>
+<div class="section-header"><span class="section-num">2</span><h2>沿受影响的链接追查</h2></div>
+<p>按变更可能传播的方向画箭头。除细化与验证链外，还要纳入设计依赖 D1，即从 R1 导出的超时设置。T3 检查的是 R3，却也依赖该设置。应把依赖链接与覆盖链接分开，避免把 T3 算成对 R1 的第二项直接检查。</p>
+<div class="box box-compute"><div class="box-label">动手计算<span class="box-title">检查追溯表并遍历依赖</span></div>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="checks = {'R1': {'T1'}, 'R2': {'T2'}, 'R3': {'T3'}}
+tests = {'T1', 'T2', 'T3', 'T4'}
+records = {'T1': {'E1'}, 'T2': {'E2'}}
+linked = set().union(*checks.values())
+print('orphan', sorted(tests - linked))
+print('no run', sorted(r for r, ts in checks.items()
+                       if not any(records.get(t) for t in ts)))
+
+edges = {**checks, **records, 'D1': {'T3'}}
+edges['R1'] = edges['R1'] | {'D1'}
+
+def affected(start):
+    pending, seen = [start], set()
+    while pending:
+        node = pending.pop()
+        if node not in seen:
+            seen.add(node)
+            pending.extend(edges.get(node, ()))
+    return sorted(seen)
+
+print(affected('R1'))
+assert 'T3' in affected('R1') and 'T2' not in affected('R1')">复制</button></div><pre class="pycode-body"><code>checks = {<span class="py-str">'R1'</span>: {<span class="py-str">'T1'</span>}, <span class="py-str">'R2'</span>: {<span class="py-str">'T2'</span>}, <span class="py-str">'R3'</span>: {<span class="py-str">'T3'</span>}}
+tests = {<span class="py-str">'T1'</span>, <span class="py-str">'T2'</span>, <span class="py-str">'T3'</span>, <span class="py-str">'T4'</span>}
+records = {<span class="py-str">'T1'</span>: {<span class="py-str">'E1'</span>}, <span class="py-str">'T2'</span>: {<span class="py-str">'E2'</span>}}
+linked = <span class="py-bi">set</span>().<span class="py-fn">union</span>(*checks.<span class="py-fn">values</span>())
+<span class="py-bi">print</span>(<span class="py-str">'orphan'</span>, <span class="py-bi">sorted</span>(tests - linked))
+<span class="py-bi">print</span>(<span class="py-str">'no run'</span>, <span class="py-bi">sorted</span>(r <span class="py-kw">for</span> r, ts <span class="py-kw">in</span> checks.<span class="py-fn">items</span>()
+                       <span class="py-kw">if</span> <span class="py-kw">not</span> <span class="py-bi">any</span>(records.<span class="py-fn">get</span>(t) <span class="py-kw">for</span> t <span class="py-kw">in</span> ts)))
+
+edges = {**checks, **records, <span class="py-str">'D1'</span>: {<span class="py-str">'T3'</span>}}
+edges[<span class="py-str">'R1'</span>] = edges[<span class="py-str">'R1'</span>] | {<span class="py-str">'D1'</span>}
+
+<span class="py-kw">def</span> <span class="py-def">affected</span>(start):
+    pending, seen = [start], <span class="py-bi">set</span>()
+    <span class="py-kw">while</span> pending:
+        node = pending.<span class="py-fn">pop</span>()
+        <span class="py-kw">if</span> node <span class="py-kw">not</span> <span class="py-kw">in</span> seen:
+            seen.<span class="py-fn">add</span>(node)
+            pending.<span class="py-fn">extend</span>(edges.<span class="py-fn">get</span>(node, ()))
+    <span class="py-kw">return</span> <span class="py-bi">sorted</span>(seen)
+
+<span class="py-bi">print</span>(<span class="py-fn">affected</span>(<span class="py-str">'R1'</span>))
+<span class="py-kw">assert</span> <span class="py-str">'T3'</span> <span class="py-kw">in</span> <span class="py-fn">affected</span>(<span class="py-str">'R1'</span>) <span class="py-kw">and</span> <span class="py-str">'T2'</span> <span class="py-kw">not</span> <span class="py-kw">in</span> <span class="py-fn">affected</span>(<span class="py-str">'R1'</span>)</code></pre></div>
+<div class="pyout"><div class="pyout-bar">输出</div><pre class="pyout-body"><code>orphan ['T4']
+no run ['R3']
+['D1', 'E1', 'R1', 'T1', 'T3']</code></pre></div>
+<p>搜索包含变更节点本身。若依赖成环，已访问集合可避免循环。T3 经 D1 进入复核范围。R3 的文字可能保持不变。缺失链接可能掩盖影响，因此还要请管理员走一遍修改后的超时情景。</p>
+</div>
+<span class="section-anchor" id="decide"></span>
+<div class="section-header"><span class="section-num">3</span><h2>保留原有结论</h2></div>
+<p>保留 E1 与原基线的关系。如果含有完整原始时间，而且被测配置没变，就用新编号重新计算结论。如果降低 D1 改变了实际行为，则要在新构建版本上重做受影响的测试。记录变更负责人、受影响链接、原因、批准情况和生效日期。可用 <a href="../sysml/SysMLv2_Module5_Requirements_ZH.html">SysML 需求建模</a>表达这些关系。</p>
+<span class="section-anchor" id="exercises"></span>
+<div class="section-header"><span class="section-num">4</span><h2>练习</h2></div>
+<div class="exercise" id="ex-6-1"><div class="ex-label"><span class="ex-num">练习 6.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">计算两种覆盖率</span></div>
+<p>分别有多少比例的需求具备测试计划和执行记录？</p>
+<details class="solution"><summary>查看解答<span class="chk" title="课程测试脚本已验证本框中的一项计算">&#10003; 已检验</span></summary><div class="details-body">
+<p>三项都有测试计划，比例为 3/3。R3 缺执行证据，因此执行覆盖为 2/3。两种比例都没有专门统计成功结果。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-6-2"><div class="ex-label"><span class="ex-num">练习 6.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">过期的结论</span></div>
+<p>E1 中十八次为 1,600 毫秒，一次为 1,950 毫秒，一次为 2,200 毫秒。构建版本不变，按拟议限值重算。</p>
+<details class="solution"><summary>查看解答<span class="chk" title="课程测试脚本已验证本框中的一项计算">&#10003; 已检验</span></summary><div class="details-body">
+<p>旧批次有十九次及时。限值改为 1,800 毫秒后只剩十八次，因此不符合新判据。保留两个决定并注明各自限值。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-6-3"><div class="ex-label"><span class="ex-num">练习 6.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">共用观测时钟</span></div>
+<p>三项测试依赖同一次时钟校准 C。图应如何修改？撤销 C 有何后果？</p>
+<details class="solution"><summary>查看解答</summary><div class="details-body">
+<p>把 C 作为依赖项连到 T1、T2、T3。从 C 搜索会到达现有两份记录和待执行的测试。复核每项测试对时钟误差的敏感性。只看顺序的检查或许能独立论证，绝对时延结果则需要有效时间基准。</p>
+</div></details>
+</div>
+<span class="section-anchor" id="quiz"></span>
+<div class="section-header"><span class="section-num">5</span><h2>自测</h2></div>
+<div class="quiz" data-n="3">
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">1</span><div>计划中的测试链接能说明什么？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">已验证合规</button></li><li><button type="button" class="quiz-opt" data-i="1">计划覆盖</button></li><li><button type="button" class="quiz-opt" data-i="2">执行通过</button></li></ol><div class="quiz-expl" hidden>计划可能从未执行。</div></div>
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">2</span><div>T3 为什么受 R1 影响？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">它直接验证 R1</button></li><li><button type="button" class="quiz-opt" data-i="1">编号排在 T2 后面</button></li><li><button type="button" class="quiz-opt" data-i="2">它依赖导出的超时设置</button></li></ol><div class="quiz-expl" hidden>D1 把计时变更与恢复测试联系起来。</div></div>
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">3</span><div>有新结论后应保留什么？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">原结果及其基线</button></li><li><button type="button" class="quiz-opt" data-i="1">仅最新的颜色</button></li><li><button type="button" class="quiz-opt" data-i="2">不保留测试配置</button></li></ol><div class="quiz-expl" hidden>历史证据能解释先前决策。</div></div>
+<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">重新作答</button></div></div>
+</div><section class="done-box" data-lesson="6"><div class="done-q">学完这个模块了吗？</div><button type="button" class="done-btn" data-yes="已完成" data-no="标记为已完成" data-undo="标记为未完成">标记为已完成</button><div class="done-progress" data-label="已完成 {d} / {n} 个模块"></div></section><nav class="module-nav"><a class="mnav prev" href="module_05_ZH.html"><span class="mnav-label">上一模块</span><span class="mnav-title">测试能发现错误放行吗？</span></a>
+  <a class="mnav next" href="module_07_ZH.html"><span class="mnav-label">下一模块</span><span class="mnav-title">项目实战——主持验收评审</span></a></nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">教程</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

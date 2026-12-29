@@ -1,0 +1,88 @@
+<!doctype html>
+  <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>In what order should parts meet? · Integration, Verification and Validation</title>
+  <meta name="description" content="An imitation board accepts every cue. At the first rehearsal the real board shows the wrong poem for cue 01. How could the team discover this earlier?">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="systems-integration" data-lessons="7" data-lesson="2">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index.html">Integration, Verification and Validation</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">Module 2 of 7</button>
+  <div class="dropdown-menu"><a href="module_01_EN.html"><span class="dd-n">1</span>Which promise did the board keep?<span class="dd-done" data-lesson="1"></span></a><a href="module_02_EN.html" class="active"><span class="dd-n">2</span>In what order should parts meet?<span class="dd-done" data-lesson="2"></span></a><a href="module_03_EN.html"><span class="dd-n">3</span>A test that can fail for the right reason<span class="dd-done" data-lesson="3"></span></a><a href="module_04_EN.html"><span class="dd-n">4</span>Is 296 milliseconds fast enough?<span class="dd-done" data-lesson="4"></span></a><a href="module_05_EN.html"><span class="dd-n">5</span>Who really understood the label?<span class="dd-done" data-lesson="5"></span></a><a href="module_06_EN.html"><span class="dd-n">6</span>Which results survive a change?<span class="dd-done" data-lesson="6"></span></a><a href="module_07_EN.html"><span class="dd-n">7</span>Project — recommend a rehearsal build<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_EN.html">Integration and review sheet</a><a href="glossary_EN.html">Integration glossary</a><a href="mistakes_EN.html">Common mistakes in integration reviews</a></div></div><a class="lang-switch" href="module_02_ZH.html" hreflang="zh-CN">中文</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">On this page</div><nav><a href="#interface"><span class="num">1</span><span class="side-t">A number or a name?</span></a><a href="#order"><span class="num">2</span><span class="side-t">Which uncertainty is expensive?</span></a><a href="#gate"><span class="num">3</span><span class="side-t">Define a handover</span></a><a href="#exercises"><span class="num">4</span><span class="side-t">Exercises</span></a><a href="#quiz"><span class="num">5</span><span class="side-t">Check yourself</span></a></nav>
+  <div class="sidebar-label">Reference</div><div class="side-links"><a href="formulas_EN.html">Integration and review sheet</a><a href="glossary_EN.html">Integration glossary</a><a href="mistakes_EN.html">Common mistakes in integration reviews</a><a href="systems-integration-code.zip">Python examples (ZIP)</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">Integration, Verification and Validation · Claims and interfaces</div>
+  <h1 class="module-title"><span class="title-n">Module 2</span>In what order should parts meet?</h1>
+  <p class="module-lead">An imitation board accepts every cue. At the first rehearsal the real board shows the wrong poem for cue 01. How could the team discover this earlier?</p><div class="hero-chips"><span class="chip chip-time">50 min</span><span class="chip chip-needs">You need The club’s three elements and evidence plan</span></div></div><section class="goals"><h2 class="goals-h">In this module you will</h2><ul><li>Distinguish build dependencies from signal flow</li><li>Compare two integration orders against a risk</li><li>Set conditions for replacing a test double</li></ul></section>
+  <div class="content"><span class="section-anchor" id="interface"></span>
+<div class="section-header"><span class="section-num">1</span><h2>A number or a name?</h2></div>
+<p>The desk sends the string <code>&quot;01&quot;</code>. The relay converts it to a number, then back to <code>&quot;1&quot;</code> for lookup. The script has both keys for different poems. All messages parse. The audience sees the wrong poem. Write the interface agreement at both ends. A cue ID is an opaque string whose spelling survives relay, lookup and acknowledgement. Unknown keys produce a visible refusal at the desk and leave the board unchanged.</p>
+<span class="section-anchor" id="order"></span>
+<div class="section-header"><span class="section-num">2</span><h2>Which uncertainty is expensive?</h2></div>
+<p>A <strong>driver</strong> supplies inputs in place of a caller. A <strong>stub</strong> stands in for a called element. A driver can exercise the real relay and board together before the desk arrives. A stub board lets the volunteer try the real desk early but cannot reveal that the board rejects a key. List the behaviours each substitute omits.</p>
+<p>One team first freezes a small script S. It then adds one real element per day, with substitutes already available. D denotes desk, R relay, B board. Signal flow D to R to B imposes no further assembly order here. Compare when both ends of each real interface can first exchange data.</p>
+<div class="box box-compute"><div class="box-label">Compute it<span class="box-title">Enumerate the six possible sequences</span></div>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="from itertools import permutations
+
+def ready(order, pair):
+    return max(order.index(item) + 1 for item in pair)
+
+for items in permutations('DRB'):
+    order = ''.join(items)
+    print(order, ready(order, 'DR'), ready(order, 'RB'))
+
+assert ready('RBD', 'RB') == 2">Copy</button></div><pre class="pycode-body"><code><span class="py-kw">from</span> itertools <span class="py-kw">import</span> permutations
+
+<span class="py-kw">def</span> <span class="py-def">ready</span>(order, pair):
+    <span class="py-kw">return</span> <span class="py-bi">max</span>(order.<span class="py-fn">index</span>(item) + <span class="py-num">1</span> <span class="py-kw">for</span> item <span class="py-kw">in</span> pair)
+
+<span class="py-kw">for</span> items <span class="py-kw">in</span> <span class="py-fn">permutations</span>(<span class="py-str">'DRB'</span>):
+    order = <span class="py-str">''</span>.<span class="py-fn">join</span>(items)
+    <span class="py-bi">print</span>(order, <span class="py-fn">ready</span>(order, <span class="py-str">'DR'</span>), <span class="py-fn">ready</span>(order, <span class="py-str">'RB'</span>))
+
+<span class="py-kw">assert</span> <span class="py-fn">ready</span>(<span class="py-str">'RBD'</span>, <span class="py-str">'RB'</span>) == <span class="py-num">2</span></code></pre></div>
+<div class="pyout"><div class="pyout-bar">Output</div><pre class="pyout-body"><code>DRB 2 3
+DBR 3 3
+RDB 2 3
+RBD 3 2
+BDR 3 3
+BRD 3 2</code></pre></div>
+<p>Day 1 follows the script freeze. RBD exposes the relay–board boundary on day 2. DRB exposes it on day 3 but allows earlier investigation of lost taps. Readiness is the earliest opportunity to test. A useful input and an observer still have to be present.</p>
+</div>
+<span class="section-anchor" id="gate"></span>
+<div class="section-header"><span class="section-num">3</span><h2>Define a handover</h2></div>
+<p>For RBD, pin the script and versions before day 2. Drive both spellings and an unknown key. Save raw messages on each side, board frames and acknowledgements. Stop on any mismatch and replay the same inputs with the last working pair. On day 3 replace the driver with D and repeat. The new run checks the desk’s encoding and refusal display, which the driver bypassed.</p>
+<span class="section-anchor" id="exercises"></span>
+<div class="section-header"><span class="section-num">4</span><h2>Exercises</h2></div>
+<div class="exercise" id="ex-2-1"><div class="ex-label"><span class="ex-num">Exercise 2.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">Two endpoints</span></div>
+<p>When can BRD check DR?</p>
+<details class="solution"><summary>Show solution</summary><div class="details-body">
+<p>D is last and R second. Both are present on day 3, so the earlier RB run gives no DR result.</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-2-2"><div class="ex-label"><span class="ex-num">Exercise 2.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">Weighted delay</span></div>
+<p>Each day before RB is ready costs four points and each day before DR one point. Compare DRB and RBD.</p>
+<details class="solution"><summary>Show solution<span class="chk" title="The course test script verified a calculation in this box">&#10003; Checked</span></summary><div class="details-body">
+<p>DRB costs <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>4</mn><mo stretchy="false">(</mo><mn>3</mn><mo>−</mo><mn>1</mn><mo stretchy="false">)</mo><mo>+</mo><mo stretchy="false">(</mo><mn>2</mn><mo>−</mo><mn>1</mn><mo stretchy="false">)</mo><mo>=</mo><mn>9</mn><mo lspace="0em" rspace="0em"><mtext>.</mtext></mo></mrow><annotation encoding="application/x-tex">4(3-1)+(2-1)=9\mathclose{\text{.}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">4</span><span class="mopen">(</span><span class="mord">3</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">1</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord">2</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">1</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">9</span><span class="mclose"><span class="mord text"><span class="mord">.</span></span></span></span></span></span> RBD costs <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>4</mn><mo stretchy="false">(</mo><mn>2</mn><mo>−</mo><mn>1</mn><mo stretchy="false">)</mo><mo>+</mo><mo stretchy="false">(</mo><mn>3</mn><mo>−</mo><mn>1</mn><mo stretchy="false">)</mo><mo>=</mo><mn>6</mn><mo lspace="0em" rspace="0em"><mtext>.</mtext></mo></mrow><annotation encoding="application/x-tex">4(2-1)+(3-1)=6\mathclose{\text{.}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">4</span><span class="mopen">(</span><span class="mord">2</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">1</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord">3</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">1</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">6</span><span class="mclose"><span class="mord text"><span class="mord">.</span></span></span></span></span></span> The second wins on these weights. Equal weights would tie.</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-2-3"><div class="ex-label"><span class="ex-num">Exercise 2.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">A circular dependency</span></div>
+<p>D waits for a greeting from R. R waits for a first cue. Why might both pass isolated tests? How would you reproduce the problem?</p>
+<details class="solution"><summary>Show solution</summary><div class="details-body">
+<p>A stub greets immediately and a driver sends immediately. Both hide a joint wait. Start the real pair together with an empty queue, log silence against an agreed start deadline and assign responsibility for the first message.</p>
+</div></details>
+</div>
+<span class="section-anchor" id="quiz"></span>
+<div class="section-header"><span class="section-num">5</span><h2>Check yourself</h2></div>
+<div class="quiz" data-n="3">
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">1</span><div>Which substitute calls the relay?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">Board stub</button></li><li><button type="button" class="quiz-opt" data-i="1">Desk driver</button></li><li><button type="button" class="quiz-opt" data-i="2">Captured frame</button></li></ol><div class="quiz-expl" hidden>The driver supplies requests.</div></div>
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">2</span><div>Which sequence permits RB on day 2?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">BRD</button></li><li><button type="button" class="quiz-opt" data-i="1">DRB</button></li><li><button type="button" class="quiz-opt" data-i="2">BDR</button></li></ol><div class="quiz-expl" hidden>Both endpoints must be present.</div></div>
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">3</span><div>What reveals loss of a leading zero?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">Counting messages</button></li><li><button type="button" class="quiz-opt" data-i="1">Checking syntax only</button></li><li><button type="button" class="quiz-opt" data-i="2">Comparing key spellings across the relay</button></li></ol><div class="quiz-expl" hidden>Both forms can be valid keys.</div></div>
+<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">Try again</button></div></div>
+</div><section class="done-box" data-lesson="2"><div class="done-q">Finished this module?</div><button type="button" class="done-btn" data-yes="Done" data-no="Mark as done" data-undo="Mark as not done">Mark as done</button><div class="done-progress" data-label="{d} of {n} modules done"></div></section><nav class="module-nav"><a class="mnav prev" href="module_01_EN.html"><span class="mnav-label">Previous</span><span class="mnav-title">Which promise did the board keep?</span></a>
+  <a class="mnav next" href="module_03_EN.html"><span class="mnav-label">Next</span><span class="mnav-title">A test that can fail for the right reason</span></a></nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">Tutorials</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

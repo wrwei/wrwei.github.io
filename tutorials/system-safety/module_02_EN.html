@@ -1,0 +1,114 @@
+<!doctype html>
+  <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Follow one failure through the club · System Safety and Assurance</title>
+  <meta name="description" content="A missing receipt and a false receipt both look like scrapbook problems. One delays the next player and the other can erase a pattern.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="system-safety" data-lessons="7" data-lesson="2">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index.html">System Safety and Assurance</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">Module 2 of 7</button>
+  <div class="dropdown-menu"><a href="module_01_EN.html"><span class="dd-n">1</span>A lost mosaic and a hazardous state<span class="dd-done" data-lesson="1"></span></a><a href="module_02_EN.html" class="active"><span class="dd-n">2</span>Follow one failure through the club<span class="dd-done" data-lesson="2"></span></a><a href="module_03_EN.html"><span class="dd-n">3</span>Which combinations open the gate?<span class="dd-done" data-lesson="3"></span></a><a href="module_04_EN.html"><span class="dd-n">4</span>How often could a pattern disappear?<span class="dd-done" data-lesson="4"></span></a><a href="module_05_EN.html"><span class="dd-n">5</span>When correct actions come in the wrong order<span class="dd-done" data-lesson="5"></span></a><a href="module_06_EN.html"><span class="dd-n">6</span>What would make the argument fail?<span class="dd-done" data-lesson="6"></span></a><a href="module_07_EN.html"><span class="dd-n">7</span>Project — challenge the mosaic handover<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_EN.html">Safety analysis reference sheet</a><a href="glossary_EN.html">System safety glossary</a><a href="mistakes_EN.html">Common safety analysis mistakes</a></div></div><a class="lang-switch" href="module_02_ZH.html" hreflang="zh-CN">中文</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">On this page</div><nav><a href="#bottom"><span class="num">1</span><span class="side-t">Begin with the intended function</span></a><a href="#inject"><span class="num">2</span><span class="side-t">Can a revision check catch every row?</span></a><a href="#blind"><span class="num">3</span><span class="side-t">Inspect the detector</span></a><a href="#exercises"><span class="num">4</span><span class="side-t">Exercises</span></a><a href="#quiz"><span class="num">5</span><span class="side-t">Check yourself</span></a></nav>
+  <div class="sidebar-label">Reference</div><div class="side-links"><a href="formulas_EN.html">Safety analysis reference sheet</a><a href="glossary_EN.html">System safety glossary</a><a href="mistakes_EN.html">Common safety analysis mistakes</a><a href="system-safety-code.zip">Python examples (ZIP)</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">System Safety and Assurance · Losses and causes</div>
+  <h1 class="module-title"><span class="title-n">Module 2</span>Follow one failure through the club</h1>
+  <p class="module-lead">A missing receipt and a false receipt both look like scrapbook problems. One delays the next player and the other can erase a pattern.</p><div class="hero-chips"><span class="chip chip-time">50 min</span><span class="chip chip-needs">You need The mosaic loss register and Boolean conditions</span></div></div><section class="goals"><h2 class="goals-h">In this module you will</h2><ul><li>Describe failure modes relative to a function</li><li>Trace local effects through interfaces to possible losses</li><li>Test a proposed control and its blind spot</li></ul></section>
+  <div class="content"><span class="section-anchor" id="bottom"></span>
+<div class="section-header"><span class="section-num">1</span><h2>Begin with the intended function</h2></div>
+<p>A <strong>failure modes and effects analysis</strong> (FMEA) starts with each function and asks how deviation can propagate. Identify the operating phase, the mode of failure, possible causes, local effect, next-level effect and eventual consequence. Add detection, proposed action and a way to check that action. See <a href="https://swehb.nasa.gov/pages/viewpage.action?pageId=72024564" target="_blank" rel="noopener">NASA’s explanation of the levels of effect</a>.</p>
+<p>During handover a recorder should return a receipt bearing the exact revision after saving every tile. The original panel enables Clear on any receipt. Consider one deviation at a time and assume the facilitator will clear when invited. Analyse the whole path, including effects that depend on timing.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Mode and possible cause</th>
+<th>Local effect</th>
+<th>Effect on panel and player</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Omission after a lost reply</td>
+<td>Copy exists, no receipt arrives</td>
+<td>Blocked until deadline, possible L2</td>
+</tr>
+<tr>
+<td>Late old reply after another edit</td>
+<td>Old revision arrives</td>
+<td>False permission, H1 and possible L1</td>
+</tr>
+<tr>
+<td>Early reply before the last tile</td>
+<td>Current revision appears complete</td>
+<td>H1 if copy unfinished, possible L1</td>
+</tr>
+</tbody>
+</table></div>
+<span class="section-anchor" id="inject"></span>
+<div class="section-header"><span class="section-num">2</span><h2>Can a revision check catch every row?</h2></div>
+<p>Use three checks in succession. The first trusts any receipt, the second matches revision 8, the third additionally compares a freshly read copy with the board. The example represents that comparison by a Boolean. A real comparison within the puzzle model would check every cell and the revision.</p>
+<div class="box box-compute"><div class="box-label">Compute it<span class="box-title">Inject individual modes into a handover</span></div>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="cases = [('ok', 8, True), ('missing', None, True),
+         ('old', 7, False), ('early', 8, False)]
+
+def policies(receipt, matches):
+    current = receipt == 8
+    return receipt is not None, current, current and matches
+
+for mode, receipt, matches in cases:
+    grants = policies(receipt, matches)
+    print(mode, *grants)
+    assert not grants[-1] or matches">Copy</button></div><pre class="pycode-body"><code>cases = [(<span class="py-str">'ok'</span>, <span class="py-num">8</span>, <span class="py-kw">True</span>), (<span class="py-str">'missing'</span>, <span class="py-kw">None</span>, <span class="py-kw">True</span>),
+         (<span class="py-str">'old'</span>, <span class="py-num">7</span>, <span class="py-kw">False</span>), (<span class="py-str">'early'</span>, <span class="py-num">8</span>, <span class="py-kw">False</span>)]
+
+<span class="py-kw">def</span> <span class="py-def">policies</span>(receipt, matches):
+    current = receipt == <span class="py-num">8</span>
+    <span class="py-kw">return</span> receipt <span class="py-kw">is</span> <span class="py-kw">not</span> <span class="py-kw">None</span>, current, current <span class="py-kw">and</span> matches
+
+<span class="py-kw">for</span> mode, receipt, matches <span class="py-kw">in</span> cases:
+    grants = <span class="py-fn">policies</span>(receipt, matches)
+    <span class="py-bi">print</span>(mode, *grants)
+    <span class="py-kw">assert</span> <span class="py-kw">not</span> grants[-<span class="py-num">1</span>] <span class="py-kw">or</span> matches</code></pre></div>
+<div class="pyout"><div class="pyout-bar">Output</div><pre class="pyout-body"><code>ok True True True
+missing False False False
+old True False False
+early True True False</code></pre></div>
+<p>Matching the revision catches the delayed reply but accepts the early one. Reading the copy catches both under an accurate comparison. Neither change recovers a missing receipt. Propose a new request for the saved revision and test whether it completes before the turn deadline.</p>
+</div>
+<span class="section-anchor" id="blind"></span>
+<div class="section-header"><span class="section-num">3</span><h2>Inspect the detector</h2></div>
+<p>If the readback uses the same stale preview as the recorder, both can agree on an incomplete image. Record the dependency, seek an independent observation and leave the issue open until challenged. A single-mode worksheet can overlook combined faults and correct actions taken in the wrong order.</p>
+<span class="section-anchor" id="exercises"></span>
+<div class="section-header"><span class="section-num">4</span><h2>Exercises</h2></div>
+<div class="exercise" id="ex-2-1"><div class="ex-label"><span class="ex-num">Exercise 2.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">Name the mode</span></div>
+<p>A receipt claims success before the final tile is copied. Is “lost pattern” the mode?</p>
+<details class="solution"><summary>Show solution</summary><div class="details-body">
+<p>The mode is early acknowledgement. The incomplete copy is the local condition. A lost pattern is a possible end effect if the board is cleared.</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-2-2"><div class="ex-label"><span class="ex-num">Exercise 2.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">A duplicate</span></div>
+<p>Receipt 7 is delivered twice after revision 8 is created without a copy. Compare the first two policies.</p>
+<details class="solution"><summary>Show solution</summary><div class="details-body">
+<p>Trusting any receipt can enable Clear on the first delivery. A current-revision check rejects both. The second copy adds no new evidence about revision 8.</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-2-3"><div class="ex-label"><span class="ex-num">Exercise 2.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">A detector test</span></div>
+<p>Design a challenge that distinguishes checking the count of tiles from checking the complete pattern.</p>
+<details class="solution"><summary>Show solution</summary><div class="details-body">
+<p>Save the same number of tiles but swap two different colours. The count passes. A position-by-position comparison finds both changes. Record the expected board independently of the saved image.</p>
+</div></details>
+</div>
+<span class="section-anchor" id="quiz"></span>
+<div class="section-header"><span class="section-num">5</span><h2>Check yourself</h2></div>
+<div class="quiz" data-n="3">
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">1</span><div>Where does FMEA start?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">The price of a turn</button></li><li><button type="button" class="quiz-opt" data-i="1">A function and its possible deviations</button></li><li><button type="button" class="quiz-opt" data-i="2">A final probability only</button></li></ol><div class="quiz-expl" hidden>Effects are traced upwards from a mode.</div></div>
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">2</span><div>Which case fools revision matching?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">Old</button></li><li><button type="button" class="quiz-opt" data-i="1">Missing</button></li><li><button type="button" class="quiz-opt" data-i="2">Early</button></li></ol><div class="quiz-expl" hidden>A correct revision number does not establish completeness.</div></div>
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">3</span><div>Which remains unresolved by the third policy?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">A missing receipt</button></li><li><button type="button" class="quiz-opt" data-i="1">An old receipt with a different number</button></li><li><button type="button" class="quiz-opt" data-i="2">An incomplete copy read accurately</button></li></ol><div class="quiz-expl" hidden>The policy still requires a receipt.</div></div>
+<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">Try again</button></div></div>
+</div><section class="done-box" data-lesson="2"><div class="done-q">Finished this module?</div><button type="button" class="done-btn" data-yes="Done" data-no="Mark as done" data-undo="Mark as not done">Mark as done</button><div class="done-progress" data-label="{d} of {n} modules done"></div></section><nav class="module-nav"><a class="mnav prev" href="module_01_EN.html"><span class="mnav-label">Previous</span><span class="mnav-title">A lost mosaic and a hazardous state</span></a>
+  <a class="mnav next" href="module_03_EN.html"><span class="mnav-label">Next</span><span class="mnav-title">Which combinations open the gate?</span></a></nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">Tutorials</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

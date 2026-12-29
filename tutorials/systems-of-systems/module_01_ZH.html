@@ -1,0 +1,91 @@
+<!doctype html>
+  <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>谁能保障一趟艺术节行程？ · 体系工程与韧性</title>
+  <meta name="description" content="地区通票承诺提供交通和音乐会入场服务。各运营方都完成了自己的指标，乘客仍错过了演出。找出谁有能力改变结果。">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="systems-of-systems" data-lessons="7" data-lesson="1">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index_ZH.html">体系工程与韧性</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">模块 1 / 7</button>
+  <div class="dropdown-menu"><a href="module_01_ZH.html" class="active"><span class="dd-n">1</span>谁能保障一趟艺术节行程？<span class="dd-done" data-lesson="1"></span></a><a href="module_02_ZH.html"><span class="dd-n">2</span>两张有效票，一次入场争议<span class="dd-done" data-lesson="2"></span></a><a href="module_03_ZH.html"><span class="dd-n">3</span>何时会错过接驳？<span class="dd-done" data-lesson="3"></span></a><a href="module_04_ZH.html"><span class="dd-n">4</span>队伍移到哪里去了？<span class="dd-done" data-lesson="4"></span></a><a href="module_05_ZH.html"><span class="dd-n">5</span>服务何时算恢复？<span class="dd-done" data-lesson="5"></span></a><a href="module_06_ZH.html"><span class="dd-n">6</span>哪一方先升级？<span class="dd-done" data-lesson="6"></span></a><a href="module_07_ZH.html"><span class="dd-n">7</span>项目：协商艺术节服务协议<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_ZH.html">联合服务速查表</a><a href="glossary_ZH.html">体系工程术语表</a><a href="mistakes_ZH.html">组织边界上的常见错误</a></div></div><a class="lang-switch" href="module_01_EN.html" hreflang="en">English</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">本页内容</div><nav><a href="#owners"><span class="num">1</span><span class="side-t">围绕一项承诺划定边界</span></a><a href="#paths"><span class="num">2</span><span class="side-t">写出最小可行组合</span></a><a href="#test"><span class="num">3</span><span class="side-t">检验抽象的局限</span></a><a href="#exercises"><span class="num">4</span><span class="side-t">练习</span></a><a href="#quiz"><span class="num">5</span><span class="side-t">自测</span></a></nav>
+  <div class="sidebar-label">参考</div><div class="side-links"><a href="formulas_ZH.html">联合服务速查表</a><a href="glossary_ZH.html">体系工程术语表</a><a href="mistakes_ZH.html">组织边界上的常见错误</a><a href="systems-of-systems-code.zip">全部 Python 代码（ZIP）</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">体系工程与韧性 · 独立系统与共同目标</div>
+  <h1 class="module-title"><span class="title-n">模块 1</span>谁能保障一趟艺术节行程？</h1>
+  <p class="module-lead">地区通票承诺提供交通和音乐会入场服务。各运营方都完成了自己的指标，乘客仍错过了演出。找出谁有能力改变结果。</p><div class="hero-chips"><span class="chip chip-time">55 分钟</span><span class="chip chip-needs">开始之前 集合、逻辑合取与析取</span></div></div><section class="goals"><h2 class="goals-h">在本模块中，你将</h2><ul><li>识别运行独立性与管理独立性</li><li>写出提供能力的最小组合</li><li>把变更请求交给有权接受的组织</li></ul></section>
+  <div class="content"><span class="section-anchor" id="owners"></span>
+<div class="section-header"><span class="section-num">1</span><h2>围绕一项承诺划定边界</h2></div>
+<p>铁路出售普通车票，渡轮运送通勤者，剧院为自己的订户举办音乐会，票务平台为多家场馆服务。各方离开艺术节仍能提供有用服务，这体现了<strong>运行独立性</strong>。各方也自行决定预算、维护和版本发布，这体现了<strong>管理独立性</strong>。把这种组织称为体系之前，应先找到两种独立性的证据。</p>
+<p>协调办公室可以发布联合时刻表，却无法靠改表让末班渡轮改点。要记下谁有权批准航班变动、审批耗时以及受影响的非艺术节乘客。成员系统有时完全有理由拒绝调整。</p>
+<span class="section-anchor" id="paths"></span>
+<div class="section-header"><span class="section-num">2</span><h2>写出最小可行组合</h2></div>
+<p>对位于两种交通方式都覆盖的站点的一位乘客，先假设火车 R 或渡轮 F 均可及时到达。剧院 T 必须开放。艺术节还要求票务平台 X 可用，或剧院服务台 D 有获认可的预存名单。D 表示 T 内部的一种备用能力。纳入模型的服务台未必是独立系统。</p>
+<div class="math-display"><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mo stretchy="false">(</mo><mi>R</mi><mo>∨</mo><mi>F</mi><mo stretchy="false">)</mo><mo>∧</mo><mi>T</mi><mo>∧</mo><mo stretchy="false">(</mo><mi>X</mi><mo>∨</mo><mi>D</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">(R\lor F)\land T\land (X\lor D) </annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.0077em;">R</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">∨</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">F</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">∧</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">T</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">∧</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.0785em;">X</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">∨</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.0278em;">D</span><span class="mclose">)</span></span></span></span></span></div>
+<div class="box box-compute"><div class="box-label">动手计算<span class="box-title">枚举最小充分集</span></div>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="from itertools import combinations
+
+def works(s):
+    return bool(s &amp; set('RF') and 'T' in s and s &amp; set('XD'))
+
+minimal = []
+for size in range(6):
+    for items in combinations('RFTXD',size):
+        s = set(items)
+        if works(s) and all(not works(s-{x}) for x in s):
+            minimal.append(s)
+print(sorted(''.join(sorted(s)) for s in minimal))
+print(sorted(set.intersection(*minimal)))">复制</button></div><pre class="pycode-body"><code><span class="py-kw">from</span> itertools <span class="py-kw">import</span> combinations
+
+<span class="py-kw">def</span> <span class="py-def">works</span>(s):
+    <span class="py-kw">return</span> <span class="py-bi">bool</span>(s &amp; <span class="py-bi">set</span>(<span class="py-str">'RF'</span>) <span class="py-kw">and</span> <span class="py-str">'T'</span> <span class="py-kw">in</span> s <span class="py-kw">and</span> s &amp; <span class="py-bi">set</span>(<span class="py-str">'XD'</span>))
+
+minimal = []
+<span class="py-kw">for</span> size <span class="py-kw">in</span> <span class="py-bi">range</span>(<span class="py-num">6</span>):
+    <span class="py-kw">for</span> items <span class="py-kw">in</span> <span class="py-fn">combinations</span>(<span class="py-str">'RFTXD'</span>,size):
+        s = <span class="py-bi">set</span>(items)
+        <span class="py-kw">if</span> <span class="py-fn">works</span>(s) <span class="py-kw">and</span> <span class="py-bi">all</span>(<span class="py-kw">not</span> <span class="py-fn">works</span>(s-{x}) <span class="py-kw">for</span> x <span class="py-kw">in</span> s):
+            minimal.<span class="py-fn">append</span>(s)
+<span class="py-bi">print</span>(<span class="py-bi">sorted</span>(<span class="py-str">''</span>.<span class="py-fn">join</span>(<span class="py-bi">sorted</span>(s)) <span class="py-kw">for</span> s <span class="py-kw">in</span> minimal))
+<span class="py-bi">print</span>(<span class="py-bi">sorted</span>(set.<span class="py-fn">intersection</span>(*minimal)))</code></pre></div>
+<div class="pyout"><div class="pyout-bar">输出</div><pre class="pyout-body"><code>['DFT', 'DRT', 'FTX', 'RTX']
+['T']</code></pre></div>
+<p>最小集去掉任何成员都会失效。本规则具有单调性，增加能力不会导致失效，因此逐个检查单项删除就够了。每个可行组合都含 T。增加渡轮选项也无法弥补剧院关闭。</p>
+</div>
+<span class="section-anchor" id="test"></span>
+<div class="section-header"><span class="section-num">3</span><h2>检验抽象的局限</h2></div>
+<p>时刻假设隐藏了一种相互作用。开演时间提前，各项交通指标可能丝毫不变，联程却无法完成。应加入从登车或登船到验票通过的端到端试验，记录两次试验间各责任方的变更。</p>
+<span class="section-anchor" id="exercises"></span>
+<div class="section-header"><span class="section-num">4</span><h2>练习</h2></div>
+<div class="exercise" id="ex-1-1"><div class="ex-label"><span class="ex-num">练习 1.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">少一种选择</span></div>
+<p>若无服务台备用方案，还剩几个最小集？</p>
+<details class="solution"><summary>查看解答<span class="chk" title="课程测试脚本已验证本框中的一项计算">&#10003; 已检验</span></summary><div class="details-body">
+<p>两个。T 和 X 配 R 或 F。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-1-2"><div class="ex-label"><span class="ex-num">练习 1.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">让两条路线都失效</span></div>
+<p>最少要同时失去哪两项能力才会使交通中断，又不影响验票入场？</p>
+<details class="solution"><summary>查看解答</summary><div class="details-body">
+<p>同时失去 R 与 F。在时间假设成立时，恢复任一项就能提供交通。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-1-3"><div class="ex-label"><span class="ex-num">练习 1.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">检验独立性</span></div>
+<p>艺术节办公室拥有并调度两辆专用大巴。仅凭数量就能认定为体系吗？</p>
+<details class="solution"><summary>查看解答</summary><div class="details-body">
+<p>不能。要问活动之外还能提供什么有用服务，以及谁拥有运行与投资决策权。两辆车可以只是同一运输服务的组成部分。</p>
+</div></details>
+</div>
+<span class="section-anchor" id="quiz"></span>
+<div class="section-header"><span class="section-num">5</span><h2>自测</h2></div>
+<div class="quiz" data-n="3">
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">1</span><div>这里谁有权批准渡轮改点？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">剧院观众</button></li><li><button type="button" class="quiz-opt" data-i="1">渡轮运营方</button></li><li><button type="button" class="quiz-opt" data-i="2">时刻表印刷方</button></li></ol><div class="quiz-expl" hidden>发布和运营由不同单位负责。</div></div>
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">2</span><div>哪一项出现在每个最小集中？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">T</button></li><li><button type="button" class="quiz-opt" data-i="1">X</button></li><li><button type="button" class="quiz-opt" data-i="2">R</button></li></ol><div class="quiz-expl" hidden>所有行程都需要剧院。</div></div>
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">3</span><div>这种逻辑尚未检验什么？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">是否必须有 T</button></li><li><button type="button" class="quiz-opt" data-i="1">X 是否有明示的替代项</button></li><li><button type="button" class="quiz-opt" data-i="2">能否及时衔接</button></li></ol><div class="quiz-expl" hidden>时间可行是预设条件。</div></div>
+<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">重新作答</button></div></div>
+</div><section class="done-box" data-lesson="1"><div class="done-q">学完这个模块了吗？</div><button type="button" class="done-btn" data-yes="已完成" data-no="标记为已完成" data-undo="标记为未完成">标记为已完成</button><div class="done-progress" data-label="已完成 {d} / {n} 个模块"></div></section><nav class="module-nav"><a class="mnav prev" href="index_ZH.html"><span class="mnav-label">全部模块</span><span class="mnav-title">体系工程与韧性</span></a>
+  <a class="mnav next" href="module_02_ZH.html"><span class="mnav-label">下一模块</span><span class="mnav-title">两张有效票，一次入场争议</span></a></nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">教程</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

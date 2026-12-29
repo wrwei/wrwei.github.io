@@ -1,0 +1,87 @@
+<!doctype html>
+  <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>队伍移到哪里去了？ · 体系工程与韧性</title>
+  <meta name="description" content="铁路乘客改乘渡轮。渡轮载客增加，剧院入场人数却没有改善。跟踪乘客通过共用入口的过程。">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="systems-of-systems" data-lessons="7" data-lesson="4">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index_ZH.html">体系工程与韧性</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">模块 4 / 7</button>
+  <div class="dropdown-menu"><a href="module_01_ZH.html"><span class="dd-n">1</span>谁能保障一趟艺术节行程？<span class="dd-done" data-lesson="1"></span></a><a href="module_02_ZH.html"><span class="dd-n">2</span>两张有效票，一次入场争议<span class="dd-done" data-lesson="2"></span></a><a href="module_03_ZH.html"><span class="dd-n">3</span>何时会错过接驳？<span class="dd-done" data-lesson="3"></span></a><a href="module_04_ZH.html" class="active"><span class="dd-n">4</span>队伍移到哪里去了？<span class="dd-done" data-lesson="4"></span></a><a href="module_05_ZH.html"><span class="dd-n">5</span>服务何时算恢复？<span class="dd-done" data-lesson="5"></span></a><a href="module_06_ZH.html"><span class="dd-n">6</span>哪一方先升级？<span class="dd-done" data-lesson="6"></span></a><a href="module_07_ZH.html"><span class="dd-n">7</span>项目：协商艺术节服务协议<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_ZH.html">联合服务速查表</a><a href="glossary_ZH.html">体系工程术语表</a><a href="mistakes_ZH.html">组织边界上的常见错误</a></div></div><a class="lang-switch" href="module_04_EN.html" hreflang="en">English</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">本页内容</div><nav><a href="#split"><span class="num">1</span><span class="side-t">别漏掉原有乘客</span></a><a href="#balance"><span class="num">2</span><span class="side-t">跟踪一百人</span></a><a href="#spill"><span class="num">3</span><span class="side-t">明确哪些工作会结转</span></a><a href="#exercises"><span class="num">4</span><span class="side-t">练习</span></a><a href="#quiz"><span class="num">5</span><span class="side-t">自测</span></a></nav>
+  <div class="sidebar-label">参考</div><div class="side-links"><a href="formulas_ZH.html">联合服务速查表</a><a href="glossary_ZH.html">体系工程术语表</a><a href="mistakes_ZH.html">组织边界上的常见错误</a><a href="systems-of-systems-code.zip">全部 Python 代码（ZIP）</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">体系工程与韧性 · 相互作用与扰动</div>
+  <h1 class="module-title"><span class="title-n">模块 4</span>队伍移到哪里去了？</h1>
+  <p class="module-lead">铁路乘客改乘渡轮。渡轮载客增加，剧院入场人数却没有改善。跟踪乘客通过共用入口的过程。</p><div class="hero-chips"><span class="chip chip-time">55 分钟</span><span class="chip chip-needs">开始之前 模块 1、3 的容量与路径</span></div></div><section class="goals"><h2 class="goals-h">在本模块中，你将</h2><ul><li>在分流时保持人数守恒</li><li>利用共用资源给出通过量上界</li><li>追踪晚到客流对下一场演出的影响</li></ul></section>
+  <div class="content"><span class="section-anchor" id="split"></span>
+<div class="section-header"><span class="section-num">1</span><h2>别漏掉原有乘客</h2></div>
+<p>同一入场时段内有 60 人原计划乘铁路，40 人原计划乘渡轮。铁路容量降到 30。渡轮有 60 个位置，原有 40 人优先，可再接纳 30 名受影响乘客中的 20 人。假定来得及改乘，也没有其他路线。对未获服务的乘客，只在首次受阻处统计一次。</p>
+<p>其余乘客都要经过同一个入场服务台，该时段可办理 75 人。独立路线的容量之和给出运输量上界，但每条路线还都经过服务台。入场量不能超过两个上界中较小的一个。本例所有到达者在服务台开始办理前均已就绪。</p>
+<span class="section-anchor" id="balance"></span>
+<div class="section-header"><span class="section-num">2</span><h2>跟踪一百人</h2></div>
+<div class="box box-compute"><div class="box-label">动手计算<span class="box-title">区分滞留上游与在门口等候的人</span></div>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="def balance(ferry, gate):
+    regular = min(40,ferry)
+    diverted = min(30,ferry-regular)
+    arrived = 30 + regular + diverted
+    admitted = min(gate,arrived)
+    counts = (100-arrived, arrived-admitted, admitted)
+    assert min(counts) &gt;= 0 and sum(counts) == 100
+    return counts
+
+for ferry in (40,60,70):
+    print(ferry, balance(ferry,75), balance(ferry,90))">复制</button></div><pre class="pycode-body"><code><span class="py-kw">def</span> <span class="py-def">balance</span>(ferry, gate):
+    regular = <span class="py-bi">min</span>(<span class="py-num">40</span>,ferry)
+    diverted = <span class="py-bi">min</span>(<span class="py-num">30</span>,ferry-regular)
+    arrived = <span class="py-num">30</span> + regular + diverted
+    admitted = <span class="py-bi">min</span>(gate,arrived)
+    counts = (<span class="py-num">100</span>-arrived, arrived-admitted, admitted)
+    <span class="py-kw">assert</span> <span class="py-bi">min</span>(counts) &gt;= <span class="py-num">0</span> <span class="py-kw">and</span> <span class="py-bi">sum</span>(counts) == <span class="py-num">100</span>
+    <span class="py-kw">return</span> counts
+
+<span class="py-kw">for</span> ferry <span class="py-kw">in</span> (<span class="py-num">40</span>,<span class="py-num">60</span>,<span class="py-num">70</span>):
+    <span class="py-bi">print</span>(ferry, <span class="py-fn">balance</span>(ferry,<span class="py-num">75</span>), <span class="py-fn">balance</span>(ferry,<span class="py-num">90</span>))</code></pre></div>
+<div class="pyout"><div class="pyout-bar">输出</div><pre class="pyout-body"><code>40 (30, 0, 70) (30, 0, 70)
+60 (10, 15, 75) (10, 0, 90)
+70 (0, 25, 75) (0, 10, 90)</code></pre></div>
+<p>渡轮有 60 个位置时，十人滞留，十五人在门口等待，75 人入场。再加十个船位就多十人到门口，入场人数不变。保留 60 个船位，只把服务台容量增到 90，则 90 名到达者都能入场。</p>
+</div>
+<span class="section-anchor" id="spill"></span>
+<div class="section-header"><span class="section-num">3</span><h2>明确哪些工作会结转</h2></div>
+<p>一种恢复规则要求为留在门口的每个人在下一场前改签。假定每次改签占用下个时段 75 个服务名额之一，且优先办理。有 65 名新到者和十五次改签时，只能办 60 人入场，于是又有五人要改签。铁路运力下降的影响由此传播到了后续时段。</p>
+<p>若有 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi></mrow><annotation encoding="application/x-tex">q</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">q</span></span></span></span> 份旧请求、<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi></mrow><annotation encoding="application/x-tex">a</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">a</span></span></span></span> 名新到者和 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>c</mi></mrow><annotation encoding="application/x-tex">c</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">c</span></span></span></span> 个服务名额，在上述假设下，下一期积压为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>max</mi><mo>⁡</mo><mo stretchy="false">(</mo><mn>0</mn><mo separator="true">,</mo><mi>q</mi><mo>+</mo><mi>a</mi><mo>−</mo><mi>c</mi><mo stretchy="false">)</mo><mo lspace="0em" rspace="0em"><mtext>。</mtext></mo></mrow><annotation encoding="application/x-tex">\max(0,q+a-c)\mathclose{\text{。}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mop">max</span><span class="mopen">(</span><span class="mord">0</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">q</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6667em;vertical-align:-0.0833em;"></span><span class="mord mathnormal">a</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal">c</span><span class="mclose">)</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">。</span></span></span></span></span></span>若另设改签处，递推关系就会改变。</p>
+<span class="section-anchor" id="exercises"></span>
+<div class="section-header"><span class="section-num">4</span><h2>练习</h2></div>
+<div class="exercise" id="ex-4-1"><div class="ex-label"><span class="ex-num">练习 4.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">剩余名额</span></div>
+<p>为什么 60 座的渡轮只能再接二十人？</p>
+<details class="solution"><summary>查看解答<span class="chk" title="课程测试脚本已验证本框中的一项计算">&#10003; 已检验</span></summary><div class="details-body">
+<p>四十个位置已由原有乘客使用。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-4-2"><div class="ex-label"><span class="ex-num">练习 4.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">消除积压</span></div>
+<p>清完十五次改签并办完 65 名新到者入场需要几个名额？</p>
+<details class="solution"><summary>查看解答</summary><div class="details-body">
+<p>共八十个，比计划容量多五个。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-4-3"><div class="ex-label"><span class="ex-num">练习 4.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">质疑总量</span></div>
+<p>入口容量为 90，但有 30 人关门后才到。扩大服务台还能满足全部 90 人吗？</p>
+<details class="solution"><summary>查看解答</summary><div class="details-body">
+<p>不能。最多 60 人及时到达。应把<a href="module_03_ZH.html">模块 3</a>的时间窗口与容量计算结合。</p>
+</div></details>
+</div>
+<span class="section-anchor" id="quiz"></span>
+<div class="section-header"><span class="section-num">5</span><h2>自测</h2></div>
+<div class="quiz" data-n="3">
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">1</span><div>每行什么量保持不变？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">门口队伍的长度</button></li><li><button type="button" class="quiz-opt" data-i="1">总人数 100</button></li><li><button type="button" class="quiz-opt" data-i="2">入场人数</button></li></ol><div class="quiz-expl" hidden>每人在本时段只有一个结果。</div></div>
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">2</span><div>两条路线共用什么资源？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">入场服务台</button></li><li><button type="button" class="quiz-opt" data-i="1">铁路站台</button></li><li><button type="button" class="quiz-opt" data-i="2">渡轮甲板</button></li></ol><div class="quiz-expl" hidden>增加路线绕不开这个共用环节。</div></div>
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">3</span><div>这里什么把相邻时段联系起来？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">票面颜色</button></li><li><button type="button" class="quiz-opt" data-i="1">上年平均值</button></li><li><button type="button" class="quiz-opt" data-i="2">结转的未完成工作</button></li></ol><div class="quiz-expl" hidden>改签会占用后续容量。</div></div>
+<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">重新作答</button></div></div>
+</div><section class="done-box" data-lesson="4"><div class="done-q">学完这个模块了吗？</div><button type="button" class="done-btn" data-yes="已完成" data-no="标记为已完成" data-undo="标记为未完成">标记为已完成</button><div class="done-progress" data-label="已完成 {d} / {n} 个模块"></div></section><nav class="module-nav"><a class="mnav prev" href="module_03_ZH.html"><span class="mnav-label">上一模块</span><span class="mnav-title">何时会错过接驳？</span></a>
+  <a class="mnav next" href="module_05_ZH.html"><span class="mnav-label">下一模块</span><span class="mnav-title">服务何时算恢复？</span></a></nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">教程</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

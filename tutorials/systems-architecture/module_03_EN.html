@@ -1,0 +1,158 @@
+<!doctype html>
+  <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Can two teams implement the same interface? · System Architecture and Interfaces</title>
+  <meta name="description" content="A delayed status reply says “ready” for the right bay but for yesterday’s attempt. Write an agreement that both sender and receiver can test independently.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="systems-architecture" data-lessons="7" data-lesson="3">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index.html">System Architecture and Interfaces</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">Module 3 of 7</button>
+  <div class="dropdown-menu"><a href="module_01_EN.html"><span class="dd-n">1</span>What has to happen before a bay can open?<span class="dd-done" data-lesson="1"></span></a><a href="module_02_EN.html"><span class="dd-n">2</span>Who owns the decision?<span class="dd-done" data-lesson="2"></span></a><a href="module_03_EN.html" class="active"><span class="dd-n">3</span>Can two teams implement the same interface?<span class="dd-done" data-lesson="3"></span></a><a href="module_04_EN.html"><span class="dd-n">4</span>Where did the two seconds go?<span class="dd-done" data-lesson="4"></span></a><a href="module_05_EN.html"><span class="dd-n">5</span>Can a lightly used link still miss its budget?<span class="dd-done" data-lesson="5"></span></a><a href="module_06_EN.html"><span class="dd-n">6</span>What survives a shared failure?<span class="dd-done" data-lesson="6"></span></a><a href="module_07_EN.html"><span class="dd-n">7</span>Project — defend a six-kiosk design<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_EN.html">Architecture reference sheet</a><a href="glossary_EN.html">Architecture and interfaces glossary</a><a href="mistakes_EN.html">Common architecture mistakes</a></div></div><a class="lang-switch" href="module_03_ZH.html" hreflang="zh-CN">中文</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">On this page</div><nav><a href="#contract"><span class="num">1</span><span class="side-t">Give each side an obligation</span></a><a href="#receiver"><span class="num">2</span><span class="side-t">Protect the join</span></a><a href="#change"><span class="num">3</span><span class="side-t">Agree on evolution</span></a><a href="#exercises"><span class="num">4</span><span class="side-t">Exercises</span></a><a href="#quiz"><span class="num">5</span><span class="side-t">Check yourself</span></a></nav>
+  <div class="sidebar-label">Reference</div><div class="side-links"><a href="formulas_EN.html">Architecture reference sheet</a><a href="glossary_EN.html">Architecture and interfaces glossary</a><a href="mistakes_EN.html">Common architecture mistakes</a><a href="systems-architecture-code.zip">Python examples (ZIP)</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">System Architecture and Interfaces · Interfaces and budgets</div>
+  <h1 class="module-title"><span class="title-n">Module 3</span>Can two teams implement the same interface?</h1>
+  <p class="module-lead">A delayed status reply says “ready” for the right bay but for yesterday’s attempt. Write an agreement that both sender and receiver can test independently.</p><div class="hero-chips"><span class="chip chip-time">55 min</span><span class="chip chip-needs">You need The kiosk allocation in Module 2</span></div></div><section class="goals"><h2 class="goals-h">In this module you will</h2><ul><li>Specify syntax, meaning, timing and failure behaviour</li><li>Reject stale replies and conflicting duplicates</li><li>Separate receipt of a status from authority to release</li></ul></section>
+  <div class="content"><span class="section-anchor" id="contract"></span>
+<div class="section-header"><span class="section-num">1</span><h2>Give each side an obligation</h2></div>
+<p>An <strong>interface contract</strong> records what each side assumes about the other and what it promises under those assumptions. In plan K, the kiosk sends an attempt and a candidate bay to controller L. L samples the sensor after receiving that request and replies to K. A separate booking service must still agree. The cable specification alone cannot tell K whether a reply describes this attempt.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Field in the decoded reply</th>
+<th>Rule for version 1</th>
+<th>Fault handling</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Version</td>
+<td>Integer 1</td>
+<td>Reject unknown versions</td>
+</tr>
+<tr>
+<td>Attempt</td>
+<td>Positive integer, unique while old replies may exist</td>
+<td>Ignore a different attempt</td>
+</tr>
+<tr>
+<td>Bay</td>
+<td>Positive integer, equal to the requested bay</td>
+<td>Reject a mismatch</td>
+</tr>
+<tr>
+<td>Status</td>
+<td>READY or BUSY sampled for this attempt</td>
+<td>Reject other tokens</td>
+</tr>
+</tbody>
+</table></div>
+<p>At the transport boundary the teams agree a message frame and field order. Here we test only decoded tuples in the table’s order. K measures elapsed whole milliseconds on its own clock from registration. Accept a status strictly before 1,600 ms while waiting. An exact duplicate has no extra effect. A conflicting duplicate before decision forces review. No status can reopen a closed attempt. These are design choices for this candidate architecture.</p>
+<span class="section-anchor" id="receiver"></span>
+<div class="section-header"><span class="section-num">2</span><h2>Protect the join</h2></div>
+<p>Use attempt 42 and bay 7. Keep the booking check pending in this experiment. Feed events in elapsed-time order. Expiry has priority over simultaneous arrival. In operation a separate timer must also expire a wait when no reply arrives.</p>
+<div class="box box-compute"><div class="box-label">Compute it<span class="box-title">Observe the receiver after each reply</span></div>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="def receive(state, elapsed, reply):
+    if state in ('review', 'closed'):
+        return state, 'ignore'
+    if elapsed &gt;= 1600:
+        return 'review', 'timeout'
+    if len(reply) != 4 or any(type(x) is not int for x in reply[:3]):
+        return state, 'reject'
+    version, attempt, bay, status = reply
+    if version != 1 or status not in ('READY', 'BUSY'):
+        return state, 'reject'
+    if attempt != 42:
+        return state, 'ignore'
+    if bay != 7:
+        return state, 'reject'
+    if state == 'waiting':
+        return status, 'store'
+    if state == status:
+        return state, 'duplicate'
+    return 'review', 'conflict'
+
+valid = (1, 42, 7, 'READY')
+state = 'waiting'
+for ms, data in [(200, (1,41,7,'READY')), (300, (2,42,7,'READY')),
+                 (400, valid), (500, valid), (600, (1,42,7,'BUSY')),
+                 (700, valid)]:
+    state, action = receive(state, ms, data)
+    print(ms, state, action)
+print(receive('waiting', 1600, valid))
+assert receive('waiting', 1599, valid)[0] == 'READY'">Copy</button></div><pre class="pycode-body"><code><span class="py-kw">def</span> <span class="py-def">receive</span>(state, elapsed, reply):
+    <span class="py-kw">if</span> state <span class="py-kw">in</span> (<span class="py-str">'review'</span>, <span class="py-str">'closed'</span>):
+        <span class="py-kw">return</span> state, <span class="py-str">'ignore'</span>
+    <span class="py-kw">if</span> elapsed &gt;= <span class="py-num">1600</span>:
+        <span class="py-kw">return</span> <span class="py-str">'review'</span>, <span class="py-str">'timeout'</span>
+    <span class="py-kw">if</span> <span class="py-bi">len</span>(reply) != <span class="py-num">4</span> <span class="py-kw">or</span> <span class="py-bi">any</span>(<span class="py-bi">type</span>(x) <span class="py-kw">is</span> <span class="py-kw">not</span> int <span class="py-kw">for</span> x <span class="py-kw">in</span> reply[:<span class="py-num">3</span>]):
+        <span class="py-kw">return</span> state, <span class="py-str">'reject'</span>
+    version, attempt, bay, status = reply
+    <span class="py-kw">if</span> version != <span class="py-num">1</span> <span class="py-kw">or</span> status <span class="py-kw">not</span> <span class="py-kw">in</span> (<span class="py-str">'READY'</span>, <span class="py-str">'BUSY'</span>):
+        <span class="py-kw">return</span> state, <span class="py-str">'reject'</span>
+    <span class="py-kw">if</span> attempt != <span class="py-num">42</span>:
+        <span class="py-kw">return</span> state, <span class="py-str">'ignore'</span>
+    <span class="py-kw">if</span> bay != <span class="py-num">7</span>:
+        <span class="py-kw">return</span> state, <span class="py-str">'reject'</span>
+    <span class="py-kw">if</span> state == <span class="py-str">'waiting'</span>:
+        <span class="py-kw">return</span> status, <span class="py-str">'store'</span>
+    <span class="py-kw">if</span> state == status:
+        <span class="py-kw">return</span> state, <span class="py-str">'duplicate'</span>
+    <span class="py-kw">return</span> <span class="py-str">'review'</span>, <span class="py-str">'conflict'</span>
+
+valid = (<span class="py-num">1</span>, <span class="py-num">42</span>, <span class="py-num">7</span>, <span class="py-str">'READY'</span>)
+state = <span class="py-str">'waiting'</span>
+<span class="py-kw">for</span> ms, data <span class="py-kw">in</span> [(<span class="py-num">200</span>, (<span class="py-num">1</span>,<span class="py-num">41</span>,<span class="py-num">7</span>,<span class="py-str">'READY'</span>)), (<span class="py-num">300</span>, (<span class="py-num">2</span>,<span class="py-num">42</span>,<span class="py-num">7</span>,<span class="py-str">'READY'</span>)),
+                 (<span class="py-num">400</span>, valid), (<span class="py-num">500</span>, valid), (<span class="py-num">600</span>, (<span class="py-num">1</span>,<span class="py-num">42</span>,<span class="py-num">7</span>,<span class="py-str">'BUSY'</span>)),
+                 (<span class="py-num">700</span>, valid)]:
+    state, action = <span class="py-fn">receive</span>(state, ms, data)
+    <span class="py-bi">print</span>(ms, state, action)
+<span class="py-bi">print</span>(<span class="py-fn">receive</span>(<span class="py-str">'waiting'</span>, <span class="py-num">1600</span>, valid))
+<span class="py-kw">assert</span> <span class="py-fn">receive</span>(<span class="py-str">'waiting'</span>, <span class="py-num">1599</span>, valid)[<span class="py-num">0</span>] == <span class="py-str">'READY'</span></code></pre></div>
+<div class="pyout"><div class="pyout-bar">Output</div><pre class="pyout-body"><code>200 waiting ignore
+300 waiting reject
+400 READY store
+500 READY duplicate
+600 review conflict
+700 review ignore
+('review', 'timeout')</code></pre></div>
+<p>READY here means only that a positive bay observation is stored. Even a reply at 1,599 ms leaves insufficient time for a long decision. Distinguish acceptance of a message from completion of the service. A conflicting later observation invalidates the pending join and the last valid reply cannot undo review.</p>
+</div>
+<span class="section-anchor" id="change"></span>
+<div class="section-header"><span class="section-num">3</span><h2>Agree on evolution</h2></div>
+<p>Record both interface owners, the agreed revision and paired test vectors. When L adds an UNKNOWN status, retain version 1 behaviour until K can decode a new revision and both teams agree how uncertainty affects collection. Replay old and new frames on each supported pairing. Changing the sender first without a plan can silently increase referrals.</p>
+<span class="section-anchor" id="exercises"></span>
+<div class="section-header"><span class="section-num">4</span><h2>Exercises</h2></div>
+<div class="exercise" id="ex-3-1"><div class="ex-label"><span class="ex-num">Exercise 3.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">A wrong bay</span></div>
+<p>From waiting at 300 ms, what happens to <code>(1,42,8,'READY')</code>?</p>
+<details class="solution"><summary>Show solution</summary><div class="details-body">
+<p>The attempt matches but bay 8 differs from the requested 7. Reject the message and keep waiting. The timer still runs.</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-3-2"><div class="ex-label"><span class="ex-num">Exercise 3.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">A status repeated at expiry</span></div>
+<p>A READY observation is stored at 900 ms. The same message arrives at exactly 1,600 ms before a decision. Which branch wins?</p>
+<details class="solution"><summary>Show solution<span class="chk" title="The course test script verified a calculation in this box">&#10003; Checked</span></summary><div class="details-body">
+<p>The waiting decision times out into review. The timeout guard precedes the duplicate check, so receiving a duplicate never extends the attempt.</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-3-3"><div class="ex-label"><span class="ex-num">Exercise 3.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">Reuse after restart</span></div>
+<p>A reboot resets the counter to 42. Construct a stale reply that passes every field check and propose a repair.</p>
+<details class="solution"><summary>Show solution</summary><div class="details-body">
+<p>A delayed version 1 READY for old attempt 42 at bay 7 matches a new request for the same bay. Use a persistent non-repeating attempt sequence or pair a durable restart generation with a counter. Include the full identity in both request and response and revise both decoders.</p>
+</div></details>
+</div>
+<span class="section-anchor" id="quiz"></span>
+<div class="section-header"><span class="section-num">5</span><h2>Check yourself</h2></div>
+<div class="quiz" data-n="3">
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">1</span><div>Who measures elapsed time?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">The lecturer</button></li><li><button type="button" class="quiz-opt" data-i="1">The sender’s wall clock</button></li><li><button type="button" class="quiz-opt" data-i="2">K using its local clock</button></li></ol><div class="quiz-expl" hidden>Both measurement endpoints are at K.</div></div>
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">2</span><div>What follows conflicting pending replies?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">A second release</button></li><li><button type="button" class="quiz-opt" data-i="1">Review</button></li><li><button type="button" class="quiz-opt" data-i="2">Automatic acceptance</button></li></ol><div class="quiz-expl" hidden>A conflict invalidates the observation.</div></div>
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">3</span><div>What else is needed after storing READY?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">Matching booking approval and a timely decision</button></li><li><button type="button" class="quiz-opt" data-i="1">A second copy of the same reply</button></li><li><button type="button" class="quiz-opt" data-i="2">Any old permit</button></li></ol><div class="quiz-expl" hidden>A bay observation cannot grant permission alone.</div></div>
+<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">Try again</button></div></div>
+</div><section class="done-box" data-lesson="3"><div class="done-q">Finished this module?</div><button type="button" class="done-btn" data-yes="Done" data-no="Mark as done" data-undo="Mark as not done">Mark as done</button><div class="done-progress" data-label="{d} of {n} modules done"></div></section><nav class="module-nav"><a class="mnav prev" href="module_02_EN.html"><span class="mnav-label">Previous</span><span class="mnav-title">Who owns the decision?</span></a>
+  <a class="mnav next" href="module_04_EN.html"><span class="mnav-label">Next</span><span class="mnav-title">Where did the two seconds go?</span></a></nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">Tutorials</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

@@ -1,0 +1,84 @@
+<!doctype html>
+  <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>同一个人能完成全部步骤吗？ · 人因工程</title>
+  <meta name="description" content="十人中有九人够得到接收箱，九人能读屏，九人能操作确认键。究竟有几人能独立还书？">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="human-factors" data-lessons="7" data-lesson="5">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index_ZH.html">人因工程</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">模块 5 / 7</button>
+  <div class="dropdown-menu"><a href="module_01_ZH.html"><span class="dd-n">1</span>怎样才算还书成功？<span class="dd-done" data-lesson="1"></span></a><a href="module_02_ZH.html"><span class="dd-n">2</span>异常应该交给谁处理？<span class="dd-done" data-lesson="2"></span></a><a href="module_03_ZH.html"><span class="dd-n">3</span>何时应该弹出警告？<span class="dd-done" data-lesson="3"></span></a><a href="module_04_ZH.html"><span class="dd-n">4</span>读者能判断刚才发生了什么吗？<span class="dd-done" data-lesson="4"></span></a><a href="module_05_ZH.html" class="active"><span class="dd-n">5</span>同一个人能完成全部步骤吗？<span class="dd-done" data-lesson="5"></span></a><a href="module_06_ZH.html"><span class="dd-n">6</span>改版真的有帮助吗？<span class="dd-done" data-lesson="6"></span></a><a href="module_07_ZH.html"><span class="dd-n">7</span>项目：决定还书机能否开放<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_ZH.html">人因工程速查表</a><a href="glossary_ZH.html">人因工程术语表</a><a href="mistakes_ZH.html">人因工程常见错误</a></div></div><a class="lang-switch" href="module_05_EN.html" hreflang="en">English</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">本页内容</div><nav><a href="#intersection"><span class="num">1</span><span class="side-t">三个不同的九</span></a><a href="#alternatives"><span class="num">2</span><span class="side-t">哪些步骤可以绕过？</span></a><a href="#context"><span class="num">3</span><span class="side-t">现场还要测什么？</span></a><a href="#exercises"><span class="num">4</span><span class="side-t">练习</span></a><a href="#quiz"><span class="num">5</span><span class="side-t">自测</span></a></nav>
+  <div class="sidebar-label">参考</div><div class="side-links"><a href="formulas_ZH.html">人因工程速查表</a><a href="glossary_ZH.html">人因工程术语表</a><a href="mistakes_ZH.html">人因工程常见错误</a><a href="human-factors-code.zip">全部 Python 代码（ZIP）</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">人因工程 · 注意、操作与可及性</div>
+  <h1 class="module-title"><span class="title-n">模块 5</span>同一个人能完成全部步骤吗？</h1>
+  <p class="module-lead">十人中有九人够得到接收箱，九人能读屏，九人能操作确认键。究竟有几人能独立还书？</p><div class="hero-chips"><span class="chip chip-time">55 分钟</span><span class="chip chip-needs">开始之前 集合、交集与任务计划</span></div></div><section class="goals"><h2 class="goals-h">在本模块中，你将</h2><ul><li>根据配对观察计算整项任务的覆盖率</li><li>仅有各项合计时给出覆盖率界限</li><li>端到端测试另一条交互路径</li></ul></section>
+  <div class="content"><span class="section-anchor" id="intersection"></span>
+<div class="section-header"><span class="section-num">1</span><h2>三个不同的九</h2></div>
+<p><strong>适配性</strong>考察设计能否满足某个人在特定情境下完成任务的需要。假设十名参与者都在同一条件下尝试全部三个步骤。P1 够不到接收箱，P2 看不清显示屏，P3 无法操作控件。其余七人三步都能做到。各项得分都是 90%，样本中能完成整项任务的比例却是 70%。</p>
+<p>若三步成功者的集合分别为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>R</mi><mo separator="true">,</mo><mi>V</mi><mo separator="true">,</mo><mi>C</mi><mo lspace="0em" rspace="0em"><mtext>，</mtext></mo></mrow><annotation encoding="application/x-tex">R,V,C\mathclose{\text{，}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8778em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.0077em;">R</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.2222em;">V</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.0715em;">C</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">，</span></span></span></span></span></span>能完成三步的人组成 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>R</mi><mo>∩</mo><mi>V</mi><mo>∩</mo><mi>C</mi><mo lspace="0em" rspace="0em"><mtext>。</mtext></mo></mrow><annotation encoding="application/x-tex">R\cap V\cap C\mathclose{\text{。}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0077em;">R</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">∩</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.2222em;">V</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">∩</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0715em;">C</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">。</span></span></span></span></span></span>将各项成功比例相乘需要概率独立性模型。同一个障碍可能影响同一人的多个步骤。可以用试验编号关联各项观察。</p>
+<span class="section-anchor" id="alternatives"></span>
+<div class="section-header"><span class="section-num">2</span><h2>哪些步骤可以绕过？</h2></div>
+<p>带语音反馈的触觉控件可以替代读屏和点按。两条路径都需要使用接收箱。要记录谁真正能用完整的替代操作，包括如何找到并启动这项功能。本练习中 P2、P3 都能做到。P1 也能使用替代控件。</p>
+<div class="box box-compute"><div class="box-label">动手计算<span class="box-title">比较完整路径的并集</span></div>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="people = set(range(1,11))
+reach = people - {1}
+view = people - {2}
+tap = people - {3}
+audio = {1,2,3}
+default = reach &amp; view &amp; tap
+either = default | (reach &amp; audio)
+print(sorted(default))
+print(sorted(people - either))
+assert either == reach &amp; ((view &amp; tap) | audio)">复制</button></div><pre class="pycode-body"><code>people = <span class="py-bi">set</span>(<span class="py-bi">range</span>(<span class="py-num">1</span>,<span class="py-num">11</span>))
+reach = people - {<span class="py-num">1</span>}
+view = people - {<span class="py-num">2</span>}
+tap = people - {<span class="py-num">3</span>}
+audio = {<span class="py-num">1</span>,<span class="py-num">2</span>,<span class="py-num">3</span>}
+default = reach &amp; view &amp; tap
+either = default | (reach &amp; audio)
+<span class="py-bi">print</span>(<span class="py-bi">sorted</span>(default))
+<span class="py-bi">print</span>(<span class="py-bi">sorted</span>(people - either))
+<span class="py-kw">assert</span> either == reach &amp; ((view &amp; tap) | audio)</code></pre></div>
+<div class="pyout"><div class="pyout-bar">输出</div><pre class="pyout-body"><code>[4, 5, 6, 7, 8, 9, 10]
+[1]</code></pre></div>
+<p>若直接和语音操作集合取并集，就会误判 P1 也能完成任务。画流程图时应将共用的交书步骤放在控件选择之外。可另设交书位置或提供人工接收，并分别统计独立完成和协助完成。</p>
+</div>
+<span class="section-anchor" id="context"></span>
+<div class="section-header"><span class="section-num">3</span><h2>现场还要测什么？</h2></div>
+<p>空手能碰到接收箱，抱着几本书时却可能不方便。应让参与者携带有代表性的物品，连续测试走近、伸手、接收反馈和离开。还要检查旁人能否听见语音播报的书名，并提供和测试保护隐私的方案。十人试验可以发现障碍，却不能据此确定整个社区的覆盖率。</p>
+<span class="section-anchor" id="exercises"></span>
+<div class="section-header"><span class="section-num">4</span><h2>练习</h2></div>
+<div class="exercise" id="ex-5-1"><div class="ex-label"><span class="ex-num">练习 5.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">计算改善</span></div>
+<p>增加替代途径后，多几人能独立使用还书机？</p>
+<details class="solution"><summary>查看解答<span class="chk" title="课程测试脚本已验证本框中的一项计算">&#10003; 已检验</span></summary><div class="details-body">
+<p>P2 和 P3，总数从七人升至九人，样本中提高了 20 个百分点。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-5-2"><div class="ex-label"><span class="ex-num">练习 5.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">丢失试验编号</span></div>
+<p>只知道三项各有九人成功，求原任务成功人数的紧确上下界。</p>
+<details class="solution"><summary>查看解答</summary><div class="details-body">
+<p>至少一步失败的人最多三人，所以成功者最少七人。至少有一人失败，所以成功者最多九人。三人分别失败一次得到七人，同一人三步全失败得到九人。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-5-3"><div class="ex-label"><span class="ex-num">练习 5.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">公平测试替代途径</span></div>
+<p>观察员每次都事先开启语音。结论的哪一部分缺乏依据？</p>
+<details class="solution"><summary>查看解答</summary><div class="details-body">
+<p>尚未测试独立发现及启用功能的能力。应从正常待机状态开始，记录读者能否在没有提示的情况下找到并启动该选项。</p>
+</div></details>
+</div>
+<span class="section-anchor" id="quiz"></span>
+<div class="section-header"><span class="section-num">5</span><h2>自测</h2></div>
+<div class="quiz" data-n="3">
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">1</span><div>必经步骤用什么运算组合？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">并集</button></li><li><button type="button" class="quiz-opt" data-i="1">百分比相加</button></li><li><button type="button" class="quiz-opt" data-i="2">交集</button></li></ol><div class="quiz-expl" hidden>同一个参与者必须全部完成。</div></div>
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">2</span><div>两条路径都需要什么？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">读屏</button></li><li><button type="button" class="quiz-opt" data-i="1">够到接收箱</button></li><li><button type="button" class="quiz-opt" data-i="2">点按屏幕</button></li></ol><div class="quiz-expl" hidden>新路径改变了操作控件。</div></div>
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">3</span><div>改动后样本中的独立完成人数是多少？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">十人中九人</button></li><li><button type="button" class="quiz-opt" data-i="1">全部十人</button></li><li><button type="button" class="quiz-opt" data-i="2">十人中七人</button></li></ol><div class="quiz-expl" hidden>P1 仍够不到接收箱。</div></div>
+<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">重新作答</button></div></div>
+</div><section class="done-box" data-lesson="5"><div class="done-q">学完这个模块了吗？</div><button type="button" class="done-btn" data-yes="已完成" data-no="标记为已完成" data-undo="标记为未完成">标记为已完成</button><div class="done-progress" data-label="已完成 {d} / {n} 个模块"></div></section><nav class="module-nav"><a class="mnav prev" href="module_04_ZH.html"><span class="mnav-label">上一模块</span><span class="mnav-title">读者能判断刚才发生了什么吗？</span></a>
+  <a class="mnav next" href="module_06_ZH.html"><span class="mnav-label">下一模块</span><span class="mnav-title">改版真的有帮助吗？</span></a></nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">教程</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

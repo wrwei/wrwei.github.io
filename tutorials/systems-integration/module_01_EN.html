@@ -1,0 +1,119 @@
+<!doctype html>
+  <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Which promise did the board keep? · Integration, Verification and Validation</title>
+  <meta name="description" content="A caption appears in 240 milliseconds. Two poets have the same initials. Has the audience learnt who spoke?">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="systems-integration" data-lessons="7" data-lesson="1">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index.html">Integration, Verification and Validation</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">Module 1 of 7</button>
+  <div class="dropdown-menu"><a href="module_01_EN.html" class="active"><span class="dd-n">1</span>Which promise did the board keep?<span class="dd-done" data-lesson="1"></span></a><a href="module_02_EN.html"><span class="dd-n">2</span>In what order should parts meet?<span class="dd-done" data-lesson="2"></span></a><a href="module_03_EN.html"><span class="dd-n">3</span>A test that can fail for the right reason<span class="dd-done" data-lesson="3"></span></a><a href="module_04_EN.html"><span class="dd-n">4</span>Is 296 milliseconds fast enough?<span class="dd-done" data-lesson="4"></span></a><a href="module_05_EN.html"><span class="dd-n">5</span>Who really understood the label?<span class="dd-done" data-lesson="5"></span></a><a href="module_06_EN.html"><span class="dd-n">6</span>Which results survive a change?<span class="dd-done" data-lesson="6"></span></a><a href="module_07_EN.html"><span class="dd-n">7</span>Project — recommend a rehearsal build<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_EN.html">Integration and review sheet</a><a href="glossary_EN.html">Integration glossary</a><a href="mistakes_EN.html">Common mistakes in integration reviews</a></div></div><a class="lang-switch" href="module_01_ZH.html" hreflang="zh-CN">中文</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">On this page</div><nav><a href="#purpose"><span class="num">1</span><span class="side-t">Begin with a seat in the audience</span></a><a href="#plan"><span class="num">2</span><span class="side-t">Decide what would count</span></a><a href="#gaps"><span class="num">3</span><span class="side-t">Audit the plan</span></a><a href="#exercises"><span class="num">4</span><span class="side-t">Exercises</span></a><a href="#quiz"><span class="num">5</span><span class="side-t">Check yourself</span></a></nav>
+  <div class="sidebar-label">Reference</div><div class="side-links"><a href="formulas_EN.html">Integration and review sheet</a><a href="glossary_EN.html">Integration glossary</a><a href="mistakes_EN.html">Common mistakes in integration reviews</a><a href="systems-integration-code.zip">Python examples (ZIP)</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">Integration, Verification and Validation · Claims and interfaces</div>
+  <h1 class="module-title"><span class="title-n">Module 1</span>Which promise did the board keep?</h1>
+  <p class="module-lead">A caption appears in 240 milliseconds. Two poets have the same initials. Has the audience learnt who spoke?</p><div class="hero-chips"><span class="chip chip-time">45 min</span><span class="chip chip-needs">You need Basic requirements and Python dictionaries</span></div></div><section class="goals"><h2 class="goals-h">In this module you will</h2><ul><li>Separate product verification from validation in use</li><li>Choose an observation for each claim</li><li>Trace a planned check back to its purpose</li></ul></section>
+  <div class="content"><span class="section-anchor" id="purpose"></span>
+<div class="section-header"><span class="section-num">1</span><h2>Begin with a seat in the audience</h2></div>
+<p>A poetry club projects the current line and the speaker’s initials. A volunteer taps a cue on a desk. A relay looks up the line, then a board paints it. The boundary includes these three elements and the club’s script file. The audience and the spoken performance sit outside it. A test beginning at the tap cannot measure whether the volunteer followed the poet on time.</p>
+<p><strong>Verification</strong> asks whether this product satisfies specified requirements. <strong>Validation</strong> asks whether it meets stakeholder needs in its intended use. These questions can share a rehearsal. Record a frame and a listener’s answer separately. A photograph of the correct initials can support the first judgement even when the listener guesses the wrong name. See <a href="https://www.nasa.gov/reference/5-0-product-realization/" target="_blank" rel="noopener">NASA’s account of product realisation</a> for the distinction.</p>
+<span class="section-anchor" id="plan"></span>
+<div class="section-header"><span class="section-num">2</span><h2>Decide what would count</h2></div>
+<p>For tonight’s rehearsal use a loaded script, one cue at a time and five seconds between taps. Give each requirement a stable identifier. Reserve U1 for a need. Before seeing results, write down the method and the record to keep.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Criterion</th>
+<th>Planned evidence</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>R1</td>
+<td>Correct line fully visible within 300 ms of tap, inclusive</td>
+<td>T1 timed recording</td>
+</tr>
+<tr>
+<td>R2</td>
+<td>A repeated delivery of the current cue adds no line</td>
+<td>T2 replay and count</td>
+</tr>
+<tr>
+<td>R3</td>
+<td>Visible initials match the script</td>
+<td>I3 inspect captured frames against script</td>
+</tr>
+<tr>
+<td>U1</td>
+<td>A first-time visitor can identify the speaker before the next tap</td>
+<td>V1 observed task with unfamiliar pairs</td>
+</tr>
+</tbody>
+</table></div>
+<p>A <strong>traceability matrix</strong> connects claims to methods, procedures and ultimately results. A demonstration can show the volunteer how to advance a line. A timing test adds a calibrated observation. Analysis might combine proven delay bounds. Choose the method for what it can distinguish.</p>
+<span class="section-anchor" id="gaps"></span>
+<div class="section-header"><span class="section-num">3</span><h2>Audit the plan</h2></div>
+<div class="box box-compute"><div class="box-label">Compute it<span class="box-title">Find missing and unexplained links</span></div>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="claims = {'R1', 'R2', 'R3', 'U1'}
+plan = {'T1': {'R1'}, 'T2': {'R2'}, 'I3': {'R3'}, 'I4': {'R4'}}
+
+def audit():
+    linked = set().union(*plan.values())
+    return sorted(claims - linked), sorted(linked - claims)
+
+print(audit())
+plan['V1'] = {'U1'}
+del plan['I4']
+print(audit())
+assert audit() == ([], [])">Copy</button></div><pre class="pycode-body"><code>claims = {<span class="py-str">'R1'</span>, <span class="py-str">'R2'</span>, <span class="py-str">'R3'</span>, <span class="py-str">'U1'</span>}
+plan = {<span class="py-str">'T1'</span>: {<span class="py-str">'R1'</span>}, <span class="py-str">'T2'</span>: {<span class="py-str">'R2'</span>}, <span class="py-str">'I3'</span>: {<span class="py-str">'R3'</span>}, <span class="py-str">'I4'</span>: {<span class="py-str">'R4'</span>}}
+
+<span class="py-kw">def</span> <span class="py-def">audit</span>():
+    linked = <span class="py-bi">set</span>().<span class="py-fn">union</span>(*plan.<span class="py-fn">values</span>())
+    <span class="py-kw">return</span> <span class="py-bi">sorted</span>(claims - linked), <span class="py-bi">sorted</span>(linked - claims)
+
+<span class="py-bi">print</span>(<span class="py-fn">audit</span>())
+plan[<span class="py-str">'V1'</span>] = {<span class="py-str">'U1'</span>}
+<span class="py-kw">del</span> plan[<span class="py-str">'I4'</span>]
+<span class="py-bi">print</span>(<span class="py-fn">audit</span>())
+<span class="py-kw">assert</span> <span class="py-fn">audit</span>() == ([], [])</code></pre></div>
+<div class="pyout"><div class="pyout-bar">Output</div><pre class="pyout-body"><code>(['U1'], ['R4'])
+([], [])</code></pre></div>
+<p>The first draft omits visitors and cites a retired colour requirement R4. Check the change history before dropping I4. The second draft links all claims but contains no results. Add run ID, build, inputs, observations and reviewer verdict as evidence arrives.</p>
+</div>
+<span class="section-anchor" id="exercises"></span>
+<div class="section-header"><span class="section-num">4</span><h2>Exercises</h2></div>
+<div class="exercise" id="ex-1-1"><div class="ex-label"><span class="ex-num">Exercise 1.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">A clock starts late</span></div>
+<p>A tap occurs 600 ms after the voice starts. The correct caption appears 240 ms after the tap. Judge R1 and find the delay from speech.</p>
+<details class="solution"><summary>Show solution<span class="chk" title="The course test script verified a calculation in this box">&#10003; Checked</span></summary><div class="details-body">
+<p>R1 passes on this cue. The audience waits <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>600</mn><mo>+</mo><mn>240</mn><mo>=</mo><mn>840</mn></mrow><annotation encoding="application/x-tex">600+240=840</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">600</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">240</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">840</span></span></span></span> ms. That interval includes the volunteer and needs its own criterion.</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-1-2"><div class="ex-label"><span class="ex-num">Exercise 1.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">Two claims per run</span></div>
+<p>Can T1 also support R3? Specify the extra record.</p>
+<details class="solution"><summary>Show solution</summary><div class="details-body">
+<p>Yes, if the frame includes legible initials. Retain the cue ID and independent script revision so a reviewer can compare the visible label with the expected one. A duration alone cannot serve.</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-1-3"><div class="ex-label"><span class="ex-num">Exercise 1.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">A misleading pass</span></div>
+<p>Give a counterexample to the claim that R1–R3 imply U1. Propose a change and name affected evidence.</p>
+<details class="solution"><summary>Show solution</summary><div class="details-body">
+<p>Sam Lee and Sue Lin both appear as SL. Even timely, correct, unique captions can be ambiguous. Trial unique stage names, revise R3 and its inspection, and repeat timing and visitor trials because more text may wrap.</p>
+</div></details>
+</div>
+<span class="section-anchor" id="quiz"></span>
+<div class="section-header"><span class="section-num">5</span><h2>Check yourself</h2></div>
+<div class="quiz" data-n="3">
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">1</span><div>Which evidence most directly addresses U1?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">A trace link</button></li><li><button type="button" class="quiz-opt" data-i="1">A visitor’s timed identification</button></li><li><button type="button" class="quiz-opt" data-i="2">An initials lookup</button></li></ol><div class="quiz-expl" hidden>The task outcome includes the audience.</div></div>
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">2</span><div>A duplicate arrives. Which check applies?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">T1</button></li><li><button type="button" class="quiz-opt" data-i="1">V1</button></li><li><button type="button" class="quiz-opt" data-i="2">T2</button></li></ol><div class="quiz-expl" hidden>Count extra lines after replay.</div></div>
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">3</span><div>What does the second audit establish?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">Every claim has a planned link</button></li><li><button type="button" class="quiz-opt" data-i="1">The build passed</button></li><li><button type="button" class="quiz-opt" data-i="2">Visitors saw the board</button></li></ol><div class="quiz-expl" hidden>No test has run in this audit.</div></div>
+<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">Try again</button></div></div>
+</div><section class="done-box" data-lesson="1"><div class="done-q">Finished this module?</div><button type="button" class="done-btn" data-yes="Done" data-no="Mark as done" data-undo="Mark as not done">Mark as done</button><div class="done-progress" data-label="{d} of {n} modules done"></div></section><nav class="module-nav"><a class="mnav prev" href="index.html"><span class="mnav-label">All modules</span><span class="mnav-title">Integration, Verification and Validation</span></a>
+  <a class="mnav next" href="module_02_EN.html"><span class="mnav-label">Next</span><span class="mnav-title">In what order should parts meet?</span></a></nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">Tutorials</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

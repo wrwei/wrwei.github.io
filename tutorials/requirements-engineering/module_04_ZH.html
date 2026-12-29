@@ -1,0 +1,109 @@
+<!doctype html>
+  <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>允许多少次响应超时？ · 需求工程</title>
+  <meta name="description" content="十九次及时响应加一次无响应，如果观察员删掉后者，报告就会显示满分。建立保留每次尝试的批次判据。">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"><link rel="stylesheet" href="assets/experiments.css"></head>
+  <body data-series="requirements-engineering" data-lessons="7" data-lesson="4">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index_ZH.html">需求工程</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">模块 4 / 7</button>
+  <div class="dropdown-menu"><a href="module_01_ZH.html"><span class="dd-n">1</span>谁参与决定领取方式？<span class="dd-done" data-lesson="1"></span></a><a href="module_02_ZH.html"><span class="dd-n">2</span>柜位没有反应时怎么办？<span class="dd-done" data-lesson="2"></span></a><a href="module_03_ZH.html"><span class="dd-n">3</span>一次写清一项可检验的义务<span class="dd-done" data-lesson="3"></span></a><a href="module_04_ZH.html" class="active"><span class="dd-n">4</span>允许多少次响应超时？<span class="dd-done" data-lesson="4"></span></a><a href="module_05_ZH.html"><span class="dd-n">5</span>测试能发现错误放行吗？<span class="dd-done" data-lesson="5"></span></a><a href="module_06_ZH.html"><span class="dd-n">6</span>变更后哪些证据会失效？<span class="dd-done" data-lesson="6"></span></a><a href="module_07_ZH.html"><span class="dd-n">7</span>项目实战——主持验收评审<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_ZH.html">需求评审速查表</a><a href="glossary_ZH.html">需求工程术语表</a><a href="mistakes_ZH.html">需求工程中的常见错误</a></div></div><a class="lang-switch" href="module_04_EN.html" hreflang="en">English</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">本页内容</div><nav><a href="#population"><span class="num">1</span><span class="side-t">固定批次</span></a><a href="#count"><span class="num">2</span><span class="side-t">正确处理取整方向</span></a><a href="#scope"><span class="num">3</span><span class="side-t">谨慎解释通过结论</span></a><a href="#exercises"><span class="num">4</span><span class="side-t">练习</span></a><a href="#quiz"><span class="num">5</span><span class="side-t">自测</span></a></nav>
+  <div class="sidebar-label">参考</div><div class="side-links"><a href="formulas_ZH.html">需求评审速查表</a><a href="glossary_ZH.html">需求工程术语表</a><a href="mistakes_ZH.html">需求工程中的常见错误</a><a href="requirements-engineering-code.zip">全部 Python 代码（ZIP）</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">需求工程 · 从需要到证据</div>
+  <h1 class="module-title"><span class="title-n">模块 4</span>允许多少次响应超时？</h1>
+  <p class="module-lead">十九次及时响应加一次无响应，如果观察员删掉后者，报告就会显示满分。建立保留每次尝试的批次判据。</p><div class="hero-chips"><span class="chip chip-time">55 分钟</span><span class="chip chip-needs">开始之前 R1 的计时定义与百分数</span></div></div><section class="goals"><h2 class="goals-h">在本模块中，你将</h2><ul><li>把比例转化为整数门槛</li><li>区分无响应与证据缺失</li><li>说明有限验收批次可以证明什么</li></ul></section>
+  <div class="content"><span class="section-anchor" id="population"></span>
+<div class="section-header"><span class="section-num">1</span><h2>固定批次</h2></div>
+<p>试验前发出二十个不同的预约编号。在一台有人值守的终端上按约定顺序逐一回放，每次都从相同的空闲条件开始。用与读卡器同步的连续屏幕录像观察每次尝试至少 5,000 毫秒。把从登记时起不超过 2,000 毫秒出现的首个有效指引定义为及时。观察期内确认没有响应算失败。录像设备损坏意味着证据不完整，在测试团队解决之前不能下结论。</p>
+<span class="section-anchor" id="count"></span>
+<div class="section-header"><span class="section-num">2</span><h2>正确处理取整方向</h2></div>
+<p>对于约定比例 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi></mrow><annotation encoding="application/x-tex">p</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">p</span></span></span></span> 和正整数次尝试 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo lspace="0em" rspace="0em"><mtext>，</mtext></mo></mrow><annotation encoding="application/x-tex">n\mathclose{\text{，}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal">n</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">，</span></span></span></span></span></span>成功数 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi></mrow><annotation encoding="application/x-tex">k</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal" style="margin-right:0.0315em;">k</span></span></span></span> 必须满足 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mi mathvariant="normal">/</mi><mi>n</mi><mo>≥</mo><mi>p</mi><mo lspace="0em" rspace="0em"><mtext>。</mtext></mo></mrow><annotation encoding="application/x-tex">k/n\ge p\mathclose{\text{。}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.0315em;">k</span><span class="mord">/</span><span class="mord mathnormal">n</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≥</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.8778em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">p</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">。</span></span></span></span></span></span>允许的最小整数是 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">⌈</mo><mi>p</mi><mi>n</mi><mo stretchy="false">⌉</mo><mo lspace="0em" rspace="0em"><mtext>。</mtext></mo></mrow><annotation encoding="application/x-tex">\lceil pn\rceil\mathclose{\text{。}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">⌈</span><span class="mord mathnormal">p</span><span class="mord mathnormal">n</span><span class="mclose">⌉</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">。</span></span></span></span></span></span>比例为 95% 时，二十次要有十九次成功，二十一次则要有二十次成功。后者只是假设推算。R1 把实际批次定为二十次。</p>
+<div class="box box-compute"><div class="box-label">动手计算<span class="box-title">区分迟到、无响应与未观察的尝试</span></div>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="def assess(readings, limit=2000):
+    if set(readings) != set(range(1, 21)):
+        return 'incomplete'
+    if any(v is not None and (type(v) is not int or v &lt; 0)
+           for v in readings.values()):
+        return 'invalid'
+    times = sorted(float('inf') if v is None else v
+                   for v in readings.values())
+    rank = (95*len(times) + 99)//100
+    count = sum(v &lt;= limit for v in times)
+    assert (times[rank-1] &lt;= limit) == (count &gt;= rank)
+    return count, times[rank-1], count &gt;= rank
+
+batch = {i: 900 for i in range(1, 19)}
+batch[19] = 2000
+batch[20] = None
+print(assess(batch))
+batch[19] += 1
+print(assess(batch))
+del batch[20]
+print(assess(batch))">复制</button></div><pre class="pycode-body"><code><span class="py-kw">def</span> <span class="py-def">assess</span>(readings, limit=<span class="py-num">2000</span>):
+    <span class="py-kw">if</span> <span class="py-bi">set</span>(readings) != <span class="py-bi">set</span>(<span class="py-bi">range</span>(<span class="py-num">1</span>, <span class="py-num">21</span>)):
+        <span class="py-kw">return</span> <span class="py-str">'incomplete'</span>
+    <span class="py-kw">if</span> <span class="py-bi">any</span>(v <span class="py-kw">is</span> <span class="py-kw">not</span> <span class="py-kw">None</span> <span class="py-kw">and</span> (<span class="py-bi">type</span>(v) <span class="py-kw">is</span> <span class="py-kw">not</span> int <span class="py-kw">or</span> v &lt; <span class="py-num">0</span>)
+           <span class="py-kw">for</span> v <span class="py-kw">in</span> readings.<span class="py-fn">values</span>()):
+        <span class="py-kw">return</span> <span class="py-str">'invalid'</span>
+    times = <span class="py-bi">sorted</span>(<span class="py-bi">float</span>(<span class="py-str">'inf'</span>) <span class="py-kw">if</span> v <span class="py-kw">is</span> <span class="py-kw">None</span> <span class="py-kw">else</span> v
+                   <span class="py-kw">for</span> v <span class="py-kw">in</span> readings.<span class="py-fn">values</span>())
+    rank = (<span class="py-num">95</span>*<span class="py-bi">len</span>(times) + <span class="py-num">99</span>)//<span class="py-num">100</span>
+    count = <span class="py-bi">sum</span>(v &lt;= limit <span class="py-kw">for</span> v <span class="py-kw">in</span> times)
+    <span class="py-kw">assert</span> (times[rank-<span class="py-num">1</span>] &lt;= limit) == (count &gt;= rank)
+    <span class="py-kw">return</span> count, times[rank-<span class="py-num">1</span>], count &gt;= rank
+
+batch = {i: <span class="py-num">900</span> <span class="py-kw">for</span> i <span class="py-kw">in</span> <span class="py-bi">range</span>(<span class="py-num">1</span>, <span class="py-num">19</span>)}
+batch[<span class="py-num">19</span>] = <span class="py-num">2000</span>
+batch[<span class="py-num">20</span>] = <span class="py-kw">None</span>
+<span class="py-bi">print</span>(<span class="py-fn">assess</span>(batch))
+batch[<span class="py-num">19</span>] += <span class="py-num">1</span>
+<span class="py-bi">print</span>(<span class="py-fn">assess</span>(batch))
+<span class="py-kw">del</span> batch[<span class="py-num">20</span>]
+<span class="py-bi">print</span>(<span class="py-fn">assess</span>(batch))</code></pre></div>
+<div class="pyout"><div class="pyout-bar">输出</div><pre class="pyout-body"><code>(19, 2000, True)
+(18, 2001, False)
+incomplete</code></pre></div>
+<p>这里 <code>None</code> 表示经观察确认的无响应，在排序表中用无穷大表示。缺少编号则表示证据缺失。按向上取整的秩定义，第 95 百分位数是从一开始数第十九小的时间。将它与限值比较，结论与计数法相同。在观测值之间插值会得到另一种统计量。</p>
+</div>
+<div class="widget-wrap"><div class="widget-label">动手试试</div><div class="widget" data-widget="batch-rule"></div><div class="widget-caption">
+<p>从 20 次试验、一次失败、95% 开始。保持失败次数不变，改为 19 次。找出在这个目标下首次允许两次失败的批次大小。</p>
+</div></div>
+<span class="section-anchor" id="scope"></span>
+<div class="section-header"><span class="section-num">3</span><h2>谨慎解释通过结论</h2></div>
+<p>通过表示在给定负载下满足约定的有限测试。不能由此保证未来高峰时段有 95% 的成功率。若要回答总体成功概率的问题，还需设计抽样方式，说明相关性假设并计算不确定性。也要检查最慢的一次。若无其他需求，R1 允许一次尝试无限期等待。</p>
+<span class="section-anchor" id="exercises"></span>
+<div class="section-header"><span class="section-num">4</span><h2>练习</h2></div>
+<div class="exercise" id="ex-4-1"><div class="ex-label"><span class="ex-num">练习 4.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">十九次试验</span></div>
+<p>十九次试验中，95% 的目标允许几次失败？</p>
+<details class="solution"><summary>查看解答<span class="chk" title="课程测试脚本已验证本框中的一项计算">&#10003; 已检验</span></summary><div class="details-body">
+<p>乘积为 18.05。向上取整需十九次成功，因此不允许失败。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-4-2"><div class="ex-label"><span class="ex-num">练习 4.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">容易误导的平均值</span></div>
+<p>十八次为 500 毫秒，两次为 4,000 毫秒。计算均值及 R1 的结论。</p>
+<details class="solution"><summary>查看解答<span class="chk" title="课程测试脚本已验证本框中的一项计算">&#10003; 已检验</span></summary><div class="details-body">
+<p>均值为 850 毫秒。排序后第十九个观测值为 4,000 毫秒。只有十八次及时，因此均值虽小，批次仍不通过。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-4-3"><div class="ex-label"><span class="ex-num">练习 4.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">合并后掩盖的失败</span></div>
+<p>前二十次有十八次及时，后二十次全部及时。合并统计能保留原需求吗？</p>
+<details class="solution"><summary>查看解答<span class="chk" title="课程测试脚本已验证本框中的一项计算">&#10003; 已检验</span></summary><div class="details-body">
+<p>合并后是四十次中三十八次及时，达到 95%。第一批仍然失败。“每个”要求对每个约定批次分别判断。保留批次编号与各自结论。</p>
+</div></details>
+</div>
+<span class="section-anchor" id="quiz"></span>
+<div class="section-header"><span class="section-num">5</span><h2>自测</h2></div>
+<div class="quiz" data-n="3">
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">1</span><div>录像证实的无响应应如何处理？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">删除这次试验</button></li><li><button type="button" class="quiz-opt" data-i="1">算一次失败</button></li><li><button type="button" class="quiz-opt" data-i="2">记为零用时</button></li></ol><div class="quiz-expl" hidden>观察证实未及时给出指引。</div></div>
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">2</span><div>什么情况会阻碍依据证据下结论？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">缺少录像</button></li><li><button type="button" class="quiz-opt" data-i="1">2,000 毫秒时响应</button></li><li><button type="button" class="quiz-opt" data-i="2">录像显示响应迟到</button></li></ol><div class="quiz-expl" hidden>缺少录像时结果未知。</div></div>
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">3</span><div>通过批次测试能说明什么？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">保证未来每位学生都成功</button></li><li><button type="button" class="quiz-opt" data-i="1">平均时延上限</button></li><li><button type="button" class="quiz-opt" data-i="2">约定批次符合要求</button></li></ol><div class="quiz-expl" hidden>更广的主张需要更广的取证计划。</div></div>
+<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">重新作答</button></div></div>
+</div><section class="done-box" data-lesson="4"><div class="done-q">学完这个模块了吗？</div><button type="button" class="done-btn" data-yes="已完成" data-no="标记为已完成" data-undo="标记为未完成">标记为已完成</button><div class="done-progress" data-label="已完成 {d} / {n} 个模块"></div></section><nav class="module-nav"><a class="mnav prev" href="module_03_ZH.html"><span class="mnav-label">上一模块</span><span class="mnav-title">一次写清一项可检验的义务</span></a>
+  <a class="mnav next" href="module_05_ZH.html"><span class="mnav-label">下一模块</span><span class="mnav-title">测试能发现错误放行吗？</span></a></nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">教程</a></p></footer>
+  <script src="assets/widgets.js" defer></script><script src="assets/tutorial.js" defer></script>
+  </body></html>

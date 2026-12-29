@@ -1,0 +1,122 @@
+<!doctype html>
+  <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>保障术语表 · 运行与全生命周期保障</title>
+  <meta name="description" content="比较方案前先说明服务内容和计时口径。">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="lifecycle-support" data-lessons="7" class="reference">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index_ZH.html">运行与全生命周期保障</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">参考</button>
+  <div class="dropdown-menu"><a href="module_01_ZH.html"><span class="dd-n">1</span>博物馆能接管这批设备吗？<span class="dd-done" data-lesson="1"></span></a><a href="module_02_ZH.html"><span class="dd-n">2</span>高可用度会掩盖未满足的需求吗？<span class="dd-done" data-lesson="2"></span></a><a href="module_03_ZH.html"><span class="dd-n">3</span>仓库该备多少件备件？<span class="dd-done" data-lesson="3"></span></a><a href="module_04_ZH.html"><span class="dd-n">4</span>修理只需两小时，为什么等了一整天？<span class="dd-done" data-lesson="4"></span></a><a href="module_05_ZH.html"><span class="dd-n">5</span>按龄更换还是等到故障？<span class="dd-done" data-lesson="5"></span></a><a href="module_06_ZH.html"><span class="dd-n">6</span>何时可以让旧播放器退役？<span class="dd-done" data-lesson="6"></span></a><a href="module_07_ZH.html"><span class="dd-n">7</span>项目：保障展览持续开放<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_ZH.html">运行与保障速查表</a><a href="glossary_ZH.html">保障术语表</a><a href="mistakes_ZH.html">保障计划容易出错的地方</a></div></div><a class="lang-switch" href="glossary_EN.html" hreflang="en">English</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">本页内容</div><nav><a href="#fleet"><span class="num">1</span><span class="side-t">运行记录</span></a><a href="#depot"><span class="num">2</span><span class="side-t">供应与维修</span></a><a href="#end"><span class="num">3</span><span class="side-t">更新与退役</span></a></nav>
+  <div class="sidebar-label">参考</div><div class="side-links"><a href="formulas_ZH.html">运行与保障速查表</a><a href="glossary_ZH.html">保障术语表</a><a href="mistakes_ZH.html">保障计划容易出错的地方</a><a href="lifecycle-support-code.zip">全部 Python 代码（ZIP）</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">运行与全生命周期保障 · 参考</div>
+  <h1 class="module-title">保障术语表</h1>
+  <p class="module-lead">比较方案前先说明服务内容和计时口径。</p></div>
+  <div class="content"><span class="section-anchor" id="fleet"></span>
+<div class="section-header"><span class="section-num">1</span><h2>运行记录</h2></div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>English</th>
+<th>中文</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Handover</td>
+<td>移交</td>
+<td>有就绪证据支撑的责任转移。</td>
+</tr>
+<tr>
+<td>Configuration</td>
+<td>配置</td>
+<td>设备及其安装版本的明确组合。</td>
+</tr>
+<tr>
+<td>Availability</td>
+<td>可用度</td>
+<td>本课指可用台时占计划台时的比率。</td>
+</tr>
+<tr>
+<td>Fulfilment</td>
+<td>需求满足率</td>
+<td>得到服务的请求所占比例。</td>
+</tr>
+</tbody>
+</table></div>
+<span class="section-anchor" id="depot"></span>
+<div class="section-header"><span class="section-num">2</span><h2>供应与维修</h2></div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>English</th>
+<th>中文</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Lead time</td>
+<td>提前期</td>
+<td>从下单到到货可用的时间。</td>
+</tr>
+<tr>
+<td>Cycle service level</td>
+<td>周期服务水平</td>
+<td>整个补货间隔内不缺货的概率。</td>
+</tr>
+<tr>
+<td>Shortfall</td>
+<td>缺口</td>
+<td>需求超出实际服务的数量。</td>
+</tr>
+<tr>
+<td>Turnaround time</td>
+<td>周转时间</td>
+<td>从撤出服务到再次可借用的时间。</td>
+</tr>
+</tbody>
+</table></div>
+<span class="section-anchor" id="end"></span>
+<div class="section-header"><span class="section-num">3</span><h2>更新与退役</h2></div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>English</th>
+<th>中文</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Age replacement</td>
+<td>按龄更换</td>
+<td>在失效和达到设定月龄两者中先发生时更换。</td>
+</tr>
+<tr>
+<td>Obsolescence</td>
+<td>淘汰风险</td>
+<td>仍在使用的部件或技术失去供应或支持。</td>
+</tr>
+<tr>
+<td>Migration</td>
+<td>迁移</td>
+<td>将运行能力转至替代设备。</td>
+</tr>
+<tr>
+<td>Retirement</td>
+<td>退役</td>
+<td>有序退出运行并完成保障义务。</td>
+</tr>
+</tbody>
+</table></div>
+</div><nav class="module-nav"><a class="mnav prev" href="index_ZH.html"><span class="mnav-label">全部模块</span><span class="mnav-title">运行与全生命周期保障</span></a>
+  </nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">教程</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

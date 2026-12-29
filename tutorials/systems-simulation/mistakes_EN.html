@@ -1,0 +1,33 @@
+<!doctype html>
+  <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Common simulation mistakes · Modelling and Simulation</title>
+  <meta name="description" content="Find the first event where two plausible results diverge.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="systems-simulation" data-lessons="7" class="reference">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index.html">Modelling and Simulation</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">Reference</button>
+  <div class="dropdown-menu"><a href="module_01_EN.html"><span class="dd-n">1</span>What should one run represent?<span class="dd-done" data-lesson="1"></span></a><a href="module_02_EN.html"><span class="dd-n">2</span>Stock, flow and the clock step<span class="dd-done" data-lesson="2"></span></a><a href="module_03_EN.html"><span class="dd-n">3</span>An event calendar for a small room<span class="dd-done" data-lesson="3"></span></a><a href="module_04_EN.html"><span class="dd-n">4</span>Verify a queue two ways<span class="dd-done" data-lesson="4"></span></a><a href="module_05_EN.html"><span class="dd-n">5</span>Calibrate on one class and validate on another<span class="dd-done" data-lesson="5"></span></a><a href="module_06_EN.html"><span class="dd-n">6</span>Compare crews on matched classes<span class="dd-done" data-lesson="6"></span></a><a href="module_07_EN.html"><span class="dd-n">7</span>Project — plan a return window<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_EN.html">Simulation reference sheet</a><a href="glossary_EN.html">Simulation glossary</a><a href="mistakes_EN.html">Common simulation mistakes</a></div></div><a class="lang-switch" href="mistakes_ZH.html" hreflang="zh-CN">中文</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">On this page</div><nav><a href="#clock"><span class="num">1</span><span class="side-t">Diagnose the clock</span></a><a href="#data"><span class="num">2</span><span class="side-t">Diagnose the evidence</span></a></nav>
+  <div class="sidebar-label">Reference</div><div class="side-links"><a href="formulas_EN.html">Simulation reference sheet</a><a href="glossary_EN.html">Simulation glossary</a><a href="mistakes_EN.html">Common simulation mistakes</a><a href="systems-simulation-code.zip">Python examples (ZIP)</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">Modelling and Simulation · Reference</div>
+  <h1 class="module-title">Common simulation mistakes</h1>
+  <p class="module-lead">Find the first event where two plausible results diverge.</p></div>
+  <div class="content"><span class="section-anchor" id="clock"></span>
+<div class="section-header"><span class="section-num">1</span><h2>Diagnose the clock</h2></div>
+<p><strong>The room empties before the last inspection.</strong> Check whether capacity counts the job in service. A service start moves a student within the room. Only departure frees a place.</p>
+<p><strong>Events balance but turnover looks too fast.</strong> Try the <a href="module_02_EN.html#steps">late batch</a>. A coarse step can bring arrivals forward while preserving total work.</p>
+<p><strong>Two runs end with the same count.</strong> Compare IDs at each tied time. Reversing simultaneous arrivals can swap the refused student while leaving every total unchanged.</p>
+<span class="section-anchor" id="data"></span>
+<div class="section-header"><span class="section-num">2</span><h2>Diagnose the evidence</h2></div>
+<p><strong>The average wait fell when we shrank the room.</strong> Compute refusals too. Excluding the people who would have waited longest can make admitted waits look better.</p>
+<p><strong>The model fits every observed class.</strong> Check whether those classes were used for <a href="module_05_EN.html#fit">calibration</a>. Reserve new observations for validation.</p>
+<p><strong>The confidence interval is narrow.</strong> Vary the appointment pattern as well as the seed. A precise estimate for the wrong timetable can still mislead the staffing decision.</p>
+</div><nav class="module-nav"><a class="mnav prev" href="index.html"><span class="mnav-label">All modules</span><span class="mnav-title">Modelling and Simulation</span></a>
+  </nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">Tutorials</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

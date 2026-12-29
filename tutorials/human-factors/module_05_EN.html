@@ -1,0 +1,84 @@
+<!doctype html>
+  <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Can the same person complete every step? · Human Factors Engineering</title>
+  <meta name="description" content="Nine visitors out of ten can reach the tray. Nine can read the screen and nine can use the confirmation control. How many can return a book independently?">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="human-factors" data-lessons="7" data-lesson="5">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index.html">Human Factors Engineering</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">Module 5 of 7</button>
+  <div class="dropdown-menu"><a href="module_01_EN.html"><span class="dd-n">1</span>What counts as a successful return?<span class="dd-done" data-lesson="1"></span></a><a href="module_02_EN.html"><span class="dd-n">2</span>Who should handle an exception?<span class="dd-done" data-lesson="2"></span></a><a href="module_03_EN.html"><span class="dd-n">3</span>When should a warning interrupt?<span class="dd-done" data-lesson="3"></span></a><a href="module_04_EN.html"><span class="dd-n">4</span>Can a visitor tell what happened?<span class="dd-done" data-lesson="4"></span></a><a href="module_05_EN.html" class="active"><span class="dd-n">5</span>Can the same person complete every step?<span class="dd-done" data-lesson="5"></span></a><a href="module_06_EN.html"><span class="dd-n">6</span>Did the redesign help?<span class="dd-done" data-lesson="6"></span></a><a href="module_07_EN.html"><span class="dd-n">7</span>Project — decide whether to open the kiosk<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_EN.html">Human factors reference sheet</a><a href="glossary_EN.html">Human factors glossary</a><a href="mistakes_EN.html">Common human factors mistakes</a></div></div><a class="lang-switch" href="module_05_ZH.html" hreflang="zh-CN">中文</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">On this page</div><nav><a href="#intersection"><span class="num">1</span><span class="side-t">Three different nines</span></a><a href="#alternatives"><span class="num">2</span><span class="side-t">What can be bypassed?</span></a><a href="#context"><span class="num">3</span><span class="side-t">What to test in place</span></a><a href="#exercises"><span class="num">4</span><span class="side-t">Exercises</span></a><a href="#quiz"><span class="num">5</span><span class="side-t">Check yourself</span></a></nav>
+  <div class="sidebar-label">Reference</div><div class="side-links"><a href="formulas_EN.html">Human factors reference sheet</a><a href="glossary_EN.html">Human factors glossary</a><a href="mistakes_EN.html">Common human factors mistakes</a><a href="human-factors-code.zip">Python examples (ZIP)</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">Human Factors Engineering · Attention, action and access</div>
+  <h1 class="module-title"><span class="title-n">Module 5</span>Can the same person complete every step?</h1>
+  <p class="module-lead">Nine visitors out of ten can reach the tray. Nine can read the screen and nine can use the confirmation control. How many can return a book independently?</p><div class="hero-chips"><span class="chip chip-time">55 min</span><span class="chip chip-needs">You need Sets, intersections and the task plan</span></div></div><section class="goals"><h2 class="goals-h">In this module you will</h2><ul><li>Calculate joint task coverage from paired observations</li><li>Bound coverage when only marginal totals remain</li><li>Test an alternative interaction route end to end</li></ul></section>
+  <div class="content"><span class="section-anchor" id="intersection"></span>
+<div class="section-header"><span class="section-num">1</span><h2>Three different nines</h2></div>
+<p>An <strong>accommodation</strong> question asks whether the design fits a person performing a task in a specified context. Suppose ten participants each attempt all three steps under the same conditions. P1 cannot reach the tray, P2 cannot read the display and P3 cannot activate the control. The other seven can do all three. Each component score is 90%, while whole-task capability in this sample is 70%.</p>
+<p>For success sets <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>R</mi><mo separator="true">,</mo><mi>V</mi><mo separator="true">,</mo><mi>C</mi></mrow><annotation encoding="application/x-tex">R,V,C</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8778em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.0077em;">R</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.2222em;">V</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.0715em;">C</span></span></span></span> the people who can do all three form <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>R</mi><mo>∩</mo><mi>V</mi><mo>∩</mo><mi>C</mi><mo lspace="0em" rspace="0em"><mtext>.</mtext></mo></mrow><annotation encoding="application/x-tex">R\cap V\cap C\mathclose{\text{.}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0077em;">R</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">∩</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.2222em;">V</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">∩</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0715em;">C</span><span class="mclose"><span class="mord text"><span class="mord">.</span></span></span></span></span></span> Multiplying separate success fractions assumes a probabilistic independence model. A common obstruction can affect several steps for the same person. Keep observations linked using trial codes.</p>
+<span class="section-anchor" id="alternatives"></span>
+<div class="section-header"><span class="section-num">2</span><h2>What can be bypassed?</h2></div>
+<p>A tactile control with spoken feedback offers an alternative to reading and tapping. Both routes still require the tray. Record who can actually use the whole alternative, including how to discover and start it. In this exercise P2 and P3 can do so. P1 can also use the alternative controls.</p>
+<div class="box box-compute"><div class="box-label">Compute it<span class="box-title">Compare unions of complete routes</span></div>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="people = set(range(1,11))
+reach = people - {1}
+view = people - {2}
+tap = people - {3}
+audio = {1,2,3}
+default = reach &amp; view &amp; tap
+either = default | (reach &amp; audio)
+print(sorted(default))
+print(sorted(people - either))
+assert either == reach &amp; ((view &amp; tap) | audio)">Copy</button></div><pre class="pycode-body"><code>people = <span class="py-bi">set</span>(<span class="py-bi">range</span>(<span class="py-num">1</span>,<span class="py-num">11</span>))
+reach = people - {<span class="py-num">1</span>}
+view = people - {<span class="py-num">2</span>}
+tap = people - {<span class="py-num">3</span>}
+audio = {<span class="py-num">1</span>,<span class="py-num">2</span>,<span class="py-num">3</span>}
+default = reach &amp; view &amp; tap
+either = default | (reach &amp; audio)
+<span class="py-bi">print</span>(<span class="py-bi">sorted</span>(default))
+<span class="py-bi">print</span>(<span class="py-bi">sorted</span>(people - either))
+<span class="py-kw">assert</span> either == reach &amp; ((view &amp; tap) | audio)</code></pre></div>
+<div class="pyout"><div class="pyout-bar">Output</div><pre class="pyout-body"><code>[4, 5, 6, 7, 8, 9, 10]
+[1]</code></pre></div>
+<p>Taking the union with the audio set alone would claim success for P1. Draw the common physical step outside the choice of controls. Offer a second deposit position or a staffed handover, then record independence and assisted completion separately.</p>
+</div>
+<span class="section-anchor" id="context"></span>
+<div class="section-header"><span class="section-num">3</span><h2>What to test in place</h2></div>
+<p>A person who reaches an empty tray may struggle while holding several books. Test the approach, reach, feedback and exit as one sequence with representative loads. Check whether spoken titles can be overheard. Provide a private option and test it too. A ten-person trial can reveal a barrier but cannot establish coverage in a whole community.</p>
+<span class="section-anchor" id="exercises"></span>
+<div class="section-header"><span class="section-num">4</span><h2>Exercises</h2></div>
+<div class="exercise" id="ex-5-1"><div class="ex-label"><span class="ex-num">Exercise 5.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">Count the improvement</span></div>
+<p>How many additional participants can use the kiosk independently with the alternative?</p>
+<details class="solution"><summary>Show solution<span class="chk" title="The course test script verified a calculation in this box">&#10003; Checked</span></summary><div class="details-body">
+<p>P2 and P3, raising the total from seven to nine. That is 20 percentage points in this sample.</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-5-2"><div class="ex-label"><span class="ex-num">Exercise 5.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">Lose the trial codes</span></div>
+<p>With only the three counts of nine, give sharp bounds for the original task.</p>
+<details class="solution"><summary>Show solution</summary><div class="details-body">
+<p>At most three distinct people failed a step, leaving at least seven. At least one failed, leaving at most nine. Distinct failures attain seven. One person failing every step attains nine.</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-5-3"><div class="ex-label"><span class="ex-num">Exercise 5.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">Test the alternative fairly</span></div>
+<p>An observer enabled speech before every trial. Which part of the conclusion is unsupported?</p>
+<details class="solution"><summary>Show solution</summary><div class="details-body">
+<p>Independent discovery and activation remain untested. Start from the normal idle state and record whether visitors find and launch the option without hints.</p>
+</div></details>
+</div>
+<span class="section-anchor" id="quiz"></span>
+<div class="section-header"><span class="section-num">5</span><h2>Check yourself</h2></div>
+<div class="quiz" data-n="3">
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">1</span><div>Which operation combines mandatory steps?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">Union</button></li><li><button type="button" class="quiz-opt" data-i="1">A sum of percentages</button></li><li><button type="button" class="quiz-opt" data-i="2">Intersection</button></li></ol><div class="quiz-expl" hidden>The same participant must complete them all.</div></div>
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">2</span><div>What remains common to the two routes?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">Reading the display</button></li><li><button type="button" class="quiz-opt" data-i="1">Reaching the tray</button></li><li><button type="button" class="quiz-opt" data-i="2">Tapping the screen</button></li></ol><div class="quiz-expl" hidden>The new route changes the controls.</div></div>
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">3</span><div>Which figure describes observed independent completion after the change?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">Nine out of ten</button></li><li><button type="button" class="quiz-opt" data-i="1">All ten</button></li><li><button type="button" class="quiz-opt" data-i="2">Seven out of ten</button></li></ol><div class="quiz-expl" hidden>P1 still cannot reach the tray.</div></div>
+<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">Try again</button></div></div>
+</div><section class="done-box" data-lesson="5"><div class="done-q">Finished this module?</div><button type="button" class="done-btn" data-yes="Done" data-no="Mark as done" data-undo="Mark as not done">Mark as done</button><div class="done-progress" data-label="{d} of {n} modules done"></div></section><nav class="module-nav"><a class="mnav prev" href="module_04_EN.html"><span class="mnav-label">Previous</span><span class="mnav-title">Can a visitor tell what happened?</span></a>
+  <a class="mnav next" href="module_06_EN.html"><span class="mnav-label">Next</span><span class="mnav-title">Did the redesign help?</span></a></nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">Tutorials</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

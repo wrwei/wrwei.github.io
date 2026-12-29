@@ -1,0 +1,166 @@
+<!doctype html>
+  <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>项目——质疑拼图交接方案 · 系统安全与安全保障</title>
+  <meta name="description" content="下次拼图活动有三种候选面板。一种会丢失图案，一种会提供误导性操作，另一种在每次编辑时撤销许可。找出最短的见证轨迹。">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="system-safety" data-lessons="7" data-lesson="7">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index_ZH.html">系统安全与安全保障</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">模块 7 / 7</button>
+  <div class="dropdown-menu"><a href="module_01_ZH.html"><span class="dd-n">1</span>拼图丢失与危险状态<span class="dd-done" data-lesson="1"></span></a><a href="module_02_ZH.html"><span class="dd-n">2</span>追踪一次失效如何传遍社团<span class="dd-done" data-lesson="2"></span></a><a href="module_03_ZH.html"><span class="dd-n">3</span>哪些组合会放行？<span class="dd-done" data-lesson="3"></span></a><a href="module_04_ZH.html"><span class="dd-n">4</span>图案丢失可能有多频繁？<span class="dd-done" data-lesson="4"></span></a><a href="module_05_ZH.html"><span class="dd-n">5</span>正确的动作以错误的顺序发生<span class="dd-done" data-lesson="5"></span></a><a href="module_06_ZH.html"><span class="dd-n">6</span>什么会使论证失效？<span class="dd-done" data-lesson="6"></span></a><a href="module_07_ZH.html" class="active"><span class="dd-n">7</span>项目——质疑拼图交接方案<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_ZH.html">安全分析速查表</a><a href="glossary_ZH.html">系统安全术语表</a><a href="mistakes_ZH.html">安全分析常见错误</a></div></div><a class="lang-switch" href="module_07_EN.html" hreflang="en">English</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">本页内容</div><nav><a href="#scope"><span class="num">1</span><span class="side-t">与社团约定模型</span></a><a href="#explore"><span class="num">2</span><span class="side-t">先搜索短轨迹</span></a><a href="#argue"><span class="num">3</span><span class="side-t">谨慎超越搜索界限</span></a><a href="#deliver"><span class="num">4</span><span class="side-t">提交含质疑的评审</span></a><a href="#exercises"><span class="num">5</span><span class="side-t">练习</span></a><a href="#quiz"><span class="num">6</span><span class="side-t">自测</span></a></nav>
+  <div class="sidebar-label">参考</div><div class="side-links"><a href="formulas_ZH.html">安全分析速查表</a><a href="glossary_ZH.html">系统安全术语表</a><a href="mistakes_ZH.html">安全分析常见错误</a><a href="system-safety-code.zip">全部 Python 代码（ZIP）</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">系统安全与安全保障 · 论证与质疑</div>
+  <h1 class="module-title"><span class="title-n">模块 7</span>项目——质疑拼图交接方案</h1>
+  <p class="module-lead">下次拼图活动有三种候选面板。一种会丢失图案，一种会提供误导性操作，另一种在每次编辑时撤销许可。找出最短的见证轨迹。</p><div class="hero-chips"><span class="chip chip-time">85 分钟</span><span class="chip chip-needs">开始之前 最小割集、不安全交互与保障主张</span></div></div><section class="goals"><h2 class="goals-h">在本模块中，你将</h2><ul><li>探索有界的动作序列集</li><li>区分错误提示与实际损失</li><li>提交范围明确的保障论证及未决问题</li></ul></section>
+  <div class="content"><span class="section-anchor" id="scope"></span>
+<div class="section-header"><span class="section-num">1</span><h2>与社团约定模型</h2></div>
+<p>从未保存的版本 0 和未放行的面板开始。编辑产生下一版本，保存为当前版本建立完整记录，检查仅在保存版本匹配时允许清空。点按尝试清空，移除后轨迹结束。动作不可分割。模型保留最近一次保存，假定一个场次内版本唯一，并排除副本损坏。对完整社团系统仍需为这些假设提供证据。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>策略</th>
+<th>编辑之后</th>
+<th>点按之时</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>latch</td>
+<td>保留许可</td>
+<td>信任许可</td>
+</tr>
+<tr>
+<td>recheck</td>
+<td>保留许可</td>
+<td>还需比较保存版本</td>
+</tr>
+<tr>
+<td>revoke</td>
+<td>撤销许可</td>
+<td>还需比较保存版本</td>
+</tr>
+</tbody>
+</table></div>
+<p>程序用 E、S、C、P 分别表示编辑、保存、检查和点按。对 H1 记录首次误导性许可，对 L1 记录无副本时的实际移除。对 L2 采用范围较窄的进展检查。稳定棋盘保存后，立即检查再点按必须完成交接。若动作可无限延迟，这一检查无法建立时间期限。</p>
+<span class="section-anchor" id="explore"></span>
+<div class="section-header"><span class="section-num">2</span><h2>先搜索短轨迹</h2></div>
+<div class="box box-compute"><div class="box-label">动手计算<span class="box-title">枚举最多五个动作的所有序列</span></div>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="from itertools import product
+
+def replay(word, policy):
+    current, saved, offered = 0, None, False
+    hazard = False
+    for action in word:
+        if action == 'E':
+            current += 1
+            if policy == 'revoke':
+                offered = False
+        elif action == 'S':
+            saved = current
+        elif action == 'C':
+            offered = current == saved
+        elif action == 'P' and offered:
+            if policy == 'latch' or current == saved:
+                return hazard, current != saved, True
+        hazard |= offered and current != saved
+    return hazard, False, False
+
+def shortest(policy):
+    found = [None, None]
+    for length in range(6):
+        for steps in product('ESCP', repeat=length):
+            word = ''.join(steps)
+            h1, l1, _ = replay(word, policy)
+            for i, seen in enumerate([h1, l1]):
+                if seen and found[i] is None:
+                    found[i] = word
+    return found
+
+for policy in ('latch', 'recheck', 'revoke'):
+    print(policy, shortest(policy))
+    assert replay('SCP', policy) == (False, False, True)
+assert shortest('latch') == ['SCE', 'SCEP']
+assert shortest('revoke') == [None, None]">复制</button></div><pre class="pycode-body"><code><span class="py-kw">from</span> itertools <span class="py-kw">import</span> product
+
+<span class="py-kw">def</span> <span class="py-def">replay</span>(word, policy):
+    current, saved, offered = <span class="py-num">0</span>, <span class="py-kw">None</span>, <span class="py-kw">False</span>
+    hazard = <span class="py-kw">False</span>
+    <span class="py-kw">for</span> action <span class="py-kw">in</span> word:
+        <span class="py-kw">if</span> action == <span class="py-str">'E'</span>:
+            current += <span class="py-num">1</span>
+            <span class="py-kw">if</span> policy == <span class="py-str">'revoke'</span>:
+                offered = <span class="py-kw">False</span>
+        <span class="py-kw">elif</span> action == <span class="py-str">'S'</span>:
+            saved = current
+        <span class="py-kw">elif</span> action == <span class="py-str">'C'</span>:
+            offered = current == saved
+        <span class="py-kw">elif</span> action == <span class="py-str">'P'</span> <span class="py-kw">and</span> offered:
+            <span class="py-kw">if</span> policy == <span class="py-str">'latch'</span> <span class="py-kw">or</span> current == saved:
+                <span class="py-kw">return</span> hazard, current != saved, <span class="py-kw">True</span>
+        hazard |= offered <span class="py-kw">and</span> current != saved
+    <span class="py-kw">return</span> hazard, <span class="py-kw">False</span>, <span class="py-kw">False</span>
+
+<span class="py-kw">def</span> <span class="py-def">shortest</span>(policy):
+    found = [<span class="py-kw">None</span>, <span class="py-kw">None</span>]
+    <span class="py-kw">for</span> length <span class="py-kw">in</span> <span class="py-bi">range</span>(<span class="py-num">6</span>):
+        <span class="py-kw">for</span> steps <span class="py-kw">in</span> <span class="py-fn">product</span>(<span class="py-str">'ESCP'</span>, repeat=length):
+            word = <span class="py-str">''</span>.<span class="py-fn">join</span>(steps)
+            h1, l1, _ = <span class="py-fn">replay</span>(word, policy)
+            <span class="py-kw">for</span> i, seen <span class="py-kw">in</span> <span class="py-bi">enumerate</span>([h1, l1]):
+                <span class="py-kw">if</span> seen <span class="py-kw">and</span> found[i] <span class="py-kw">is</span> <span class="py-kw">None</span>:
+                    found[i] = word
+    <span class="py-kw">return</span> found
+
+<span class="py-kw">for</span> policy <span class="py-kw">in</span> (<span class="py-str">'latch'</span>, <span class="py-str">'recheck'</span>, <span class="py-str">'revoke'</span>):
+    <span class="py-bi">print</span>(policy, <span class="py-fn">shortest</span>(policy))
+    <span class="py-kw">assert</span> <span class="py-fn">replay</span>(<span class="py-str">'SCP'</span>, policy) == (<span class="py-kw">False</span>, <span class="py-kw">False</span>, <span class="py-kw">True</span>)
+<span class="py-kw">assert</span> <span class="py-fn">shortest</span>(<span class="py-str">'latch'</span>) == [<span class="py-str">'SCE'</span>, <span class="py-str">'SCEP'</span>]
+<span class="py-kw">assert</span> <span class="py-fn">shortest</span>(<span class="py-str">'revoke'</span>) == [<span class="py-kw">None</span>, <span class="py-kw">None</span>]</code></pre></div>
+<div class="pyout"><div class="pyout-bar">输出</div><pre class="pyout-body"><code>latch ['SCE', 'SCEP']
+recheck ['SCE', None]
+revoke [None, None]</code></pre></div>
+<p>SCE 依次保存、检查、编辑。前两种策略仍显示许可。末尾加 P 后，第一种丢失图案，第二种拒绝点按。第三种在五步以内没有出现这两类见证。进展断言只检查了一条稳定序列。可在它之前加上所有尚未完成移除的两步历程再试。</p>
+</div>
+<span class="section-anchor" id="argue"></span>
+<div class="section-header"><span class="section-num">3</span><h2>谨慎超越搜索界限</h2></div>
+<p>对 revoke 考虑不变式“存在许可蕴含当前版本已保存”。初始无许可，编辑会撤销许可，保存使后件为真，检查根据相等性设置许可，被拒绝的点按不改变状态。成功点按核对相等后结束轨迹。由这些情形可把论证扩展到本模型的所有有限轨迹。论证依赖模型对保存的定义，以及编辑和撤销许可不可分割的假设。</p>
+<span class="section-anchor" id="deliver"></span>
+<div class="section-header"><span class="section-num">4</span><h2>提交含质疑的评审</h2></div>
+<p>提交三组见证与 SCEP 逐步状态表，推荐一种策略供社团继续试验。附上两种损失的危险登记表、一条保存不完整的失效模式记录、早先面板的最小割集，并注明模型排除了哪些路径。说明为何代码本身无法排除共享预览割集 C。程序中的字母 C 表示检查动作，与故障树事件不同。</p>
+<p>为每项未决主张指定负责人和挑战性测试。加入部分保存动作，使其记录正确版本号却漏掉一个方块。另设真实完整性标志，指出哪一步推理失效。提出改动后仍要保留成功交接测试。</p>
+<span class="section-anchor" id="exercises"></span>
+<div class="section-header"><span class="section-num">5</span><h2>练习</h2></div>
+<div class="exercise" id="ex-7-1"><div class="ex-label"><span class="ex-num">练习 7.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">重放前缀</span></div>
+<p>recheck 在 SCE 之后状态如何？</p>
+<details class="solution"><summary>查看解答</summary><div class="details-body">
+<p>当前版本为 1，保存版本为 0，许可为真。H1 已出现，但还没有点按移除内容。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-7-2"><div class="ex-label"><span class="ex-num">练习 7.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">为何最短？</span></div>
+<p>从初始状态出发，为什么 latch 不可能在三步内丢失图案？</p>
+<details class="solution"><summary>查看解答</summary><div class="details-body">
+<p>先要保存和检查才能出现许可，再编辑一次才会使许可过期。只有第四步才能在过期时点按。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-7-3"><div class="ex-label"><span class="ex-num">练习 7.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">前提破坏</span></div>
+<p>用 F 表示带正确编号的不完整保存。若仍仅比较版本，给出 revoke 丢失图案的轨迹并修补论证。</p>
+<details class="solution"><summary>查看解答</summary><div class="details-body">
+<p>FCP 使编号相等，却没有完整记录。检查与点按均接受。强化约束，除了标识还核对实际存储内容，并证明所比较的记录在移除完成前保持完好。</p>
+</div></details>
+</div>
+<span class="section-anchor" id="quiz"></span>
+<div class="section-header"><span class="section-num">6</span><h2>自测</h2></div>
+<div class="quiz" data-n="3">
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">1</span><div>哪种策略在 SCEP 中显示旧许可但阻止损失？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">latch</button></li><li><button type="button" class="quiz-opt" data-i="1">recheck</button></li><li><button type="button" class="quiz-opt" data-i="2">revoke</button></li></ol><div class="quiz-expl" hidden>第二种策略在点按时仍比较版本。</div></div>
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">2</span><div>哪项主张需要计时证据？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">SCE 的长度</button></li><li><button type="button" class="quiz-opt" data-i="1">一次相等性检查</button></li><li><button type="button" class="quiz-opt" data-i="2">期限前完成交接</button></li></ol><div class="quiz-expl" hidden>仅有动作顺序无法知道耗时。</div></div>
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">3</span><div>什么能将结果扩展到更长的模型轨迹？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">每个动作都保持的不变式</button></li><li><button type="button" class="quiz-opt" data-i="1">五项通过的测试</button></li><li><button type="button" class="quiz-opt" data-i="2">一份额外日志副本</button></li></ol><div class="quiz-expl" hidden>初始情形与转移情形支持归纳。</div></div>
+<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">重新作答</button></div></div>
+</div><section class="done-box" data-lesson="7"><div class="done-q">学完这个模块了吗？</div><button type="button" class="done-btn" data-yes="已完成" data-no="标记为已完成" data-undo="标记为未完成">标记为已完成</button><div class="done-progress" data-label="已完成 {d} / {n} 个模块"></div></section><nav class="module-nav"><a class="mnav prev" href="module_06_ZH.html"><span class="mnav-label">上一模块</span><span class="mnav-title">什么会使论证失效？</span></a>
+  </nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">教程</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

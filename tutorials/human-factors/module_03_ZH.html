@@ -1,0 +1,107 @@
+<!doctype html>
+  <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>何时应该弹出警告？ · 人因工程</title>
+  <meta name="description" content="传感器几乎能标出所有缺盘的光盘盒，但它发出的大部分警告却打断了正常的归还操作。这两点可以同时成立。">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"><link rel="stylesheet" href="assets/experiments.css"></head>
+  <body data-series="human-factors" data-lessons="7" data-lesson="3">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index_ZH.html">人因工程</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">模块 3 / 7</button>
+  <div class="dropdown-menu"><a href="module_01_ZH.html"><span class="dd-n">1</span>怎样才算还书成功？<span class="dd-done" data-lesson="1"></span></a><a href="module_02_ZH.html"><span class="dd-n">2</span>异常应该交给谁处理？<span class="dd-done" data-lesson="2"></span></a><a href="module_03_ZH.html" class="active"><span class="dd-n">3</span>何时应该弹出警告？<span class="dd-done" data-lesson="3"></span></a><a href="module_04_ZH.html"><span class="dd-n">4</span>读者能判断刚才发生了什么吗？<span class="dd-done" data-lesson="4"></span></a><a href="module_05_ZH.html"><span class="dd-n">5</span>同一个人能完成全部步骤吗？<span class="dd-done" data-lesson="5"></span></a><a href="module_06_ZH.html"><span class="dd-n">6</span>改版真的有帮助吗？<span class="dd-done" data-lesson="6"></span></a><a href="module_07_ZH.html"><span class="dd-n">7</span>项目：决定还书机能否开放<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_ZH.html">人因工程速查表</a><a href="glossary_ZH.html">人因工程术语表</a><a href="mistakes_ZH.html">人因工程常见错误</a></div></div><a class="lang-switch" href="module_03_EN.html" hreflang="en">English</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">本页内容</div><nav><a href="#rates"><span class="num">1</span><span class="side-t">从实际状况出发</span></a><a href="#threshold"><span class="num">2</span><span class="side-t">给后果设定代价</span></a><a href="#response"><span class="num">3</span><span class="side-t">信号只是第一步</span></a><a href="#exercises"><span class="num">4</span><span class="side-t">练习</span></a><a href="#quiz"><span class="num">5</span><span class="side-t">自测</span></a></nav>
+  <div class="sidebar-label">参考</div><div class="side-links"><a href="formulas_ZH.html">人因工程速查表</a><a href="glossary_ZH.html">人因工程术语表</a><a href="mistakes_ZH.html">人因工程常见错误</a><a href="human-factors-code.zip">全部 Python 代码（ZIP）</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">人因工程 · 注意、操作与可及性</div>
+  <h1 class="module-title"><span class="title-n">模块 3</span>何时应该弹出警告？</h1>
+  <p class="module-lead">传感器几乎能标出所有缺盘的光盘盒，但它发出的大部分警告却打断了正常的归还操作。这两点可以同时成立。</p><div class="hero-chips"><span class="chip chip-time">55 分钟</span><span class="chip chip-needs">开始之前 条件比例与表格计数</span></div></div><section class="goals"><h2 class="goals-h">在本模块中，你将</h2><ul><li>列出命中、漏报与误报</li><li>区分灵敏度和警告中的真警比例</li><li>根据明确的后果比较两种阈值</li></ul></section>
+  <div class="content"><span class="section-anchor" id="rates"></span>
+<div class="section-header"><span class="section-num">1</span><h2>从实际状况出发</h2></div>
+<p>还书机判断放入的光盘盒里是否缺盘。试用中管理员独立打开每个盒子检查，包括没有触发警告的盒子。以这次检查为准。缺盘时报警称为<strong>命中</strong>，缺盘时没有报警称为<strong>漏报</strong>，不缺盘却报警称为<strong>误报</strong>。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>参考结果</th>
+<th>警告</th>
+<th>未警告</th>
+<th>合计</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>缺盘</td>
+<td>18</td>
+<td>2</td>
+<td>20</td>
+</tr>
+<tr>
+<td>齐全</td>
+<td>49</td>
+<td>931</td>
+<td>980</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>灵敏度</strong>为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>18</mn><mi mathvariant="normal">/</mi><mn>20</mn><mo>=</mo><mn>0.90</mn><mo lspace="0em" rspace="0em"><mtext>。</mtext></mo></mrow><annotation encoding="application/x-tex">18/20=0.90\mathclose{\text{。}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">18/20</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord">0.90</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">。</span></span></span></span></span></span>光盘齐全时的误报率为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>49</mn><mi mathvariant="normal">/</mi><mn>980</mn><mo>=</mo><mn>0.05</mn><mo lspace="0em" rspace="0em"><mtext>。</mtext></mo></mrow><annotation encoding="application/x-tex">49/980=0.05\mathclose{\text{。}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">49/980</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord">0.05</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">。</span></span></span></span></span></span>管理员看到警告时，关心的是另一个问题。全部警告中只有 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>18</mn><mi mathvariant="normal">/</mi><mn>67</mn></mrow><annotation encoding="application/x-tex">18/67</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">18/67</span></span></span></span> 确实对应缺盘。以警告为条件，分母就变了。</p>
+<span class="section-anchor" id="threshold"></span>
+<div class="section-header"><span class="section-num">2</span><h2>给后果设定代价</h2></div>
+<p>另一档更严格的设置在同一批盒子上命中 14 次，误报 10 次。假设每次打断都消耗一个单位的人工时间，真警也一样。每次漏报还会导致日后查找，消耗 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>c</mi></mrow><annotation encoding="application/x-tex">c</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">c</span></span></span></span> 个单位。忽略其他差异。总代价是警告次数加上漏报次数乘以 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>c</mi><mo lspace="0em" rspace="0em"><mtext>。</mtext></mo></mrow><annotation encoding="application/x-tex">c\mathclose{\text{。}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal">c</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">。</span></span></span></span></span></span>这个单位只服务于本次决策模型。</p>
+<div class="box box-compute"><div class="box-label">动手计算<span class="box-title">找出偏好转换点</span></div>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="def burden(hits, false, cost):
+    assert 0 &lt;= hits &lt;= 20 and 0 &lt;= false &lt;= 980
+    return hits + false + cost*(20-hits)
+
+for c in (5,10,11,20):
+    print(c, burden(18,49,c), burden(14,10,c))
+assert 67 + 2*10.75 == 24 + 6*10.75">复制</button></div><pre class="pycode-body"><code><span class="py-kw">def</span> <span class="py-def">burden</span>(hits, false, cost):
+    <span class="py-kw">assert</span> <span class="py-num">0</span> &lt;= hits &lt;= <span class="py-num">20</span> <span class="py-kw">and</span> <span class="py-num">0</span> &lt;= false &lt;= <span class="py-num">980</span>
+    <span class="py-kw">return</span> hits + false + cost*(<span class="py-num">20</span>-hits)
+
+<span class="py-kw">for</span> c <span class="py-kw">in</span> (<span class="py-num">5</span>,<span class="py-num">10</span>,<span class="py-num">11</span>,<span class="py-num">20</span>):
+    <span class="py-bi">print</span>(c, <span class="py-fn">burden</span>(<span class="py-num">18</span>,<span class="py-num">49</span>,c), <span class="py-fn">burden</span>(<span class="py-num">14</span>,<span class="py-num">10</span>,c))
+<span class="py-kw">assert</span> <span class="py-num">67</span> + <span class="py-num">2</span>*<span class="py-num">10.75</span> == <span class="py-num">24</span> + <span class="py-num">6</span>*<span class="py-num">10.75</span></code></pre></div>
+<div class="pyout"><div class="pyout-bar">输出</div><pre class="pyout-body"><code>5 77 54
+10 87 84
+11 89 90
+20 107 144</code></pre></div>
+<p>令 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>67</mn><mo>+</mo><mn>2</mn><mi>c</mi></mrow><annotation encoding="application/x-tex">67+2c</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">67</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">2</span><span class="mord mathnormal">c</span></span></span></span> 与 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>24</mn><mo>+</mo><mn>6</mn><mi>c</mi></mrow><annotation encoding="application/x-tex">24+6c</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">24</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">6</span><span class="mord mathnormal">c</span></span></span></span> 相等，得 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>c</mi><mo>=</mo><mn>43</mn><mi mathvariant="normal">/</mi><mn>4</mn><mo lspace="0em" rspace="0em"><mtext>。</mtext></mo></mrow><annotation encoding="application/x-tex">c=43/4\mathclose{\text{。}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">c</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">43/4</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">。</span></span></span></span></span></span>超过这个值，多出的四次漏报所造成的损失就超过少打断 43 次的收益。归还物品的构成变化也可能改变决策。</p>
+</div>
+<div class="widget-wrap"><div class="widget-label">动手试试</div><div class="widget" data-widget="warning-mix"></div><div class="widget-caption">
+<p>保持灵敏度为 90%、误报率为 5%。在 1,000 次归还中，滑块调到哪一档时命中次数首次超过误报次数？</p>
+</div></div>
+<span class="section-anchor" id="response"></span>
+<div class="section-header"><span class="section-num">3</span><h2>信号只是第一步</h2></div>
+<p>检查提示能否指明是哪个盒子，说明下一步操作，并允许纠正错误。观察有多少警告被注意到并得到处理。仅凭检测器试验无法证明反复警告会改变注意力。只检查报警的盒子还会掩盖漏报，因此单凭这个子集无法估计灵敏度。</p>
+<span class="section-anchor" id="exercises"></span>
+<div class="section-header"><span class="section-num">4</span><h2>练习</h2></div>
+<div class="exercise" id="ex-3-1"><div class="ex-label"><span class="ex-num">练习 3.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">统计没有报警的盒子</span></div>
+<p>没有报警的盒子里有多少缺盘？占所有未报警盒子的多大比例？</p>
+<details class="solution"><summary>查看解答<span class="chk" title="课程测试脚本已验证本框中的一项计算">&#10003; 已检验</span></summary><div class="details-body">
+<p>933 个未报警盒子中有两个缺盘，比例为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mi mathvariant="normal">/</mi><mn>933</mn><mo lspace="0em" rspace="0em"><mtext>。</mtext></mo></mrow><annotation encoding="application/x-tex">2/933\mathclose{\text{。}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">2/933</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">。</span></span></span></span></span></span></p>
+</div></details>
+</div>
+<div class="exercise" id="ex-3-2"><div class="ex-label"><span class="ex-num">练习 3.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">改变构成</span></div>
+<p>按原来的比率，若 1,000 个盒子中有 100 个缺盘，会怎样？</p>
+<details class="solution"><summary>查看解答</summary><div class="details-body">
+<p>预计命中 90 次，误报 45 次。现在三分之二的警告对应缺盘。这假设两种条件率都保持不变。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-3-3"><div class="ex-label"><span class="ex-num">练习 3.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">加入硬约束</span></div>
+<p>服务台每批能处理 30 次警告，本次试验最多允许三次漏报。哪档合格？</p>
+<details class="solution"><summary>查看解答</summary><div class="details-body">
+<p>两档都不合格。现有设置的警告数超限，严格设置漏报六次。按总时间排序也无法让不可行的设置变得可行。</p>
+</div></details>
+</div>
+<span class="section-anchor" id="quiz"></span>
+<div class="section-header"><span class="section-num">5</span><h2>自测</h2></div>
+<div class="quiz" data-n="3">
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">1</span><div>灵敏度用哪个分母？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">所有缺盘的盒子</button></li><li><button type="button" class="quiz-opt" data-i="1">所有警告</button></li><li><button type="button" class="quiz-opt" data-i="2">所有齐全的盒子</button></li></ol><div class="quiz-expl" hidden>它衡量实际问题中有多少被发现。</div></div>
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">2</span><div>这里的严格设置减少了什么？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">漏报</button></li><li><button type="button" class="quiz-opt" data-i="1">这批盒子的实际缺盘数</button></li><li><button type="button" class="quiz-opt" data-i="2">误报</button></li></ol><div class="quiz-expl" hidden>被检验的盒子不变。</div></div>
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">3</span><div>现场研究为什么要抽查未报警的盒子？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">增加警告记录</button></li><li><button type="button" class="quiz-opt" data-i="1">寻找漏报</button></li><li><button type="button" class="quiz-opt" data-i="2">完全消除抽样不确定性</button></li></ol><div class="quiz-expl" hidden>有代表性的样本能揭示警告记录之外的问题。</div></div>
+<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">重新作答</button></div></div>
+</div><section class="done-box" data-lesson="3"><div class="done-q">学完这个模块了吗？</div><button type="button" class="done-btn" data-yes="已完成" data-no="标记为已完成" data-undo="标记为未完成">标记为已完成</button><div class="done-progress" data-label="已完成 {d} / {n} 个模块"></div></section><nav class="module-nav"><a class="mnav prev" href="module_02_ZH.html"><span class="mnav-label">上一模块</span><span class="mnav-title">异常应该交给谁处理？</span></a>
+  <a class="mnav next" href="module_04_ZH.html"><span class="mnav-label">下一模块</span><span class="mnav-title">读者能判断刚才发生了什么吗？</span></a></nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">教程</a></p></footer>
+  <script src="assets/widgets.js" defer></script><script src="assets/tutorial.js" defer></script>
+  </body></html>

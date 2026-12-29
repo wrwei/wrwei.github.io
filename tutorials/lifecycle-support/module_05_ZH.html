@@ -1,0 +1,90 @@
+<!doctype html>
+  <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>按龄更换还是等到故障？ · 运行与全生命周期保障</title>
+  <meta name="description" content="耳机达到规定月龄就更换，可以预防部分故障，也可能浪费数月可用寿命。按每个服务月比较不同策略。">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="lifecycle-support" data-lessons="7" data-lesson="5">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index_ZH.html">运行与全生命周期保障</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">模块 5 / 7</button>
+  <div class="dropdown-menu"><a href="module_01_ZH.html"><span class="dd-n">1</span>博物馆能接管这批设备吗？<span class="dd-done" data-lesson="1"></span></a><a href="module_02_ZH.html"><span class="dd-n">2</span>高可用度会掩盖未满足的需求吗？<span class="dd-done" data-lesson="2"></span></a><a href="module_03_ZH.html"><span class="dd-n">3</span>仓库该备多少件备件？<span class="dd-done" data-lesson="3"></span></a><a href="module_04_ZH.html"><span class="dd-n">4</span>修理只需两小时，为什么等了一整天？<span class="dd-done" data-lesson="4"></span></a><a href="module_05_ZH.html" class="active"><span class="dd-n">5</span>按龄更换还是等到故障？<span class="dd-done" data-lesson="5"></span></a><a href="module_06_ZH.html"><span class="dd-n">6</span>何时可以让旧播放器退役？<span class="dd-done" data-lesson="6"></span></a><a href="module_07_ZH.html"><span class="dd-n">7</span>项目：保障展览持续开放<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_ZH.html">运行与保障速查表</a><a href="glossary_ZH.html">保障术语表</a><a href="mistakes_ZH.html">保障计划容易出错的地方</a></div></div><a class="lang-switch" href="module_05_EN.html" hreflang="en">English</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">本页内容</div><nav><a href="#renew"><span class="num">1</span><span class="side-t">先看一个试听位的耳机</span></a><a href="#rate"><span class="num">2</span><span class="side-t">成本与月份都要汇总</span></a><a href="#limits"><span class="num">3</span><span class="side-t">什么会改变决策？</span></a><a href="#exercises"><span class="num">4</span><span class="side-t">练习</span></a><a href="#quiz"><span class="num">5</span><span class="side-t">自测</span></a></nav>
+  <div class="sidebar-label">参考</div><div class="side-links"><a href="formulas_ZH.html">运行与保障速查表</a><a href="glossary_ZH.html">保障术语表</a><a href="mistakes_ZH.html">保障计划容易出错的地方</a><a href="lifecycle-support-code.zip">全部 Python 代码（ZIP）</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">运行与全生命周期保障 · 设备使用与保障</div>
+  <h1 class="module-title"><span class="title-n">模块 5</span>按龄更换还是等到故障？</h1>
+  <p class="module-lead">耳机达到规定月龄就更换，可以预防部分故障，也可能浪费数月可用寿命。按每个服务月比较不同策略。</p><div class="hero-chips"><span class="chip chip-time">55 分钟</span><span class="chip chip-needs">开始之前 模块 3 的期望值与分数运算</span></div></div><section class="goals"><h2 class="goals-h">在本模块中，你将</h2><ul><li>给出含临界情况的按龄更换规则</li><li>计算一个更换周期的期望成本和期望时间</li><li>解释为什么对各周期费率直接取平均可能导致误判</li></ul></section>
+  <div class="content"><span class="section-anchor" id="renew"></span>
+<div class="section-header"><span class="section-num">1</span><h2>先看一个试听位的耳机</h2></div>
+<p>博物馆保持一个试听位在用。每次更换后，新耳机的寿命 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>L</mi></mrow><annotation encoding="application/x-tex">L</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal">L</span></span></span></span> 独立同分布。用满两个月、四个月或六个月后失效的概率分别为四分之一、二分之一和四分之一。这是练习给定的假设分布。若样本包括检查时仍正常的耳机，需要另作处理。</p>
+<p>计划在使用满 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi></mrow><annotation encoding="application/x-tex">a</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">a</span></span></span></span> 个月时更换。若在此之前或恰好此时失效，代价为九个单位，含中断损失。更换仍可用的耳机花三个单位。若时间相同，先判失效。更换瞬间完成并重新计龄，即使提前失效也如此。这是按龄更换，在固定日历日期统一更换属于另一种策略。</p>
+<span class="section-anchor" id="rate"></span>
+<div class="section-header"><span class="section-num">2</span><h2>成本与月份都要汇总</h2></div>
+<p>一个周期持续 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>T</mi><mo>=</mo><mi>min</mi><mo>⁡</mo><mo stretchy="false">(</mo><mi>L</mi><mo separator="true">,</mo><mi>a</mi><mo stretchy="false">)</mo><mo lspace="0em" rspace="0em"><mtext>，</mtext></mo></mrow><annotation encoding="application/x-tex">T=\min(L,a)\mathclose{\text{，}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">T</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mop">min</span><span class="mopen">(</span><span class="mord mathnormal">L</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal">a</span><span class="mclose">)</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">，</span></span></span></span></span></span>其成本为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>C</mi><mo>=</mo><mn>3</mn><mo>+</mo><mn>6</mn><mtext> </mtext><msub><mn mathvariant="bold">1</mn><mrow><mi>L</mi><mo>≤</mo><mi>a</mi></mrow></msub><mo lspace="0em" rspace="0em"><mtext>，</mtext></mo></mrow><annotation encoding="application/x-tex">C=3+6\,\mathbf{1}_{L\le a}\mathclose{\text{，}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0715em;">C</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">3</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.9285em;vertical-align:-0.2452em;"></span><span class="mord">6</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord mathbf">1</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3283em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">L</span><span class="mrel mtight">≤</span><span class="mord mathnormal mtight">a</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2452em;"><span></span></span></span></span></span></span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">，</span></span></span></span></span></span>指示量在失效时为一，否则为零。许多独立周期后，总成本除以总月数趋近 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi><mo stretchy="false">[</mo><mi>C</mi><mo stretchy="false">]</mo><mi mathvariant="normal">/</mi><mi>E</mi><mo stretchy="false">[</mo><mi>T</mi><mo stretchy="false">]</mo><mo lspace="0em" rspace="0em"><mtext>。</mtext></mo></mrow><annotation encoding="application/x-tex">E[C]/E[T]\mathclose{\text{。}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.0576em;">E</span><span class="mopen">[</span><span class="mord mathnormal" style="margin-right:0.0715em;">C</span><span class="mclose">]</span><span class="mord">/</span><span class="mord mathnormal" style="margin-right:0.0576em;">E</span><span class="mopen">[</span><span class="mord mathnormal" style="margin-right:0.1389em;">T</span><span class="mclose">]</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">。</span></span></span></span></span></span>将分子分母同除以周期数，即可看出大数定律为何适用。</p>
+<div class="box box-compute"><div class="box-label">动手计算<span class="box-title">用精确分数比较年龄上限</span></div>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="from fractions import Fraction
+
+lives = (2,4,4,6)
+def rate(a, failure=9):
+    months = sum(min(l,a) for l in lives)
+    cost = sum(failure if l &lt;= a else 3 for l in lives)
+    return Fraction(cost,months)
+
+for a in range(1,7):
+    print(a, rate(a))
+assert rate(7) == rate(6)">复制</button></div><pre class="pycode-body"><code><span class="py-kw">from</span> fractions <span class="py-kw">import</span> Fraction
+
+lives = (<span class="py-num">2</span>,<span class="py-num">4</span>,<span class="py-num">4</span>,<span class="py-num">6</span>)
+<span class="py-kw">def</span> <span class="py-def">rate</span>(a, failure=<span class="py-num">9</span>):
+    months = <span class="py-bi">sum</span>(<span class="py-bi">min</span>(l,a) <span class="py-kw">for</span> l <span class="py-kw">in</span> lives)
+    cost = <span class="py-bi">sum</span>(failure <span class="py-kw">if</span> l &lt;= a <span class="py-kw">else</span> <span class="py-num">3</span> <span class="py-kw">for</span> l <span class="py-kw">in</span> lives)
+    <span class="py-kw">return</span> <span class="py-fn">Fraction</span>(cost,months)
+
+<span class="py-kw">for</span> a <span class="py-kw">in</span> <span class="py-bi">range</span>(<span class="py-num">1</span>,<span class="py-num">7</span>):
+    <span class="py-bi">print</span>(a, <span class="py-fn">rate</span>(a))
+<span class="py-kw">assert</span> <span class="py-fn">rate</span>(<span class="py-num">7</span>) == <span class="py-fn">rate</span>(<span class="py-num">6</span>)</code></pre></div>
+<div class="pyout"><div class="pyout-bar">输出</div><pre class="pyout-body"><code>1 3
+2 9/4
+3 18/11
+4 15/7
+5 2
+6 9/4</code></pre></div>
+<p>取三个月时，四个等权情形中有一个失效，累计 11 个月的总成本为 18。由于没有耳机能超过六个月，取六个月等同于等到故障。本例成本最低的整数月龄是三个月。</p>
+</div>
+<span class="section-anchor" id="limits"></span>
+<div class="section-header"><span class="section-num">3</span><h2>什么会改变决策？</h2></div>
+<p>维修排队会造成停机。按日历时间计算时，应将其加入周期长度，说明停机损失，并比较实际服务量。每月花费低也可能源于试听位闲置。对于短期展览，还需要考虑当前月龄和剩余展期。</p>
+<span class="section-anchor" id="exercises"></span>
+<div class="section-header"><span class="section-num">4</span><h2>练习</h2></div>
+<div class="exercise" id="ex-5-1"><div class="ex-label"><span class="ex-num">练习 5.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">同时发生</span></div>
+<p>寿命和上限都是四个月会怎样？</p>
+<details class="solution"><summary>查看解答</summary><div class="details-body">
+<p>按给定顺序，周期在第四个月末结束，成本为九。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-5-2"><div class="ex-label"><span class="ex-num">练习 5.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">对四个费率取平均</span></div>
+<p>上限为三个月时，等权平均各情形的费率是多少？</p>
+<details class="solution"><summary>查看解答<span class="chk" title="课程测试脚本已验证本框中的一项计算">&#10003; 已检验</span></summary><div class="details-body">
+<p>为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">(</mo><mn>9</mn><mi mathvariant="normal">/</mi><mn>2</mn><mo>+</mo><mn>1</mn><mo>+</mo><mn>1</mn><mo>+</mo><mn>1</mn><mo stretchy="false">)</mo><mi mathvariant="normal">/</mi><mn>4</mn><mo>=</mo><mn>15</mn><mi mathvariant="normal">/</mi><mn>8</mn><mo lspace="0em" rspace="0em"><mtext>。</mtext></mo></mrow><annotation encoding="application/x-tex">(9/2+1+1+1)/4=15/8\mathclose{\text{。}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord">9/2</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">1</span><span class="mclose">)</span><span class="mord">/4</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">15/8</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">。</span></span></span></span></span></span>按月衡量时，这样给短而贵的周期分配了过大权重。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-5-3"><div class="ex-label"><span class="ex-num">练习 5.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">故障代价下降</span></div>
+<p>若失效成本也为三，哪个上限最好？</p>
+<details class="solution"><summary>查看解答</summary><div class="details-body">
+<p>每个周期成本都为三。要使平均周期最长，至少应等六个月，费率为每月 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3</mn><mi mathvariant="normal">/</mi><mn>4</mn><mo lspace="0em" rspace="0em"><mtext>。</mtext></mo></mrow><annotation encoding="application/x-tex">3/4\mathclose{\text{。}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">3/4</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">。</span></span></span></span></span></span></p>
+</div></details>
+</div>
+<span class="section-anchor" id="quiz"></span>
+<div class="section-header"><span class="section-num">5</span><h2>自测</h2></div>
+<div class="quiz" data-n="3">
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">1</span><div>什么标志着新周期开始？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">日历季度开始</button></li><li><button type="button" class="quiz-opt" data-i="1">年度首次订货</button></li><li><button type="button" class="quiz-opt" data-i="2">装上下一个耳机</button></li></ol><div class="quiz-expl" hidden>更换时月龄归零。</div></div>
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">2</span><div>长期费率的分母应取什么？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">最大寿命</button></li><li><button type="button" class="quiz-opt" data-i="1">期望周期长度</button></li><li><button type="button" class="quiz-opt" data-i="2">失效概率</button></li></ol><div class="quiz-expl" hidden>总时间是逐个周期累积的。</div></div>
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">3</span><div>什么数据会让人质疑更新假设？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">耳机寿命取决于上一副耳机留下的损伤。</button></li><li><button type="button" class="quiz-opt" data-i="1">有的寿命很短。</button></li><li><button type="button" class="quiz-opt" data-i="2">用现金支付订单。</button></li></ol><div class="quiz-expl" hidden>遗留损伤可能使周期间产生关联。</div></div>
+<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">重新作答</button></div></div>
+</div><section class="done-box" data-lesson="5"><div class="done-q">学完这个模块了吗？</div><button type="button" class="done-btn" data-yes="已完成" data-no="标记为已完成" data-undo="标记为未完成">标记为已完成</button><div class="done-progress" data-label="已完成 {d} / {n} 个模块"></div></section><nav class="module-nav"><a class="mnav prev" href="module_04_ZH.html"><span class="mnav-label">上一模块</span><span class="mnav-title">修理只需两小时，为什么等了一整天？</span></a>
+  <a class="mnav next" href="module_06_ZH.html"><span class="mnav-label">下一模块</span><span class="mnav-title">何时可以让旧播放器退役？</span></a></nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">教程</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

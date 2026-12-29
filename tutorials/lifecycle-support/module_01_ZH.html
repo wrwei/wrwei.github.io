@@ -1,0 +1,95 @@
+<!doctype html>
+  <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>博物馆能接管这批设备吗？ · 运行与全生命周期保障</title>
+  <meta name="description" content="供应商交付六台语音导览器，全部能开机，却只有一部分能送到展厅。建立让下一班人员可以信赖的移交记录。">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="lifecycle-support" data-lessons="7" data-lesson="1">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index_ZH.html">运行与全生命周期保障</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">模块 1 / 7</button>
+  <div class="dropdown-menu"><a href="module_01_ZH.html" class="active"><span class="dd-n">1</span>博物馆能接管这批设备吗？<span class="dd-done" data-lesson="1"></span></a><a href="module_02_ZH.html"><span class="dd-n">2</span>高可用度会掩盖未满足的需求吗？<span class="dd-done" data-lesson="2"></span></a><a href="module_03_ZH.html"><span class="dd-n">3</span>仓库该备多少件备件？<span class="dd-done" data-lesson="3"></span></a><a href="module_04_ZH.html"><span class="dd-n">4</span>修理只需两小时，为什么等了一整天？<span class="dd-done" data-lesson="4"></span></a><a href="module_05_ZH.html"><span class="dd-n">5</span>按龄更换还是等到故障？<span class="dd-done" data-lesson="5"></span></a><a href="module_06_ZH.html"><span class="dd-n">6</span>何时可以让旧播放器退役？<span class="dd-done" data-lesson="6"></span></a><a href="module_07_ZH.html"><span class="dd-n">7</span>项目：保障展览持续开放<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_ZH.html">运行与保障速查表</a><a href="glossary_ZH.html">保障术语表</a><a href="mistakes_ZH.html">保障计划容易出错的地方</a></div></div><a class="lang-switch" href="module_01_EN.html" hreflang="en">English</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">本页内容</div><nav><a href="#handover"><span class="num">1</span><span class="side-t">需要移交什么？</span></a><a href="#evidence"><span class="num">2</span><span class="side-t">按标识与版本关联记录</span></a><a href="#rehearsal"><span class="num">3</span><span class="side-t">检验接收团队</span></a><a href="#exercises"><span class="num">4</span><span class="side-t">练习</span></a><a href="#quiz"><span class="num">5</span><span class="side-t">自测</span></a></nav>
+  <div class="sidebar-label">参考</div><div class="side-links"><a href="formulas_ZH.html">运行与保障速查表</a><a href="glossary_ZH.html">保障术语表</a><a href="mistakes_ZH.html">保障计划容易出错的地方</a><a href="lifecycle-support-code.zip">全部 Python 代码（ZIP）</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">运行与全生命周期保障 · 从移交到运行</div>
+  <h1 class="module-title"><span class="title-n">模块 1</span>博物馆能接管这批设备吗？</h1>
+  <p class="module-lead">供应商交付六台语音导览器，全部能开机，却只有一部分能送到展厅。建立让下一班人员可以信赖的移交记录。</p><div class="hero-chips"><span class="chip chip-time">45 分钟</span><span class="chip chip-needs">开始之前 集合与简单的 Python 字典</span></div></div><section class="goals"><h2 class="goals-h">在本模块中，你将</h2><ul><li>区分实物交付和运行准备就绪</li><li>将证据对应到具体的在用配置</li><li>找出设备群层面缺失的保障条件</li></ul></section>
+  <div class="content"><span class="section-anchor" id="handover"></span>
+<div class="section-header"><span class="section-num">1</span><h2>需要移交什么？</h2></div>
+<p>博物馆承诺即使供应商不在场也能提供语音导览。要有人给每台设备充电、检查当天的录音、办理借还、用后清洁，并把故障交给维修间处理。为此需要许可、充电器、操作说明、受过培训的人员和跨班次保留的故障记录。<strong>移交</strong>要让接收单位同时获得设备和运行能力。</p>
+<p><strong>配置基线</strong>记录经认可的参照配置。这里批准的播放器与内容组合为 (P1,C4) 和 (P2,C5)。每台设备必须有针对当前组合的检查记录。早先 P1 的通过记录无法说明新装的 P2 如何。即使各台设备通过检查，也要另查设备群的共用条件。</p>
+<span class="section-anchor" id="evidence"></span>
+<div class="section-header"><span class="section-num">2</span><h2>按标识与版本关联记录</h2></div>
+<p>缺失记录意味着情况未知。在取得证据之前，开馆决策中暂不计入这些设备。下面的检查表只保存通过记录，每台至多一条。</p>
+<div class="box box-compute"><div class="box-label">动手计算<span class="box-title">找出服务台可以计入的设备</span></div>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="p = ('P1','C4')
+q = ('P2','C5')
+installed = {1:p, 2:q, 3:q, 4:('P1','C5'), 5:p, 6:q}
+passed = {1:p, 2:p, 3:q, 4:installed[4], 6:q}
+
+def reasons(i):
+    pair = installed[i]
+    if pair not in {p,q}:
+        return 'unapproved'
+    if i not in passed:
+        return 'unknown'
+    return 'ready' if passed[i] == pair else 'retest'
+
+status = {i:reasons(i) for i in installed}
+print(status)
+assert {i for i in status if status[i]=='ready'} == {1,3,6}">复制</button></div><pre class="pycode-body"><code>p = (<span class="py-str">'P1'</span>,<span class="py-str">'C4'</span>)
+q = (<span class="py-str">'P2'</span>,<span class="py-str">'C5'</span>)
+installed = {<span class="py-num">1</span>:p, <span class="py-num">2</span>:q, <span class="py-num">3</span>:q, <span class="py-num">4</span>:(<span class="py-str">'P1'</span>,<span class="py-str">'C5'</span>), <span class="py-num">5</span>:p, <span class="py-num">6</span>:q}
+passed = {<span class="py-num">1</span>:p, <span class="py-num">2</span>:p, <span class="py-num">3</span>:q, <span class="py-num">4</span>:installed[<span class="py-num">4</span>], <span class="py-num">6</span>:q}
+
+<span class="py-kw">def</span> <span class="py-def">reasons</span>(i):
+    pair = installed[i]
+    <span class="py-kw">if</span> pair <span class="py-kw">not</span> <span class="py-kw">in</span> {p,q}:
+        <span class="py-kw">return</span> <span class="py-str">'unapproved'</span>
+    <span class="py-kw">if</span> i <span class="py-kw">not</span> <span class="py-kw">in</span> passed:
+        <span class="py-kw">return</span> <span class="py-str">'unknown'</span>
+    <span class="py-kw">return</span> <span class="py-str">'ready'</span> <span class="py-kw">if</span> passed[i] == pair <span class="py-kw">else</span> <span class="py-str">'retest'</span>
+
+status = {i:<span class="py-fn">reasons</span>(i) <span class="py-kw">for</span> i <span class="py-kw">in</span> installed}
+<span class="py-bi">print</span>(status)
+<span class="py-kw">assert</span> {i <span class="py-kw">for</span> i <span class="py-kw">in</span> status <span class="py-kw">if</span> status[i]==<span class="py-str">'ready'</span>} == {<span class="py-num">1</span>,<span class="py-num">3</span>,<span class="py-num">6</span>}</code></pre></div>
+<div class="pyout"><div class="pyout-bar">输出</div><pre class="pyout-body"><code>{1: 'ready', 2: 'retest', 3: 'ready', 4: 'unapproved', 5: 'unknown', 6: 'ready'}</code></pre></div>
+<p>4 号设备的测试虽然通过，组合却未经博物馆批准。2 号组合已获批准，证据却属于旧配置。5 号需要查找记录或安排检查。三者都暂不发放，后续工单却各有不同。</p>
+</div>
+<span class="section-anchor" id="rehearsal"></span>
+<div class="section-header"><span class="section-num">3</span><h2>检验接收团队</h2></div>
+<p>服务台需要三台设备、一名受过培训的操作员和一台可用的充电器。让接收方发出一台导览器、报告播放故障并演示换机，供应商只在旁观察。为每个未解决问题记录责任人、期限和关闭条件。这次演练检验的是一连串操作，单靠盘点无法证明这些操作都能完成。</p>
+<span class="section-anchor" id="exercises"></span>
+<div class="section-header"><span class="section-num">4</span><h2>练习</h2></div>
+<div class="exercise" id="ex-1-1"><div class="ex-label"><span class="ex-num">练习 1.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">充电器可用吗？</span></div>
+<p>已有三台就绪设备和一名操作员。演练时充电器失效。按此规则能宣布就绪吗？</p>
+<details class="solution"><summary>查看解答</summary><div class="details-body">
+<p>不能。即使当前所有电池都满电，共用充电器仍是独立的必要条件。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-1-2"><div class="ex-label"><span class="ex-num">练习 1.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">找回记录</span></div>
+<p>找到了 5 号在 P1,C4 配置下的有效检查记录。新数量是多少？</p>
+<details class="solution"><summary>查看解答<span class="chk" title="课程测试脚本已验证本框中的一项计算">&#10003; 已检验</span></summary><div class="details-body">
+<p>四台。实物没有改变，改变的是决策可用的证据。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-1-3"><div class="ex-label"><span class="ex-num">练习 1.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">恢复旧版本</span></div>
+<p>2 号维修后改回先前的组合。只凭保存的组合就能沿用旧检查结果吗？</p>
+<details class="solution"><summary>查看解答</summary><div class="details-body">
+<p>简单程序会接受它。对可维修的设备群，还应要求在上次有关操作之后检查。例如除组合外，还可比对安装事件编号。</p>
+</div></details>
+</div>
+<span class="section-anchor" id="quiz"></span>
+<div class="section-header"><span class="section-num">5</span><h2>自测</h2></div>
+<div class="quiz" data-n="3">
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">1</span><div>哪台设备的证据与当前配置不符？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">1 号</button></li><li><button type="button" class="quiz-opt" data-i="1">2 号</button></li><li><button type="button" class="quiz-opt" data-i="2">6 号</button></li></ol><div class="quiz-expl" hidden>检查后换过播放器。</div></div>
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">2</span><div>缺失检查记录能说明什么？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">尚未确认就绪。</button></li><li><button type="button" class="quiz-opt" data-i="1">设备已坏。</button></li><li><button type="button" class="quiz-opt" data-i="2">设备已通过。</button></li></ol><div class="quiz-expl" hidden>缺少记录时存在多种可能。</div></div>
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">3</span><div>什么能检验硬件之外的移交情况？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">清点纸箱</button></li><li><button type="button" class="quiz-opt" data-i="1">只看交付日期</button></li><li><button type="button" class="quiz-opt" data-i="2">独立完成发放和换机演练</button></li></ol><div class="quiz-expl" hidden>接收方需要能独立提供服务。</div></div>
+<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">重新作答</button></div></div>
+</div><section class="done-box" data-lesson="1"><div class="done-q">学完这个模块了吗？</div><button type="button" class="done-btn" data-yes="已完成" data-no="标记为已完成" data-undo="标记为未完成">标记为已完成</button><div class="done-progress" data-label="已完成 {d} / {n} 个模块"></div></section><nav class="module-nav"><a class="mnav prev" href="index_ZH.html"><span class="mnav-label">全部模块</span><span class="mnav-title">运行与全生命周期保障</span></a>
+  <a class="mnav next" href="module_02_ZH.html"><span class="mnav-label">下一模块</span><span class="mnav-title">高可用度会掩盖未满足的需求吗？</span></a></nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">教程</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

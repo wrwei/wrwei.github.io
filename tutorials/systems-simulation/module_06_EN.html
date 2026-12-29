@@ -1,0 +1,124 @@
+<!doctype html>
+  <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Compare crews on matched classes · Modelling and Simulation</title>
+  <meta name="description" content="The timetable compresses five returns into three minutes. Estimate the effect of adding a second inspector without confusing staffing with a lucky draw of short inspections.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="systems-simulation" data-lessons="7" data-lesson="6">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index.html">Modelling and Simulation</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">Module 6 of 7</button>
+  <div class="dropdown-menu"><a href="module_01_EN.html"><span class="dd-n">1</span>What should one run represent?<span class="dd-done" data-lesson="1"></span></a><a href="module_02_EN.html"><span class="dd-n">2</span>Stock, flow and the clock step<span class="dd-done" data-lesson="2"></span></a><a href="module_03_EN.html"><span class="dd-n">3</span>An event calendar for a small room<span class="dd-done" data-lesson="3"></span></a><a href="module_04_EN.html"><span class="dd-n">4</span>Verify a queue two ways<span class="dd-done" data-lesson="4"></span></a><a href="module_05_EN.html"><span class="dd-n">5</span>Calibrate on one class and validate on another<span class="dd-done" data-lesson="5"></span></a><a href="module_06_EN.html" class="active"><span class="dd-n">6</span>Compare crews on matched classes<span class="dd-done" data-lesson="6"></span></a><a href="module_07_EN.html"><span class="dd-n">7</span>Project — plan a return window<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_EN.html">Simulation reference sheet</a><a href="glossary_EN.html">Simulation glossary</a><a href="mistakes_EN.html">Common simulation mistakes</a></div></div><a class="lang-switch" href="module_06_ZH.html" hreflang="zh-CN">中文</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">On this page</div><nav><a href="#design"><span class="num">1</span><span class="side-t">Fix the experiment</span></a><a href="#paired"><span class="num">2</span><span class="side-t">Repeat complete classes</span></a><a href="#precision"><span class="num">3</span><span class="side-t">Reproduce and challenge</span></a><a href="#exercises"><span class="num">4</span><span class="side-t">Exercises</span></a><a href="#quiz"><span class="num">5</span><span class="side-t">Check yourself</span></a></nav>
+  <div class="sidebar-label">Reference</div><div class="side-links"><a href="formulas_EN.html">Simulation reference sheet</a><a href="glossary_EN.html">Simulation glossary</a><a href="mistakes_EN.html">Common simulation mistakes</a><a href="systems-simulation-code.zip">Python examples (ZIP)</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">Modelling and Simulation · Evidence for a decision</div>
+  <h1 class="module-title"><span class="title-n">Module 6</span>Compare crews on matched classes</h1>
+  <p class="module-lead">The timetable compresses five returns into three minutes. Estimate the effect of adding a second inspector without confusing staffing with a lucky draw of short inspections.</p><div class="hero-chips"><span class="chip chip-time">60 min</span><span class="chip chip-needs">You need Module 5, sample means and standard deviations</span></div></div><section class="goals"><h2 class="goals-h">In this module you will</h2><ul><li>Design paired replications</li><li>Assign random inputs to entities</li><li>Quantify Monte Carlo error</li></ul></section>
+  <div class="content"><span class="section-anchor" id="design"></span>
+<div class="section-header"><span class="section-num">1</span><h2>Fix the experiment</h2></div>
+<p>For a compressed class use arrivals 0, 1, 2, 3, 3, 9, with three places including inspectors’ stations. Draw each inspection independently as two or four minutes with equal probability. The outcome is the number of refusals per class. Estimate the mean reduction from one to two inspectors, taking one complete class as a replication. Students within a class share a queue and their outcomes can be dependent.</p>
+<p>Generate all six potential durations before either run. If student 4 is refused under one policy, student 5 still gets the fifth draw in both. Drawing only upon service would let different students inherit the same random value. Matching helps precision when the two refusal counts are positively correlated.</p>
+<span class="section-anchor" id="paired"></span>
+<div class="section-header"><span class="section-num">2</span><h2>Repeat complete classes</h2></div>
+<p>With several inspectors, assign each admitted student to the inspector with the earliest available time. The shared line is still served in arrival order. Count future finishes across all inspectors to enforce room capacity.</p>
+<div class="box box-compute"><div class="box-label">Compute it<span class="box-title">Run 2,000 paired replications</span></div>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="from random import Random
+from statistics import mean, stdev
+from math import sqrt
+
+def refused(crew, durations):
+    free = [0]*crew
+    ends = []
+    for a,d in zip([0,1,2,3,3,9], durations):
+        if sum(f &gt; a for f in ends) &gt;= 3:
+            continue
+        i = free.index(min(free))
+        free[i] = max(a, free[i]) + d
+        ends.append(free[i])
+    return 6 - len(ends)
+
+rng = Random(728)
+diff = []
+for _ in range(2000):
+    durations = [4 if rng.random() &lt; .5 else 2 for _ in range(6)]
+    diff.append(refused(1, durations) - refused(2, durations))
+se = stdev(diff)/sqrt(len(diff))
+print(min(diff), max(diff))
+print(f'{mean(diff):.4f}', f'{se:.4f}')
+print(*(f'{mean(diff)+z*se:.4f}' for z in [-1.96,1.96]))">Copy</button></div><pre class="pycode-body"><code><span class="py-kw">from</span> random <span class="py-kw">import</span> Random
+<span class="py-kw">from</span> statistics <span class="py-kw">import</span> mean, stdev
+<span class="py-kw">from</span> math <span class="py-kw">import</span> sqrt
+
+<span class="py-kw">def</span> <span class="py-def">refused</span>(crew, durations):
+    free = [<span class="py-num">0</span>]*crew
+    ends = []
+    <span class="py-kw">for</span> a,d <span class="py-kw">in</span> <span class="py-bi">zip</span>([<span class="py-num">0</span>,<span class="py-num">1</span>,<span class="py-num">2</span>,<span class="py-num">3</span>,<span class="py-num">3</span>,<span class="py-num">9</span>], durations):
+        <span class="py-kw">if</span> <span class="py-bi">sum</span>(f &gt; a <span class="py-kw">for</span> f <span class="py-kw">in</span> ends) &gt;= <span class="py-num">3</span>:
+            <span class="py-kw">continue</span>
+        i = free.<span class="py-fn">index</span>(<span class="py-bi">min</span>(free))
+        free[i] = <span class="py-bi">max</span>(a, free[i]) + d
+        ends.<span class="py-fn">append</span>(free[i])
+    <span class="py-kw">return</span> <span class="py-num">6</span> - <span class="py-bi">len</span>(ends)
+
+rng = <span class="py-fn">Random</span>(<span class="py-num">728</span>)
+diff = []
+<span class="py-kw">for</span> _ <span class="py-kw">in</span> <span class="py-bi">range</span>(<span class="py-num">2000</span>):
+    durations = [<span class="py-num">4</span> <span class="py-kw">if</span> rng.<span class="py-fn">random</span>() &lt; <span class="py-num">.5</span> <span class="py-kw">else</span> <span class="py-num">2</span> <span class="py-kw">for</span> _ <span class="py-kw">in</span> <span class="py-bi">range</span>(<span class="py-num">6</span>)]
+    diff.<span class="py-fn">append</span>(<span class="py-fn">refused</span>(<span class="py-num">1</span>, durations) - <span class="py-fn">refused</span>(<span class="py-num">2</span>, durations))
+se = <span class="py-fn">stdev</span>(diff)/<span class="py-fn">sqrt</span>(<span class="py-bi">len</span>(diff))
+<span class="py-bi">print</span>(<span class="py-bi">min</span>(diff), <span class="py-bi">max</span>(diff))
+<span class="py-bi">print</span>(<span class="py-str">f'{mean(diff):.4f}'</span>, <span class="py-str">f'{se:.4f}'</span>)
+<span class="py-bi">print</span>(*(<span class="py-str">f'{mean(diff)+z*se:.4f}'</span> <span class="py-kw">for</span> z <span class="py-kw">in</span> [-<span class="py-num">1.96</span>,<span class="py-num">1.96</span>]))</code></pre></div>
+<div class="pyout"><div class="pyout-bar">Output</div><pre class="pyout-body"><code>0 1
+0.4900 0.0112
+0.4681 0.5119</code></pre></div>
+<p>On average the second inspector prevents 0.49 refusals per class in this sample. The change is either zero or one in any individual class. For paired differences <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>D</mi><mi>i</mi></msub><mo lspace="0em" rspace="0em"><mtext>,</mtext></mo></mrow><annotation encoding="application/x-tex">D_i\mathclose{\text{,}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8778em;vertical-align:-0.1944em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0278em;">D</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:-0.0278em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mclose"><span class="mord text"><span class="mord">,</span></span></span></span></span></span> the estimated standard error of their mean is <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>s</mi><mi>D</mi></msub><mi mathvariant="normal">/</mi><msqrt><mi>n</mi></msqrt></mrow><annotation encoding="application/x-tex">s_D/\sqrt n</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1.0503em;vertical-align:-0.25em;"></span><span class="mord"><span class="mord mathnormal">s</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3283em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0278em;">D</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mord">/</span><span class="mord sqrt"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.8003em;"><span class="svg-align" style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="mord mathnormal" style="padding-left:0.833em;">n</span></span><span style="top:-2.7603em;"><span class="pstrut" style="height:3em;"></span><span class="hide-tail" style="min-width:0.853em;height:1.08em;"><svg xmlns="http://www.w3.org/2000/svg" width="400em" height="1.08em" viewBox="0 0 400000 1080" preserveAspectRatio="xMinYMin slice"><path d="M95,702
+c-2.7,0,-7.17,-2.7,-13.5,-8c-5.8,-5.3,-9.5,-10,-9.5,-14
+c0,-2,0.3,-3.3,1,-4c1.3,-2.7,23.83,-20.7,67.5,-54
+c44.2,-33.3,65.8,-50.3,66.5,-51c1.3,-1.3,3,-2,5,-2c4.7,0,8.7,3.3,12,10
+s173,378,173,378c0.7,0,35.3,-71,104,-213c68.7,-142,137.5,-285,206.5,-429
+c69,-144,104.5,-217.7,106.5,-221
+l0 -0
+c5.3,-9.3,12,-14,20,-14
+H400000v40H845.2724
+s-225.272,467,-225.272,467s-235,486,-235,486c-2.7,4.7,-9,7,-19,7
+c-6,0,-10,-1,-12,-3s-194,-422,-194,-422s-65,47,-65,47z
+M834 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2397em;"><span></span></span></span></span></span></span></span></span> using the sample standard deviation. The last line gives an approximate 95% interval for the model mean via a large-sample normal approximation. It describes sampling error from finite simulation runs under fixed inputs. It omits uncertainty about the duration law and real arrival pattern.</p>
+</div>
+<span class="section-anchor" id="precision"></span>
+<div class="section-header"><span class="section-num">3</span><h2>Reproduce and challenge</h2></div>
+<p>A fixed seed reproduces a run. Reusing it at the start of every replication would repeat one class. Preselect the replication count, record the seed and test a second seed. To investigate model uncertainty, change the share of long jobs and rerun the study.</p>
+<span class="section-anchor" id="exercises"></span>
+<div class="section-header"><span class="section-num">4</span><h2>Exercises</h2></div>
+<div class="exercise" id="ex-6-1"><div class="ex-label"><span class="ex-num">Exercise 6.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">Define the sample</span></div>
+<p>How many paired observations arise from 2,000 classes and two crews?</p>
+<details class="solution"><summary>Show solution<span class="chk" title="The course test script verified a calculation in this box">&#10003; Checked</span></summary><div class="details-body">
+<p>There are 4,000 simulations but only 2,000 paired differences. Each difference compares the same class.</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-6-2"><div class="ex-label"><span class="ex-num">Exercise 6.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">Plan the run count</span></div>
+<p>At similar variance, how many replications should roughly halve the standard error?</p>
+<details class="solution"><summary>Show solution<span class="chk" title="The course test script verified a calculation in this box">&#10003; Checked</span></summary><div class="details-body">
+<p>The square root of the count must double. Use four times as many, about 8,000.</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-6-3"><div class="ex-label"><span class="ex-num">Exercise 6.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">Derive a check without sampling</span></div>
+<p>Show why the mean reduction should be 0.5 for this arrival pattern.</p>
+<details class="solution"><summary>Show solution</summary><div class="details-body">
+<p>The first three students fit. By minute 3 the first inspector can have finished only job 1, and only if it was short. A second inspector can also have finished job 2 exactly when it was short. Each extra vacancy admits one of the two arrivals at 3. By 9 at least one place is free under both policies. The gain is therefore one precisely when job 2 is short, with probability 0.5.</p>
+</div></details>
+</div>
+<span class="section-anchor" id="quiz"></span>
+<div class="section-header"><span class="section-num">5</span><h2>Check yourself</h2></div>
+<div class="quiz" data-n="3">
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">1</span><div>What is paired?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">Two students at the same desk</button></li><li><button type="button" class="quiz-opt" data-i="1">Two policies on the same potential durations</button></li><li><button type="button" class="quiz-opt" data-i="2">Two unrelated random seeds</button></li></ol><div class="quiz-expl" hidden>Each replication uses one shared input vector.</div></div>
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">2</span><div>What should be used in the standard error?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">Standard deviation of the paired differences</button></li><li><button type="button" class="quiz-opt" data-i="1">Room size</button></li><li><button type="button" class="quiz-opt" data-i="2">The largest observed wait</button></li></ol><div class="quiz-expl" hidden>The estimator averages paired differences.</div></div>
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">3</span><div>What does a larger run count address directly?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">Incorrect event rules</button></li><li><button type="button" class="quiz-opt" data-i="1">Unrepresentative arrival data</button></li><li><button type="button" class="quiz-opt" data-i="2">Monte Carlo precision</button></li></ol><div class="quiz-expl" hidden>Repeating a model cannot repair its assumptions.</div></div>
+<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">Try again</button></div></div>
+</div><section class="done-box" data-lesson="6"><div class="done-q">Finished this module?</div><button type="button" class="done-btn" data-yes="Done" data-no="Mark as done" data-undo="Mark as not done">Mark as done</button><div class="done-progress" data-label="{d} of {n} modules done"></div></section><nav class="module-nav"><a class="mnav prev" href="module_05_EN.html"><span class="mnav-label">Previous</span><span class="mnav-title">Calibrate on one class and validate on another</span></a>
+  <a class="mnav next" href="module_07_EN.html"><span class="mnav-label">Next</span><span class="mnav-title">Project — plan a return window</span></a></nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">Tutorials</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

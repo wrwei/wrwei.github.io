@@ -1,0 +1,112 @@
+<!doctype html>
+  <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>What counts as a successful return? · Human Factors Engineering</title>
+  <meta name="description" content="A library return kiosk accepts every scan in a trial. Three visitors still ask whether they can leave. Trace the task past the last button press.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="human-factors" data-lessons="7" data-lesson="1">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index.html">Human Factors Engineering</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">Module 1 of 7</button>
+  <div class="dropdown-menu"><a href="module_01_EN.html" class="active"><span class="dd-n">1</span>What counts as a successful return?<span class="dd-done" data-lesson="1"></span></a><a href="module_02_EN.html"><span class="dd-n">2</span>Who should handle an exception?<span class="dd-done" data-lesson="2"></span></a><a href="module_03_EN.html"><span class="dd-n">3</span>When should a warning interrupt?<span class="dd-done" data-lesson="3"></span></a><a href="module_04_EN.html"><span class="dd-n">4</span>Can a visitor tell what happened?<span class="dd-done" data-lesson="4"></span></a><a href="module_05_EN.html"><span class="dd-n">5</span>Can the same person complete every step?<span class="dd-done" data-lesson="5"></span></a><a href="module_06_EN.html"><span class="dd-n">6</span>Did the redesign help?<span class="dd-done" data-lesson="6"></span></a><a href="module_07_EN.html"><span class="dd-n">7</span>Project — decide whether to open the kiosk<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_EN.html">Human factors reference sheet</a><a href="glossary_EN.html">Human factors glossary</a><a href="mistakes_EN.html">Common human factors mistakes</a></div></div><a class="lang-switch" href="module_01_ZH.html" hreflang="zh-CN">中文</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">On this page</div><nav><a href="#end"><span class="num">1</span><span class="side-t">Where does the task end?</span></a><a href="#plan"><span class="num">2</span><span class="side-t">Decompose a goal into observable steps</span></a><a href="#measure"><span class="num">3</span><span class="side-t">Follow six attempts</span></a><a href="#exercises"><span class="num">4</span><span class="side-t">Exercises</span></a><a href="#quiz"><span class="num">5</span><span class="side-t">Check yourself</span></a></nav>
+  <div class="sidebar-label">Reference</div><div class="side-links"><a href="formulas_EN.html">Human factors reference sheet</a><a href="glossary_EN.html">Human factors glossary</a><a href="mistakes_EN.html">Common human factors mistakes</a><a href="human-factors-code.zip">Python examples (ZIP)</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">Human Factors Engineering · People and tasks</div>
+  <h1 class="module-title"><span class="title-n">Module 1</span>What counts as a successful return?</h1>
+  <p class="module-lead">A library return kiosk accepts every scan in a trial. Three visitors still ask whether they can leave. Trace the task past the last button press.</p><div class="hero-chips"><span class="chip chip-time">45 min</span><span class="chip chip-needs">You need Basic fractions and Python lists</span></div></div><section class="goals"><h2 class="goals-h">In this module you will</h2><ul><li>Describe a task from the visitor’s point of view</li><li>Distinguish the intended task from the observed activity</li><li>Choose a denominator that includes abandoned attempts</li></ul></section>
+  <div class="content"><span class="section-anchor" id="end"></span>
+<div class="section-header"><span class="section-num">1</span><h2>Where does the task end?</h2></div>
+<p>A reader wants to return two books and catch a bus. The machine designer counts two recognised barcodes. The librarian wants two matching loan records cleared. The reader needs to know which books the library has taken responsibility for. These outcomes can come apart. A scanner can recognise a book while the tray is full.</p>
+<p><strong>Human factors engineering</strong> studies how people interact with the rest of a system and uses the findings to design the work, equipment and environment together. Include the route to the desk, the reader’s other commitments, the tray, the catalogue and the staff who handle exceptions. A different boundary produces a different account of failure.</p>
+<span class="section-anchor" id="plan"></span>
+<div class="section-header"><span class="section-num">2</span><h2>Decompose a goal into observable steps</h2></div>
+<p>A <strong>hierarchical task analysis</strong> separates a goal into subgoals and a plan describing when each is needed. For a single book, the plan below branches on what the reader can observe. For a stack, repeat the loop once per book and reconcile the receipt with the stack.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Goal</th>
+<th>Evidence at the kiosk</th>
+<th>Next step</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Identify book</td>
+<td>Correct title shown</td>
+<td>Check tray status</td>
+</tr>
+<tr>
+<td>Hand over</td>
+<td>Tray acknowledges this book</td>
+<td>Wait for account update</td>
+</tr>
+<tr>
+<td>Confirm</td>
+<td>Matching record cleared and visible</td>
+<td>Finish or start next book</td>
+</tr>
+<tr>
+<td>Resolve uncertainty</td>
+<td>No confirmation after handover</td>
+<td>Keep reference and contact staff</td>
+</tr>
+</tbody>
+</table></div>
+<p>A plan is a prediction. Observe the <strong>activity</strong> people actually perform. A visitor might photograph a pending screen and leave. Record that action separately from any guess about motive. Ask what they believed had happened before deciding whether clearer wording would help.</p>
+<span class="section-anchor" id="measure"></span>
+<div class="section-header"><span class="section-num">3</span><h2>Follow six attempts</h2></div>
+<p>For this exercise count one attempt when a visitor starts a single-book task. Success requires a scan, physical handover, an account update and correct understanding at departure. In a trial, check the last item by asking the visitor to describe the outcome. All data in this course are constructed examples.</p>
+<div class="box box-compute"><div class="box-label">Compute it<span class="box-title">Compare the scanner and the whole task</span></div>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="trials = [
+    (1,1,1,1), (1,1,1,0), (1,1,0,0),
+    (1,0,0,0), (1,1,1,1), (1,1,1,1)
+]
+counts = [sum(all(row[:i]) for row in trials) for i in range(1,5)]
+print(counts)
+print('whole task', counts[-1], 'of', len(trials))
+assert all(a &gt;= b for a,b in zip(counts,counts[1:]))">Copy</button></div><pre class="pycode-body"><code>trials = [
+    (<span class="py-num">1</span>,<span class="py-num">1</span>,<span class="py-num">1</span>,<span class="py-num">1</span>), (<span class="py-num">1</span>,<span class="py-num">1</span>,<span class="py-num">1</span>,<span class="py-num">0</span>), (<span class="py-num">1</span>,<span class="py-num">1</span>,<span class="py-num">0</span>,<span class="py-num">0</span>),
+    (<span class="py-num">1</span>,<span class="py-num">0</span>,<span class="py-num">0</span>,<span class="py-num">0</span>), (<span class="py-num">1</span>,<span class="py-num">1</span>,<span class="py-num">1</span>,<span class="py-num">1</span>), (<span class="py-num">1</span>,<span class="py-num">1</span>,<span class="py-num">1</span>,<span class="py-num">1</span>)
+]
+counts = [<span class="py-bi">sum</span>(<span class="py-bi">all</span>(row[:i]) <span class="py-kw">for</span> row <span class="py-kw">in</span> trials) <span class="py-kw">for</span> i <span class="py-kw">in</span> <span class="py-bi">range</span>(<span class="py-num">1</span>,<span class="py-num">5</span>)]
+<span class="py-bi">print</span>(counts)
+<span class="py-bi">print</span>(<span class="py-str">'whole task'</span>, counts[-<span class="py-num">1</span>], <span class="py-str">'of'</span>, <span class="py-bi">len</span>(trials))
+<span class="py-kw">assert</span> <span class="py-bi">all</span>(a &gt;= b <span class="py-kw">for</span> a,b <span class="py-kw">in</span> <span class="py-bi">zip</span>(counts,counts[<span class="py-num">1</span>:]))</code></pre></div>
+<div class="pyout"><div class="pyout-bar">Output</div><pre class="pyout-body"><code>[6, 5, 4, 3]
+whole task 3 of 6</code></pre></div>
+<p>Each column counts attempts that have passed every step so far. The second row records a completed return that the reader could not confirm. The third is a pending transaction. A screen change might help both readers understand their state but cannot complete the third transaction by itself.</p>
+</div>
+<span class="section-anchor" id="exercises"></span>
+<div class="section-header"><span class="section-num">4</span><h2>Exercises</h2></div>
+<div class="exercise" id="ex-1-1"><div class="ex-label"><span class="ex-num">Exercise 1.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">Choose a unit</span></div>
+<p>How many of the attempts with physical handover had an account update?</p>
+<details class="solution"><summary>Show solution<span class="chk" title="The course test script verified a calculation in this box">&#10003; Checked</span></summary><div class="details-body">
+<p>Four of five. This conditional proportion omits the visitor who could not deposit the book.</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-1-2"><div class="ex-label"><span class="ex-num">Exercise 1.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">Report a workaround</span></div>
+<p>A visitor scans twice and receives one confirmation. How many attempts and scans belong in the report?</p>
+<details class="solution"><summary>Show solution</summary><div class="details-body">
+<p>One task attempt and two scans under our rule. Keep both event types so that a retry cannot inflate the apparent number of visitors.</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-1-3"><div class="ex-label"><span class="ex-num">Exercise 1.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">Test a revised definition</span></div>
+<p>A team proposes counting only the account update. Find a row on which its verdict differs from ours and name a consequence.</p>
+<details class="solution"><summary>Show solution</summary><div class="details-body">
+<p>Row two passes their rule and fails ours. The reader may queue at the desk for reassurance despite a correct account. Count such visits separately to test this explanation.</p>
+</div></details>
+</div>
+<span class="section-anchor" id="quiz"></span>
+<div class="section-header"><span class="section-num">5</span><h2>Check yourself</h2></div>
+<div class="quiz" data-n="3">
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">1</span><div>What is the denominator for whole-task success?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">Five deposits</button></li><li><button type="button" class="quiz-opt" data-i="1">All six starts</button></li><li><button type="button" class="quiz-opt" data-i="2">Four account updates</button></li></ol><div class="quiz-expl" hidden>The definition includes interrupted attempts.</div></div>
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">2</span><div>Which is an observation?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">The visitor photographed the display.</button></li><li><button type="button" class="quiz-opt" data-i="1">The visitor distrusts automation.</button></li><li><button type="button" class="quiz-opt" data-i="2">The text is too technical for everyone.</button></li></ol><div class="quiz-expl" hidden>A motive needs separate evidence.</div></div>
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">3</span><div>What does the plan add to a list of actions?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">A measured success rate</button></li><li><button type="button" class="quiz-opt" data-i="1">A guarantee of user behaviour</button></li><li><button type="button" class="quiz-opt" data-i="2">Conditions for repeating or branching</button></li></ol><div class="quiz-expl" hidden>The plan explains when to perform each step.</div></div>
+<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">Try again</button></div></div>
+</div><section class="done-box" data-lesson="1"><div class="done-q">Finished this module?</div><button type="button" class="done-btn" data-yes="Done" data-no="Mark as done" data-undo="Mark as not done">Mark as done</button><div class="done-progress" data-label="{d} of {n} modules done"></div></section><nav class="module-nav"><a class="mnav prev" href="index.html"><span class="mnav-label">All modules</span><span class="mnav-title">Human Factors Engineering</span></a>
+  <a class="mnav next" href="module_02_EN.html"><span class="mnav-label">Next</span><span class="mnav-title">Who should handle an exception?</span></a></nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">Tutorials</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

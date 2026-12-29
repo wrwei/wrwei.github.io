@@ -1,0 +1,119 @@
+<!doctype html>
+  <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>系统安全术语表 · 系统安全与安全保障</title>
+  <meta name="description" content="从拼图可能遭受的损失出发，追踪到可供评审的主张。">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="system-safety" data-lessons="7" class="reference">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index_ZH.html">系统安全与安全保障</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">参考</button>
+  <div class="dropdown-menu"><a href="module_01_ZH.html"><span class="dd-n">1</span>拼图丢失与危险状态<span class="dd-done" data-lesson="1"></span></a><a href="module_02_ZH.html"><span class="dd-n">2</span>追踪一次失效如何传遍社团<span class="dd-done" data-lesson="2"></span></a><a href="module_03_ZH.html"><span class="dd-n">3</span>哪些组合会放行？<span class="dd-done" data-lesson="3"></span></a><a href="module_04_ZH.html"><span class="dd-n">4</span>图案丢失可能有多频繁？<span class="dd-done" data-lesson="4"></span></a><a href="module_05_ZH.html"><span class="dd-n">5</span>正确的动作以错误的顺序发生<span class="dd-done" data-lesson="5"></span></a><a href="module_06_ZH.html"><span class="dd-n">6</span>什么会使论证失效？<span class="dd-done" data-lesson="6"></span></a><a href="module_07_ZH.html"><span class="dd-n">7</span>项目——质疑拼图交接方案<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_ZH.html">安全分析速查表</a><a href="glossary_ZH.html">系统安全术语表</a><a href="mistakes_ZH.html">安全分析常见错误</a></div></div><a class="lang-switch" href="glossary_EN.html" hreflang="en">English</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">本页内容</div><nav><a href="#hazards"><span class="num">1</span><span class="side-t">损失与原因</span></a><a href="#case"><span class="num">2</span><span class="side-t">控制与保障</span></a></nav>
+  <div class="sidebar-label">参考</div><div class="side-links"><a href="formulas_ZH.html">安全分析速查表</a><a href="glossary_ZH.html">系统安全术语表</a><a href="mistakes_ZH.html">安全分析常见错误</a><a href="system-safety-code.zip">全部 Python 代码（ZIP）</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">系统安全与安全保障 · 参考</div>
+  <h1 class="module-title">系统安全术语表</h1>
+  <p class="module-lead">从拼图可能遭受的损失出发，追踪到可供评审的主张。</p></div>
+  <div class="content"><span class="section-anchor" id="hazards"></span>
+<div class="section-header"><span class="section-num">1</span><h2>损失与原因</h2></div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>English</th>
+<th>中文</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Loss</td>
+<td>损失</td>
+<td>利益相关方希望避免的后果</td>
+</tr>
+<tr>
+<td>Hazard</td>
+<td>危险状态</td>
+<td>在相关情境下可能导致损失的条件</td>
+</tr>
+<tr>
+<td>Safety constraint</td>
+<td>安全约束</td>
+<td>为防止危险状态而对行为施加的必要限制</td>
+</tr>
+<tr>
+<td>Failure mode</td>
+<td>失效模式</td>
+<td>功能偏离预期行为的方式</td>
+</tr>
+<tr>
+<td>Top event</td>
+<td>顶事件</td>
+<td>故障树要解释的事件</td>
+</tr>
+<tr>
+<td>Minimal cut set</td>
+<td>最小割集</td>
+<td>没有充分真子集的基本事件充分集</td>
+</tr>
+<tr>
+<td>Common cause</td>
+<td>共因</td>
+<td>同时影响多个要素的同一原因</td>
+</tr>
+<tr>
+<td>Severity</td>
+<td>严重度</td>
+<td>后果的严重程度</td>
+</tr>
+</tbody>
+</table></div>
+<span class="section-anchor" id="case"></span>
+<div class="section-header"><span class="section-num">2</span><h2>控制与保障</h2></div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>English</th>
+<th>中文</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Feedback</td>
+<td>反馈</td>
+<td>返回控制器的被控过程信息</td>
+</tr>
+<tr>
+<td>Unsafe control action</td>
+<td>不安全控制动作</td>
+<td>特定情境下可能导致危险状态的动作提供或遗漏</td>
+</tr>
+<tr>
+<td>Assurance case</td>
+<td>保障论证</td>
+<td>将证据与主张相连的结构化论证</td>
+</tr>
+<tr>
+<td>Defeater</td>
+<td>反驳理由</td>
+<td>质疑主张或推理的依据</td>
+</tr>
+<tr>
+<td>Invariant</td>
+<td>不变式</td>
+<td>在模型状态转移过程中始终成立的性质</td>
+</tr>
+<tr>
+<td>Counterexample</td>
+<td>反例</td>
+<td>与所提一般性主张矛盾的实例</td>
+</tr>
+</tbody>
+</table></div>
+</div><nav class="module-nav"><a class="mnav prev" href="index_ZH.html"><span class="mnav-label">全部模块</span><span class="mnav-title">系统安全与安全保障</span></a>
+  </nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">教程</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

@@ -1,0 +1,109 @@
+<!doctype html>
+  <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Decision glossary · Engineering Decisions and Trade Studies</title>
+  <meta name="description" content="Distinguish what is built, what happens and how the outcome is valued.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="decision-analysis" data-lessons="7" class="reference">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index.html">Engineering Decisions and Trade Studies</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">Reference</button>
+  <div class="dropdown-menu"><a href="module_01_EN.html"><span class="dd-n">1</span>Which designs deserve a comparison?<span class="dd-done" data-lesson="1"></span></a><a href="module_02_EN.html"><span class="dd-n">2</span>Put costs on one date<span class="dd-done" data-lesson="2"></span></a><a href="module_03_EN.html"><span class="dd-n">3</span>How much is another hour worth?<span class="dd-done" data-lesson="3"></span></a><a href="module_04_EN.html"><span class="dd-n">4</span>When does the ranking change?<span class="dd-done" data-lesson="4"></span></a><a href="module_05_EN.html"><span class="dd-n">5</span>Choose before demand is known<span class="dd-done" data-lesson="5"></span></a><a href="module_06_EN.html"><span class="dd-n">6</span>Is the timetable pilot worth running?<span class="dd-done" data-lesson="6"></span></a><a href="module_07_EN.html"><span class="dd-n">7</span>Project — sign a conditional recommendation<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_EN.html">Trade study reference sheet</a><a href="glossary_EN.html">Decision glossary</a><a href="mistakes_EN.html">Common trade study mistakes</a></div></div><a class="lang-switch" href="glossary_ZH.html" hreflang="zh-CN">中文</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">On this page</div><nav><a href="#design"><span class="num">1</span><span class="side-t">Design comparison</span></a><a href="#states"><span class="num">2</span><span class="side-t">Uncertain outcomes</span></a></nav>
+  <div class="sidebar-label">Reference</div><div class="side-links"><a href="formulas_EN.html">Trade study reference sheet</a><a href="glossary_EN.html">Decision glossary</a><a href="mistakes_EN.html">Common trade study mistakes</a><a href="decision-analysis-code.zip">Python examples (ZIP)</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">Engineering Decisions and Trade Studies · Reference</div>
+  <h1 class="module-title">Decision glossary</h1>
+  <p class="module-lead">Distinguish what is built, what happens and how the outcome is valued.</p></div>
+  <div class="content"><span class="section-anchor" id="design"></span>
+<div class="section-header"><span class="section-num">1</span><h2>Design comparison</h2></div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>English</th>
+<th>中文</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Alternative</td>
+<td>备选方案</td>
+<td>A complete way of providing the service</td>
+</tr>
+<tr>
+<td>Constraint</td>
+<td>约束</td>
+<td>Rule each admissible design must satisfy</td>
+</tr>
+<tr>
+<td>Present cost</td>
+<td>成本现值</td>
+<td>Dated net costs expressed at the reference date</td>
+</tr>
+<tr>
+<td>Value curve</td>
+<td>价值曲线</td>
+<td>Preference scale for changes in a measure</td>
+</tr>
+<tr>
+<td>Swing weight</td>
+<td>全幅改善权重</td>
+<td>Relative value of a specified worst-to-best change</td>
+</tr>
+<tr>
+<td>Pareto frontier</td>
+<td>帕累托前沿</td>
+<td>Nondominated outcomes of feasible choices</td>
+</tr>
+</tbody>
+</table></div>
+<span class="section-anchor" id="states"></span>
+<div class="section-header"><span class="section-num">2</span><h2>Uncertain outcomes</h2></div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>English</th>
+<th>中文</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Scenario</td>
+<td>情景</td>
+<td>Consistent set of conditions shared across alternatives</td>
+</tr>
+<tr>
+<td>Regret</td>
+<td>后悔值</td>
+<td>Excess cost over the best choice in the realised state</td>
+</tr>
+<tr>
+<td>Sensitivity analysis</td>
+<td>敏感性分析</td>
+<td>Testing how conclusions vary with inputs</td>
+</tr>
+<tr>
+<td>Posterior probability</td>
+<td>后验概率</td>
+<td>Probability after conditioning on the observed signal</td>
+</tr>
+<tr>
+<td>Policy</td>
+<td>策略</td>
+<td>Choice for each available observation</td>
+</tr>
+<tr>
+<td>Value of information</td>
+<td>信息价值</td>
+<td>Expected improvement from being able to adapt the choice</td>
+</tr>
+</tbody>
+</table></div>
+</div><nav class="module-nav"><a class="mnav prev" href="index.html"><span class="mnav-label">All modules</span><span class="mnav-title">Engineering Decisions and Trade Studies</span></a>
+  </nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">Tutorials</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

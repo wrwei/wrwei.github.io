@@ -1,0 +1,96 @@
+<!doctype html>
+  <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>存量、流量与时间步长 · 建模与仿真</title>
+  <meta name="description" content="十分钟内来了十八人分钟的检查工作。流体模型可以估计积压量，但粗糙的时钟可能把工作到达前的处理能力用在后来的任务上。">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="systems-simulation" data-lessons="7" data-lesson="2">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index_ZH.html">建模与仿真</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">模块 2 / 7</button>
+  <div class="dropdown-menu"><a href="module_01_ZH.html"><span class="dd-n">1</span>一次仿真代表什么？<span class="dd-done" data-lesson="1"></span></a><a href="module_02_ZH.html" class="active"><span class="dd-n">2</span>存量、流量与时间步长<span class="dd-done" data-lesson="2"></span></a><a href="module_03_ZH.html"><span class="dd-n">3</span>小房间的事件日历<span class="dd-done" data-lesson="3"></span></a><a href="module_04_ZH.html"><span class="dd-n">4</span>用两种方法验证排队程序<span class="dd-done" data-lesson="4"></span></a><a href="module_05_ZH.html"><span class="dd-n">5</span>用一个班校准，用另一个班确认<span class="dd-done" data-lesson="5"></span></a><a href="module_06_ZH.html"><span class="dd-n">6</span>用配对班次比较人员配置<span class="dd-done" data-lesson="6"></span></a><a href="module_07_ZH.html"><span class="dd-n">7</span>项目实践：安排归还时段<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_ZH.html">仿真速查表</a><a href="glossary_ZH.html">仿真术语表</a><a href="mistakes_ZH.html">仿真中的常见错误</a></div></div><a class="lang-switch" href="module_02_EN.html" hreflang="en">English</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">本页内容</div><nav><a href="#stock"><span class="num">1</span><span class="side-t">以工作量为单位</span></a><a href="#steps"><span class="num">2</span><span class="side-t">保持总量不变</span></a><a href="#choice"><span class="num">3</span><span class="side-t">为步长选择提供依据</span></a><a href="#exercises"><span class="num">4</span><span class="side-t">练习</span></a><a href="#quiz"><span class="num">5</span><span class="side-t">自测</span></a></nav>
+  <div class="sidebar-label">参考</div><div class="side-links"><a href="formulas_ZH.html">仿真速查表</a><a href="glossary_ZH.html">仿真术语表</a><a href="mistakes_ZH.html">仿真中的常见错误</a><a href="systems-simulation-code.zip">全部 Python 代码（ZIP）</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">建模与仿真 · 从服务问题到模型</div>
+  <h1 class="module-title"><span class="title-n">模块 2</span>存量、流量与时间步长</h1>
+  <p class="module-lead">十分钟内来了十八人分钟的检查工作。流体模型可以估计积压量，但粗糙的时钟可能把工作到达前的处理能力用在后来的任务上。</p><div class="hero-chips"><span class="chip chip-time">50 分钟</span><span class="chip chip-needs">开始之前 模块 1 的归还记录与单位换算</span></div></div><section class="goals"><h2 class="goals-h">在本模块中，你将</h2><ul><li>区分存量与速率</li><li>建立带容量限制的平衡式</li><li>诊断汇总造成的误差</li></ul></section>
+  <div class="content"><span class="section-anchor" id="stock"></span>
+<div class="section-header"><span class="section-num">1</span><h2>以工作量为单位</h2></div>
+<p>一次检查需要三人分钟。一名检查员每分钟提供一人分钟的工作量。记未完成工作为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>B</mi><mo lspace="0em" rspace="0em"><mtext>，</mtext></mo></mrow><annotation encoding="application/x-tex">B\mathclose{\text{，}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0502em;">B</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">，</span></span></span></span></span></span>其中包括正在检查的剩余部分。步长为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>h</mi><mo lspace="0em" rspace="0em"><mtext>，</mtext></mo></mrow><annotation encoding="application/x-tex">h\mathclose{\text{，}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal">h</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">，</span></span></span></span></span></span>新增相机 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi></mrow><annotation encoding="application/x-tex">n</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">n</span></span></span></span> 台，处理速率为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>c</mi><mo lspace="0em" rspace="0em"><mtext>。</mtext></mo></mrow><annotation encoding="application/x-tex">c\mathclose{\text{。}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal">c</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">。</span></span></span></span></span></span>把新增工作集中在步初到达，处理 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>D</mi></mrow><annotation encoding="application/x-tex">D</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0278em;">D</span></span></span></span> 后将余量带到下一步。</p>
+<div class="math-display"><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>D</mi><mo>=</mo><mi>min</mi><mo>⁡</mo><mo stretchy="false">(</mo><mi>B</mi><mo>+</mo><mn>3</mn><mi>n</mi><mo separator="true">,</mo><mi>c</mi><mi>h</mi><mo stretchy="false">)</mo><mo separator="true">,</mo><mspace width="2em"/><msub><mi>B</mi><mrow><mi mathvariant="normal">n</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">x</mi><mi mathvariant="normal">t</mi></mrow></msub><mo>=</mo><mi>B</mi><mo>+</mo><mn>3</mn><mi>n</mi><mo>−</mo><mi>D</mi><mi mathvariant="normal">.</mi></mrow><annotation encoding="application/x-tex">D=\min(B+3n,ch),\qquad B_{\rm next}=B+3n-D.
+</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0278em;">D</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mop">min</span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.0502em;">B</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">3</span><span class="mord mathnormal">n</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal">c</span><span class="mord mathnormal">h</span><span class="mclose">)</span><span class="mpunct">,</span><span class="mspace" style="margin-right:2em;"></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0502em;">B</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.2806em;"><span style="top:-2.55em;margin-left:-0.0502em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight"><span class="mord mathrm mtight">next</span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.7667em;vertical-align:-0.0833em;"></span><span class="mord mathnormal" style="margin-right:0.0502em;">B</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">3</span><span class="mord mathnormal">n</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0278em;">D</span><span class="mord">.</span></span></span></span></span></div>
+<p>最小值中的两项都是工作量。若从空系统开始有五项任务，步长三分钟，一名检查员能处理 3，余下 12。无任务时取最小值可防止存量为负。多名检查员的流体平衡允许把工作拆分给多人，因此在只剩一台相机时可能高估处理能力。</p>
+<span class="section-anchor" id="steps"></span>
+<div class="section-header"><span class="section-num">2</span><h2>保持总量不变</h2></div>
+<p>将原到达记录与六人均在第 9 分钟到达的情形比较。采用区间 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">[</mo><mi>t</mi><mo separator="true">,</mo><mi>t</mi><mo>+</mo><mi>h</mi><mo stretchy="false">)</mo><mo lspace="0em" rspace="0em"><mtext>，</mtext></mo></mrow><annotation encoding="application/x-tex">[t,t+h)\mathclose{\text{，}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">[</span><span class="mord mathnormal">t</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal">t</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal">h</span><span class="mclose">)</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">，</span></span></span></span></span></span>观察第 10 分钟到来之前的存量。</p>
+<div class="box box-compute"><div class="box-label">动手计算<span class="box-title">细化时间网格</span></div>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="def work(arrivals, step):
+    assert 10 % step == 0
+    stock = done = 0
+    for t in range(0, 10, step):
+        n = sum(t &lt;= a &lt; t + step for a in arrivals)
+        stock += 3*n
+        processed = min(stock, step)
+        done += processed
+        stock -= processed
+    assert stock + done == 3*len(arrivals)
+    return stock
+
+for h in [10, 5, 2, 1]:
+    print(h, work([0,1,2,5,5,9], h), work([9]*6, h))">复制</button></div><pre class="pycode-body"><code><span class="py-kw">def</span> <span class="py-def">work</span>(arrivals, step):
+    <span class="py-kw">assert</span> <span class="py-num">10</span> % step == <span class="py-num">0</span>
+    stock = done = <span class="py-num">0</span>
+    <span class="py-kw">for</span> t <span class="py-kw">in</span> <span class="py-bi">range</span>(<span class="py-num">0</span>, <span class="py-num">10</span>, step):
+        n = <span class="py-bi">sum</span>(t &lt;= a &lt; t + step <span class="py-kw">for</span> a <span class="py-kw">in</span> arrivals)
+        stock += <span class="py-num">3</span>*n
+        processed = <span class="py-bi">min</span>(stock, step)
+        done += processed
+        stock -= processed
+    <span class="py-kw">assert</span> stock + done == <span class="py-num">3</span>*<span class="py-bi">len</span>(arrivals)
+    <span class="py-kw">return</span> stock
+
+<span class="py-kw">for</span> h <span class="py-kw">in</span> [<span class="py-num">10</span>, <span class="py-num">5</span>, <span class="py-num">2</span>, <span class="py-num">1</span>]:
+    <span class="py-bi">print</span>(h, <span class="py-fn">work</span>([<span class="py-num">0</span>,<span class="py-num">1</span>,<span class="py-num">2</span>,<span class="py-num">5</span>,<span class="py-num">5</span>,<span class="py-num">9</span>], h), <span class="py-fn">work</span>([<span class="py-num">9</span>]*<span class="py-num">6</span>, h))</code></pre></div>
+<div class="pyout"><div class="pyout-bar">输出</div><pre class="pyout-body"><code>10 8 8
+5 8 13
+2 8 16
+1 8 17</code></pre></div>
+<p>最粗网格下两条记录都剩八份工作。集中晚到时，观察前只能工作一分钟，正确余量是 17。错误结果同样满足守恒关系，守恒本身无法说明任务何时可处理。</p>
+</div>
+<span class="section-anchor" id="choice"></span>
+<div class="section-header"><span class="section-num">3</span><h2>为步长选择提供依据</h2></div>
+<p>本例一分钟网格能分辨全部到达时刻，且相邻到达之间服务速率恒定。若到达时刻带小数，可按事件时刻推进或继续细化，再比较决策结果和峰值存量。相同的最终余量可能掩盖短时溢出。连续平衡模型可参阅<a href="../mathematical-modelling/index_ZH.html">数学建模</a>。</p>
+<span class="section-anchor" id="exercises"></span>
+<div class="section-header"><span class="section-num">4</span><h2>练习</h2></div>
+<div class="exercise" id="ex-2-1"><div class="ex-label"><span class="ex-num">练习 2.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">检查单位</span></div>
+<p>柜台原为空，四分钟步长开始时来了两台相机。一名检查员处理后还剩多少工作？</p>
+<details class="solution"><summary>查看解答<span class="chk" title="课程测试脚本已验证本框中的一项计算">&#10003; 已检验</span></summary><div class="details-body">
+<p>新增六人分钟，处理四人分钟，余两人分钟，是第二台相机的部分检查工作。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-2-2"><div class="ex-label"><span class="ex-num">练习 2.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">定位边界</span></div>
+<p>唯一的到达发生在第 5 分钟。步长为五分钟，到第 5 分钟和第 10 分钟分别完成多少工作？</p>
+<details class="solution"><summary>查看解答<span class="chk" title="课程测试脚本已验证本框中的一项计算">&#10003; 已检验</span></summary><div class="details-body">
+<p>第一个区间不含 5，故处理量为零。第二个区间包含此次到达，完成三份工作，空闲两分钟。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-2-3"><div class="ex-label"><span class="ex-num">练习 2.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">找出结构性错误</span></div>
+<p>两名检查员在零时刻面对一项三分钟的检查。比较第 2 分钟流体模型与任务不可拆分模型的存量。缩小步长能纠正差异吗？</p>
+<details class="solution"><summary>查看解答<span class="chk" title="课程测试脚本已验证本框中的一项计算">&#10003; 已检验</span></summary><div class="details-body">
+<p>流体容量达到四，余量为零。单人负责时只能完成两份，余一份。步长再小仍允许两人同时处理同一任务，必须显式记录分工。</p>
+</div></details>
+</div>
+<span class="section-anchor" id="quiz"></span>
+<div class="section-header"><span class="section-num">5</span><h2>自测</h2></div>
+<div class="quiz" data-n="3">
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">1</span><div>哪项是存量？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">剩余工作人分钟</button></li><li><button type="button" class="quiz-opt" data-i="1">每分钟相机数</button></li><li><button type="button" class="quiz-opt" data-i="2">每分钟提供的人分钟</button></li></ol><div class="quiz-expl" hidden>存量在某一时刻测量。</div></div>
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">2</span><div>以十分钟为第一步时，第 9 分钟的到达被放到哪里？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">第 9 分钟</button></li><li><button type="button" class="quiz-opt" data-i="1">第 0 分钟</button></li><li><button type="button" class="quiz-opt" data-i="2">第 10 分钟</button></li></ol><div class="quiz-expl" hidden>批处理约定把工作移到步初。</div></div>
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">3</span><div>仅凭守恒关系能发现什么？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">同时事件次序错误</button></li><li><button type="button" class="quiz-opt" data-i="1">到达分布设定不当</button></li><li><button type="button" class="quiz-opt" data-i="2">工作量无故消失</button></li></ol><div class="quiz-expl" hidden>时刻错误也可能保持总量不变。</div></div>
+<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">重新作答</button></div></div>
+</div><section class="done-box" data-lesson="2"><div class="done-q">学完这个模块了吗？</div><button type="button" class="done-btn" data-yes="已完成" data-no="标记为已完成" data-undo="标记为未完成">标记为已完成</button><div class="done-progress" data-label="已完成 {d} / {n} 个模块"></div></section><nav class="module-nav"><a class="mnav prev" href="module_01_ZH.html"><span class="mnav-label">上一模块</span><span class="mnav-title">一次仿真代表什么？</span></a>
+  <a class="mnav next" href="module_03_ZH.html"><span class="mnav-label">下一模块</span><span class="mnav-title">小房间的事件日历</span></a></nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">教程</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

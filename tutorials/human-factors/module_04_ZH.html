@@ -1,0 +1,118 @@
+<!doctype html>
+  <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>读者能判断刚才发生了什么吗？ · 人因工程</title>
+  <meta name="description" content="图书刚通过扫描器，屏幕就显示“完成”。此后仍有两种失败的可能。为每个阶段设计反馈。">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="human-factors" data-lessons="7" data-lesson="4">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index_ZH.html">人因工程</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">模块 4 / 7</button>
+  <div class="dropdown-menu"><a href="module_01_ZH.html"><span class="dd-n">1</span>怎样才算还书成功？<span class="dd-done" data-lesson="1"></span></a><a href="module_02_ZH.html"><span class="dd-n">2</span>异常应该交给谁处理？<span class="dd-done" data-lesson="2"></span></a><a href="module_03_ZH.html"><span class="dd-n">3</span>何时应该弹出警告？<span class="dd-done" data-lesson="3"></span></a><a href="module_04_ZH.html" class="active"><span class="dd-n">4</span>读者能判断刚才发生了什么吗？<span class="dd-done" data-lesson="4"></span></a><a href="module_05_ZH.html"><span class="dd-n">5</span>同一个人能完成全部步骤吗？<span class="dd-done" data-lesson="5"></span></a><a href="module_06_ZH.html"><span class="dd-n">6</span>改版真的有帮助吗？<span class="dd-done" data-lesson="6"></span></a><a href="module_07_ZH.html"><span class="dd-n">7</span>项目：决定还书机能否开放<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_ZH.html">人因工程速查表</a><a href="glossary_ZH.html">人因工程术语表</a><a href="mistakes_ZH.html">人因工程常见错误</a></div></div><a class="lang-switch" href="module_04_EN.html" hreflang="en">English</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">本页内容</div><nav><a href="#actions"><span class="num">1</span><span class="side-t">读者原想做什么？</span></a><a href="#states"><span class="num">2</span><span class="side-t">怎样的提示才够用？</span></a><a href="#test"><span class="num">3</span><span class="side-t">按读者所见分组</span></a><a href="#exercises"><span class="num">4</span><span class="side-t">练习</span></a><a href="#quiz"><span class="num">5</span><span class="side-t">自测</span></a></nav>
+  <div class="sidebar-label">参考</div><div class="side-links"><a href="formulas_ZH.html">人因工程速查表</a><a href="glossary_ZH.html">人因工程术语表</a><a href="mistakes_ZH.html">人因工程常见错误</a><a href="human-factors-code.zip">全部 Python 代码（ZIP）</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">人因工程 · 注意、操作与可及性</div>
+  <h1 class="module-title"><span class="title-n">模块 4</span>读者能判断刚才发生了什么吗？</h1>
+  <p class="module-lead">图书刚通过扫描器，屏幕就显示“完成”。此后仍有两种失败的可能。为每个阶段设计反馈。</p><div class="hero-chips"><span class="chip chip-time">55 分钟</span><span class="chip chip-needs">开始之前 任务序列与简单函数</span></div></div><section class="goals"><h2 class="goals-h">在本模块中，你将</h2><ul><li>区分执行失误与计划错误</li><li>找出需要不同操作的状态</li><li>测试显示信息有无歧义</li></ul></section>
+  <div class="content"><span class="section-anchor" id="actions"></span>
+<div class="section-header"><span class="section-num">1</span><h2>读者原想做什么？</h2></div>
+<p>一位读者想还书，却点了旁边的续借键。目标正确，执行出了差错，属于<strong>执行失误</strong>。另一位读者以为续借能结清借阅，主动选择续借，属于计划中的<strong>认知错误</strong>。两份日志都可能只记录“选择续借”。应先观察操作过程、询问原先的预期，再决定如何改进。</p>
+<p>拉开按钮距离可能减少误触。在提交前显示“续借后仍需归还”，则是在检验另一种假设。若续借可以撤销，要说明操作方式和期限。笼统的确认框可能重复导致错误的歧义。</p>
+<span class="section-anchor" id="states"></span>
+<div class="section-header"><span class="section-num">2</span><h2>怎样的提示才够用？</h2></div>
+<p>假设读者只能根据屏幕决定下一步。扫描器识别图书后，接收箱仍可能拒收。接收箱收下图书后，馆藏系统可能还在等待。只有相应的确认才能结清借阅记录。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>状态</th>
+<th>图书在谁手中</th>
+<th>必要操作</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>拒收</td>
+<td>读者</td>
+<td>带好图书</td>
+</tr>
+<tr>
+<td>处理中</td>
+<td>图书馆</td>
+<td>保留查询凭据</td>
+</tr>
+<tr>
+<td>已结清</td>
+<td>图书馆</td>
+<td>结束</td>
+</tr>
+</tbody>
+</table></div>
+<p>若状态 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>u</mi><mo separator="true">,</mo><mi>v</mi></mrow><annotation encoding="application/x-tex">u,v</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">u</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">v</span></span></span></span> 的提示相同，要求的动作却不同，单凭提示作出的确定性选择就无法在两种状态下都正确。反过来，若每种提示只对应一种必要动作，就存在基于提示的选择规则。这种逻辑检验无法说明提示是否容易读懂。</p>
+<span class="section-anchor" id="test"></span>
+<div class="section-header"><span class="section-num">3</span><h2>按读者所见分组</h2></div>
+<div class="box box-compute"><div class="box-label">动手计算<span class="box-title">招募参与者前找出歧义</span></div>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="from itertools import combinations
+
+actions = {'rejected':'carry', 'pending':'track', 'cleared':'finish'}
+def conflicts(cues):
+    if set(cues) != set(actions):
+        raise ValueError('incomplete display map')
+    return [(a,b) for a,b in combinations(actions,2)
+            if cues[a] == cues[b] and actions[a] != actions[b]]
+
+old = dict.fromkeys(actions, 'done')
+new = dict(rejected='take book', pending='save code', cleared='returned')
+print(conflicts(old))
+print(conflicts(new))
+assert len(conflicts(dict(new, pending='returned'))) == 1">复制</button></div><pre class="pycode-body"><code><span class="py-kw">from</span> itertools <span class="py-kw">import</span> combinations
+
+actions = {<span class="py-str">'rejected'</span>:<span class="py-str">'carry'</span>, <span class="py-str">'pending'</span>:<span class="py-str">'track'</span>, <span class="py-str">'cleared'</span>:<span class="py-str">'finish'</span>}
+<span class="py-kw">def</span> <span class="py-def">conflicts</span>(cues):
+    <span class="py-kw">if</span> <span class="py-bi">set</span>(cues) != <span class="py-bi">set</span>(actions):
+        <span class="py-kw">raise</span> <span class="py-fn">ValueError</span>(<span class="py-str">'incomplete display map'</span>)
+    <span class="py-kw">return</span> [(a,b) <span class="py-kw">for</span> a,b <span class="py-kw">in</span> <span class="py-fn">combinations</span>(actions,<span class="py-num">2</span>)
+            <span class="py-kw">if</span> cues[a] == cues[b] <span class="py-kw">and</span> actions[a] != actions[b]]
+
+old = dict.<span class="py-fn">fromkeys</span>(actions, <span class="py-str">'done'</span>)
+new = <span class="py-bi">dict</span>(rejected=<span class="py-str">'take book'</span>, pending=<span class="py-str">'save code'</span>, cleared=<span class="py-str">'returned'</span>)
+<span class="py-bi">print</span>(<span class="py-fn">conflicts</span>(old))
+<span class="py-bi">print</span>(<span class="py-fn">conflicts</span>(new))
+<span class="py-kw">assert</span> <span class="py-bi">len</span>(<span class="py-fn">conflicts</span>(<span class="py-bi">dict</span>(new, pending=<span class="py-str">'returned'</span>))) == <span class="py-num">1</span></code></pre></div>
+<div class="pyout"><div class="pyout-bar">输出</div><pre class="pyout-body"><code>[('rejected', 'pending'), ('rejected', 'cleared'), ('pending', 'cleared')]
+[]</code></pre></div>
+<p>新提示可以区分三种决策。试用时让图书落入箱内后出现延迟。请读者描述图书的位置与账户状态，提问时不要用标签措辞暗示答案。之后再观察读者能否找到查询凭据。</p>
+</div>
+<span class="section-anchor" id="exercises"></span>
+<div class="section-header"><span class="section-num">4</span><h2>练习</h2></div>
+<div class="exercise" id="ex-4-1"><div class="ex-label"><span class="ex-num">练习 4.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">统计冲突</span></div>
+<p>四个状态需要四种不同操作。如果显示完全相同，有多少对无序状态冲突？</p>
+<details class="solution"><summary>查看解答<span class="chk" title="课程测试脚本已验证本框中的一项计算">&#10003; 已检验</span></summary><div class="details-body">
+<p>每个状态能与另三个配对，除以二得六对。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-4-2"><div class="ex-label"><span class="ex-num">练习 4.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">什么时候能共用提示？</span></div>
+<p>两种拒收原因都要求带好图书。是否必须使用不同提示？</p>
+<details class="solution"><summary>查看解答</summary><div class="details-body">
+<p>就此决策而言可以共用。若一种须去人工服务台，另一种可以重试，则后续决策需要区分原因。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-4-3"><div class="ex-label"><span class="ex-num">练习 4.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">意外的模式</span></div>
+<p>同一按键在一种模式下续借，在另一种模式下还书。怎样测试模式混淆？</p>
+<details class="solution"><summary>查看解答</summary><div class="details-body">
+<p>切换模式后打断任务。恢复时先请参与者预测按键效果，再让其按键。在相同中断条件下比较持续显示的动作标签与短暂横幅，记录预测和实际结果。</p>
+</div></details>
+</div>
+<span class="section-anchor" id="quiz"></span>
+<div class="section-header"><span class="section-num">5</span><h2>自测</h2></div>
+<div class="quiz" data-n="3">
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">1</span><div>哪项信息有助于区分执行失误和计划错误？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">仅按键颜色</button></li><li><button type="button" class="quiz-opt" data-i="1">读者原本打算做的动作</button></li><li><button type="button" class="quiz-opt" data-i="2">仅设备编号</button></li></ol><div class="quiz-expl" hidden>相同按键可能源于不同意图。</div></div>
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">2</span><div>冲突列表为空能说明什么？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">这些提示在模型中能区分必要决策。</button></li><li><button type="button" class="quiz-opt" data-i="1">每位读者都能理解文字。</button></li><li><button type="button" class="quiz-opt" data-i="2">馆藏系统绝不出错。</button></li></ol><div class="quiz-expl" hidden>检验对象是给定假设下的映射。</div></div>
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">3</span><div>本例的处理中提示应保留什么？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">借阅已结清的断言</button></li><li><button type="button" class="quiz-opt" data-i="1">要求再扫描已放入的图书</button></li><li><button type="button" class="quiz-opt" data-i="2">追踪已接收图书的途径</button></li></ol><div class="quiz-expl" hidden>图书已经由图书馆接收。</div></div>
+<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">重新作答</button></div></div>
+</div><section class="done-box" data-lesson="4"><div class="done-q">学完这个模块了吗？</div><button type="button" class="done-btn" data-yes="已完成" data-no="标记为已完成" data-undo="标记为未完成">标记为已完成</button><div class="done-progress" data-label="已完成 {d} / {n} 个模块"></div></section><nav class="module-nav"><a class="mnav prev" href="module_03_ZH.html"><span class="mnav-label">上一模块</span><span class="mnav-title">何时应该弹出警告？</span></a>
+  <a class="mnav next" href="module_05_ZH.html"><span class="mnav-label">下一模块</span><span class="mnav-title">同一个人能完成全部步骤吗？</span></a></nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">教程</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

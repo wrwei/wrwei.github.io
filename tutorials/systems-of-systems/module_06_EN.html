@@ -1,0 +1,95 @@
+<!doctype html>
+  <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Which partner upgrades first? · Systems of Systems and Resilience</title>
+  <meta name="description" content="The ticket exchange plans a new message version. The theatre can upgrade its live reader tonight, but the fallback desk only meets on Friday. Find a release order that preserves both routes.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="systems-of-systems" data-lessons="7" data-lesson="6">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index.html">Systems of Systems and Resilience</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">Module 6 of 7</button>
+  <div class="dropdown-menu"><a href="module_01_EN.html"><span class="dd-n">1</span>Who can deliver a festival journey?<span class="dd-done" data-lesson="1"></span></a><a href="module_02_EN.html"><span class="dd-n">2</span>Two valid tickets, one disputed entry<span class="dd-done" data-lesson="2"></span></a><a href="module_03_EN.html"><span class="dd-n">3</span>When does the connection disappear?<span class="dd-done" data-lesson="3"></span></a><a href="module_04_EN.html"><span class="dd-n">4</span>Where does the queue move?<span class="dd-done" data-lesson="4"></span></a><a href="module_05_EN.html"><span class="dd-n">5</span>When has service recovered?<span class="dd-done" data-lesson="5"></span></a><a href="module_06_EN.html" class="active"><span class="dd-n">6</span>Which partner upgrades first?<span class="dd-done" data-lesson="6"></span></a><a href="module_07_EN.html"><span class="dd-n">7</span>Project — negotiate a festival service agreement<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_EN.html">Joint service reference sheet</a><a href="glossary_EN.html">Systems of systems glossary</a><a href="mistakes_EN.html">Mistakes at organisational boundaries</a></div></div><a class="lang-switch" href="module_06_ZH.html" hreflang="zh-CN">中文</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">On this page</div><nav><a href="#matrix"><span class="num">1</span><span class="side-t">State what is still in circulation</span></a><a href="#sequence"><span class="num">2</span><span class="side-t">Test every transition</span></a><a href="#back"><span class="num">3</span><span class="side-t">Reversing a release</span></a><a href="#exercises"><span class="num">4</span><span class="side-t">Exercises</span></a><a href="#quiz"><span class="num">5</span><span class="side-t">Check yourself</span></a></nav>
+  <div class="sidebar-label">Reference</div><div class="side-links"><a href="formulas_EN.html">Joint service reference sheet</a><a href="glossary_EN.html">Systems of systems glossary</a><a href="mistakes_EN.html">Mistakes at organisational boundaries</a><a href="systems-of-systems-code.zip">Python examples (ZIP)</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">Systems of Systems and Resilience · Evolution and recovery</div>
+  <h1 class="module-title"><span class="title-n">Module 6</span>Which partner upgrades first?</h1>
+  <p class="module-lead">The ticket exchange plans a new message version. The theatre can upgrade its live reader tonight, but the fallback desk only meets on Friday. Find a release order that preserves both routes.</p><div class="hero-chips"><span class="chip chip-time">55 min</span><span class="chip chip-needs">You need Identifiers from Module 2 and basic sets</span></div></div><section class="goals"><h2 class="goals-h">In this module you will</h2><ul><li>Model compatibility as a relation between senders and receivers</li><li>Test intermediate states and a rollback</li><li>Define evidence for retiring an old version</li></ul></section>
+  <div class="content"><span class="section-anchor" id="matrix"></span>
+<div class="section-header"><span class="section-num">1</span><h2>State what is still in circulation</h2></div>
+<p>Initially the exchange issues version 1. Valid old tickets can circulate until after the switch to version 2. Each reader accepts version 1 alone, both versions or version 2 alone. A version counts as accepted only after matching meaning and outcomes have been demonstrated on the cases in <a href="module_02_EN.html">Module 2</a>.</p>
+<p>In ordinary operation a working live reader can cover a desk outage. Here the stronger release condition requires either route to be usable on its own. Let <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>V</mi></mrow><annotation encoding="application/x-tex">V</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.2222em;">V</span></span></span></span> be the set of versions that may still be presented, <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>G</mi></mrow><annotation encoding="application/x-tex">G</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal">G</span></span></span></span> those understood at the gate and <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>D</mi></mrow><annotation encoding="application/x-tex">D</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0278em;">D</span></span></span></span> those understood at the desk. Require <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>V</mi><mo>⊆</mo><mi>G</mi><mo>∩</mo><mi>D</mi><mo lspace="0em" rspace="0em"><mtext>.</mtext></mo></mrow><annotation encoding="application/x-tex">V\subseteq G\cap D\mathclose{\text{.}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8193em;vertical-align:-0.136em;"></span><span class="mord mathnormal" style="margin-right:0.2222em;">V</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">⊆</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal">G</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">∩</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0278em;">D</span><span class="mclose"><span class="mord text"><span class="mord">.</span></span></span></span></span></span></p>
+<span class="section-anchor" id="sequence"></span>
+<div class="section-header"><span class="section-num">2</span><h2>Test every transition</h2></div>
+<div class="box box-compute"><div class="box-label">Compute it<span class="box-title">Try every order of the three first changes</span></div>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="from itertools import permutations
+
+def trace(order):
+    valid, gate, desk = {1}, {1}, {1}
+    for step in order:
+        if step == 'G': gate.add(2)
+        if step == 'D': desk.add(2)
+        if step == 'X': valid.add(2)
+        if not valid &lt;= (gate &amp; desk):
+            return &quot;blocked at &quot; + step
+    return &quot;ready&quot;
+
+for order in permutations('GDX'):
+    print(''.join(order), trace(order))">Copy</button></div><pre class="pycode-body"><code><span class="py-kw">from</span> itertools <span class="py-kw">import</span> permutations
+
+<span class="py-kw">def</span> <span class="py-def">trace</span>(order):
+    valid, gate, desk = {<span class="py-num">1</span>}, {<span class="py-num">1</span>}, {<span class="py-num">1</span>}
+    <span class="py-kw">for</span> step <span class="py-kw">in</span> order:
+        <span class="py-kw">if</span> step == <span class="py-str">'G'</span>: gate.<span class="py-fn">add</span>(<span class="py-num">2</span>)
+        <span class="py-kw">if</span> step == <span class="py-str">'D'</span>: desk.<span class="py-fn">add</span>(<span class="py-num">2</span>)
+        <span class="py-kw">if</span> step == <span class="py-str">'X'</span>: valid.<span class="py-fn">add</span>(<span class="py-num">2</span>)
+        <span class="py-kw">if</span> <span class="py-kw">not</span> valid &lt;= (gate &amp; desk):
+            <span class="py-kw">return</span> <span class="py-str">&quot;blocked at &quot;</span> + step
+    <span class="py-kw">return</span> <span class="py-str">&quot;ready&quot;</span>
+
+<span class="py-kw">for</span> order <span class="py-kw">in</span> <span class="py-fn">permutations</span>(<span class="py-str">'GDX'</span>):
+    <span class="py-bi">print</span>(<span class="py-str">''</span>.<span class="py-fn">join</span>(order), <span class="py-fn">trace</span>(order))</code></pre></div>
+<div class="pyout"><div class="pyout-bar">Output</div><pre class="pyout-body"><code>GDX ready
+GXD blocked at X
+DGX ready
+DXG blocked at X
+XGD blocked at X
+XDG blocked at X</code></pre></div>
+<p>The first version 2 issue X must follow both reader upgrades. Their relative order is free under this model. The earliest feasible date depends on the slower owner. A coordinator can ask the exchange to stage its software earlier with issuance disabled. Installation and activation are distinct changes.</p>
+</div>
+<span class="section-anchor" id="back"></span>
+<div class="section-header"><span class="section-num">3</span><h2>Reversing a release</h2></div>
+<p>Stopping new issues of version 2 after a defect does not recall tickets already sold. Keep both readers able to handle those tickets or arrange a tested exchange and notify holders. Before dropping version 1, the issuer must confirm the last valid date, any extensions and the treatment of offline copies. A quiet gate log alone cannot establish expiry.</p>
+<span class="section-anchor" id="exercises"></span>
+<div class="section-header"><span class="section-num">4</span><h2>Exercises</h2></div>
+<div class="exercise" id="ex-6-1"><div class="ex-label"><span class="ex-num">Exercise 6.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">Two orders</span></div>
+<p>How many of the six orders pass all intermediate checks?</p>
+<details class="solution"><summary>Show solution<span class="chk" title="The course test script verified a calculation in this box">&#10003; Checked</span></summary><div class="details-body">
+<p>Two, GDX and DGX. Both make X last.</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-6-2"><div class="ex-label"><span class="ex-num">Exercise 6.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">Lose the desk</span></div>
+<p>What does GXD violate even if every live gate test passes?</p>
+<details class="solution"><summary>Show solution</summary><div class="details-body">
+<p>After X a holder of version 2 could arrive while the gate is down and the desk still accepts only version 1.</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-6-3"><div class="ex-label"><span class="ex-num">Exercise 6.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">Change the rule</span></div>
+<p>Suppose either reader may accept any given ticket and both are guaranteed available. Which weaker relation captures that promise?</p>
+<details class="solution"><summary>Show solution</summary><div class="details-body">
+<p><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>V</mi><mo>⊆</mo><mi>G</mi><mo>∪</mo><mi>D</mi><mo lspace="0em" rspace="0em"><mtext>.</mtext></mo></mrow><annotation encoding="application/x-tex">V\subseteq G\cup D\mathclose{\text{.}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8193em;vertical-align:-0.136em;"></span><span class="mord mathnormal" style="margin-right:0.2222em;">V</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">⊆</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal">G</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">∪</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0278em;">D</span><span class="mclose"><span class="mord text"><span class="mord">.</span></span></span></span></span></span> It permits readers to specialise. It cannot establish survival of either individual outage.</p>
+</div></details>
+</div>
+<span class="section-anchor" id="quiz"></span>
+<div class="section-header"><span class="section-num">5</span><h2>Check yourself</h2></div>
+<div class="quiz" data-n="3">
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">1</span><div>What belongs in the set of circulating versions?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">Every version a valid holder may present</button></li><li><button type="button" class="quiz-opt" data-i="1">Only the latest software installed</button></li><li><button type="button" class="quiz-opt" data-i="2">Only versions seen yesterday</button></li></ol><div class="quiz-expl" hidden>Outstanding tickets survive a release.</div></div>
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">2</span><div>What can be done before Friday here?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">Remove all old support</button></li><li><button type="button" class="quiz-opt" data-i="1">Issue version 2 immediately</button></li><li><button type="button" class="quiz-opt" data-i="2">Upgrade the live reader while keeping old support</button></li></ol><div class="quiz-expl" hidden>Preparation can precede activation.</div></div>
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">3</span><div>Which evidence supports retirement?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">One quiet day</button></li><li><button type="button" class="quiz-opt" data-i="1">A checked expiry record covering extensions</button></li><li><button type="button" class="quiz-opt" data-i="2">A new logo</button></li></ol><div class="quiz-expl" hidden>Retirement requires accounting for outstanding commitments.</div></div>
+<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">Try again</button></div></div>
+</div><section class="done-box" data-lesson="6"><div class="done-q">Finished this module?</div><button type="button" class="done-btn" data-yes="Done" data-no="Mark as done" data-undo="Mark as not done">Mark as done</button><div class="done-progress" data-label="{d} of {n} modules done"></div></section><nav class="module-nav"><a class="mnav prev" href="module_05_EN.html"><span class="mnav-label">Previous</span><span class="mnav-title">When has service recovered?</span></a>
+  <a class="mnav next" href="module_07_EN.html"><span class="mnav-label">Next</span><span class="mnav-title">Project — negotiate a festival service agreement</span></a></nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">Tutorials</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

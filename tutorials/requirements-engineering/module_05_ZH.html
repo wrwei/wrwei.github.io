@@ -1,0 +1,142 @@
+<!doctype html>
+  <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>测试能发现错误放行吗？ · 需求工程</title>
+  <meta name="description" content="所有正常领取都通过了测试，但转人工后才到的许可仍能打开柜位。设计一项能够揭示此错误的测试。">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="requirements-engineering" data-lessons="7" data-lesson="5">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index_ZH.html">需求工程</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">模块 5 / 7</button>
+  <div class="dropdown-menu"><a href="module_01_ZH.html"><span class="dd-n">1</span>谁参与决定领取方式？<span class="dd-done" data-lesson="1"></span></a><a href="module_02_ZH.html"><span class="dd-n">2</span>柜位没有反应时怎么办？<span class="dd-done" data-lesson="2"></span></a><a href="module_03_ZH.html"><span class="dd-n">3</span>一次写清一项可检验的义务<span class="dd-done" data-lesson="3"></span></a><a href="module_04_ZH.html"><span class="dd-n">4</span>允许多少次响应超时？<span class="dd-done" data-lesson="4"></span></a><a href="module_05_ZH.html" class="active"><span class="dd-n">5</span>测试能发现错误放行吗？<span class="dd-done" data-lesson="5"></span></a><a href="module_06_ZH.html"><span class="dd-n">6</span>变更后哪些证据会失效？<span class="dd-done" data-lesson="6"></span></a><a href="module_07_ZH.html"><span class="dd-n">7</span>项目实战——主持验收评审<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_ZH.html">需求评审速查表</a><a href="glossary_ZH.html">需求工程术语表</a><a href="mistakes_ZH.html">需求工程中的常见错误</a></div></div><a class="lang-switch" href="module_05_EN.html" hreflang="en">English</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">本页内容</div><nav><a href="#methods"><span class="num">1</span><span class="side-t">分开回答两个问题</span></a><a href="#protocol"><span class="num">2</span><span class="side-t">先定义预期观察</span></a><a href="#scope"><span class="num">3</span><span class="side-t">记录判据看不到的情况</span></a><a href="#exercises"><span class="num">4</span><span class="side-t">练习</span></a><a href="#quiz"><span class="num">5</span><span class="side-t">自测</span></a></nav>
+  <div class="sidebar-label">参考</div><div class="side-links"><a href="formulas_ZH.html">需求评审速查表</a><a href="glossary_ZH.html">需求工程术语表</a><a href="mistakes_ZH.html">需求工程中的常见错误</a><a href="requirements-engineering-code.zip">全部 Python 代码（ZIP）</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">需求工程 · 从需要到证据</div>
+  <h1 class="module-title"><span class="title-n">模块 5</span>测试能发现错误放行吗？</h1>
+  <p class="module-lead">所有正常领取都通过了测试，但转人工后才到的许可仍能打开柜位。设计一项能够揭示此错误的测试。</p><div class="hero-chips"><span class="chip chip-time">55 分钟</span><span class="chip chip-needs">开始之前 模块 2 和 3 的复核状态、R2 与 R3</span></div></div><section class="goals"><h2 class="goals-h">在本模块中，你将</h2><ul><li>为需求选择合适的验证方法</li><li>识别事件顺序与边界情况</li><li>用故意出错的轨迹评估测试集</li></ul></section>
+  <div class="content"><span class="section-anchor" id="methods"></span>
+<div class="section-header"><span class="section-num">1</span><h2>分开回答两个问题</h2></div>
+<p><strong>验证</strong>考察交付的服务是否满足规定需求。<strong>确认</strong>考察服务在预定情境中是否满足使用者的实际需要。录像中的 REFER 可能满足 R1，初访者却仍然找不到服务台。前一个问题用计时测试回答，后一个问题则要观察初访者如何按指引行动。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>方法</th>
+<th>本例中的证据</th>
+<th>未解决的疑问</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>检查</td>
+<td>审阅显示文字和柜位标签</td>
+<td>初访者能否照着走？</td>
+</tr>
+<tr>
+<td>分析</td>
+<td>枚举模型允许的转移</td>
+<td>实现中的顺序是否相同？</td>
+</tr>
+<tr>
+<td>演示</td>
+<td>管理员完成一次人工监督恢复</td>
+<td>成功频率怎样？</td>
+</tr>
+<tr>
+<td>试验</td>
+<td>注入迟到许可并记录输出指令</td>
+<td>哪些时序情形没有覆盖？</td>
+</tr>
+</tbody>
+</table></div>
+<span class="section-anchor" id="protocol"></span>
+<div class="section-header"><span class="section-num">2</span><h2>先定义预期观察</h2></div>
+<p>用模拟执行器把测试重点放在指令顺序上。假设所有事件都能观察，预约编号固定，同时发生的事件按规定的优先级写入日志。试点中超时设为 1,800 毫秒，与许可同时发生时超时优先。分三次在 1,799、1,800 和 1,801 毫秒注入许可。第一次应正常许可。其余两次应在处理许可前进入复核。</p>
+<p><strong>测试判据</strong>用来判断观察结果是否满足规则。从复核事件到处理完成事件检查 R3。针对整份预约中的不同确认交付检查 R2。输入完整且有序的日志，预先去掉完全重复的记录。是否按时进入复核等问题另行检查。</p>
+<div class="box box-compute"><div class="box-label">动手计算<span class="box-title">用看似无害的故障检验判据</span></div>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="def violations(events):
+    review = False
+    handovers = set()
+    failed = set()
+    for event in events.split():
+        if event == 'review':
+            review = True
+        elif event == 'resolved':
+            review = False
+        elif event == 'auto' and review:
+            failed.add('R3')
+        elif event.startswith('hand-'):
+            handovers.add(event)
+    if len(handovers) &gt; 1:
+        failed.add('R2')
+    return sorted(failed)
+
+for log in ['auto hand-1', 'review late resolved hand-1',
+            'review late auto resolved hand-1', 'auto hand-1 hand-2',
+            'review auto resolved hand-1 hand-2']:
+    print(violations(log))
+assert violations('review auto resolved') == ['R3']">复制</button></div><pre class="pycode-body"><code><span class="py-kw">def</span> <span class="py-def">violations</span>(events):
+    review = <span class="py-kw">False</span>
+    handovers = <span class="py-bi">set</span>()
+    failed = <span class="py-bi">set</span>()
+    <span class="py-kw">for</span> event <span class="py-kw">in</span> events.<span class="py-fn">split</span>():
+        <span class="py-kw">if</span> event == <span class="py-str">'review'</span>:
+            review = <span class="py-kw">True</span>
+        <span class="py-kw">elif</span> event == <span class="py-str">'resolved'</span>:
+            review = <span class="py-kw">False</span>
+        <span class="py-kw">elif</span> event == <span class="py-str">'auto'</span> <span class="py-kw">and</span> review:
+            failed.<span class="py-fn">add</span>(<span class="py-str">'R3'</span>)
+        <span class="py-kw">elif</span> event.<span class="py-fn">startswith</span>(<span class="py-str">'hand-'</span>):
+            handovers.<span class="py-fn">add</span>(event)
+    <span class="py-kw">if</span> <span class="py-bi">len</span>(handovers) &gt; <span class="py-num">1</span>:
+        failed.<span class="py-fn">add</span>(<span class="py-str">'R2'</span>)
+    <span class="py-kw">return</span> <span class="py-bi">sorted</span>(failed)
+
+<span class="py-kw">for</span> log <span class="py-kw">in</span> [<span class="py-str">'auto hand-1'</span>, <span class="py-str">'review late resolved hand-1'</span>,
+            <span class="py-str">'review late auto resolved hand-1'</span>, <span class="py-str">'auto hand-1 hand-2'</span>,
+            <span class="py-str">'review auto resolved hand-1 hand-2'</span>]:
+    <span class="py-bi">print</span>(<span class="py-fn">violations</span>(log))
+<span class="py-kw">assert</span> <span class="py-fn">violations</span>(<span class="py-str">'review auto resolved'</span>) == [<span class="py-str">'R3'</span>]</code></pre></div>
+<div class="pyout"><div class="pyout-bar">输出</div><pre class="pyout-body"><code>[]
+[]
+['R3']
+['R2']
+['R2', 'R3']</code></pre></div>
+<p>第三条轨迹最后只交付一次，却包含禁止的自动指令。只数最终交付就会漏掉。第四条是另一种故障。第五条应同时发现两项问题，因此不要在首条规则失败时立即返回。</p>
+</div>
+<span class="section-anchor" id="scope"></span>
+<div class="section-header"><span class="section-num">3</span><h2>记录判据看不到的情况</h2></div>
+<p>从错误日志中删去进入复核事件，同一条指令就能逃过 R3 检查。增加独立通道观察超时输入和复核指示，核对事件数，把不完整日志标为无法判定。验收决策前要区分产品失败和实验失败。</p>
+<span class="section-anchor" id="exercises"></span>
+<div class="section-header"><span class="section-num">4</span><h2>练习</h2></div>
+<div class="exercise" id="ex-5-1"><div class="ex-label"><span class="ex-num">练习 5.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">边界值</span></div>
+<p>许可恰在 1,800 毫秒到达。哪项事件优先？显示预算用完了吗？</p>
+<details class="solution"><summary>查看解答<span class="chk" title="课程测试脚本已验证本框中的一项计算">&#10003; 已检验</span></summary><div class="details-body">
+<p>超时优先。假设计时起点相同，服务还有 200 毫秒可在 R1 目标内完整显示转人工指引。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-5-2"><div class="ex-label"><span class="ex-num">练习 5.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">容易误读的通过</span></div>
+<p>判据对 <code>review late</code> 给出什么结果？还有什么问题没解决？</p>
+<details class="solution"><summary>查看解答</summary><div class="details-body">
+<p>没有报告 R2 或 R3 违规。既没有自动指令也没有交付。轨迹无法说明复核是否结束。要另设恢复目标与观察时段。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-5-3"><div class="ex-label"><span class="ex-num">练习 5.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">只检查末状态的判据</span></div>
+<p>同事只在日志以复核状态结束时才标记自动指令。给出末状态相同的两条轨迹，区分正确与错误的检查方式。</p>
+<details class="solution"><summary>查看解答</summary><div class="details-body">
+<p>比较 <code>review resolved</code> 和 <code>review auto resolved</code>。两者结束时都已退出复核。错误检查会放过两者。逐事件规则会标记第二条，因为指令发生在处理完成前。</p>
+</div></details>
+</div>
+<span class="section-anchor" id="quiz"></span>
+<div class="section-header"><span class="section-num">5</span><h2>自测</h2></div>
+<div class="quiz" data-n="3">
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">1</span><div>哪项活动直接考察确认问题？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">数日志行数</button></li><li><button type="button" class="quiz-opt" data-i="1">检查计时寄存器</button></li><li><button type="button" class="quiz-opt" data-i="2">观察初访者按 REFER 行动</button></li></ol><div class="quiz-expl" hidden>初访者的结果检验了预定用途。</div></div>
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">2</span><div>R3 关心哪项观察？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">仅交付总数</button></li><li><button type="button" class="quiz-opt" data-i="1">指令相对于复核的先后顺序</button></li><li><button type="button" class="quiz-opt" data-i="2">柜位总数</button></li></ol><div class="quiz-expl" hidden>R3 在一个时段内适用。</div></div>
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">3</span><div>缺失观察应如何处理？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">暂无法判定，等待调查</button></li><li><button type="button" class="quiz-opt" data-i="1">自动验收</button></li><li><button type="button" class="quiz-opt" data-i="2">新建预约</button></li></ol><div class="quiz-expl" hidden>日志缺口可能掩盖违规。</div></div>
+<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">重新作答</button></div></div>
+</div><section class="done-box" data-lesson="5"><div class="done-q">学完这个模块了吗？</div><button type="button" class="done-btn" data-yes="已完成" data-no="标记为已完成" data-undo="标记为未完成">标记为已完成</button><div class="done-progress" data-label="已完成 {d} / {n} 个模块"></div></section><nav class="module-nav"><a class="mnav prev" href="module_04_ZH.html"><span class="mnav-label">上一模块</span><span class="mnav-title">允许多少次响应超时？</span></a>
+  <a class="mnav next" href="module_06_ZH.html"><span class="mnav-label">下一模块</span><span class="mnav-title">变更后哪些证据会失效？</span></a></nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">教程</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>
