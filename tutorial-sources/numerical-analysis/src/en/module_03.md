@@ -100,6 +100,26 @@ One safeguard maintains a sign-changing bracket. Accept a finite Newton proposal
 
 A second stopping rule follows from the mean value theorem. If $|f'|\ge m>0$ between $x$ and a root $r$, then $|x-r|\le |f(x)|/m$. Without such a scale, even a tiny residual could mean a large error.
 
+## Follow the safeguard on the cubic {#guard}
+
+Return to $f(x)=x^3-2x+2$. Start on $[-2,0]$. Propose a tangent step from the endpoint with smaller $|f|$, taking the left endpoint in a tie. For this experiment each graph enlarges the **previous** bracket and draws the retained interval below it.
+
+::: widget name=bracket-steps
+Check each of the first three updates. Why does a tangent point close to the root get rejected twice? Compare the two midpoint error bounds after three updates.
+:::
+
+At $-2$ the tangent proposes $-2+2/10=-1.8$. This is outside $[-1.5,-0.5]$, so the first test uses $-1$ and keeps $[-2,-1]$. The same proposal misses the new middle half $[-1.75,-1.25]$. Testing $-1.5$ gives $f(-1.5)=1.625$, leaving $[-2,-1.5]$.
+
+Now the endpoint with smaller residual is $-1.5$. Its tangent gives $-1.5-1.625/4.75=-35/19$, inside the permitted region. The value there is negative. The new midpoint error bound is $(35/19-1.5)/2=13/76$. Three pure halvings give the smaller worst-case bound $1/8$. The safeguard guarantees at least a quarter reduction in width on every step. Bisection may still narrow the interval faster.
+```check
+f_=x**3-2*x+2
+step_=x-f_/diff(f_,x)
+same(step_.subs(x,-2),Rational(-9,5))
+same(step_.subs(x,-Rational(3,2)),-Rational(35,19))
+holds(f_.subs(x,-Rational(35,19))<0)
+same((Rational(35,19)-Rational(3,2))/2,Rational(13,76))
+```
+
 ## Exercises {#exercises}
 
 :::: exercise Count the halvings {#ex-3-1} ★

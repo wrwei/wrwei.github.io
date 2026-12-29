@@ -59,6 +59,26 @@ rounds(abs(G_),"2.414")
 ```
 :::
 
+### 单张网格的精确阈值 {#modes}
+
+::: widget name=mode-grid
+固定 $N=16$ 与 $r=0.6$，在前六步内比较 $m=1$ 和 $m=15$。纵轴会随振幅调整，所以除了形状还要查看系数。再取 $N=4$、$m=3$ 和 $r=0.55$，该模态增长了吗？
+:::
+
+随 $m$ 增大，乘子递减，且 $G_1\le1$。因此**全部**网格模态都满足 $|G_m|\le1$ 的充要条件是 $G_{N-1}\ge-1$。代入 $m=N-1$ 得
+
+$$
+r\le\frac{1}{2\cos^2(\pi/(2N))}.
+$$
+
+对 $N-1$ 个内点的更新矩阵是实对称矩阵，这些正弦向量是它的特征向量。当 $r>0$ 时，其特征值互异，因此这些向量正交且张成整个内点空间。在这组基下，欧氏范数的平方等于各系数平方按模态范数平方加权求和。若满足上界，各项都不会增大。若 $r=0$，更新矩阵就是单位矩阵。
+
+当 $N=4$ 时，阈值为 $2-\sqrt2\approx0.586$。因此在这张网格上取 $r=0.55$，所有模态均衰减，尽管正尖峰可能变为负值。随着 $N$ 增大，阈值趋于 $1/2$。更严格的非负权重条件可以在每张网格上保持非负性。
+```check
+same(1/(2*cos(pi/8)**2),2-sqrt(2))
+holds(2-sqrt(2)>Rational(55,100))
+```
+
 ## 从相容性到收敛性 {#convergence}
 
 设精确解的 $u_{tt}$ 和 $u_{xxxx}$ 在截至时刻 $T$ 的闭时空区域内连续有界，绝对值上界分别为 $M_t,M_x$。将精确网格值代入一次更新，所得偏差的上界为
@@ -114,6 +134,53 @@ for n in (8, 16, 32, 64):
 ## 用第二个模态检验求解器 {#project}
 
 把初始分布改为 $\sin(\pi x)+0.1\sin(3\pi x)$。根据两种衰减速率预测精确温度，更新参考解后重做试验。同时记录每一步的最大温度绝对值。再取 $N=16$、$r=1$，为保持终止时间不变而调整步数，在初值中加入 $10^{-8}\sin(15\pi x)$。将有扰动和无扰动的两次结果相减，测量扰动放大倍数并与 $|G_{15}|^n$ 比较。
+
+### 一组对照结果 {#comparison}
+
+未加扰动时，精确温度为 $e^{-\pi^2t}\sin(\pi x)+0.1e^{-9\pi^2t}\sin(3\pi x)$。由线性性，高频扰动独立演化。中点是波腹，所以扰动初始的网格最大绝对值恰为 $10^{-8}$。因此在 $r=1$ 时走 32 步，两次计算的最大绝对差预期为 $10^{-8}|G_{15}|^{32}$。
+
+::: compute Track the perturbation separately
+前几行给出稳定步长下的误差，并检验最大绝对值是否始终不增。然后在不稳定网格上比较放大倍数的预测值和实测值。最后一行每八步记录一次最大绝对值。对所选网格，所需步数恰为整数。
+```python
+from math import pi, sin, exp
+
+def run(N, r, perturbation=0.0):
+    u = [0.] + [sin(pi*j/N) + 0.1*sin(3*pi*j/N)
+                + perturbation*sin(15*pi*j/N)
+                for j in range(1,N)] + [0.]
+    peaks = [max(map(abs, u))]
+    for step in range(round(N*N/(8*r))):
+        u = [0.] + [u[j]+r*(u[j-1]-2*u[j]+u[j+1])
+                    for j in range(1,N)] + [0.]
+        peaks.append(max(map(abs, u)))
+    return u, peaks
+
+def reference(x):
+    return exp(-pi*pi/8)*sin(pi*x) + 0.1*exp(-9*pi*pi/8)*sin(3*pi*x)
+
+for N in (8,16,32,64):
+    u, peaks = run(N, 0.25)
+    error = max(abs(y-reference(j/N)) for j,y in enumerate(u))
+    decreasing = all(b <= a for a,b in zip(peaks, peaks[1:]))
+    print(N, f"{error:.5e}", decreasing)
+base, _ = run(16, 1)
+trial, peaks = run(16, 1, 1e-8)
+difference = max(abs(a-b) for a,b in zip(base,trial))
+G = 1-4*sin(15*pi/32)**2
+print(f"{G:.6f}", f"{abs(G)**32:.4e}", f"{difference/1e-8:.4e}")
+print([f"{v:.3g}" for v in peaks[::8]])
+```
+```output
+8 2.32243e-03 True
+16 5.77809e-04 True
+32 1.44278e-04 True
+64 3.60587e-05 True
+-2.961571 1.2266e+15 1.2266e+15
+['0.9', '0.727', '0.867', '2.07e+03', '1.23e+07']
+```
+:::
+
+不稳定的计算起初看似也在降温。到第 32 步，尽管精确方程会衰减这个模态，差值却已达到约 $1.23\times10^7$。放大倍数的实测值与离散理论的预测值在显示精度内一致。把微小量加到量级为一的曲线上，再把两次舍入结果相减，都会限制可信的位数。
 
 ## 练习 {#exercises}
 

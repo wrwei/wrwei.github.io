@@ -22,6 +22,14 @@ export function checkProbability(load, lang) {
   boundary(load, lang)
   heatSum(load, lang)
   wave(load, lang)
+  binaryGrid(load, lang)
+  rootLoss(load, lang)
+  bracket(load, lang)
+  errorDirection(load, lang)
+  runge(load, lang)
+  panels(load, lang)
+  decay(load, lang)
+  modeGrid(load, lang)
 }
 
 function alarms(load, lang) {
@@ -390,4 +398,168 @@ function wave(load,lang) {
     near(K,kin*Math.PI/16,.000000501)
     near(E,(kin+pot)*Math.PI/16,.000000501)
   }
+}
+
+function binaryGrid(load,lang) {
+  const round=load('numerical-analysis','binary-grid',lang)
+  for(let p=2;p<=5;p++) for(let e=-3;e<=5;e++) for(let j=0;j<=32;j++) {
+    const [gap,stored,abs,rel]=round({p,e,j})
+    const u=2**(-p), value=2**e*(32+j)/32
+    const candidates=Array.from({length:2**(p-1)+1},(_,k)=>k)
+    const err=k=>Math.abs(k*2*u-j/32)
+    candidates.sort((a,b)=>err(a)-err(b)||a%2-b%2)
+    const expected=2**e*(1+2*u*candidates[0])
+    near(gap,2**(e-p+1),0)
+    near(stored,expected,0)
+    near(abs,Math.abs(expected-value),0)
+    near(rel,Math.abs(expected-value)/value,.000000501)
+    assert.ok(+abs<=value*u)
+  }
+}
+
+function rootLoss(load,lang) {
+  const test=load('numerical-analysis','root-loss',lang)
+  for(const bits of ['24','53']) for(let k=0;k<=30;k++) {
+    const [direct,stable,coefficient,condition]=test({bits,k})
+    const B=3*2**k, x=(2/B)/(1+Math.sqrt(1+4/B**2))
+    near(coefficient,B,0)
+    near(condition,B/(2*x+B),.000000501)
+    near(stable,B*x,5*2**(-Number(bits))+.000000000501)
+    const unit=2**(k+2-Number(bits))
+    // Direct subtraction must land on a lattice with spacing B*unit/2.
+    const exact=B*x, rounded=Math.round(2*exact/(B*unit))*(B*unit/2)
+    near(direct,rounded,.000000000501)
+    assert.equal(+direct===0,k>=(bits==='24'?12:26))
+  }
+}
+
+function bracket(load,lang) {
+  const stepper=load('numerical-analysis','bracket-steps',lang)
+  const root=-Math.cbrt(1+Math.sqrt(19/27))-Math.cbrt(1-Math.sqrt(19/27))
+  const f=x=>x*(x*x-2)+2
+  near(f(root),0,2e-15)
+  for(const start of ['narrow','wide','long']) for(const method of ['guard','half']) {
+    let a=start==='long'?-3:-2,b=start==='narrow'?-1:0
+    for(let step=1;step<=18;step++) {
+      const [l,r,mid,h]=stepper({start,method,step})
+      const half=(b-a)/2, center=a+half
+      const x=-f(a)<=f(b)?a:b
+      const newton=(2*x**3-2)/(3*x*x-2)
+      const test=(method==='guard'&&Math.abs(newton-center)<=half/2)?newton:center
+      if(test<root)a=test
+      else b=test
+      near(l,a,5.01e-10)
+      near(r,b,5.01e-10)
+      near(mid,(a+b)/2,5.01e-10)
+      near(h,(b-a)/2,5.01e-7*Math.abs(h))
+      assert.ok(b-a<=1.5*half+1e-14)
+      assert.ok(Math.abs(root-mid)<=+h*1.0000006+5.01e-10)
+    }
+  }
+}
+
+function errorDirection(load,lang) {
+  const diagonal=load('numerical-analysis','error-direction',lang)
+  for(const bits of ['64','32']) for(let k=0;k<=12;k++) for(let j=-30;j<=-4;j++)
+    for(const axis of ['first','second']) {
+      const [delta,rhs,err,bound]=diagonal({bits,k,j,axis})
+      const cast=bits==='64'?x=>x:x=>new Float32Array([x])[0]
+      const b=[1,cast(10**(-k))], d=+('1e'+j)
+      const stored=b.map((v,i)=>i===(axis==='first'?0:1)?cast(v+cast(d)):v)
+      const r=stored.map((v,i)=>v-b[i])
+      const size=Math.sqrt(r[0]**2+r[1]**2)
+      const rel=size/Math.sqrt(1+b[1]**2)
+      const dx=Math.sqrt((r[0]**2+(r[1]/b[1])**2)/2)
+      for(const [read,exact] of [[delta,size],[rhs,rel],[err,dx],[bound,rel/b[1]]])
+        near(read,exact,5.01e-6*exact)
+      assert.ok(dx<=rel/b[1]+1e-15)
+    }
+}
+
+function runge(load,lang) {
+  const compare=load('numerical-analysis','runge-nodes',lang)
+  for(const family of ['uniform','roots']) for(let degree=4;degree<=16;degree+=2)
+    for(let point=-40;point<=40;point++) {
+      const [fx,px,error,amp]=compare({family,degree,point})
+      const x=point/40,f=x=>1/(1+(5*x)**2)
+      const nodes=Array.from({length:degree+1},(_,i)=>family==='uniform'?
+        2*i/degree-1:Math.sin((degree/2-i)*Math.PI/(degree+1)))
+      // Lagrange products independently check both the value and the pointwise Lebesgue function.
+      const terms=nodes.map(v=>nodes.reduce((acc,w)=>w===v?acc:acc*(x-w)/(v-w),1))
+      const exact=terms.reduce((s,v,i)=>s+f(nodes[i])*v,0)
+      near(fx,f(x),5.01e-7)
+      near(px,exact,5.01e-7)
+      near(error,Math.abs(f(x)-exact),5.01e-7)
+      near(amp,terms.reduce((s,v)=>s+Math.abs(v),0),5.1e-7)
+      assert.ok(+amp>=1)
+    }
+}
+
+function panels(load,lang) {
+  const quadrature=load('numerical-analysis','panel-errors',lang)
+  for(const kind of ['square','fourth','exp']) for(let n=2;n<=24;n+=2) {
+    const [I,T,dt,ds]=quadrature({kind,n})
+    const exact=kind==='square'?1/3:kind==='fourth'?1/5:Math.expm1(1)
+    // Closed sums for the polynomials, geometric series for the exponential.
+    function trap(k) {
+      if(kind==='square')return 1/3+1/(6*k*k)
+      if(kind==='fourth')return 1/5+1/(3*k*k)-1/(30*k**4)
+      return exact*(1/Math.expm1(1/k)+.5)/k
+    }
+    near(I,exact,5.01e-10)
+    near(T,trap(n),5.01e-10)
+    near(dt,trap(n)-exact,5.01e-7*Math.abs(dt)+1e-15)
+    const error=(4*trap(n)-trap(n/2))/3-exact
+    near(ds,error,5.01e-7*Math.abs(error)+2e-15)
+    assert.ok(Math.abs(error)<=(kind==='fourth'?24:kind==='exp'?Math.E:0)/(180*n**4)+2e-15)
+  }
+}
+
+function decay(load,lang) {
+  const iterate=load('numerical-analysis','decay-step',lang)
+  for(const method of ['FE','mid','RK4','BE']) for(let rate=1;rate<=3;rate++)
+    for(let tick=1;tick<=30;tick++) for(let n=1;n<=8;n++) {
+      const [R,truth,result,error]=iterate({method,rate,tick,n})
+      const h=tick/20
+      function update(v) {
+        const k1=-rate*v
+        const k2=-rate*(v+h*k1/2)
+        const k3=-rate*(v+h*k2/2)
+        const k4=-rate*(v+h*k3)
+        if(method==='FE') return v+h*k1
+        if(method==='mid')return v+h*k2
+        if(method==='BE')return v/(1+rate*h)
+        return v+h*(k1+2*k2+2*k3+k4)/6
+      }
+      let y=1
+      for(let j=0;j<n;j++)y=update(y)
+      const exact=Math.exp(-n*rate*h)
+      for(const [got,want] of [[R,update(1)],[truth,exact],[result,y],[error,Math.abs(y-exact)]]) {
+        const fmt=String(got).includes('e')?5.01e-7*Math.abs(want)+1e-14:5.01e-9
+        near(got,want,fmt)
+      }
+    }
+}
+
+function modeGrid(load,lang) {
+  const heat=load('numerical-analysis','mode-grid',lang)
+  for(const grid of ['4','8','16']) for(const mode of ['low','high'])
+    for(let ratio=2;ratio<=20;ratio++) for(let steps=0;steps<=32;steps++) {
+      const [g,y,exact,gain]=heat({grid,mode,ratio,steps})
+      const N=+grid,m=mode==='low'?1:N-1,r=ratio/20
+      const v=i=>Math.sin(Math.PI*m*i/N)
+      const i=N/2
+      const factor=(r*v(i-1)+(1-2*r)*v(i)+r*v(i+1))/v(i)
+      const single=Math.exp(-r*(Math.PI*m/N)**2)
+      near(g,factor,5.01e-8)
+      let discrete=1,trueValue=1
+      for(let j=0;j<steps;j++) {
+        discrete*=factor
+        trueValue*=single
+      }
+      near(y,discrete,5.01e-6*Math.abs(discrete))
+      near(gain,Math.abs(discrete),5.01e-6*Math.abs(discrete))
+      near(exact,trueValue,5.01e-6*trueValue)
+      if(r<=.5) assert.ok(Math.abs(factor)<=1)
+    }
 }

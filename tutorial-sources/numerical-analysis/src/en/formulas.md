@@ -37,7 +37,7 @@ Let $M_k$ bound the magnitude of the continuous $k$th derivative. Use uniform st
 |---|---|
 | [Central difference](module_06_EN.html#differences) with sample errors at most $\eta$ | $M_3h^2/6+\eta/h$ |
 | [Composite trapezoid](module_06_EN.html#quadrature) on $[a,b]$ | $(b-a)M_2h^2/12$ |
-| [Composite Simpson](module_06_EN.html#simpson), even panel count | $(b-a)M_4h^4/12$ is a sufficient bound |
+| [Composite Simpson](module_06_EN.html#hermite), even panel count | $(b-a)M_4h^4/180$ |
 | [Forward Euler](module_07_EN.html#stiffness) for $y'=-\lambda y$, $\lambda>0$ | $0<h\lambda<2$ for decay |
 | [Explicit heat update](module_08_EN.html#stability) with diffusivity $\kappa$ | $\kappa\tau/h^2\le1/2$ keeps weights nonnegative |
 

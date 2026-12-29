@@ -90,10 +90,6 @@ for n in (4, 8, 16, 32):
 
 Consider the test problem $y'=-\lambda y$, $\lambda>0$. The exact step multiplies by $e^{-\lambda h}$. Forward Euler multiplies by $1-\lambda h$. For the computed solution to decay we need $|1-\lambda h|<1$, or $0<h<2/\lambda$. To preserve nonnegativity from a positive initial state we also require $h\le1/\lambda$.
 
-::: widget name=accumulation
-Select Euler decay with $\lambda=2$. Compare $h=0.5,0.75,1,1.05$. Identify a stable but inaccurate trajectory and a bounded trajectory that never decays.
-:::
-
 ::: example A fast mode controls the step
 Take $u'=-u$, $v'=-1000v$, both starting at 1. At $t=0.1$ the second component is $e^{-100}$. Even so, a forward Euler step $h=0.01$ multiplies errors in that mode by $-9$. Stability forces $h<0.002$ although the remaining solution changes on the much slower unit time scale. This gap between stability and accuracy requirements is a sign of **stiffness**.
 ```check
@@ -104,6 +100,33 @@ holds(exp(-100)<Rational(1,10**40))
 :::
 
 **Backward Euler** evaluates the slope at the new point. It solves $y_{j+1}=y_j+h f(t_{j+1},y_{j+1})$. For the test equation the multiplier is $1/(1+\lambda h)$, between zero and one for every positive step. This removes the explicit stability barrier on this problem. Accuracy still requires an appropriate time step, and a nonlinear $f$ may require a [root solve](module_03_EN.html#newton) at each step.
+
+## Compare methods at equal time or equal cost {#budget}
+
+::: widget name=decay-step
+Start with forward Euler and $\lambda=2$. Compare $h=0.5,0.75,1,1.05$. Identify a decaying but inaccurate trajectory and a bounded trajectory that never decays. At $h=1.05$ try all four methods. Which one stays positive but grows?
+:::
+
+The multiplier $R$ answers the long-time question, while $|R^n-e^{-n\lambda h}|$ measures the error after a particular number of steps from unit initial data. At $h=0.5$ forward Euler erases the solution in a single step, leaving a first-step error $e^{-1}$. At $h=1$ it simply flips the sign forever. With $h=1.05$ the explicit midpoint multiplier is $1-2.1+2.1^2/2=1.105$. The numerical values are positive and move away from zero.
+```check
+z_=Rational(21,10)
+same(1-z_+z_**2/2,Rational(1105,1000))
+```
+
+Now set $\lambda=1$ and allow eight evaluations of the right-hand side up to time $T=2$. The choices below all spend that budget. Each row uses the multiplier of its own method.
+
+| Method | $h$ | $n$ | Computed $y(2)$ | Absolute error |
+|---|---|---|---|---|
+| Forward Euler | $1/4$ | 8 | $0.100113$ | $0.035222$ |
+| Explicit midpoint | $1/2$ | 4 | $0.152588$ | $0.017253$ |
+| RK4 | $1$ | 2 | $0.140625$ | $0.005290$ |
+
+RK4 wins this comparison for a smooth scalar problem. With an extra fast mode, two large steps might lie outside its stability range. An implicit solve also has a different cost from a single explicit slope evaluation. Always state what the budget counts.
+```check
+for result_,y6_,e6_ in [(Rational(3,4)**8,100113,35222),(Rational(5,8)**4,152588,17253),(Rational(3,8)**2,140625,5290)]:
+    same(round(10**6*result_),y6_)
+    same(round(10**6*abs(result_-exp(-2))),e6_)
+```
 
 ## Exercises {#exercises}
 

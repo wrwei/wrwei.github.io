@@ -99,9 +99,26 @@ same(A_.norm(oo)*A_.inv().norm(oo),10**8)
 ```
 :::
 
-::: widget name=numerical
-Set $k=8$ and $j=-8$ in binary64. A perturbation to the right-hand side produces the preceding candidate. This display uses the Euclidean norm, so the relative solution error is $1/\sqrt2$. Reduce the perturbation and switch precision. When does the change disappear from the stored data?
+### Change one row at a time {#direction}
+
+Now work in the Euclidean norm, with the same diagonal system. Let $\varepsilon$ denote the **stored** positive coefficient, and use it in both the matrix and the unperturbed right-hand side. Let $\delta$ be the actual change in one stored entry after adding a requested perturbation. For the exact solutions of those stored systems,
+
+$$
+\frac{\|\Delta b\|_2}{\|b\|_2}=\frac{|\delta|}{\sqrt{1+\varepsilon^2}},\qquad
+\frac{\|\Delta x\|_2}{\|x\|_2}=
+\begin{cases}
+|\delta|/\sqrt2 & \Delta b=(\delta,0)^\mathsf T,\\[2pt]
+|\delta|/(\varepsilon\sqrt2)& \Delta b=(0,\delta)^\mathsf T.
+\end{cases}
+$$
+
+These expressions follow by dividing each perturbed entry by its own diagonal coefficient. Both directions share the bound obtained from $\kappa_2(A)=1/\varepsilon$. When $\varepsilon\ll1$, only the second direction sees a large amplification.
+
+::: widget name=error-direction
+Use $k=8,j=-8$ and binary64. Perturb the second row to get the previous candidate, now with relative solution error $1/\sqrt2$. Change only the row. Then change precision, returning to row two and reducing $j$ until the stored data stop changing.
 :::
+
+A displayed zero means that the change disappeared in storage. The experiment first rounds the coefficient and requested addition to the selected precision and rounds their sum again. It then evaluates the formulas above in binary64, without rounding the solution back to the selected precision. This isolates input storage from additional errors in a numerical solve.
 
 ::: tip
 In practice use a library factorisation and solve directly. The inverse in the bound explains sensitivity. Explicitly forming the inverse is unnecessary for the solve. If residuals are close to the rounding scale, recompute them with higher precision where possible.

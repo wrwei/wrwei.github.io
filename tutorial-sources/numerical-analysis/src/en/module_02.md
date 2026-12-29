@@ -87,6 +87,27 @@ for b in (10., 1e4, 1e8, 1e12):
 
 A **residual** measures how well an answer satisfies the original equation. Here $r=\hat x^2+B\hat x-1$. When $\hat x>0$, a change $\Delta B=-r/\hat x$ makes the candidate a root. If $\hat x=0$, no finite change to $B$ will do. A small residual needs to be interpreted in the units and scale of the equation.
 
+## Predict the loss of a positive root {#scale}
+
+A positive root must satisfy $Bx=1-x^2$. For large $B$ the root approaches zero, so plot $Bx$ instead of $x$. The scaled value should approach 1 from below. This makes it easy to distinguish a tiny correct answer from a lost answer.
+
+::: widget name=root-loss
+Set $B=3\cdot2^k$. In binary32, compare $k=10,11,12$. In binary64 try $k=24,25,26$. Find a binary32 result that violates $Bx<1$ before the subtraction gives zero. Each displayed curve uses the indicated precision for the elementary operations, with results scaled by $B$ for display.
+:::
+
+Where should trouble begin? The exact gap $\sqrt{B^2+4}-B$ is about $2/B$. A relative error at the scale of unit roundoff $u$ in the square root is an absolute uncertainty of order $uB$. These sizes become comparable around $B\approx\sqrt{2/u}$. The precise cutoff depends on the locations of the neighbouring floats and on the earlier addition of 4.
+
+For binary32 with $k=11$, $B=6144$. The gap between adjacent floats there is $2^{-11}$. The rounded square root lies one gap above $B$, giving $Bx=6144\cdot2^{-12}=1.5$. At $k=12$ the spacing doubles and the true gap roughly halves. Now the square root rounds to $B$ itself. The change in conditioning across these two examples is negligible.
+```check
+import struct
+def single_(v_):
+    return struct.unpack('f',struct.pack('f',v_))[0]
+for j_,sc_ in [(10,1.125),(11,1.5),(12,0)]:
+    B_=3*2**j_
+    S_=single_(float(single_(B_**2+4))**0.5)
+    same(B_*(S_-B_)/2,sc_)
+```
+
 ## Exercises {#exercises}
 
 :::: exercise A power law {#ex-2-1} ★

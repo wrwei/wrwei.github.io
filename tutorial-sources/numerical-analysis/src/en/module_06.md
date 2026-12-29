@@ -19,7 +19,7 @@ D_h^+ f(x)=\frac{f(x+h)-f(x)}{h},\qquad
 D_h^0 f(x)=\frac{f(x+h)-f(x-h)}{2h}.
 $$
 
-Taylor's theorem gives $f(x+h)=f(x)+hf'(x)+h^2 f''(\xi)/2$. Thus if $|f''|\le M_2$ on the interval, the forward error is at most $M_2h/2$. To analyse the central difference assume a continuous third derivative bounded in magnitude by $M_3$ on $[x-h,x+h]$. Expand both neighbours through the quadratic term. The constants and quadratic terms cancel when subtracting. The two cubic remainders have magnitude at most $M_3 h^3/6$ each. Dividing their sum of magnitudes by $2h$ gives
+For $f$ twice continuously differentiable on $[x,x+h]$, Taylor's theorem gives $f(x+h)=f(x)+hf'(x)+h^2 f''(\xi)/2$. Thus if $|f''|\le M_2$ on the interval, the forward error is at most $M_2h/2$. To analyse the central difference assume a continuous third derivative bounded in magnitude by $M_3$ on $[x-h,x+h]$. Expand both neighbours through the quadratic term. The constants and quadratic terms cancel when subtracting. The two cubic remainders have magnitude at most $M_3 h^3/6$ each. Dividing their sum of magnitudes by $2h$ gives
 
 $$
 |D_h^0 f(x)-f'(x)|\le M_3h^2/6 .
@@ -71,10 +71,6 @@ $$
 
 All trapezoid weights are positive and sum to $b-a$. Sample perturbations bounded by $\eta$ therefore contribute at most $(b-a)\eta$, independently of the panel count. This explains why integration responds more gently than differentiation to noisy data. Arithmetic roundoff in summation is a separate issue.
 
-::: widget name=accumulation
-Choose area partitions for $f(x)=x^2$. Compare the trapezoidal error with $1/(6n^2)$ at $n=4$ and $n=8$. Here the second derivative is constant and the error bound is attained.
-:::
-
 ## Use a quadratic on each pair of panels {#simpson}
 
 On three consecutive nodes, integrate their quadratic interpolant over the two panels. In coordinates $-h,0,h$ the three basis integrals are $h/3,4h/3,h/3$. Symmetry also integrates a centred cubic exactly. For even $n$ this gives **Simpson's rule**
@@ -104,6 +100,30 @@ for n in (4, 8, 16, 32):
 32 1.3983e-04 9.1027e-09
 ```
 :::
+
+### A sharper bound for Simpson's rule {#hermite}
+
+::: widget name=panel-errors
+For $x^2$ on $[0,1]$, compare the trapezoidal errors at $n=4$ and $n=8$ with $1/(6n^2)$. Then try $x^4$. Which interpolating curve stays above the target between all nodes? Which crosses it inside a panel pair?
+:::
+
+The trapezoidal bound is attained by $x^2$, whose second derivative is constant. Simpson's rule is exact for it. For $x^4$, the quadratic interpolation errors change sign, so bounding every error in absolute value before integrating gives away some cancellation. A different interpolant exposes it.
+
+On $[-h,h]$, let $H$ be the cubic of degree at most three matching the three function values and the derivative at zero. To construct it, add a multiple of $s(s^2-h^2)$ to the quadratic interpolant. This leaves all three values intact and adjusts the slope at zero, since the added polynomial has derivative $-h^2$ there. Simpson's rule integrates $H$ exactly and uses only the same three values.
+
+For $s$ away from the nodes, subtract $Cz^2(z^2-h^2)$ from $f(z)-H(z)$ with $C$ chosen to give an extra zero at $z=s$. The difference now has five zeros counting zero twice. The first derivative vanishes between consecutive distinct zeros and also at zero. Applying Rolle's theorem three more times produces a zero of the fourth derivative. Therefore $C=f^{(4)}(\xi)/24$. This gives the following bound on one pair.
+
+$$
+\left|\int_{-h}^h(f-H)\,ds\right|
+\le\frac{M_4}{24}\int_{-h}^h s^2(h^2-s^2)\,ds
+=\frac{M_4h^5}{90}.
+$$
+
+Translate each pair to its own midpoint and add $(b-a)/(2h)$ such bounds. The result is $(b-a)M_4h^4/180$. The quartic $x^4$ attains it because the fourth derivative is constant and the cubic remainder has one sign. On $[0,1]$, $S_n-1/5=2/(15n^4)$.
+```check
+same(integrate(x**2*(h**2-x**2)/24,(x,-h,h)),h**5/90)
+same((0+4*Rational(1,16)+1)/6-Rational(1,5),Rational(2,15*2**4))
+```
 
 ## Exercises {#exercises}
 

@@ -71,7 +71,7 @@ p_n(x)=\frac{\sum_j w_j y_j/(x-x_j)}{\sum_j w_j/(x-x_j)}.
 $$
 
 ::: compute Runge's example
-Compare equally spaced and Chebyshev nodes on the same 1,001 test points. Evaluate exactly at a node by returning its datum. The sampled maximum is a lower estimate of the true maximum in exact arithmetic.
+Take $f(x)=1/(1+25x^2)$ on $[-1,1]$. Compare equally spaced and Chebyshev nodes on the same 1,001 test points. Evaluate exactly at a node by returning its datum. The sampled maximum is a lower estimate of the true maximum in exact arithmetic.
 ```python
 from math import cos, pi, prod
 
@@ -100,6 +100,34 @@ for n in (4, 8, 12, 16):
 ```
 The equally spaced fit develops large excursions near the endpoints. Clustering nodes there substantially reduces the sampled error. Another practical choice is to keep degree low and fit short neighbouring intervals separately.
 :::
+
+## Separate model error from data error {#noise}
+
+::: widget name=runge-nodes
+At $x=0.95$ use 13 equally spaced samples, then switch to 13 Chebyshev roots. Move the probe to zero. How can both fits be perfect there yet so different near the edge?
+:::
+
+Both node sets here contain zero. Between nodes we must separate two questions. Given exact data, how close is $p_n$ to $f$? How much could $p_n(x)$ move if each observed value changed by at most $\eta$? The **Lebesgue function** $\Lambda_n(x)=\sum_j|\ell_j(x)|$ answers the second question. The worst change is exactly $\eta\Lambda_n(x)$, since we can assign each error the sign of its corresponding basis value at the probe.
+
+For the equally spaced case above, $f(0.95)\approx0.04244$ and $p_{12}(0.95)\approx-3.61427$. The error is already about $3.65671$ with perfect data. The amplification is about $89.25$, so even changing every observation by at most $0.001$ could move the result by only about $0.08925$. Better measurement precision alone will not repair this fit.
+```check
+nodes_=[Rational(i_,6) for i_ in range(-6,7)]
+x_=Rational(19,20)
+ell_=[prod((x_-z_)/(v_-z_) for z_ in nodes_ if v_!=z_) for v_ in nodes_]
+p_=sum(l_/(1+25*v_**2) for l_,v_ in zip(ell_,nodes_))
+same(round(100000*p_),-361427)
+same(round(100*sum(map(abs,ell_))),8925)
+```
+
+Here is a useful connection between the two questions. Write $I_n$ for the interpolation map. Every polynomial $q$ of degree at most $n$ satisfies $I_n q=q$ by uniqueness. Thus for exact data,
+
+$$
+|f(x)-I_n f(x)|
+=|(f-q)(x)-I_n(f-q)(x)|
+\le(1+\Lambda_n(x))\max_{[-1,1]}|f-q|.
+$$
+
+This bound holds for **any** such polynomial. A family of nodes with modest amplification lets interpolation benefit from a good polynomial approximation even when the derivative bound in the remainder formula is large.
 
 ## Exercises {#exercises}
 

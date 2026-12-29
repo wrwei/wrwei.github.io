@@ -59,6 +59,26 @@ rounds(abs(G_),"2.414")
 ```
 :::
 
+### A sharp threshold for one grid {#modes}
+
+::: widget name=mode-grid
+Fix $N=16$ and $r=0.6$. Compare $m=1$ with $m=15$ over the first six steps. The graph rescales with amplitude, so read the coefficient as well as the shape. Now try $N=4$, $m=3$ and $r=0.55$. Has the mode grown?
+:::
+
+As $m$ increases, the multiplier decreases, and $G_1\le1$. Thus $|G_m|\le1$ for **all** grid modes precisely when $G_{N-1}\ge-1$. Substituting $m=N-1$ gives
+
+$$
+r\le\frac{1}{2\cos^2(\pi/(2N))}.
+$$
+
+The update on the $N-1$ interior values is a real symmetric matrix with these sine vectors as eigenvectors. For $r>0$ its eigenvalues are distinct, so the vectors are orthogonal and span the interior space. In this basis the squared Euclidean norm is a sum of squared coefficients weighted by squared mode norms. None can increase under the bound above. For $r=0$ the update is the identity.
+
+For $N=4$, the threshold is $2-\sqrt2\approx0.586$. Thus $r=0.55$ gives decay of all modes on this grid, even though a positive spike can turn negative. As $N$ increases the threshold tends to $1/2$. The stricter nonnegative-weight condition retains positivity on every grid.
+```check
+same(1/(2*cos(pi/8)**2),2-sqrt(2))
+holds(2-sqrt(2)>Rational(55,100))
+```
+
 ## Turn consistency into convergence {#convergence}
 
 Let the exact solution have bounded continuous $u_{tt}$ and $u_{xxxx}$ on the closed space-time region up to $T$, with respective bounds $M_t,M_x$ on their absolute values. Inserting exact grid values into one update gives a discrepancy bounded by
@@ -114,6 +134,53 @@ The ratios approach four. Doubling $N$ requires about twice as much work per ste
 ## Project a second mode onto the grid {#project}
 
 Change the initial profile to $\sin(\pi x)+0.1\sin(3\pi x)$. Predict the exact temperature from the two decay rates and rerun the experiment with an updated reference. Also track the maximum absolute temperature after each step. Repeat with $r=1$ on $N=16$ intervals, updating the step count for the same end time and adding $10^{-8}\sin(15\pi x)$ to the initial data. Compare the measured growth of this perturbation with $|G_{15}|^n$ by subtracting runs with and without the perturbation.
+
+### A reference run {#comparison}
+
+With no perturbation the exact temperature is $e^{-\pi^2t}\sin(\pi x)+0.1e^{-9\pi^2t}\sin(3\pi x)$. The high-frequency perturbation evolves independently by linearity. Its initial grid maximum is exactly $10^{-8}$ because the midpoint is an antinode. Thus the expected maximum difference after 32 steps at $r=1$ is $10^{-8}|G_{15}|^{32}$.
+
+::: compute Track the perturbation separately
+The first rows give errors at stable step sizes and test whether the maximum magnitude ever increased. Then compare predicted and measured amplification on the unstable grid. The last row lists the peak magnitudes every eight updates. The step counts here are integers for the specified grids.
+```python
+from math import pi, sin, exp
+
+def run(N, r, perturbation=0.0):
+    u = [0.] + [sin(pi*j/N) + 0.1*sin(3*pi*j/N)
+                + perturbation*sin(15*pi*j/N)
+                for j in range(1,N)] + [0.]
+    peaks = [max(map(abs, u))]
+    for step in range(round(N*N/(8*r))):
+        u = [0.] + [u[j]+r*(u[j-1]-2*u[j]+u[j+1])
+                    for j in range(1,N)] + [0.]
+        peaks.append(max(map(abs, u)))
+    return u, peaks
+
+def reference(x):
+    return exp(-pi*pi/8)*sin(pi*x) + 0.1*exp(-9*pi*pi/8)*sin(3*pi*x)
+
+for N in (8,16,32,64):
+    u, peaks = run(N, 0.25)
+    error = max(abs(y-reference(j/N)) for j,y in enumerate(u))
+    decreasing = all(b <= a for a,b in zip(peaks, peaks[1:]))
+    print(N, f"{error:.5e}", decreasing)
+base, _ = run(16, 1)
+trial, peaks = run(16, 1, 1e-8)
+difference = max(abs(a-b) for a,b in zip(base,trial))
+G = 1-4*sin(15*pi/32)**2
+print(f"{G:.6f}", f"{abs(G)**32:.4e}", f"{difference/1e-8:.4e}")
+print([f"{v:.3g}" for v in peaks[::8]])
+```
+```output
+8 2.32243e-03 True
+16 5.77809e-04 True
+32 1.44278e-04 True
+64 3.60587e-05 True
+-2.961571 1.2266e+15 1.2266e+15
+['0.9', '0.727', '0.867', '2.07e+03', '1.23e+07']
+```
+:::
+
+The unstable run initially looks like cooling. By step 32 the difference has reached about $1.23\times10^7$ even though the exact PDE damps that mode. The measured gain agrees with the discrete prediction to the displayed precision. Adding tiny values to a profile of order one and subtracting two rounded runs both limit how many digits can be trusted.
 
 ## Exercises {#exercises}
 

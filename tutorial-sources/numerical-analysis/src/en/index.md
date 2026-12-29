@@ -9,7 +9,7 @@ How accurate is a result displayed to ten decimal places? Work from the quantiti
 
 Review [differentiation](../calculus/module_04_EN.html), [Taylor expansion](../calculus/module_15_EN.html) and [linear systems](../linear-algebra/module_02_EN.html). The last two lessons use [Differential Equations](../differential-equations/index.html). Those who already work with matrix solvers may want to start with the [pivoting experiment](module_04_EN.html#pivoting).
 
-Try each set of three exercises before opening the solutions. The quizzes and three interactive demonstrations let you check assumptions about precision, area and step size.
+Try each set of three exercises before opening the solutions. Each lesson has a quiz and an interactive experiment. Try [changing the rounding precision](module_01_EN.html#grid), [moving interpolation nodes](module_05_EN.html#noise) or [amplifying a small grid perturbation](module_08_EN.html#modes).
 
 <!-- modules -->
 

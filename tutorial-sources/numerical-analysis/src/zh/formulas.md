@@ -37,7 +37,7 @@ $$
 |---|---|
 | [中心差分](module_06_ZH.html#differences)，采样误差至多为 $\eta$ | $M_3h^2/6+\eta/h$ |
 | $[a,b]$ 上的[复合梯形公式](module_06_ZH.html#quadrature) | $(b-a)M_2h^2/12$ |
-| [复合辛普森公式](module_06_ZH.html#simpson)，区间数为偶数 | $(b-a)M_4h^4/12$ 是一个充分上界 |
+| [复合辛普森公式](module_06_ZH.html#hermite)，区间数为偶数 | $(b-a)M_4h^4/180$ |
 | [前向欧拉法](module_07_ZH.html#stiffness)，$y'=-\lambda y$，$\lambda>0$ | 衰减条件为 $0<h\lambda<2$ |
 | 扩散率为 $\kappa$ 的[显式热方程更新](module_08_ZH.html#stability) | $\kappa\tau/h^2\le1/2$ 保证权重非负 |
 

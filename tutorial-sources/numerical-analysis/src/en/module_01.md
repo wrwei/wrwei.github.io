@@ -34,13 +34,26 @@ $$
 For binary64, $p=53$ and the next float above one is $1+2^{-52}$. That gap is twice the unit roundoff. Very small subnormal results require an absolute error analysis. The relative bound may fail there.
 
 ::: example A three-bit system
-At $p=3$ the values from 1 up to 2 are $1,1.25,1.5,1.75,2$. The input $1.4$ rounds to $1.5$. Its relative error is $0.1/1.4=1/14$, below $u=1/8$. Near 8 the spacing grows to 2, so $8+1$ is halfway between 8 and 10. Under ties to even, the stored answer is 8 because its last significand bit is zero.
+At $p=3$ the values from 1 up to 2 are $1,1.25,1.5,1.75,2$. The input $1.4$ rounds to $1.5$. Its relative error is $0.1/1.4=1/14$, below $u=1/8$. Starting at 8 the spacing grows to 2, so $8+1$ is halfway between 8 and 10. Under ties to even, the stored answer is 8 because its last significand bit is zero.
 ```check
 same((Rational(3,2)-Rational(7,5))/Rational(7,5),Rational(1,14))
 holds(Rational(1,14)<Rational(1,8))
 same(2**(3-3+1),2)
 ```
 :::
+
+### Exactly halfway {#grid}
+
+::: widget name=binary-grid
+Leave $p=3$ and $e=3$. Try multipliers $1.125$, $1.375$ and $1.875$, corresponding to inputs $9,11,15$. Which ties round up? Now increase the exponent by one and compare absolute and relative errors.
+:::
+
+In this range the stored numbers have the form $2q$ with integer $q$ running from 4 through 8. A halfway input selects the neighbour with even $q$. Thus 9 goes to 8, 11 to 12 and 15 to 16. That last case carries into the next exponent. The grid **below** 16 has spacing 2, whereas the grid starting at 16 has spacing 4.
+
+Multiplying every value and every gap by two doubles the absolute error but leaves the relative error unchanged if no range limit intervenes. By contrast, increasing $p$ by one at fixed exponent adds a stored number at every old midpoint. All three original inputs then become exactly representable.
+```check
+same([2*round(j_/2) for j_ in (9,11,15)],[8,12,16])
+```
 
 ## Close numbers and lost digits {#cancellation}
 
