@@ -1,0 +1,167 @@
+<!doctype html>
+  <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Bilingual glossary · Algebraic Topology</title>
+  <meta name="description" content="Keep the roles of points, paths, chains and their classes separate. Similar geometric pictures can describe different algebraic objects.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="algebraic-topology" data-lessons="8" class="reference">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index.html">Algebraic Topology</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">Reference</button>
+  <div class="dropdown-menu"><a href="module_01_EN.html"><span class="dd-n">1</span>Homotopies and deformation retracts<span class="dd-done" data-lesson="1"></span></a><a href="module_02_EN.html"><span class="dd-n">2</span>The fundamental group<span class="dd-done" data-lesson="2"></span></a><a href="module_03_EN.html"><span class="dd-n">3</span>Winding around a circle<span class="dd-done" data-lesson="3"></span></a><a href="module_04_EN.html"><span class="dd-n">4</span>Covering spaces and lifting<span class="dd-done" data-lesson="4"></span></a><a href="module_05_EN.html"><span class="dd-n">5</span>The torus and its loops<span class="dd-done" data-lesson="5"></span></a><a href="module_06_EN.html"><span class="dd-n">6</span>Simplicial complexes and chains<span class="dd-done" data-lesson="6"></span></a><a href="module_07_EN.html"><span class="dd-n">7</span>Homology over the two-element field<span class="dd-done" data-lesson="7"></span></a><a href="module_08_EN.html"><span class="dd-n">8</span>Triangulated surfaces and Euler characteristic<span class="dd-done" data-lesson="8"></span></a><div class="dd-sep"></div><a href="formulas_EN.html">Formula sheet</a><a href="glossary_EN.html">Bilingual glossary</a><a href="mistakes_EN.html">Common mistakes</a></div></div><a class="lang-switch" href="glossary_ZH.html" hreflang="zh-CN">中文</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">On this page</div><nav><a href="#paths"><span class="num">1</span><span class="side-t">Paths and homotopies</span></a><a href="#lifts"><span class="num">2</span><span class="side-t">Lifting</span></a><a href="#chains"><span class="num">3</span><span class="side-t">Chains and homology</span></a></nav>
+  <div class="sidebar-label">Reference</div><div class="side-links"><a href="formulas_EN.html">Formula sheet</a><a href="glossary_EN.html">Bilingual glossary</a><a href="mistakes_EN.html">Common mistakes</a><a href="algebraic-topology-code.zip">All the Python (ZIP)</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">Algebraic Topology · Reference</div>
+  <h1 class="module-title">Bilingual glossary</h1>
+  <p class="module-lead">Keep the roles of points, paths, chains and their classes separate. Similar geometric pictures can describe different algebraic objects.</p></div>
+  <div class="content"><span class="section-anchor" id="paths"></span>
+<div class="section-header"><span class="section-num">1</span><h2>Paths and homotopies</h2></div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>English</th>
+<th>中文</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Homotopy</td>
+<td>同伦</td>
+<td>A continuous map on a product with the unit interval interpolating between two maps.</td>
+</tr>
+<tr>
+<td>Based loop</td>
+<td>带基点环路</td>
+<td>A path starting and ending at the chosen point.</td>
+</tr>
+<tr>
+<td>Contractible space</td>
+<td>可缩空间</td>
+<td>A space whose identity is homotopic to a constant map.</td>
+</tr>
+<tr>
+<td>Retraction</td>
+<td>收缩映射</td>
+<td>A continuous map onto a subspace fixing that subspace pointwise.</td>
+</tr>
+<tr>
+<td>Deformation retract</td>
+<td>形变收缩核</td>
+<td>A retract reached by deforming the identity while fixing the subspace throughout.</td>
+</tr>
+<tr>
+<td>Fundamental group</td>
+<td>基本群</td>
+<td>Based loop classes under concatenation up to homotopy fixing endpoints.</td>
+</tr>
+<tr>
+<td>Simply connected</td>
+<td>单连通</td>
+<td>Path connected with trivial fundamental group.</td>
+</tr>
+</tbody>
+</table></div>
+<span class="section-anchor" id="lifts"></span>
+<div class="section-header"><span class="section-num">2</span><h2>Lifting</h2></div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>English</th>
+<th>中文</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Covering map</td>
+<td>覆叠映射</td>
+<td>A continuous surjection locally given by disjoint homeomorphic copies of a base neighbourhood.</td>
+</tr>
+<tr>
+<td>Fibre</td>
+<td>纤维</td>
+<td>The full preimage of a single point.</td>
+</tr>
+<tr>
+<td>Sheet</td>
+<td>层</td>
+<td>One open copy of an evenly covered neighbourhood upstairs.</td>
+</tr>
+<tr>
+<td>Lift of a path</td>
+<td>道路提升</td>
+<td>A path whose projection is the given base path.</td>
+</tr>
+<tr>
+<td>Winding number</td>
+<td>绕数</td>
+<td>Net change of a continuous lifted angle of a circle loop, measured in turns.</td>
+</tr>
+</tbody>
+</table></div>
+<span class="section-anchor" id="chains"></span>
+<div class="section-header"><span class="section-num">3</span><h2>Chains and homology</h2></div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>English</th>
+<th>中文</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Simplex</td>
+<td>单形</td>
+<td>A set of <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">k+1</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7778em;vertical-align:-0.0833em;"></span><span class="mord mathnormal" style="margin-right:0.0315em;">k</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">1</span></span></span></span> vertices specifying a piece of dimension <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mo lspace="0em" rspace="0em"><mtext>.</mtext></mo></mrow><annotation encoding="application/x-tex">k\mathclose{\text{.}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal" style="margin-right:0.0315em;">k</span><span class="mclose"><span class="mord text"><span class="mord">.</span></span></span></span></span></span></td>
+</tr>
+<tr>
+<td>Simplicial complex</td>
+<td>单纯复形</td>
+<td>A family of simplices including the faces of every member.</td>
+</tr>
+<tr>
+<td>Triangulation</td>
+<td>三角剖分</td>
+<td>A complex and a homeomorphism of its realisation onto a space.</td>
+</tr>
+<tr>
+<td>Chain</td>
+<td>链</td>
+<td>A formal linear combination of simplices of the same dimension.</td>
+</tr>
+<tr>
+<td>Cycle</td>
+<td>闭链</td>
+<td>A chain with zero boundary.</td>
+</tr>
+<tr>
+<td>Boundary</td>
+<td>边界链</td>
+<td>The image of a chain under the boundary operator.</td>
+</tr>
+<tr>
+<td>Homology</td>
+<td>同调</td>
+<td>Cycles modulo boundaries, with a specified coefficient system.</td>
+</tr>
+<tr>
+<td>Betti number</td>
+<td>贝蒂数</td>
+<td>Dimension of homology in a given degree over the chosen field.</td>
+</tr>
+<tr>
+<td>Euler characteristic</td>
+<td>欧拉示性数</td>
+<td>Alternating sum of simplex counts for a finite complex.</td>
+</tr>
+</tbody>
+</table></div>
+</div><nav class="module-nav"><a class="mnav prev" href="index.html"><span class="mnav-label">All modules</span><span class="mnav-title">Algebraic Topology</span></a>
+  </nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">Tutorials</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

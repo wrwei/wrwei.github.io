@@ -1,0 +1,167 @@
+<!doctype html>
+  <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>双语术语表 · 代数拓扑</title>
+  <meta name="description" content="区分点、道路、链及其等价类各自的作用。看起来相似的几何图形可能描述不同的代数对象。">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="algebraic-topology" data-lessons="8" class="reference">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index_ZH.html">代数拓扑</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">参考</button>
+  <div class="dropdown-menu"><a href="module_01_ZH.html"><span class="dd-n">1</span>同伦与形变收缩<span class="dd-done" data-lesson="1"></span></a><a href="module_02_ZH.html"><span class="dd-n">2</span>基本群<span class="dd-done" data-lesson="2"></span></a><a href="module_03_ZH.html"><span class="dd-n">3</span>绕圆的圈数<span class="dd-done" data-lesson="3"></span></a><a href="module_04_ZH.html"><span class="dd-n">4</span>覆叠空间与提升<span class="dd-done" data-lesson="4"></span></a><a href="module_05_ZH.html"><span class="dd-n">5</span>环面与环路<span class="dd-done" data-lesson="5"></span></a><a href="module_06_ZH.html"><span class="dd-n">6</span>单纯复形与链<span class="dd-done" data-lesson="6"></span></a><a href="module_07_ZH.html"><span class="dd-n">7</span>二元域上的同调<span class="dd-done" data-lesson="7"></span></a><a href="module_08_ZH.html"><span class="dd-n">8</span>曲面的三角剖分与欧拉示性数<span class="dd-done" data-lesson="8"></span></a><div class="dd-sep"></div><a href="formulas_ZH.html">公式表</a><a href="glossary_ZH.html">双语术语表</a><a href="mistakes_ZH.html">常见错误</a></div></div><a class="lang-switch" href="glossary_EN.html" hreflang="en">English</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">本页内容</div><nav><a href="#paths"><span class="num">1</span><span class="side-t">道路与同伦</span></a><a href="#lifts"><span class="num">2</span><span class="side-t">提升</span></a><a href="#chains"><span class="num">3</span><span class="side-t">链与同调</span></a></nav>
+  <div class="sidebar-label">参考</div><div class="side-links"><a href="formulas_ZH.html">公式表</a><a href="glossary_ZH.html">双语术语表</a><a href="mistakes_ZH.html">常见错误</a><a href="algebraic-topology-code.zip">全部 Python 代码（ZIP）</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">代数拓扑 · 参考</div>
+  <h1 class="module-title">双语术语表</h1>
+  <p class="module-lead">区分点、道路、链及其等价类各自的作用。看起来相似的几何图形可能描述不同的代数对象。</p></div>
+  <div class="content"><span class="section-anchor" id="paths"></span>
+<div class="section-header"><span class="section-num">1</span><h2>道路与同伦</h2></div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>English</th>
+<th>中文</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Homotopy</td>
+<td>同伦</td>
+<td>定义在空间与单位区间的乘积上的连续映射，连接两个映射。</td>
+</tr>
+<tr>
+<td>Based loop</td>
+<td>带基点环路</td>
+<td>从选定基点出发并回到该点的道路。</td>
+</tr>
+<tr>
+<td>Contractible space</td>
+<td>可缩空间</td>
+<td>恒等映射与某个常值映射同伦的空间。</td>
+</tr>
+<tr>
+<td>Retraction</td>
+<td>收缩映射</td>
+<td>映到子空间且逐点固定该子空间的连续映射。</td>
+</tr>
+<tr>
+<td>Deformation retract</td>
+<td>形变收缩核</td>
+<td>恒等映射形变至收缩映射且全程被固定的子空间。</td>
+</tr>
+<tr>
+<td>Fundamental group</td>
+<td>基本群</td>
+<td>带基点环路按端点固定同伦分类，在拼接下组成的群。</td>
+</tr>
+<tr>
+<td>Simply connected</td>
+<td>单连通</td>
+<td>道路连通且基本群平凡。</td>
+</tr>
+</tbody>
+</table></div>
+<span class="section-anchor" id="lifts"></span>
+<div class="section-header"><span class="section-num">2</span><h2>提升</h2></div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>English</th>
+<th>中文</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Covering map</td>
+<td>覆叠映射</td>
+<td>局部由底空间邻域的互不相交同胚副本给出的连续满射。</td>
+</tr>
+<tr>
+<td>Fibre</td>
+<td>纤维</td>
+<td>单个点的全部原像。</td>
+</tr>
+<tr>
+<td>Sheet</td>
+<td>层</td>
+<td>均匀覆叠邻域在上层空间中的一个开副本。</td>
+</tr>
+<tr>
+<td>Lift of a path</td>
+<td>道路提升</td>
+<td>投影为给定底空间道路的道路。</td>
+</tr>
+<tr>
+<td>Winding number</td>
+<td>绕数</td>
+<td>圆周环路连续提升角度的净变化量，以整圈为单位。</td>
+</tr>
+</tbody>
+</table></div>
+<span class="section-anchor" id="chains"></span>
+<div class="section-header"><span class="section-num">3</span><h2>链与同调</h2></div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>English</th>
+<th>中文</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Simplex</td>
+<td>单形</td>
+<td>指定一个 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi></mrow><annotation encoding="application/x-tex">k</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal" style="margin-right:0.0315em;">k</span></span></span></span> 维部件的 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">k+1</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7778em;vertical-align:-0.0833em;"></span><span class="mord mathnormal" style="margin-right:0.0315em;">k</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">1</span></span></span></span> 个顶点的集合。</td>
+</tr>
+<tr>
+<td>Simplicial complex</td>
+<td>单纯复形</td>
+<td>包含每个成员的所有面的单形族。</td>
+</tr>
+<tr>
+<td>Triangulation</td>
+<td>三角剖分</td>
+<td>一个复形及其几何实现到给定空间的同胚。</td>
+</tr>
+<tr>
+<td>Chain</td>
+<td>链</td>
+<td>同维单形的形式线性组合。</td>
+</tr>
+<tr>
+<td>Cycle</td>
+<td>闭链</td>
+<td>边界为零的链。</td>
+</tr>
+<tr>
+<td>Boundary</td>
+<td>边界链</td>
+<td>链在边界算子下的像。</td>
+</tr>
+<tr>
+<td>Homology</td>
+<td>同调</td>
+<td>给定系数后，闭链空间对边界链空间取商。</td>
+</tr>
+<tr>
+<td>Betti number</td>
+<td>贝蒂数</td>
+<td>指定维度的同调在所选域上的维数。</td>
+</tr>
+<tr>
+<td>Euler characteristic</td>
+<td>欧拉示性数</td>
+<td>有限复形各维单形数量的交错和。</td>
+</tr>
+</tbody>
+</table></div>
+</div><nav class="module-nav"><a class="mnav prev" href="index_ZH.html"><span class="mnav-label">全部模块</span><span class="mnav-title">代数拓扑</span></a>
+  </nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">教程</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

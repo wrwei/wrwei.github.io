@@ -1,0 +1,43 @@
+<!doctype html>
+  <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Glossary · Dynamical Systems</title>
+  <meta name="description" content="Follow each term to a worked argument or a definition.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="dynamical-systems" data-lessons="8" class="reference">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index.html">Dynamical Systems</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">Reference</button>
+  <div class="dropdown-menu"><a href="module_01_EN.html"><span class="dd-n">1</span>Iteration and orbits<span class="dd-done" data-lesson="1"></span></a><a href="module_02_EN.html"><span class="dd-n">2</span>Fixed points and cycles<span class="dd-done" data-lesson="2"></span></a><a href="module_03_EN.html"><span class="dd-n">3</span>Flows and phase lines<span class="dd-done" data-lesson="3"></span></a><a href="module_04_EN.html"><span class="dd-n">4</span>Linear systems and phase portraits<span class="dd-done" data-lesson="4"></span></a><a href="module_05_EN.html"><span class="dd-n">5</span>Nonlinear stability and Lyapunov functions<span class="dd-done" data-lesson="5"></span></a><a href="module_06_EN.html"><span class="dd-n">6</span>Bifurcations<span class="dd-done" data-lesson="6"></span></a><a href="module_07_EN.html"><span class="dd-n">7</span>Periodic motion and return maps<span class="dd-done" data-lesson="7"></span></a><a href="module_08_EN.html"><span class="dd-n">8</span>Symbolic dynamics and chaos<span class="dd-done" data-lesson="8"></span></a><div class="dd-sep"></div><a href="formulas_EN.html">Stability tests and formulas</a><a href="glossary_EN.html">Glossary</a><a href="mistakes_EN.html">Common mistakes</a></div></div><a class="lang-switch" href="glossary_ZH.html" hreflang="zh-CN">中文</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">On this page</div><nav><a href="#states"><span class="num">1</span><span class="side-t">States and time</span></a><a href="#stability"><span class="num">2</span><span class="side-t">Stability and changes</span></a><a href="#symbols"><span class="num">3</span><span class="side-t">Symbolic dynamics</span></a></nav>
+  <div class="sidebar-label">Reference</div><div class="side-links"><a href="formulas_EN.html">Stability tests and formulas</a><a href="glossary_EN.html">Glossary</a><a href="mistakes_EN.html">Common mistakes</a><a href="dynamical-systems-code.zip">All the Python (ZIP)</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">Dynamical Systems · Reference</div>
+  <h1 class="module-title">Glossary</h1>
+  <p class="module-lead">Follow each term to a worked argument or a definition.</p></div>
+  <div class="content"><span class="section-anchor" id="states"></span>
+<div class="section-header"><span class="section-num">1</span><h2>States and time</h2></div>
+<p><strong><a href="module_01_EN.html#state">Forward orbit</a></strong>. The sequence of future iterates starting with a specified initial state.</p>
+<p><strong><a href="module_01_EN.html#state">Forward invariant set</a></strong>. A set that contains the future orbit of each of its points.</p>
+<p><strong><a href="module_01_EN.html#return">Least period</a></strong>. The smallest positive number of iterations giving an exact return to the starting state.</p>
+<p><strong><a href="module_03_EN.html#flow">Flow</a></strong>. A family of time-evolution maps satisfying the composition law on its domain. An equilibrium is a state fixed by the flow at all times.</p>
+<p><strong><a href="module_04_EN.html#classification">Phase portrait</a></strong>. A depiction of trajectories and their time orientation in state space.</p>
+<span class="section-anchor" id="stability"></span>
+<div class="section-header"><span class="section-num">2</span><h2>Stability and changes</h2></div>
+<p><strong><a href="module_02_EN.html#stability">Basin of attraction</a></strong>. All initial states converging to a specified attracting state or set.</p>
+<p><strong><a href="module_02_EN.html#cycles">Multiplier</a></strong>. The derivative of a scalar map at a fixed point, or of its full return at a cycle point.</p>
+<p><strong><a href="module_05_EN.html#criterion">Lyapunov function</a></strong>. A scalar function whose level sets and derivative along solutions can certify stability.</p>
+<p><strong><a href="module_06_EN.html#branches">Bifurcation</a></strong>. A qualitative change in dynamics as parameters vary, such as the appearance of a pair of equilibria.</p>
+<p><strong><a href="module_07_EN.html#cycle">Limit cycle</a></strong>. A periodic orbit isolated from other periodic orbits. Attracting and repelling examples both exist.</p>
+<p><strong><a href="module_07_EN.html#return">Return map</a></strong>. The map from a point on a transverse section to its next crossing in the specified direction.</p>
+<span class="section-anchor" id="symbols"></span>
+<div class="section-header"><span class="section-num">3</span><h2>Symbolic dynamics</h2></div>
+<p><strong><a href="module_08_EN.html#coding">Conjugacy</a></strong>. An invertible continuous change of state with continuous inverse that carries one update rule into another.</p>
+<p><strong><a href="module_08_EN.html#chaos">Topological mixing</a></strong>. For every pair of nonempty open sets <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>U</mi><mo separator="true">,</mo><mi>V</mi><mo lspace="0em" rspace="0em"><mtext>,</mtext></mo></mrow><annotation encoding="application/x-tex">U,V\mathclose{\text{,}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8778em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.109em;">U</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.2222em;">V</span><span class="mclose"><span class="mord text"><span class="mord">,</span></span></span></span></span></span> all sufficiently late images of <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>U</mi></mrow><annotation encoding="application/x-tex">U</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.109em;">U</span></span></span></span> intersect <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>V</mi><mo lspace="0em" rspace="0em"><mtext>.</mtext></mo></mrow><annotation encoding="application/x-tex">V\mathclose{\text{.}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.2222em;">V</span><span class="mclose"><span class="mord text"><span class="mord">.</span></span></span></span></span></span></p>
+<p><strong><a href="module_08_EN.html#chaos">Sensitivity</a></strong>. Every neighbourhood of every start contains an alternative whose orbit later separates from the original one by a fixed positive amount.</p>
+</div><nav class="module-nav"><a class="mnav prev" href="index.html"><span class="mnav-label">All modules</span><span class="mnav-title">Dynamical Systems</span></a>
+  </nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">Tutorials</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>
