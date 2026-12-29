@@ -1,235 +1,754 @@
 <!-- Created by Ran Wei · Licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/) -->
 <!DOCTYPE html>
-<html lang="zh">
-<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SysML v2 模块 4：行为建模</title>
+<meta name="description" content="区分传值和动作排序。追踪分叉、汇合与状态转换，检查设计允许哪些事件发生。">
+<link rel="alternate" hreflang="en" href="SysMLv2_Module4_BehaviourModelling_EN.html">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,600;0,9..144,700;1,9..144,300&family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
-<style>
-*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
-:root{
-  --navy:#1A2E4A;--blue:#2563EB;--sky:#0EA5E9;--sky-light:#DBEAFE;--sky-pale:#F0F9FF;
-  --slate:#475569;--muted:#94A3B8;--border:#E2E8F0;--bg:#FAFBFD;--white:#FFFFFF;
-  --green:#15803D;--green-bg:#F0FDF4;--orange:#C2410C;--orange-bg:#FFF7ED;
-  --red:#DC2626;--red-bg:#FEF2F2;--code-bg:#F1F5F9;--code-text:#0F172A;
-  --font-display:'Fraunces',Georgia,serif;--font-body:'DM Sans',system-ui,sans-serif;--font-mono:'DM Mono','Fira Code',monospace;
-  --sidebar-w:260px;--content-max:1000px;--transition:0.2s cubic-bezier(0.4,0,0.2,1);
-}
-html{scroll-behavior:smooth;font-size:16px}
-body{font-family:var(--font-body);background:var(--bg);color:var(--navy);line-height:1.7;min-height:100vh}
-#progress-bar{position:fixed;top:0;left:0;height:3px;background:linear-gradient(90deg,var(--sky),var(--blue));width:0%;z-index:1000;transition:width 0.1s linear;box-shadow:0 0 8px rgba(14,165,233,.5)}
-#topbar{position:sticky;top:0;z-index:100;background:rgba(250,251,253,.92);backdrop-filter:blur(12px);border-bottom:1px solid var(--border);display:flex;align-items:center;gap:1rem;padding:0 2rem;height:56px}
-#topbar .brand{font-family:var(--font-display);font-weight:600;font-size:1.05rem;color:var(--navy);letter-spacing:-.01em;text-decoration:none;white-space:nowrap}
-#topbar .brand span{color:var(--sky)}
-#topbar .sep{color:var(--border);font-size:1.2rem}
-#topbar .crumb{color:var(--slate);font-size:.85rem;font-weight:500}
-#topbar .module-dropdown{margin-left:auto;position:relative}
-#topbar .module-dropdown .badge{background:var(--sky-light);color:var(--blue);font-size:.75rem;font-weight:600;padding:.2rem .65rem .2rem .8rem;border-radius:999px;white-space:nowrap;cursor:pointer;display:flex;align-items:center;gap:.3rem;border:none;font-family:inherit}
-#topbar .module-dropdown .badge::after{content:'\25BE';font-size:.7rem}
-#topbar .module-dropdown .dropdown-menu{display:none;position:absolute;top:calc(100% + 6px);right:0;background:var(--white);border:1px solid var(--border);border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,0.1);min-width:220px;padding:.4rem;z-index:200}
-#topbar .module-dropdown.open .dropdown-menu{display:block}
-#topbar .module-dropdown .dropdown-menu a{display:block;padding:.5rem .75rem;border-radius:7px;font-size:.82rem;font-weight:500;color:var(--slate);text-decoration:none}
-#topbar .module-dropdown .dropdown-menu a:hover{background:var(--sky-pale);color:var(--blue)}
-#topbar .module-dropdown .dropdown-menu a.active{background:var(--sky-light);color:var(--blue);font-weight:600}
-#layout{display:flex;min-height:calc(100vh - 56px)}
-#sidebar{width:var(--sidebar-w);flex-shrink:0;position:sticky;top:56px;height:calc(100vh - 56px);overflow-y:auto;padding:2rem 1.25rem 2rem 1.5rem;border-right:1px solid var(--border);background:var(--white);scrollbar-width:thin;scrollbar-color:var(--border) transparent}
-#sidebar .sidebar-label{font-size:.7rem;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:.75rem}
-#sidebar nav{display:flex;flex-direction:column;gap:2px}
-#sidebar nav a{display:flex;align-items:center;gap:.6rem;font-size:.85rem;font-weight:500;color:var(--slate);text-decoration:none;padding:.45rem .75rem;border-radius:8px;transition:var(--transition)}
-#sidebar nav a .num{width:20px;height:20px;border-radius:50%;background:var(--border);color:var(--slate);font-size:.7rem;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:var(--transition)}
-#sidebar nav a:hover{background:var(--sky-pale);color:var(--blue)}
-#sidebar nav a:hover .num{background:var(--sky-light);color:var(--blue)}
-#sidebar nav a.active{background:var(--sky-light);color:var(--blue)}
-#sidebar nav a.active .num{background:var(--blue);color:#fff}
-#main{flex:1;padding:3rem 3rem 5rem;max-width:calc(var(--sidebar-w) + var(--content-max));min-width:0}
-.module-hero{margin-bottom:4rem;padding-bottom:3rem;border-bottom:1px solid var(--border)}
-.module-hero .series{font-size:.8rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--sky);margin-bottom:1rem;display:flex;align-items:center;gap:.5rem}
-.module-hero .series::before{content:'';display:block;width:24px;height:2px;background:var(--sky)}
-#main .module-eyebrow{display:none}
-#main .module-title{font-family:var(--font-display);font-size:clamp(2.2rem,5vw,3.2rem);font-weight:700;color:var(--navy);line-height:1.15;margin-bottom:1rem;letter-spacing:-.03em}
-#main .module-title em{color:var(--blue);font-style:normal}
-#main .module-lead{font-size:1.1rem;color:var(--slate);font-weight:300;max-width:560px;margin-bottom:2rem;line-height:1.65}
-.section-anchor{display:block;height:80px;margin-top:-80px;visibility:hidden}
-.section-header{display:flex;align-items:center;gap:1rem;margin:3rem 0 1.75rem;padding-bottom:1rem;border-bottom:2px solid var(--sky-light)}
-.section-header .section-num{width:36px;height:36px;border-radius:10px;background:var(--navy);color:white;font-family:var(--font-display);font-size:1rem;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0}
-.section-header h2{font-family:var(--font-display);font-size:1.6rem;font-weight:600;color:var(--navy);letter-spacing:-.02em}
-h3{font-size:1.05rem;font-weight:600;color:var(--blue);margin:2rem 0 .75rem;display:flex;align-items:center;gap:.5rem}
-h3::before{content:'';display:block;width:3px;height:1em;background:var(--sky);border-radius:2px;flex-shrink:0}
-p{margin-bottom:1rem;color:var(--slate);font-size:.97rem}
-p strong{color:var(--navy)}
-ul,ol{margin:.5rem 0 1rem 1.5rem}
-li{margin-bottom:.35rem;color:var(--slate)}
-code{font-family:var(--font-mono);font-size:.85em;background:var(--code-bg);padding:.1em .35em;border-radius:4px;color:#0F172A}
-pre{background:var(--code-bg);border-radius:10px;padding:1.25rem 1.5rem;overflow-x:auto;margin:1.5rem 0;border:1px solid var(--border);font-family:var(--font-mono);font-size:.82rem;line-height:1.7;color:var(--code-text)}
-pre code{background:none;padding:0;font-size:.82rem;line-height:1.7;color:var(--code-text)}
-.callout{border-radius:10px;padding:1rem 1.25rem;margin:1.5rem 0;font-size:.92rem;border-left:4px solid}
-.callout.note{background:var(--sky-pale);border-color:var(--blue);color:var(--slate)}
-.callout.note .callout-label{color:var(--blue)}
-.callout.tip{background:var(--green-bg);border-color:var(--green)}
-.callout.tip .callout-label{color:var(--green)}
-.callout.analogy{background:var(--orange-bg);border-color:var(--orange)}
-.callout.analogy .callout-label{color:var(--orange)}
-.callout.pitfall{background:var(--red-bg);border-color:var(--red)}
-.callout.pitfall .callout-label{color:var(--red)}
-.callout-label{font-size:.72rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;margin-bottom:.35rem}
-.callout p{margin-bottom:.5rem;color:var(--slate);font-size:.92rem}
-.callout p:last-child{margin-bottom:0}
-.table-wrap{overflow-x:auto;margin:1.5rem 0;border-radius:10px;border:1px solid var(--border)}
-table{width:100%;border-collapse:collapse;font-size:.88rem}
-th{background:var(--navy);color:white;font-weight:600;text-align:left;padding:.65rem 1rem;font-size:.82rem}
-td{padding:.6rem 1rem;color:var(--slate);vertical-align:top;border-bottom:1px solid var(--border)}
-td:first-child{color:var(--navy);font-weight:500}
-tbody tr:last-child td{border-bottom:none}
-tbody tr:hover{background:var(--sky-pale)}
-.caption{text-align:center;font-size:.8rem;color:var(--muted);font-style:italic;margin-top:.5rem;margin-bottom:1.5rem}
-.next-box{background:var(--sky-pale);border:1px solid var(--sky-light);border-radius:12px;padding:1.5rem 2rem;margin:3rem 0 0}
-.next-box .next-label{font-size:.72rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--sky);margin-bottom:.25rem}
-.next-box p{margin:0;font-weight:500;color:var(--navy)}
-@media(max-width:900px){#sidebar{display:none}#main{padding:2rem 1.5rem 4rem}#topbar{padding:0 1.25rem}}
-pre.lined{padding:0;overflow-x:auto}pre.lined code{display:block;padding:0;background:none}pre.lined table{border-collapse:collapse;width:100%;min-width:max-content}pre.lined td{padding:0;border:none;background:none;font-family:var(--font-mono);font-size:.88rem;line-height:1.7;color:var(--code-text)}pre.lined td.ln{width:2.8em;min-width:2.8em;text-align:right;padding-right:.75em;color:#94A3B8;user-select:none;border-right:1px solid #E2E8F0}pre.lined td.lc{padding-left:.9em;white-space:pre}pre.lined tr:hover td{background:rgba(14,165,233,.06)}
-
-/* SysML syntax highlighting */
-pre.lined .kw{color:#2563EB;font-weight:500}
-pre.lined .ty{color:#0F766E}
-pre.lined .st{color:#B45309}
-pre.lined .cm{color:#94A3B8;font-style:italic}
-pre.lined .nu{color:#7C3AED}
-pre.lined .ct{color:#DC2626}
-pre.lined .op{color:#6366F1}
-</style><link rel="stylesheet" href="../lesson-layout.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;600;700&amp;family=DM+Sans:wght@400;500;600;700&amp;family=DM+Mono&amp;display=swap">
+<link rel="stylesheet" href="lesson.css">
+<link rel="stylesheet" href="../lesson-layout.css">
+<script src="../modelling-lesson.js" defer></script>
+<script src="lesson.js" defer></script>
 </head>
 <body>
+<a class="skip" href="#main">跳至正文</a>
 <div id="progress-bar"></div>
 <header id="topbar">
-  <a href="../../tutorials/" class="brand">Ran <span>Wei</span></a>
-  <span class="sep">/</span>
-  <a href="index_ZH.html" class="crumb" style="text-decoration:none;">SysML v2 系列</a>
-  <span class="sep">/</span>
-  <span class="crumb">模块 4</span>
-  <div class="module-dropdown" id="moduleDropdown">
-    <button class="badge" onclick="this.parentElement.classList.toggle('open')">模块 4 / 9</button>
-    <div class="dropdown-menu">
-      <a href="SysMLv2_Module1_Foundations_ZH.html">1 &mdash; 基础</a>
-      <a href="SysMLv2_Module2_CoreLanguage_ZH.html">2 &mdash; 核心语言概念</a>
-      <a href="SysMLv2_Module3_StructureModelling_ZH.html">3 &mdash; 结构建模</a>
-      <a href="SysMLv2_Module4_BehaviourModelling_ZH.html" class="active">4 &mdash; 行为建模</a>
-      <a href="SysMLv2_Module5_Requirements_ZH.html">5 &mdash; 需求与约束</a>
-      <a href="SysMLv2_Module6_Cases_ZH.html">6 &mdash; 用例</a>
-      <a href="SysMLv2_Module7_Analysis_ZH.html">7 &mdash; 分析与权衡</a>
-      <a href="SysMLv2_Module8_Variability_ZH.html">8 &mdash; 变体与配置</a>
-      <a href="SysMLv2_Module9_Verification_ZH.html">9 &mdash; 验证与确认</a>
-    </div>
-  </div>
-  <a href="SysMLv2_Module4_BehaviourModelling_EN.html" class="lang-switch" style="font-size:0.78rem;font-weight:500;color:var(--slate);text-decoration:none;border:1px solid var(--border);padding:0.2rem 0.6rem;border-radius:6px;margin-left:0.5rem;">EN</a>
+  <a class="brand series-brand" href="../../" lang="en">Ran <span>Wei</span></a>
+  <a href="index_ZH.html" class="crumb">SysML v2</a>
+  <details id="moduleDropdown">
+    <summary>模块 4 / 9</summary>
+    <nav aria-label="全部模块">
+      <a href="SysMLv2_Module1_Foundations_ZH.html"><span>01</span> 基础</a>
+      <a href="SysMLv2_Module2_CoreLanguage_ZH.html"><span>02</span> 核心语言概念</a>
+      <a href="SysMLv2_Module3_StructureModelling_ZH.html"><span>03</span> 结构建模</a>
+      <a href="SysMLv2_Module4_BehaviourModelling_ZH.html" aria-current="page"><span>04</span> 行为建模</a>
+      <a href="SysMLv2_Module5_Requirements_ZH.html"><span>05</span> 需求与约束</a>
+      <a href="SysMLv2_Module6_Cases_ZH.html"><span>06</span> 用例、分析案例与验证案例</a>
+      <a href="SysMLv2_Module7_Analysis_ZH.html"><span>07</span> 分析与权衡</a>
+      <a href="SysMLv2_Module8_Variability_ZH.html"><span>08</span> 变体与配置</a>
+      <a href="SysMLv2_Module9_Verification_ZH.html"><span>09</span> 验证与确认</a>
+    </nav>
+  </details>
+  <a class="lang-switch" lang="en" hreflang="en" href="SysMLv2_Module4_BehaviourModelling_EN.html">English</a>
 </header>
 <div id="layout">
-  <aside id="sidebar"><div class="sidebar-label">目录</div><nav><a href="#s0"><span class="num">&#9733;</span>KerML &#8594; SysML 对应关系</a><a href="#s1"><span class="num">1</span>动作与行为</a><a href="#s2"><span class="num">2</span>动作参数与数据流</a><a href="#s3"><span class="num">3</span>控制流与顺序</a><a href="#s4"><span class="num">4</span>状态机</a><a href="#s5"><span class="num">5</span>发生事件与快照</a><a href="#s6"><span class="num">6</span>完整示例</a><a href="#s7"><span class="num">7</span>本模块总结</a></nav></aside>
-  <main id="main">
-    <div class="module-hero">
-      <div class="series">SysML v2 &mdash; Ran Wei</div>
-      <h1 class="module-title">模块 4：<em>行为建模</em></h1>
-      <p class="module-lead">如何描述系统的行为——动作、数据流、控制流和状态机——以及每个行为关键字如何映射到底层 KerML Occurrence 层构件。</p>
-    </div>
-<span class="section-anchor" id="s0"></span><div class="section-header"><span class="section-num">&#9733;</span><h2>KerML &#8594; SysML：行为建模概念对应关系</h2></div>
-<p>SysML v2 的行为建模建立在 KerML 的 <strong>Occurrence</strong>（发生事件）层上——该语言层用于描述随时间发生的事物，与描述持续存在的事物的结构层相对应。本模块中的每个行为关键字都是该 KerML Occurrence 层中某个 L1 构件在 SysML L2 的应用。</p>
-<table><thead><tr><th>SysML v2 概念（L2）</th><th>底层 KerML 构件（L1）</th><th>SysML 额外添加了什么</th></tr></thead><tbody><tr><td><code>action def</code></td><td><code>Behavior</code>（一种 Classifier，KerML Occurrence 层）</td><td>关键字表示某个在时间区间内<em>发生</em>的事情；实例是发生事件，不是持久对象</td></tr><tr><td><code>action</code>（用法）</td><td>由 <code>Behavior</code> 类型化的 Feature</td><td>默认复合 [1..1]；在父动作的生命周期内执行</td></tr><tr><td><code>perform action</code></td><td>引用 <code>Behavior</code> 的 FeatureMembership</td><td>通过名称调用行为的简写，无需声明子动作体</td></tr><tr><td><code>in</code> / <code>out</code> / <code>inout</code> 参数</td><td><code>Behavior</code> 上带方向的 Feature</td><td>方向限定谁提供或接收値；可由任意分类器类型化</td></tr><tr><td>流（动作上的流动项流）</td><td><code>ItemFlow</code>（<code>Interaction</code> 的特化）</td><td>声明在两个动作参数端点之间传递的流动项</td></tr><tr><td><code>succession</code></td><td><code>Succession</code>（带时间语义的 <code>Connector</code>）</td><td>源必须完成后目标才可开始；编码时间顺序</td></tr><tr><td><code>first</code> / <code>then</code></td><td><code>Succession</code> 的简写</td><td>一对顺序约束；可链接成动作序列</td></tr><tr><td><code>if</code> / <code>else</code> / <code>merge</code></td><td>决策/合并 ControlNode 模式</td><td>条件路由：根据守卫条件执行一个分支；merge 重新合并分支</td></tr><tr><td><code>loop</code></td><td>带守卫的 Succession 循环</td><td>条件成立时重复体</td></tr><tr><td><code>fork</code> / <code>join</code></td><td>Fork/Join ControlNode 模式</td><td>fork 同时激活多个动作；join 等待所有完成</td></tr><tr><td><code>state def</code> / <code>state</code></td><td><code>StateDefinition</code>（特化自 <code>ActionDefinition</code> / <code>BehaviorDefinition</code>）</td><td>为行为添加 entry/do/exit 语义和带触发的转换</td></tr><tr><td><code>transition</code></td><td><code>TransitionUsage</code>（一种 <code>Succession</code>）</td><td>为状态间的时间顺序添加触发器、守卫和效果</td></tr><tr><td><code>accept</code></td><td><code>AcceptActionUsage</code></td><td>等待消息或信号到达后再继续</td></tr><tr><td><code>send</code></td><td><code>SendActionUsage</code></td><td>向另一个元素发送消息或信号</td></tr><tr><td><code>occurrence def</code></td><td><code>Occurrence</code>（KerML Occurrence 层根）</td><td>可复用的「发生的事物」类型；action def、state def 等的基类</td></tr></tbody><caption style="caption-side:bottom;font-size:.8rem;color:var(--muted);padding:.5rem;text-align:center">表 0 &#8212; 模块四 SysML v2（L2）概念与 KerML（L1）来源的对照</caption></table>
-<div class="callout note"><div class="callout-label">注意</div><p>在 KerML 中，Occurrence 层位于 Core 层之上。<code>Occurrence</code> 特化自 <code>Class</code>，并添加了「在时间区间内发生」的概念。<code>Behavior</code> 进一步特化自 <code>Occurrence</code>，添加了「被执行」的概念。SysML v2 的每个行为关键字——<code>action def</code>、<code>state def</code>、<code>transition</code>——在 KerML 层最终都是 <code>Behavior</code> 或 <code>Occurrence</code> 的特化。</p></div><span class="section-anchor" id="s1"></span><div class="section-header"><span class="section-num">1</span><h2>动作与行为</h2></div>
-<p style="font-size:.8rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--orange);margin-bottom:.25rem">KerML 来源：<code>action def</code> &#8594; <code>Behavior</code>（Occurrence 层）； <code>action</code> &#8594; 由 <code>Behavior</code> 类型化的 Feature</p>
-<p><strong>动作（action）</strong>描述系统在时间区间内<em>所做的事情</em>。这是与模块三的根本区别：部件<em>存在</em>，动作<em>发生</em>。在 KerML 层面，<code>Behavior</code> 特化自 <code>Occurrence</code>，而 <code>Occurrence</code> 特化自 <code>Class</code>——因此结构建模中所有的机制（特化、特征、多重性、链接）同样适用于行为。</p>
-<div class="callout analogy"><div class="callout-label">🏠 生活类比</div><p>汽车持续存在。启动发动机是一个动作——它在时间区间内发生，有输入（騥匙、燃油），产生输出（运行中的发动机），并最终终止。汽车（结构）和启动序列（行为）是两种不同类型的模型元素，但在 KerML 中都是 Classifier。</p></div>
-<h3>定义和使用动作</h3>
-<p>模块一中的定义/用法分离同样适用于此。<code>action def</code> 定义模板；<code>action</code> 在特定上下文中使用它：</p>
-<pre class="lined"><code><table><tr><td class="ln" select="none">1</td><td class="lc"><span class="kw">action</span> <span class="kw">def</span> FuelPump {</td></tr><tr><td class="ln" select="none">2</td><td class="lc">    <span class="kw">in</span>  <span class="kw">item</span> fuelRequest  : FuelRequest;  <span class="cm">// 输入：请求内容</span></td></tr><tr><td class="ln" select="none">3</td><td class="lc">    <span class="kw">out</span> <span class="kw">item</span> fuelDelivery : Fuel;         <span class="cm">// 输出：输送的燃油</span></td></tr><tr><td class="ln" select="none">4</td><td class="lc">}</td></tr><tr><td class="ln" select="none">5</td><td class="lc"></td></tr><tr><td class="ln" select="none">6</td><td class="lc"><span class="kw">action</span> <span class="kw">def</span> EngineStart {</td></tr><tr><td class="ln" select="none">7</td><td class="lc">    <span class="kw">action</span> primeSystem  : PrimeFuelSystem;   <span class="cm">// 子动作：由其 action def 类型化的 Feature</span></td></tr><tr><td class="ln" select="none">8</td><td class="lc">    <span class="kw">action</span> crankEngine  : CrankEngine;</td></tr><tr><td class="ln" select="none">9</td><td class="lc">    <span class="kw">action</span> fireIgnition : FireIgnition;</td></tr><tr><td class="ln" select="none">10</td><td class="lc">}</td></tr></table></code></pre>
-<h3>嵌套与分解</h3>
-<p>动作可以任意层次嵌套。每个子动作是一个复合 Feature，其执行在父动作的生命周期内——与结构建模中复合 <code>part</code> 被其父部件拥有的方式完全一致：</p>
-<pre class="lined"><code><table><tr><td class="ln" select="none">1</td><td class="lc"><span class="kw">action</span> <span class="kw">def</span> MissionProfile {</td></tr><tr><td class="ln" select="none">2</td><td class="lc">    <span class="kw">action</span> takeOff : TakeOff;</td></tr><tr><td class="ln" select="none">3</td><td class="lc">    <span class="kw">action</span> cruise  : CruiseSegment;</td></tr><tr><td class="ln" select="none">4</td><td class="lc">    <span class="kw">action</span> land    : Landing;</td></tr><tr><td class="ln" select="none">5</td><td class="lc">    <span class="cm">// 没有显式顺序时，执行顺序未定义。</span></td></tr><tr><td class="ln" select="none">6</td><td class="lc">    <span class="cm">// 使用 succession / then 指定顺序（见第 3 节）。</span></td></tr><tr><td class="ln" select="none">7</td><td class="lc">}</td></tr></table></code></pre>
-<div class="callout note"><div class="callout-label">注意</div><p><code>action def</code> 映射到 KerML <code>Behavior</code>。<code>action</code> 用法映射到由该 <code>Behavior</code> 类型化的 Feature。由于 <code>Behavior</code> 本身是 <code>Class</code>，动作定义可以相互特化（<code>specializes</code>），动作用法可以使用 <code>subsets</code> 和 <code>redefines</code>——与结构特征完全相同。</p></div>
-<h3>调用已有动作定义</h3>
-<p>使用 <code>perform action</code> 通过名称调用一个已定义的动作，无需重新声明其体。这是一个成员引用，不是新定义：</p>
-<pre class="lined"><code><table><tr><td class="ln" select="none">1</td><td class="lc"><span class="kw">action</span> <span class="kw">def</span> SystemTest {</td></tr><tr><td class="ln" select="none">2</td><td class="lc">    <span class="kw">perform</span> <span class="kw">action</span> runDiagnostics : Diagnostics;  <span class="cm">// 按类型引用 Diagnostics</span></td></tr><tr><td class="ln" select="none">3</td><td class="lc">    <span class="kw">perform</span> <span class="kw">action</span> logResults     : Logger;</td></tr><tr><td class="ln" select="none">4</td><td class="lc">}</td></tr></table></code></pre>
-<div class="callout pitfall"><div class="callout-label">&#9888;&#65039; 常见错误</div><p><code>action</code> 不是编程意义上的函数调用。它是由 Behavior 类型化的 Feature——有生命周期，可以并发执行子动作，并参与完整类型系统。把它当作方法调用来思考，当引入顺序、并发和数据流时就会产生困惑。</p></div><span class="section-anchor" id="s2"></span><div class="section-header"><span class="section-num">2</span><h2>动作参数与数据流</h2></div>
-<p style="font-size:.8rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--orange);margin-bottom:.25rem">KerML 来源：参数 &#8594; <code>Behavior</code> 上带方向的 Feature； 流动项流 &#8594; <code>ItemFlow</code></p>
-<p>动作通过参数传递流动项来相互通信。参数是动作定义上带方向的 Feature——与模块三中端口特征的 <code>in</code> / <code>out</code> / <code>inout</code> 机制相同，但应用于动作。KerML 来源相同：<code>Classifier</code> 上带方向的 <code>Feature</code>。</p>
-<h3>声明参数</h3>
-<pre class="lined"><code><table><tr><td class="ln" select="none">1</td><td class="lc"><span class="kw">action</span> <span class="kw">def</span> ComputeTrajectory {</td></tr><tr><td class="ln" select="none">2</td><td class="lc">    <span class="kw">in</span>  <span class="kw">attribute</span> startPos   : GeoCoordinate;   <span class="cm">// 输入：起始位置</span></td></tr><tr><td class="ln" select="none">3</td><td class="lc">    <span class="kw">in</span>  <span class="kw">attribute</span> targetPos  : GeoCoordinate;   <span class="cm">// 输入：目标位置</span></td></tr><tr><td class="ln" select="none">4</td><td class="lc">    <span class="kw">in</span>  <span class="kw">attribute</span> windSpeed  : ISQ::SpeedValue; <span class="cm">// 输入：环境数据</span></td></tr><tr><td class="ln" select="none">5</td><td class="lc">    <span class="kw">out</span> <span class="kw">attribute</span> trajectory : Trajectory;      <span class="cm">// 输出：计算的路径</span></td></tr><tr><td class="ln" select="none">6</td><td class="lc">    <span class="kw">out</span> <span class="kw">attribute</span> flightTime : ISQ::TimeValue;  <span class="cm">// 输出：预估时间</span></td></tr><tr><td class="ln" select="none">7</td><td class="lc">}</td></tr></table></code></pre>
-<h3>子动作之间的流动项流</h3>
-<p>在复合动作内部，<strong>流动项流</strong>将一个子动作的输出参数连接到另一个的输入参数。这是结构 <code>flow</code> 语句在行为领域的类比，映射到 KerML <code>ItemFlow</code>：</p>
-<pre class="lined"><code><table><tr><td class="ln" select="none">1</td><td class="lc"><span class="kw">action</span> <span class="kw">def</span> DriveControl {</td></tr><tr><td class="ln" select="none">2</td><td class="lc">    <span class="kw">action</span> sense   : SenseEnvironment { <span class="kw">out</span> <span class="kw">item</span> data : SensorData; }</td></tr><tr><td class="ln" select="none">3</td><td class="lc">    <span class="kw">action</span> plan    : PlanRoute        { <span class="kw">in</span>  <span class="kw">item</span> data : SensorData;</td></tr><tr><td class="ln" select="none">4</td><td class="lc">                                        <span class="kw">out</span> <span class="kw">item</span> cmd  : DriveCommand; }</td></tr><tr><td class="ln" select="none">5</td><td class="lc">    <span class="kw">action</span> execute : ExecuteCommand   { <span class="kw">in</span>  <span class="kw">item</span> cmd  : DriveCommand; }</td></tr><tr><td class="ln" select="none">6</td><td class="lc"></td></tr><tr><td class="ln" select="none">7</td><td class="lc">    <span class="cm">// 流动项流：一个动作的输出首先进入下一个的输入</span></td></tr><tr><td class="ln" select="none">8</td><td class="lc">    <span class="kw">flow</span> sense.data  <span class="kw">to</span> plan.data;</td></tr><tr><td class="ln" select="none">9</td><td class="lc">    <span class="kw">flow</span> plan.cmd    <span class="kw">to</span> execute.cmd;</td></tr><tr><td class="ln" select="none">10</td><td class="lc">}</td></tr></table></code></pre>
-<div class="callout analogy"><div class="callout-label">🏠 生活类比</div><p>想想一条生产线。燊接工位（sense）把它的输出交给涂调工位（plan），后者再把输出交给装配工位（execute）。流动项流就是各工位间的传送带。</p></div>
-<h3>通过层次绑定参数</h3>
-<p>使用 <code>bind</code> 可以将外部动作的参数绑定到内部子动作的参数，在不创建流动项流对象的情况下跨动作边界传递値：</p>
-<pre class="lined"><code><table><tr><td class="ln" select="none">1</td><td class="lc"><span class="kw">action</span> <span class="kw">def</span> MissionPlan {</td></tr><tr><td class="ln" select="none">2</td><td class="lc">    <span class="kw">in</span>  <span class="kw">attribute</span> origin : GeoCoordinate;</td></tr><tr><td class="ln" select="none">3</td><td class="lc">    <span class="kw">out</span> <span class="kw">attribute</span> path   : Trajectory;</td></tr><tr><td class="ln" select="none">4</td><td class="lc"></td></tr><tr><td class="ln" select="none">5</td><td class="lc">    <span class="kw">action</span> compute : ComputeTrajectory {</td></tr><tr><td class="ln" select="none">6</td><td class="lc">        <span class="kw">bind</span> compute.startPos   = origin;  <span class="cm">// 外部输入绑定到内部输入</span></td></tr><tr><td class="ln" select="none">7</td><td class="lc">        <span class="kw">bind</span> compute.trajectory = path;    <span class="cm">// 内部输出绑定到外部输出</span></td></tr><tr><td class="ln" select="none">8</td><td class="lc">    }</td></tr><tr><td class="ln" select="none">9</td><td class="lc">}</td></tr></table></code></pre>
-<div class="callout note"><div class="callout-label">注意</div><p>参数是 Feature，因此遵守所有 Feature 规则：它们携带多重性，可由任意 Classifier 类型化（包括 DataType 和 Class），并可在动作定义的特化中被子集或重定义。</p></div><span class="section-anchor" id="s3"></span><div class="section-header"><span class="section-num">3</span><h2>控制流与顺序</h2></div>
-<p style="font-size:.8rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--orange);margin-bottom:.25rem">KerML 来源：<code>succession</code> &#8594; <code>Succession</code>（一种 <code>Connector</code>）； <code>if/else</code> &#8594; 决策/合并 ControlNode； <code>fork/join</code> &#8594; Fork/Join ControlNode</p>
-<p>默认情况下，复合动作中的子动作<em>没有定义的执行顺序</em>。它们可以并发执行、以任意顺序执行，或仅在数据依赖关系满足时执行。要强制指定顺序，SysML v2 提供了 <strong>succession</strong> 以及更高级的控制流构件。</p>
+<aside id="sidebar">
+  <div class="sidebar-label">目录</div>
+  <nav aria-label="本模块内容">
+    <a href="#s0"><span class="num">★</span>从 SysML 记法到 KerML 语义</a>
+    <a href="#s1"><span class="num">1</span>动作与行为</a>
+    <a href="#s2"><span class="num">2</span>动作参数与数据流</a>
+    <a href="#s3"><span class="num">3</span>控制流与执行顺序</a>
+    <a href="#s4"><span class="num">4</span>状态机</a>
+    <a href="#s5"><span class="num">5</span>Occurrence、时间片与快照</a>
+    <a href="#s6"><span class="num">6</span>综合示例 — 航拍图像记录器</a>
+    <a href="#s7"><span class="num">7</span>本模块总结</a>
+    <a href="#practice"><span class="num">P</span>套件柜练习</a>
+    <a href="#quiz"><span class="num">?</span>自测</a>
+  </nav>
+</aside>
+<main id="main" tabindex="-1">
+<header class="module-hero">
+  <div class="series">SysML v2 · 模块 4</div>
+  <h1 class="module-title">行为建模</h1>
+  <p class="module-lead">区分传值和动作排序。追踪分叉、汇合与状态转换，检查设计允许哪些事件发生。</p>
+  <div class="routes">
+    <a class="prereq" href="SysMLv2_Module3_StructureModelling_ZH.html">预备知识 · 结构建模</a>
+    <a href="index_ZH.html#examples">如何检查模型</a>
+    <a href="examples_ZH.html#m4">示例索引</a>
+    <a href="sysml-code.zip" download>下载模型</a>
+    <a href="#practice">套件柜练习</a>
+    <a href="#lab">动手实验</a>
+    <a href="../systems-engineering/study-path/zh/#models">学习路线</a>
+  </div>
+  <details class="local-contents">
+    <summary>目录</summary>
+    <nav aria-label="本模块内容">
+    <a href="#s0"><span class="num">★</span>从 SysML 记法到 KerML 语义</a>
+    <a href="#s1"><span class="num">1</span>动作与行为</a>
+    <a href="#s2"><span class="num">2</span>动作参数与数据流</a>
+    <a href="#s3"><span class="num">3</span>控制流与执行顺序</a>
+    <a href="#s4"><span class="num">4</span>状态机</a>
+    <a href="#s5"><span class="num">5</span>Occurrence、时间片与快照</a>
+    <a href="#s6"><span class="num">6</span>综合示例 — 航拍图像记录器</a>
+    <a href="#s7"><span class="num">7</span>本模块总结</a>
+    <a href="#practice"><span class="num">P</span>套件柜练习</a>
+    <a href="#quiz"><span class="num">?</span>自测</a>
+    </nav>
+  </details>
+</header>
+<span class="section-anchor" id="s0"></span>
+<div class="section-header"><span class="section-num">&#9733;</span><h2>从 SysML 记法到 KerML 语义</h2></div>
+<p>相机拍下一幅图像。接下来有两项任务，一项负责存档，另一项负责生成预览。它们必须同时开始吗？存档尚未完成时，能否开始下一次曝光？答案取决于模型如何规定<strong>数据传递、执行顺序和完成条件</strong>。本模块将逐步建立一个模拟航拍任务中的图像记录器模型。</p>
+<p>阅读 <a href="https://www.omg.org/spec/SysML/2.0/Language/PDF#page=452">SysML 2.0 语言规范</a>时，要区分三个概念。建模时写下的是记法，元模型描述这些记法声明的元素，语义库定义这些元素所特化的概念。例如，<code>action def</code> 声明的是 SysML 的 <code>ActionDefinition</code>，它特化了 KerML 的 <code>Behavior</code>。具体动作定义又以库中的 <code>Actions::Action</code> 为基础。</p>
+<div class="table-wrap" tabindex="0"><table>
+<caption style="caption-side:bottom;font-size:.8rem;color:var(--muted);padding:.5rem;text-align:center">如何理解行为声明</caption>
+<thead><tr><th scope="col">记法</th><th scope="col">模型元素</th><th scope="col">在本模块中的含义</th></tr></thead><tbody>
+<tr><td><code>occurrence def</code></td><td><code>OccurrenceDefinition</code></td><td>属于 <a href="https://www.omg.org/spec/SysML/2.0/Language/PDF#page=437">KerML 的类</a>，其实例可以持续一段时间，也可以只占一个瞬间。</td></tr>
+<tr><td><code>action def</code></td><td><code>ActionDefinition</code></td><td>可复用的动作定义，对动作的执行实例进行分类。</td></tr>
+<tr><td><code>action</code></td><td><code>ActionUsage</code></td><td>属于 <a href="https://www.omg.org/spec/SysML/2.0/Language/PDF#page=453">KerML 的步骤</a>，描述动作在特定上下文中承担的角色。</td></tr>
+<tr><td><code>flow</code></td><td><code>FlowUsage</code></td><td>既是动作用法，也是 <a href="https://www.omg.org/spec/SysML/2.0/Language/PDF#page=450">KerML 的流</a>，用于描述传输。</td></tr>
+<tr><td><code>state def</code></td><td><code>StateDefinition</code></td><td>一种特化的<a href="https://www.omg.org/spec/SysML/2.0/Language/PDF#page=470">动作定义</a>，可以描述模式及其迁移。</td></tr>
+<tr><td><code>transition</code></td><td><code>TransitionUsage</code></td><td>一种<a href="https://www.omg.org/spec/SysML/2.0/Language/PDF#page=472">动作用法</a>，可以在源与目标之间建立先后关系。</td></tr>
+</tbody></table></div>
+<div class="callout note"><div class="callout-label">说明</div><p>每段代码都是<strong>独立的包</strong>。加载标准库后，可以逐段打开。不同包中的局部定义可能同名。语法检查和模型校验用于检查声明，下面的执行过程和计算结果则由人工推演得出。</p></div>
+<span class="section-anchor" id="s1"></span>
+<div class="section-header"><span class="section-num">1</span><h2>动作与行为</h2></div>
+<p><a href="https://www.omg.org/spec/SysML/2.0/Language/PDF#page=117">动作</a>描述一段时间内完成的工作。一台相机可能使用多年，参与成千上万次曝光。每次曝光都是一次独立的执行，有自己的开始和结束时刻。</p>
+<h3>一个定义，两种用法</h3>
+<p>从左到右读 <code>action overview : CaptureImage[1]</code>。用法名为 <code>overview</code>，类型由 <code>CaptureImage</code> 定义，多重性表示每次执行 <code>Survey</code> 时该动作恰好执行一次。另一个用法 <code>detail</code> 采用相同的类型，但有自己的请求和图像参数。</p>
+<figure class="listing" id="example-01">
+<figcaption><a href="#example-01">04-ZH-01.sysml</a></figcaption>
+<pre tabindex="0"><code>package CameraActions {
+    item def PhotoRequest;
+    item def Image;
 
-<h3>Succession：显式顺序</h3>
-<p>两个动作之间的 <code>succession</code> 意味着：第一个动作必须<em>完成</em>后，第二个才可以<em>开始</em>。这是结构连接器在行为领域的类比——它是一个 KerML <code>Succession</code>，本身是 <code>Connector</code> 的特化：</p>
-<pre class="lined"><code><table><tr><td class="ln" select="none">1</td><td class="lc"><span class="kw">action</span> <span class="kw">def</span> EngineStart {</td></tr><tr><td class="ln" select="none">2</td><td class="lc">    <span class="kw">action</span> prime : PrimeFuelSystem;</td></tr><tr><td class="ln" select="none">3</td><td class="lc">    <span class="kw">action</span> crank : CrankEngine;</td></tr><tr><td class="ln" select="none">4</td><td class="lc">    <span class="kw">action</span> fire  : FireIgnition;</td></tr><tr><td class="ln" select="none">5</td><td class="lc"></td></tr><tr><td class="ln" select="none">6</td><td class="lc">    <span class="kw">succession</span> <span class="kw">first</span> prime  <span class="kw">then</span> crank;  <span class="cm">// prime 必须完成后 crank 才能开始</span></td></tr><tr><td class="ln" select="none">7</td><td class="lc">    <span class="kw">succession</span> <span class="kw">first</span> crank  <span class="kw">then</span> fire;   <span class="cm">// crank 必须完成后 fire 才能开始</span></td></tr><tr><td class="ln" select="none">8</td><td class="lc">}</td></tr></table></code></pre>
-<p><code>first</code> / <code>then</code> 简写可以紧凑地链接顺序：</p>
-<pre class="lined"><code><table><tr><td class="ln" select="none">1</td><td class="lc"><span class="kw">action</span> <span class="kw">def</span> EngineStart {</td></tr><tr><td class="ln" select="none">2</td><td class="lc">    <span class="kw">action</span> prime : PrimeFuelSystem;</td></tr><tr><td class="ln" select="none">3</td><td class="lc">    <span class="kw">action</span> crank : CrankEngine;</td></tr><tr><td class="ln" select="none">4</td><td class="lc">    <span class="kw">action</span> fire  : FireIgnition;</td></tr><tr><td class="ln" select="none">5</td><td class="lc"></td></tr><tr><td class="ln" select="none">6</td><td class="lc">    <span class="cm">// first 标记初始节点；每个 then 追加一条 succession</span></td></tr><tr><td class="ln" select="none">7</td><td class="lc">    <span class="kw">first</span> prime;</td></tr><tr><td class="ln" select="none">8</td><td class="lc">    <span class="kw">then</span>  crank;</td></tr><tr><td class="ln" select="none">9</td><td class="lc">    <span class="kw">then</span>  fire;   <span class="cm">// 等价于上面的两条 succession 语句</span></td></tr><tr><td class="ln" select="none">10</td><td class="lc">}</td></tr></table></code></pre>
+    action def CaptureImage {
+        in item request : PhotoRequest;
+        out item image : Image;
+    }
 
-<h3>条件分支：<code>decide</code> / <code>if</code> / <code>else</code></h3>
-<p><code>decide</code> 节点将控制流导向恰好一条出边。每条分支都是一个带守卫的 succession —— <code>if &lt;守卫&gt; then &lt;目标&gt;;</code> —— 并可用 <code>else</code> 给出默认分支。KerML 模型是带有守卫出口 Succession 的 <code>DecisionNode</code> 控制节点：</p>
-<pre class="lined"><code><table><tr><td class="ln" select="none">1</td><td class="lc"><span class="kw">action</span> <span class="kw">def</span> HandleRequest {</td></tr><tr><td class="ln" select="none">2</td><td class="lc">    <span class="kw">action</span> validate : ValidateRequest;</td></tr><tr><td class="ln" select="none">3</td><td class="lc"></td></tr><tr><td class="ln" select="none">4</td><td class="lc">    <span class="cm">// 决策节点：只会走其中一条出边</span></td></tr><tr><td class="ln" select="none">5</td><td class="lc">    <span class="kw">then</span> <span class="kw">decide</span> checkValid;</td></tr><tr><td class="ln" select="none">6</td><td class="lc">        <span class="kw">if</span> validate.isValid <span class="kw">then</span> process;</td></tr><tr><td class="ln" select="none">7</td><td class="lc">        <span class="kw">else</span> reject;</td></tr><tr><td class="ln" select="none">8</td><td class="lc"></td></tr><tr><td class="ln" select="none">9</td><td class="lc">    <span class="kw">action</span> process : ProcessRequest;  <span class="kw">then</span> recombine;</td></tr><tr><td class="ln" select="none">10</td><td class="lc">    <span class="kw">action</span> reject  : RejectRequest;   <span class="kw">then</span> recombine;</td></tr><tr><td class="ln" select="none">11</td><td class="lc"></td></tr><tr><td class="ln" select="none">12</td><td class="lc">    <span class="cm">// 合并节点将两个分支重新汇合</span></td></tr><tr><td class="ln" select="none">13</td><td class="lc">    <span class="kw">merge</span> recombine;</td></tr><tr><td class="ln" select="none">14</td><td class="lc">    <span class="kw">then</span> respond;</td></tr><tr><td class="ln" select="none">15</td><td class="lc"></td></tr><tr><td class="ln" select="none">16</td><td class="lc">    <span class="kw">action</span> respond : SendResponse;</td></tr><tr><td class="ln" select="none">17</td><td class="lc">}</td></tr></table></code></pre>
-<div class="callout note"><div class="callout-label">注意</div><p><code>merge</code> 关键字将多个入站分支重新合并为一个出口流。当两个或多个分支在共同的继续前汇聚时，就需要它——没有它，继续将要求<em>所有</em>分支都完成（join 语义）而不是<em>任意一个</em>分支完成。</p></div>
+    action def Survey {
+        action overview : CaptureImage[1];
+        action detail : CaptureImage[1];
+    }
+}</code></pre>
+</figure>
+<p>模型要求拍摄全景和细节，却没有规定是否先拍细节，也没有说明怎样根据请求生成图像。<code>overview</code> 这样的名称本身没有调度含义。</p>
+<h3>分解任务</h3>
+<p>复合子动作属于外层动作的一次执行。这里的 <code>survey</code> 位于 <code>MissionProfile</code> 内部，包含两次拍摄。这些声明给出了任务分解。这里还没有用任何关系规定起飞、航拍与降落的顺序。</p>
+<figure class="listing" id="example-02">
+<figcaption><a href="#example-02">04-ZH-02.sysml</a></figcaption>
+<pre tabindex="0"><code>package MissionStructure {
+    action def TakeOff;
+    action def CaptureImage;
+    action def Landing;
 
-<h3>并行执行：<code>fork</code> / <code>join</code></h3>
-<p><code>fork</code> 同时激活多个子动作。<code>join</code> 等待直到<em>所有</em>Fork 出的动作都完成才继续。它们映射到 KerML Fork/Join 控制节点模式：</p>
-<pre class="lined"><code><table><tr><td class="ln" select="none">1</td><td class="lc"><span class="kw">action</span> <span class="kw">def</span> SystemInitialise {</td></tr><tr><td class="ln" select="none">2</td><td class="lc">    <span class="cm">// fork 将一条入流分叉为四条并发流</span></td></tr><tr><td class="ln" select="none">3</td><td class="lc">    <span class="kw">fork</span> startAll;</td></tr><tr><td class="ln" select="none">4</td><td class="lc">    <span class="kw">then</span> loadFirmware;</td></tr><tr><td class="ln" select="none">5</td><td class="lc">    <span class="kw">then</span> selfTest;</td></tr><tr><td class="ln" select="none">6</td><td class="lc">    <span class="kw">then</span> calibrateSensors;</td></tr><tr><td class="ln" select="none">7</td><td class="lc">    <span class="kw">then</span> connectNetwork;</td></tr><tr><td class="ln" select="none">8</td><td class="lc"></td></tr><tr><td class="ln" select="none">9</td><td class="lc">    <span class="kw">action</span> loadFirmware     : LoadFirmware;    <span class="kw">then</span> allDone;</td></tr><tr><td class="ln" select="none">10</td><td class="lc">    <span class="kw">action</span> selfTest         : RunSelfTest;     <span class="kw">then</span> allDone;</td></tr><tr><td class="ln" select="none">11</td><td class="lc">    <span class="kw">action</span> calibrateSensors : Calibrate;       <span class="kw">then</span> allDone;</td></tr><tr><td class="ln" select="none">12</td><td class="lc">    <span class="kw">action</span> connectNetwork   : ConnectNetwork;  <span class="kw">then</span> allDone;</td></tr><tr><td class="ln" select="none">13</td><td class="lc"></td></tr><tr><td class="ln" select="none">14</td><td class="lc">    <span class="cm">// join 等待四个任务全部完成后才继续</span></td></tr><tr><td class="ln" select="none">15</td><td class="lc">    <span class="kw">join</span> allDone;</td></tr><tr><td class="ln" select="none">16</td><td class="lc">    <span class="kw">then</span> reportReady;</td></tr><tr><td class="ln" select="none">17</td><td class="lc"></td></tr><tr><td class="ln" select="none">18</td><td class="lc">    <span class="kw">action</span> reportReady : ReportReady;</td></tr><tr><td class="ln" select="none">19</td><td class="lc">}</td></tr></table></code></pre>
+    action def MissionProfile {
+        action depart : TakeOff[1];
+        action survey[1] {
+            action overview : CaptureImage[1];
+            action detail : CaptureImage[1];
+        }
+        action land : Landing[1];
+        // 这些声明没有规定先后顺序。
+    }
+}</code></pre>
+</figure>
+<div class="callout note"><div class="callout-label">说明</div><p>次数重要时应明确写出多重性。根据<a href="https://www.omg.org/spec/SysML/2.0/Language/PDF#page=73">多重性的一般规则</a>，普通动作用法不会自动获得 <code>[1..1]</code>。如果没有继承或声明更严格的限制，有效范围为 <code>[0..*]</code>。动作定义可以特化其他动作定义，动作用法可以对更一般的用法取子集或进行重定义。</p></div>
+<h3>明确由谁执行</h3>
+<p>在下面的地面测试中，<code>Diagnostics</code> 定义类型，<code>runDiagnostics</code> 是动作用法。这里的 <a href="https://www.omg.org/spec/SysML/2.0/Language/PDF#page=136">perform action 用法</a>名为 <code>check</code>，它引用了前面的动作用法。这一声明将 <code>TestStation</code> 指定为执行方。</p>
+<figure class="listing" id="example-03">
+<figcaption><a href="#example-03">04-ZH-03.sysml</a></figcaption>
+<pre tabindex="0"><code>package GroundTest {
+    action def Diagnostics;
+    action runDiagnostics : Diagnostics;
 
-<h3>循环</h3>
-<pre class="lined"><code><table><tr><td class="ln" select="none">1</td><td class="lc"><span class="kw">action</span> <span class="kw">def</span> PollSensor {</td></tr><tr><td class="ln" select="none">2</td><td class="lc">    <span class="kw">action</span> read    : ReadSensorValue;</td></tr><tr><td class="ln" select="none">3</td><td class="lc">    <span class="kw">action</span> process : ProcessReading;</td></tr><tr><td class="ln" select="none">4</td><td class="lc"></td></tr><tr><td class="ln" select="none">5</td><td class="lc">    <span class="cm">// 前测循环：每次迭代前先检查条件</span></td></tr><tr><td class="ln" select="none">6</td><td class="lc">    <span class="kw">while</span> process.shouldContinue {</td></tr><tr><td class="ln" select="none">7</td><td class="lc">        <span class="kw">first</span> read <span class="kw">then</span> process;</td></tr><tr><td class="ln" select="none">8</td><td class="lc">    }</td></tr><tr><td class="ln" select="none">9</td><td class="lc">    <span class="cm">// 后测形式：loop { ... } until &lt;条件&gt;;</span></td></tr><tr><td class="ln" select="none">10</td><td class="lc">}</td></tr></table></code></pre>
-<div class="callout pitfall"><div class="callout-label">&#9888;&#65039; 常见错误</div><p>Succession 和 Fork/Join 建模的是<em>完成</em>顺序，不是时间。Succession 不是说“100 毫秒后开始下一个动作”——它说的是第一个必须<em>完成</em>后第二个才<em>可以开始</em>。对于实时时间约束，请使用关于动作持续时间的需求约束，而不是使用 succession。</p></div><span class="section-anchor" id="s4"></span><div class="section-header"><span class="section-num">4</span><h2>状态机</h2></div>
-<p style="font-size:.8rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--orange);margin-bottom:.25rem">KerML 来源：<code>state def</code> &#8594; <code>StateMachine</code>（特化自 <code>Behavior</code>）； <code>transition</code> &#8594; <code>TransitionUsage</code>（一种 <code>Succession</code>）</p>
-<p><strong>状态机</strong>建模行为取决于当前<em>状态</em>的系统。在 SysML v2 中，<code>state def</code> 映射到 KerML <code>StateMachine</code>，它本身是 <code>Behavior</code> 的特化。这意味着状态机是行为——它们可以作为动作用法出现，接收参数，并被组合进更大的动作网络中。</p>
-<div class="callout analogy"><div class="callout-label">🏠 生活类比</div><p>想想交通信号控制器。它不执行顺序算法——它总是处于三种状态之一（红灯、黄灯、绿灯），并在收到事件时改变状态（计时器触发、传感器触发）。状态机捕捉的正是这种响应式、事件驱动的行为。</p></div>
+    part def TestStation {
+        perform action check references runDiagnostics;
+    }
+}</code></pre>
+</figure>
+<div class="callout pitfall"><div class="callout-label">常见误区</div><p><code>runDiagnostics : Diagnostics</code> 中的冒号引出类型。关键字 <code>references</code> 指明引用哪个已有用法。这里也可采用不另起名称的简写 <code>perform runDiagnostics</code>。声明并未给出启动信号或测试时间表。</p></div>
+<span class="section-anchor" id="s2"></span>
+<div class="section-header"><span class="section-num">2</span><h2>动作参数与数据流</h2></div>
+<p>参数是带有方向的特征。<a href="https://www.omg.org/spec/SysML/2.0/Language/PDF#page=73">方向</a>要相对于动作来理解。<code>in</code> 的值由外部提供，<code>out</code> 的值由动作本身或其内部元素提供，<code>inout</code> 则允许内外双方更新。仅凭方向，无法得知输入与输出之间的计算关系。</p>
+<h3>读懂参数类型</h3>
+<p>以估算一个航段的飞行时长为例。国际量制库（<code>ISQ</code>）区分长度、速率和时长。导入相应类型后，就能在包内直接使用类型名。</p>
+<figure class="listing" id="example-04">
+<figcaption><a href="#example-04">04-ZH-04.sysml</a></figcaption>
+<pre tabindex="0"><code>package SurveyTiming {
+    private import ISQ::LengthValue;
+    private import ISQ::SpeedValue;
+    private import ISQ::DurationValue;
 
-<h3>定义状态</h3>
-<p>每个状态可以有可选的 <strong>entry</strong>、<strong>do</strong> 和 <strong>exit</strong> 动作：</p>
-<pre class="lined"><code><table><tr><td class="ln" select="none">1</td><td class="lc"><span class="kw">state</span> <span class="kw">def</span> TrafficLightController {</td></tr><tr><td class="ln" select="none">2</td><td class="lc">    <span class="kw">entry</span>;  <span class="cm">// 初始伪状态——执行从这里开始</span></td></tr><tr><td class="ln" select="none">3</td><td class="lc"></td></tr><tr><td class="ln" select="none">4</td><td class="lc">    <span class="kw">state</span> RED {</td></tr><tr><td class="ln" select="none">5</td><td class="lc">        <span class="kw">entry</span> <span class="kw">action</span> activateRed   : ActivateRedLight;  <span class="cm">// 进入时执行</span></td></tr><tr><td class="ln" select="none">6</td><td class="lc">        <span class="kw">do</span>    <span class="kw">action</span> holdRed       : HoldRedSignal;     <span class="cm">// 处于状态时持续执行</span></td></tr><tr><td class="ln" select="none">7</td><td class="lc">        <span class="kw">exit</span>  <span class="kw">action</span> deactivateRed : DeactivateLight;   <span class="cm">// 离开时执行</span></td></tr><tr><td class="ln" select="none">8</td><td class="lc">    }</td></tr><tr><td class="ln" select="none">9</td><td class="lc"></td></tr><tr><td class="ln" select="none">10</td><td class="lc">    <span class="kw">state</span> AMBER {</td></tr><tr><td class="ln" select="none">11</td><td class="lc">        <span class="kw">entry</span> <span class="kw">action</span> activateAmber : ActivateAmberLight;</td></tr><tr><td class="ln" select="none">12</td><td class="lc">    }</td></tr><tr><td class="ln" select="none">13</td><td class="lc"></td></tr><tr><td class="ln" select="none">14</td><td class="lc">    <span class="kw">state</span> GREEN {</td></tr><tr><td class="ln" select="none">15</td><td class="lc">        <span class="kw">entry</span> <span class="kw">action</span> activateGreen : ActivateGreenLight;</td></tr><tr><td class="ln" select="none">16</td><td class="lc">        <span class="kw">do</span>    <span class="kw">action</span> holdGreen     : HoldGreenSignal;</td></tr><tr><td class="ln" select="none">17</td><td class="lc">    }</td></tr><tr><td class="ln" select="none">18</td><td class="lc">}</td></tr></table></code></pre>
+    // 这里只声明参数，尚未规定计算关系。
+    action def EstimateDuration {
+        in attribute distance : LengthValue;
+        in attribute speed : SpeedValue;
+        out attribute elapsed : DurationValue;
+    }
+}</code></pre>
+</figure>
+<p>参数声明给出了输入和输出，尚未规定速率随时间如何变化。下面会在匀速假设下补充估算方程。</p>
+<h3>在子动作之间传递图像</h3>
+<p>沿着处理流程追踪这<a href="https://www.omg.org/spec/SysML/2.0/Language/PDF#page=116">两种流</a>。第一条传递 <code>Image</code>，第二条传递缩图步骤生成的 <code>Preview</code>。这里没有约束图像的具体尺寸。</p>
+<figure class="listing" id="example-05">
+<figcaption><a href="#example-05">04-ZH-05.sysml</a></figcaption>
+<pre tabindex="0"><code>package ImagePipeline {
+    item def Image;
+    item def Preview;
+    action def Acquire { out item image : Image; }
+    action def Reduce {
+        in item source : Image;
+        out item thumbnail : Preview;
+    }
+    action def Display { in item picture : Preview; }
 
-<h3>转换</h3>
-<p><code>transition</code> 是一个 <code>TransitionUsage</code>——一个添加了<strong>触发器</strong>、可选的<strong>守卫</strong>和可选的<strong>效果</strong>动作的 KerML <code>Succession</code>：</p>
-<pre class="lined"><code><table><tr><td class="ln" select="none">1</td><td class="lc"><span class="cm">// 语法：transition &lt;源&gt; accept &lt;触发&gt; if &lt;守卫&gt; do &lt;效果&gt; then &lt;目标&gt;</span></td></tr><tr><td class="ln" select="none">2</td><td class="lc"></td></tr><tr><td class="ln" select="none">3</td><td class="lc"><span class="kw">state</span> <span class="kw">def</span> TrafficLightController {</td></tr><tr><td class="ln" select="none">4</td><td class="lc">    <span class="kw">state</span> RED;</td></tr><tr><td class="ln" select="none">5</td><td class="lc">    <span class="kw">state</span> AMBER;</td></tr><tr><td class="ln" select="none">6</td><td class="lc">    <span class="kw">state</span> GREEN;</td></tr><tr><td class="ln" select="none">7</td><td class="lc"></td></tr><tr><td class="ln" select="none">8</td><td class="lc">    <span class="kw">entry</span>; <span class="kw">then</span> RED;    <span class="cm">// 初始迁移：从 RED 开始</span></td></tr><tr><td class="ln" select="none">9</td><td class="lc"></td></tr><tr><td class="ln" select="none">10</td><td class="lc">    <span class="cm">// RED -&gt; GREEN：计时器到期</span></td></tr><tr><td class="ln" select="none">11</td><td class="lc">    <span class="kw">transition</span> RED</td></tr><tr><td class="ln" select="none">12</td><td class="lc">        <span class="kw">accept</span> TimerExpired</td></tr><tr><td class="ln" select="none">13</td><td class="lc">        <span class="kw">then</span> GREEN;</td></tr><tr><td class="ln" select="none">14</td><td class="lc"></td></tr><tr><td class="ln" select="none">15</td><td class="lc">    <span class="cm">// 每个触发事件都需要单独的 transition —— accept 只接受一个负载类型</span></td></tr><tr><td class="ln" select="none">16</td><td class="lc">    <span class="kw">transition</span> GREEN</td></tr><tr><td class="ln" select="none">17</td><td class="lc">        <span class="kw">accept</span> TimerExpired</td></tr><tr><td class="ln" select="none">18</td><td class="lc">        <span class="kw">then</span> AMBER;</td></tr><tr><td class="ln" select="none">19</td><td class="lc"></td></tr><tr><td class="ln" select="none">20</td><td class="lc">    <span class="kw">transition</span> GREEN</td></tr><tr><td class="ln" select="none">21</td><td class="lc">        <span class="kw">accept</span> PedestrianRequest</td></tr><tr><td class="ln" select="none">22</td><td class="lc">        <span class="kw">then</span> AMBER;</td></tr><tr><td class="ln" select="none">23</td><td class="lc"></td></tr><tr><td class="ln" select="none">24</td><td class="lc">    <span class="cm">// AMBER -&gt; RED：短暂延时后无条件迁移</span></td></tr><tr><td class="ln" select="none">25</td><td class="lc">    <span class="kw">transition</span> AMBER</td></tr><tr><td class="ln" select="none">26</td><td class="lc">        <span class="kw">accept</span> TimerExpired</td></tr><tr><td class="ln" select="none">27</td><td class="lc">        <span class="kw">then</span> RED;</td></tr><tr><td class="ln" select="none">28</td><td class="lc">}</td></tr></table></code></pre>
+    action def ShowPreview {
+        action acquire : Acquire[1];
+        action reduce : Reduce[1];
+        action display : Display[1];
 
-<h3>守卫条件与效果</h3>
-<pre class="lined"><code><table><tr><td class="ln" select="none">1</td><td class="lc"><span class="kw">state</span> <span class="kw">def</span> SafetyController {</td></tr><tr><td class="ln" select="none">2</td><td class="lc">    <span class="kw">state</span> NORMAL;  <span class="kw">state</span> DEGRADED;  <span class="kw">state</span> SAFE_SHUTDOWN;</td></tr><tr><td class="ln" select="none">3</td><td class="lc"></td></tr><tr><td class="ln" select="none">4</td><td class="lc">    <span class="kw">entry</span>; <span class="kw">then</span> NORMAL;</td></tr><tr><td class="ln" select="none">5</td><td class="lc"></td></tr><tr><td class="ln" select="none">6</td><td class="lc">    <span class="kw">transition</span> NORMAL</td></tr><tr><td class="ln" select="none">7</td><td class="lc">        <span class="kw">accept</span> HealthCheck                 <span class="cm">// 触发器：由 HealthCheck 事件触发</span></td></tr><tr><td class="ln" select="none">8</td><td class="lc">        <span class="kw">if</span> systemHealth &lt; <span class="nu">0.5</span>           <span class="cm">// 守卫：仅当健康值较低时触发</span></td></tr><tr><td class="ln" select="none">9</td><td class="lc">        <span class="kw">do</span>  <span class="kw">action</span> log : LogDegradation <span class="cm">// 效果：转换过程中执行</span></td></tr><tr><td class="ln" select="none">10</td><td class="lc">        <span class="kw">then</span> DEGRADED;</td></tr><tr><td class="ln" select="none">11</td><td class="lc"></td></tr><tr><td class="ln" select="none">12</td><td class="lc">    <span class="kw">transition</span> DEGRADED</td></tr><tr><td class="ln" select="none">13</td><td class="lc">        <span class="kw">accept</span> HealthCheck</td></tr><tr><td class="ln" select="none">14</td><td class="lc">        <span class="kw">if</span> systemHealth &lt; <span class="nu">0.1</span></td></tr><tr><td class="ln" select="none">15</td><td class="lc">        <span class="kw">then</span> SAFE_SHUTDOWN;</td></tr><tr><td class="ln" select="none">16</td><td class="lc">}</td></tr></table></code></pre>
+        // 两条链接规定的时序约束不同。
+        flow from acquire.image to reduce.source;
+        succession flow from reduce.thumbnail to display.picture;
+    }
+}</code></pre>
+</figure>
+<p>流式传输 <code>flow</code> 连接 <code>acquire.image</code> 与 <code>reduce.source</code>，允许在处理过程中传输数据，未要求采集结束后才能开始缩图。<a href="https://www.omg.org/spec/SysML/2.0/Language/PDF#page=452">succession flow</a> 还规定了三者的先后关系。先由 <code>reduce</code> 完成缩图，再发生传输，之后 <code>display</code> 才能开始。</p>
+<h3>绑定外层与内层参数</h3>
+<p><a href="https://www.omg.org/spec/SysML/2.0/Language/PDF#page=104">绑定</a>约束两个特征具有相同的值。外层与内层参数表示同一信息时，就可以使用绑定。等号左右的位置不表示传输方向。</p>
+<figure class="listing" id="example-06">
+<figcaption><a href="#example-06">04-ZH-06.sysml</a></figcaption>
+<pre tabindex="0"><code>package Planning {
+    private import SI::m;
+    private import SI::s;
 
-<h3>状态内的 accept 和 send</h3>
-<pre class="lined"><code><table><tr><td class="ln" select="none">1</td><td class="lc"><span class="kw">state</span> <span class="kw">def</span> CommandProcessor {</td></tr><tr><td class="ln" select="none">2</td><td class="lc">    <span class="kw">ref</span> <span class="kw">part</span> requester : CommandSource;   <span class="cm">// 完成信号的接收方</span></td></tr><tr><td class="ln" select="none">3</td><td class="lc"></td></tr><tr><td class="ln" select="none">4</td><td class="lc">    <span class="kw">state</span> IDLE;</td></tr><tr><td class="ln" select="none">5</td><td class="lc"></td></tr><tr><td class="ln" select="none">6</td><td class="lc">    <span class="kw">entry</span>; <span class="kw">then</span> IDLE;</td></tr><tr><td class="ln" select="none">7</td><td class="lc"></td></tr><tr><td class="ln" select="none">8</td><td class="lc">    <span class="kw">transition</span> IDLE</td></tr><tr><td class="ln" select="none">9</td><td class="lc">        <span class="kw">accept</span> CommandReceived  <span class="cm">// 等待 CommandReceived 事件</span></td></tr><tr><td class="ln" select="none">10</td><td class="lc">        <span class="kw">then</span> PROCESSING;</td></tr><tr><td class="ln" select="none">11</td><td class="lc"></td></tr><tr><td class="ln" select="none">12</td><td class="lc">    <span class="kw">state</span> PROCESSING {</td></tr><tr><td class="ln" select="none">13</td><td class="lc">        <span class="kw">do</span> <span class="kw">action</span> work : ProcessCommand;</td></tr><tr><td class="ln" select="none">14</td><td class="lc">        <span class="kw">exit</span> <span class="kw">action</span> notify {</td></tr><tr><td class="ln" select="none">15</td><td class="lc">            <span class="kw">send</span> <span class="kw">new</span> CompletionSignal() <span class="kw">to</span> requester;  <span class="cm">// 离开时发送信号</span></td></tr><tr><td class="ln" select="none">16</td><td class="lc">        }</td></tr><tr><td class="ln" select="none">17</td><td class="lc">    }</td></tr><tr><td class="ln" select="none">18</td><td class="lc"></td></tr><tr><td class="ln" select="none">19</td><td class="lc">    <span class="kw">transition</span> PROCESSING</td></tr><tr><td class="ln" select="none">20</td><td class="lc">        <span class="kw">then</span> IDLE;   <span class="cm">// 完成迁移：do 动作结束时触发</span></td></tr><tr><td class="ln" select="none">21</td><td class="lc">}</td></tr></table></code></pre>
-<div class="callout note"><div class="callout-label">注意</div><p>在 SysML v2 中，状态机是一等公民的行为。<code>state def</code> 可以作为更大动作序列中 <code>action</code> 用法的类型。这意味着你可以将状态机与顺序和并行动作流组合——这在 SysML v1 中是嵌嵌扣扣的。</p></div><span class="section-anchor" id="s5"></span><div class="section-header"><span class="section-num">5</span><h2>发生事件与快照</h2></div>
-<p style="font-size:.8rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--orange);margin-bottom:.25rem">KerML 来源：<code>occurrence def</code> &#8594; <code>Occurrence</code>（KerML Occurrence 层根）； <code>snapshot</code> &#8594; 在时间熵上的结构投影</p>
-<p>KerML 的 Occurrence 层引入了两个支撑本模块所有内容的基本概念：<strong>发生事件</strong>（在时间区间内发生的事物）和<strong>快照</strong>（单一时刻宜发生事件的样子）。SysML v2 中的每个动作、状态和消息最终都是一个发生事件。</p>
+    action def EstimateDuration {
+        in attribute distance : ISQ::LengthValue;
+        in attribute speed : ISQ::SpeedValue;
+        out attribute elapsed : ISQ::DurationValue;
+        assert constraint { distance &gt;= 0 [m] }
+        assert constraint { speed &gt; 0 [m/s] }
+        assert constraint { elapsed * speed == distance }
+    }
 
-<h3>发生事件定义</h3>
-<p><code>occurrence def</code> 命名一种可复用的「发生的事物」类型——在将其特化为动作或状态机之前最通用的形式。当你想描述事件或交互而不需要立即确定它们是动作、状态还是消息时，它很有用：</p>
-<pre class="lined"><code><table><tr><td class="ln" select="none">1</td><td class="lc"><span class="kw">occurrence</span> <span class="kw">def</span> SystemEvent;</td></tr><tr><td class="ln" select="none">2</td><td class="lc"><span class="kw">occurrence</span> <span class="kw">def</span> FaultEvent <span class="kw">specializes</span> SystemEvent {</td></tr><tr><td class="ln" select="none">3</td><td class="lc">    <span class="kw">attribute</span> severity  : <span class="ty">Integer</span>;</td></tr><tr><td class="ln" select="none">4</td><td class="lc">    <span class="kw">attribute</span> component : <span class="ty">String</span>;</td></tr><tr><td class="ln" select="none">5</td><td class="lc">}</td></tr><tr><td class="ln" select="none">6</td><td class="lc"></td></tr><tr><td class="ln" select="none">7</td><td class="lc"><span class="kw">occurrence</span> <span class="kw">def</span> RecoveryAction <span class="kw">specializes</span> SystemEvent {</td></tr><tr><td class="ln" select="none">8</td><td class="lc">    <span class="kw">attribute</span> targetComponent : <span class="ty">String</span>;</td></tr><tr><td class="ln" select="none">9</td><td class="lc">}</td></tr></table></code></pre>
+    action def MissionPlan {
+        in attribute routeLength : ISQ::LengthValue;
+        in attribute cruiseSpeed : ISQ::SpeedValue;
+        out attribute flightTime : ISQ::DurationValue;
 
-<h3>快照——穿越时间的结构切片</h3>
-<p><strong>快照</strong>捕捉一个部件在发生事件特定时刻的状态。它是一个结构投影——一个关于在该时刻持有哪些属性値和子部件配置的观点。快照用于声明前置条件、后置条件和不变量：</p>
-<pre class="lined"><code><table><tr><td class="ln" select="none">1</td><td class="lc"><span class="kw">action</span> <span class="kw">def</span> ChargeBattery {</td></tr><tr><td class="ln" select="none">2</td><td class="lc">    <span class="kw">in</span>  <span class="kw">part</span> battery : Battery;</td></tr><tr><td class="ln" select="none">3</td><td class="lc"></td></tr><tr><td class="ln" select="none">4</td><td class="lc">    <span class="cm">// 前置条件：充电开始时电池的状态</span></td></tr><tr><td class="ln" select="none">5</td><td class="lc">    <span class="kw">snapshot</span> startState {</td></tr><tr><td class="ln" select="none">6</td><td class="lc">        <span class="kw">assert</span> <span class="kw">constraint</span> { battery.stateOfCharge &lt; <span class="nu">0.9</span> }</td></tr><tr><td class="ln" select="none">7</td><td class="lc">    }</td></tr><tr><td class="ln" select="none">8</td><td class="lc"></td></tr><tr><td class="ln" select="none">9</td><td class="lc">    <span class="kw">action</span> doCharge : Charge;</td></tr><tr><td class="ln" select="none">10</td><td class="lc"></td></tr><tr><td class="ln" select="none">11</td><td class="lc">    <span class="cm">// 后置条件：充电结束时电池的状态</span></td></tr><tr><td class="ln" select="none">12</td><td class="lc">    <span class="kw">snapshot</span> endState {</td></tr><tr><td class="ln" select="none">13</td><td class="lc">        <span class="kw">assert</span> <span class="kw">constraint</span> { battery.stateOfCharge &gt;= <span class="nu">0.99</span> }</td></tr><tr><td class="ln" select="none">14</td><td class="lc">    }</td></tr><tr><td class="ln" select="none">15</td><td class="lc">}</td></tr></table></code></pre>
-<div class="callout note"><div class="callout-label">注意</div><p>快照不是插入动作序列中的检查点。它们描述在发生事件开始和结束时必须成立的<em>结构条件</em>。工具利用它们进行验证：如果仿真或形式分析表明后置条件无法到达，则存在建模缺陷。</p></div>
+        action estimate : EstimateDuration[1];
+        bind routeLength = estimate.distance;
+        bind cruiseSpeed = estimate.speed;
+        bind flightTime = estimate.elapsed;
+    }
 
-<h3>时间切片与时间顺序</h3>
-<pre class="lined"><code><table><tr><td class="ln" select="none">1</td><td class="lc"><span class="kw">requirement</span> <span class="kw">def</span> ResponseTime {</td></tr><tr><td class="ln" select="none">2</td><td class="lc">    <span class="kw">subject</span> mission : MissionAction;</td></tr><tr><td class="ln" select="none">3</td><td class="lc">    <span class="kw">require</span> <span class="kw">constraint</span> {</td></tr><tr><td class="ln" select="none">4</td><td class="lc">        <span class="cm">// 任务的结束必须在其开始后 60 秒内发生</span></td></tr><tr><td class="ln" select="none">5</td><td class="lc">        Time::DurationOf(mission) &lt;= <span class="nu">60</span>[s]</td></tr><tr><td class="ln" select="none">6</td><td class="lc">    }</td></tr><tr><td class="ln" select="none">7</td><td class="lc">}</td></tr></table></code></pre>
-<div class="callout analogy"><div class="callout-label">🏠 生活类比</div><p>发生事件就像一段影片片段：它覆盖一段时间。快照是这段片段的单帧画面。时间切片是从一个时刻到另一个时刻的子片段。SysML v2 让你可以对单帧（快照）或整段片段（发生事件）做出断言。</p></div><span class="section-anchor" id="s6"></span><div class="section-header"><span class="section-num">6</span><h2>完整示例</h2></div>
-<p>以下模型综合了本模块的所有内容：一个 UAV 自驾仪行为，结合了顺序动作、数据流、判断、并发和流模式管理状态机。</p>
-<pre class="lined"><code><table><tr><td class="ln" select="none">1</td><td class="lc"><span class="kw">package</span> UAVBehaviour {</td></tr><tr><td class="ln" select="none">2</td><td class="lc">    <span class="kw">private</span> <span class="kw">import</span> ISQ::*; <span class="kw">private</span> <span class="kw">import</span> SI::*;</td></tr><tr><td class="ln" select="none">3</td><td class="lc">    <span class="kw">private</span> <span class="kw">import</span> UAVSystem::*;  <span class="cm">// 模块三工作示例中的部件</span></td></tr><tr><td class="ln" select="none">4</td><td class="lc"></td></tr><tr><td class="ln" select="none">5</td><td class="lc">    <span class="cm">// ── 发生事件（共享事件词汇） ───────────────────────</span></td></tr><tr><td class="ln" select="none">6</td><td class="lc">    <span class="kw">occurrence</span> <span class="kw">def</span> FlightEvent;</td></tr><tr><td class="ln" select="none">7</td><td class="lc">    <span class="kw">occurrence</span> <span class="kw">def</span> TakeoffCleared  <span class="kw">specializes</span> FlightEvent;</td></tr><tr><td class="ln" select="none">8</td><td class="lc">    <span class="kw">occurrence</span> <span class="kw">def</span> LandingCleared  <span class="kw">specializes</span> FlightEvent;</td></tr><tr><td class="ln" select="none">9</td><td class="lc">    <span class="kw">occurrence</span> <span class="kw">def</span> FaultDetected   <span class="kw">specializes</span> FlightEvent {</td></tr><tr><td class="ln" select="none">10</td><td class="lc">        <span class="kw">attribute</span> severity : <span class="ty">Integer</span>;</td></tr><tr><td class="ln" select="none">11</td><td class="lc">    }</td></tr><tr><td class="ln" select="none">12</td><td class="lc"></td></tr><tr><td class="ln" select="none">13</td><td class="lc">    <span class="cm">// ── 状态机：飞行模式 ─────────────────────────────────</span></td></tr><tr><td class="ln" select="none">14</td><td class="lc">    <span class="kw">state</span> <span class="kw">def</span> FlightModeController {</td></tr><tr><td class="ln" select="none">15</td><td class="lc">        <span class="kw">state</span> GROUND;  <span class="kw">state</span> TAKEOFF;  <span class="kw">state</span> CRUISE;</td></tr><tr><td class="ln" select="none">16</td><td class="lc">        <span class="kw">state</span> LANDING; <span class="kw">state</span> EMERGENCY;</td></tr><tr><td class="ln" select="none">17</td><td class="lc"></td></tr><tr><td class="ln" select="none">18</td><td class="lc">        <span class="kw">entry</span>; <span class="kw">then</span> GROUND;</td></tr><tr><td class="ln" select="none">19</td><td class="lc"></td></tr><tr><td class="ln" select="none">20</td><td class="lc">        <span class="kw">transition</span> GROUND</td></tr><tr><td class="ln" select="none">21</td><td class="lc">            <span class="kw">accept</span> TakeoffCleared</td></tr><tr><td class="ln" select="none">22</td><td class="lc">            <span class="kw">then</span> TAKEOFF;</td></tr><tr><td class="ln" select="none">23</td><td class="lc"></td></tr><tr><td class="ln" select="none">24</td><td class="lc">        <span class="kw">transition</span> TAKEOFF</td></tr><tr><td class="ln" select="none">25</td><td class="lc">            <span class="kw">accept</span> AltitudeReached</td></tr><tr><td class="ln" select="none">26</td><td class="lc">            <span class="kw">if</span> altitude &gt;= <span class="nu">50</span>[m]</td></tr><tr><td class="ln" select="none">27</td><td class="lc">            <span class="kw">then</span> CRUISE;</td></tr><tr><td class="ln" select="none">28</td><td class="lc"></td></tr><tr><td class="ln" select="none">29</td><td class="lc">        <span class="kw">transition</span> CRUISE</td></tr><tr><td class="ln" select="none">30</td><td class="lc">            <span class="kw">accept</span> LandingCleared</td></tr><tr><td class="ln" select="none">31</td><td class="lc">            <span class="kw">then</span> LANDING;</td></tr><tr><td class="ln" select="none">32</td><td class="lc"></td></tr><tr><td class="ln" select="none">33</td><td class="lc">        <span class="kw">transition</span> LANDING</td></tr><tr><td class="ln" select="none">34</td><td class="lc">            <span class="kw">accept</span> TouchdownDetected</td></tr><tr><td class="ln" select="none">35</td><td class="lc">            <span class="kw">then</span> GROUND;</td></tr><tr><td class="ln" select="none">36</td><td class="lc"></td></tr><tr><td class="ln" select="none">37</td><td class="lc">        <span class="cm">// 从每个状态：故障触发紧急状态</span></td></tr><tr><td class="ln" select="none">38</td><td class="lc">        <span class="kw">transition</span> GROUND</td></tr><tr><td class="ln" select="none">39</td><td class="lc">            <span class="kw">accept</span> FaultDetected</td></tr><tr><td class="ln" select="none">40</td><td class="lc">            <span class="kw">if</span> severity &gt;= <span class="nu">2</span></td></tr><tr><td class="ln" select="none">41</td><td class="lc">            <span class="kw">do</span>  <span class="kw">action</span> log : LogEmergency</td></tr><tr><td class="ln" select="none">42</td><td class="lc">            <span class="kw">then</span> EMERGENCY;</td></tr><tr><td class="ln" select="none">43</td><td class="lc">        <span class="kw">transition</span> TAKEOFF</td></tr><tr><td class="ln" select="none">44</td><td class="lc">            <span class="kw">accept</span> FaultDetected</td></tr><tr><td class="ln" select="none">45</td><td class="lc">            <span class="kw">if</span> severity &gt;= <span class="nu">2</span></td></tr><tr><td class="ln" select="none">46</td><td class="lc">            <span class="kw">then</span> EMERGENCY;</td></tr><tr><td class="ln" select="none">47</td><td class="lc">        <span class="kw">transition</span> CRUISE</td></tr><tr><td class="ln" select="none">48</td><td class="lc">            <span class="kw">accept</span> FaultDetected</td></tr><tr><td class="ln" select="none">49</td><td class="lc">            <span class="kw">if</span> severity &gt;= <span class="nu">2</span></td></tr><tr><td class="ln" select="none">50</td><td class="lc">            <span class="kw">then</span> EMERGENCY;</td></tr><tr><td class="ln" select="none">51</td><td class="lc">        <span class="kw">transition</span> LANDING</td></tr><tr><td class="ln" select="none">52</td><td class="lc">            <span class="kw">accept</span> FaultDetected</td></tr><tr><td class="ln" select="none">53</td><td class="lc">            <span class="kw">if</span> severity &gt;= <span class="nu">2</span></td></tr><tr><td class="ln" select="none">54</td><td class="lc">            <span class="kw">then</span> EMERGENCY;</td></tr><tr><td class="ln" select="none">55</td><td class="lc">    }</td></tr><tr><td class="ln" select="none">56</td><td class="lc"></td></tr><tr><td class="ln" select="none">57</td><td class="lc">    <span class="cm">// ── 传感器融合动作 ─────────────────────────────────────</span></td></tr><tr><td class="ln" select="none">58</td><td class="lc">    <span class="kw">action</span> <span class="kw">def</span> SensorFusion {</td></tr><tr><td class="ln" select="none">59</td><td class="lc">        <span class="kw">in</span>  <span class="kw">item</span> gpsData     : GPSReading;</td></tr><tr><td class="ln" select="none">60</td><td class="lc">        <span class="kw">in</span>  <span class="kw">item</span> imuData     : IMUReading;</td></tr><tr><td class="ln" select="none">61</td><td class="lc">        <span class="kw">out</span> <span class="kw">attribute</span> navEstimate : NavigationState;</td></tr><tr><td class="ln" select="none">62</td><td class="lc">    }</td></tr><tr><td class="ln" select="none">63</td><td class="lc"></td></tr><tr><td class="ln" select="none">64</td><td class="lc">    <span class="cm">// ── 导引律动作 ───────────────────────────────────────────</span></td></tr><tr><td class="ln" select="none">65</td><td class="lc">    <span class="kw">action</span> <span class="kw">def</span> GuidanceLaw {</td></tr><tr><td class="ln" select="none">66</td><td class="lc">        <span class="kw">in</span>  <span class="kw">attribute</span> navEstimate : NavigationState;</td></tr><tr><td class="ln" select="none">67</td><td class="lc">        <span class="kw">in</span>  <span class="kw">attribute</span> targetWP    : Waypoint;</td></tr><tr><td class="ln" select="none">68</td><td class="lc">        <span class="kw">out</span> <span class="kw">attribute</span> motorCmds   : MotorCommandSet;</td></tr><tr><td class="ln" select="none">69</td><td class="lc">    }</td></tr><tr><td class="ln" select="none">70</td><td class="lc"></td></tr><tr><td class="ln" select="none">71</td><td class="lc">    <span class="cm">// ── 顶层自驾仪循环 ─────────────────────────────────────</span></td></tr><tr><td class="ln" select="none">72</td><td class="lc">    <span class="kw">action</span> <span class="kw">def</span> AutopilotLoop {</td></tr><tr><td class="ln" select="none">73</td><td class="lc">        <span class="kw">in</span> <span class="kw">part</span> uav : UAV;</td></tr><tr><td class="ln" select="none">74</td><td class="lc"></td></tr><tr><td class="ln" select="none">75</td><td class="lc">        <span class="cm">// 状态机与导引循环并发运行</span></td></tr><tr><td class="ln" select="none">76</td><td class="lc">        <span class="kw">action</span> modeCtrl : FlightModeController;</td></tr><tr><td class="ln" select="none">77</td><td class="lc"></td></tr><tr><td class="ln" select="none">78</td><td class="lc">        <span class="kw">action</span> fuse    : SensorFusion;</td></tr><tr><td class="ln" select="none">79</td><td class="lc">        <span class="kw">action</span> guide   : GuidanceLaw;</td></tr><tr><td class="ln" select="none">80</td><td class="lc">        <span class="kw">action</span> actuate : ActuateMotors;</td></tr><tr><td class="ln" select="none">81</td><td class="lc"></td></tr><tr><td class="ln" select="none">82</td><td class="lc">        <span class="cm">// 数据流：融合输出首先进入导引输入</span></td></tr><tr><td class="ln" select="none">83</td><td class="lc">        <span class="kw">flow</span> fuse.navEstimate <span class="kw">to</span> guide.navEstimate;</td></tr><tr><td class="ln" select="none">84</td><td class="lc">        <span class="kw">flow</span> guide.motorCmds  <span class="kw">to</span> actuate.motorCmds;</td></tr><tr><td class="ln" select="none">85</td><td class="lc"></td></tr><tr><td class="ln" select="none">86</td><td class="lc">        <span class="cm">// 控制流：每次迭代内的序列</span></td></tr><tr><td class="ln" select="none">87</td><td class="lc">        <span class="kw">while</span> uav.flightMode != FlightMode::GROUND {</td></tr><tr><td class="ln" select="none">88</td><td class="lc">            <span class="kw">first</span> fuse; <span class="kw">then</span> guide; <span class="kw">then</span> actuate;</td></tr><tr><td class="ln" select="none">89</td><td class="lc">        }</td></tr><tr><td class="ln" select="none">90</td><td class="lc"></td></tr><tr><td class="ln" select="none">91</td><td class="lc">        <span class="cm">// 前置条件快照</span></td></tr><tr><td class="ln" select="none">92</td><td class="lc">        <span class="kw">snapshot</span> preCheck {</td></tr><tr><td class="ln" select="none">93</td><td class="lc">            <span class="kw">assert</span> <span class="kw">constraint</span> { uav.battery.health &gt;= <span class="nu">0.2</span> }</td></tr><tr><td class="ln" select="none">94</td><td class="lc">        }</td></tr><tr><td class="ln" select="none">95</td><td class="lc">    }</td></tr><tr><td class="ln" select="none">96</td><td class="lc">}</td></tr></table></code></pre>
-<p>此模型演示了：<strong>occurrence def</strong>（共享事件词汇）、带触发器和守卫的 <strong>state def</strong>、<strong>动作参数和流动项流</strong>（传感器融合管道）、带 <code>first/then</code> 的 <strong>succession</strong>、带终止条件的 <strong>loop</strong>、与顺序循环并发运行的<strong>并发状态机</strong>，以及 <strong>快照前置条件</strong>。</p><span class="section-anchor" id="s7"></span><div class="section-header"><span class="section-num">7</span><h2>本模块总结</h2></div>
-<table><thead><tr><th>SysML v2 概念</th><th>KerML 来源</th><th>关键规则</th></tr></thead><tbody><tr><td><code>action def</code></td><td><code>Behavior</code>（Occurrence 层）</td><td>实例是发生事件，不是持久对象；在时间区间内发生</td></tr><tr><td><code>action</code>（用法）</td><td>由 <code>Behavior</code> 类型化的 Feature</td><td>默认复合 [1..1]；在父动作的生命周期内执行</td></tr><tr><td>参数（<code>in</code>/<code>out</code>/<code>inout</code>）</td><td><code>Behavior</code> 上带方向的 Feature</td><td>与端口特征相同的机制；可由任意 Classifier 类型化</td></tr><tr><td>流动项流（<code>flow X to Y</code>）</td><td><code>ItemFlow</code></td><td>将一个子动作的输出参数连接到另一个的输入参数</td></tr><tr><td><code>bind X = Y</code></td><td><code>BindingConnector</code></td><td>不创建流动项流对象，跨动作边界传递値</td></tr><tr><td><code>succession</code> / <code>first/then</code></td><td><code>Succession</code>（一种 <code>Connector</code>）</td><td>源必须完成后目标才可开始；建模时间顿序</td></tr><tr><td><code>if</code> / <code>else</code> / <code>merge</code></td><td>决策/合并 ControlNode</td><td>条件分支；merge 将分支重新合并为共同的继续</td></tr><tr><td><code>fork</code> / <code>join</code></td><td>Fork/Join ControlNode</td><td>fork：同时激活所有；join：等待所有完成</td></tr><tr><td><code>loop</code></td><td>带守卫的 Succession 循环</td><td>条件成立时重复体</td></tr><tr><td><code>state def</code></td><td><code>StateDefinition</code>（特化自 <code>ActionDefinition</code> / <code>BehaviorDefinition</code>）</td><td>响应式行为；每个状态都有 entry/do/exit 动作</td></tr><tr><td><code>transition</code></td><td><code>TransitionUsage</code>（一种 <code>Succession</code>）</td><td>为状态间的顺序添加触发器、守卫和效果</td></tr><tr><td><code>accept</code></td><td><code>AcceptActionUsage</code></td><td>等待信号或消息到达后再继续</td></tr><tr><td><code>send</code></td><td><code>SendActionUsage</code></td><td>向另一个元素发送信号或消息</td></tr><tr><td><code>occurrence def</code></td><td><code>Occurrence</code>（KerML Occurrence 层根）</td><td>最通用的发生事件类型；action def、state def 等的基类</td></tr><tr><td><code>snapshot</code></td><td>时间熵上的结构投影</td><td>就发生事件声明结构条件（前/后置条件）</td></tr></tbody><caption style="caption-side:bottom;font-size:.8rem;color:var(--muted);padding:.5rem;text-align:center">表 &#8212; 模块四概念与其 KerML 来源</caption></table>
-<a href="SysMLv2_Module5_Requirements_ZH.html" style="text-decoration:none;color:inherit;display:block"><div class="next-box"><div class="next-label">下一讲</div><p>模块 5 &mdash; 需求与约束 &mdash; 需求定义、满足关系，以及如何针对模型进行验证。</p></div></a>
-  </main>
+    action example : MissionPlan {
+        in attribute routeLength = 240 [m];
+        in attribute cruiseSpeed = 4 [m/s];
+    }
+}</code></pre>
+</figure>
+<p>从 <code>example</code> 开始追踪。通过两条输入绑定，<code>estimate</code> 得到的距离为 240 m，速率为 4 m/s。在匀速假设下，根据方程可得 <strong>240 m ÷ (4 m/s) = 60 s</strong>。第三条绑定使这个时长成为 <code>flightTime</code> 的值。方程中的 <code>==</code> 判断两边是否相等。把速率设为零会违反速率必须为正的约束。</p>
+<div class="callout note"><div class="callout-label">说明</div><p>预计飞行时长是一个<strong>输出值</strong>。执行估算动作所花的时间是另一个量。规划程序可能只花不到一秒就能估算出一分钟的飞行时长。第 5 节将介绍如何描述某次执行本身的时长。</p></div>
+<span class="section-anchor" id="s3"></span>
+<div class="section-header"><span class="section-num">3</span><h2>控制流与执行顺序</h2></div>
+<p>再看相机。存档要等拍摄完成，互不依赖的检查则可以重叠执行。要表达这些规则，应区分两个实例之间的<strong>先后关系</strong>和用于合并或选择路径的<strong>控制节点</strong>。</p>
+<h3>规定三个动作的先后顺序</h3>
+<p><a href="https://www.omg.org/spec/SysML/2.0/Language/PDF#page=105">先后关系</a>连接源与目标。根据 <a href="https://www.omg.org/spec/KerML/1.0/PDF#page=319">KerML 的先于关系</a>，源必须先结束，目标才能开始。这种关系没有规定两者之间的最大间隔。</p>
+<figure class="listing" id="example-07">
+<figcaption><a href="#example-07">04-ZH-07.sysml</a></figcaption>
+<pre tabindex="0"><code>package ExplicitOrder {
+    action def PrepareCamera;
+    action def CaptureImage;
+    action def SaveImage;
+
+    action def SurveyShot {
+        action prepare : PrepareCamera[1];
+        action capture : CaptureImage[1];
+        action save : SaveImage[1];
+
+        succession first prepare then capture;
+        succession first capture then save;
+    }
+}</code></pre>
+</figure>
+<p>下面的包使用<a href="https://www.omg.org/spec/SysML/2.0/Language/PDF#page=134">先后关系的简写</a>声明同样的两条关系。每个 <code>then action</code> 都会声明一个新的动作用法，它随即成为下一条关系的源。</p>
+<figure class="listing" id="example-08">
+<figcaption><a href="#example-08">04-ZH-08.sysml</a></figcaption>
+<pre tabindex="0"><code>package CompactOrder {
+    action def PrepareCamera;
+    action def CaptureImage;
+    action def SaveImage;
+
+    action def SurveyShot {
+        action prepare : PrepareCamera[1];
+        then action capture : CaptureImage[1];
+        then action save : SaveImage[1];
+    }
+}</code></pre>
+</figure>
+<div class="callout pitfall"><div class="callout-label">常见误区</div><p>单独的 <code>then capture;</code> <strong>引用</strong>已有目标，没有声明新用法。在 <code>first prepare; then capture; then save;</code> 中，两个目标共用同一个源 <code>prepare</code>，拍摄与保存的相对顺序仍未确定。要明确规定链式顺序，可采用上面任一种写法。</p></div>
+<h3>选择分支并合并</h3>
+<p><a href="https://www.omg.org/spec/SysML/2.0/Language/PDF#page=459">决策节点</a>每次执行只选一条出边。这里的校验结果是布尔值。结果为真时，可以沿<a href="https://www.omg.org/spec/SysML/2.0/Language/PDF#page=135">带条件的先后关系</a>进入 <code>process</code>。结果为假时，走 <code>else</code> 分支。</p>
+<figure class="listing" id="example-09">
+<figcaption><a href="#example-09">04-ZH-09.sysml</a></figcaption>
+<pre tabindex="0"><code>package RequestHandling {
+    action def ValidateRequest {
+        out attribute isValid : ScalarValues::Boolean;
+    }
+
+    action def HandleRequest {
+        first start;
+        then action validate : ValidateRequest[1];
+        then decide checkValid;
+            if validate.isValid then process;
+            else reject;
+
+        action process[0..1];
+        then recombine;
+        action reject[0..1];
+        then recombine;
+
+        // 两个备选分支中只有一个进入合并节点。
+        merge recombine;
+        then action respond[1];
+        then done;
+    }
+}</code></pre>
+</figure>
+<p>继承的 <code>start</code> 和 <code>done</code> 分别表示外层动作的起点和终点。假设校验结果为假，两者之间的路径为 <code>validate</code> → <code>checkValid</code> → <code>reject</code> → <code>recombine</code> → <code>respond</code>。两个分支动作各自都是可选的，由 <code>[0..1]</code> 表示。每次到达<a href="https://www.omg.org/spec/SysML/2.0/Language/PDF#page=458">合并节点</a>时，只需一条路径进入，就可继续执行，无需等待未选中的分支。</p>
+<div class="callout note"><div class="callout-label">说明</div><p>有多个守卫条件时，如果要求结果唯一，就应让这些条件互斥。紧邻 <code>else</code> 之前的同组守卫条件全部为假时，才走该分支。不能假定文件中排在最前面的真条件自动优先。</p></div>
+<h3>分出独立任务并等待全部完成</h3>
+<p><a href="https://www.omg.org/spec/SysML/2.0/Language/PDF#page=133">控制节点</a> <code>fork</code> 和 <code>join</code> 表达另一种模式。分叉后要执行全部三项检查，三项都完成后才能通过汇合节点。模型允许检查重叠进行，并未要求它们在同一时刻开始。</p>
+<figure class="listing" id="example-10">
+<figcaption><a href="#example-10">04-ZH-10.sysml</a></figcaption>
+<pre tabindex="0"><code>package StationStartup {
+    action def Initialise {
+        first start;
+        then fork startChecks;
+            then checkStorage;
+            then checkDisplay;
+            then checkClock;
+
+        action checkStorage[1];
+        then allDone;
+        action checkDisplay[1];
+        then allDone;
+        action checkClock[1];
+        then allDone;
+
+        // 三项检查都要完成。
+        join allDone;
+        then action reportResults[1];
+        then done;
+    }
+}</code></pre>
+</figure>
+<p>假设三项检查分别耗时 2 s、5 s 和 3 s。即使资源相互独立，从分叉到汇合也不可能满足 4 s 的期限，因为其中一项就需要 5 s。总和 10 s 是忽略额外开销、依次执行时三项检查所耗的时间。这些数值都没有在模型中设定时限。</p>
+<h3>在循环体之前或之后判断条件</h3>
+<p>在<a href="https://www.omg.org/spec/SysML/2.0/Language/PDF#page=144">循环体</a>中写入<strong>一起重复执行</strong>的动作。声明 <code>count : Natural := 0</code> 给出计数器的<a href="https://www.omg.org/spec/SysML/2.0/Language/PDF#page=105">初值</a>，赋值动作在处理完成后将其加一。假设输入上限固定，每次读取和处理都能完成。</p>
+<figure class="listing" id="example-11">
+<figcaption><a href="#example-11">04-ZH-11.sysml</a></figcaption>
+<pre tabindex="0"><code>package BoundedPolling {
+    private import ScalarValues::Natural;
+
+    // 进入循环体之前先判断条件。
+    action def PollSensor {
+        in attribute limit : Natural;
+        attribute count : Natural := 0;
+
+        first start;
+        then while count &lt; limit {
+            action readSensor[1];
+            then action processReading[1];
+            then assign count := count + 1;
+        }
+        then done;
+    }
+
+    // 每次迭代结束后判断条件。
+    action def PollAtLeastOnce {
+        in attribute limit : Natural;
+        attribute count : Natural := 0;
+
+        first start;
+        then loop {
+            action readSensor[1];
+            then action processReading[1];
+            then assign count := count + 1;
+        } until count &gt;= limit;
+        then done;
+    }
+}</code></pre>
+</figure>
+<p>当 <code>limit</code> 为 0 时，<code>while</code> 的条件一开始就不成立。第二种写法用 <code>loop</code> 配合 <code>until</code>，先执行一次，再判断是否停止。当上限为 3 时，两种写法都迭代三次，计数从 0 依次变为 1、2、3。</p>
+<span class="section-anchor" id="s4"></span>
+<div class="section-header"><span class="section-num">4</span><h2>状态机</h2></div>
+<p>状态让系统能够根据此前发生的事情作出不同响应。在一个模拟的三色指示灯中，绿灯时与红灯时收到停止请求，预期反应不同。在 <code>state def</code> 中嵌套 <code>state</code> 用法来描述各个模式。这些子状态默认互斥。<a href="https://www.omg.org/spec/SysML/2.0/Language/PDF#page=151">并行状态</a>允许子状态并发执行，但不允许在这些并行的同级子状态之间迁移。</p>
+<h3>进入、状态内活动与退出</h3>
+<p>每个状态都可以声明<a href="https://www.omg.org/spec/SysML/2.0/Language/PDF#page=149">进入动作、状态内活动和退出动作</a>，每种最多一个。这里的 <code>entry;</code> 声明外层状态的空进入动作，随后用 <code>then red;</code> 指定初始子状态。</p>
+<figure class="listing" id="example-12">
+<figcaption><a href="#example-12">04-ZH-12.sysml</a></figcaption>
+<pre tabindex="0"><code>package IndicatorStates {
+    // 这里仅指定初始状态。
+    state def Indicator {
+        entry;
+        then red;
+
+        state red {
+            entry action lightRed;
+            do action monitorLamp;
+            exit action clearRed;
+        }
+        state green { entry action lightGreen; }
+        state amber { entry action lightAmber; }
+    }
+}</code></pre>
+</figure>
+<p>进入 <code>red</code> 时，指示灯先执行 <code>lightRed</code>，再开始 <code>monitorLamp</code>。<code>do</code> 动作可以自行完成，也可能因状态迁移而中断。离开该状态时执行退出动作 <code>clearRed</code>。本段声明了另外两种颜色，但还没有给出到达它们的路径。</p>
+<h3>从源状态读到目标状态</h3>
+<p><a href="https://www.omg.org/spec/SysML/2.0/Language/PDF#page=151">迁移用法</a>可以带有接收动作、布尔守卫条件和效果动作，三者均可省略。下面的包聚焦于状态迁移，省去了各颜色的具体动作。<code>beginCycle</code> 是迁移名称，<code>first red</code> 指明源状态，<code>then green</code> 指明目标状态。</p>
+<figure class="listing" id="example-13">
+<figcaption><a href="#example-13">04-ZH-13.sysml</a></figcaption>
+<pre tabindex="0"><code>package IndicatorTransitions {
+    item def TimerExpired;
+    item def StopRequested;
+
+    state def Indicator {
+        entry;
+        then red;
+
+        state red;
+        state green;
+        state amber;
+
+        transition beginCycle
+            first red accept TimerExpired then green;
+        transition endGreen
+            first green accept TimerExpired then amber;
+        transition earlyStop
+            first green accept StopRequested then amber;
+        transition endAmber
+            first amber accept after 2 [SI::s] then red;
+    }
+}</code></pre>
+</figure>
+<p>假设红灯时指示灯接收了 <code>TimerExpired</code> 消息，就会转入绿灯。此时若接收 <code>StopRequested</code> 消息，又会转入黄灯。黄灯状态下的 <code>accept after 2 [SI::s]</code> 使用<a href="https://www.omg.org/spec/SysML/2.0/Language/PDF#page=139">相对时间触发器</a>。从该触发器求值时算起，经过 2 s 发出时间信号。仅仅声明一个名为 <code>TimerExpired</code> 的消息类型，并不会启动计时。</p>
+<h3>用消息载荷判断迁移条件</h3>
+<p>下面的监视器接收评分范围为 0 到 1 的报告。<code>accept reading : HealthCheck</code> 为传入的载荷指定名称，守卫条件就能引用 <code>reading.score</code>。效果动作 <code>logWarning</code> 只属于其中一条迁移。</p>
+<figure class="listing" id="example-14">
+<figcaption><a href="#example-14">04-ZH-14.sysml</a></figcaption>
+<pre tabindex="0"><code>package QualityMonitor {
+    item def HealthCheck {
+        attribute score : ScalarValues::Real;
+        assert constraint { score &gt;= 0.0 and score &lt;= 1.0 }
+    }
+
+    state def Monitor {
+        entry;
+        then normal;
+
+        state normal;
+        state degraded;
+        state paused;
+
+        transition recordWarning
+            first normal
+            accept reading : HealthCheck
+            if reading.score &lt; 0.5
+            do action logWarning
+            then degraded;
+
+        transition suspend
+            first degraded
+            accept reading : HealthCheck
+            if reading.score &lt; 0.1
+            then paused;
+    }
+}</code></pre>
+</figure>
+<p>在 <code>normal</code> 中，评分 0.50 不满足严格小于的条件。评分为 0.09 的报告可以触发 <code>recordWarning</code>，记录警告并进入 <code>degraded</code>。同一份报告不会让监视器直接进入 <code>paused</code>。进入降级状态后，还需要后续报告满足第二个守卫条件。例如，评分为 0.10 时条件不成立，0.09 时成立。</p>
+<div class="callout note"><div class="callout-label">说明</div><p>迁移触发时要注意<a href="https://www.omg.org/spec/SysML/2.0/Language/PDF#page=153">动作的执行顺序</a>。先中断源状态中尚未完成的 <code>do</code> 动作，再执行源状态的退出动作和迁移的效果动作，随后执行目标状态的进入动作，最后开始目标状态的 <code>do</code> 动作。没有相应动作的步骤可以跳过。</p></div>
+<h3>接收请求并发送回复</h3>
+<p><a href="https://www.omg.org/spec/SysML/2.0/Language/PDF#page=139">接收动作</a>等待符合条件的传输。<a href="https://www.omg.org/spec/SysML/2.0/Language/PDF#page=137">发送动作</a>指定载荷，还可以指明接收方。本例假设模型以外的处理方显式报告任务完成。处理器随后向客户端发送一个新建的 <code>Completion</code>。</p>
+<figure class="listing" id="example-15">
+<figcaption><a href="#example-15">04-ZH-15.sysml</a></figcaption>
+<pre tabindex="0"><code>package CommandProtocol {
+    part def Client;
+    item def Request;
+    item def WorkFinished;
+    item def Completion;
+
+    state def CommandProcessor {
+        in part requester : Client;
+        entry;
+        then idle;
+
+        state idle;
+        state processing;
+
+        transition beginWork
+            first idle accept Request then processing;
+        // 处理任务的一方显式发送完成消息。
+        transition reply
+            first processing
+            accept WorkFinished
+            do send new Completion() to requester
+            then idle;
+    }
+
+    part station {
+        part client : Client;
+        exhibit state processor : CommandProcessor {
+            in part requester = station::client;
+        }
+    }
+}</code></pre>
+</figure>
+<p>工作站用 <a href="https://www.omg.org/spec/SysML/2.0/Language/PDF#page=154">exhibit state 语句</a>表示它展现的处理器状态，并将 <code>requester</code> 绑定到 <code>station::client</code>。接收到 <code>Request</code> 后，处理器进入 <code>processing</code>。如果没有 <code>WorkFinished</code> 消息，模型就缺少触发回复的条件。即使已发送回复，要确认消息送达且客户端处理完毕，仍需另外的证据。</p>
+<span class="section-anchor" id="s5"></span>
+<div class="section-header"><span class="section-num">5</span><h2>Occurrence、时间片与快照</h2></div>
+<p><a href="https://www.omg.org/spec/SysML/2.0/Language/PDF#page=86">occurrence</a> 表示在时间中存在或发生的实例。例如一块电池、一次充电过程和一次瞬时测量都可以是这样的实例。动作是其中更具体的一类，描述一次执行。60 s 这样的时长值则描述一个量。</p>
+<h3>描述发生的情况</h3>
+<p>如果只需对发生的情况进行分类，无须指定执行方，可以使用 <code>occurrence def</code>。下面的 <code>FaultEvent</code> 从 <code>SystemEvent</code> 继承部件名称，再增加严重度。一次测试中可以没有故障，也可以出现多次故障。</p>
+<figure class="listing" id="example-16">
+<figcaption><a href="#example-16">04-ZH-16.sysml</a></figcaption>
+<pre tabindex="0"><code>package FlightLog {
+    occurrence def SystemEvent {
+        attribute component : ScalarValues::String;
+    }
+
+    occurrence def FaultEvent specializes SystemEvent {
+        attribute severity : ScalarValues::Integer;
+    }
+
+    occurrence def TestRun {
+        occurrence faults : FaultEvent[0..*];
+    }
+}</code></pre>
+</figure>
+<p>要区分故障本身和报告故障的消息。这里声明的是故障实例。测试台可能针对同一次故障发送多份报告，直接按报告计数就会高估故障次数。</p>
+<h3>明确条件在哪个时刻成立</h3>
+<p><a href="https://www.omg.org/spec/SysML/2.0/Language/PDF#page=86">时间片</a>是从所属实例中按时间划出的一段。快照则只对应一个时刻。下面从一块虚构电池的历史中选出一段充电时间。两条 <code>snapshot</code> 声明用 <code>:&gt;&gt;</code> 重定义该时间片已有的 <code>start</code> 和 <code>done</code> 特征。</p>
+<figure class="listing" id="example-17">
+<figcaption><a href="#example-17">04-ZH-17.sysml</a></figcaption>
+<pre tabindex="0"><code>package BatteryHistory {
+    part def Battery {
+        attribute stateOfCharge : ScalarValues::Real;
+        assert constraint {
+            stateOfCharge &gt;= 0.0 and stateOfCharge &lt;= 1.0
+        }
+
+        // 两个快照都属于这段充电时间。
+        timeslice charging[1] {
+            snapshot :&gt;&gt; start {
+                assert constraint { stateOfCharge &lt; 0.90 }
+            }
+            snapshot :&gt;&gt; done {
+                assert constraint { stateOfCharge &gt;= 0.99 }
+            }
+        }
+    }
+}</code></pre>
+</figure>
+<p>荷电状态用 0 到 1 之间的比例表示，两个端点都允许。开始快照要求它<strong>小于 0.90</strong>，结束快照要求它<strong>至少为 0.99</strong>。若开始为 0.89、结束为 0.99，两个端点都符合条件。若开始为 0.90，即便结束达到 1.00，仍不符合要求。</p>
+<div class="callout pitfall"><div class="callout-label">常见误区</div><p>把快照命名为 <code>before</code> 并不能自动选中起点。上面的重定义才明确了对应时刻。只检查两个端点，无法证明电量单调增加，也无法确定充电速率或证明终值可达。</p></div>
+<h3>约束执行本身的持续时间</h3>
+<p><a href="https://www.omg.org/spec/SysML/2.0/Language/PDF#page=650">Time 库</a>中的 <code>DurationOf</code> 相对于时钟计算时长，取结束快照的时刻减去开始快照的时刻。下例给<a href="https://www.omg.org/spec/SysML/2.0/Language/PDF#page=166">需求主体</a>的持续时间设置上限。这里的主体是 <code>MissionAction</code> 的一次执行。</p>
+<figure class="listing" id="example-18">
+<figcaption><a href="#example-18">04-ZH-18.sysml</a></figcaption>
+<pre tabindex="0"><code>package MissionTiming {
+    private import SI::s;
+    private import Time::DurationOf;
+
+    action def MissionAction;
+    requirement def ResponseTime {
+        subject mission : MissionAction;
+        require constraint { DurationOf(mission) &lt;= 60 [s] }
+    }
+}</code></pre>
+</figure>
+<p>使用同一时钟，10:00:05 开始、10:01:05 结束，恰好经过 60 s，满足含端点的上限。若在 10:01:06 结束，则历时 61 s，超出 1 s。两次判断都针对假设的执行记录。仅有需求定义，还没有指定哪次执行，也没有记录验证结果。</p>
+<span class="section-anchor" id="s6"></span>
+<div class="section-header"><span class="section-num">6</span><h2>综合示例 — 航拍图像记录器</h2></div>
+<p>无人机（UAV）模拟器向图像记录器发送消息。一个模拟航段结束时，团队能否认定连拍已经完成？下面的独立模型包含简化的 <code>UAV</code> 定义，只关注<strong>记录模式</strong>，无需导入模块 3 的飞控模型。</p>
+<p>从下往上读。部件 <code>demo</code> 通过 <code>recorder</code> 展现 <code>RecorderModes</code>。进入 <code>recording</code> 时，启动状态内活动 <code>RecordBurst</code>。连拍会重复执行 <code>RecordFrame</code>，其中的分叉与汇合协调两个使用同一幅图像的任务。</p>
+<figure class="listing" id="example-19">
+<figcaption><a href="#example-19">04-ZH-19.sysml</a></figcaption>
+<pre tabindex="0"><code>package UAVBehaviour {
+    private import ScalarValues::Natural;
+    private import ScalarValues::Real;
+
+    item def BeginPass {
+        attribute quality : Real;
+        assert constraint { quality &gt;= 0.0 and quality &lt;= 1.0 }
+    }
+    item def EndPass;
+    item def ReviewComplete;
+    item def Image;
+
+    action def Capture { out item image : Image; }
+    action def Archive { in item original : Image; }
+    action def Preview { in item source : Image; }
+
+    action def RecordFrame {
+        // 分别规定执行顺序和载荷传输。
+        first start;
+        then action capture : Capture[1];
+        then fork dispatch;
+            then archive;
+            then preview;
+
+        action archive : Archive[1];
+        then bothDone;
+        action preview : Preview[1];
+        then bothDone;
+
+        join bothDone;
+        then done;
+
+        flow from capture.image to archive.original;
+        flow from capture.image to preview.source;
+    }
+
+    action def RecordBurst {
+        attribute count : Natural := 0;
+        first start;
+        then while count &lt; 3 {
+            action record : RecordFrame[1];
+            then assign count := count + 1;
+        }
+        then done;
+
+        snapshot :&gt;&gt; done {
+            assert constraint { count &lt;= 3 }
+        }
+    }
+
+    state def RecorderModes {
+        entry;
+        then idle;
+
+        state idle;
+        state recording {
+            do action burst : RecordBurst;
+        }
+        state reviewing;
+
+        transition openSession
+            first idle
+            accept pass : BeginPass
+            if pass.quality &gt;= 0.80
+            then recording;
+
+        // 外部事件可能中断连拍。
+        transition closeSession
+            first recording
+            accept EndPass
+            do action logEnd
+            then reviewing;
+
+        transition resetRecorder
+            first reviewing
+            accept ReviewComplete
+            then idle;
+    }
+
+    part def UAV {
+        exhibit state recorder : RecorderModes;
+    }
+
+    part demo : UAV;
+}</code></pre>
+</figure>
+<h3>追踪一次完整连拍</h3>
+<p>假设记录器处于空闲状态，模拟器发来质量评分为 0.80 的 <code>BeginPass</code>，而且过程没有中断。守卫条件允许等于阈值。拍摄结束后，<code>archive</code> 和 <code>preview</code> 可以按任一顺序执行，也可以重叠执行。两条流指明它们的输入都来自本次拍摄的同一幅图像。汇合节点要求两项任务都结束，<code>record</code> 才能完成。此后才会增加 <code>count</code>，因此上一幅图像存档尚未完成时，下一次迭代不能开始。</p>
+<p>完成三次迭代后，再判断 <code>count &lt; 3</code> 时结果为假，连拍结束。仅凭连拍结束还不能触发 <code>closeSession</code>。记录器还要接收 <code>EndPass</code>，在迁移过程中执行 <code>logEnd</code>，再进入 <code>reviewing</code>。后来收到 <code>ReviewComplete</code> 时返回 <code>idle</code>。</p>
+<div class="table-wrap" tabindex="0"><table>
+<caption style="caption-side:bottom;font-size:.8rem;color:var(--muted);padding:.5rem;text-align:center">根据执行记录可以得出什么结论</caption>
+<thead><tr><th scope="col">情形</th><th scope="col">结果</th><th scope="col">仍需的证据</th></tr></thead><tbody>
+<tr><td>开始请求的评分为 0.79。</td><td>守卫条件阻止 <code>openSession</code>。</td><td>要启动记录，还需新的合格请求。</td></tr>
+<tr><td>第二幅图像已存档、预览尚未完成时接收到 <code>EndPass</code>。</td><td>正在执行的活动可能中断，此时 <code>count</code> 为 1。</td><td>查找已存档的图像和未完成的预览。模型没有规定回滚。</td></tr>
+<tr><td>三次迭代完成，但没有收到 <code>EndPass</code>。</td><td>连拍可以结束，记录器却尚未进入复核状态。</td><td>检查预期消息的来源和传递情况。</td></tr>
+</tbody></table></div>
+<div class="callout note"><div class="callout-label">说明</div><p>结束快照中的 <code>count &lt;= 3</code> 只检查上限。计数为 1 也满足该约束。复核人若要确认图像齐全，还需保留本次连拍的计数以及各幅图像的存档与预览结果。模型没有规定这两项任务的内部实现，仅凭任务完成无法证明图像质量。</p></div>
+<span class="section-anchor" id="s7"></span>
+<div class="section-header"><span class="section-num">7</span><h2>本模块总结</h2></div>
+<p>评审时，先提出具体问题，再找到能回答它的声明。只看图中两个动作之间的一条线，往往无法判断它表达的关系。</p>
+<div class="table-wrap" tabindex="0"><table>
+<caption style="caption-side:bottom;font-size:.8rem;color:var(--muted);padding:.5rem;text-align:center">评审行为模型时可提出的问题</caption>
+<thead><tr><th scope="col">问题</th><th scope="col">记法</th><th scope="col">核查要点</th></tr></thead><tbody>
+<tr><td>什么可以复用？</td><td><code>action def</code> 与 <code>action</code></td><td>区分类型与具体角色，并检查多重性。</td></tr>
+<tr><td>谁执行任务？</td><td><code>perform action</code> 与 <code>references</code></td><td>找出所属部件和被引用的用法。</td></tr>
+<tr><td>谁提供参数？</td><td><code>in</code>、<code>out</code>、<code>inout</code></td><td>相对于所属元素理解方向。</td></tr>
+<tr><td>值相同，还是发生了传输？</td><td><code>bind</code>、<code>flow</code>、<code>succession flow</code></td><td>绑定表达值相同。顺序流在传输之外还规定先后关系。</td></tr>
+<tr><td>哪个动作必须先执行？</td><td><code>first</code>、<code>then</code></td><td>核实每条先后关系的源与目标。</td></tr>
+<tr><td>走一条路径还是全部路径？</td><td><code>decide</code>、<code>merge</code>、<code>fork</code>、<code>join</code></td><td>用合并节点接续备选分支，用汇合节点等待必需的分支。</td></tr>
+<tr><td>循环体能否一次都不执行？</td><td><code>while</code>、<code>loop</code>、<code>until</code></td><td>检查条件的求值时机及改变条件的因素。</td></tr>
+<tr><td>什么会改变模式？</td><td><code>state</code>、<code>transition</code>、<code>accept</code>、<code>if</code>、<code>do</code></td><td>找出源状态、触发条件、守卫条件、效果和目标，检查哪些动作可能中断。</td></tr>
+<tr><td>谁接收消息？</td><td><code>send</code>、<code>to</code></td><td>区分发送、接收和处理。</td></tr>
+<tr><td>条件何时成立？</td><td><code>timeslice</code>、<code>snapshot</code>、<code>DurationOf</code></td><td>分清时间段、时刻和时长，计时时应明确所用的时钟。</td></tr>
+</tbody></table></div>
+<p>在记录器示例中，进入复核状态和完成整组连拍是两个不同的判断。模块 5 将介绍如何把判断写成带有主体和约束的需求，方便评审人确定所需的证据。</p>
+<span class="section-anchor" id="practice"></span>
+<section class="workshop" aria-labelledby="case-title">
+<div class="series">套件柜模型 · 练习 4</div>
+<h2 id="case-title">何时可以显示指引？</h2>
+<p>刷卡后，站点核对预约并检查柜位。必须等两项检查都结束才能作出决定，显示指引又必须等待决定。请跟踪一次正常启动、无异常、每个动作只完成一次的执行。按钮记录的是完成事件。</p>
+<figure class="listing" id="example-20">
+<figcaption><a href="#example-20">04-ZH-20.sysml</a></figcaption>
+<pre tabindex="0"><code>package PrepareDirection {
+    action def Prepare {
+        first start;
+        then fork launch;
+            then checkBooking;
+            then inspectBay;
+        action checkBooking[1];
+        then readyToDecide;
+        action inspectBay[1];
+        then readyToDecide;
+        join readyToDecide;
+        then action decideDirection[1];
+        then action showDirection[1];
+        then done;
+    }
+}</code></pre>
+</figure>
+<form class="lab" id="lab" data-lab="join" hidden>
+<p>依次记录四个不同的完成事件。检查器会指出第一个违反顺序规则的事件。</p>
+<div class="event-buttons"><button type="button" data-event="checkBooking">预约核对完毕</button><button type="button" data-event="inspectBay">柜位检查完毕</button><button type="button" data-event="decideDirection">已作出决定</button><button type="button" data-event="showDirection">已显示指引</button></div>
+<div class="chart"></div>
+<p role="status" aria-atomic="true"></p>
+<button type="button" data-back>撤销上一步</button>
+<button type="reset">重置实验</button>
+<small>实验只检查上述规则，不会改动 SysML 文件。</small>
+</form>
+<div class="problem">
+  <p><b>4.1</b>列出本练习允许的全部四个完成事件的排列。为什么两项检查可以交换顺序？</p>
+  <details><summary>参考解答</summary>
+    <p>一种是核对预约、检查柜位、作出决定、显示指引。另一种是检查柜位、核对预约、作出决定、显示指引。两项检查之间没有先后约束。分叉启用两条分支，汇合则要求两条分支都完成。</p>
+  </details>
 </div>
-<script>
-const pb=document.getElementById('progress-bar');
-window.addEventListener('scroll',()=>{const h=document.documentElement;pb.style.width=(h.scrollTop/(h.scrollHeight-h.clientHeight)*100)+'%';});
-const links=[...document.querySelectorAll('#sidebar nav a')];
-const sections=[...document.querySelectorAll('.section-anchor')];
-function activateNav(){let cur='';sections.forEach(s=>{if(window.scrollY>=s.offsetTop-100)cur=s.id;});links.forEach(l=>{l.classList.toggle('active',l.getAttribute('href')==='#'+cur);});}
-window.addEventListener('scroll',activateNav,{passive:true});activateNav();
-</script>
-<footer style="margin-top:3rem;padding:1.5rem;text-align:center;font-size:0.85rem;color:#94a3b8;border-top:1px solid #e2e8f0">
-  <p>&copy; Ran Wei &middot; Licensed under <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener" style="color:#38bdf8;text-decoration:none">CC BY 4.0</a></p>
-</footer>
-</body></html>
+<div class="problem">
+  <p><b>4.2</b>日志依次记录了核对预约、作出决定、检查柜位、显示指引。最早出现的不可能前缀是什么？报告缺陷前需要确认哪项假设？</p>
+  <details><summary>参考解答</summary>
+    <p>核对预约后就作出决定，已经违反汇合条件。迟到的柜位检查事件无法修复这段前缀。应先确认这些事件记录的是同一次执行的完成时刻，且顺序可靠。日志消息延迟也可能造成相同的表面逆序。</p>
+  </details>
+</div>
+<div class="problem">
+  <p><b>4.3</b>这些先后关系能否保证在两秒内显示响应？如果柜位检查一直不结束呢？</p>
+  <details><summary>参考解答</summary>
+    <p>模型没有给出耗时上界。若柜位检查停滞，汇合就无法完成。需要补充时间假设，单独建模超时与恢复路径。<a href="../mbse/MBSE_Module8_Harmony_ZH.html#lab">迟到的批准实验</a>展示了超时后还可能发生的问题。</p>
+  </details>
+</div>
+</section>
+<span class="section-anchor" id="quiz"></span>
+<form class="quiz" data-key="C" aria-labelledby="quiz-title">
+<h2 id="quiz-title">自测</h2>
+<fieldset><legend>柜位检查首先结束。接下来轨迹检查器可以接受什么？</legend>
+<label><input type="radio" name="answer" value="A"><span>A. 作出决定</span></label>
+<label><input type="radio" name="answer" value="B"><span>B. 第二次完成柜位检查</span></label>
+<label><input type="radio" name="answer" value="C"><span>C. 完成预约核对</span></label>
+</fieldset>
+<div class="actions" hidden><button type="submit">检查答案</button><button type="reset">重新作答</button></div>
+<div role="status"></div>
+<details><summary>查看解析</summary><p><b>C.</b> 汇合仍在等待另一条分支。本次执行中柜位检查只能完成一次。两项检查谁先完成并无限制。</p></details>
+</form>
+<nav class="pager" aria-label="继续学习">
+  <a rel="prev" href="SysMLv2_Module3_StructureModelling_ZH.html">← 结构建模</a>
+  <a rel="next" href="SysMLv2_Module5_Requirements_ZH.html">需求与约束 →</a>
+</nav>
+</main>
+</div>
+<footer class="series-footer">© Ran Wei · 采用 <a href="https://creativecommons.org/licenses/by/4.0/deed.zh-hans">CC BY 4.0</a> 许可</footer>
+</body>
+</html>

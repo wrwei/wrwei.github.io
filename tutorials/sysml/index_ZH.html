@@ -1,96 +1,94 @@
-<!-- Created by Ran Wei · Licensed under CC BY 4.0 -->
-<!doctype html>
+<!-- Created by Ran Wei · Licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/) -->
+<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>SysML v2 教程 · 中文教程</title>
-  <meta name="description" content="从文本记法入门，了解 SysML v2 与 KerML 的关系。九个模块涵盖结构与行为建模、需求、用例、方案权衡、配置以及验证与确认。">
-  <link rel="alternate" hreflang="en" href="index.html">
-  <link rel="stylesheet" href="../series-landing.css">
+<meta charset="utf-8">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SysML v2 · Ran Wei</title>
+<meta name="description" content="两架无人机需要订购多少台电机？从回答这个问题的声明入手，再建模系统的行为、可选设计和测试能支持的结论。">
+<link rel="alternate" hreflang="en" href="index.html">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;600;700&amp;family=DM+Sans:wght@400;500;600;700&amp;family=DM+Mono&amp;display=swap">
+<link rel="stylesheet" href="../series-landing.css">
+<link rel="stylesheet" href="../modelling-overview.css">
 </head>
 <body>
-  <nav class="series-nav" aria-label="教程导航">
-    <a class="series-brand" href="../../" lang="en">Ran <span>Wei</span></a>
-    <a class="series-catalogue" href="../">全部教程</a>
-    <a class="series-language" href="index.html" hreflang="en" lang="en">English</a>
-  </nav>
-  <main class="series-main">
-    <header class="series-hero">
-      <h1>SysML v2 教程</h1>
-      <p>从文本记法入门，了解 SysML v2 与 KerML 的关系。九个模块涵盖结构与行为建模、需求、用例、方案权衡、配置以及验证与确认。</p>
-    </header>
-    <section class="series-modules" aria-labelledby="modules">
-      <h2 id="modules">课程目录</h2>
-      <ol class="series-grid" role="list">
-        <li>
-          <a class="series-card" href="SysMLv2_Module1_Foundations_ZH.html">
-            <span class="series-number">模块 01</span>
-            <h3>基础</h3>
-            <p>认识 SysML v2 和 KerML，用文本记法写出最初的模型元素。</p>
-          </a>
-        </li>
-        <li>
-          <a class="series-card" href="SysMLv2_Module2_CoreLanguage_ZH.html">
-            <span class="series-number">模块 02</span>
-            <h3>核心语言概念</h3>
-            <p>掌握包、类型、特征、特化和重定义，了解 KerML 的类型系统。</p>
-          </a>
-        </li>
-        <li>
-          <a class="series-card" href="SysMLv2_Module3_StructureModelling_ZH.html">
-            <span class="series-number">模块 03</span>
-            <h3>结构建模</h3>
-            <p>用部件、项、端口、连接和接口描述系统的物理结构。</p>
-          </a>
-        </li>
-        <li>
-          <a class="series-card" href="SysMLv2_Module4_BehaviourModelling_ZH.html">
-            <span class="series-number">模块 04</span>
-            <h3>行为建模</h3>
-            <p>用动作、数据流、控制流和状态机表达系统行为。</p>
-          </a>
-        </li>
-        <li>
-          <a class="series-card" href="SysMLv2_Module5_Requirements_ZH.html">
-            <span class="series-number">模块 05</span>
-            <h3>需求与约束</h3>
-            <p>定义需求和约束，描述需求的满足关系、派生关系及其假设。</p>
-          </a>
-        </li>
-        <li>
-          <a class="series-card" href="SysMLv2_Module6_Cases_ZH.html">
-            <span class="series-number">模块 06</span>
-            <h3>用例</h3>
-            <p>区分用例、分析案例和验证案例，描述参与者和目标。</p>
-          </a>
-        </li>
-        <li>
-          <a class="series-card" href="SysMLv2_Module7_Analysis_ZH.html">
-            <span class="series-number">模块 07</span>
-            <h3>分析与权衡</h3>
-            <p>用计算定义和目标函数比较备选方案，记录评价依据。</p>
-          </a>
-        </li>
-        <li>
-          <a class="series-card" href="SysMLv2_Module8_Variability_ZH.html">
-            <span class="series-number">模块 08</span>
-            <h3>变体与配置</h3>
-            <p>表示变异点和变体，通过筛选管理产品线的配置。</p>
-          </a>
-        </li>
-        <li>
-          <a class="series-card" href="SysMLv2_Module9_Verification_ZH.html">
-            <span class="series-number">模块 09</span>
-            <h3>验证与确认</h3>
-            <p>编写验证案例和测试目标，把验证证据追溯到系统需求。</p>
-          </a>
-        </li>
-      </ol>
-    </section>
-  </main>
-  <footer class="series-footer">
-    <span lang="en">Ran Wei</span> · 采用 <a href="https://creativecommons.org/licenses/by/4.0/deed.zh-hans">CC BY 4.0</a> 许可
-  </footer>
+<nav class="series-nav" aria-label="教程导航">
+  <a class="brand series-brand" href="../../" lang="en">Ran <span>Wei</span></a>
+  <a class="series-catalogue" href="../">全部教程</a>
+  <a class="series-catalogue" href="../systems-engineering/zh/">系统工程</a>
+  <a class="series-language" lang="en" hreflang="en" href="index.html">English</a>
+</nav>
+<main class="series-main">
+<header class="series-hero">
+<h1>SysML v2</h1>
+<p>两架无人机需要订购多少台电机？从回答这个问题的声明入手，再建模系统的行为、可选设计和测试能支持的结论。</p>
+<div class="start"><a href="SysMLv2_Module1_Foundations_ZH.html">从模块 1 开始</a><a href="#modules">浏览课程目录</a><a href="../systems-engineering/study-path/zh/#models">系统工程学习路线</a></div>
+</header>
+<section id="guide">
+<h2>学习建议</h2>
+<p>模块 1–4 介绍名称、结构与行为。模块 5–7 讨论需求、案例和工程决策。模块 8 回到结构，比较不同配置。模块 9 用验证检查设计是否满足需求。初次接触建模时，可以先读<a href="../mbse/MBSE_Module1_WhatIsMBSE_ZH.html">什么是 MBSE？</a></p>
+<h2 id="experiments">围绕同一套件柜服务开展九项实验</h2>
+<p>从柜体布局到时延判定，追踪<a href="../mbse/case_ZH.html">录音套件柜</a>的设计。每个模块结尾都有一个小模型、一项实验、三道附解答的练习和一道自测题。浏览器实验演示所选规则，无需运行 SysML 工具。</p>
+<ol class="experiments"><li><a href="SysMLv2_Module1_Foundations_ZH.html#practice"><span>01</span> 清点读卡器</a></li><li><a href="SysMLv2_Module2_CoreLanguage_ZH.html#practice"><span>02</span> 检查范围</a></li><li><a href="SysMLv2_Module3_StructureModelling_ZH.html#practice"><span>03</span> 连接端口</a></li><li><a href="SysMLv2_Module4_BehaviourModelling_ZH.html#practice"><span>04</span> 重放轨迹</a></li><li><a href="SysMLv2_Module5_Requirements_ZH.html#practice"><span>05</span> 测量响应时间</a></li><li><a href="SysMLv2_Module6_Cases_ZH.html#practice"><span>06</span> 核对目标</a></li><li><a href="SysMLv2_Module7_Analysis_ZH.html#practice"><span>07</span> 比较成本</a></li><li><a href="SysMLv2_Module8_Variability_ZH.html#practice"><span>08</span> 选择变体</a></li><li><a href="SysMLv2_Module9_Verification_ZH.html#practice"><span>09</span> 评审证据</a></li></ol>
+<h2 id="examples">亲自检查模型</h2>
+<p>想查某条声明的用法？可以按主题或标识符搜索<a href="examples_ZH.html">示例索引</a>，也可以查阅<a href="examples_ZH.html#terms">双语术语表</a>。</p>
+<p><a href="sysml-code.zip" download>下载全部中英文 SysML 模型</a>。每段代码的文件名链接到本页的对应位置。文件名依次标明模块、语言和示例序号。新建一个加载了标准库的 SysML v2 项目，打开 <code>01-ZH-01.sysml</code>。<strong>一次只加载一个文件。</strong>不同示例可能用相同名称表示不同设计。</p>
+<p>试着将电机声明的类型 <code>Motor</code> 改成未定义的 <code>Motro</code>。查看工具是否报告名称无法解析。还原类型后，将多重性改为 <code>[3]</code>。工具可能接受第二项修改，但订单就少了两台电机。检查语言规则之后，还要将模型与设计意图对照。</p>
+<p>我们通过 <a href="https://anaconda.org/conda-forge/jupyter-sysml-kernel">SysML 内核 0.64.0</a> 及随附模型库，使用<a href="https://github.com/Systems-Modeling/SysML-v2-Release">试点实现</a>逐个检查了这些文件。定义和规则见 <a href="https://www.omg.org/spec/SysML/2.0/">OMG SysML 2.0</a> 和 <a href="https://www.omg.org/spec/KerML/1.0/">KerML 1.0</a>。静态检查不会执行场景，也无法证明工程需求得到满足。</p>
+</section>
+<section class="series-modules" aria-labelledby="modules">
+<h2 id="modules">课程目录</h2>
+<ol class="series-grid" role="list">
+  <li><a class="series-card" href="SysMLv2_Module1_Foundations_ZH.html">
+    <span class="series-number">模块 01</span>
+    <h3>基础</h3>
+    <p>阅读无人机模型，清点电机，核对能量标注。从 KerML 的概念出发，理解定义与用法的区别。</p>
+  </a></li>
+  <li><a class="series-card" href="SysMLv2_Module2_CoreLanguage_ZH.html">
+    <span class="series-number">模块 02</span>
+    <h3>核心语言概念</h3>
+    <p>跨包解析名称，沿着特化关系追踪类型，检查更具体的多重性是否遵守继承来的约束。</p>
+  </a></li>
+  <li><a class="series-card" href="SysMLv2_Module3_StructureModelling_ZH.html">
+    <span class="series-number">模块 03</span>
+    <h3>结构建模</h3>
+    <p>建立部件、属性、端口与连接模型，追踪从飞行控制器到目标电机组件的指令。</p>
+  </a></li>
+  <li><a class="series-card" href="SysMLv2_Module4_BehaviourModelling_ZH.html">
+    <span class="series-number">模块 04</span>
+    <h3>行为建模</h3>
+    <p>区分传值和动作排序。追踪分叉、汇合与状态转换，检查设计允许哪些事件发生。</p>
+  </a></li>
+  <li><a class="series-card" href="SysMLv2_Module5_Requirements_ZH.html">
+    <span class="series-number">模块 05</span>
+    <h3>需求与约束</h3>
+    <p>区分义务与假设。追溯约束所针对的主体，检查边界点和刚刚越界时的结果。</p>
+  </a></li>
+  <li><a class="series-card" href="SysMLv2_Module6_Cases_ZH.html">
+    <span class="series-number">模块 06</span>
+    <h3>用例、分析案例与验证案例</h3>
+    <p>找出主体和参与者，再选择能回答特定工程问题的案例类型。</p>
+  </a></li>
+  <li><a class="series-card" href="SysMLv2_Module7_Analysis_ZH.html">
+    <span class="series-number">模块 07</span>
+    <h3>分析与权衡</h3>
+    <p>用计算比较备选方案，核对单位、决策规则和可能改变首选设计的假设。</p>
+  </a></li>
+  <li><a class="series-card" href="SysMLv2_Module8_Variability_ZH.html">
+    <span class="series-number">模块 08</span>
+    <h3>变体与配置</h3>
+    <p>描述产品备选方案，找出变异点，区分产品族约束和单个配置的选型决定。</p>
+  </a></li>
+  <li><a class="series-card" href="SysMLv2_Module9_Verification_ZH.html">
+    <span class="series-number">模块 09</span>
+    <h3>验证与确认</h3>
+    <p>从验证目标追溯到需求，判断测试能为设计及其预期用途提供哪些证据。</p>
+  </a></li>
+</ol>
+</section>
+</main>
+<footer class="series-footer">© Ran Wei · 采用 <a href="https://creativecommons.org/licenses/by/4.0/deed.zh-hans">CC BY 4.0</a> 许可</footer>
 </body>
 </html>

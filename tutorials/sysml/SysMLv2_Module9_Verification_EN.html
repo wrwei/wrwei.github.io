@@ -1,589 +1,697 @@
 <!-- Created by Ran Wei · Licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/) -->
 <!DOCTYPE html>
 <html lang="en">
-<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>SysML v2 Module 9: Verification &amp; Validation</title>
+<head>
+<meta charset="utf-8">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SysML v2 Module 9: Verification and validation</title>
+<meta name="description" content="Trace a verification objective to a requirement. Decide what evidence a test can supply about a design and its intended use.">
+<link rel="alternate" hreflang="zh-CN" href="SysMLv2_Module9_Verification_ZH.html">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,600;0,9..144,700;1,9..144,300&family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
-<style>
-*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
-:root{
-  --navy:#1A2E4A;--blue:#2563EB;--sky:#0EA5E9;--sky-light:#DBEAFE;--sky-pale:#F0F9FF;
-  --slate:#475569;--muted:#94A3B8;--border:#E2E8F0;--bg:#FAFBFD;--white:#FFFFFF;
-  --green:#15803D;--green-bg:#F0FDF4;--orange:#C2410C;--orange-bg:#FFF7ED;
-  --red:#DC2626;--red-bg:#FEF2F2;--code-bg:#F1F5F9;--code-text:#0F172A;
-  --font-display:'Fraunces',Georgia,serif;--font-body:'DM Sans',system-ui,sans-serif;--font-mono:'DM Mono','Fira Code',monospace;
-  --sidebar-w:260px;--content-max:1000px;--transition:0.2s cubic-bezier(0.4,0,0.2,1);
-}
-html{scroll-behavior:smooth;font-size:16px}
-body{font-family:var(--font-body);background:var(--bg);color:var(--navy);line-height:1.7;min-height:100vh}
-#progress-bar{position:fixed;top:0;left:0;height:3px;background:linear-gradient(90deg,var(--sky),var(--blue));width:0%;z-index:1000;transition:width 0.1s linear;box-shadow:0 0 8px rgba(14,165,233,.5)}
-#topbar{position:sticky;top:0;z-index:100;background:rgba(250,251,253,.92);backdrop-filter:blur(12px);border-bottom:1px solid var(--border);display:flex;align-items:center;gap:1rem;padding:0 2rem;height:56px}
-#topbar .brand{font-family:var(--font-display);font-weight:600;font-size:1.05rem;color:var(--navy);letter-spacing:-.01em;text-decoration:none;white-space:nowrap}
-#topbar .brand span{color:var(--sky)}
-#topbar .sep{color:var(--border);font-size:1.2rem}
-#topbar .crumb{color:var(--slate);font-size:.85rem;font-weight:500}
-#topbar .module-dropdown{margin-left:auto;position:relative}
-#topbar .module-dropdown .badge{background:var(--sky-light);color:var(--blue);font-size:.75rem;font-weight:600;padding:.2rem .65rem .2rem .8rem;border-radius:999px;white-space:nowrap;cursor:pointer;display:flex;align-items:center;gap:.3rem;border:none;font-family:inherit}
-#topbar .module-dropdown .badge::after{content:'\25BE';font-size:.7rem}
-#topbar .module-dropdown .dropdown-menu{display:none;position:absolute;top:calc(100% + 6px);right:0;background:var(--white);border:1px solid var(--border);border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,0.1);min-width:220px;padding:.4rem;z-index:200}
-#topbar .module-dropdown.open .dropdown-menu{display:block}
-#topbar .module-dropdown .dropdown-menu a{display:block;padding:.5rem .75rem;border-radius:7px;font-size:.82rem;font-weight:500;color:var(--slate);text-decoration:none}
-#topbar .module-dropdown .dropdown-menu a:hover{background:var(--sky-pale);color:var(--blue)}
-#topbar .module-dropdown .dropdown-menu a.active{background:var(--sky-light);color:var(--blue);font-weight:600}
-#layout{display:flex;min-height:calc(100vh - 56px)}
-#sidebar{width:var(--sidebar-w);flex-shrink:0;position:sticky;top:56px;height:calc(100vh - 56px);overflow-y:auto;padding:2rem 1.25rem 2rem 1.5rem;border-right:1px solid var(--border);background:var(--white);scrollbar-width:thin;scrollbar-color:var(--border) transparent}
-#sidebar .sidebar-label{font-size:.7rem;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:.75rem}
-#sidebar nav{display:flex;flex-direction:column;gap:2px}
-#sidebar nav a{display:flex;align-items:center;gap:.6rem;font-size:.85rem;font-weight:500;color:var(--slate);text-decoration:none;padding:.45rem .75rem;border-radius:8px;transition:var(--transition)}
-#sidebar nav a .num{width:20px;height:20px;border-radius:50%;background:var(--border);color:var(--slate);font-size:.7rem;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:var(--transition)}
-#sidebar nav a:hover{background:var(--sky-pale);color:var(--blue)}
-#sidebar nav a:hover .num{background:var(--sky-light);color:var(--blue)}
-#sidebar nav a.active{background:var(--sky-light);color:var(--blue)}
-#sidebar nav a.active .num{background:var(--blue);color:#fff}
-#main{flex:1;padding:3rem 3rem 5rem;max-width:calc(var(--sidebar-w) + var(--content-max));min-width:0}
-.module-hero{margin-bottom:4rem;padding-bottom:3rem;border-bottom:1px solid var(--border)}
-.module-hero .series{font-size:.8rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--sky);margin-bottom:1rem;display:flex;align-items:center;gap:.5rem}
-.module-hero .series::before{content:'';display:block;width:24px;height:2px;background:var(--sky)}
-#main .module-eyebrow{display:none}
-#main .module-title{font-family:var(--font-display);font-size:clamp(2.2rem,5vw,3.2rem);font-weight:700;color:var(--navy);line-height:1.15;margin-bottom:1rem;letter-spacing:-.03em}
-#main .module-title em{color:var(--blue);font-style:normal}
-#main .module-lead{font-size:1.1rem;color:var(--slate);font-weight:300;max-width:560px;margin-bottom:2rem;line-height:1.65}
-.section-anchor{display:block;height:80px;margin-top:-80px;visibility:hidden}
-.section-header{display:flex;align-items:center;gap:1rem;margin:3rem 0 1.75rem;padding-bottom:1rem;border-bottom:2px solid var(--sky-light)}
-.section-header .section-num{width:36px;height:36px;border-radius:10px;background:var(--navy);color:white;font-family:var(--font-display);font-size:1rem;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0}
-.section-header h2{font-family:var(--font-display);font-size:1.6rem;font-weight:600;color:var(--navy);letter-spacing:-.02em}
-h3{font-size:1.05rem;font-weight:600;color:var(--blue);margin:2rem 0 .75rem;display:flex;align-items:center;gap:.5rem}
-h3::before{content:'';display:block;width:3px;height:1em;background:var(--sky);border-radius:2px;flex-shrink:0}
-p{margin-bottom:1rem;color:var(--slate);font-size:.97rem}
-p strong{color:var(--navy)}
-ul,ol{margin:.5rem 0 1rem 1.5rem}
-li{margin-bottom:.35rem;color:var(--slate)}
-code{font-family:var(--font-mono);font-size:.85em;background:var(--code-bg);padding:.1em .35em;border-radius:4px;color:#0F172A}
-pre{background:var(--code-bg);border-radius:10px;padding:1.25rem 1.5rem;overflow-x:auto;margin:1.5rem 0;border:1px solid var(--border);font-family:var(--font-mono);font-size:.82rem;line-height:1.7;color:var(--code-text)}
-pre code{background:none;padding:0;font-size:.82rem;line-height:1.7;color:var(--code-text)}
-.callout{border-radius:10px;padding:1rem 1.25rem;margin:1.5rem 0;font-size:.92rem;border-left:4px solid}
-.callout.note{background:var(--sky-pale);border-color:var(--blue);color:var(--slate)}
-.callout.note .callout-label{color:var(--blue)}
-.callout.tip{background:var(--green-bg);border-color:var(--green)}
-.callout.tip .callout-label{color:var(--green)}
-.callout.analogy{background:var(--orange-bg);border-color:var(--orange)}
-.callout.analogy .callout-label{color:var(--orange)}
-.callout.pitfall{background:var(--red-bg);border-color:var(--red)}
-.callout.pitfall .callout-label{color:var(--red)}
-.callout-label{font-size:.72rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;margin-bottom:.35rem}
-.callout p{margin-bottom:.5rem;color:var(--slate);font-size:.92rem}
-.callout p:last-child{margin-bottom:0}
-.table-wrap{overflow-x:auto;margin:1.5rem 0;border-radius:10px;border:1px solid var(--border)}
-table{width:100%;border-collapse:collapse;font-size:.88rem}
-th{background:var(--navy);color:white;font-weight:600;text-align:left;padding:.65rem 1rem;font-size:.82rem}
-td{padding:.6rem 1rem;color:var(--slate);vertical-align:top;border-bottom:1px solid var(--border)}
-td:first-child{color:var(--navy);font-weight:500}
-tbody tr:last-child td{border-bottom:none}
-tbody tr:hover{background:var(--sky-pale)}
-.caption{text-align:center;font-size:.8rem;color:var(--muted);font-style:italic;margin-top:.5rem;margin-bottom:1.5rem}
-.next-box{background:var(--sky-pale);border:1px solid var(--sky-light);border-radius:12px;padding:1.5rem 2rem;margin:3rem 0 0}
-.next-box .next-label{font-size:.72rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--sky);margin-bottom:.25rem}
-.next-box p{margin:0;font-weight:500;color:var(--navy)}
-@media(max-width:900px){#sidebar{display:none}#main{padding:2rem 1.5rem 4rem}#topbar{padding:0 1.25rem}}
-pre.lined{padding:0;overflow-x:auto}pre.lined code{display:block;padding:0;background:none}pre.lined table{border-collapse:collapse;width:100%;min-width:max-content}pre.lined td{padding:0;border:none;background:none;font-family:var(--font-mono);font-size:.88rem;line-height:1.7;color:var(--code-text)}pre.lined td.ln{width:2.8em;min-width:2.8em;text-align:right;padding-right:.75em;color:#94A3B8;user-select:none;border-right:1px solid #E2E8F0}pre.lined td.lc{padding-left:.9em;white-space:pre}pre.lined tr:hover td{background:rgba(14,165,233,.06)}
-
-/* SysML syntax highlighting */
-pre.lined .kw{color:#2563EB;font-weight:500}
-pre.lined .ty{color:#0F766E}
-pre.lined .st{color:#B45309}
-pre.lined .cm{color:#94A3B8;font-style:italic}
-pre.lined .nu{color:#7C3AED}
-pre.lined .ct{color:#DC2626}
-pre.lined .op{color:#6366F1}
-</style><link rel="stylesheet" href="../lesson-layout.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;600;700&amp;family=DM+Sans:wght@400;500;600;700&amp;family=DM+Mono&amp;display=swap">
+<link rel="stylesheet" href="lesson.css">
+<link rel="stylesheet" href="../lesson-layout.css">
+<script src="../modelling-lesson.js" defer></script>
+<script src="lesson.js" defer></script>
 </head>
 <body>
+<a class="skip" href="#main">Skip to lesson</a>
 <div id="progress-bar"></div>
 <header id="topbar">
-  <a href="../../tutorials/" class="brand">Ran <span>Wei</span></a>
-  <span class="sep">/</span>
-  <a href="./" class="crumb" style="text-decoration:none;">SysML v2 Series</a>
-  <span class="sep">/</span>
-  <span class="crumb">Module 9</span>
-  <div class="module-dropdown" id="moduleDropdown">
-    <button class="badge" onclick="this.parentElement.classList.toggle('open')">Module 9 of 9</button>
-    <div class="dropdown-menu">
-      <a href="SysMLv2_Module1_Foundations_EN.html">1 &mdash; Foundations</a>
-      <a href="SysMLv2_Module2_CoreLanguage_EN.html">2 &mdash; Core Language Concepts</a>
-      <a href="SysMLv2_Module3_StructureModelling_EN.html">3 &mdash; Structure Modelling</a>
-      <a href="SysMLv2_Module4_BehaviourModelling_EN.html">4 &mdash; Behaviour Modelling</a>
-      <a href="SysMLv2_Module5_Requirements_EN.html">5 &mdash; Requirements &amp; Constraints</a>
-      <a href="SysMLv2_Module6_Cases_EN.html">6 &mdash; Cases</a>
-      <a href="SysMLv2_Module7_Analysis_EN.html">7 &mdash; Analysis &amp; Trade Studies</a>
-      <a href="SysMLv2_Module8_Variability_EN.html">8 &mdash; Variability &amp; Configuration</a>
-      <a href="SysMLv2_Module9_Verification_EN.html" class="active">9 &mdash; Verification &amp; Validation</a>
-    </div>
-  </div>
-  <a href="SysMLv2_Module9_Verification_ZH.html" class="lang-switch" style="font-size:0.78rem;font-weight:500;color:var(--slate);text-decoration:none;border:1px solid var(--border);padding:0.2rem 0.6rem;border-radius:6px;margin-left:0.5rem;">中文</a>
+  <a class="brand series-brand" href="../../" lang="en">Ran <span>Wei</span></a>
+  <a href="index.html" class="crumb">SysML v2</a>
+  <details id="moduleDropdown">
+    <summary>Module 9 / 9</summary>
+    <nav aria-label="All modules">
+      <a href="SysMLv2_Module1_Foundations_EN.html"><span>01</span> Foundations</a>
+      <a href="SysMLv2_Module2_CoreLanguage_EN.html"><span>02</span> Core language concepts</a>
+      <a href="SysMLv2_Module3_StructureModelling_EN.html"><span>03</span> Structure modelling</a>
+      <a href="SysMLv2_Module4_BehaviourModelling_EN.html"><span>04</span> Behaviour modelling</a>
+      <a href="SysMLv2_Module5_Requirements_EN.html"><span>05</span> Requirements and constraints</a>
+      <a href="SysMLv2_Module6_Cases_EN.html"><span>06</span> Use, analysis and verification cases</a>
+      <a href="SysMLv2_Module7_Analysis_EN.html"><span>07</span> Analysis and trade studies</a>
+      <a href="SysMLv2_Module8_Variability_EN.html"><span>08</span> Variability and configuration</a>
+      <a href="SysMLv2_Module9_Verification_EN.html" aria-current="page"><span>09</span> Verification and validation</a>
+    </nav>
+  </details>
+  <a class="lang-switch" lang="zh-CN" hreflang="zh-CN" href="SysMLv2_Module9_Verification_ZH.html">简体中文</a>
 </header>
 <div id="layout">
-  <aside id="sidebar"><div class="sidebar-label">Contents</div><nav><a href="#s0"><span class="num">&#9733;</span>KerML &#8594; SysML Bridge</a><a href="#s1"><span class="num">1</span>Verification Case Deep Dive</a><a href="#s2"><span class="num">2</span>Test Objectives &amp; Subjects</a><a href="#s3"><span class="num">3</span>Linking to Requirements</a><a href="#s4"><span class="num">4</span>Verification Methods</a><a href="#s5"><span class="num">5</span>V-Model Integration</a><a href="#s6"><span class="num">6</span>Complete Worked Example</a><a href="#s7"><span class="num">7</span>Module Summary</a></nav></aside>
-  <main id="main">
-    <div class="module-hero">
-      <div class="series">SysML v2 &mdash; Ran Wei</div>
-      <h1 class="module-title">Module 9: <em>Verification &amp; Validation</em></h1>
-      <p class="module-lead">How to define verification cases, bind them to requirements and the system under test, model verification methods, and integrate the V&amp;V workflow into a V-model systems engineering lifecycle.</p>
-    </div>
+<aside id="sidebar">
+  <div class="sidebar-label">Contents</div>
+  <nav aria-label="In this module">
+    <a href="#s0"><span class="num">★</span>From KerML behaviour to verification evidence</a>
+    <a href="#s1"><span class="num">1</span>Defining and composing verification cases</a>
+    <a href="#s2"><span class="num">2</span>Objectives and subjects</a>
+    <a href="#s3"><span class="num">3</span>Tracing design claims and verification</a>
+    <a href="#s4"><span class="num">4</span>Four ways to gather evidence</a>
+    <a href="#s5"><span class="num">5</span>Plan verification and validation with the V-model</a>
+    <a href="#s6"><span class="num">6</span>Worked example of a braking replay review</a>
+    <a href="#s7"><span class="num">7</span>Module summary</a>
+    <a href="#practice"><span class="num">P</span>Locker exercise</a>
+    <a href="#quiz"><span class="num">?</span>Self-check</a>
+  </nav>
+</aside>
+<main id="main" tabindex="-1">
+<header class="module-hero">
+  <div class="series">SysML v2 · Module 9</div>
+  <h1 class="module-title">Verification and validation</h1>
+  <p class="module-lead">Trace a verification objective to a requirement. Decide what evidence a test can supply about a design and its intended use.</p>
+  <div class="routes">
+    <a class="prereq" href="SysMLv2_Module6_Cases_EN.html">Background · Use, analysis and verification cases</a>
+    <a href="index.html#examples">How to check a model</a>
+    <a href="examples_EN.html#m9">Example index</a>
+    <a href="sysml-code.zip" download>Download models</a>
+    <a href="#practice">Locker exercise</a>
+    <a href="#lab">Try the experiment</a>
+    <a href="../systems-engineering/study-path/#models">Study path</a>
+  </div>
+  <details class="local-contents">
+    <summary>Contents</summary>
+    <nav aria-label="In this module">
+    <a href="#s0"><span class="num">★</span>From KerML behaviour to verification evidence</a>
+    <a href="#s1"><span class="num">1</span>Defining and composing verification cases</a>
+    <a href="#s2"><span class="num">2</span>Objectives and subjects</a>
+    <a href="#s3"><span class="num">3</span>Tracing design claims and verification</a>
+    <a href="#s4"><span class="num">4</span>Four ways to gather evidence</a>
+    <a href="#s5"><span class="num">5</span>Plan verification and validation with the V-model</a>
+    <a href="#s6"><span class="num">6</span>Worked example of a braking replay review</a>
+    <a href="#s7"><span class="num">7</span>Module summary</a>
+    <a href="#practice"><span class="num">P</span>Locker exercise</a>
+    <a href="#quiz"><span class="num">?</span>Self-check</a>
+    </nav>
+  </details>
+</header>
+<span class="section-anchor" id="s0"></span>
+<div class="section-header"><span class="section-num">&#9733;</span><h2>From KerML behaviour to verification evidence</h2></div>
+<p>A warning light appears exactly when the specification says it should. Can an operator recognise what it means? These questions call for different evidence. <strong>Verification</strong> checks conformance to specified requirements. <strong>Validation</strong> examines whether the product meets stakeholder needs in its intended setting. Compare NASA’s guidance on <a href="https://www.nasa.gov/reference/5-3-product-verification/">product verification</a> and <a href="https://www.nasa.gov/reference/5-4-product-validation/">product validation</a>.</p>
+<p>SysML builds on KerML behaviour and expression semantics. In SysML a case definition is a kind of calculation definition. A verification case specialises a case and returns a verdict. Its body can contain actions and calculations. See <a href="https://www.omg.org/spec/SysML/2.0/Language/PDF#page=169">SysML `7.22</a> and <a href="https://www.omg.org/spec/SysML/2.0/Language/PDF#page=176">`7.24.2</a>.</p>
+<div class="table-wrap" tabindex="0"><table>
+<caption style="caption-side:bottom;font-size:.8rem;color:var(--muted);padding:.5rem;text-align:center">Read a verification model in terms of the questions it answers</caption>
+<thead><tr><th scope="col">Question</th><th scope="col">Notation</th><th scope="col">Meaning</th></tr></thead><tbody>
+<tr><td>What can be reused?</td><td><code>verification def</code></td><td>A SysML verification case definition specifies a reusable check.</td></tr>
+<tr><td>Where is it used?</td><td><code>verification</code></td><td>A usage can bind the case to a particular configuration.</td></tr>
+<tr><td>What are we checking?</td><td><code>subject</code></td><td>The first parameter identifies the subject under review.</td></tr>
+<tr><td>What should it meet?</td><td><code>objective</code> and <code>verify</code></td><td>The objective is a requirement usage. It identifies the requirements to check.</td></tr>
+<tr><td>What was the outcome?</td><td><code>return verdict</code></td><td>A result of type <code>VerdictKind</code> gives the conclusion for one performance.</td></tr>
+</tbody></table></div>
+<div class="callout note"><div class="callout-label">NOTE</div><p>Each listing is a standalone package using standard libraries. The readings, replays and limits are fictional. We work out verdicts by hand. A model validator can check declarations and references without running a test, acquiring measurements or certifying a product.</p></div>
+<span class="section-anchor" id="s1"></span>
+<div class="section-header"><span class="section-num">1</span><h2>Defining and composing verification cases</h2></div>
+<h3>Check one calibration point</h3>
+<p>For a simulated temperature sensor, consider one reading at a reference temperature of 85 °C. The permitted absolute error is 0.5 K, inclusive. Using the <a href="https://www.nist.gov/pml/owm/si-units-temperature">NIST temperature conversion</a>, 85 + 273.15 = 358.15 K, so the closed interval is 357.65 K to 358.65 K.</p>
+<figure class="listing" id="example-01">
+<figcaption><a href="#example-01">09-EN-01.sysml</a></figcaption>
+<pre tabindex="0"><code>package SensorCheck {
+    private import VerificationCases::*;
+    private import SI::K;
 
-<!-- ═══════════ Section 0 ═══════════ -->
-<span class="section-anchor" id="s0"></span><div class="section-header"><span class="section-num">&#9733;</span><h2>KerML &#8594; SysML: V&amp;V Concepts</h2></div>
-<p>SysML v2 verification and validation modelling is built on KerML&#8217;s <strong>Case</strong> and <strong>Requirement</strong> infrastructure. A <code>verification def</code> is a specialised <code>CaseDefinition</code> at the KerML level, inheriting the ability to have an objective, a subject, and a structured body of actions. The <code>verify requirement</code> relationship maps to a <code>RequirementVerification</code> dependency that tools can trace automatically.</p>
+    part def Sensor {
+        attribute readingAt85 : ISQ::ThermodynamicTemperatureValue;
+    }
+    requirement pointAccuracy {
+        subject sensor : Sensor;
+        require constraint {
+            sensor.readingAt85 &gt;= 357.65[K] and
+            sensor.readingAt85 &lt;= 358.65[K]
+        }
+    }
+    verification def CheckAt85 {
+        subject sut : Sensor;
+        objective { verify pointAccuracy; }
+        return verdict : VerdictKind = PassIf(pointAccuracy(sensor = sut));
+    }
+    part sample : Sensor[1] {
+        attribute redefines readingAt85 = 358.55[K];
+    }
+    verification trial : CheckAt85[1] {
+        subject sut = sample;
+    }
+}</code></pre>
+</figure>
+<p>Follow the values from <code>sample</code> to <code>trial</code>. The subject <code>sut</code> is bound to that sample. The objective names <code>pointAccuracy</code>, and the return expression evaluates the same requirement for the sensor. Its reading of 358.55 K is 0.40 K above the reference, so <code>PassIf</code> returns <code>pass</code>.</p>
+<p>This rule treats the recorded values as exact. A reading of 358.65 K just passes, while 358.66 K fails. One point does not establish accuracy over the sensor’s full range. For a physical calibration, the procedure would also need a reference, an uncertainty assessment and a rule for decisions near the limits. See <a href="https://www.bipm.org/documents/20126/2071204/JCGM_106_2012_E.pdf#page=29">JCGM 106 `8.3</a>.</p>
+<h3>Compose two checks</h3>
+<p>A second check limits the response time to 0.2 s. The parent case gives both children the same sensor. Each subcase has multiplicity <code>[1]</code> for one performance of each check. As in Module 4, ordering and data binding have distinct roles.</p>
+<figure class="listing" id="example-02">
+<figcaption><a href="#example-02">09-EN-02.sysml</a></figcaption>
+<pre tabindex="0"><code>package SensorSuite {
+    private import VerificationCases::*;
+    private import SI::K;
+    private import SI::s;
 
-<table><thead><tr><th>SysML v2 concept (L2)</th><th>Underlying KerML construct (L1)</th><th>What SysML adds</th></tr></thead><tbody>
-<tr><td><code>verification def</code></td><td><code>VerificationCaseDefinition</code> (specialises <code>CaseDefinition</code>)</td><td>Named, reusable test-case type with an objective, subject, and action body</td></tr>
-<tr><td><code>verification</code> (usage)</td><td><code>VerificationCaseUsage</code> (Feature typed by <code>VerificationCaseDefinition</code>)</td><td>An instance of a verification case, bound to a specific system element</td></tr>
-<tr><td><code>objective</code></td><td><code>ObjectiveMembership</code> containing a <code>RequirementUsage</code></td><td>States the goal of the verification case; uses <code>verify requirement</code> inside</td></tr>
-<tr><td><code>verify requirement</code></td><td><code>RequirementVerification</code> (a <code>Dependency</code>)</td><td>Declares that the enclosing case verifies a specific requirement</td></tr>
-<tr><td><code>subject</code></td><td><code>SubjectMembership</code> (a directed Feature)</td><td>Binds the verification case to the system-under-test element</td></tr>
-<tr><td><code>return verdict</code></td><td><code>ResultExpressionMembership</code></td><td>Evaluates to pass, fail, or inconclusive after the case body completes</td></tr>
-<tr><td><code>require constraint</code></td><td><code>RequirementConstraintMembership</code></td><td>Embeds a Boolean constraint inside a requirement or objective</td></tr>
-<tr><td><code>assert satisfy requirement</code></td><td><code>SatisfyRequirementUsage</code></td><td>Declares that a design element satisfies (rather than verifies) a requirement</td></tr>
-</tbody><caption style="caption-side:bottom;font-size:.8rem;color:var(--muted);padding:.5rem;text-align:center">Table 0 &mdash; Module 9 SysML v2 (L2) concepts mapped to KerML (L1) origins</caption></table>
+    part def Sensor {
+        attribute response : ISQ::DurationValue;
+        attribute readingAt85 : ISQ::ThermodynamicTemperatureValue;
+    }
+    requirement pointAccuracy {
+        subject sensor : Sensor;
+        require constraint {
+            sensor.readingAt85 &gt;= 357.65[K] and
+            sensor.readingAt85 &lt;= 358.65[K]
+        }
+    }
+    verification def CheckAt85 {
+        subject sut : Sensor;
+        objective { verify pointAccuracy; }
+        return verdict : VerdictKind = PassIf(pointAccuracy(sensor = sut));
+    }
+    requirement promptResponse {
+        subject sensor : Sensor;
+        require constraint { sensor.response &gt;= 0[s] and sensor.response &lt;= 0.2[s] }
+    }
+    verification def CheckResponse {
+        subject sut : Sensor;
+        objective { verify promptResponse; }
+        return verdict : VerdictKind = PassIf(promptResponse(sensor = sut));
+    }
+    verification def BothChecks {
+        subject unit : Sensor;
+        objective {
+            verify pointAccuracy;
+            verify promptResponse;
+        }
+        verification accuracy : CheckAt85[1] { subject sut = unit; }
+        verification timing : CheckResponse[1] { subject sut = unit; }
+        first accuracy then timing;
+        return verdict : VerdictKind =
+            PassIf(accuracy.verdict == VerdictKind::pass and
+                   timing.verdict == VerdictKind::pass);
+    }
+}</code></pre>
+</figure>
+<p><code>first accuracy then timing</code> orders the subcases. The expression after <code>return</code> supplies the decision rule. With the earlier reading and a response time of 0.21 s, accuracy passes and timing fails, so the combined verdict is <code>fail</code>.</p>
+<div class="callout pitfall"><div class="callout-label">PITFALL</div><p>Both child cases here use <a href="https://www.omg.org/spec/SysML/2.0/Language/PDF#page=534"><code>PassIf</code></a>, which maps a Boolean to just two outcomes. The <a href="https://www.omg.org/spec/SysML/2.0/Language/PDF#page=535"><code>VerdictKind</code> enumeration</a> also includes <code>inconclusive</code> and <code>error</code>. If either child can return one of these, revisit the aggregation rule before reusing it.</p></div>
+<span class="section-anchor" id="s2"></span>
+<div class="section-header"><span class="section-num">2</span><h2>Objectives and subjects</h2></div>
+<h3>One subject, two requirements</h3>
+<p>A replay station stores synthetic braking records. We want to screen a single record against limits on distance and response time. Both requirements concern the same <code>Replay</code>. A component such as a pedal would be the wrong subject for this pair.</p>
+<figure class="listing" id="example-03">
+<figcaption><a href="#example-03">09-EN-03.sysml</a></figcaption>
+<pre tabindex="0"><code>package ReplayObjectives {
+    private import VerificationCases::*;
+    private import SI::s;
+    private import SI::m;
 
-<div class="callout note"><div class="callout-label">NOTE</div><p>The KerML <code>CaseDefinition</code> is itself a specialisation of <code>CalculationDefinition</code>, which specialises <code>ActionDefinition</code>. This means every verification case is fundamentally an <em>action</em> that can be sequenced, looped, and composed with other actions &#8212; exactly as you learned in Module 4. The <code>objective</code> adds a requirement-shaped goal to an otherwise ordinary action sequence.</p></div>
+    part def Replay {
+        attribute distance : ISQ::LengthValue;
+        attribute latency : ISQ::DurationValue;
+    }
+    requirement distanceLimit {
+        subject record : Replay;
+        require constraint { record.distance &gt;= 0[m] and record.distance &lt;= 40[m] }
+    }
+    requirement latencyLimit {
+        subject record : Replay;
+        require constraint { record.latency &gt;= 0[s] and record.latency &lt;= 0.15[s] }
+    }
+    verification def CheckReplay {
+        subject sut : Replay;
+        objective {
+            verify distanceLimit;
+            verify latencyLimit;
+        }
+        return verdict : VerdictKind =
+            PassIf(distanceLimit(record = sut) and latencyLimit(record = sut));
+    }
+}</code></pre>
+</figure>
+<p>The objective’s subject is bound to the verification case’s subject. By default each verified requirement takes that same subject. Each <code>verify</code> entry is itself a required subrequirement. Here the expression that computes the verdict checks both conditions explicitly. Read the binding rule in <a href="https://www.omg.org/spec/SysML/2.0/Language/PDF#page=176">SysML `7.24.2</a>.</p>
+<h3>Bind the case to one record</h3>
+<figure class="listing" id="example-04">
+<figcaption><a href="#example-04">09-EN-04.sysml</a></figcaption>
+<pre tabindex="0"><code>package ReplayBinding {
+    private import VerificationCases::*;
+    private import SI::s;
+    private import SI::m;
 
-<!-- ═══════════ Section 1 ═══════════ -->
-<span class="section-anchor" id="s1"></span><div class="section-header"><span class="section-num">1</span><h2>Verification Case Deep Dive</h2></div>
-<p>A <strong>verification case definition</strong> is a reusable template for a test. It declares what is being tested (<code>subject</code>), what the test aims to prove (<code>objective</code>), and what steps the test performs (the action body). The verdict is the return value of the case.</p>
+    part def Replay {
+        attribute distance : ISQ::LengthValue;
+        attribute latency : ISQ::DurationValue;
+    }
+    requirement distanceLimit {
+        subject record : Replay;
+        require constraint { record.distance &gt;= 0[m] and record.distance &lt;= 40[m] }
+    }
+    requirement latencyLimit {
+        subject record : Replay;
+        require constraint { record.latency &gt;= 0[s] and record.latency &lt;= 0.15[s] }
+    }
+    verification def CheckReplay {
+        subject sut : Replay;
+        objective {
+            verify distanceLimit;
+            verify latencyLimit;
+        }
+        return verdict : VerdictKind =
+            PassIf(distanceLimit(record = sut) and latencyLimit(record = sut));
+    }
+    part station[1] {
+        part runA : Replay {
+            attribute redefines distance = 39.5[m];
+            attribute redefines latency = 0.16[s];
+        }
+    }
+    verification trial : CheckReplay[1] {
+        subject sut = station.runA;
+    }
+}</code></pre>
+</figure>
+<p>The path <code>station.runA</code> identifies the record supplied to <code>trial</code>. Its distance is 39.5 m, inside the 40 m limit. Its latency of 0.16 s exceeds 0.15 s by 0.01 s, or 10 ms. The case therefore returns <code>fail</code>. Binding to the station itself would give the case an object of the wrong type.</p>
+<div class="callout note"><div class="callout-label">NOTE</div><p>These are record-level checks for a preselected scenario. Module 5’s distance example also asks whether the initial speed and road conditions make a requirement applicable. This package contains neither input. Matching the same numerical limit cannot establish that earlier requirement.</p></div>
+<span class="section-anchor" id="s3"></span>
+<div class="section-header"><span class="section-num">3</span><h2>Tracing design claims and verification</h2></div>
+<p>Start with one requirement definition and one named usage. A design assertion and a verification objective can refer to the same usage. Keeping that identity matters when a definition is reused with different limits or subjects.</p>
+<figure class="listing" id="example-05">
+<figcaption><a href="#example-05">09-EN-05.sysml</a></figcaption>
+<pre tabindex="0"><code>package DesignClaim {
+    private import SI::m;
+    private import VerificationCases::*;
 
-<h3>Basic structure</h3>
-<p>Every verification case follows a three-part pattern: subject, objective, and body.</p>
-<pre class="lined"><code><table>
-<tr><td class="ln" select="none">1</td><td class="lc"><span class="kw">verification</span> <span class="kw">def</span> CheckTemperatureRange {</td></tr>
-<tr><td class="ln" select="none">2</td><td class="lc">    <span class="kw">subject</span> sut : TemperatureSensor;</td></tr>
-<tr><td class="ln" select="none">3</td><td class="lc"></td></tr>
-<tr><td class="ln" select="none">4</td><td class="lc">    <span class="kw">objective</span> {</td></tr>
-<tr><td class="ln" select="none">5</td><td class="lc">        <span class="kw">verify</span> <span class="kw">requirement</span> : SensorAccuracyReq;</td></tr>
-<tr><td class="ln" select="none">6</td><td class="lc">    }</td></tr>
-<tr><td class="ln" select="none">7</td><td class="lc"></td></tr>
-<tr><td class="ln" select="none">8</td><td class="lc">    <span class="kw">action</span> stimulate : ApplyTemperature {</td></tr>
-<tr><td class="ln" select="none">9</td><td class="lc">        <span class="kw">in</span>  temperature = <span class="nu">358.15</span>[K];  <span class="cm">// 85 &#176;C</span></td></tr>
-<tr><td class="ln" select="none">10</td><td class="lc">    }</td></tr>
-<tr><td class="ln" select="none">11</td><td class="lc"></td></tr>
-<tr><td class="ln" select="none">12</td><td class="lc">    <span class="kw">action</span> measure : ReadSensorOutput {</td></tr>
-<tr><td class="ln" select="none">13</td><td class="lc">        <span class="kw">in</span>  sensor = sut;</td></tr>
-<tr><td class="ln" select="none">14</td><td class="lc">        <span class="kw">out</span> reading : <span class="ty">Real</span>;</td></tr>
-<tr><td class="ln" select="none">15</td><td class="lc">    }</td></tr>
-<tr><td class="ln" select="none">16</td><td class="lc"></td></tr>
-<tr><td class="ln" select="none">17</td><td class="lc">    <span class="kw">first</span> stimulate <span class="kw">then</span> measure;</td></tr>
-<tr><td class="ln" select="none">18</td><td class="lc"></td></tr>
-<tr><td class="ln" select="none">19</td><td class="lc">    <span class="kw">return</span> verdict : VerdictKind =</td></tr>
-<tr><td class="ln" select="none">20</td><td class="lc">        <span class="kw">if</span> measure.reading &gt;= <span class="nu">84.5</span> <span class="kw">and</span> measure.reading &lt;= <span class="nu">85.5</span></td></tr>
-<tr><td class="ln" select="none">21</td><td class="lc">            ? VerdictKind::pass</td></tr>
-<tr><td class="ln" select="none">22</td><td class="lc">            <span class="kw">else</span> VerdictKind::fail;</td></tr>
-<tr><td class="ln" select="none">23</td><td class="lc">}</td></tr>
-</table></code></pre>
-<p class="caption">A verification case that stimulates a sensor, reads its output, and returns a pass/fail verdict.</p>
+    part def Replay {
+        attribute distance : ISQ::LengthValue;
+    }
+    requirement def DistanceLimit {
+        subject record : Replay;
+        require constraint { record.distance &gt;= 0[m] and record.distance &lt;= 40[m] }
+    }
+    requirement shortStop : DistanceLimit;
+    part candidate : Replay[1];
+    satisfy shortStop by candidate;
 
-<h3>Composing verification cases</h3>
-<p>Because verification cases are actions, you can compose them using the same sequencing and concurrency mechanisms from Module 4. A parent verification case can invoke child cases as sub-actions:</p>
-<pre class="lined"><code><table>
-<tr><td class="ln" select="none">1</td><td class="lc"><span class="kw">verification</span> <span class="kw">def</span> FullSensorSuite {</td></tr>
-<tr><td class="ln" select="none">2</td><td class="lc">    <span class="kw">subject</span> sut : TemperatureSensor;</td></tr>
-<tr><td class="ln" select="none">3</td><td class="lc"></td></tr>
-<tr><td class="ln" select="none">4</td><td class="lc">    <span class="kw">verification</span> rangeCheck  : CheckTemperatureRange  { <span class="kw">subject</span> = sut; }</td></tr>
-<tr><td class="ln" select="none">5</td><td class="lc">    <span class="kw">verification</span> driftCheck  : CheckSensorDrift       { <span class="kw">subject</span> = sut; }</td></tr>
-<tr><td class="ln" select="none">6</td><td class="lc">    <span class="kw">verification</span> latencyTest : CheckResponseLatency   { <span class="kw">subject</span> = sut; }</td></tr>
-<tr><td class="ln" select="none">7</td><td class="lc"></td></tr>
-<tr><td class="ln" select="none">8</td><td class="lc">    <span class="kw">first</span> rangeCheck; <span class="kw">then</span> driftCheck; <span class="kw">then</span> latencyTest;</td></tr>
-<tr><td class="ln" select="none">9</td><td class="lc">}</td></tr>
-</table></code></pre>
+    verification def CheckDistance {
+        subject sut : Replay;
+        objective { verify shortStop; }
+        return verdict : VerdictKind = PassIf(shortStop(record = sut));
+    }
+    verification review : CheckDistance[1] { subject sut = candidate; }
+}</code></pre>
+</figure>
+<p><code>satisfy shortStop by candidate</code> asserts that the requirement holds for the named candidate. The assertion constrains what would be consistent with this model. It cannot supply an independent measurement. The long form starts with <code>satisfy requirement</code>. See <a href="https://www.omg.org/spec/SysML/2.0/Language/PDF#page=168">SysML `7.21.4</a>.</p>
+<p><code>verify shortStop</code> identifies the requirement in the case objective. Its <a href="https://www.omg.org/spec/SysML/2.0/Language/PDF#page=407"><code>RequirementVerificationMembership</code></a> gives a tool a relationship to follow. The form <code>verify requirement : DistanceLimit</code> would introduce a verification usage typed by that definition. It would not, on its own, identify the existing named usage <code>shortStop</code>.</p>
+<h3>Build a traceability row</h3>
+<div class="table-wrap" tabindex="0"><table>
+<caption style="caption-side:bottom;font-size:.8rem;color:var(--muted);padding:.5rem;text-align:center">Information available before any evidence is collected</caption>
+<thead><tr><th scope="col">Requirement usage</th><th scope="col">Candidate and planned case</th><th scope="col">Evidence status</th></tr></thead><tbody>
+<tr><td><code>shortStop</code></td><td><code>candidate</code> and <code>review</code></td><td>No independently observed distance or recorded verdict yet.</td></tr>
+</tbody></table></div>
+<div class="callout pitfall"><div class="callout-label">PITFALL</div><p>A coverage query can find requirements without a linked case. It cannot establish that the method was suitable, the case ran or the evidence supports the claim. An independent report of 41 m would conflict with the assertion. Investigate the discrepancy before accepting the claim.</p></div>
+<span class="section-anchor" id="s4"></span>
+<div class="section-header"><span class="section-num">4</span><h2>Four ways to gather evidence</h2></div>
+<p>The <a href="https://www.omg.org/spec/SysML/2.0/Language/PDF#page=537"><code>VerificationCases</code> library</a> defines <code>VerificationMethod</code> metadata with a <code>kind</code> attribute that takes one or more <code>VerificationMethodKind</code> values. The four examples below use one method each. The annotation tells us which method is intended. The body describes what the model does with the evidence.</p>
+<h3>Test a simulated input and read its output</h3>
+<p>Suppose a controlled input profile has already been applied to a virtual pedal. A test harness recorded the peak force. The case below reads that record. It does not generate the stimulus or run the simulation.</p>
+<figure class="listing" id="example-06">
+<figcaption><a href="#example-06">09-EN-06.sysml</a></figcaption>
+<pre tabindex="0"><code>package PedalTest {
+    private import VerificationCases::*;
+    private import SI::N;
 
-<div class="callout tip"><div class="callout-label">TIP</div><p>Keep individual verification cases focused on a single requirement or a small cluster of related requirements. Use composite cases to orchestrate full test campaigns. This mirrors good practice in both hardware test procedures and software test suites.</p></div>
+    part def VirtualPedal {
+        attribute recordedPeak : ISQ::ForceValue;
+    }
+    requirement forceLimit {
+        subject pedal : VirtualPedal;
+        in measured : ISQ::ForceValue;
+        require constraint {
+            measured == pedal.recordedPeak and
+            measured &gt;= 0[N] and measured &lt;= 500[N]
+        }
+    }
+    verification def CheckPeak {
+        @VerificationMethod { kind = VerificationMethodKind::test; }
+        subject sut : VirtualPedal;
+        objective {
+            verify forceLimit {
+                subject pedal = sut;
+                in :&gt;&gt; measured = readPeak.peak;
+            }
+        }
+        action readPeak[1] {
+            in part sourcePedal : VirtualPedal = sut;
+            out peak : ISQ::ForceValue = sourcePedal.recordedPeak;
+        }
+        return verdict : VerdictKind =
+            PassIf(forceLimit(pedal = sut, measured = readPeak.peak));
+    }
+}</code></pre>
+</figure>
+<p><code>readPeak</code> supplies the additional parameter <code>measured</code>. The check requires agreement with the recorded peak and a value from 0 N to 500 N inclusive. A peak of 501 N fails even if the pedal travel looks normal. The reading comes from the same record, so equality checks data transfer only.</p>
+<h3>Analyse a predicted temperature</h3>
+<p>Use the calculation pattern from Module 7. This toy estimate adds a temperature rise to a fixed ambient temperature. All numbers in this calculation use kelvin by convention. A plain <code>Real</code> carries no unit check.</p>
+<figure class="listing" id="example-07">
+<figcaption><a href="#example-07">09-EN-07.sysml</a></figcaption>
+<pre tabindex="0"><code>package ThermalAnalysis {
+    private import VerificationCases::*;
+    private import ScalarValues::Real;
 
-<!-- ═══════════ Section 2 ═══════════ -->
-<span class="section-anchor" id="s2"></span><div class="section-header"><span class="section-num">2</span><h2>Test Objectives &amp; Subjects</h2></div>
-<p>The <code>objective</code> and <code>subject</code> are the two structural pillars of every verification case. Together they answer: <em>what are we testing?</em> (subject) and <em>what must we prove?</em> (objective).</p>
+    part def Enclosure {
+        attribute riseK : Real;
+    }
+    calc def PredictedPeakK {
+        in riseK : Real;
+        return peakK : Real = 328.15 + riseK;
+    }
+    requirement thermalLimit {
+        subject box : Enclosure;
+        require constraint { PredictedPeakK(box.riseK) &lt;= 358.15 }
+    }
+    verification def CheckPrediction {
+        @VerificationMethod { kind = VerificationMethodKind::analyze; }
+        subject sut : Enclosure;
+        objective { verify thermalLimit; }
+        return verdict : VerdictKind = PassIf(thermalLimit(box = sut));
+    }
+}</code></pre>
+</figure>
+<p>At an ambient temperature of 328.15 K and an assumed rise of 25 K, the prediction is 353.15 K. Compared with the 358.15 K ceiling, the predicted margin is 5 K. The conclusion concerns the prediction. A reviewer still needs to know how the rise was estimated and whether the model applies to this enclosure.</p>
+<h3>Inspect a label</h3>
+<figure class="listing" id="example-08">
+<figcaption><a href="#example-08">09-EN-08.sysml</a></figcaption>
+<pre tabindex="0"><code>package PanelInspection {
+    private import VerificationCases::*;
+    private import ScalarValues::*;
 
-<h3>The objective block</h3>
-<p>An <code>objective</code> is a requirement usage nested inside the verification case. It can contain one or more <code>verify requirement</code> references and additional constraints. The objective gives tools a machine-readable declaration of the test&#8217;s purpose:</p>
-<pre class="lined"><code><table>
-<tr><td class="ln" select="none">1</td><td class="lc"><span class="kw">verification</span> <span class="kw">def</span> BrakeResponseTest {</td></tr>
-<tr><td class="ln" select="none">2</td><td class="lc">    <span class="kw">subject</span> sut : BrakingSubsystem;</td></tr>
-<tr><td class="ln" select="none">3</td><td class="lc"></td></tr>
-<tr><td class="ln" select="none">4</td><td class="lc">    <span class="kw">objective</span> {</td></tr>
-<tr><td class="ln" select="none">5</td><td class="lc">        <span class="kw">verify</span> <span class="kw">requirement</span> : BrakeStoppingDistanceReq;</td></tr>
-<tr><td class="ln" select="none">6</td><td class="lc">        <span class="kw">verify</span> <span class="kw">requirement</span> : BrakeResponseTimeReq;</td></tr>
-<tr><td class="ln" select="none">7</td><td class="lc">        <span class="kw">require</span> <span class="kw">constraint</span> {</td></tr>
-<tr><td class="ln" select="none">8</td><td class="lc">            <span class="kw">doc</span> <span class="cm">/* Both requirements must pass simultaneously */</span></td></tr>
-<tr><td class="ln" select="none">9</td><td class="lc">        }</td></tr>
-<tr><td class="ln" select="none">10</td><td class="lc">    }</td></tr>
-<tr><td class="ln" select="none">11</td><td class="lc">}</td></tr>
-</table></code></pre>
+    part def Panel {
+        attribute hasLabel : Boolean;
+        attribute labelLanguage : String;
+    }
+    requirement englishLabel {
+        subject panel : Panel;
+        require constraint { panel.hasLabel and panel.labelLanguage == "EN" }
+    }
+    verification def InspectLabel {
+        @VerificationMethod { kind = VerificationMethodKind::inspect; }
+        subject sut : Panel;
+        objective { verify englishLabel; }
+        return verdict : VerdictKind = PassIf(englishLabel(panel = sut));
+    }
+}</code></pre>
+</figure>
+<p>The inspector records whether the label is present and its language code. When the label is absent, use an empty code. A panel with an English label meets these two checks. Readability and correctness of the wording would need further criteria.</p>
+<h3>Demonstrate a visible alert</h3>
+<p>An observer watches a scripted replay in which an alert should appear. Separate a negative observation from an observation that was never made. The following policy uses all four library verdicts.</p>
+<figure class="listing" id="example-09">
+<figcaption><a href="#example-09">09-EN-09.sysml</a></figcaption>
+<pre tabindex="0"><code>package AlertDemonstration {
+    private import VerificationCases::*;
+    private import ScalarValues::Boolean;
 
-<h3>Subject binding</h3>
-<p>The <code>subject</code> keyword declares the system under test (SUT). It is a directed feature &#8212; an <code>in</code> parameter that refers to the element being verified. When the verification case is instantiated, the subject is bound to a concrete part usage:</p>
-<pre class="lined"><code><table>
-<tr><td class="ln" select="none">1</td><td class="lc"><span class="kw">part</span> vehicle : Vehicle {</td></tr>
-<tr><td class="ln" select="none">2</td><td class="lc">    <span class="kw">part</span> brakes : BrakingSubsystem;</td></tr>
-<tr><td class="ln" select="none">3</td><td class="lc">}</td></tr>
-<tr><td class="ln" select="none">4</td><td class="lc"></td></tr>
-<tr><td class="ln" select="none">5</td><td class="lc"><span class="cm">// Instantiate a verification case, binding subject to a real part</span></td></tr>
-<tr><td class="ln" select="none">6</td><td class="lc"><span class="kw">verification</span> brakeTest : BrakeResponseTest {</td></tr>
-<tr><td class="ln" select="none">7</td><td class="lc">    <span class="kw">subject</span> = vehicle.brakes;</td></tr>
-<tr><td class="ln" select="none">8</td><td class="lc">}</td></tr>
-</table></code></pre>
+    part def Replay {
+        attribute ranOK : Boolean;
+        attribute observed : Boolean;
+        attribute alertVisible : Boolean;
+    }
+    requirement showAlert {
+        subject record : Replay;
+        require constraint { record.alertVisible }
+    }
+    verification def AlertDemo {
+        @VerificationMethod { kind = VerificationMethodKind::demo; }
+        subject sut : Replay;
+        objective { verify showAlert; }
+        return verdict : VerdictKind =
+            if not sut.ranOK ? VerdictKind::error
+            else if not sut.observed ? VerdictKind::inconclusive
+            else PassIf(showAlert(record = sut));
+    }
+}</code></pre>
+</figure>
+<div class="table-wrap" tabindex="0"><table>
+<caption style="caption-side:bottom;font-size:.8rem;color:var(--muted);padding:.5rem;text-align:center">Decision order for the demonstration</caption>
+<thead><tr><th scope="col">First matching condition</th><th scope="col">Verdict</th><th scope="col">Meaning in this example</th></tr></thead><tbody>
+<tr><td><code>ranOK</code> is false</td><td><code>error</code></td><td>The demonstration procedure failed.</td></tr>
+<tr><td><code>observed</code> is false</td><td><code>inconclusive</code></td><td>The replay ran, but no usable observation is available.</td></tr>
+<tr><td><code>alertVisible</code> is true</td><td><code>pass</code></td><td>The observer saw the alert.</td></tr>
+<tr><td>Otherwise</td><td><code>fail</code></td><td>The observer confirmed that the alert was absent.</td></tr>
+</tbody></table></div>
+<div class="callout tip"><div class="callout-label">TIP</div><p>In this fixed record format, <code>alertVisible</code> still has a Boolean value when observation is missing. The first two branches ensure that this placeholder does not decide the verdict. For the method annotation, supply an enumeration value such as <code>VerificationMethodKind::demo</code>.</p></div>
+<span class="section-anchor" id="s5"></span>
+<div class="section-header"><span class="section-num">5</span><h2>Plan verification and validation with the V-model</h2></div>
+<p>Use the V-model here as a planning aid. On the left, identify user needs, system requirements and the responsibilities of individual parts. At each level, agree how to obtain evidence. On the right, review the evidence from parts, integrated assemblies and the system in context. Teams can revisit either side as a design evolves.</p>
+<h3>Match each check to its own subject</h3>
+<p>A replay station includes a display. The component check asks whether the display has a label. The system check asks whether an alert is visible during the specified replay. A labelled display alone cannot establish that the integrated station delivers the alert.</p>
+<figure class="listing" id="example-10">
+<figcaption><a href="#example-10">09-EN-10.sysml</a></figcaption>
+<pre tabindex="0"><code>package ReviewLevels {
+    private import VerificationCases::*;
+    private import ScalarValues::Boolean;
 
-<div class="callout note"><div class="callout-label">NOTE</div><p>The <code>subject</code> in a verification case is the same concept used in <code>requirement def</code> (Module 5). This parallel is intentional: the requirement states what a subject must satisfy, and the verification case tests whether that same subject actually does. Tooling traces this binding automatically.</p></div>
+    part def Display {
+        attribute labelPresent : Boolean;
+    }
+    part def ReplayStation {
+        part screen : Display;
+        attribute alertVisible : Boolean;
+    }
+    requirement labelledScreen {
+        subject panel : Display;
+        require constraint { panel.labelPresent }
+    }
+    requirement visibleAlert {
+        subject station : ReplayStation;
+        require constraint { station.alertVisible }
+    }
+    verification def CheckScreen {
+        subject sut : Display;
+        objective { verify labelledScreen; }
+        return verdict : VerdictKind = PassIf(labelledScreen(panel = sut));
+    }
+    verification def CheckStation {
+        subject sut : ReplayStation;
+        objective { verify visibleAlert; }
+        return verdict : VerdictKind = PassIf(visibleAlert(station = sut));
+    }
+    part prototype : ReplayStation[1];
+    verification unitCheck : CheckScreen[1] { subject sut = prototype.screen; }
+    verification systemCheck : CheckStation[1] { subject sut = prototype; }
+}</code></pre>
+</figure>
+<p>Compare <code>prototype.screen</code> with <code>prototype</code>. The component and system requirements have different subjects and different predicates. Making one a subtype of the other would incorrectly suggest that one is a more specific version of the same obligation. In an integration review, also trace the alert event across the interface to the display.</p>
+<h3>Return to the operator’s task</h3>
+<p>Suppose the operator needs to recognise which replay event requires attention. Agree a representative task and an acceptance criterion with intended users. Observe whether they identify the correct event without prompting and record any misunderstandings. A visible but ambiguous icon could pass the system check while the users still select the wrong event.</p>
+<div class="callout note"><div class="callout-label">NOTE</div><p>That study would supply validation evidence. The package above models only the two verification checks. A credible validation record would identify users, context, criteria, observations and the decision reached. It can inform revisions while the requirements are still being developed.</p></div>
+<span class="section-anchor" id="s6"></span>
+<div class="section-header"><span class="section-num">6</span><h2>Worked example of a braking replay review</h2></div>
+<p>Use one synthetic record as the subject for a small campaign. It contains a distance from a controlled replay, two timestamps measured in milliseconds on the same clock, a force limit copied from the scenario file, and the outcome of an observed alert demonstration. Those inputs are supplied to the model. No real vehicle operation is involved.</p>
+<p>Look for three things in <code>Campaign</code>. Every child is bound to <code>runRecord</code>. Each succession names its own source and target. The return expression sets a priority among possible outcomes. The standard defines the verdict values, while this example supplies the priority rule.</p>
+<figure class="listing" id="example-11">
+<figcaption><a href="#example-11">09-EN-11.sysml</a></figcaption>
+<pre tabindex="0"><code>package BrakingReplayReview {
+    private import VerificationCases::*;
+    private import ScalarValues::*;
+    private import SI::m;
+    private import SI::N;
 
-<!-- ═══════════ Section 3 ═══════════ -->
-<span class="section-anchor" id="s3"></span><div class="section-header"><span class="section-num">3</span><h2>Linking to Requirements</h2></div>
-<p>The <code>verify requirement</code> relationship is the backbone of V&amp;V traceability in SysML v2. It creates a formal, tool-traversable link between a verification case and one or more requirements.</p>
+    part def Replay {
+        attribute distance : ISQ::LengthValue;
+        attribute requestMs : Integer;
+        attribute responseMs : Integer;
+        attribute declaredLimit : ISQ::ForceValue;
+        attribute ranOK : Boolean;
+        attribute observed : Boolean;
+        attribute alertVisible : Boolean;
+    }
 
-<h3>verify vs. satisfy</h3>
-<p>SysML v2 distinguishes two relationships between design elements and requirements:</p>
-<ul>
-  <li><strong><code>assert satisfy requirement</code></strong> &mdash; declares that a design element (a part, action, or constraint) meets a requirement by construction. This is a design-time assertion.</li>
-  <li><strong><code>verify requirement</code></strong> &mdash; declares that a verification case demonstrates whether the requirement is met through testing, analysis, or inspection. This is a V&amp;V-time assertion.</li>
-</ul>
-<pre class="lined"><code><table>
-<tr><td class="ln" select="none">1</td><td class="lc"><span class="kw">requirement</span> <span class="kw">def</span> StoppingDistance {</td></tr>
-<tr><td class="ln" select="none">2</td><td class="lc">    <span class="kw">doc</span> <span class="cm">/* The vehicle shall stop within 40m from 100 km/h */</span></td></tr>
-<tr><td class="ln" select="none">3</td><td class="lc">    <span class="kw">subject</span> vehicle : Vehicle;</td></tr>
-<tr><td class="ln" select="none">4</td><td class="lc">    <span class="kw">require</span> <span class="kw">constraint</span> {</td></tr>
-<tr><td class="ln" select="none">5</td><td class="lc">        vehicle.stoppingDistance &lt;= <span class="nu">40</span>[m]</td></tr>
-<tr><td class="ln" select="none">6</td><td class="lc">    }</td></tr>
-<tr><td class="ln" select="none">7</td><td class="lc">}</td></tr>
-<tr><td class="ln" select="none">8</td><td class="lc"></td></tr>
-<tr><td class="ln" select="none">9</td><td class="lc"><span class="cm">// Design satisfies the requirement</span></td></tr>
-<tr><td class="ln" select="none">10</td><td class="lc"><span class="kw">part</span> <span class="kw">def</span> BrakingSubsystem {</td></tr>
-<tr><td class="ln" select="none">11</td><td class="lc">    <span class="kw">assert</span> <span class="kw">satisfy</span> <span class="kw">requirement</span> : StoppingDistance;</td></tr>
-<tr><td class="ln" select="none">12</td><td class="lc">}</td></tr>
-<tr><td class="ln" select="none">13</td><td class="lc"></td></tr>
-<tr><td class="ln" select="none">14</td><td class="lc"><span class="cm">// Verification case verifies the requirement</span></td></tr>
-<tr><td class="ln" select="none">15</td><td class="lc"><span class="kw">verification</span> <span class="kw">def</span> BrakeStopTest {</td></tr>
-<tr><td class="ln" select="none">16</td><td class="lc">    <span class="kw">subject</span> sut : BrakingSubsystem;</td></tr>
-<tr><td class="ln" select="none">17</td><td class="lc">    <span class="kw">objective</span> {</td></tr>
-<tr><td class="ln" select="none">18</td><td class="lc">        <span class="kw">verify</span> <span class="kw">requirement</span> : StoppingDistance;</td></tr>
-<tr><td class="ln" select="none">19</td><td class="lc">    }</td></tr>
-<tr><td class="ln" select="none">20</td><td class="lc">}</td></tr>
-</table></code></pre>
+    requirement shortStop {
+        subject record : Replay;
+        require constraint {
+            record.distance &gt;= 0[m] and record.distance &lt;= 40[m]
+        }
+    }
+    requirement promptResponse {
+        subject record : Replay;
+        require constraint {
+            record.responseMs &gt;= record.requestMs and
+            record.responseMs - record.requestMs &lt;= 150
+        }
+    }
+    requirement correctLimit {
+        subject record : Replay;
+        require constraint { record.declaredLimit == 500[N] }
+    }
+    requirement showAlert {
+        subject record : Replay;
+        require constraint { record.alertVisible }
+    }
 
-<h3>Traceability matrices</h3>
-<p>Because <code>verify requirement</code> is a first-class model element (not a comment or tag), tools can automatically generate <strong>requirements traceability matrices</strong> (RTMs). Every requirement is linked to zero or more verification cases, and every verification case declares which requirements it covers. Gaps in coverage &#8212; requirements with no verification case &#8212; are detectable by model queries.</p>
+    verification def DistanceTest {
+        @VerificationMethod { kind = VerificationMethodKind::test; }
+        subject sut : Replay;
+        objective { verify shortStop; }
+        return verdict : VerdictKind = PassIf(shortStop(record = sut));
+    }
+    verification def TimingAnalysis {
+        @VerificationMethod { kind = VerificationMethodKind::analyze; }
+        subject sut : Replay;
+        objective { verify promptResponse; }
+        return verdict : VerdictKind = PassIf(promptResponse(record = sut));
+    }
+    verification def LimitInspection {
+        @VerificationMethod { kind = VerificationMethodKind::inspect; }
+        subject sut : Replay;
+        objective { verify correctLimit; }
+        return verdict : VerdictKind = PassIf(correctLimit(record = sut));
+    }
+    verification def AlertDemo {
+        @VerificationMethod { kind = VerificationMethodKind::demo; }
+        subject sut : Replay;
+        objective { verify showAlert; }
+        return verdict : VerdictKind =
+            if not sut.ranOK ? VerdictKind::error
+            else if not sut.observed ? VerdictKind::inconclusive
+            else PassIf(showAlert(record = sut));
+    }
 
-<div class="callout pitfall"><div class="callout-label">PITFALL</div><p>Do not confuse <code>satisfy</code> and <code>verify</code>. A design element <em>satisfies</em> a requirement; a test case <em>verifies</em> it. Mixing these up will corrupt your traceability matrix and mislead automated coverage reports.</p></div>
+    verification def Campaign {
+        subject runRecord : Replay;
+        objective {
+            verify shortStop;
+            verify promptResponse;
+            verify correctLimit;
+            verify showAlert;
+        }
+        verification limits : LimitInspection[1] { subject sut = runRecord; }
+        verification timing : TimingAnalysis[1] { subject sut = runRecord; }
+        verification distance : DistanceTest[1] { subject sut = runRecord; }
+        verification alert : AlertDemo[1] { subject sut = runRecord; }
+        first limits then timing;
+        first timing then distance;
+        first distance then alert;
 
-<!-- ═══════════ Section 4 ═══════════ -->
-<span class="section-anchor" id="s4"></span><div class="section-header"><span class="section-num">4</span><h2>Verification Methods</h2></div>
-<p>Systems engineering traditionally recognises four verification methods: <strong>Test</strong>, <strong>Analysis</strong>, <strong>Inspection</strong>, and <strong>Demonstration</strong> (TAID). SysML v2 does not prescribe special keywords for each method, but the language provides natural patterns for modelling all four.</p>
+        return verdict : VerdictKind =
+            if alert.verdict == VerdictKind::error ? VerdictKind::error
+            else if limits.verdict == VerdictKind::fail or
+                    timing.verdict == VerdictKind::fail or
+                    distance.verdict == VerdictKind::fail
+                ? VerdictKind::fail
+            else alert.verdict;
+    }
 
-<h3>Test</h3>
-<p>A test involves exercising the SUT with controlled inputs and measuring outputs. This is the most common verification case pattern &#8212; the examples throughout this module are test cases:</p>
-<pre class="lined"><code><table>
-<tr><td class="ln" select="none">1</td><td class="lc"><span class="kw">verification</span> <span class="kw">def</span> PedalForceTest {</td></tr>
-<tr><td class="ln" select="none">2</td><td class="lc">    <span class="kw">subject</span> sut : BrakePedal;</td></tr>
-<tr><td class="ln" select="none">3</td><td class="lc">    <span class="kw">objective</span> { <span class="kw">verify</span> <span class="kw">requirement</span> : MaxPedalForceReq; }</td></tr>
-<tr><td class="ln" select="none">4</td><td class="lc"></td></tr>
-<tr><td class="ln" select="none">5</td><td class="lc">    <span class="kw">action</span> applyForce : ApplyPedalForce { <span class="kw">in</span> force = <span class="nu">500</span>[N]; }</td></tr>
-<tr><td class="ln" select="none">6</td><td class="lc">    <span class="kw">action</span> readDisplacement : MeasureDisplacement { <span class="kw">out</span> travel : <span class="ty">Real</span>; }</td></tr>
-<tr><td class="ln" select="none">7</td><td class="lc">    <span class="kw">first</span> applyForce <span class="kw">then</span> readDisplacement;</td></tr>
-<tr><td class="ln" select="none">8</td><td class="lc"></td></tr>
-<tr><td class="ln" select="none">9</td><td class="lc">    <span class="kw">return</span> verdict : VerdictKind =</td></tr>
-<tr><td class="ln" select="none">10</td><td class="lc">        <span class="kw">if</span> readDisplacement.travel &gt;= <span class="nu">10</span>[mm]</td></tr>
-<tr><td class="ln" select="none">11</td><td class="lc">            ? VerdictKind::pass <span class="kw">else</span> VerdictKind::fail;</td></tr>
-<tr><td class="ln" select="none">12</td><td class="lc">}</td></tr>
-</table></code></pre>
+    part example : Replay[1] {
+        attribute redefines distance = 39.5[m];
+        attribute redefines requestMs = 1200;
+        attribute redefines responseMs = 1360;
+        attribute redefines declaredLimit = 500[N];
+        attribute redefines ranOK = true;
+        attribute redefines observed = true;
+        attribute redefines alertVisible = true;
+    }
+    verification review : Campaign[1] { subject runRecord = example; }
+}</code></pre>
+</figure>
+<h3>Trace the supplied record</h3>
+<div class="table-wrap" tabindex="0"><table>
+<caption style="caption-side:bottom;font-size:.8rem;color:var(--muted);padding:.5rem;text-align:center">Expected results for the record named <code>example</code></caption>
+<thead><tr><th scope="col">Check in execution order</th><th scope="col">Evidence and calculation</th><th scope="col">Verdict</th></tr></thead><tbody>
+<tr><td><code>limits</code></td><td>The declared limit is 500 N, as specified in the scenario.</td><td><code>pass</code></td></tr>
+<tr><td><code>timing</code></td><td>1360 − 1200 = 160 ms, exceeding 150 ms by 10 ms.</td><td><code>fail</code></td></tr>
+<tr><td><code>distance</code></td><td>39.5 m lies between 0 m and 40 m.</td><td><code>pass</code></td></tr>
+<tr><td><code>alert</code></td><td>The demonstration ran, an observation exists and the alert was visible.</td><td><code>pass</code></td></tr>
+</tbody></table></div>
+<p>The combined verdict is <strong><code>fail</code></strong>. The model continues after the timing failure, so we retain the other results. Only the alert case can report <code>error</code> here. That outcome takes priority. Otherwise, any definite failure in the first three checks determines the result. If all three pass, the campaign returns the alert verdict unchanged.</p>
+<p>To isolate the boundary, change only <code>responseMs</code> to 1350. The difference becomes 150 ms, so timing now passes and the campaign passes. If <code>observed</code> is then false, the combined verdict becomes <code>inconclusive</code>. Keep the record version with each reported result.</p>
+<div class="callout pitfall"><div class="callout-label">PITFALL</div><p>The inspection establishes the value written in the scenario file. It supplies no evidence of actual peak force. Similarly, a visible alert in one replay establishes neither behaviour at every possible threshold nor operator understanding.</p></div>
+<span class="section-anchor" id="s7"></span>
+<div class="section-header"><span class="section-num">7</span><h2>Module summary</h2></div>
+<div class="table-wrap" tabindex="0"><table>
+<caption style="caption-side:bottom;font-size:.8rem;color:var(--muted);padding:.5rem;text-align:center">Review a claim from requirement to evidence</caption>
+<thead><tr><th scope="col">Review question</th><th scope="col">Model element</th><th scope="col">What to check</th></tr></thead><tbody>
+<tr><td>Which requirement?</td><td><code>objective</code> and <code>verify</code></td><td>Identify the actual requirement usage, conditions and version.</td></tr>
+<tr><td>Which configuration?</td><td><code>subject</code></td><td>Trace the binding from case definition to usage and record.</td></tr>
+<tr><td>Which design claim?</td><td><code>satisfy</code></td><td>Identify the assertion and request independent evidence.</td></tr>
+<tr><td>Which method?</td><td><code>VerificationMethod</code></td><td>Match test, analysis, inspection or demonstration to the evidence required.</td></tr>
+<tr><td>What conclusion?</td><td><code>VerdictKind</code></td><td>Check the decision rule, boundaries and missing observations.</td></tr>
+<tr><td>Does the product meet the need?</td><td>Validation evidence</td><td>Review the intended task with representative users in context.</td></tr>
+</tbody></table></div>
+<p>A useful verification report lets another reviewer reconstruct the decision from the named requirement, configuration, procedure and evidence. A validation report also explains how the observations relate to the user’s original need.</p>
+<p>Continue with the <a href="../mbse/MBSE_Module12_Future_EN.html#lab">evidence review</a> or use <a href="../mde/module_05_EN.html">Epsilon to check a model</a>.</p>
+<span class="section-anchor" id="practice"></span>
+<section class="workshop" aria-labelledby="case-title">
+<div class="series">Locker model · Practice 9</div>
+<h2 id="case-title">Can we sign off the timing claim?</h2>
+<p>Return to <a href="SysMLv2_Module5_Requirements_EN.html#practice">R-TIME</a>. Compare a complete batch against the threshold of 95 timely directions out of 100. In this review we return an inconclusive verdict when the counts are outside the agreed assumptions. We also check the origin of the counts separately.</p>
+<figure class="listing" id="example-12">
+<figcaption><a href="#example-12">09-EN-12.sysml</a></figcaption>
+<pre tabindex="0"><code>package TimingEvidence {
+    private import ScalarValues::*;
+    private import VerificationCases::*;
 
-<h3>Analysis</h3>
-<p>Analysis uses calculation or simulation rather than physical testing. In SysML v2 you can model this by embedding an <code>analysis</code> (from Module 7) inside a verification case:</p>
-<pre class="lined"><code><table>
-<tr><td class="ln" select="none">1</td><td class="lc"><span class="kw">verification</span> <span class="kw">def</span> ThermalAnalysisVerification {</td></tr>
-<tr><td class="ln" select="none">2</td><td class="lc">    <span class="kw">subject</span> sut : ElectronicEnclosure;</td></tr>
-<tr><td class="ln" select="none">3</td><td class="lc">    <span class="kw">objective</span> { <span class="kw">verify</span> <span class="kw">requirement</span> : MaxOperatingTempReq; }</td></tr>
-<tr><td class="ln" select="none">4</td><td class="lc"></td></tr>
-<tr><td class="ln" select="none">5</td><td class="lc">    <span class="kw">action</span> runAnalysis : ThermalAnalysisCase {</td></tr>
-<tr><td class="ln" select="none">6</td><td class="lc">        <span class="kw">in</span>  ambientTemp = <span class="nu">328.15</span>[K];  <span class="cm">// 55 &#176;C</span></td></tr>
-<tr><td class="ln" select="none">7</td><td class="lc">        <span class="kw">out</span> peakTemp : <span class="ty">Real</span>;</td></tr>
-<tr><td class="ln" select="none">8</td><td class="lc">    }</td></tr>
-<tr><td class="ln" select="none">9</td><td class="lc"></td></tr>
-<tr><td class="ln" select="none">10</td><td class="lc">    <span class="kw">return</span> verdict : VerdictKind =</td></tr>
-<tr><td class="ln" select="none">11</td><td class="lc">        <span class="kw">if</span> runAnalysis.peakTemp &lt;= <span class="nu">358.15</span>[K]  <span class="cm">// 85 &#176;C</span></td></tr>
-<tr><td class="ln" select="none">12</td><td class="lc">            ? VerdictKind::pass <span class="kw">else</span> VerdictKind::fail;</td></tr>
-<tr><td class="ln" select="none">13</td><td class="lc">}</td></tr>
-</table></code></pre>
-
-<h3>Inspection</h3>
-<p>Inspection verifies a requirement by examining the design artefact itself &#8212; reviewing drawings, checking part numbers, or confirming labelling. In SysML v2, an inspection case typically has no stimulus action; it queries attributes directly:</p>
-<pre class="lined"><code><table>
-<tr><td class="ln" select="none">1</td><td class="lc"><span class="kw">verification</span> <span class="kw">def</span> LabelInspection {</td></tr>
-<tr><td class="ln" select="none">2</td><td class="lc">    <span class="kw">subject</span> sut : ControlPanel;</td></tr>
-<tr><td class="ln" select="none">3</td><td class="lc">    <span class="kw">objective</span> { <span class="kw">verify</span> <span class="kw">requirement</span> : LabellingStandardReq; }</td></tr>
-<tr><td class="ln" select="none">4</td><td class="lc"></td></tr>
-<tr><td class="ln" select="none">5</td><td class="lc">    <span class="kw">return</span> verdict : VerdictKind =</td></tr>
-<tr><td class="ln" select="none">6</td><td class="lc">        <span class="kw">if</span> sut.hasLabel <span class="kw">and</span> sut.labelLanguage == <span class="st">&quot;EN&quot;</span></td></tr>
-<tr><td class="ln" select="none">7</td><td class="lc">            ? VerdictKind::pass <span class="kw">else</span> VerdictKind::fail;</td></tr>
-<tr><td class="ln" select="none">8</td><td class="lc">}</td></tr>
-</table></code></pre>
-
-<h3>Demonstration</h3>
-<p>Demonstration verifies by operating the system under realistic conditions and observing its behaviour. The verification case body sequences real-world scenario actions rather than isolated stimulus-response pairs:</p>
-<pre class="lined"><code><table>
-<tr><td class="ln" select="none">1</td><td class="lc"><span class="kw">verification</span> <span class="kw">def</span> EmergencyStopDemo {</td></tr>
-<tr><td class="ln" select="none">2</td><td class="lc">    <span class="kw">subject</span> sut : Vehicle;</td></tr>
-<tr><td class="ln" select="none">3</td><td class="lc">    <span class="kw">objective</span> { <span class="kw">verify</span> <span class="kw">requirement</span> : EmergencyStopReq; }</td></tr>
-<tr><td class="ln" select="none">4</td><td class="lc"></td></tr>
-<tr><td class="ln" select="none">5</td><td class="lc">    <span class="kw">action</span> driveAtSpeed  : DriveVehicle { <span class="kw">in</span> speed = <span class="nu">60</span>[km/h]; }</td></tr>
-<tr><td class="ln" select="none">6</td><td class="lc">    <span class="kw">action</span> triggerEStop  : ActivateEmergencyBrake;</td></tr>
-<tr><td class="ln" select="none">7</td><td class="lc">    <span class="kw">action</span> observeResult : RecordStopBehaviour {</td></tr>
-<tr><td class="ln" select="none">8</td><td class="lc">        <span class="kw">out</span> stoppedSafely : <span class="ty">Boolean</span>;</td></tr>
-<tr><td class="ln" select="none">9</td><td class="lc">    }</td></tr>
-<tr><td class="ln" select="none">10</td><td class="lc"></td></tr>
-<tr><td class="ln" select="none">11</td><td class="lc">    <span class="kw">first</span> driveAtSpeed; <span class="kw">then</span> triggerEStop; <span class="kw">then</span> observeResult;</td></tr>
-<tr><td class="ln" select="none">12</td><td class="lc"></td></tr>
-<tr><td class="ln" select="none">13</td><td class="lc">    <span class="kw">return</span> verdict : VerdictKind =</td></tr>
-<tr><td class="ln" select="none">14</td><td class="lc">        <span class="kw">if</span> observeResult.stoppedSafely</td></tr>
-<tr><td class="ln" select="none">15</td><td class="lc">            ? VerdictKind::pass <span class="kw">else</span> VerdictKind::fail;</td></tr>
-<tr><td class="ln" select="none">16</td><td class="lc">}</td></tr>
-</table></code></pre>
-
-<div class="callout tip"><div class="callout-label">TIP</div><p>You can use metadata (Module 8) to tag each verification case with its method type &#8212; for example, <code>@VerificationMethod { kind = "test"; }</code>. This enables tooling to filter and report verification coverage by method category.</p></div>
-
-<table><thead><tr><th>Method</th><th>SysML v2 pattern</th><th>When to use</th></tr></thead><tbody>
-<tr><td>Test</td><td>Stimulus actions &#8594; measure actions &#8594; compare verdict</td><td>Performance, functional behaviour, environmental limits</td></tr>
-<tr><td>Analysis</td><td>Embed <code>analysis</code> &#8594; evaluate result against threshold</td><td>Thermal, structural, timing calculations; early design phases</td></tr>
-<tr><td>Inspection</td><td>Query SUT attributes directly &#8594; compare against spec</td><td>Labelling, part numbers, material declarations</td></tr>
-<tr><td>Demonstration</td><td>Realistic scenario actions &#8594; observe outcome</td><td>Operational scenarios, usability, safety demonstrations</td></tr>
-</tbody><caption style="caption-side:bottom;font-size:.8rem;color:var(--muted);padding:.5rem;text-align:center">Table &mdash; TAID verification methods in SysML v2</caption></table>
-
-<!-- ═══════════ Section 5 ═══════════ -->
-<span class="section-anchor" id="s5"></span><div class="section-header"><span class="section-num">5</span><h2>V-Model Integration</h2></div>
-<p>The <strong>V-model</strong> is the standard systems engineering lifecycle shape. The left side decomposes stakeholder needs into requirements and design; the right side integrates and verifies back upwards. SysML v2&#8217;s verification constructs map directly onto the right side of the V.</p>
-
-<h3>Left side: requirements to design</h3>
-<p>Modules 1&#8211;7 of this series covered the left side of the V:</p>
-<ul>
-  <li><strong>Stakeholder needs</strong> &#8594; <code>requirement def</code> with <code>require constraint</code> (Module 5)</li>
-  <li><strong>System requirements</strong> &#8594; decomposed requirements with <code>subject</code> bindings</li>
-  <li><strong>Architecture</strong> &#8594; <code>part def</code>, <code>port def</code>, <code>connection def</code> (Module 3)</li>
-  <li><strong>Detailed design</strong> &#8594; <code>action def</code>, <code>state def</code>, <code>analysis def</code> (Modules 4, 7)</li>
-</ul>
-<p>Each level is linked to the one above through <code>assert satisfy requirement</code> relationships and specialisation hierarchies.</p>
-
-<h3>Right side: verification to validation</h3>
-<p>The right side mirrors the left. For every level of decomposition, there is a corresponding verification level:</p>
-<ul>
-  <li><strong>Unit verification</strong> &#8594; verification cases targeting individual part attributes or actions</li>
-  <li><strong>Integration verification</strong> &#8594; verification cases targeting assembled subsystems with connected ports</li>
-  <li><strong>System verification</strong> &#8594; verification cases targeting top-level system requirements</li>
-  <li><strong>Validation</strong> &#8594; verification cases with stakeholder-facing objectives (does the system solve the original problem?)</li>
-</ul>
-
-<pre class="lined"><code><table>
-<tr><td class="ln" select="none">1</td><td class="lc"><span class="kw">package</span> VModelTraceability {</td></tr>
-<tr><td class="ln" select="none">2</td><td class="lc">    <span class="cm">// Left side: requirements hierarchy</span></td></tr>
-<tr><td class="ln" select="none">3</td><td class="lc">    <span class="kw">requirement</span> <span class="kw">def</span> StakeholderNeed {</td></tr>
-<tr><td class="ln" select="none">4</td><td class="lc">        <span class="kw">doc</span> <span class="cm">/* Vehicle shall be safe to operate */</span></td></tr>
-<tr><td class="ln" select="none">5</td><td class="lc">    }</td></tr>
-<tr><td class="ln" select="none">6</td><td class="lc">    <span class="kw">requirement</span> <span class="kw">def</span> SystemReq <span class="kw">:&gt;</span> StakeholderNeed {</td></tr>
-<tr><td class="ln" select="none">7</td><td class="lc">        <span class="kw">doc</span> <span class="cm">/* Braking system shall stop within 40m from 100 km/h */</span></td></tr>
-<tr><td class="ln" select="none">8</td><td class="lc">        <span class="kw">subject</span> vehicle : Vehicle;</td></tr>
-<tr><td class="ln" select="none">9</td><td class="lc">    }</td></tr>
-<tr><td class="ln" select="none">10</td><td class="lc">    <span class="kw">requirement</span> <span class="kw">def</span> SubsystemReq <span class="kw">:&gt;</span> SystemReq {</td></tr>
-<tr><td class="ln" select="none">11</td><td class="lc">        <span class="kw">doc</span> <span class="cm">/* Brake caliper shall apply &gt;= 15kN clamping force */</span></td></tr>
-<tr><td class="ln" select="none">12</td><td class="lc">        <span class="kw">subject</span> caliper : BrakeCaliper;</td></tr>
-<tr><td class="ln" select="none">13</td><td class="lc">    }</td></tr>
-<tr><td class="ln" select="none">14</td><td class="lc"></td></tr>
-<tr><td class="ln" select="none">15</td><td class="lc">    <span class="cm">// Right side: verification hierarchy</span></td></tr>
-<tr><td class="ln" select="none">16</td><td class="lc">    <span class="kw">verification</span> <span class="kw">def</span> UnitTest_Caliper {</td></tr>
-<tr><td class="ln" select="none">17</td><td class="lc">        <span class="kw">subject</span> sut : BrakeCaliper;</td></tr>
-<tr><td class="ln" select="none">18</td><td class="lc">        <span class="kw">objective</span> { <span class="kw">verify</span> <span class="kw">requirement</span> : SubsystemReq; }</td></tr>
-<tr><td class="ln" select="none">19</td><td class="lc">    }</td></tr>
-<tr><td class="ln" select="none">20</td><td class="lc">    <span class="kw">verification</span> <span class="kw">def</span> SystemTest_Braking {</td></tr>
-<tr><td class="ln" select="none">21</td><td class="lc">        <span class="kw">subject</span> sut : Vehicle;</td></tr>
-<tr><td class="ln" select="none">22</td><td class="lc">        <span class="kw">objective</span> { <span class="kw">verify</span> <span class="kw">requirement</span> : SystemReq; }</td></tr>
-<tr><td class="ln" select="none">23</td><td class="lc">    }</td></tr>
-<tr><td class="ln" select="none">24</td><td class="lc">    <span class="kw">verification</span> <span class="kw">def</span> Validation_Safety {</td></tr>
-<tr><td class="ln" select="none">25</td><td class="lc">        <span class="kw">subject</span> sut : Vehicle;</td></tr>
-<tr><td class="ln" select="none">26</td><td class="lc">        <span class="kw">objective</span> { <span class="kw">verify</span> <span class="kw">requirement</span> : StakeholderNeed; }</td></tr>
-<tr><td class="ln" select="none">27</td><td class="lc">    }</td></tr>
-<tr><td class="ln" select="none">28</td><td class="lc">}</td></tr>
-</table></code></pre>
-<p class="caption">A requirements hierarchy (left V) mirrored by a verification hierarchy (right V), with traceability at each level.</p>
-
-<div class="callout analogy"><div class="callout-label">ANALOGY</div><p>Think of the V-model as a book: the left side writes chapters (requirements and design), and the right side proofreads them (verification). Validation is the reader&#8217;s review at the end &#8212; does the whole book tell the story the author intended?</p></div>
-
-<!-- ═══════════ Section 6 ═══════════ -->
-<span class="section-anchor" id="s6"></span><div class="section-header"><span class="section-num">6</span><h2>Complete Worked Example</h2></div>
-<p>This example models a complete verification campaign for an automotive braking system. It references requirements from Module 5, structural parts from Module 3, and behavioural actions from Module 4. The package demonstrates all core V&amp;V patterns: verification case definitions, subject binding, objective declaration, verdict evaluation, multiple verification methods, and V-model traceability.</p>
-
-<pre class="lined"><code><table>
-<tr><td class="ln" select="none">1</td><td class="lc"><span class="kw">package</span> BrakingVerification {</td></tr>
-<tr><td class="ln" select="none">2</td><td class="lc">    <span class="kw">private</span> <span class="kw">import</span> ISQ::*;</td></tr>
-<tr><td class="ln" select="none">3</td><td class="lc">    <span class="kw">private</span> <span class="kw">import</span> SI::*;</td></tr>
-<tr><td class="ln" select="none">4</td><td class="lc">    <span class="kw">private</span> <span class="kw">import</span> <span class="ty">ScalarValues</span>::*;</td></tr>
-<tr><td class="ln" select="none">5</td><td class="lc">    <span class="kw">private</span> <span class="kw">import</span> VerificationCases::*;</td></tr>
-<tr><td class="ln" select="none">6</td><td class="lc"></td></tr>
-<tr><td class="ln" select="none">7</td><td class="lc">    <span class="cm">// ── Requirements (from Module 5) ────────────────────────</span></td></tr>
-<tr><td class="ln" select="none">8</td><td class="lc">    <span class="kw">requirement</span> <span class="kw">def</span> StoppingDistanceReq {</td></tr>
-<tr><td class="ln" select="none">9</td><td class="lc">        <span class="kw">doc</span> <span class="cm">/* The vehicle shall stop within 40 m from 100 km/h</span></td></tr>
-<tr><td class="ln" select="none">10</td><td class="lc">              on dry pavement (friction coefficient &gt;= <span class="nu">0.7</span>). */</td></tr>
-<tr><td class="ln" select="none">11</td><td class="lc">        <span class="kw">subject</span> vehicle : Vehicle;</td></tr>
-<tr><td class="ln" select="none">12</td><td class="lc">        <span class="kw">require</span> <span class="kw">constraint</span> {</td></tr>
-<tr><td class="ln" select="none">13</td><td class="lc">            vehicle.stoppingDistance &lt;= <span class="nu">40</span>[m]</td></tr>
-<tr><td class="ln" select="none">14</td><td class="lc">        }</td></tr>
-<tr><td class="ln" select="none">15</td><td class="lc">    }</td></tr>
-<tr><td class="ln" select="none">16</td><td class="lc"></td></tr>
-<tr><td class="ln" select="none">17</td><td class="lc">    <span class="kw">requirement</span> <span class="kw">def</span> BrakeResponseTimeReq {</td></tr>
-<tr><td class="ln" select="none">18</td><td class="lc">        <span class="kw">doc</span> <span class="cm">/* Brake actuation shall begin within 150 ms</span></td></tr>
-<tr><td class="ln" select="none">19</td><td class="lc">              of pedal input exceeding <span class="nu">50</span> N. */</td></tr>
-<tr><td class="ln" select="none">20</td><td class="lc">        <span class="kw">subject</span> brakes : BrakingSubsystem;</td></tr>
-<tr><td class="ln" select="none">21</td><td class="lc">        <span class="kw">require</span> <span class="kw">constraint</span> {</td></tr>
-<tr><td class="ln" select="none">22</td><td class="lc">            brakes.responseTime &lt;= <span class="nu">0.15</span>[s]</td></tr>
-<tr><td class="ln" select="none">23</td><td class="lc">        }</td></tr>
-<tr><td class="ln" select="none">24</td><td class="lc">    }</td></tr>
-<tr><td class="ln" select="none">25</td><td class="lc"></td></tr>
-<tr><td class="ln" select="none">26</td><td class="lc">    <span class="kw">requirement</span> <span class="kw">def</span> PedalForceReq {</td></tr>
-<tr><td class="ln" select="none">27</td><td class="lc">        <span class="kw">doc</span> <span class="cm">/* Maximum pedal force shall not exceed 500 N. */</span></td></tr>
-<tr><td class="ln" select="none">28</td><td class="lc">        <span class="kw">subject</span> pedal : BrakePedal;</td></tr>
-<tr><td class="ln" select="none">29</td><td class="lc">        <span class="kw">require</span> <span class="kw">constraint</span> {</td></tr>
-<tr><td class="ln" select="none">30</td><td class="lc">            pedal.maxForce &lt;= <span class="nu">500</span>[N]</td></tr>
-<tr><td class="ln" select="none">31</td><td class="lc">        }</td></tr>
-<tr><td class="ln" select="none">32</td><td class="lc">    }</td></tr>
-<tr><td class="ln" select="none">33</td><td class="lc"></td></tr>
-<tr><td class="ln" select="none">34</td><td class="lc">    <span class="kw">requirement</span> <span class="kw">def</span> ABSActivationReq {</td></tr>
-<tr><td class="ln" select="none">35</td><td class="lc">        <span class="kw">doc</span> <span class="cm">/* ABS shall activate when wheel slip exceeds 15%. */</span></td></tr>
-<tr><td class="ln" select="none">36</td><td class="lc">        <span class="kw">subject</span> abs : ABSController;</td></tr>
-<tr><td class="ln" select="none">37</td><td class="lc">        <span class="kw">require</span> <span class="kw">constraint</span> {</td></tr>
-<tr><td class="ln" select="none">38</td><td class="lc">            abs.activationThreshold == <span class="nu">0.15</span></td></tr>
-<tr><td class="ln" select="none">39</td><td class="lc">        }</td></tr>
-<tr><td class="ln" select="none">40</td><td class="lc">    }</td></tr>
-<tr><td class="ln" select="none">41</td><td class="lc"></td></tr>
-<tr><td class="ln" select="none">42</td><td class="lc">    <span class="cm">// ── Verification case 1: Stopping distance (Test) ───────</span></td></tr>
-<tr><td class="ln" select="none">43</td><td class="lc">    <span class="kw">verification</span> <span class="kw">def</span> StoppingDistanceTest {</td></tr>
-<tr><td class="ln" select="none">44</td><td class="lc">        <span class="kw">subject</span> sut : Vehicle;</td></tr>
-<tr><td class="ln" select="none">45</td><td class="lc"></td></tr>
-<tr><td class="ln" select="none">46</td><td class="lc">        <span class="kw">objective</span> {</td></tr>
-<tr><td class="ln" select="none">47</td><td class="lc">            <span class="kw">verify</span> <span class="kw">requirement</span> : StoppingDistanceReq;</td></tr>
-<tr><td class="ln" select="none">48</td><td class="lc">        }</td></tr>
-<tr><td class="ln" select="none">49</td><td class="lc"></td></tr>
-<tr><td class="ln" select="none">50</td><td class="lc">        <span class="kw">action</span> accelerate : AccelerateToSpeed {</td></tr>
-<tr><td class="ln" select="none">51</td><td class="lc">            <span class="kw">in</span> targetSpeed = <span class="nu">100</span>[km/h];</td></tr>
-<tr><td class="ln" select="none">52</td><td class="lc">        }</td></tr>
-<tr><td class="ln" select="none">53</td><td class="lc">        <span class="kw">action</span> applyBrakes : FullBrakeApplication;</td></tr>
-<tr><td class="ln" select="none">54</td><td class="lc">        <span class="kw">action</span> measureDist : MeasureStoppingDistance {</td></tr>
-<tr><td class="ln" select="none">55</td><td class="lc">            <span class="kw">out</span> distance : LengthValue;</td></tr>
-<tr><td class="ln" select="none">56</td><td class="lc">        }</td></tr>
-<tr><td class="ln" select="none">57</td><td class="lc"></td></tr>
-<tr><td class="ln" select="none">58</td><td class="lc">        <span class="kw">first</span> accelerate; <span class="kw">then</span> applyBrakes; <span class="kw">then</span> measureDist;</td></tr>
-<tr><td class="ln" select="none">59</td><td class="lc"></td></tr>
-<tr><td class="ln" select="none">60</td><td class="lc">        <span class="kw">return</span> verdict : VerdictKind =</td></tr>
-<tr><td class="ln" select="none">61</td><td class="lc">            <span class="kw">if</span> measureDist.distance &lt;= <span class="nu">40</span>[m]</td></tr>
-<tr><td class="ln" select="none">62</td><td class="lc">                ? VerdictKind::pass <span class="kw">else</span> VerdictKind::fail;</td></tr>
-<tr><td class="ln" select="none">63</td><td class="lc">    }</td></tr>
-<tr><td class="ln" select="none">64</td><td class="lc"></td></tr>
-<tr><td class="ln" select="none">65</td><td class="lc">    <span class="cm">// ── Verification case 2: Response time (Analysis) ───────</span></td></tr>
-<tr><td class="ln" select="none">66</td><td class="lc">    <span class="kw">verification</span> <span class="kw">def</span> ResponseTimeAnalysis {</td></tr>
-<tr><td class="ln" select="none">67</td><td class="lc">        <span class="kw">subject</span> sut : BrakingSubsystem;</td></tr>
-<tr><td class="ln" select="none">68</td><td class="lc"></td></tr>
-<tr><td class="ln" select="none">69</td><td class="lc">        <span class="kw">objective</span> {</td></tr>
-<tr><td class="ln" select="none">70</td><td class="lc">            <span class="kw">verify</span> <span class="kw">requirement</span> : BrakeResponseTimeReq;</td></tr>
-<tr><td class="ln" select="none">71</td><td class="lc">        }</td></tr>
-<tr><td class="ln" select="none">72</td><td class="lc"></td></tr>
-<tr><td class="ln" select="none">73</td><td class="lc">        <span class="kw">action</span> simulate : HydraulicResponseSimulation {</td></tr>
-<tr><td class="ln" select="none">74</td><td class="lc">            <span class="kw">in</span>  pedalForce = <span class="nu">80</span>[N];</td></tr>
-<tr><td class="ln" select="none">75</td><td class="lc">            <span class="kw">out</span> latency : TimeValue;</td></tr>
-<tr><td class="ln" select="none">76</td><td class="lc">        }</td></tr>
-<tr><td class="ln" select="none">77</td><td class="lc"></td></tr>
-<tr><td class="ln" select="none">78</td><td class="lc">        <span class="kw">return</span> verdict : VerdictKind =</td></tr>
-<tr><td class="ln" select="none">79</td><td class="lc">            <span class="kw">if</span> simulate.latency &lt;= <span class="nu">0.15</span>[s]</td></tr>
-<tr><td class="ln" select="none">80</td><td class="lc">                ? VerdictKind::pass <span class="kw">else</span> VerdictKind::fail;</td></tr>
-<tr><td class="ln" select="none">81</td><td class="lc">    }</td></tr>
-<tr><td class="ln" select="none">82</td><td class="lc"></td></tr>
-<tr><td class="ln" select="none">83</td><td class="lc">    <span class="cm">// ── Verification case 3: Pedal force (Inspection) ───────</span></td></tr>
-<tr><td class="ln" select="none">84</td><td class="lc">    <span class="kw">verification</span> <span class="kw">def</span> PedalForceInspection {</td></tr>
-<tr><td class="ln" select="none">85</td><td class="lc">        <span class="kw">subject</span> sut : BrakePedal;</td></tr>
-<tr><td class="ln" select="none">86</td><td class="lc"></td></tr>
-<tr><td class="ln" select="none">87</td><td class="lc">        <span class="kw">objective</span> {</td></tr>
-<tr><td class="ln" select="none">88</td><td class="lc">            <span class="kw">verify</span> <span class="kw">requirement</span> : PedalForceReq;</td></tr>
-<tr><td class="ln" select="none">89</td><td class="lc">        }</td></tr>
-<tr><td class="ln" select="none">90</td><td class="lc"></td></tr>
-<tr><td class="ln" select="none">91</td><td class="lc">        <span class="kw">return</span> verdict : VerdictKind =</td></tr>
-<tr><td class="ln" select="none">92</td><td class="lc">            <span class="kw">if</span> sut.ratedMaxForce &lt;= <span class="nu">500</span>[N]</td></tr>
-<tr><td class="ln" select="none">93</td><td class="lc">                ? VerdictKind::pass <span class="kw">else</span> VerdictKind::fail;</td></tr>
-<tr><td class="ln" select="none">94</td><td class="lc">    }</td></tr>
-<tr><td class="ln" select="none">95</td><td class="lc"></td></tr>
-<tr><td class="ln" select="none">96</td><td class="lc">    <span class="cm">// ── Verification case 4: ABS activation (Demonstration) ─</span></td></tr>
-<tr><td class="ln" select="none">97</td><td class="lc">    <span class="kw">verification</span> <span class="kw">def</span> ABSActivationDemo {</td></tr>
-<tr><td class="ln" select="none">98</td><td class="lc">        <span class="kw">subject</span> sut : Vehicle;</td></tr>
-<tr><td class="ln" select="none">99</td><td class="lc"></td></tr>
-<tr><td class="ln" select="none">100</td><td class="lc">        <span class="kw">objective</span> {</td></tr>
-<tr><td class="ln" select="none">101</td><td class="lc">            <span class="kw">verify</span> <span class="kw">requirement</span> : ABSActivationReq;</td></tr>
-<tr><td class="ln" select="none">102</td><td class="lc">        }</td></tr>
-<tr><td class="ln" select="none">103</td><td class="lc"></td></tr>
-<tr><td class="ln" select="none">104</td><td class="lc">        <span class="kw">action</span> driveOnWetSurface : DriveVehicle {</td></tr>
-<tr><td class="ln" select="none">105</td><td class="lc">            <span class="kw">in</span> speed = <span class="nu">80</span>[km/h];</td></tr>
-<tr><td class="ln" select="none">106</td><td class="lc">            <span class="kw">in</span> surfaceFriction = <span class="nu">0.4</span>;</td></tr>
-<tr><td class="ln" select="none">107</td><td class="lc">        }</td></tr>
-<tr><td class="ln" select="none">108</td><td class="lc">        <span class="kw">action</span> hardBrake : FullBrakeApplication;</td></tr>
-<tr><td class="ln" select="none">109</td><td class="lc">        <span class="kw">action</span> checkABS : ObserveABSBehaviour {</td></tr>
-<tr><td class="ln" select="none">110</td><td class="lc">            <span class="kw">out</span> absActivated : <span class="ty">Boolean</span>;</td></tr>
-<tr><td class="ln" select="none">111</td><td class="lc">        }</td></tr>
-<tr><td class="ln" select="none">112</td><td class="lc"></td></tr>
-<tr><td class="ln" select="none">113</td><td class="lc">        <span class="kw">first</span> driveOnWetSurface; <span class="kw">then</span> hardBrake; <span class="kw">then</span> checkABS;</td></tr>
-<tr><td class="ln" select="none">114</td><td class="lc"></td></tr>
-<tr><td class="ln" select="none">115</td><td class="lc">        <span class="kw">return</span> verdict : VerdictKind =</td></tr>
-<tr><td class="ln" select="none">116</td><td class="lc">            <span class="kw">if</span> checkABS.absActivated</td></tr>
-<tr><td class="ln" select="none">117</td><td class="lc">                ? VerdictKind::pass <span class="kw">else</span> VerdictKind::fail;</td></tr>
-<tr><td class="ln" select="none">118</td><td class="lc">    }</td></tr>
-<tr><td class="ln" select="none">119</td><td class="lc"></td></tr>
-<tr><td class="ln" select="none">120</td><td class="lc">    <span class="cm">// ── Composite test campaign ──────────────────────────────</span></td></tr>
-<tr><td class="ln" select="none">121</td><td class="lc">    <span class="kw">verification</span> <span class="kw">def</span> BrakingSystemCampaign {</td></tr>
-<tr><td class="ln" select="none">122</td><td class="lc">        <span class="kw">subject</span> sut : Vehicle;</td></tr>
-<tr><td class="ln" select="none">123</td><td class="lc"></td></tr>
-<tr><td class="ln" select="none">124</td><td class="lc">        <span class="kw">objective</span> {</td></tr>
-<tr><td class="ln" select="none">125</td><td class="lc">            <span class="kw">verify</span> <span class="kw">requirement</span> : StoppingDistanceReq;</td></tr>
-<tr><td class="ln" select="none">126</td><td class="lc">            <span class="kw">verify</span> <span class="kw">requirement</span> : BrakeResponseTimeReq;</td></tr>
-<tr><td class="ln" select="none">127</td><td class="lc">            <span class="kw">verify</span> <span class="kw">requirement</span> : PedalForceReq;</td></tr>
-<tr><td class="ln" select="none">128</td><td class="lc">            <span class="kw">verify</span> <span class="kw">requirement</span> : ABSActivationReq;</td></tr>
-<tr><td class="ln" select="none">129</td><td class="lc">        }</td></tr>
-<tr><td class="ln" select="none">130</td><td class="lc"></td></tr>
-<tr><td class="ln" select="none">131</td><td class="lc">        <span class="kw">verification</span> test1 : StoppingDistanceTest  { <span class="kw">subject</span> = sut; }</td></tr>
-<tr><td class="ln" select="none">132</td><td class="lc">        <span class="kw">verification</span> test2 : ResponseTimeAnalysis   { <span class="kw">subject</span> = sut.brakes; }</td></tr>
-<tr><td class="ln" select="none">133</td><td class="lc">        <span class="kw">verification</span> test3 : PedalForceInspection   { <span class="kw">subject</span> = sut.brakes.pedal; }</td></tr>
-<tr><td class="ln" select="none">134</td><td class="lc">        <span class="kw">verification</span> test4 : ABSActivationDemo      { <span class="kw">subject</span> = sut; }</td></tr>
-<tr><td class="ln" select="none">135</td><td class="lc"></td></tr>
-<tr><td class="ln" select="none">136</td><td class="lc">        <span class="cm">// Run inspection first, then analysis, then physical tests</span></td></tr>
-<tr><td class="ln" select="none">137</td><td class="lc">        <span class="kw">first</span> test3; <span class="kw">then</span> test2; <span class="kw">then</span> test1; <span class="kw">then</span> test4;</td></tr>
-<tr><td class="ln" select="none">138</td><td class="lc">    }</td></tr>
-<tr><td class="ln" select="none">139</td><td class="lc">}</td></tr>
-</table></code></pre>
-<p>This model demonstrates: <strong>verification def</strong> with subject and objective, <strong>verify requirement</strong> traceability, all four <strong>TAID verification methods</strong> (test, analysis, inspection, demonstration), <strong>verdict evaluation</strong> with pass/fail logic, and a <strong>composite test campaign</strong> that sequences individual verification cases.</p>
-
-<!-- ═══════════ Section 7 ═══════════ -->
-<span class="section-anchor" id="s7"></span><div class="section-header"><span class="section-num">7</span><h2>Module Summary</h2></div>
-<table><thead><tr><th>SysML v2 concept</th><th>KerML origin</th><th>Key rule</th></tr></thead><tbody>
-<tr><td><code>verification def</code></td><td><code>VerificationCaseDefinition</code></td><td>A reusable test-case type with subject, objective, and action body</td></tr>
-<tr><td><code>verification</code></td><td><code>VerificationCaseUsage</code></td><td>An instance of a verification case bound to a specific SUT</td></tr>
-<tr><td><code>objective</code></td><td><code>ObjectiveMembership</code></td><td>Declares the goal of the case; contains <code>verify requirement</code> references</td></tr>
-<tr><td><code>verify requirement</code></td><td><code>RequirementVerification</code></td><td>Links a verification case to the requirement it demonstrates</td></tr>
-<tr><td><code>subject</code></td><td><code>SubjectMembership</code></td><td>Binds the SUT; same concept as in <code>requirement def</code></td></tr>
-<tr><td><code>return verdict</code></td><td><code>ResultExpressionMembership</code></td><td>Evaluates to pass, fail, or inconclusive after the case body</td></tr>
-<tr><td><code>assert satisfy requirement</code></td><td><code>SatisfyRequirementUsage</code></td><td>Design-time assertion: a part meets a requirement by construction</td></tr>
-<tr><td>TAID methods</td><td>Action composition patterns</td><td>Test, Analysis, Inspection, Demonstration &#8212; modelled using standard actions</td></tr>
-</tbody><caption style="caption-side:bottom;font-size:.8rem;color:var(--muted);padding:.5rem;text-align:center">Table &mdash; Module 9 concepts and their KerML origins</caption></table>
-
-<div class="next-box">
-  <div class="next-label">Series Complete</div>
-  <p>You have completed all nine modules of the SysML v2 tutorial series. Explore the OMG SysML v2 specification and pilot implementations to deepen your practice.</p>
+    part def TrialBatch {
+        attribute attempts : Integer;
+        attribute timely : Integer;
+    }
+    requirement def PromptDirection {
+        subject batch : TrialBatch;
+        assume constraint { batch.attempts == 100 }
+        assume constraint {
+            batch.timely &gt;= 0 and batch.timely &lt;= batch.attempts
+        }
+        require constraint { batch.timely &gt;= 95 }
+    }
+    verification def CheckBatch {
+        subject observed : TrialBatch;
+        objective {
+            verify requirement prompt : PromptDirection {
+                subject :&gt;&gt; batch = observed;
+            }
+        }
+        return verdict : VerdictKind =
+            if observed.attempts != 100 or observed.timely &lt; 0
+                or observed.timely &gt; observed.attempts
+            ? VerdictKind::inconclusive
+            else if observed.timely &gt;= 95
+            ? VerdictKind::pass
+            else VerdictKind::fail;
+    }
+}</code></pre>
+</figure>
+<form class="lab" id="lab" data-lab="evidence" hidden>
+<p>Review build B. Compare the verdict based on the numbers alone with the decision about using this evidence.</p>
+<label><span>Recorded attempts <b></b></span><input type="range" name="attempts" min="98" max="102" step="1" value="100"></label><label><span>Reported as timely <b></b></span><input type="range" name="timely" min="90" max="102" step="1" value="95"></label><label>Source of counts for the B review<select name="build"><option>B</option><option>A</option></select></label>
+<div class="chart"></div>
+<p role="status" aria-atomic="true"></p>
+<button type="reset">Reset experiment</button>
+<small>This exercise checks the rule above. It leaves the SysML file unchanged.</small>
+</form>
+<div class="problem">
+  <p><b>9.1</b>Predict the verdicts for the pairs (100, 95), (100, 94), (99, 99) and (100, 101). Each pair lists attempts first.</p>
+  <details><summary>Worked answer</summary>
+    <p>The first passes at the boundary. The second fails. The last two are inconclusive under the chosen policy. One is short of a full batch and the other claims more timely attempts than attempts recorded.</p>
+  </details>
 </div>
-  </main>
+<div class="problem">
+  <p><b>9.2</b>Build A achieved 97 timely responses in 100 attempts. Build B changed the event queue. Can the verdict expression detect that the team supplied the old counts?</p>
+  <details><summary>Worked answer</summary>
+    <p>It will return a pass for those numbers. The input type lacks a build identifier. Require a trace from the run to the tested configuration, retain the A evidence and request results applicable to B.</p>
+  </details>
 </div>
-<script>
-const pb=document.getElementById('progress-bar');
-window.addEventListener('scroll',()=>{const h=document.documentElement;pb.style.width=(h.scrollTop/(h.scrollHeight-h.clientHeight)*100)+'%';});
-const links=[...document.querySelectorAll('#sidebar nav a')];
-const sections=[...document.querySelectorAll('.section-anchor')];
-function activateNav(){let cur='';sections.forEach(s=>{if(window.scrollY>=s.offsetTop-100)cur=s.id;});links.forEach(l=>{l.classList.toggle('active',l.getAttribute('href')==='#'+cur);});}
-window.addEventListener('scroll',activateNav,{passive:true});activateNav();
-</script>
-<footer style="margin-top:3rem;padding:1.5rem;text-align:center;font-size:0.85rem;color:#94a3b8;border-top:1px solid #e2e8f0">
-  <p>&copy; Ran Wei &middot; Licensed under <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener" style="color:#38bdf8;text-decoration:none">CC BY 4.0</a></p>
-</footer>
-</body></html>
+<div class="problem">
+  <p><b>9.3</b>All timing checks pass. What validation question still matters to a lecturer, and how could we investigate it?</p>
+  <details><summary>Worked answer</summary>
+    <p>Can student groups start recording clear audio when the class begins? Observe representative groups collecting, connecting and using the equipment under normal class conditions. Record successful recordings and delays, including referrals. The timer stops far earlier.</p>
+  </details>
+</div>
+</section>
+<span class="section-anchor" id="quiz"></span>
+<form class="quiz" data-key="A" aria-labelledby="quiz-title">
+<h2 id="quiz-title">Check your understanding</h2>
+<fieldset><legend>The event logger drops every late attempt. Which evidence matters most before trusting the report?</legend>
+<label><input type="radio" name="answer" value="A"><span>A. Reconciliation with an independent list of all registrations</span></label>
+<label><input type="radio" name="answer" value="B"><span>B. A second chart using the same filtered log</span></label>
+<label><input type="radio" name="answer" value="C"><span>C. The presence of a verification link</span></label>
+</fieldset>
+<div class="actions" hidden><button type="submit">Check answer</button><button type="reset">Try again</button></div>
+<div role="status"></div>
+<details><summary>Show explanation</summary><p><b>A.</b> A separate record of the population can reveal the omitted attempts. Neither a different presentation nor a model link recovers missing observations.</p></details>
+</form>
+<nav class="pager" aria-label="Continue studying">
+  <a rel="prev" href="SysMLv2_Module8_Variability_EN.html">← Variability and configuration</a>
+  <a rel="next" href="index.html">Course overview →</a>
+</nav>
+</main>
+</div>
+<footer class="series-footer">© Ran Wei · Licensed under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></footer>
+</body>
+</html>

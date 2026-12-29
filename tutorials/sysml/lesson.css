@@ -1,0 +1,62 @@
+@import url("../modelling-lesson.css");
+
+#main h3 {line-height:1.45}
+#main caption {padding:.6rem; font-size:.88rem; color:var(--slate)}
+.listing {margin:1.4rem 0; border-radius:.6rem; border:1px solid #cad6e5; overflow:hidden; background:#f4f7fb}
+.listing:target {outline:2px solid #1d4ed8}
+.listing figcaption {display:flex; align-items:center; flex-wrap:wrap; gap:.4rem .6rem; background:#e5edf7; padding:.4rem .8rem; font-size:.84rem}
+.listing figcaption a {font-family:var(--font-mono); margin-right:auto}
+.listing figcaption button {padding:.28rem .5rem; min-height:2.1rem; font-size:.84rem}
+.listing figcaption button[aria-pressed=true] {background:#174bb9; color:#fff}
+.copy-result:empty {display:none}
+.copy-result {font-weight:600; color:#134d45}
+.listing pre {margin:0; padding:1rem 0; border:0; border-radius:0; background:transparent; tab-size:4}
+.listing pre:focus-visible {outline-offset:-3px}
+.listing pre code {display:block; font-size:.88rem; line-height:1.65; color:#1e3046}
+.listing .line {display:inline-block; width:max-content; min-width:100%; padding:0 1rem 0 4.2em; position:relative}
+.listing .line::before {content:attr(data-line); position:absolute; left:.3em; width:2.65em; text-align:right; color:#556983; user-select:none}
+.listing .line:hover {background:#e5edf7}
+.listing.wrap .line {width:100%; white-space:pre-wrap; overflow-wrap:anywhere}
+.listing .note {color:#426454; font-style:italic}
+.listing .keyword {color:#134aae; font-weight:600}
+.listing .number {color:#7324a5}
+.listing .quoted {color:#913a12}
+.taxonomy {padding:1.3rem .75rem 1rem; margin:1.3rem auto; max-width:37rem; border:1px solid var(--border); border-radius:.6rem; background:#fff; text-align:center}
+.hierarchy {display:grid; justify-items:center}
+.hierarchy span {position:relative; z-index:1; inline-size:min(100%,12rem); padding:.4rem .2rem; border-radius:.45rem; border:1px solid #9abce7; color:#143a76; background:#e7f1ff; font:500 .97rem/1.45 var(--font-mono)}
+.hierarchy small {display:block; font-family:var(--font-body)}
+.hierarchy span + span {margin-top:1.15rem}
+.hierarchy span + span::before, .branches::before, .branches .hierarchy::before {display:block; content:""; position:absolute; width:0; border-left:2px solid #59779f; height:1.2rem; left:calc(50% - 1px); bottom:100%}
+.branches {display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); margin-top:1.1rem; position:relative}
+.branches .hierarchy {position:relative; padding:1rem .25rem 0}
+.branches .hierarchy::before {width:50%; border-top:2px solid #59779f; top:0}
+.branches .hierarchy:nth-child(2)::before {left:0; border-left:0; border-right:2px solid #59779f}
+.branches .hierarchy span:last-child {background:#e2f7ee; color:#145342; border-color:#80bea8}
+.taxonomy figcaption {margin-top:1.25rem; color:var(--slate); font-size:.9rem}
+.lab .cost div {height:.85rem; border-radius:2px; background:#174bb9}
+.lab .cost + .cost div {background:#0f766e}
+.lab .chart:empty {margin:0}
+.lab small {display:block; margin-top:1rem; color:var(--slate)}
+.lab .event-buttons {margin-bottom:1rem; display:flex; gap:.5rem; flex-wrap:wrap}
+.lab .cabinet, .lab .interval {display:grid; grid-template-columns:repeat(9,minmax(0,1fr)); gap:.2rem; max-width:26rem; text-align:center}
+.cabinet > *, .interval span {background:white; border:1px solid #9abce7; padding:.25rem 0; border-radius:.25rem; font-size:.88rem}
+.cabinet b {background:#d0f5e7; color:#145342; border-color:#80bea8}
+.interval .inside {background:#174bb9; color:white}
+.interval .outside {background:#9f2b1c; color:white; font-weight:700}
+.chart ol {margin:0 0 0 1.6rem}
+.chart .violation {color:#9f2b1c; font-weight:bold; text-decoration:underline}
+.chart table {background:#fff}
+#main .chart td, #main .chart th {padding:.5rem .4rem}
+@media (max-width:540px) {
+  .listing figcaption {padding:.45rem .6rem}
+  .listing figcaption a {font-size:.78rem}
+  .listing pre code {font-size:.8rem}
+  .listing .line {padding-left:3.35em}
+  .hierarchy span {font-size:.84rem}
+  .cabinet > * {font-size:.75rem}
+  #main .chart td, #main .chart th {font-size:.78rem}
+}
+@media print {
+  .listing button {display:none}
+  .listing .line {width:100%; white-space:pre-wrap; overflow-wrap:anywhere}
+}

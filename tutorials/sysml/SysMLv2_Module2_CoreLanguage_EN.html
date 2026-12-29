@@ -2,313 +2,684 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>SysML v2 Module 2: Core Language Concepts</title>
+<meta charset="utf-8">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SysML v2 Module 2: Core language concepts</title>
+<meta name="description" content="Resolve a name across packages, follow a chain of specialisations and check whether a more specific multiplicity honours an inherited promise.">
+<link rel="alternate" hreflang="zh-CN" href="SysMLv2_Module2_CoreLanguage_ZH.html">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,600;0,9..144,700;1,9..144,300&family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
-<style>
-*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
-:root{
-  --navy:#1A2E4A;--blue:#2563EB;--sky:#0EA5E9;--sky-light:#DBEAFE;--sky-pale:#F0F9FF;
-  --slate:#475569;--muted:#94A3B8;--border:#E2E8F0;--bg:#FAFBFD;--white:#FFFFFF;
-  --green:#15803D;--green-bg:#F0FDF4;--orange:#C2410C;--orange-bg:#FFF7ED;
-  --red:#DC2626;--red-bg:#FEF2F2;--code-bg:#F1F5F9;--code-text:#0F172A;
-  --purple:#7E22CE;--purple-bg:#FDF4FF;
-  --font-display:'Fraunces',Georgia,serif;--font-body:'DM Sans',system-ui,sans-serif;--font-mono:'DM Mono','Fira Code',monospace;
-  --sidebar-w:260px;--content-max:1000px;--transition:0.2s cubic-bezier(0.4,0,0.2,1);
-}
-html{scroll-behavior:smooth;font-size:16px}
-body{font-family:var(--font-body);background:var(--bg);color:var(--navy);line-height:1.7;min-height:100vh}
-#progress-bar{position:fixed;top:0;left:0;height:3px;background:linear-gradient(90deg,var(--sky),var(--blue));width:0%;z-index:1000;transition:width 0.1s linear;box-shadow:0 0 8px rgba(14,165,233,.5)}
-#topbar{position:sticky;top:0;z-index:100;background:rgba(250,251,253,.92);backdrop-filter:blur(12px);border-bottom:1px solid var(--border);display:flex;align-items:center;gap:1rem;padding:0 2rem;height:56px}
-#topbar .brand{font-family:var(--font-display);font-weight:600;font-size:1.05rem;color:var(--navy);letter-spacing:-.01em;text-decoration:none;white-space:nowrap}
-#topbar .brand span{color:var(--sky)}
-#topbar .sep{color:var(--border);font-size:1.2rem}
-#topbar .crumb{color:var(--slate);font-size:.85rem;font-weight:500}
-#topbar .module-dropdown{margin-left:auto;position:relative}
-#topbar .module-dropdown .badge{background:var(--sky-light);color:var(--blue);font-size:.75rem;font-weight:600;padding:.2rem .65rem .2rem .8rem;border-radius:999px;white-space:nowrap;cursor:pointer;display:flex;align-items:center;gap:.3rem;border:none;font-family:inherit}
-#topbar .module-dropdown .badge::after{content:'\25BE';font-size:.7rem}
-#topbar .module-dropdown .dropdown-menu{display:none;position:absolute;top:calc(100% + 6px);right:0;background:var(--white);border:1px solid var(--border);border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,0.1);min-width:220px;padding:.4rem;z-index:200}
-#topbar .module-dropdown.open .dropdown-menu{display:block}
-#topbar .module-dropdown .dropdown-menu a{display:block;padding:.5rem .75rem;border-radius:7px;font-size:.82rem;font-weight:500;color:var(--slate);text-decoration:none}
-#topbar .module-dropdown .dropdown-menu a:hover{background:var(--sky-pale);color:var(--blue)}
-#topbar .module-dropdown .dropdown-menu a.active{background:var(--sky-light);color:var(--blue);font-weight:600}
-#layout{display:flex;min-height:calc(100vh - 56px)}
-#sidebar{width:var(--sidebar-w);flex-shrink:0;position:sticky;top:56px;height:calc(100vh - 56px);overflow-y:auto;padding:2rem 1.25rem 2rem 1.5rem;border-right:1px solid var(--border);background:var(--white);scrollbar-width:thin;scrollbar-color:var(--border) transparent}
-#sidebar .sidebar-label{font-size:.7rem;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:.75rem}
-#sidebar nav{display:flex;flex-direction:column;gap:2px}
-#sidebar nav a{display:flex;align-items:center;gap:.6rem;font-size:.85rem;font-weight:500;color:var(--slate);text-decoration:none;padding:.45rem .75rem;border-radius:8px;transition:var(--transition)}
-#sidebar nav a .num{width:20px;height:20px;border-radius:50%;background:var(--border);color:var(--slate);font-size:.7rem;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:var(--transition)}
-#sidebar nav a:hover{background:var(--sky-pale);color:var(--blue)}
-#sidebar nav a:hover .num{background:var(--sky-light);color:var(--blue)}
-#sidebar nav a.active{background:var(--sky-light);color:var(--blue)}
-#sidebar nav a.active .num{background:var(--blue);color:#fff}
-#main{flex:1;padding:3rem 3rem 5rem;max-width:calc(var(--sidebar-w) + var(--content-max));min-width:0}
-.module-hero{margin-bottom:4rem;padding-bottom:3rem;border-bottom:1px solid var(--border)}
-.module-hero .series{font-size:.8rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--sky);margin-bottom:1rem;display:flex;align-items:center;gap:.5rem}
-.module-hero .series::before{content:'';display:block;width:24px;height:2px;background:var(--sky)}
-#main .module-eyebrow{display:none}
-#main .module-title{font-family:var(--font-display);font-size:clamp(2.2rem,5vw,3.2rem);font-weight:700;color:var(--navy);line-height:1.15;margin-bottom:1rem;letter-spacing:-.03em}
-#main .module-title em{color:var(--blue);font-style:normal}
-#main .module-lead{font-size:1.1rem;color:var(--slate);font-weight:300;max-width:560px;margin-bottom:2rem;line-height:1.65}
-.section-anchor{display:block;height:80px;margin-top:-80px;visibility:hidden}
-.section-header{display:flex;align-items:center;gap:1rem;margin:3rem 0 1.75rem;padding-bottom:1rem;border-bottom:2px solid var(--sky-light)}
-.section-header .section-num{width:36px;height:36px;border-radius:10px;background:var(--navy);color:white;font-family:var(--font-display);font-size:1rem;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0}
-.section-header h2{font-family:var(--font-display);font-size:1.6rem;font-weight:600;color:var(--navy);letter-spacing:-.02em}
-h3{font-size:1.05rem;font-weight:600;color:var(--blue);margin:2rem 0 .75rem;display:flex;align-items:center;gap:.5rem}
-h3::before{content:'';display:block;width:3px;height:1em;background:var(--sky);border-radius:2px;flex-shrink:0}
-p{margin-bottom:1rem;color:var(--slate);font-size:.97rem}
-p strong{color:var(--navy)}
-ul,ol{margin:.5rem 0 1rem 1.5rem}
-li{margin-bottom:.35rem;color:var(--slate)}
-code{font-family:var(--font-mono);font-size:.85em;background:var(--code-bg);padding:.1em .35em;border-radius:4px;color:#0F172A}
-pre{background:var(--code-bg);border-radius:10px;padding:1.25rem 1.5rem;overflow-x:auto;margin:1.5rem 0;border:1px solid var(--border);font-family:var(--font-mono);font-size:.82rem;line-height:1.7;color:var(--code-text)}
-pre code{background:none;padding:0;font-size:.82rem;line-height:1.7;color:var(--code-text)}
-.callout{border-radius:10px;padding:1rem 1.25rem;margin:1.5rem 0;font-size:.92rem;border-left:4px solid}
-.callout.note{background:var(--sky-pale);border-color:var(--blue);color:var(--slate)}
-.callout.note .callout-label{color:var(--blue)}
-.callout.tip{background:var(--green-bg);border-color:var(--green)}
-.callout.tip .callout-label{color:var(--green)}
-.callout.analogy{background:var(--orange-bg);border-color:var(--orange)}
-.callout.analogy .callout-label{color:var(--orange)}
-.callout.pitfall{background:var(--red-bg);border-color:var(--red)}
-.callout.pitfall .callout-label{color:var(--red)}
-.callout-label{font-size:.72rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;margin-bottom:.35rem}
-.callout p{margin-bottom:.5rem;color:var(--slate);font-size:.92rem}
-.callout p:last-child{margin-bottom:0}
-.table-wrap{overflow-x:auto;margin:1.5rem 0;border-radius:10px;border:1px solid var(--border)}
-table{width:100%;border-collapse:collapse;font-size:.88rem}
-th{background:var(--navy);color:white;font-weight:600;text-align:left;padding:.65rem 1rem;font-size:.82rem}
-td{padding:.6rem 1rem;color:var(--slate);vertical-align:top;border-bottom:1px solid var(--border)}
-td:first-child{color:var(--navy);font-weight:500}
-tbody tr:last-child td{border-bottom:none}
-tbody tr:hover{background:var(--sky-pale)}
-.caption{text-align:center;font-size:.8rem;color:var(--muted);font-style:italic;margin-top:.5rem;margin-bottom:1.5rem}
-.next-box{background:var(--sky-pale);border:1px solid var(--sky-light);border-radius:12px;padding:1.5rem 2rem;margin:3rem 0 0}
-.next-box .next-label{font-size:.72rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--sky);margin-bottom:.25rem}
-.next-box p{margin:0;font-weight:500;color:var(--navy)}
-@media(max-width:900px){#sidebar{display:none}#main{padding:2rem 1.5rem 4rem}#topbar{padding:0 1.25rem}}
-pre.lined{padding:0;overflow-x:auto}pre.lined code{display:block;padding:0;background:none}pre.lined table{border-collapse:collapse;width:100%;min-width:max-content}pre.lined td{padding:0;border:none;background:none;font-family:var(--font-mono);font-size:.88rem;line-height:1.7;color:var(--code-text)}pre.lined td.ln{width:2.8em;min-width:2.8em;text-align:right;padding-right:.75em;color:#94A3B8;user-select:none;border-right:1px solid #E2E8F0}pre.lined td.lc{padding-left:.9em;white-space:pre}pre.lined tr:hover td{background:rgba(14,165,233,.06)}
-
-/* SysML syntax highlighting */
-pre.lined .kw{color:#2563EB;font-weight:500}
-pre.lined .ty{color:#0F766E}
-pre.lined .st{color:#B45309}
-pre.lined .cm{color:#94A3B8;font-style:italic}
-pre.lined .nu{color:#7C3AED}
-pre.lined .ct{color:#DC2626}
-pre.lined .op{color:#6366F1}
-</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;600;700&amp;family=DM+Sans:wght@400;500;600;700&amp;family=DM+Mono&amp;display=swap">
+<link rel="stylesheet" href="lesson.css">
 <link rel="stylesheet" href="../lesson-layout.css">
+<script src="../modelling-lesson.js" defer></script>
+<script src="lesson.js" defer></script>
 </head>
 <body>
+<a class="skip" href="#main">Skip to lesson</a>
 <div id="progress-bar"></div>
 <header id="topbar">
-  <a href="../../tutorials/" class="brand">Ran <span>Wei</span></a>
-  <span class="sep">/</span>
-  <a href="./" class="crumb" style="text-decoration:none;">SysML v2 Series</a>
-  <span class="sep">/</span>
-  <span class="crumb">Module 2</span>
-  <div class="module-dropdown" id="moduleDropdown">
-    <button class="badge" onclick="this.parentElement.classList.toggle('open')">Module 2 of 9</button>
-    <div class="dropdown-menu">
-      <a href="SysMLv2_Module1_Foundations_EN.html">1 &mdash; Foundations</a>
-      <a href="SysMLv2_Module2_CoreLanguage_EN.html" class="active">2 &mdash; Core Language Concepts</a>
-      <a href="SysMLv2_Module3_StructureModelling_EN.html">3 &mdash; Structure Modelling</a>
-      <a href="SysMLv2_Module4_BehaviourModelling_EN.html">4 &mdash; Behaviour Modelling</a>
-      <a href="SysMLv2_Module5_Requirements_EN.html">5 &mdash; Requirements &amp; Constraints</a>
-      <a href="SysMLv2_Module6_Cases_EN.html">6 &mdash; Cases</a>
-      <a href="SysMLv2_Module7_Analysis_EN.html">7 &mdash; Analysis &amp; Trade Studies</a>
-      <a href="SysMLv2_Module8_Variability_EN.html">8 &mdash; Variability &amp; Configuration</a>
-      <a href="SysMLv2_Module9_Verification_EN.html">9 &mdash; Verification &amp; Validation</a>
-    </div>
-  </div>
-  <a href="SysMLv2_Module2_CoreLanguage_ZH.html" class="lang-switch" style="font-size:0.78rem;font-weight:500;color:var(--slate);text-decoration:none;border:1px solid var(--border);padding:0.2rem 0.6rem;border-radius:6px;margin-left:0.5rem;">中文</a>
+  <a class="brand series-brand" href="../../" lang="en">Ran <span>Wei</span></a>
+  <a href="index.html" class="crumb">SysML v2</a>
+  <details id="moduleDropdown">
+    <summary>Module 2 / 9</summary>
+    <nav aria-label="All modules">
+      <a href="SysMLv2_Module1_Foundations_EN.html"><span>01</span> Foundations</a>
+      <a href="SysMLv2_Module2_CoreLanguage_EN.html" aria-current="page"><span>02</span> Core language concepts</a>
+      <a href="SysMLv2_Module3_StructureModelling_EN.html"><span>03</span> Structure modelling</a>
+      <a href="SysMLv2_Module4_BehaviourModelling_EN.html"><span>04</span> Behaviour modelling</a>
+      <a href="SysMLv2_Module5_Requirements_EN.html"><span>05</span> Requirements and constraints</a>
+      <a href="SysMLv2_Module6_Cases_EN.html"><span>06</span> Use, analysis and verification cases</a>
+      <a href="SysMLv2_Module7_Analysis_EN.html"><span>07</span> Analysis and trade studies</a>
+      <a href="SysMLv2_Module8_Variability_EN.html"><span>08</span> Variability and configuration</a>
+      <a href="SysMLv2_Module9_Verification_EN.html"><span>09</span> Verification and validation</a>
+    </nav>
+  </details>
+  <a class="lang-switch" lang="zh-CN" hreflang="zh-CN" href="SysMLv2_Module2_CoreLanguage_ZH.html">简体中文</a>
 </header>
 <div id="layout">
-  <aside id="sidebar">
-    <div class="sidebar-label">Contents</div>
-    <nav><a href="#s0"><span class="num">★</span>KerML → SysML Bridge</a><a href="#s1"><span class="num">1</span>Namespaces</a><a href="#s2"><span class="num">2</span>Packages</a><a href="#s3"><span class="num">3</span>Import & Visibility</a><a href="#s4"><span class="num">4</span>Specialisation Chains</a><a href="#s5"><span class="num">5</span>Multiplicity</a><a href="#s6"><span class="num">6</span>The Feature Model</a><a href="#s7"><span class="num">7</span>Complete Example</a><a href="#s8"><span class="num">8</span>Module Summary</a></nav>
-  </aside>
-  <main id="main">
-    <div class="module-hero">
-      <div class="series">SysML v2 &mdash; Ran Wei</div>
-      <h1 class="module-title">Module 2: <em>Core Language Concepts</em></h1>
-      <p class="module-lead">Namespaces, packages, import/visibility, specialisation, multiplicity, and the full feature model — the six core language mechanisms you will use in every SysML v2 model. Each is a SysML L2 realisation of a KerML L1 concept.</p>
-    </div>
+<aside id="sidebar">
+  <div class="sidebar-label">Contents</div>
+  <nav aria-label="In this module">
+    <a href="#s0"><span class="num">★</span>From KerML to SysML</a>
+    <a href="#s1"><span class="num">1</span>Namespaces and names</a>
+    <a href="#s2"><span class="num">2</span>Packages and libraries</a>
+    <a href="#s3"><span class="num">3</span>Imports and visibility</a>
+    <a href="#s4"><span class="num">4</span>Specialisation and conjugation</a>
+    <a href="#s5"><span class="num">5</span>Multiplicity and collections</a>
+    <a href="#s6"><span class="num">6</span>Features, values and paths</a>
+    <a href="#s7"><span class="num">7</span>A vehicle model in three nested packages</a>
+    <a href="#s8"><span class="num">8</span>Module summary</a>
+    <a href="#practice"><span class="num">P</span>Locker exercise</a>
+    <a href="#quiz"><span class="num">?</span>Self-check</a>
+  </nav>
+</aside>
+<main id="main" tabindex="-1">
+<header class="module-hero">
+  <div class="series">SysML v2 · Module 2</div>
+  <h1 class="module-title">Core language concepts</h1>
+  <p class="module-lead">Resolve a name across packages, follow a chain of specialisations and check whether a more specific multiplicity honours an inherited promise.</p>
+  <div class="routes">
+    <a class="prereq" href="SysMLv2_Module1_Foundations_EN.html">Background · Foundations</a>
+    <a href="index.html#examples">How to check a model</a>
+    <a href="examples_EN.html#m2">Example index</a>
+    <a href="sysml-code.zip" download>Download models</a>
+    <a href="#practice">Locker exercise</a>
+    <a href="#lab">Try the experiment</a>
+    <a href="../systems-engineering/study-path/#models">Study path</a>
+  </div>
+  <details class="local-contents">
+    <summary>Contents</summary>
+    <nav aria-label="In this module">
+    <a href="#s0"><span class="num">★</span>From KerML to SysML</a>
+    <a href="#s1"><span class="num">1</span>Namespaces and names</a>
+    <a href="#s2"><span class="num">2</span>Packages and libraries</a>
+    <a href="#s3"><span class="num">3</span>Imports and visibility</a>
+    <a href="#s4"><span class="num">4</span>Specialisation and conjugation</a>
+    <a href="#s5"><span class="num">5</span>Multiplicity and collections</a>
+    <a href="#s6"><span class="num">6</span>Features, values and paths</a>
+    <a href="#s7"><span class="num">7</span>A vehicle model in three nested packages</a>
+    <a href="#s8"><span class="num">8</span>Module summary</a>
+    <a href="#practice"><span class="num">P</span>Locker exercise</a>
+    <a href="#quiz"><span class="num">?</span>Self-check</a>
+    </nav>
+  </details>
+</header>
 <span class="section-anchor" id="s0"></span>
 <div class="section-header">
   <span class="section-num">★</span>
-  <h2>KerML → SysML: How Layer 1 becomes Layer 2</h2>
+  <h2>From KerML to SysML</h2>
 </div>
+<p>Suppose two vehicle designs use the same kind of engine. Where should the team describe the engine type, and where should it describe the role the engine plays in each vehicle? The SysML declaration <code>part def Engine;</code> introduces a reusable type, initially without any details. Within a vehicle definition, <code>part engine : Engine;</code> introduces a usage for the engine role.</p>
+<p><a href="https://www.omg.org/spec/KerML/1.0/PDF#page=58">KerML 1.0</a> supplies general modelling concepts. A classifier describes a kind of thing. A feature relates each instance in its domain to its values. <a href="https://www.omg.org/spec/SysML/2.0/Language/PDF#page=63">SysML 2.0, Part 1, clause 7.6</a> builds on these concepts with definitions and usages for specific engineering purposes. A definition is a kind of classifier. A usage is a kind of feature. Names are case-sensitive in both languages, so <code>Engine</code> and <code>engine</code> are different names.</p>
+<div class="table-wrap" role="region" tabindex="0" aria-label="How to read the model">
+<table>
+<caption class="caption">How to read the model</caption>
+<thead><tr><th scope="col">SysML notation</th><th scope="col">KerML concept</th><th scope="col">Question to ask</th></tr></thead><tbody>
+<tr><td><code>package</code></td><td><code>Package</code>, a kind of <code>Namespace</code></td><td>Which elements belong together?</td></tr>
+<tr><td><code>part def</code> and <code>part</code></td><td><code>Structure</code> and <code>Feature</code></td><td>What kind of component can fill this role?</td></tr>
+<tr><td><code>attribute def</code> and <code>attribute</code></td><td><code>DataType</code> and <code>Feature</code></td><td>What values can describe this property?</td></tr>
+<tr><td><code>action def</code> and <code>action</code></td><td><code>Behavior</code> and <code>Feature</code></td><td>What can happen in this context?</td></tr>
+<tr><td><code>port def</code> and <code>port</code></td><td><code>Structure</code> and <code>Feature</code></td><td>Where can another component interact with this one?</td></tr>
+</tbody></table>
+</div>
+<p>The table gives the underlying KerML concepts. SysML distinguishes part and port definitions even though both draw on <code>Structure</code>. Their rules differ. For instance, a port definition also provides a conjugated form, which we use in section 4.</p>
+<div class="callout note"><div class="callout-label">Trying the examples</div><p>Open each block as a separate <code>.sysml</code> model with the standard libraries available. The examples reuse some names, sometimes with different definitions. Combining them into a single project can change name resolution.</p></div>
 
-<p>Module 1 introduced KerML as the semantic foundation (L1) and SysML v2 as the language layer (L2) built on top. What does that actually mean in practice? <strong>Every SysML v2 keyword is a constrained, named application of a KerML concept.</strong> The table below shows exactly which KerML construct underlies each SysML feature covered in this module.</p>
-<table><thead><tr><th>SysML v2 concept (L2)</th><th>Underlying KerML construct (L1)</th><th>What SysML adds</th></tr></thead><tbody><tr><td><code>package</code></td><td><code>Namespace</code> (non-Type specialisation)</td><td>Convention that it holds definitions only; no instance semantics</td></tr><tr><td><code>part def</code> / <code>part</code></td><td><code>Class</code> (a Classifier)</td><td>Keyword <em>part</em> implies composite ownership and default multiplicity [1..1]</td></tr><tr><td><code>attribute def</code> / <code>attribute</code></td><td><code>DataType</code> (a Classifier)</td><td>Keyword <em>attribute</em> implies referential, value-typed semantics</td></tr><tr><td><code>action def</code> / <code>action</code></td><td><code>Behavior</code> (a Classifier)</td><td>Keyword <em>action</em> implies occurrence-over-time semantics</td></tr><tr><td><code>port def</code> / <code>port</code></td><td><code>PortDefinition</code> (specialises <code>StructureDefinition</code>) / directed composite <code>Feature</code> typed by a <code>PortDefinition</code></td><td>Keyword <em>port</em> implies boundary interaction point; conjugation (~) reverses directions</td></tr><tr><td><code>specializes</code></td><td><code>Subclassification</code> (a Relationship)</td><td>Same semantics; SysML just restricts it to definition-level usage</td></tr><tr><td><code>subsets</code></td><td><code>Subsetting</code> (a Relationship)</td><td>Same semantics; SysML restricts it to usage-level features</td></tr><tr><td><code>redefines</code></td><td><code>Redefinition</code> (a Relationship)</td><td>Same semantics; SysML restricts it to usage-level features</td></tr><tr><td><code>import</code></td><td><code>Import</code> (a Namespace membership)</td><td>SysML adds public/private visibility and recursive (<code>::**</code>) variants</td></tr><tr><td>Multiplicity <code>[m..n]</code></td><td><code>Multiplicity</code> Feature on a typed element</td><td>SysML imposes default [1..1] on part/attribute/port; KerML default is [0..*]</td></tr></tbody><caption style="caption-side:bottom;font-size:.8rem;color:var(--muted);padding:.5rem;text-align:center">Table 0 — SysML v2 (L2) keywords mapped to their KerML (L1) origins</caption></table>
-<div class="callout note"><div class="callout-label">NOTE</div><p>You do not need to <em>write</em> KerML — you write SysML v2. But knowing the KerML origin of each keyword explains <em>why</em> the rules are what they are. When something surprises you (e.g. why default multiplicity differs, why every Type is a Namespace), the answer is always found one layer down in KerML.</p></div>
-<p>With that map in hand, the rest of this module covers each SysML v2 concept in depth, noting where KerML behaviour is inherited vs where SysML adds its own constraints.</p><span class="section-anchor" id="s1"></span>
+<span class="section-anchor" id="s1"></span>
 <div class="section-header">
   <span class="section-num">1</span>
-  <h2>Namespaces — the backbone of every model</h2>
+  <h2>Namespaces and names</h2>
 </div>
+<p>A <strong>namespace</strong> provides a context in which to look up elements. A membership relates the namespace to a member. A definition declared in a package belongs to it through an owning membership. An alias can give the same definition another name, and an import can make it available elsewhere. Neither operation copies the definition. See <a href="https://www.omg.org/spec/SysML/2.0/Language/PDF#page=55">SysML 7.5.1</a>.</p>
+<p><a href="https://www.omg.org/spec/KerML/1.0/PDF#page=168">Every KerML <code>Type</code> is also a <code>Namespace</code></a>. The vehicle definition can therefore have members of its own, as can a usage such as <code>engine</code>. Look at what each declaration introduces. An empty definition ending in <code>;</code> is still a namespace even though it has no braces.</p>
+<h3>Reading a qualified name</h3>
+<figure class="listing" id="example-01">
+<figcaption><a href="#example-01">02-EN-01.sysml</a></figcaption>
+<pre tabindex="0"><code>package Vehicles {
+    package Powertrain {
+        part def Engine;
+    }
+}
+package Design {
+    part def Vehicle {
+        part engine : Vehicles::Powertrain::Engine;
+    }
+}</code></pre>
+</figure>
+<p>Start at <code>Vehicles</code>, look up <code>Powertrain</code> inside it and then find <code>Engine</code>. The whole qualified name <code>Vehicles::Powertrain::Engine</code> identifies a definition. Here it appears after <code>:</code> to specify the type of the <code>engine</code> usage. A name on its own would be an incomplete declaration.</p>
+<h3>Names, short names and nested packages</h3>
+<p>In <a href="https://www.omg.org/spec/KerML/1.0/PDF#page=47">KerML 7.2.5.2</a>, <code>namespace</code> declares a generic namespace. In a SysML source file, use <code>package</code> to group declarations. The outermost root namespace of the file is implicit. The following example also illustrates <a href="https://www.omg.org/spec/SysML/2.0/Language/PDF#page=49">names and short names</a>.</p>
+<figure class="listing" id="example-02">
+<figcaption><a href="#example-02">02-EN-02.sysml</a></figcaption>
+<pre tabindex="0"><code>package Outer {
+    package Inner {
+        part def &lt;CB&gt; 'Ordinary Cargo Bay';
+    }
+    part def Freighter {
+        part bay : Inner::CB;
+    }
+}</code></pre>
+</figure>
+<p>The declaration gives one definition both the short name <code>&lt;CB&gt;</code> and the unrestricted name <code>'Ordinary Cargo Bay'</code>. Single quotes allow spaces. Within <code>Outer</code>, <code>Inner::CB</code> and <code>Inner::'Ordinary Cargo Bay'</code> identify that same definition. The angle brackets mark the short name in its declaration. Omit them in a reference. The tool manages an element ID separately from these names.</p>
+<div class="callout tip"><div class="callout-label">A local import</div><p>When only one definition needs a name, put the import in that definition. Here <code>Reindeer</code> uses the name <code>Color</code> directly. A sibling definition in <code>Herd</code> would need its own way to find the same type, for instance <code>Datatypes::Color</code>. Qualification can resolve ambiguity but cannot bypass visibility rules.</p></div>
+<figure class="listing" id="example-03">
+<figcaption><a href="#example-03">02-EN-03.sysml</a></figcaption>
+<pre tabindex="0"><code>package Datatypes {
+    enum def Color { red; brown; }
+}
+package Herd {
+    part def Reindeer {
+        private import Datatypes::Color;
+        attribute noseColor : Color;
+    }
+}</code></pre>
+</figure>
 
-<p style="font-size:.8rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--orange);margin-bottom:.25rem">KerML origin: <code>Namespace</code> (Root layer, §8.3.2.4.5)</p>
-<p>A <strong>Namespace</strong> is an Element that contains other Elements, called its <em>members</em>. This is the most fundamental structural concept in KerML. Every pair of curly braces <code>{ }</code> in the textual notation delineates a namespace boundary. SysML v2 inherits this concept unchanged — which is why <code>part def</code>, <code>action def</code>, and even individual feature bodies all act as namespaces.</p>
-<div class="callout tip"><div class="callout-label">💡 Key insight</div><p>In SysML v2, <strong>every Type is also a Namespace</strong>. Every <code>part def</code>, <code>action def</code>, <code>port def</code>, and even every feature body acts as a namespace. In SysML v1, only Packages and Models were namespaces — in v2, the concept is pervasive.</p></div>
-<h3>Name resolution and qualified names</h3>
-<p>Elements can carry two identifiers: a <strong>declared name</strong> (regular identifier or unrestricted name in single quotes like <code>'Ordinary Cargo Bay'</code>) and a <strong>short name</strong> in angle brackets (like <code>&lt;CB&gt;</code>). Qualified names use <code>::</code> as separator:</p>
-<pre class="lined"><code><table><tr><td class="ln" select="none">1</td><td class="lc">Vehicles::Powertrain::Engine</td></tr></table></code></pre>
-<p>When a simple unqualified name is unambiguous within the current scope chain, use it directly. When collisions exist or the element is out of scope, use a qualified name.</p>
-<h3>KerML textual notation for bare namespaces</h3>
-<pre class="lined"><code><table><tr><td class="ln" select="none">1</td><td class="lc"><span class="kw">namespace</span> Outer {</td></tr><tr><td class="ln" select="none">2</td><td class="lc">    <span class="kw">namespace</span> Inner {</td></tr><tr><td class="ln" select="none">3</td><td class="lc">        <span class="cm">// Elements here: Outer::Inner::elementName</span></td></tr><tr><td class="ln" select="none">4</td><td class="lc">    }</td></tr><tr><td class="ln" select="none">5</td><td class="lc">}</td></tr></table></code></pre>
-<div class="callout pitfall"><div class="callout-label">⚠️ BEGINNER PITFALL</div><p>Assuming only Packages are namespaces — because every Type is a Namespace, imports <em>inside</em> a definition are legal and useful. This technique avoids polluting the outer package with names relevant only to one definition:</p></div>
-<pre class="lined"><code><table><tr><td class="ln" select="none">1</td><td class="lc"><span class="kw">part</span> <span class="kw">def</span> Reindeer {</td></tr><tr><td class="ln" select="none">2</td><td class="lc">    <span class="kw">private</span> <span class="kw">import</span> Datatypes::Color;   <span class="cm">// scoped to Reindeer only</span></td></tr><tr><td class="ln" select="none">3</td><td class="lc">    <span class="kw">attribute</span> noseColor : Color;</td></tr><tr><td class="ln" select="none">4</td><td class="lc">}</td></tr></table></code></pre><span class="section-anchor" id="s2"></span>
+<span class="section-anchor" id="s2"></span>
 <div class="section-header">
   <span class="section-num">2</span>
-  <h2>Packages — grouping without semantics</h2>
+  <h2>Packages and libraries</h2>
 </div>
+<p>A <a href="https://www.omg.org/spec/KerML/1.0/PDF#page=97">package</a> groups elements and gives their names a scope. Nesting <code>Powertrain</code> in <code>VehicleModel</code> makes <code>Powertrain</code> a member. It does not imply that a vehicle contains a powertrain or that either package is a type. To express the component relationship, look inside <code>Vehicle</code> for the <code>engine</code> declaration.</p>
+<figure class="listing" id="example-04">
+<figcaption><a href="#example-04">02-EN-04.sysml</a></figcaption>
+<pre tabindex="0"><code>package VehicleModel {
+    private import ISQ::MassValue;
 
-<p style="font-size:.8rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--orange);margin-bottom:.25rem">KerML origin: <code>Namespace</code> that does <em>not</em> specialise <code>Type</code></p>
-<p>A <strong>Package</strong> is a Namespace, but unlike <code>part def</code> or <code>action def</code>, it does <em>not</em> specialise <code>Type</code> in KerML. This single fact explains everything: Types classify instances in the modelled universe; Packages have no instance semantics at all — they exist purely to organise the model's elements. You can nest packages freely without any implications for the type hierarchy.</p>
-<pre class="lined"><code><table><tr><td class="ln" select="none">1</td><td class="lc"><span class="kw">package</span> VehicleModel {</td></tr><tr><td class="ln" select="none">2</td><td class="lc">    <span class="kw">import</span> <span class="ty">ScalarValues</span>::*;</td></tr><tr><td class="ln" select="none">3</td><td class="lc">    <span class="kw">import</span> ISQ::*;</td></tr><tr><td class="ln" select="none">4</td><td class="lc"></td></tr><tr><td class="ln" select="none">5</td><td class="lc">    <span class="kw">part</span> <span class="kw">def</span> Vehicle {</td></tr><tr><td class="ln" select="none">6</td><td class="lc">        <span class="kw">attribute</span> mass : ISQ::MassValue;</td></tr><tr><td class="ln" select="none">7</td><td class="lc">        <span class="kw">part</span> engine : Engine;</td></tr><tr><td class="ln" select="none">8</td><td class="lc">    }</td></tr><tr><td class="ln" select="none">9</td><td class="lc"></td></tr><tr><td class="ln" select="none">10</td><td class="lc">    <span class="kw">part</span> <span class="kw">def</span> Engine;</td></tr><tr><td class="ln" select="none">11</td><td class="lc"></td></tr><tr><td class="ln" select="none">12</td><td class="lc">    <span class="kw">package</span> Powertrain {</td></tr><tr><td class="ln" select="none">13</td><td class="lc">        <span class="kw">part</span> <span class="kw">def</span> Transmission;</td></tr><tr><td class="ln" select="none">14</td><td class="lc">        <span class="kw">part</span> <span class="kw">def</span> Drivetrain;</td></tr><tr><td class="ln" select="none">15</td><td class="lc">    }</td></tr><tr><td class="ln" select="none">16</td><td class="lc">}</td></tr></table></code></pre>
-<h3>Library packages</h3>
-<p>Reusable model libraries use the <code>library package</code> form. Standard libraries use <code>standard library package</code>:</p>
-<pre class="lined"><code><table><tr><td class="ln" select="none">1</td><td class="lc">library <span class="kw">package</span> CommonParts {</td></tr><tr><td class="ln" select="none">2</td><td class="lc">    <span class="kw">part</span> <span class="kw">def</span> Fastener;</td></tr><tr><td class="ln" select="none">3</td><td class="lc">    <span class="kw">part</span> <span class="kw">def</span> Seal;</td></tr><tr><td class="ln" select="none">4</td><td class="lc">}</td></tr></table></code></pre>
-<div class="callout pitfall"><div class="callout-label">⚠️ BEGINNER PITFALL</div><p>A package must reside in a single file — there is no mechanism to re-open or extend a package across multiple source files (unlike C# partial classes). Plan your package granularity accordingly.</p></div><span class="section-anchor" id="s3"></span>
+    package Powertrain {
+        part def Engine;
+        part def Transmission;
+    }
+
+    part def Vehicle {
+        attribute mass : MassValue;
+        part engine : Powertrain::Engine;
+    }
+
+    part prototype : Vehicle[1];
+}</code></pre>
+</figure>
+<p><code>VehicleModel</code> contains a nested package, a part definition and the usage <code>prototype</code>. The type <code>MassValue</code> is available through the <code>ISQ</code> package. The declaration of <code>mass</code> gives a quantity type and leaves the actual mass open. Section 7 gives a mass in kilograms.</p>
+<h3>Reusable packages</h3>
+<p>A <code>library package</code> marks a model library for reuse. Other packages can import its members in the usual way. Reserve <code>standard library package</code> for recognised standard libraries, as described in <a href="https://www.omg.org/spec/KerML/1.0/PDF#page=98">KerML 7.4.14</a>.</p>
+<figure class="listing" id="example-05">
+<figcaption><a href="#example-05">02-EN-05.sysml</a></figcaption>
+<pre tabindex="0"><code>library package CommonParts {
+    part def Fastener;
+    part def Seal;
+}
+package Assemblies {
+    private import CommonParts::*;
+    part def Cover {
+        part seal : Seal;
+        part screws : Fastener[4];
+    }
+}</code></pre>
+</figure>
+<div class="callout note"><div class="callout-label">Finding a definition</div><p>In <code>Cover</code>, the name <code>Seal</code> resolves to <code>CommonParts::Seal</code>. If a tool cannot find it across files, check which model roots are loaded. A project can contain several <a href="https://www.omg.org/spec/SysML/2.0/Language/PDF#page=62">root namespaces</a>. Repeating a package name in a second file is no guarantee that the tool will merge the declarations.</p></div>
+
+<span class="section-anchor" id="s3"></span>
 <div class="section-header">
   <span class="section-num">3</span>
-  <h2>Import & Visibility</h2>
+  <h2>Imports and visibility</h2>
 </div>
+<p>In KerML, <a href="https://www.omg.org/spec/KerML/1.0/PDF#page=150"><code>Import</code> is a relationship</a> that selects memberships from elsewhere. <code>Membership</code> is a different relationship. Importing a member leaves its ownership unchanged. SysML uses the same distinction, including the possibility of recursive imports. First decide what a name refers to, then decide who else may use it through your namespace.</p>
+<h3>Two places to check visibility</h3>
+<p>A declaration such as <code>part def Engine;</code> in a package has public membership unless you say otherwise. The <a href="https://www.omg.org/spec/SysML/2.0/Language/PDF#page=199">SysML textual grammar</a> requires a visibility keyword before <code>import</code>. The abstract syntax has a private default for imports. Write the keyword in source code even when you want that default.</p>
+<div class="table-wrap" role="region" tabindex="0" aria-label="Visibility in the receiving namespace">
+<table>
+<caption class="caption">Visibility in the receiving namespace</caption>
+<thead><tr><th scope="col">Keyword</th><th scope="col">Effect on a declared or imported name</th></tr></thead><tbody>
+<tr><td><code>public</code></td><td>Accessible from outside through the namespace, subject to the visibility of the namespace itself.</td></tr>
+<tr><td><code>private</code></td><td>Usable locally, including from nested scopes. No public re-export.</td></tr>
+<tr><td><code>protected</code></td><td>In a definition or usage, also visible to its specialisations. In an ordinary package it behaves like private visibility.</td></tr>
+</tbody></table>
+</div>
+<p>At the implicit root of a SysML file, an import must be private. Inside a package the examples use <code>private import</code> for local dependencies and <code>public import</code> only to re-export a name. See <a href="https://www.omg.org/spec/SysML/2.0/Language/PDF#page=61">SysML 7.5.3</a> and <a href="https://www.omg.org/spec/SysML/2.0/Language/PDF#page=63">7.5.5</a>.</p>
+<h3>One name, a wildcard or a recursive search</h3>
+<figure class="listing" id="example-06">
+<figcaption><a href="#example-06">02-EN-06.sysml</a></figcaption>
+<pre tabindex="0"><code>package Sensors {
+    part def Accelerometer;
+    package Optical {
+        part def Camera;
+    }
+}
+package Named {
+    private import Sensors::Accelerometer;
+    part sensor : Accelerometer[1];
+}
+package Visible {
+    private import Sensors::*;
+    alias Accel for Accelerometer;
+    part camera : Optical::Camera[1];
+}
+package Nested {
+    private import Sensors::*::**;
+    part camera : Camera[1];
+    part sensor : Visible::Accel[1];
+}</code></pre>
+</figure>
+<p>Read the three client packages separately. <code>Named</code> selects one membership. <code>Visible</code> uses <code>Sensors::*</code> to bring visible members such as <code>Optical</code> into scope. The camera type still needs the prefix in <code>Optical::Camera</code>. The public alias <code>Accel</code> is another name for the existing accelerometer definition.</p>
+<p><code>Nested</code> uses <code>Sensors::*::**</code> to continue through visible namespaces owned by the package. That reaches <code>Camera</code> directly. It also uses <code>Visible::Accel</code> through the alias. With <code>Sensors::**</code> instead, the import would also include <code>Sensors</code> itself. In this example the top-level name is already in scope. Recursion does not follow every imported name into unrelated libraries. Compare the <a href="https://www.omg.org/spec/SysML/2.0/Language/PDF#page=60">recursive import examples</a>.</p>
+<h3>What a client can see</h3>
+<figure class="listing" id="example-07">
+<figcaption><a href="#example-07">02-EN-07.sysml</a></figcaption>
+<pre tabindex="0"><code>package Sensors {
+    part def Accelerometer;
+}
+package InternalUtils {
+    part def Fixture;
+}
+package HighLevel {
+    public import Sensors::*;
+    private import InternalUtils::*;
+    private part jig : Fixture[1];
+}
+package Client {
+    private import HighLevel::*;
+    part sensor : Accelerometer[1];
+}</code></pre>
+</figure>
+<div class="callout tip"><div class="callout-label">Follow the name</div><p><code>Client</code> can use <code>Accelerometer</code> because <code>HighLevel</code> publicly imports it. Neither <code>Fixture</code> nor <code>jig</code> is available to the client through this wildcard. The original <code>InternalUtils::Fixture</code> remains accessible by its own qualified name. A private import limits the route through one package.</p></div>
 
-<p style="font-size:.8rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--orange);margin-bottom:.25rem">KerML origin: <code>Import</code> (a <code>Membership</code> Relationship); <code>VisibilityKind</code> on every <code>Membership</code></p>
-<p>In KerML, <code>Import</code> is a <code>Membership</code> Relationship that introduces elements from one namespace into another. SysML v2 inherits this unchanged and adds two constraints: a <em>visibility</em> annotation (<code>public</code> or <code>private</code>) that controls re-export, and a <em>recursive</em> form (<code>::**</code>) that descends into nested namespaces. Every element in a namespace carries its own <code>VisibilityKind</code> as well — the two are orthogonal.</p>
-<p>SysML v2's import system therefore governs three orthogonal dimensions: <em>which</em> elements are imported, <em>how</em> they are imported, and <em>whether</em> they are re-exported.</p>
-<h3>Visibility kinds</h3>
-<p>Every Membership carries a <code>VisibilityKind</code>:</p>
-<table><thead><tr><th>Keyword</th><th>Scope</th></tr></thead><tbody><tr><td><code>public</code> (default)</td><td>Visible outside the namespace</td></tr><tr><td><code>private</code></td><td>Visible only inside the owning namespace</td></tr></tbody></table>
-<div class="callout note"><div class="callout-label">NOTE</div><p><strong>Default visibility is <code>public</code></strong> — everything you declare is visible unless you say otherwise. Best practice: declare <code>private</code> for implementation details.</p></div>
-<h3>Two import mechanisms</h3>
-<pre class="lined"><code><table><tr><td class="ln" select="none">1</td><td class="lc"><span class="cm">// MembershipImport — single named element</span></td></tr><tr><td class="ln" select="none">2</td><td class="lc"><span class="kw">import</span> Sensors::Accelerometer;</td></tr><tr><td class="ln" select="none">3</td><td class="lc"></td></tr><tr><td class="ln" select="none">4</td><td class="lc"><span class="cm">// NamespaceImport — all public members at once</span></td></tr><tr><td class="ln" select="none">5</td><td class="lc"><span class="kw">import</span> Sensors::*;</td></tr><tr><td class="ln" select="none">6</td><td class="lc"></td></tr><tr><td class="ln" select="none">7</td><td class="lc"><span class="cm">// Private import — names do NOT re-export</span></td></tr><tr><td class="ln" select="none">8</td><td class="lc"><span class="kw">private</span> <span class="kw">import</span> InternalUtils::*;</td></tr><tr><td class="ln" select="none">9</td><td class="lc"></td></tr><tr><td class="ln" select="none">10</td><td class="lc"><span class="cm">// Recursive import — all nested namespaces too</span></td></tr><tr><td class="ln" select="none">11</td><td class="lc"><span class="kw">import</span> VehicleModel::**;</td></tr><tr><td class="ln" select="none">12</td><td class="lc"></td></tr><tr><td class="ln" select="none">13</td><td class="lc"><span class="cm">// Alias — create an alternative name</span></td></tr><tr><td class="ln" select="none">14</td><td class="lc"><span class="kw">alias</span> Accel <span class="kw">for</span> Sensors::Accelerometer;</td></tr></table></code></pre>
-<h3>Public vs private import — controlling re-export</h3>
-<p>The import relationship's own visibility controls whether imported names are re-exported when <em>this</em> namespace is subsequently imported by others:</p>
-<pre class="lined"><code><table><tr><td class="ln" select="none">1</td><td class="lc"><span class="kw">package</span> HighLevel {</td></tr><tr><td class="ln" select="none">2</td><td class="lc">    <span class="kw">public</span> <span class="kw">import</span> Sensors::*;         <span class="cm">// names ARE re-exported</span></td></tr><tr><td class="ln" select="none">3</td><td class="lc">    <span class="kw">private</span> <span class="kw">import</span> InternalUtils::*;  <span class="cm">// names stay here</span></td></tr><tr><td class="ln" select="none">4</td><td class="lc">}</td></tr></table></code></pre>
-<div class="callout pitfall"><div class="callout-label">⚠️ COMMON PITFALL</div><p>Because both member and import visibility default to <code>public</code>, a chain of wildcard imports can propagate names far beyond their intended scope. <strong>Always write <code>private import</code> unless you explicitly intend re-export.</strong></p></div><span class="section-anchor" id="s4"></span>
+<span class="section-anchor" id="s4"></span>
 <div class="section-header">
   <span class="section-num">4</span>
-  <h2>Specialisation Chains</h2>
+  <h2>Specialisation and conjugation</h2>
 </div>
+<p>A diesel engine is a kind of engine. A vehicle designer can take a general engine role and restrict it to diesel engines in one vehicle variant. The first statement is about definitions. The second restricts a usage in a context. <a href="https://www.omg.org/spec/SysML/2.0/Language/PDF#page=64">SysML 7.6.1</a> relates the two using KerML specialisation.</p>
+<div class="table-wrap" role="region" tabindex="0" aria-label="Four ways to specialise in SysML declarations">
+<table>
+<caption class="caption">Four ways to specialise in SysML declarations</caption>
+<thead><tr><th scope="col">Relationship</th><th scope="col">Words</th><th scope="col">Symbol</th><th scope="col">How to read it</th></tr></thead><tbody>
+<tr><td>Subclassification</td><td><code>specializes</code></td><td><code>:&gt;</code></td><td>Every instance of the specific definition also belongs to the more general one.</td></tr>
+<tr><td>Feature typing</td><td><code>defined by</code></td><td><code>:</code></td><td>The definition constrains what can be a value of the usage.</td></tr>
+<tr><td>Subsetting</td><td><code>subsets</code></td><td><code>:&gt;</code></td><td>For a given instance, the values of the narrower usage are among those of the more general usage.</td></tr>
+<tr><td>Redefinition</td><td><code>redefines</code></td><td><code>:&gt;&gt;</code></td><td>A special kind of subsetting replaces an inherited feature in this context and retains its constraints.</td></tr>
+</tbody></table>
+</div>
+<div class="callout note"><div class="callout-label">Reading the syntax</div><p><code>:&gt;</code> means subclassification in a definition declaration and subsetting in a usage declaration. Type a usage with <code>defined by</code> or <code>:</code> in <a href="https://www.omg.org/spec/SysML/2.0/Language/PDF#page=72">SysML</a>. The words <code>typed by</code> belong to <a href="https://www.omg.org/spec/KerML/1.0/PDF#page=60">KerML feature declarations</a>.</p></div>
+<h3>Subsets within one team</h3>
+<figure class="listing" id="example-08">
+<figcaption><a href="#example-08">02-EN-08.sysml</a></figcaption>
+<pre tabindex="0"><code>package Teams {
+    part def Reindeer;
+    part def ReindeerTeam {
+        ref part reindeer : Reindeer[9];
+        ref part rudolph : Reindeer[1] subsets reindeer;
+        ref part dasher : Reindeer[1] subsets reindeer;
+        assert constraint { rudolph !== dasher }
+    }
+}</code></pre>
+</figure>
+<p>Each team refers to nine distinct reindeer. The two <code>[1]</code> roles each pick one value from those nine. Just naming the roles differently would allow both to pick the same animal. The assertion uses <a href="https://www.omg.org/spec/KerML/1.0/PDF#page=84"><code>!==</code></a> to require distinct identities. That accounts for two of the nine, leaving seven other team members.</p>
+<h3>Refining an inherited engine role</h3>
+<figure class="listing" id="example-09">
+<figcaption><a href="#example-09">02-EN-09.sysml</a></figcaption>
+<pre tabindex="0"><code>package VehicleTypes {
+    private import ScalarValues::String;
 
-<p style="font-size:.8rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--orange);margin-bottom:.25rem">KerML origin: <code>Subclassification</code>, <code>Subsetting</code>, <code>Redefinition</code> (Relationship subtypes)</p>
-<p>SysML v2 unifies UML generalisation, subsetting, and redefinition under a single concept: <strong>Specialisation</strong>. These three relationships all exist at the KerML layer — SysML simply exposes them through the keywords <code>specializes</code>, <code>subsets</code>, and <code>redefines</code>, and restricts their use: <code>specializes</code> applies between definitions, while <code>subsets</code> and <code>redefines</code> apply between usages. Because KerML treats both classifiers and features as Types, specialisation applies uniformly across the whole model.</p>
-<h3>Four specialisation relationships</h3>
-<table><thead><tr><th>Relationship</th><th>Applies to</th><th>Keyword</th><th>Shorthand</th><th>Semantic effect</th></tr></thead><tbody><tr><td>Subclassification</td><td>Definitions ↔ Definitions</td><td><code>specializes</code></td><td><code>:&gt;</code></td><td>Subtype inherits all features</td></tr><tr><td>Subsetting</td><td>Usages ↔ Usages</td><td><code>subsets</code></td><td><code>:&gt;</code></td><td>Values form a subset</td></tr><tr><td>Redefinition</td><td>Usages ↔ Usages</td><td><code>redefines</code></td><td><code>:&gt;&gt;</code></td><td>Replaces inherited feature</td></tr><tr><td>Feature Typing</td><td>Usage → Definition</td><td><code>typed by</code></td><td><code>:</code></td><td>Specifies the type</td></tr></tbody><caption style="caption-side:bottom;font-size:.8rem;color:var(--muted);padding:.5rem;text-align:center">Table 1 — Specialisation relationships and shorthands</caption></table>
-<div class="callout tip"><div class="callout-label">💡 Context-dependent operator</div><p>The <code>:&gt;</code> operator means <em>subclassification</em> between definitions, and <em>subsetting</em> between usages. The definition/usage distinction determines the meaning.</p></div>
-<h3>Subsetting example</h3>
-<pre class="lined"><code><table><tr><td class="ln" select="none">1</td><td class="lc"><span class="kw">part</span> <span class="kw">def</span> ReindeerTeam {</td></tr><tr><td class="ln" select="none">2</td><td class="lc">    <span class="kw">abstract</span> <span class="kw">part</span> reindeer : Reindeer[<span class="nu">9</span>];             <span class="cm">// 9 reindeer total</span></td></tr><tr><td class="ln" select="none">3</td><td class="lc">    <span class="kw">part</span> rudolph : Reindeer <span class="kw">subsets</span> reindeer;          <span class="cm">// rudolph is one of the 9</span></td></tr><tr><td class="ln" select="none">4</td><td class="lc">    <span class="kw">part</span> dasher  : Reindeer <span class="kw">subsets</span> reindeer;          <span class="cm">// dasher is another</span></td></tr><tr><td class="ln" select="none">5</td><td class="lc">}</td></tr></table></code></pre>
-<h3>Redefinition example</h3>
-<pre class="lined"><code><table><tr><td class="ln" select="none">1</td><td class="lc"><span class="kw">part</span> <span class="kw">def</span> Vehicle {</td></tr><tr><td class="ln" select="none">2</td><td class="lc">    <span class="kw">part</span> eng         : Engine;</td></tr><tr><td class="ln" select="none">3</td><td class="lc">    <span class="kw">attribute</span> vendor : <span class="ty">ScalarValues</span>::<span class="ty">String</span>;</td></tr><tr><td class="ln" select="none">4</td><td class="lc">}</td></tr><tr><td class="ln" select="none">5</td><td class="lc"></td></tr><tr><td class="ln" select="none">6</td><td class="lc"><span class="kw">part</span> <span class="kw">def</span> DieselVehicle <span class="kw">specializes</span> Vehicle {</td></tr><tr><td class="ln" select="none">7</td><td class="lc">    <span class="kw">part</span> eng         : DieselEngine <span class="kw">redefines</span> eng;                     <span class="cm">// narrows type</span></td></tr><tr><td class="ln" select="none">8</td><td class="lc">    <span class="kw">attribute</span> vendor : <span class="ty">ScalarValues</span>::<span class="ty">String</span> <span class="kw">redefines</span> vendor</td></tr><tr><td class="ln" select="none">9</td><td class="lc">                       = <span class="st">&quot;BoschMotorsport&quot;</span>;                               <span class="cm">// binds value</span></td></tr><tr><td class="ln" select="none">10</td><td class="lc">}</td></tr></table></code></pre>
-<h3>Conjugation — mirror-image ports</h3>
-<p>Conjugation creates a mirror image of a type where all feature directions are reversed: <code>in</code> ↔ <code>out</code>, <code>inout</code> stays. The <code>~</code> prefix denotes the conjugated form — primarily used for port compatibility:</p>
-<pre class="lined"><code><table><tr><td class="ln" select="none">1</td><td class="lc"><span class="kw">port</span> <span class="kw">def</span> FuelPort {</td></tr><tr><td class="ln" select="none">2</td><td class="lc">    <span class="kw">out</span> <span class="kw">item</span> fuelSupply : Fuel;</td></tr><tr><td class="ln" select="none">3</td><td class="lc">    <span class="kw">in</span>  <span class="kw">item</span> fuelReturn : Fuel;</td></tr><tr><td class="ln" select="none">4</td><td class="lc">}</td></tr><tr><td class="ln" select="none">5</td><td class="lc"></td></tr><tr><td class="ln" select="none">6</td><td class="lc"><span class="kw">part</span> <span class="kw">def</span> FuelTank { <span class="kw">port</span> tankPort   :  FuelPort; }  <span class="cm">// sends fuel</span></td></tr><tr><td class="ln" select="none">7</td><td class="lc"><span class="kw">part</span> <span class="kw">def</span> Engine   { <span class="kw">port</span> engFuelPort: ~FuelPort; }  <span class="cm">// receives fuel</span></td></tr></table></code></pre>
-<div class="callout pitfall"><div class="callout-label">⚠️ COMMON PITFALL</div><p><strong>Confusing <code>subsets</code> with <code>redefines</code></strong>. Using <code>subsets</code> when you intend <code>redefines</code> creates an <em>additional</em> feature alongside the inherited one — the model ends up with both the original and the new feature. Redefines <em>replaces</em>; subsets <em>adds alongside</em>.</p></div><span class="section-anchor" id="s5"></span>
+    part def Engine;
+    part def DieselEngine specializes Engine;
+
+    part def Vehicle {
+        part eng defined by Engine;
+        attribute vendor : String;
+    }
+    part def DieselVehicle :&gt; Vehicle {
+        part eng : DieselEngine redefines eng;
+        attribute vendor : String :&gt;&gt; vendor = "North Works";
+    }
+}</code></pre>
+</figure>
+<p><code>DieselVehicle</code> inherits the structure of <code>Vehicle</code>. The role <code>eng</code> now requires a <code>DieselEngine</code>, which is allowed because it specialises <code>Engine</code>. A second, independent engine role would be a different design. The vendor declaration uses the shorthand <code>:&gt;&gt;</code> and binds its value to one string. These refinements leave the general vehicle definition intact.</p>
+<div class="callout pitfall"><div class="callout-label">Check the inherited limits</div><p>Suppose an inherited role allows one to four values. A redefinition may require exactly two, but cannot allow five. A subset can pick a single member of a group of nine while the original group still contains nine. See <a href="https://www.omg.org/spec/KerML/1.0/PDF#page=62">KerML 7.3.4.5</a>.</p></div>
+<h3>Conjugate ports</h3>
+<p>Conjugation changes the direction from which we read a port. An ordinary port definition implicitly declares a nested conjugated port definition. Use <code>~FuelPort</code> to refer to it as the type of a port. This swaps <code>in</code> and <code>out</code>, leaves <code>inout</code> unchanged and leaves undirected features undirected. See <a href="https://www.omg.org/spec/SysML/2.0/Language/PDF#page=95">SysML 7.12.3</a>.</p>
+<figure class="listing" id="example-10">
+<figcaption><a href="#example-10">02-EN-10.sysml</a></figcaption>
+<pre tabindex="0"><code>package FuelPorts {
+    item def Fuel;
+    port def FuelPort {
+        out item fuelSupply : Fuel;
+        in item fuelReturn : Fuel;
+    }
+    part def FuelTank {
+        port tankPort : FuelPort;
+    }
+    part def Engine {
+        port enginePort : ~FuelPort;
+    }
+}</code></pre>
+</figure>
+<p>At the tank, <code>fuelSupply</code> is an output and <code>fuelReturn</code> an input. At the engine those directions reverse. These declarations specify the two ends. A connection or a flow between them is a further modelling decision.</p>
+
+<span class="section-anchor" id="s5"></span>
 <div class="section-header">
   <span class="section-num">5</span>
-  <h2>Multiplicity</h2>
+  <h2>Multiplicity and collections</h2>
 </div>
+<p>Is four the number of wheels in the entire model or on each vehicle? The placement of the multiplicity matters. In <a href="https://www.omg.org/spec/KerML/1.0/PDF#page=53">KerML 7.3.2.2</a>, <code>Multiplicity</code> is itself a feature specifying allowed counts. A classifier's multiplicity concerns how many instances it classifies. For an ordinary, non-end feature, count the values for each instance that has the feature.</p>
+<figure class="listing" id="example-11">
+<figcaption><a href="#example-11">02-EN-11.sysml</a></figcaption>
+<pre tabindex="0"><code>package Fleet {
+    private import ScalarValues::String;
+    private import ScalarValues::Natural;
+    part def Engine;
+    part def Wheel;
+    part def Person;
+    part def Sensor;
+    part def Trailer;
 
-<p style="font-size:.8rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--orange);margin-bottom:.25rem">KerML origin: <code>Multiplicity</code> (a Feature — typed element carries a Multiplicity Feature as an owned child)</p>
-<p>In KerML, <strong>Multiplicity is itself a Feature</strong> — it is not a UML-style annotation but a first-class model element owned by the typed element. This matters in two ways: multiplicity participates in the same Feature mechanisms as everything else (it can be inherited, redefined, constrained), and it allows <em>parametric multiplicity</em> — multiplicity expressed as a model-level expression rather than a literal integer. SysML v2 inherits this directly and additionally imposes domain-specific defaults on top of KerML's open <code>[0..*]</code>.</p>
-<h3>Syntax and common forms</h3>
-<pre class="lined"><code><table><tr><td class="ln" select="none">1</td><td class="lc"><span class="kw">part</span> <span class="kw">def</span> Vehicle {</td></tr><tr><td class="ln" select="none">2</td><td class="lc">    <span class="kw">part</span> engine    : Engine;        <span class="cm">// default [1..1]</span></td></tr><tr><td class="ln" select="none">3</td><td class="lc">    <span class="kw">part</span> wheels    : Wheel[<span class="nu">4</span>];      <span class="cm">// exactly 4</span></td></tr><tr><td class="ln" select="none">4</td><td class="lc">    <span class="kw">part</span> passengers: Person[<span class="nu">0</span>..<span class="nu">5</span>];  <span class="cm">// zero to 5</span></td></tr><tr><td class="ln" select="none">5</td><td class="lc">    <span class="kw">attribute</span> tags : <span class="ty">String</span>[*];     <span class="cm">// zero or more (= [0..*])</span></td></tr><tr><td class="ln" select="none">6</td><td class="lc">    <span class="kw">part</span> sensors   : Sensor[<span class="nu">1</span>..*];  <span class="cm">// one or more</span></td></tr><tr><td class="ln" select="none">7</td><td class="lc">    <span class="kw">ref</span> <span class="kw">part</span> trailer: Trailer[<span class="nu">0</span>..<span class="nu">1</span>];<span class="cm">// optional reference</span></td></tr><tr><td class="ln" select="none">8</td><td class="lc">}</td></tr></table></code></pre>
-<h3>Default multiplicity — critical subtlety</h3>
-<table><thead><tr><th>Context</th><th>Default multiplicity</th></tr></thead><tbody><tr><td>KerML <code>feature</code> (unspecified)</td><td><code>[0..*]</code> — no constraint</td></tr><tr><td>SysML <code>part</code> usage</td><td><strong><code>[1..1]</code></strong> — exactly one</td></tr><tr><td>SysML <code>attribute</code> usage</td><td><strong><code>[1..1]</code></strong> — exactly one</td></tr><tr><td>SysML <code>port</code> usage</td><td><strong><code>[1..1]</code></strong> — exactly one</td></tr></tbody><caption style="caption-side:bottom;font-size:.8rem;color:var(--muted);padding:.5rem;text-align:center">Table 2 — Default multiplicity at KerML vs SysML layers</caption></table>
-<h3>Ordered, unique, and collection types</h3>
-<table><thead><tr><th>Keywords</th><th>Collection type</th></tr></thead><tbody><tr><td>(default)</td><td>Set — unordered, unique</td></tr><tr><td><code>ordered</code></td><td>Ordered set — ordered, unique</td></tr><tr><td><code>nonunique</code></td><td>Bag — unordered, allows duplicates</td></tr><tr><td><code>ordered nonunique</code></td><td>Sequence — ordered, allows duplicates</td></tr></tbody></table>
-<pre class="lined"><code><table><tr><td class="ln" select="none">1</td><td class="lc"><span class="kw">part</span> <span class="kw">def</span> DataCollector {</td></tr><tr><td class="ln" select="none">2</td><td class="lc">    <span class="kw">attribute</span> readings  : <span class="ty">Real</span>[*] <span class="kw">ordered</span> <span class="kw">nonunique</span>; <span class="cm">// sequence</span></td></tr><tr><td class="ln" select="none">3</td><td class="lc">    <span class="kw">attribute</span> deviceIds : <span class="ty">String</span>[<span class="nu">1</span>..*];              <span class="cm">// set of IDs</span></td></tr><tr><td class="ln" select="none">4</td><td class="lc">}</td></tr></table></code></pre>
-<div class="callout note"><div class="callout-label">NOTE</div><p>In KerML, the collection type (<code>ordered</code>, <code>nonunique</code>) is encoded as properties on the <code>Multiplicity</code> Feature itself. SysML inherits these flags as keyword modifiers. The default (no keywords) is a <em>set</em>: unordered and unique — consistent with mathematical set theory.</p></div>
-<div class="callout pitfall"><div class="callout-label">⚠️ BEGINNER PITFALL</div><p>Multiplicity on a <strong>feature</strong> constrains values <em>per featuring instance</em> (e.g., each Vehicle has 4 Wheels). Multiplicity on a <strong>classifier</strong> constrains the total population across the universe. These are very different — feature-level meaning is overwhelmingly more common in practice.</p></div><span class="section-anchor" id="s6"></span>
+    part def Vehicle {
+        part engine : Engine;
+        part wheels : Wheel[4];
+        attribute seatCount : Natural = 5;
+        ref part passengers : Person[0..seatCount];
+        attribute tags : String[*];
+        part sensors : Sensor[1..*];
+        ref part trailer : Trailer[0..1];
+    }
+    part fleet : Vehicle;
+}</code></pre>
+</figure>
+<p>Each vehicle has exactly four <code>wheels</code>. The upper bound for <code>passengers</code> refers to <code>seatCount</code>, so here the effective range is <code>[0..5]</code>. A vehicle may have at most one <code>trailer</code>. The range on <code>tags</code> is <code>[*]</code>, short for <code>[0..*]</code>. The range on <code>sensors</code> requires at least one sensor. An upper bound of <code>*</code> sets no finite maximum.</p>
+<h3>When does an omitted range mean one?</h3>
+<p>The general rule in <a href="https://www.omg.org/spec/SysML/2.0/Language/PDF#page=73">SysML 7.6.3</a> introduces <code>[1..1]</code> when all three conditions below hold. If they do not, check for inherited constraints and any rules specific to the construct before falling back to <code>[0..*]</code>.</p>
+<div class="table-wrap" role="region" tabindex="0" aria-label="Applying the rule to the vehicle example">
+<table>
+<caption class="caption">Applying the rule to the vehicle example</caption>
+<thead><tr><th scope="col">Condition</th><th scope="col">Check</th></tr></thead><tbody>
+<tr><td>Kind</td><td>An attribute, an item (including a part but excluding a connection) or a port. Both <code>engine</code> and <code>fleet</code> are parts.</td></tr>
+<tr><td>Owner</td><td>A definition or another usage. <code>engine</code> belongs to a definition, but <code>fleet</code> belongs to a package.</td></tr>
+<tr><td>Specialisation</td><td>The usage declares no explicit subsetting or redefinition of its own. Neither role declares one here.</td></tr>
+</tbody></table>
+</div>
+<p>Each vehicle therefore has one <code>engine</code>. The package-level declaration <code>fleet</code> does not require exactly one vehicle. Write <code>[1]</code> there if that is the intent. <a href="https://www.omg.org/spec/SysML/2.0/Language/PDF#page=100">Connection ends</a> have a separate rule requiring one value.</p>
+<h3>Can two readings be equal?</h3>
+<p>Ordering and uniqueness are properties of the <a href="https://www.omg.org/spec/KerML/1.0/PDF#page=59">feature</a> itself. The table assumes no additional constraints on the feature.</p>
+<div class="table-wrap" role="region" tabindex="0" aria-label="Order and repetition">
+<table>
+<caption class="caption">Order and repetition</caption>
+<thead><tr><th scope="col">Modifiers</th><th scope="col">Collection behaviour</th></tr></thead><tbody>
+<tr><td>None</td><td>Set. Order is immaterial and values are distinct.</td></tr>
+<tr><td><code>ordered</code></td><td>Ordered set. Positions matter and values are distinct.</td></tr>
+<tr><td><code>nonunique</code></td><td>Bag. Repetitions count but order is immaterial.</td></tr>
+<tr><td><code>ordered nonunique</code></td><td>Sequence. Positions and repetitions both matter.</td></tr>
+</tbody></table>
+</div>
+<figure class="listing" id="example-12">
+<figcaption><a href="#example-12">02-EN-12.sysml</a></figcaption>
+<pre tabindex="0"><code>package Readings {
+    private import ScalarValues::*;
+    part def DataCollector {
+        attribute readings : Real[*] ordered nonunique;
+        attribute deviceIds : String[1..*];
+    }
+}</code></pre>
+</figure>
+<div class="callout tip"><div class="callout-label">Keep repeated samples</div><p>For <code>readings</code>, the series 5.0, 5.0, 7.0 has three positions. The second value is 5.0. In <code>deviceIds</code>, each ID occurs at most once per collector. Uniqueness here places no restriction on IDs used by other collectors.</p></div>
+
+<span class="section-anchor" id="s6"></span>
 <div class="section-header">
   <span class="section-num">6</span>
-  <h2>The Feature Model</h2>
+  <h2>Features, values and paths</h2>
 </div>
+<p>The <a href="https://www.omg.org/spec/KerML/1.0/PDF#page=58">KerML feature model</a> gives us a way to read a declaration from both sides. For <code>engine</code> in a vehicle definition, start with one vehicle and ask for its engine. The vehicle provides the context. The engine is the value. The feature is itself a type and can have nested features, such as a port on that engine.</p>
+<h3>Direction depends on the context</h3>
+<p><code>in</code> marks an input to the instance that has the feature, <code>out</code> marks an output, and <code>inout</code> allows both. Identify the instance before reading the direction. In a port definition, consider the port as seen by its owner. In an action definition, consider one performance of the action.</p>
+<figure class="listing" id="example-13">
+<figcaption><a href="#example-13">02-EN-13.sysml</a></figcaption>
+<pre tabindex="0"><code>package MotorInterface {
+    private import ScalarValues::Real;
+    item def SpeedCommand;
+    item def SpeedReport;
+    item def DiagnosticRecord;
 
-<p style="font-size:.8rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--orange);margin-bottom:.25rem">KerML origin: <code>Feature</code> (a Type — Core layer)</p>
-<p><strong>A Feature is a Type</strong> that classifies relations between things. Because Features are Types, they can own sub-features, be specialised, carry multiplicity, and participate in every Type relationship. This unification — absent in UML — is the single most consequential architectural decision in KerML. In SysML v2, every usage keyword (<code>part</code>, <code>attribute</code>, <code>action</code>, <code>port</code>) produces a Feature under the hood; the keyword just adds domain-specific constraints on top of the raw KerML Feature.</p>
+    port def ControllerPort {
+        out item command : SpeedCommand;
+        in item report : SpeedReport;
+        inout item logEntry : DiagnosticRecord;
+    }
+    part def Controller {
+        port control : ControllerPort;
+    }
+    part def Motor {
+        port control : ~ControllerPort;
+    }
 
-<h3>Feature direction: <code>in</code>, <code>out</code>, <code>inout</code></h3>
-<p>Direction declares which way data or control flows <em>through</em> a feature relative to the element that owns it. It is only meaningful on features that participate in an interaction boundary — items inside a port, parameters of an action, or inputs and outputs of a function.</p>
-<ul>
-  <li><code>in</code> — the value is supplied <em>to</em> this element from outside. Think of it as an input socket.</li>
-  <li><code>out</code> — the value is produced <em>by</em> this element and sent outward. Think of it as an output socket.</li>
-  <li><code>inout</code> — the value flows both ways; the feature can both receive and produce values (e.g. a read/write data bus).</li>
-</ul>
-<div class="callout analogy"><div class="callout-label">🏠 ANALOGY</div><p>Think of a power socket on a wall. From the building's perspective, the wall <em>supplies</em> power — that is <code>out</code>. From the appliance's perspective, it <em>receives</em> power — that is <code>in</code>. The same physical connection looks like <code>out</code> from one side and <code>in</code> from the other. This is exactly what conjugation (<code>~</code>) captures: it creates a mirror-image port type where every direction is reversed.</p></div>
-<pre class="lined"><code><table><tr><td class="ln" select="none">1</td><td class="lc"><span class="kw">port</span> <span class="kw">def</span> PowerPort {</td></tr><tr><td class="ln" select="none">2</td><td class="lc">    <span class="kw">out</span> <span class="kw">item</span> voltage : ElectricalPower;  <span class="cm">// this port supplies power outward</span></td></tr><tr><td class="ln" select="none">3</td><td class="lc">    <span class="kw">in</span>  <span class="kw">item</span> load    : LoadSignal;       <span class="cm">// this port receives a load signal</span></td></tr><tr><td class="ln" select="none">4</td><td class="lc">}</td></tr><tr><td class="ln" select="none">5</td><td class="lc"></td></tr><tr><td class="ln" select="none">6</td><td class="lc"><span class="cm">// ~PowerPort is the conjugate — reverses all directions:</span></td></tr><tr><td class="ln" select="none">7</td><td class="lc"><span class="cm">//   in  item voltage : ElectricalPower  (now receives power)</span></td></tr><tr><td class="ln" select="none">8</td><td class="lc"><span class="cm">//   out item load    : LoadSignal       (now sends load signal)</span></td></tr><tr><td class="ln" select="none">9</td><td class="lc"></td></tr><tr><td class="ln" select="none">10</td><td class="lc"><span class="kw">action</span> <span class="kw">def</span> MotorControl {</td></tr><tr><td class="ln" select="none">11</td><td class="lc">    <span class="kw">in</span>  rpm     : <span class="ty">Real</span>;   <span class="cm">// input: desired RPM from controller</span></td></tr><tr><td class="ln" select="none">12</td><td class="lc">    <span class="kw">in</span>  voltage : <span class="ty">Real</span>;   <span class="cm">// input: supply voltage</span></td></tr><tr><td class="ln" select="none">13</td><td class="lc">    <span class="kw">out</span> torque  : <span class="ty">Real</span>;   <span class="cm">// output: resulting torque produced</span></td></tr><tr><td class="ln" select="none">14</td><td class="lc">}</td></tr></table></code></pre>
-<div class="callout note"><div class="callout-label">NOTE</div><p>Directed features are automatically referential — no <code>ref</code> keyword needed. <strong>Ports themselves are never directed</strong>: do not write <code>in port p</code>. Direction belongs to the features <em>inside</em> the port definition, not to the port itself.</p></div>
+    action def CompareSpeed {
+        in targetRPM : Real[1];
+        in actualRPM : Real[1];
+        out errorRPM : Real[1] = targetRPM - actualRPM;
+    }
+}</code></pre>
+</figure>
+<p>The controller sends a command and receives a report. At the motor, the conjugate reverses those roles. <code>logEntry</code> remains bidirectional. Separately, the action takes numeric inputs. With <code>targetRPM</code> of 1200 and <code>actualRPM</code> of 1175, <code>errorRPM</code> is 25. Here RPM means revolutions per minute, a convention in the names. The type <code>Real</code> alone cannot check units.</p>
+<div class="callout note"><div class="callout-label">Direction and connection</div><p><a href="https://www.omg.org/spec/SysML/2.0/Language/PDF#page=74">Directed usages are referential</a>, even without <code>ref</code>. Declaring the members of a port with directions describes possible exchanges. It does not connect a controller to a motor or automatically pass a report to the action.</p></div>
+<h3>Composition and reference</h3>
+<p>Distinguish the ownership of model declarations from the relationship between the things they describe. In this example <code>Hospital</code> owns all three feature declarations. The features express different relationships to their values.</p>
+<figure class="listing" id="example-14">
+<figcaption><a href="#example-14">02-EN-14.sysml</a></figcaption>
+<pre tabindex="0"><code>package Facilities {
+    private import ScalarValues::String;
+    part def Ward;
+    part def Doctor;
+    part def Hospital {
+        part ward : Ward[1..*];
+        ref part doctor : Doctor[*];
+        attribute name : String;
+    }
+}</code></pre>
+</figure>
+<p>The nested <code>part</code> makes the ward a composite part of the hospital. While a ward fills this role, it cannot simultaneously be a composite part of a different hospital. If the hospital ceases to exist, a ward that is still a composite part cannot outlive it. The rule does not require both to be created together or apply to a ward removed from that role earlier. See <a href="https://www.omg.org/spec/SysML/2.0/Language/PDF#page=74">SysML 7.6.3</a>.</p>
+<p>The <code>ref part</code> refers to a doctor without imposing that lifetime rule. The <a href="https://www.omg.org/spec/SysML/2.0/Language/PDF#page=78"><code>attribute</code> usage</a> is always referential. Its value here is a string. Two hospitals could have the same name without being the same hospital.</p>
+<h3>Binding, initialisation and defaults</h3>
+<p>There are two separate choices. Does an expression constrain a value as the system changes, or supply only its initial value? Can a redefinition supply a different expression? <a href="https://www.omg.org/spec/SysML/2.0/Language/PDF#page=104">SysML 7.13.4</a> distinguishes all four combinations. Initial values apply to the starting snapshot of an occurrence, such as the engine in this example.</p>
+<div class="table-wrap" role="region" tabindex="0" aria-label="Reading a feature value in a declaration">
+<table>
+<caption class="caption">Reading a feature value in a declaration</caption>
+<thead><tr><th scope="col">Form</th><th scope="col">When it applies</th><th scope="col">Can a redefinition override it?</th></tr></thead><tbody>
+<tr><td><code>= expr</code></td><td>Fixed binding. The value must match the expression.</td><td>No.</td></tr>
+<tr><td><code>:= expr</code></td><td>Fixed initial value. Only the starting value is set.</td><td>No. Later changes are a different question.</td></tr>
+<tr><td><code>default = expr</code></td><td>Default binding if no other value is supplied.</td><td>Yes.</td></tr>
+<tr><td><code>default := expr</code></td><td>Default starting value if no other value is supplied.</td><td>Yes.</td></tr>
+</tbody></table>
+</div>
+<figure class="listing" id="example-15">
+<figcaption><a href="#example-15">02-EN-15.sysml</a></figcaption>
+<pre tabindex="0"><code>package EngineSettings {
+    private import ScalarValues::*;
 
-<h3>Composite vs reference: <code>part</code> vs <code>ref part</code></h3>
-<p>This distinction controls ownership and lifetime. It answers: <em>does this element exist because its parent exists, or does it exist independently of it?</em></p>
-<ul>
-  <li><code>part</code> — <strong>composite</strong>: the parent exclusively owns the child. The child is created with the parent and destroyed with it. A car physically contains its engine — you cannot remove the engine and have it still meaningfully be "the car's engine".</li>
-  <li><code>ref part</code> — <strong>reference</strong>: the child exists independently; the parent merely holds a reference to it. The same <code>Person</code> can be the driver of multiple cars simultaneously. Destroying the car does not destroy the driver.</li>
-  <li><code>attribute</code> — a child of the part, like <code>part</code>, but typed by a <code>DataType</code> rather than a <code>Class</code>. Because <code>DataType</code> instances have no identity, attributes cannot be referenced or shared independently. They disappear with the parent for the same reason any child does.</li>
-</ul>
-<div class="callout analogy"><div class="callout-label">🏠 ANALOGY</div><p>Composite is like the engine welded into a car: it lives and dies with the car. Reference is like the driver sitting in the car: they step out, they still exist independently.</p></div>
-<pre class="lined"><code><table><tr><td class="ln" select="none">1</td><td class="lc"><span class="kw">part</span> <span class="kw">def</span> Hospital {</td></tr><tr><td class="ln" select="none">2</td><td class="lc">    <span class="kw">part</span>    ward   : Ward[<span class="nu">1</span>..*];    <span class="cm">// isComposite=true: wards owned by hospital</span></td></tr><tr><td class="ln" select="none">3</td><td class="lc">    <span class="kw">ref</span> <span class="kw">part</span> doctor: Doctor[<span class="nu">0</span>..*];  <span class="cm">// isComposite=false: doctor exists independently</span></td></tr><tr><td class="ln" select="none">4</td><td class="lc">    <span class="kw">attribute</span> name : <span class="ty">String</span>;        <span class="cm">// DataType child: gone when Hospital is deleted</span></td></tr><tr><td class="ln" select="none">5</td><td class="lc">}</td></tr><tr><td class="ln" select="none">6</td><td class="lc"></td></tr><tr><td class="ln" select="none">7</td><td class="lc"><span class="cm">// Deleting the Hospital also deletes its Wards (composite ownership)</span></td></tr><tr><td class="ln" select="none">8</td><td class="lc"><span class="cm">// and its name value (DataType, no separate object). Doctors are unaffected.</span></td></tr></table></code></pre>
+    part def Engine {
+        attribute cylinders : Integer = 4;
+        attribute rpm : Real := 0.0;
+        attribute idleRPM : Real default = 800.0;
+        attribute warmupSeconds : Real default := 30.0;
+        derived attribute turnsPerSecond : Real = rpm / 60.0;
+    }
 
-<h3>Four kinds of value assignment</h3>
-<p>SysML v2 is precise about <em>how</em> a value is assigned, distinguishing permanent constraints from starting points, and inherited defaults from fixed values. The question each form answers:</p>
-<table><thead><tr><th>Syntax</th><th>Name</th><th>Question it answers</th><th>Can it be overridden?</th></tr></thead><tbody><tr><td><code>= expr</code></td><td>Bound value</td><td>What is this value <em>always</em>?</td><td>No — permanent invariant, cannot change</td></tr><tr><td><code>:= expr</code></td><td>Initial value</td><td>What does this value <em>start at</em>?</td><td>Yes — can change during the instance lifetime</td></tr><tr><td><code>default = expr</code></td><td>Default bound</td><td>What is the value <em>unless</em> a specialisation changes it?</td><td>Yes — a redefining subtype can override it</td></tr><tr><td><code>default := expr</code></td><td>Default initial</td><td>What does it start at <em>unless</em> a specialisation changes it?</td><td>Yes — a redefining subtype can override it</td></tr></tbody><caption style="caption-side:bottom;font-size:.8rem;color:var(--muted);padding:.5rem;text-align:center">Table 3 — Four kinds of value assignment in SysML v2</caption></table>
-<div class="callout analogy"><div class="callout-label">🏠 ANALOGY</div><p>A car dashboard. A <em>bound</em> value is like the number of wheels being permanently 4 — a structural fact that never varies. An <em>initial</em> value is like the fuel level starting at full when the car leaves the factory — it changes during use. A <em>default bound</em> is like a standard tyre pressure that all models share unless a sports variant overrides it. A <em>default initial</em> is like the factory seat position setting — it can be changed per driver.</p></div>
-<pre class="lined"><code><table><tr><td class="ln" select="none">1</td><td class="lc"><span class="kw">part</span> <span class="kw">def</span> Engine {</td></tr><tr><td class="ln" select="none">2</td><td class="lc">    <span class="kw">attribute</span> cylinders  : <span class="ty">Integer</span> = <span class="nu">4</span>;            <span class="cm">// bound: always 4, never changes</span></td></tr><tr><td class="ln" select="none">3</td><td class="lc">    <span class="kw">attribute</span> rpm        : <span class="ty">Real</span>    := <span class="nu">0</span>;           <span class="cm">// initial: starts at 0, changes at runtime</span></td></tr><tr><td class="ln" select="none">4</td><td class="lc">    <span class="kw">attribute</span> idleRPM    : <span class="ty">Real</span>    <span class="kw">default</span> = <span class="nu">800</span>;  <span class="cm">// default bound: 800 unless subtype overrides</span></td></tr><tr><td class="ln" select="none">5</td><td class="lc">    <span class="kw">attribute</span> warmupTime : <span class="ty">Real</span>    <span class="kw">default</span> := <span class="nu">30</span>;  <span class="cm">// default initial: starts at 30s, overridable</span></td></tr><tr><td class="ln" select="none">6</td><td class="lc">}</td></tr><tr><td class="ln" select="none">7</td><td class="lc"></td></tr><tr><td class="ln" select="none">8</td><td class="lc"><span class="kw">part</span> <span class="kw">def</span> RacingEngine <span class="kw">specializes</span> Engine {</td></tr><tr><td class="ln" select="none">9</td><td class="lc">    <span class="kw">attribute</span> idleRPM : <span class="ty">Real</span> <span class="kw">redefines</span> idleRPM = <span class="nu">1200</span>;  <span class="cm">// overrides the default bound</span></td></tr><tr><td class="ln" select="none">10</td><td class="lc">}</td></tr></table></code></pre>
-<div class="callout pitfall"><div class="callout-label">⚠️ COMMON PITFALL</div><p><code>=</code> is a <strong>permanent invariant</strong>, not a starting point. Writing <code>attribute rpm : Real = 0</code> means RPM can never deviate from zero at any point in the instance lifetime. Use <code>:=</code> when you mean starts at this value but will change during operation.</p></div>
+    part def RacingEngine specializes Engine {
+        attribute :&gt;&gt; idleRPM = 1200.0;
+        attribute :&gt;&gt; warmupSeconds := 45.0;
+    }
+}</code></pre>
+</figure>
+<p>A <code>RacingEngine</code> has four cylinders and starts at zero RPM. Its redefinitions change the idle setting from 800 to 1200 RPM and the initial warm-up setting from 30 to 45 seconds. The notation <code>:&gt;&gt;</code> without a new name keeps the <a href="https://www.omg.org/spec/SysML/2.0/Language/PDF#page=74">effective name</a> of the redefined feature in these declarations. The idle setting by itself does not cause the engine to accelerate.</p>
+<div class="callout pitfall"><div class="callout-label">A fixed binding need not give a constant number</div><p>If <code>rpm</code> later reaches 1200, <code>turnsPerSecond</code> must be 1200 ÷ 60 = 20. It was zero at the start. The binding to the expression holds throughout. With <a href="https://www.omg.org/spec/SysML/2.0/Language/PDF#page=119">a fixed initial value</a>, the value may change later even though a subtype cannot replace the initialiser.</p></div>
+<h3>Following a path through features</h3>
+<p>A qualified name such as <code>ISQ::ElectricPotentialDifferenceValue</code> finds an element in a namespace. A path such as <code>sys.battery.voltage</code> starts from a particular system, goes to its battery and then obtains that battery's voltage. In a <a href="https://www.omg.org/spec/SysML/2.0/Language/PDF#page=75">feature chain</a> the intermediate steps matter. Two batteries might share a type while giving different readings.</p>
+<figure class="listing" id="example-16">
+<figcaption><a href="#example-16">02-EN-16.sysml</a></figcaption>
+<pre tabindex="0"><code>package Paths {
+    private import SI::V;
 
-<h3>Feature chaining — dot-notation paths</h3>
-<p>Feature chaining lets you navigate a <em>path</em> through nested features using dot notation. It builds a derived feature whose values are the result of following the entire chain — each step produces a set of values that becomes the input domain for the next step.</p>
-<p>You use feature chaining in three main situations:</p>
-<ul>
-  <li><strong>Defining a derived feature</strong> — using dot notation (e.g., <code>department.employee</code>) to declare that one feature's values are reached by traversing a path through other features. Note: there is no <code>chains</code> keyword in SysML v2; feature chaining is expressed purely through dot notation.</li>
-  <li><strong>Writing flow statements</strong> — addressing exactly which nested item endpoint a flow connects to, because a bare port name is not specific enough.</li>
-  <li><strong>Accessing nested attributes</strong> in constraints and requirements, where you need to reach inside a sub-part.</li>
-</ul>
-<div class="callout analogy"><div class="callout-label">🏠 ANALOGY</div><p>"My cousins" is not a direct relationship — you have to follow: my parents, then their siblings, then their children. Feature chaining names exactly this kind of multi-hop path as a single reachable feature.</p></div>
-<pre class="lined"><code><table><tr><td class="ln" select="none">1</td><td class="lc"><span class="cm">// ── Derived feature using dot-notation chaining ─────────────</span></td></tr><tr><td class="ln" select="none">2</td><td class="lc"><span class="kw">part</span> <span class="kw">def</span> Company {</td></tr><tr><td class="ln" select="none">3</td><td class="lc">    <span class="kw">part</span> department : Department[<span class="nu">1</span>..*];</td></tr><tr><td class="ln" select="none">4</td><td class="lc">    <span class="cm">// allEmployees navigates: Company -&gt; Department -&gt; Employee</span></td></tr><tr><td class="ln" select="none">5</td><td class="lc">    <span class="kw">derived</span> <span class="kw">ref</span> <span class="kw">part</span> allEmployees : Employee[*] = department.employee;</td></tr><tr><td class="ln" select="none">6</td><td class="lc">}</td></tr><tr><td class="ln" select="none">7</td><td class="lc"><span class="kw">part</span> <span class="kw">def</span> Department {</td></tr><tr><td class="ln" select="none">8</td><td class="lc">    <span class="kw">part</span> employee : Employee[<span class="nu">1</span>..*];</td></tr><tr><td class="ln" select="none">9</td><td class="lc">}</td></tr><tr><td class="ln" select="none">10</td><td class="lc"></td></tr><tr><td class="ln" select="none">11</td><td class="lc"><span class="cm">// ── Dot notation in flow statements ─────────────────────────</span></td></tr><tr><td class="ln" select="none">12</td><td class="lc"><span class="cm">// A flow cannot just say &quot;from tank to engine&quot; — it must name</span></td></tr><tr><td class="ln" select="none">13</td><td class="lc"><span class="cm">// the specific item endpoint nested inside each port.</span></td></tr><tr><td class="ln" select="none">14</td><td class="lc"><span class="kw">part</span> <span class="kw">def</span> DriveSystem {</td></tr><tr><td class="ln" select="none">15</td><td class="lc">    <span class="kw">part</span> tank   : FuelTank { <span class="kw">port</span> fuelOut : FuelPort;  }</td></tr><tr><td class="ln" select="none">16</td><td class="lc">    <span class="kw">part</span> engine : Engine   { <span class="kw">port</span> fuelIn  : ~FuelPort; }</td></tr><tr><td class="ln" select="none">17</td><td class="lc"></td></tr><tr><td class="ln" select="none">18</td><td class="lc">    <span class="kw">flow</span> of Fuel <span class="kw">from</span> tank.fuelOut.fuelSupply   <span class="cm">// tank -&gt; port fuelOut -&gt; item fuelSupply</span></td></tr><tr><td class="ln" select="none">19</td><td class="lc">                 <span class="kw">to</span> engine.fuelIn.fuelSupply;   <span class="cm">// engine -&gt; port fuelIn -&gt; item fuelSupply</span></td></tr><tr><td class="ln" select="none">20</td><td class="lc">}</td></tr><tr><td class="ln" select="none">21</td><td class="lc"></td></tr><tr><td class="ln" select="none">22</td><td class="lc"><span class="cm">// ── Accessing nested attributes in a constraint ──────────────</span></td></tr><tr><td class="ln" select="none">23</td><td class="lc"><span class="kw">requirement</span> <span class="kw">def</span> PowerBudget {</td></tr><tr><td class="ln" select="none">24</td><td class="lc">    <span class="kw">subject</span> sys : ElectricalSystem;</td></tr><tr><td class="ln" select="none">25</td><td class="lc">    <span class="kw">require</span> <span class="kw">constraint</span> {</td></tr><tr><td class="ln" select="none">26</td><td class="lc">        sys.battery.voltage &gt;= <span class="nu">12</span>[V]  <span class="cm">// sys -&gt; battery (part) -&gt; voltage (attribute)</span></td></tr><tr><td class="ln" select="none">27</td><td class="lc">    }</td></tr><tr><td class="ln" select="none">28</td><td class="lc">}</td></tr></table></code></pre>
-<div class="callout note"><div class="callout-label">NOTE</div><p>Dot notation in SysML v2 has precise KerML semantics: each segment of <code>a.b.c</code> narrows the set of values produced by the previous segment. The resulting chained feature is a real Feature in the model with its own multiplicity derived from the chain — it is not merely syntactic sugar.</p></div><span class="section-anchor" id="s7"></span>
+    part def Employee;
+    part def Department {
+        ref part employee : Employee[1..*];
+    }
+    part def Company {
+        part department : Department[1..*];
+        derived ref part allEmployees : Employee[*]
+            = department.employee;
+    }
+
+    item def Fuel;
+    port def FuelPort { out item fuelSupply : Fuel; }
+    part def FuelTank { port fuelOut : FuelPort; }
+    part def Engine { port fuelIn : ~FuelPort; }
+    part def DriveSystem {
+        part tank : FuelTank;
+        part engine : Engine;
+        flow of Fuel from tank.fuelOut.fuelSupply
+                     to engine.fuelIn.fuelSupply;
+    }
+
+    part def Battery {
+        attribute voltage : ISQ::ElectricPotentialDifferenceValue;
+    }
+    part def ElectricalSystem { part battery : Battery; }
+    requirement def MinimumVoltage {
+        subject sys : ElectricalSystem[1];
+        require constraint { sys.battery.voltage &gt;= 12[V] }
+    }
+}</code></pre>
+</figure>
+<p><strong>A derived value.</strong> For <code>department.employee</code>, start with all departments and follow each department to its employees. If two departments have two and three employees with no overlap, the result contains five people. A path can increase the number of values. Order and repetitions depend on the <a href="https://www.omg.org/spec/KerML/1.0/PDF#page=64">chaining rules</a>.</p>
+<p><strong>A flow.</strong> In the <a href="https://www.omg.org/spec/SysML/2.0/Language/PDF#page=116">streaming flow</a>, <code>tank.fuelOut</code> identifies the source port and the final <code>fuelSupply</code> identifies its output. Conjugation makes the matching feature on the engine port an input. This example uses ports. The language also permits a part with a suitable directed feature to be a flow endpoint.</p>
+<p><strong>A constraint.</strong> The illustrative threshold is 12 V. The comparison <code>&gt;=</code> accepts 12 V as well as 13 V and rejects 11 V. The requirement definition states a condition for its subject. It provides no measurement of an actual battery.</p>
+
+<span class="section-anchor" id="s7"></span>
 <div class="section-header">
   <span class="section-num">7</span>
-  <h2>Complete Example — Multi-package System</h2>
+  <h2>A vehicle model in three nested packages</h2>
 </div>
+<p>Can we substitute a turbo engine and still meet the mass limit? Read the nested packages in order. In <code>Definitions</code> we declare reusable types. In <code>Configurations</code> we describe a design choice. In <code>Requirements</code> we place a condition on a vehicle. We adapted the sports car and mass limit examples from <a href="https://sensmetry.com/wp-content/uploads/2025/10/SysML-Textual-Notation-Cheatsheet.pdf#page=1">Sensmetry’s Beta 4 reference sheet</a> to make a self-contained model. The normative rule for the last statement is <a href="https://www.omg.org/spec/SysML/2.0/Language/PDF#page=168">SysML 2.0, clause 7.21.4</a>.</p>
+<figure class="listing" id="example-17">
+<figcaption><a href="#example-17">02-EN-17.sysml</a></figcaption>
+<pre tabindex="0"><code>package VehicleSystem {
+    private import ISQ::MassValue;
+    private import SI::kg;
 
-<p>The following example, adapted from the official Sensmetry SysML v2 cheatsheet, demonstrates most of the concepts from this module in one cohesive model:</p>
-<pre class="lined"><code><table><tr><td class="ln" select="none">1</td><td class="lc"><span class="kw">package</span> VehicleSystem {</td></tr><tr><td class="ln" select="none">2</td><td class="lc">    <span class="kw">private</span> <span class="kw">import</span> <span class="ty">ScalarValues</span>::*;</td></tr><tr><td class="ln" select="none">3</td><td class="lc">    <span class="kw">private</span> <span class="kw">import</span> ISQ::*;</td></tr><tr><td class="ln" select="none">4</td><td class="lc">    <span class="kw">private</span> <span class="kw">import</span> SI::*;</td></tr><tr><td class="ln" select="none">5</td><td class="lc"></td></tr><tr><td class="ln" select="none">6</td><td class="lc">    <span class="kw">package</span> Definitions {</td></tr><tr><td class="ln" select="none">7</td><td class="lc">        <span class="kw">part</span> <span class="kw">def</span> Vehicle {</td></tr><tr><td class="ln" select="none">8</td><td class="lc">            <span class="kw">attribute</span> mass : ISQ::MassValue;</td></tr><tr><td class="ln" select="none">9</td><td class="lc">            <span class="kw">part</span> engine  : Engine;</td></tr><tr><td class="ln" select="none">10</td><td class="lc">            <span class="kw">part</span> fuelTank: FuelTank;</td></tr><tr><td class="ln" select="none">11</td><td class="lc">            <span class="kw">port</span> fuelPort: FuelPort;</td></tr><tr><td class="ln" select="none">12</td><td class="lc">        }</td></tr><tr><td class="ln" select="none">13</td><td class="lc"></td></tr><tr><td class="ln" select="none">14</td><td class="lc">        <span class="kw">part</span> <span class="kw">def</span> Engine {</td></tr><tr><td class="ln" select="none">15</td><td class="lc">            <span class="kw">attribute</span> power : ISQ::PowerValue;</td></tr><tr><td class="ln" select="none">16</td><td class="lc">            <span class="kw">port</span> engineFuelPort : ~FuelPort;</td></tr><tr><td class="ln" select="none">17</td><td class="lc">        }</td></tr><tr><td class="ln" select="none">18</td><td class="lc"></td></tr><tr><td class="ln" select="none">19</td><td class="lc">        <span class="kw">port</span> <span class="kw">def</span> FuelPort {</td></tr><tr><td class="ln" select="none">20</td><td class="lc">            <span class="kw">out</span> <span class="kw">item</span> fuelSupply : Fuel;</td></tr><tr><td class="ln" select="none">21</td><td class="lc">            <span class="kw">in</span>  <span class="kw">item</span> fuelReturn : Fuel;</td></tr><tr><td class="ln" select="none">22</td><td class="lc">        }</td></tr><tr><td class="ln" select="none">23</td><td class="lc"></td></tr><tr><td class="ln" select="none">24</td><td class="lc">        <span class="kw">part</span> <span class="kw">def</span> SportsCar <span class="kw">specializes</span> Vehicle {</td></tr><tr><td class="ln" select="none">25</td><td class="lc">            <span class="kw">part</span> engine : TurboEngine <span class="kw">redefines</span> engine;</td></tr><tr><td class="ln" select="none">26</td><td class="lc">        }</td></tr><tr><td class="ln" select="none">27</td><td class="lc"></td></tr><tr><td class="ln" select="none">28</td><td class="lc">        <span class="kw">part</span> <span class="kw">def</span> TurboEngine <span class="kw">specializes</span> Engine {</td></tr><tr><td class="ln" select="none">29</td><td class="lc">            <span class="kw">attribute</span> boostPressure : ISQ::PressureValue;</td></tr><tr><td class="ln" select="none">30</td><td class="lc">        }</td></tr><tr><td class="ln" select="none">31</td><td class="lc">    }</td></tr><tr><td class="ln" select="none">32</td><td class="lc"></td></tr><tr><td class="ln" select="none">33</td><td class="lc">    <span class="kw">package</span> Instances {</td></tr><tr><td class="ln" select="none">34</td><td class="lc">        <span class="kw">private</span> <span class="kw">import</span> Definitions::*;</td></tr><tr><td class="ln" select="none">35</td><td class="lc"></td></tr><tr><td class="ln" select="none">36</td><td class="lc">        <span class="kw">part</span> myCar : SportsCar {</td></tr><tr><td class="ln" select="none">37</td><td class="lc">            <span class="kw">attribute</span> mass : ISQ::MassValue <span class="kw">redefines</span> mass = <span class="nu">1400</span>[kg];</td></tr><tr><td class="ln" select="none">38</td><td class="lc">        }</td></tr><tr><td class="ln" select="none">39</td><td class="lc">    }</td></tr><tr><td class="ln" select="none">40</td><td class="lc"></td></tr><tr><td class="ln" select="none">41</td><td class="lc">    <span class="kw">package</span> Requirements {</td></tr><tr><td class="ln" select="none">42</td><td class="lc">        <span class="kw">private</span> <span class="kw">import</span> Definitions::*;</td></tr><tr><td class="ln" select="none">43</td><td class="lc">        <span class="kw">private</span> <span class="kw">import</span> Instances::*;</td></tr><tr><td class="ln" select="none">44</td><td class="lc"></td></tr><tr><td class="ln" select="none">45</td><td class="lc">        <span class="kw">requirement</span> <span class="kw">def</span> MassLimit {</td></tr><tr><td class="ln" select="none">46</td><td class="lc">            <span class="kw">subject</span> vehicle : Vehicle;</td></tr><tr><td class="ln" select="none">47</td><td class="lc">            <span class="kw">attribute</span> massLimit : ISQ::MassValue;</td></tr><tr><td class="ln" select="none">48</td><td class="lc">            <span class="kw">require</span> <span class="kw">constraint</span> { vehicle.mass &lt;= massLimit }</td></tr><tr><td class="ln" select="none">49</td><td class="lc">        }</td></tr><tr><td class="ln" select="none">50</td><td class="lc"></td></tr><tr><td class="ln" select="none">51</td><td class="lc">        <span class="kw">requirement</span> vehicleMassReq : MassLimit {</td></tr><tr><td class="ln" select="none">52</td><td class="lc">            <span class="kw">subject</span> vehicle = myCar;</td></tr><tr><td class="ln" select="none">53</td><td class="lc">            <span class="kw">attribute</span> massLimit : ISQ::MassValue <span class="kw">redefines</span> massLimit = <span class="nu">1800</span>[kg];</td></tr><tr><td class="ln" select="none">54</td><td class="lc">        }</td></tr><tr><td class="ln" select="none">55</td><td class="lc"></td></tr><tr><td class="ln" select="none">56</td><td class="lc">        <span class="kw">assert</span> <span class="kw">satisfy</span> vehicleMassReq by myCar;</td></tr><tr><td class="ln" select="none">57</td><td class="lc">    }</td></tr><tr><td class="ln" select="none">58</td><td class="lc">}</td></tr></table></code></pre>
-<p>This model demonstrates: packages and nesting, private wildcard imports, subclassification (<code>specializes</code>), redefinition (<code>redefines</code>), port definitions with directed features, conjugation (<code>~</code>), feature chaining, constraints, requirements, and the definition/usage pattern.</p><span class="section-anchor" id="s8"></span>
+    package Definitions {
+        item def Fuel;
+        port def FuelPort {
+            out item fuelSupply : Fuel;
+            in item fuelReturn : Fuel;
+        }
+        part def FuelTank { port feed : FuelPort; }
+        part def Engine { port feed : ~FuelPort; }
+        part def TurboEngine specializes Engine;
+
+        part def Vehicle {
+            attribute mass : MassValue;
+            part engine : Engine;
+            part tank : FuelTank;
+            connect tank.feed to engine.feed;
+        }
+        part def SportsCar specializes Vehicle {
+            part engine : TurboEngine redefines engine;
+        }
+    }
+
+    package Configurations {
+        private import Definitions::*;
+        part myCar : SportsCar[1] {
+            attribute :&gt;&gt; mass = 1400[kg];
+        }
+    }
+
+    package Requirements {
+        private import Definitions::Vehicle;
+        private import Configurations::myCar;
+
+        requirement def MassLimit {
+            subject vehicle : Vehicle[1];
+            attribute massLimit : MassValue;
+            require constraint { vehicle.mass &lt;= massLimit }
+        }
+        requirement vehicleMassReq : MassLimit[1] {
+            attribute :&gt;&gt; massLimit = 1800[kg];
+        }
+        satisfy vehicleMassReq by myCar;
+    }
+}</code></pre>
+</figure>
+<h3>Reviewing the result</h3>
+<p><strong>Structure.</strong> <code>SportsCar</code> redefines its engine role to require a <code>TurboEngine</code>. The inherited connection still relies on a compatible <code>feed</code> port. The turbo engine inherits that port from <code>Engine</code>. The connection identifies the ports, while the earlier flow example also identified the item being transferred.</p>
+<p><strong>Requirement.</strong> <code>MassLimit</code> specifies that the subject of the requirement is a vehicle. The requirement usage supplies a limit of 1800 kg. The clause <code>by myCar</code> binds the subject of the satisfaction assertion to the chosen configuration. Leave the subject unbound until that point. Binding the subject earlier to a fixed value and then binding it again here would attempt to override the fixed binding.</p>
+<p><strong>Arithmetic.</strong> The stated mass is 1400 kg, leaving 1800 − 1400 = 400 kg of margin. At exactly 1800 kg the inclusive comparison <code>&lt;=</code> still holds. A revised mass of 1801 kg would contradict the assertion by 1 kg.</p>
+<div class="callout note"><div class="callout-label">Checking the checker</div><p>In separate runs of SysML v2 Pilot 0.64.0, we tried <code>1800[kg]</code> and <code>1801[kg]</code> in place of <code>1400[kg]</code>. Both variants parsed and passed the pilot's structural checks. Only the first meets the inequality. Always evaluate the constraint separately.</p></div>
+<div class="callout pitfall"><div class="callout-label">What the model leaves open</div><p>This model gives the total mass directly. It has no equation relating engine mass to vehicle mass. Swapping a component does not recalculate the total. Before accepting the change, obtain a new mass estimate or measurement. Record the source of that value for the design being reviewed.</p></div>
+
+<span class="section-anchor" id="s8"></span>
 <div class="section-header">
   <span class="section-num">8</span>
-  <h2>Module Summary</h2>
+  <h2>Module summary</h2>
 </div>
-
-<table><thead><tr><th>SysML v2 concept</th><th>KerML origin</th><th>Key rule</th></tr></thead><tbody><tr><td><code>package</code></td><td><code>Namespace</code> (does not specialise <code>Type</code>)</td><td>No instance semantics; organises the model only</td></tr><tr><td><code>import</code></td><td><code>Import</code> (a <code>Membership</code> Relationship)</td><td>Default is public; use <code>private import</code> unless you intend re-export</td></tr><tr><td>Visibility (<code>public</code>/<code>private</code>)</td><td><code>VisibilityKind</code> on every <code>Membership</code></td><td>Applies to both members and imports independently</td></tr><tr><td><code>specializes</code></td><td><code>Subclassification</code> Relationship</td><td>Between definitions only; subtype inherits all features</td></tr><tr><td><code>subsets</code></td><td><code>Subsetting</code> Relationship</td><td>Between usages; adds a named subset alongside the inherited feature</td></tr><tr><td><code>redefines</code></td><td><code>Redefinition</code> Relationship</td><td>Between usages; replaces the inherited feature entirely</td></tr><tr><td>Conjugation (<code>~T</code>)</td><td>KerML <code>Conjugation</code> Relationship</td><td>Reverses all directions on Features within the type</td></tr><tr><td>Multiplicity <code>[m..n]</code></td><td><code>Multiplicity</code> Feature (owned child)</td><td>KerML default: [0..*]; SysML part/attribute/port: [1..1]</td></tr><tr><td><code>ordered</code> / <code>nonunique</code></td><td>Properties on <code>Multiplicity</code> Feature</td><td>Encode set/bag/sequence/ordered-set collection type</td></tr><tr><td>Feature direction (<code>in</code>/<code>out</code>/<code>inout</code>)</td><td>Direction property on <code>Feature</code></td><td>Only meaningful at interaction boundaries (ports, actions)</td></tr><tr><td>Feature chaining (dot notation)</td><td><code>FeatureChaining</code> Relationship</td><td>Multi-hop dot-notation path (e.g., <code>a.b.c</code>) builds a derived Feature with multiplicity from the chain</td></tr></tbody><caption style="caption-side:bottom;font-size:.8rem;color:var(--muted);padding:.5rem;text-align:center">Table &#8212; Module 2 concepts and their KerML origins</caption></table>
-<a href="SysMLv2_Module3_StructureModelling_EN.html" style="text-decoration:none;color:inherit;display:block"><div class="next-box"><div class="next-label">Up Next</div><p>Module 3 — Structure Modelling — Parts, items, attributes, and decomposition: building complete structural models with SysML v2.</p></div></a>
-  </main>
+<p>When reading a new model, trace one declaration through these questions. Each question rules out a different misunderstanding.</p>
+<div class="table-wrap" role="region" tabindex="0" aria-label="A review of the vehicle examples">
+<table>
+<caption class="caption">A review of the vehicle examples</caption>
+<thead><tr><th scope="col">Question</th><th scope="col">What to check</th></tr></thead><tbody>
+<tr><td>Where does a name resolve?</td><td><code>::</code> identifies a member in a namespace. Check the visibility of the member and any imports along the way.</td></tr>
+<tr><td>What can occupy this role?</td><td><code>:</code> constrains the type. <code>:&gt;</code> specialises a definition or selects a subset of values. <code>:&gt;&gt;</code> refines an inherited role in context.</td></tr>
+<tr><td>How many values are allowed?</td><td>Look at the declared bounds, the owner and any specialisations. Check order and uniqueness separately.</td></tr>
+<tr><td>Which end sends the item?</td><td>Read the directed features on each side, accounting for any conjugation with <code>~</code>.</td></tr>
+<tr><td>What can change?</td><td>Distinguish <code>=</code> from <code>:=</code> and check whether the declaration supplies a <code>default</code>.</td></tr>
+<tr><td>What supports a claim?</td><td>Follow the path <code>vehicle.mass</code> back to a declared value, calculation or measurement. Check the units and boundary case.</td></tr>
+</tbody></table>
 </div>
-<script>
-const pb=document.getElementById('progress-bar');
-window.addEventListener('scroll',()=>{
-  const h=document.documentElement;
-  pb.style.width=(h.scrollTop/(h.scrollHeight-h.clientHeight)*100)+'%';
-});
-const links=[...document.querySelectorAll('#sidebar nav a')];
-const sections=[...document.querySelectorAll('.section-anchor')];
-function activateNav(){
-  let cur='';
-  sections.forEach(s=>{if(window.scrollY>=s.offsetTop-100)cur=s.id;});
-  links.forEach(l=>{l.classList.toggle('active',l.getAttribute('href')==='#'+cur);});
+<span class="section-anchor" id="practice"></span>
+<section class="workshop" aria-labelledby="case-title">
+<div class="series">Locker model · Practice 2</div>
+<h2 id="case-title">Can a catalogue guarantee capacity?</h2>
+<p>The supplier offers cabinets with two to eight bays. The college orders three of the four-bay model. Use the two packages below to separate catalogue choices from the order. Try a different range for the specialised model without changing the catalogue.</p>
+<figure class="listing" id="example-18">
+<figcaption><a href="#example-18">02-EN-18.sysml</a></figcaption>
+<pre tabindex="0"><code>package CabinetCatalogue {
+    part def Bay;
+    part def Cabinet {
+        part bay : Bay[2..8];
+    }
+    part def SmallCabinet :&gt; Cabinet {
+        part redefines bay : Bay[4];
+    }
 }
-window.addEventListener('scroll',activateNav,{passive:true});
-activateNav();
-</script>
-<footer style="margin-top:3rem;padding:1.5rem;text-align:center;font-size:0.85rem;color:#94a3b8;border-top:1px solid #e2e8f0">
-  <p>&copy; Ran Wei &middot; Licensed under <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener" style="color:#38bdf8;text-decoration:none">CC BY 4.0</a></p>
-</footer>
+package NorthWing {
+    private import CabinetCatalogue::SmallCabinet;
+    part def Site {
+        part cabinet : SmallCabinet[3];
+    }
+}</code></pre>
+</figure>
+<form class="lab" id="lab" data-lab="range" hidden>
+<p>Test whether every proposed count fits the inherited interval [2..8] and whether three such cabinets guarantee twelve bays.</p>
+<label><span>Proposed minimum per cabinet <b></b></span><input type="range" name="lower" min="1" max="9" step="1" value="4"></label><label><span>Proposed maximum per cabinet <b></b></span><input type="range" name="upper" min="1" max="9" step="1" value="4"></label>
+<div class="chart"></div>
+<p role="status" aria-atomic="true"></p>
+<button type="reset">Reset experiment</button>
+<small>This exercise checks the rule above. It leaves the SysML file unchanged.</small>
+</form>
+<div class="problem">
+  <p><b>2.1</b>How can you tell which <code>SmallCabinet</code> the site uses? How could you spell the type if you dropped the import?</p>
+  <details><summary>Worked answer</summary>
+    <p>The private import in <code>NorthWing</code> brings the named member into scope. Use <code>CabinetCatalogue::SmallCabinet</code> to make the reference explicit. The import gives no general permission to use other catalogue names without qualification.</p>
+  </details>
+</div>
+<div class="problem">
+  <p><b>2.2</b>A colleague proposes <code>[1..4]</code>. They say it is narrower than <code>[2..8]</code> because it has fewer possible counts. Find a counterexample.</p>
+  <details><summary>Worked answer</summary>
+    <p>One bay is in the proposal and outside the parent range. An inherited lower bound still applies. A proposal that admits one cannot serve as the advertised refinement. Check containment of the entire interval, including both endpoints.</p>
+  </details>
+</div>
+<div class="problem">
+  <p><b>2.3</b>The order needs at least twelve bays for every permitted build. Would <code>[3..5]</code> suffice? Find a range that allows more than one size and suffices.</p>
+  <details><summary>Worked answer</summary>
+    <p>Three cabinets with three bays each give only nine. The range <code>[4..5]</code> works because even the smallest total is 3 × 4 = 12. The upper bound of five still fits within the catalogue. No assumption of identical choices is needed for these bounds.</p>
+  </details>
+</div>
+</section>
+<span class="section-anchor" id="quiz"></span>
+<form class="quiz" data-key="C" aria-labelledby="quiz-title">
+<h2 id="quiz-title">Check your understanding</h2>
+<fieldset><legend>Which proposed range fits the base catalogue and guarantees at least fifteen bays for three cabinets?</legend>
+<label><input type="radio" name="answer" value="A"><span>A. <code>[4..6]</code></span></label>
+<label><input type="radio" name="answer" value="B"><span>B. <code>[5..9]</code></span></label>
+<label><input type="radio" name="answer" value="C"><span>C. <code>[5..8]</code></span></label>
+</fieldset>
+<div class="actions" hidden><button type="submit">Check answer</button><button type="reset">Try again</button></div>
+<div role="status"></div>
+<details><summary>Show explanation</summary><p><b>C.</b> The minimum must be at least five and the maximum at most eight. The first alternative can yield twelve. The second proposes nine bays in a cabinet, outside the catalogue.</p></details>
+</form>
+<nav class="pager" aria-label="Continue studying">
+  <a rel="prev" href="SysMLv2_Module1_Foundations_EN.html">← Foundations</a>
+  <a rel="next" href="SysMLv2_Module3_StructureModelling_EN.html">Structure modelling →</a>
+</nav>
+</main>
+</div>
+<footer class="series-footer">© Ran Wei · Licensed under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></footer>
 </body>
 </html>

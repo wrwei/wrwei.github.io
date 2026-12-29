@@ -1,238 +1,754 @@
 <!-- Created by Ran Wei · Licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/) -->
 <!DOCTYPE html>
 <html lang="en">
-<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>SysML v2 Module 4: Behaviour Modelling</title>
+<head>
+<meta charset="utf-8">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SysML v2 Module 4: Behaviour modelling</title>
+<meta name="description" content="Distinguish passing a value from ordering two actions. Trace a fork, a join and a state transition, then check which events a design permits.">
+<link rel="alternate" hreflang="zh-CN" href="SysMLv2_Module4_BehaviourModelling_ZH.html">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,600;0,9..144,700;1,9..144,300&family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
-<style>
-*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
-:root{
-  --navy:#1A2E4A;--blue:#2563EB;--sky:#0EA5E9;--sky-light:#DBEAFE;--sky-pale:#F0F9FF;
-  --slate:#475569;--muted:#94A3B8;--border:#E2E8F0;--bg:#FAFBFD;--white:#FFFFFF;
-  --green:#15803D;--green-bg:#F0FDF4;--orange:#C2410C;--orange-bg:#FFF7ED;
-  --red:#DC2626;--red-bg:#FEF2F2;--code-bg:#F1F5F9;--code-text:#0F172A;
-  --font-display:'Fraunces',Georgia,serif;--font-body:'DM Sans',system-ui,sans-serif;--font-mono:'DM Mono','Fira Code',monospace;
-  --sidebar-w:260px;--content-max:1000px;--transition:0.2s cubic-bezier(0.4,0,0.2,1);
-}
-html{scroll-behavior:smooth;font-size:16px}
-body{font-family:var(--font-body);background:var(--bg);color:var(--navy);line-height:1.7;min-height:100vh}
-#progress-bar{position:fixed;top:0;left:0;height:3px;background:linear-gradient(90deg,var(--sky),var(--blue));width:0%;z-index:1000;transition:width 0.1s linear;box-shadow:0 0 8px rgba(14,165,233,.5)}
-#topbar{position:sticky;top:0;z-index:100;background:rgba(250,251,253,.92);backdrop-filter:blur(12px);border-bottom:1px solid var(--border);display:flex;align-items:center;gap:1rem;padding:0 2rem;height:56px}
-#topbar .brand{font-family:var(--font-display);font-weight:600;font-size:1.05rem;color:var(--navy);letter-spacing:-.01em;text-decoration:none;white-space:nowrap}
-#topbar .brand span{color:var(--sky)}
-#topbar .sep{color:var(--border);font-size:1.2rem}
-#topbar .crumb{color:var(--slate);font-size:.85rem;font-weight:500}
-#topbar .module-dropdown{margin-left:auto;position:relative}
-#topbar .module-dropdown .badge{background:var(--sky-light);color:var(--blue);font-size:.75rem;font-weight:600;padding:.2rem .65rem .2rem .8rem;border-radius:999px;white-space:nowrap;cursor:pointer;display:flex;align-items:center;gap:.3rem;border:none;font-family:inherit}
-#topbar .module-dropdown .badge::after{content:'\25BE';font-size:.7rem}
-#topbar .module-dropdown .dropdown-menu{display:none;position:absolute;top:calc(100% + 6px);right:0;background:var(--white);border:1px solid var(--border);border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,0.1);min-width:220px;padding:.4rem;z-index:200}
-#topbar .module-dropdown.open .dropdown-menu{display:block}
-#topbar .module-dropdown .dropdown-menu a{display:block;padding:.5rem .75rem;border-radius:7px;font-size:.82rem;font-weight:500;color:var(--slate);text-decoration:none}
-#topbar .module-dropdown .dropdown-menu a:hover{background:var(--sky-pale);color:var(--blue)}
-#topbar .module-dropdown .dropdown-menu a.active{background:var(--sky-light);color:var(--blue);font-weight:600}
-#layout{display:flex;min-height:calc(100vh - 56px)}
-#sidebar{width:var(--sidebar-w);flex-shrink:0;position:sticky;top:56px;height:calc(100vh - 56px);overflow-y:auto;padding:2rem 1.25rem 2rem 1.5rem;border-right:1px solid var(--border);background:var(--white);scrollbar-width:thin;scrollbar-color:var(--border) transparent}
-#sidebar .sidebar-label{font-size:.7rem;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:.75rem}
-#sidebar nav{display:flex;flex-direction:column;gap:2px}
-#sidebar nav a{display:flex;align-items:center;gap:.6rem;font-size:.85rem;font-weight:500;color:var(--slate);text-decoration:none;padding:.45rem .75rem;border-radius:8px;transition:var(--transition)}
-#sidebar nav a .num{width:20px;height:20px;border-radius:50%;background:var(--border);color:var(--slate);font-size:.7rem;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:var(--transition)}
-#sidebar nav a:hover{background:var(--sky-pale);color:var(--blue)}
-#sidebar nav a:hover .num{background:var(--sky-light);color:var(--blue)}
-#sidebar nav a.active{background:var(--sky-light);color:var(--blue)}
-#sidebar nav a.active .num{background:var(--blue);color:#fff}
-#main{flex:1;padding:3rem 3rem 5rem;max-width:calc(var(--sidebar-w) + var(--content-max));min-width:0}
-.module-hero{margin-bottom:4rem;padding-bottom:3rem;border-bottom:1px solid var(--border)}
-.module-hero .series{font-size:.8rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--sky);margin-bottom:1rem;display:flex;align-items:center;gap:.5rem}
-.module-hero .series::before{content:'';display:block;width:24px;height:2px;background:var(--sky)}
-#main .module-eyebrow{display:none}
-#main .module-title{font-family:var(--font-display);font-size:clamp(2.2rem,5vw,3.2rem);font-weight:700;color:var(--navy);line-height:1.15;margin-bottom:1rem;letter-spacing:-.03em}
-#main .module-title em{color:var(--blue);font-style:normal}
-#main .module-lead{font-size:1.1rem;color:var(--slate);font-weight:300;max-width:560px;margin-bottom:2rem;line-height:1.65}
-.section-anchor{display:block;height:80px;margin-top:-80px;visibility:hidden}
-.section-header{display:flex;align-items:center;gap:1rem;margin:3rem 0 1.75rem;padding-bottom:1rem;border-bottom:2px solid var(--sky-light)}
-.section-header .section-num{width:36px;height:36px;border-radius:10px;background:var(--navy);color:white;font-family:var(--font-display);font-size:1rem;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0}
-.section-header h2{font-family:var(--font-display);font-size:1.6rem;font-weight:600;color:var(--navy);letter-spacing:-.02em}
-h3{font-size:1.05rem;font-weight:600;color:var(--blue);margin:2rem 0 .75rem;display:flex;align-items:center;gap:.5rem}
-h3::before{content:'';display:block;width:3px;height:1em;background:var(--sky);border-radius:2px;flex-shrink:0}
-p{margin-bottom:1rem;color:var(--slate);font-size:.97rem}
-p strong{color:var(--navy)}
-ul,ol{margin:.5rem 0 1rem 1.5rem}
-li{margin-bottom:.35rem;color:var(--slate)}
-code{font-family:var(--font-mono);font-size:.85em;background:var(--code-bg);padding:.1em .35em;border-radius:4px;color:#0F172A}
-pre{background:var(--code-bg);border-radius:10px;padding:1.25rem 1.5rem;overflow-x:auto;margin:1.5rem 0;border:1px solid var(--border);font-family:var(--font-mono);font-size:.82rem;line-height:1.7;color:var(--code-text)}
-pre code{background:none;padding:0;font-size:.82rem;line-height:1.7;color:var(--code-text)}
-.callout{border-radius:10px;padding:1rem 1.25rem;margin:1.5rem 0;font-size:.92rem;border-left:4px solid}
-.callout.note{background:var(--sky-pale);border-color:var(--blue);color:var(--slate)}
-.callout.note .callout-label{color:var(--blue)}
-.callout.tip{background:var(--green-bg);border-color:var(--green)}
-.callout.tip .callout-label{color:var(--green)}
-.callout.analogy{background:var(--orange-bg);border-color:var(--orange)}
-.callout.analogy .callout-label{color:var(--orange)}
-.callout.pitfall{background:var(--red-bg);border-color:var(--red)}
-.callout.pitfall .callout-label{color:var(--red)}
-.callout-label{font-size:.72rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;margin-bottom:.35rem}
-.callout p{margin-bottom:.5rem;color:var(--slate);font-size:.92rem}
-.callout p:last-child{margin-bottom:0}
-.table-wrap{overflow-x:auto;margin:1.5rem 0;border-radius:10px;border:1px solid var(--border)}
-table{width:100%;border-collapse:collapse;font-size:.88rem}
-th{background:var(--navy);color:white;font-weight:600;text-align:left;padding:.65rem 1rem;font-size:.82rem}
-td{padding:.6rem 1rem;color:var(--slate);vertical-align:top;border-bottom:1px solid var(--border)}
-td:first-child{color:var(--navy);font-weight:500}
-tbody tr:last-child td{border-bottom:none}
-tbody tr:hover{background:var(--sky-pale)}
-.caption{text-align:center;font-size:.8rem;color:var(--muted);font-style:italic;margin-top:.5rem;margin-bottom:1.5rem}
-.next-box{background:var(--sky-pale);border:1px solid var(--sky-light);border-radius:12px;padding:1.5rem 2rem;margin:3rem 0 0}
-.next-box .next-label{font-size:.72rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--sky);margin-bottom:.25rem}
-.next-box p{margin:0;font-weight:500;color:var(--navy)}
-@media(max-width:900px){#sidebar{display:none}#main{padding:2rem 1.5rem 4rem}#topbar{padding:0 1.25rem}}
-pre.lined{padding:0;overflow-x:auto}pre.lined code{display:block;padding:0;background:none}pre.lined table{border-collapse:collapse;width:100%;min-width:max-content}pre.lined td{padding:0;border:none;background:none;font-family:var(--font-mono);font-size:.88rem;line-height:1.7;color:var(--code-text)}pre.lined td.ln{width:2.8em;min-width:2.8em;text-align:right;padding-right:.75em;color:#94A3B8;user-select:none;border-right:1px solid #E2E8F0}pre.lined td.lc{padding-left:.9em;white-space:pre}pre.lined tr:hover td{background:rgba(14,165,233,.06)}
-
-/* SysML syntax highlighting */
-pre.lined .kw{color:#2563EB;font-weight:500}
-pre.lined .ty{color:#0F766E}
-pre.lined .st{color:#B45309}
-pre.lined .cm{color:#94A3B8;font-style:italic}
-pre.lined .nu{color:#7C3AED}
-pre.lined .ct{color:#DC2626}
-pre.lined .op{color:#6366F1}
-</style><link rel="stylesheet" href="../lesson-layout.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;600;700&amp;family=DM+Sans:wght@400;500;600;700&amp;family=DM+Mono&amp;display=swap">
+<link rel="stylesheet" href="lesson.css">
+<link rel="stylesheet" href="../lesson-layout.css">
+<script src="../modelling-lesson.js" defer></script>
+<script src="lesson.js" defer></script>
 </head>
 <body>
+<a class="skip" href="#main">Skip to lesson</a>
 <div id="progress-bar"></div>
 <header id="topbar">
-  <a href="../../tutorials/" class="brand">Ran <span>Wei</span></a>
-  <span class="sep">/</span>
-  <a href="./" class="crumb" style="text-decoration:none;">SysML v2 Series</a>
-  <span class="sep">/</span>
-  <span class="crumb">Module 4</span>
-  <div class="module-dropdown" id="moduleDropdown">
-    <button class="badge" onclick="this.parentElement.classList.toggle('open')">Module 4 of 9</button>
-    <div class="dropdown-menu">
-      <a href="SysMLv2_Module1_Foundations_EN.html">1 &mdash; Foundations</a>
-      <a href="SysMLv2_Module2_CoreLanguage_EN.html">2 &mdash; Core Language Concepts</a>
-      <a href="SysMLv2_Module3_StructureModelling_EN.html">3 &mdash; Structure Modelling</a>
-      <a href="SysMLv2_Module4_BehaviourModelling_EN.html" class="active">4 &mdash; Behaviour Modelling</a>
-      <a href="SysMLv2_Module5_Requirements_EN.html">5 &mdash; Requirements &amp; Constraints</a>
-      <a href="SysMLv2_Module6_Cases_EN.html">6 &mdash; Cases</a>
-      <a href="SysMLv2_Module7_Analysis_EN.html">7 &mdash; Analysis &amp; Trade Studies</a>
-      <a href="SysMLv2_Module8_Variability_EN.html">8 &mdash; Variability &amp; Configuration</a>
-      <a href="SysMLv2_Module9_Verification_EN.html">9 &mdash; Verification &amp; Validation</a>
-    </div>
-  </div>
-  <a href="SysMLv2_Module4_BehaviourModelling_ZH.html" class="lang-switch" style="font-size:0.78rem;font-weight:500;color:var(--slate);text-decoration:none;border:1px solid var(--border);padding:0.2rem 0.6rem;border-radius:6px;margin-left:0.5rem;">中文</a>
+  <a class="brand series-brand" href="../../" lang="en">Ran <span>Wei</span></a>
+  <a href="index.html" class="crumb">SysML v2</a>
+  <details id="moduleDropdown">
+    <summary>Module 4 / 9</summary>
+    <nav aria-label="All modules">
+      <a href="SysMLv2_Module1_Foundations_EN.html"><span>01</span> Foundations</a>
+      <a href="SysMLv2_Module2_CoreLanguage_EN.html"><span>02</span> Core language concepts</a>
+      <a href="SysMLv2_Module3_StructureModelling_EN.html"><span>03</span> Structure modelling</a>
+      <a href="SysMLv2_Module4_BehaviourModelling_EN.html" aria-current="page"><span>04</span> Behaviour modelling</a>
+      <a href="SysMLv2_Module5_Requirements_EN.html"><span>05</span> Requirements and constraints</a>
+      <a href="SysMLv2_Module6_Cases_EN.html"><span>06</span> Use, analysis and verification cases</a>
+      <a href="SysMLv2_Module7_Analysis_EN.html"><span>07</span> Analysis and trade studies</a>
+      <a href="SysMLv2_Module8_Variability_EN.html"><span>08</span> Variability and configuration</a>
+      <a href="SysMLv2_Module9_Verification_EN.html"><span>09</span> Verification and validation</a>
+    </nav>
+  </details>
+  <a class="lang-switch" lang="zh-CN" hreflang="zh-CN" href="SysMLv2_Module4_BehaviourModelling_ZH.html">简体中文</a>
 </header>
 <div id="layout">
-  <aside id="sidebar"><div class="sidebar-label">Contents</div><nav><a href="#s0"><span class="num">&#9733;</span>KerML &#8594; SysML Bridge</a><a href="#s1"><span class="num">1</span>Actions &amp; Behaviours</a><a href="#s2"><span class="num">2</span>Action Parameters &amp; Flows</a><a href="#s3"><span class="num">3</span>Control Flow &amp; Sequencing</a><a href="#s4"><span class="num">4</span>State Machines</a><a href="#s5"><span class="num">5</span>Occurrences &amp; Snapshots</a><a href="#s6"><span class="num">6</span>Complete Worked Example</a><a href="#s7"><span class="num">7</span>Module Summary</a></nav></aside>
-  <main id="main">
-    <div class="module-hero">
-      <div class="series">SysML v2 &mdash; Ran Wei</div>
-      <h1 class="module-title">Module 4: <em>Behaviour Modelling</em></h1>
-      <p class="module-lead">How to describe what a system does &#8212; actions, data flow, control flow, and state machines &#8212; and how every behavioural keyword maps to a KerML Occurrence layer construct underneath.</p>
-    </div>
-<span class="section-anchor" id="s0"></span><div class="section-header"><span class="section-num">&#9733;</span><h2>KerML &#8594; SysML: Behaviour Modelling Concepts</h2></div>
-<p>SysML v2 behaviour modelling is built on KerML&#8217;s <strong>Occurrence</strong> layer &#8212; the part of the language that describes things that happen over time, in contrast to the Structure layer which describes things that exist. Every behavioural keyword in this module is a SysML L2 application of a KerML L1 construct from that Occurrence layer.</p>
-<table><thead><tr><th>SysML v2 concept (L2)</th><th>Underlying KerML construct (L1)</th><th>What SysML adds</th></tr></thead><tbody><tr><td><code>action def</code></td><td><code>Behavior</code> (a Classifier &#8212; KerML Occurrence layer)</td><td>Keyword implies something that <em>happens</em> over a time interval; instances are occurrences, not persistent objects</td></tr><tr><td><code>action</code> (usage)</td><td><code>Feature</code> typed by a <code>Behavior</code></td><td>Composite by default [1..1]; executes within the owning action's lifetime</td></tr><tr><td><code>perform action</code></td><td><code>FeatureMembership</code> referencing a <code>Behavior</code></td><td>Shorthand to invoke a behaviour by name without declaring a sub-action body</td></tr><tr><td><code>in</code> / <code>out</code> / <code>inout</code> parameters</td><td>Directed <code>Feature</code> on a <code>Behavior</code></td><td>Direction restricts who supplies or receives the value; typed by any classifier</td></tr><tr><td><code>flow</code> (item flow on action)</td><td><code>ItemFlow</code> (an <code>Interaction</code> specialisation)</td><td>Declares what items pass between two action parameter endpoints</td></tr><tr><td><code>succession</code></td><td><code>Succession</code> (a <code>Connector</code> with temporal semantics)</td><td>The source must finish before the target may start; encodes temporal ordering</td></tr><tr><td><code>first</code> / <code>then</code></td><td>Shorthand for <code>Succession</code></td><td>Pairs of succession constraints; can be chained into an action sequence</td></tr><tr><td><code>if</code> / <code>else</code> / <code>merge</code></td><td>Decision / merge <code>ControlNode</code> pattern</td><td>Conditional routing: one branch executes based on a guard; merge recombines branches</td></tr><tr><td><code>loop</code></td><td>Loop <code>ControlNode</code> pattern</td><td>Repeats the body while a condition holds; KerML models this as a guarded succession cycle</td></tr><tr><td><code>fork</code> / <code>join</code></td><td>Fork / join <code>ControlNode</code> pattern</td><td>Fork activates multiple concurrent actions; join waits for all to complete</td></tr><tr><td><code>state def</code> / <code>state</code></td><td><code>StateDefinition</code> (specialises <code>ActionDefinition</code> / <code>BehaviorDefinition</code>)</td><td>Adds entry/do/exit semantics and triggered transitions to a behaviour</td></tr><tr><td><code>transition</code></td><td><code>TransitionUsage</code> (a <code>Succession</code>)</td><td>Adds a trigger, guard, and effect to a temporal succession between states</td></tr><tr><td><code>accept</code></td><td><code>AcceptActionUsage</code></td><td>Waits for a message or signal to arrive before proceeding</td></tr><tr><td><code>send</code></td><td><code>SendActionUsage</code></td><td>Sends a message or signal to another part or action</td></tr><tr><td><code>occurrence def</code></td><td><code>Occurrence</code> (the root Classifier of the KerML Occurrence layer)</td><td>Names a reusable type of thing-that-happens; base for action def, state def, etc.</td></tr></tbody><caption style="caption-side:bottom;font-size:.8rem;color:var(--muted);padding:.5rem;text-align:center">Table 0 &#8212; Module 4 SysML v2 (L2) concepts mapped to KerML (L1) origins</caption></table>
-<div class="callout note"><div class="callout-label">NOTE</div><p>In KerML, the Occurrence layer sits above the Core layer. <code>Occurrence</code> specialises <code>Class</code> and adds the concept of <em>happening over a time interval</em>. <code>Behavior</code> further specialises <code>Occurrence</code> to add the notion of being <em>performed</em>. Every SysML v2 behavioural keyword &#8212; <code>action def</code>, <code>state def</code>, <code>transition</code> &#8212; is ultimately a specialisation of <code>Behavior</code> or <code>Occurrence</code> at the KerML layer.</p></div><span class="section-anchor" id="s1"></span><div class="section-header"><span class="section-num">1</span><h2>Actions &amp; Behaviours</h2></div>
-<p style="font-size:.8rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--orange);margin-bottom:.25rem">KerML origin: <code>action def</code> &#8594; <code>Behavior</code> (Occurrence layer); &nbsp;<code>action</code> &#8594; Feature typed by <code>Behavior</code></p>
-<p>An <strong>action</strong> describes something the system <em>does</em> over a time interval. This is the fundamental shift from Module 3: parts <em>exist</em>, actions <em>happen</em>. At the KerML level, <code>Behavior</code> specialises <code>Occurrence</code> which specialises <code>Class</code> &#8212; so all the mechanisms you know from structure modelling (specialisation, features, multiplicity, chaining) apply equally to behaviours.</p>
-<div class="callout analogy"><div class="callout-label">🏠 ANALOGY</div><p>A car exists continuously. Starting the engine is an action &#8212; it happens over a time interval, has inputs (key, fuel), produces outputs (running engine), and terminates. The car (structure) and the start sequence (behaviour) are two different kinds of model element, but both are Classifiers in KerML.</p></div>
-<h3>Defining and using actions</h3>
-<p>The definition/usage split from Module 1 applies here too. <code>action def</code> defines the template; <code>action</code> uses it in a specific context:</p>
-<pre class="lined"><code><table><tr><td class="ln" select="none">1</td><td class="lc"><span class="kw">action</span> <span class="kw">def</span> FuelPump {</td></tr><tr><td class="ln" select="none">2</td><td class="lc">    <span class="kw">in</span>  <span class="kw">item</span> fuelRequest : FuelRequest;  <span class="cm">// input: what is being requested</span></td></tr><tr><td class="ln" select="none">3</td><td class="lc">    <span class="kw">out</span> <span class="kw">item</span> fuelDelivery : Fuel;        <span class="cm">// output: fuel delivered</span></td></tr><tr><td class="ln" select="none">4</td><td class="lc">}</td></tr><tr><td class="ln" select="none">5</td><td class="lc"></td></tr><tr><td class="ln" select="none">6</td><td class="lc"><span class="kw">action</span> <span class="kw">def</span> EngineStart {</td></tr><tr><td class="ln" select="none">7</td><td class="lc">    <span class="cm">// sub-actions: each is a Feature typed by its action def</span></td></tr><tr><td class="ln" select="none">8</td><td class="lc">    <span class="kw">action</span> primeSystem  : PrimeFuelSystem;</td></tr><tr><td class="ln" select="none">9</td><td class="lc">    <span class="kw">action</span> crankEngine  : CrankEngine;</td></tr><tr><td class="ln" select="none">10</td><td class="lc">    <span class="kw">action</span> fireIgnition : FireIgnition;</td></tr><tr><td class="ln" select="none">11</td><td class="lc">}</td></tr></table></code></pre>
-<h3>Nesting and decomposition</h3>
-<p>Actions can be nested to any depth. Each sub-action is a composite Feature whose execution occurs within the lifetime of its parent action &#8212; exactly as a composite <code>part</code> is owned by its parent part in the structural domain:</p>
-<pre class="lined"><code><table><tr><td class="ln" select="none">1</td><td class="lc"><span class="kw">action</span> <span class="kw">def</span> MissionProfile {</td></tr><tr><td class="ln" select="none">2</td><td class="lc">    <span class="kw">action</span> takeOff   : TakeOff;</td></tr><tr><td class="ln" select="none">3</td><td class="lc">    <span class="kw">action</span> cruise    : CruiseSegment;</td></tr><tr><td class="ln" select="none">4</td><td class="lc">    <span class="kw">action</span> land      : Landing;</td></tr><tr><td class="ln" select="none">5</td><td class="lc">    <span class="cm">// Without explicit succession, execution order is unspecified.</span></td></tr><tr><td class="ln" select="none">6</td><td class="lc">    <span class="cm">// Use succession / then to impose ordering (see Section 3).</span></td></tr><tr><td class="ln" select="none">7</td><td class="lc">}</td></tr></table></code></pre>
-<div class="callout note"><div class="callout-label">NOTE</div><p><code>action def</code> maps to KerML <code>Behavior</code>. An <code>action</code> usage maps to a Feature typed by that <code>Behavior</code>. Because <code>Behavior</code> is itself a <code>Class</code>, action definitions can specialise each other (<code>specializes</code>), and action usages can use <code>subsets</code> and <code>redefines</code> exactly as structural features do.</p></div>
-<h3>Performing an existing action definition</h3>
-<p>Use <code>perform action</code> to invoke a pre-defined action by name, without re-declaring its body. This is a membership reference, not a new definition:</p>
-<pre class="lined"><code><table><tr><td class="ln" select="none">1</td><td class="lc"><span class="kw">action</span> <span class="kw">def</span> SystemTest {</td></tr><tr><td class="ln" select="none">2</td><td class="lc">    <span class="kw">perform</span> <span class="kw">action</span> runDiagnostics : Diagnostics;  <span class="cm">// references Diagnostics by type</span></td></tr><tr><td class="ln" select="none">3</td><td class="lc">    <span class="kw">perform</span> <span class="kw">action</span> logResults     : Logger;</td></tr><tr><td class="ln" select="none">4</td><td class="lc">}</td></tr></table></code></pre>
-<div class="callout pitfall"><div class="callout-label">&#9888;&#65039; PITFALL</div><p>An <code>action</code> is <em>not</em> a function call in the programming sense. It is a Feature typed by a Behavior &#8212; it has a lifetime, can have sub-actions executing concurrently within it, and participates in the full type system. Thinking of it as a method call will lead to confusion when ordering, concurrency, and data flow are introduced.</p></div><span class="section-anchor" id="s2"></span><div class="section-header"><span class="section-num">2</span><h2>Action Parameters &amp; Data Flow</h2></div>
-<p style="font-size:.8rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--orange);margin-bottom:.25rem">KerML origin: Parameters &#8594; directed Features on a <code>Behavior</code>; &nbsp;Item flows &#8594; <code>ItemFlow</code></p>
-<p>Actions communicate by passing items through <strong>parameters</strong>. A parameter is a directed Feature on the action definition &#8212; the same <code>in</code> / <code>out</code> / <code>inout</code> mechanism as port features in Module 3, but applied to actions. The KerML origin is the same: a directed <code>Feature</code> on a <code>Classifier</code>.</p>
-<h3>Declaring parameters</h3>
-<pre class="lined"><code><table><tr><td class="ln" select="none">1</td><td class="lc"><span class="kw">action</span> <span class="kw">def</span> ComputeTrajectory {</td></tr><tr><td class="ln" select="none">2</td><td class="lc">    <span class="kw">in</span>  <span class="kw">attribute</span> startPos   : GeoCoordinate;   <span class="cm">// input: starting position</span></td></tr><tr><td class="ln" select="none">3</td><td class="lc">    <span class="kw">in</span>  <span class="kw">attribute</span> targetPos  : GeoCoordinate;   <span class="cm">// input: target position</span></td></tr><tr><td class="ln" select="none">4</td><td class="lc">    <span class="kw">in</span>  <span class="kw">attribute</span> windSpeed  : ISQ::SpeedValue; <span class="cm">// input: environmental data</span></td></tr><tr><td class="ln" select="none">5</td><td class="lc">    <span class="kw">out</span> <span class="kw">attribute</span> trajectory : Trajectory;      <span class="cm">// output: computed path</span></td></tr><tr><td class="ln" select="none">6</td><td class="lc">    <span class="kw">out</span> <span class="kw">attribute</span> flightTime : ISQ::TimeValue;  <span class="cm">// output: estimated duration</span></td></tr><tr><td class="ln" select="none">7</td><td class="lc">}</td></tr></table></code></pre>
-<h3>Item flows between sub-actions</h3>
-<p>Inside a composite action, <strong>item flows</strong> connect one sub-action&#8217;s output parameter to another&#8217;s input parameter. This is the behavioural analogue of the structural <code>flow</code> statement from Module 3, mapping to KerML <code>ItemFlow</code>:</p>
-<pre class="lined"><code><table><tr><td class="ln" select="none">1</td><td class="lc"><span class="kw">action</span> <span class="kw">def</span> DriveControl {</td></tr><tr><td class="ln" select="none">2</td><td class="lc">    <span class="kw">action</span> sense  : SenseEnvironment { <span class="kw">out</span> <span class="kw">item</span> data : SensorData; }</td></tr><tr><td class="ln" select="none">3</td><td class="lc">    <span class="kw">action</span> plan   : PlanRoute        { <span class="kw">in</span>  <span class="kw">item</span> data : SensorData;</td></tr><tr><td class="ln" select="none">4</td><td class="lc">                                       <span class="kw">out</span> <span class="kw">item</span> cmd  : DriveCommand; }</td></tr><tr><td class="ln" select="none">5</td><td class="lc">    <span class="kw">action</span> execute: ExecuteCommand   { <span class="kw">in</span>  <span class="kw">item</span> cmd  : DriveCommand; }</td></tr><tr><td class="ln" select="none">6</td><td class="lc"></td></tr><tr><td class="ln" select="none">7</td><td class="lc">    <span class="cm">// Item flows: output of one action feeds into input of next</span></td></tr><tr><td class="ln" select="none">8</td><td class="lc">    <span class="kw">flow</span> sense.data  <span class="kw">to</span> plan.data;</td></tr><tr><td class="ln" select="none">9</td><td class="lc">    <span class="kw">flow</span> plan.cmd    <span class="kw">to</span> execute.cmd;</td></tr><tr><td class="ln" select="none">10</td><td class="lc">}</td></tr></table></code></pre>
-<div class="callout analogy"><div class="callout-label">🏠 ANALOGY</div><p>Think of a production line. The welding station (sense) hands its output to the painting station (plan), which hands its output to the assembly station (execute). Item flows are the conveyor belts between stations.</p></div>
-<h3>Binding parameters through the hierarchy</h3>
-<p>Outer action parameters can be bound to inner sub-action parameters using <code>bind</code>. This propagates values across the action boundary without creating a separate item flow object:</p>
-<pre class="lined"><code><table><tr><td class="ln" select="none">1</td><td class="lc"><span class="kw">action</span> <span class="kw">def</span> MissionPlan {</td></tr><tr><td class="ln" select="none">2</td><td class="lc">    <span class="kw">in</span>  <span class="kw">attribute</span> origin : GeoCoordinate;</td></tr><tr><td class="ln" select="none">3</td><td class="lc">    <span class="kw">out</span> <span class="kw">attribute</span> path   : Trajectory;</td></tr><tr><td class="ln" select="none">4</td><td class="lc"></td></tr><tr><td class="ln" select="none">5</td><td class="lc">    <span class="kw">action</span> compute : ComputeTrajectory {</td></tr><tr><td class="ln" select="none">6</td><td class="lc">        <span class="kw">bind</span> compute.startPos  = origin;  <span class="cm">// outer in binds to inner in</span></td></tr><tr><td class="ln" select="none">7</td><td class="lc">        <span class="kw">bind</span> compute.trajectory = path;   <span class="cm">// inner out binds to outer out</span></td></tr><tr><td class="ln" select="none">8</td><td class="lc">    }</td></tr><tr><td class="ln" select="none">9</td><td class="lc">}</td></tr></table></code></pre>
-<div class="callout note"><div class="callout-label">NOTE</div><p>Parameters are Features, so they obey all Feature rules: they carry multiplicity, can be typed by any Classifier (including DataType for value parameters and Class for object parameters), and can be subsetted or redefined in specialisations of the action definition.</p></div><span class="section-anchor" id="s3"></span><div class="section-header"><span class="section-num">3</span><h2>Control Flow &amp; Sequencing</h2></div>
-<p style="font-size:.8rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--orange);margin-bottom:.25rem">KerML origin: <code>succession</code> &#8594; <code>Succession</code> (a <code>Connector</code>); &nbsp;<code>if/else</code> &#8594; decision / merge ControlNode; &nbsp;<code>fork/join</code> &#8594; fork / join ControlNode</p>
-<p>By default, sub-actions within a composite action have <em>no defined execution order</em>. They may run concurrently, in any sequence, or only once their data dependencies are satisfied. To impose explicit ordering, SysML v2 provides <strong>succession</strong> and higher-level control flow constructs that map to KerML <code>Succession</code> connectors and control node patterns.</p>
+<aside id="sidebar">
+  <div class="sidebar-label">Contents</div>
+  <nav aria-label="In this module">
+    <a href="#s0"><span class="num">★</span>From SysML notation to KerML semantics</a>
+    <a href="#s1"><span class="num">1</span>Actions and behaviours</a>
+    <a href="#s2"><span class="num">2</span>Action parameters and data flow</a>
+    <a href="#s3"><span class="num">3</span>Control flow and sequencing</a>
+    <a href="#s4"><span class="num">4</span>State machines</a>
+    <a href="#s5"><span class="num">5</span>Occurrences, time slices and snapshots</a>
+    <a href="#s6"><span class="num">6</span>Worked example — A survey image recorder</a>
+    <a href="#s7"><span class="num">7</span>Module summary</a>
+    <a href="#practice"><span class="num">P</span>Locker exercise</a>
+    <a href="#quiz"><span class="num">?</span>Self-check</a>
+  </nav>
+</aside>
+<main id="main" tabindex="-1">
+<header class="module-hero">
+  <div class="series">SysML v2 · Module 4</div>
+  <h1 class="module-title">Behaviour modelling</h1>
+  <p class="module-lead">Distinguish passing a value from ordering two actions. Trace a fork, a join and a state transition, then check which events a design permits.</p>
+  <div class="routes">
+    <a class="prereq" href="SysMLv2_Module3_StructureModelling_EN.html">Background · Structure modelling</a>
+    <a href="index.html#examples">How to check a model</a>
+    <a href="examples_EN.html#m4">Example index</a>
+    <a href="sysml-code.zip" download>Download models</a>
+    <a href="#practice">Locker exercise</a>
+    <a href="#lab">Try the experiment</a>
+    <a href="../systems-engineering/study-path/#models">Study path</a>
+  </div>
+  <details class="local-contents">
+    <summary>Contents</summary>
+    <nav aria-label="In this module">
+    <a href="#s0"><span class="num">★</span>From SysML notation to KerML semantics</a>
+    <a href="#s1"><span class="num">1</span>Actions and behaviours</a>
+    <a href="#s2"><span class="num">2</span>Action parameters and data flow</a>
+    <a href="#s3"><span class="num">3</span>Control flow and sequencing</a>
+    <a href="#s4"><span class="num">4</span>State machines</a>
+    <a href="#s5"><span class="num">5</span>Occurrences, time slices and snapshots</a>
+    <a href="#s6"><span class="num">6</span>Worked example — A survey image recorder</a>
+    <a href="#s7"><span class="num">7</span>Module summary</a>
+    <a href="#practice"><span class="num">P</span>Locker exercise</a>
+    <a href="#quiz"><span class="num">?</span>Self-check</a>
+    </nav>
+  </details>
+</header>
+<span class="section-anchor" id="s0"></span>
+<div class="section-header"><span class="section-num">&#9733;</span><h2>From SysML notation to KerML semantics</h2></div>
+<p>A camera captures an image. One task archives it while another prepares a preview. Must they start together? Can a second exposure begin while the archive is still busy? The answers depend on what the model says about <strong>data, order and completion</strong>. We will build up to a recorder for a simulated survey flight.</p>
+<p>Keep three things separate when reading the <a href="https://www.omg.org/spec/SysML/2.0/Language/PDF#page=452">SysML 2.0 language specification</a>. The text you write is notation. The metamodel describes the elements it declares. The semantic libraries define the concepts those elements specialise. For example, <code>action def</code> declares a SysML <code>ActionDefinition</code>, which is a kind of KerML <code>Behavior</code>. Its library base is <code>Actions::Action</code>.</p>
+<div class="table-wrap" tabindex="0"><table>
+<caption style="caption-side:bottom;font-size:.8rem;color:var(--muted);padding:.5rem;text-align:center">How to read behaviour declarations</caption>
+<thead><tr><th scope="col">Notation</th><th scope="col">Model element</th><th scope="col">Meaning in this module</th></tr></thead><tbody>
+<tr><td><code>occurrence def</code></td><td><code>OccurrenceDefinition</code></td><td>A kind of <a href="https://www.omg.org/spec/SysML/2.0/Language/PDF#page=437">KerML class</a> whose instances extend in time or occur at an instant.</td></tr>
+<tr><td><code>action def</code></td><td><code>ActionDefinition</code></td><td>A reusable definition that classifies performances of an action.</td></tr>
+<tr><td><code>action</code></td><td><code>ActionUsage</code></td><td>A kind of <a href="https://www.omg.org/spec/SysML/2.0/Language/PDF#page=453">KerML step</a> describing a role an action plays in context.</td></tr>
+<tr><td><code>flow</code></td><td><code>FlowUsage</code></td><td>An action usage and a <a href="https://www.omg.org/spec/SysML/2.0/Language/PDF#page=450">KerML flow</a> that describes a transfer.</td></tr>
+<tr><td><code>state def</code></td><td><code>StateDefinition</code></td><td>A specialised <a href="https://www.omg.org/spec/SysML/2.0/Language/PDF#page=470">action definition</a> that can describe modes and transitions.</td></tr>
+<tr><td><code>transition</code></td><td><code>TransitionUsage</code></td><td>An <a href="https://www.omg.org/spec/SysML/2.0/Language/PDF#page=472">action usage</a> that can establish an ordering between a source and a target.</td></tr>
+</tbody></table></div>
+<div class="callout note"><div class="callout-label">NOTE</div><p>Each listing is a <strong>standalone package</strong>. Open one at a time with the standard libraries loaded. Some packages use the same names for local definitions. Syntax and model validation check the declarations. The traces and calculations below are worked out by hand.</p></div>
+<span class="section-anchor" id="s1"></span>
+<div class="section-header"><span class="section-num">1</span><h2>Actions and behaviours</h2></div>
+<p>An <a href="https://www.omg.org/spec/SysML/2.0/Language/PDF#page=117">action</a> describes work performed over time. A camera may last for years and participate in thousands of exposures. Each exposure is a separate performance, with its own beginning and end.</p>
+<h3>One definition, two uses</h3>
+<p>Read <code>action overview : CaptureImage[1]</code> from left to right. The usage is named <code>overview</code>, its definition is <code>CaptureImage</code> and its multiplicity is exactly one per <code>Survey</code> performance. A second usage, <code>detail</code>, has the same type but its own request and image parameters.</p>
+<figure class="listing" id="example-01">
+<figcaption><a href="#example-01">04-EN-01.sysml</a></figcaption>
+<pre tabindex="0"><code>package CameraActions {
+    item def PhotoRequest;
+    item def Image;
 
-<h3>Succession: explicit ordering</h3>
-<p>A <code>succession</code> between two actions means: the first action must <em>finish</em> before the second may <em>start</em>. This is the behavioural analogue of a connector in structure modelling &#8212; it is a KerML <code>Succession</code>, itself a specialisation of <code>Connector</code>:</p>
-<pre class="lined"><code><table><tr><td class="ln" select="none">1</td><td class="lc"><span class="kw">action</span> <span class="kw">def</span> EngineStart {</td></tr><tr><td class="ln" select="none">2</td><td class="lc">    <span class="kw">action</span> prime  : PrimeFuelSystem;</td></tr><tr><td class="ln" select="none">3</td><td class="lc">    <span class="kw">action</span> crank  : CrankEngine;</td></tr><tr><td class="ln" select="none">4</td><td class="lc">    <span class="kw">action</span> fire   : FireIgnition;</td></tr><tr><td class="ln" select="none">5</td><td class="lc"></td></tr><tr><td class="ln" select="none">6</td><td class="lc">    <span class="kw">succession</span> <span class="kw">first</span> prime  <span class="kw">then</span> crank;   <span class="cm">// prime must finish before crank starts</span></td></tr><tr><td class="ln" select="none">7</td><td class="lc">    <span class="kw">succession</span> <span class="kw">first</span> crank  <span class="kw">then</span> fire;    <span class="cm">// crank must finish before fire starts</span></td></tr><tr><td class="ln" select="none">8</td><td class="lc">}</td></tr></table></code></pre>
-<p>The <code>first</code> / <code>then</code> shorthand chains successions compactly:</p>
-<pre class="lined"><code><table><tr><td class="ln" select="none">1</td><td class="lc"><span class="kw">action</span> <span class="kw">def</span> EngineStart {</td></tr><tr><td class="ln" select="none">2</td><td class="lc">    <span class="kw">action</span> prime : PrimeFuelSystem;</td></tr><tr><td class="ln" select="none">3</td><td class="lc">    <span class="kw">action</span> crank : CrankEngine;</td></tr><tr><td class="ln" select="none">4</td><td class="lc">    <span class="kw">action</span> fire  : FireIgnition;</td></tr><tr><td class="ln" select="none">5</td><td class="lc"></td></tr><tr><td class="ln" select="none">6</td><td class="lc">    <span class="cm">// first marks the initial node; each then adds one succession</span></td></tr><tr><td class="ln" select="none">7</td><td class="lc">    <span class="kw">first</span> prime;</td></tr><tr><td class="ln" select="none">8</td><td class="lc">    <span class="kw">then</span>  crank;</td></tr><tr><td class="ln" select="none">9</td><td class="lc">    <span class="kw">then</span>  fire;   <span class="cm">// equivalent to the two succession statements above</span></td></tr><tr><td class="ln" select="none">10</td><td class="lc">}</td></tr></table></code></pre>
+    action def CaptureImage {
+        in item request : PhotoRequest;
+        out item image : Image;
+    }
 
-<h3>Conditional branching: <code>decide</code> / <code>if</code> / <code>else</code></h3>
-<p>A <code>decide</code> node routes control down exactly one outgoing branch. Each branch is a guarded succession &#8212; <code>if &lt;guard&gt; then &lt;target&gt;;</code> &#8212; with an optional <code>else</code> supplying the default. The KerML model is a <code>DecisionNode</code> control node with guarded outgoing successions:</p>
-<pre class="lined"><code><table><tr><td class="ln" select="none">1</td><td class="lc"><span class="kw">action</span> <span class="kw">def</span> HandleRequest {</td></tr><tr><td class="ln" select="none">2</td><td class="lc">    <span class="kw">action</span> validate : ValidateRequest;</td></tr><tr><td class="ln" select="none">3</td><td class="lc"></td></tr><tr><td class="ln" select="none">4</td><td class="lc">    <span class="cm">// Decision node: exactly one outgoing branch is taken</span></td></tr><tr><td class="ln" select="none">5</td><td class="lc">    <span class="kw">then</span> <span class="kw">decide</span> checkValid;</td></tr><tr><td class="ln" select="none">6</td><td class="lc">        <span class="kw">if</span> validate.isValid <span class="kw">then</span> process;</td></tr><tr><td class="ln" select="none">7</td><td class="lc">        <span class="kw">else</span> reject;</td></tr><tr><td class="ln" select="none">8</td><td class="lc"></td></tr><tr><td class="ln" select="none">9</td><td class="lc">    <span class="kw">action</span> process : ProcessRequest;  <span class="kw">then</span> recombine;</td></tr><tr><td class="ln" select="none">10</td><td class="lc">    <span class="kw">action</span> reject  : RejectRequest;   <span class="kw">then</span> recombine;</td></tr><tr><td class="ln" select="none">11</td><td class="lc"></td></tr><tr><td class="ln" select="none">12</td><td class="lc">    <span class="cm">// Merge node recombines the two branches</span></td></tr><tr><td class="ln" select="none">13</td><td class="lc">    <span class="kw">merge</span> recombine;</td></tr><tr><td class="ln" select="none">14</td><td class="lc">    <span class="kw">then</span> respond;</td></tr><tr><td class="ln" select="none">15</td><td class="lc"></td></tr><tr><td class="ln" select="none">16</td><td class="lc">    <span class="kw">action</span> respond : SendResponse;</td></tr><tr><td class="ln" select="none">17</td><td class="lc">}</td></tr></table></code></pre>
-<div class="callout note"><div class="callout-label">NOTE</div><p>The <code>merge</code> keyword recombines multiple incoming branches into a single outgoing flow. It is necessary whenever two or more branches converge before a shared continuation &#8212; without it, the continuation would require <em>all</em> branches to complete (a join), not <em>any one</em>.</p></div>
+    action def Survey {
+        action overview : CaptureImage[1];
+        action detail : CaptureImage[1];
+    }
+}</code></pre>
+</figure>
+<p>Both captures are required. Nothing yet says whether the camera takes the detail first or how a request becomes an image. The name <code>overview</code> carries no scheduling rule.</p>
+<h3>Decomposing a mission</h3>
+<p>A composite subaction belongs to the enclosing performance. Here <code>survey</code> contains two captures within a <code>MissionProfile</code>. These declarations describe the work breakdown. In this example, no relationship yet orders departure, survey and landing.</p>
+<figure class="listing" id="example-02">
+<figcaption><a href="#example-02">04-EN-02.sysml</a></figcaption>
+<pre tabindex="0"><code>package MissionStructure {
+    action def TakeOff;
+    action def CaptureImage;
+    action def Landing;
 
-<h3>Parallel execution: <code>fork</code> / <code>join</code></h3>
-<p>A <code>fork</code> activates multiple sub-actions simultaneously. A <code>join</code> waits until <em>all</em> forked actions have completed before proceeding. These map to KerML fork/join control node patterns:</p>
-<pre class="lined"><code><table><tr><td class="ln" select="none">1</td><td class="lc"><span class="kw">action</span> <span class="kw">def</span> SystemInitialise {</td></tr><tr><td class="ln" select="none">2</td><td class="lc">    <span class="cm">// Fork splits one incoming flow into four concurrent flows</span></td></tr><tr><td class="ln" select="none">3</td><td class="lc">    <span class="kw">fork</span> startAll;</td></tr><tr><td class="ln" select="none">4</td><td class="lc">    <span class="kw">then</span> loadFirmware;</td></tr><tr><td class="ln" select="none">5</td><td class="lc">    <span class="kw">then</span> selfTest;</td></tr><tr><td class="ln" select="none">6</td><td class="lc">    <span class="kw">then</span> calibrateSensors;</td></tr><tr><td class="ln" select="none">7</td><td class="lc">    <span class="kw">then</span> connectNetwork;</td></tr><tr><td class="ln" select="none">8</td><td class="lc"></td></tr><tr><td class="ln" select="none">9</td><td class="lc">    <span class="kw">action</span> loadFirmware     : LoadFirmware;    <span class="kw">then</span> allDone;</td></tr><tr><td class="ln" select="none">10</td><td class="lc">    <span class="kw">action</span> selfTest         : RunSelfTest;     <span class="kw">then</span> allDone;</td></tr><tr><td class="ln" select="none">11</td><td class="lc">    <span class="kw">action</span> calibrateSensors : Calibrate;       <span class="kw">then</span> allDone;</td></tr><tr><td class="ln" select="none">12</td><td class="lc">    <span class="kw">action</span> connectNetwork   : ConnectNetwork;  <span class="kw">then</span> allDone;</td></tr><tr><td class="ln" select="none">13</td><td class="lc"></td></tr><tr><td class="ln" select="none">14</td><td class="lc">    <span class="cm">// Join waits for all four to complete before continuing</span></td></tr><tr><td class="ln" select="none">15</td><td class="lc">    <span class="kw">join</span> allDone;</td></tr><tr><td class="ln" select="none">16</td><td class="lc">    <span class="kw">then</span> reportReady;</td></tr><tr><td class="ln" select="none">17</td><td class="lc"></td></tr><tr><td class="ln" select="none">18</td><td class="lc">    <span class="kw">action</span> reportReady : ReportReady;</td></tr><tr><td class="ln" select="none">19</td><td class="lc">}</td></tr></table></code></pre>
+    action def MissionProfile {
+        action depart : TakeOff[1];
+        action survey[1] {
+            action overview : CaptureImage[1];
+            action detail : CaptureImage[1];
+        }
+        action land : Landing[1];
+        // These declarations specify no sequence.
+    }
+}</code></pre>
+</figure>
+<div class="callout note"><div class="callout-label">NOTE</div><p>Write a multiplicity when the count matters. Under the <a href="https://www.omg.org/spec/SysML/2.0/Language/PDF#page=73">general multiplicity rules</a>, ordinary action usages do not automatically get <code>[1..1]</code>. Without a tighter inherited or declared bound, the effective range is <code>[0..*]</code>. An action definition can specialise another. A usage can subset or redefine a more general usage.</p></div>
+<h3>Identifying the performer</h3>
+<p>In this ground test, <code>Diagnostics</code> defines a type and <code>runDiagnostics</code> is an action usage. The <a href="https://www.omg.org/spec/SysML/2.0/Language/PDF#page=136">perform action usage</a> named <code>check</code> references that existing usage. This identifies a <code>TestStation</code> as the performer.</p>
+<figure class="listing" id="example-03">
+<figcaption><a href="#example-03">04-EN-03.sysml</a></figcaption>
+<pre tabindex="0"><code>package GroundTest {
+    action def Diagnostics;
+    action runDiagnostics : Diagnostics;
 
-<h3>Loops</h3>
-<p>A <code>loop</code> repeats its body while a condition holds. At the KerML level this is a guarded succession cycle &#8212; a <code>Succession</code> whose source is the loop body and whose target is a <code>DecisionNode</code> that re-evaluates the condition:</p>
-<pre class="lined"><code><table><tr><td class="ln" select="none">1</td><td class="lc"><span class="kw">action</span> <span class="kw">def</span> PollSensor {</td></tr><tr><td class="ln" select="none">2</td><td class="lc">    <span class="kw">action</span> read    : ReadSensorValue;</td></tr><tr><td class="ln" select="none">3</td><td class="lc">    <span class="kw">action</span> process : ProcessReading;</td></tr><tr><td class="ln" select="none">4</td><td class="lc"></td></tr><tr><td class="ln" select="none">5</td><td class="lc">    <span class="cm">// Pre-test loop: the condition is checked before each iteration</span></td></tr><tr><td class="ln" select="none">6</td><td class="lc">    <span class="kw">while</span> process.shouldContinue {</td></tr><tr><td class="ln" select="none">7</td><td class="lc">        <span class="kw">first</span> read <span class="kw">then</span> process;</td></tr><tr><td class="ln" select="none">8</td><td class="lc">    }</td></tr><tr><td class="ln" select="none">9</td><td class="lc">    <span class="cm">// Post-test form: loop { ... } until &lt;condition&gt;;</span></td></tr><tr><td class="ln" select="none">10</td><td class="lc">}</td></tr></table></code></pre>
-<div class="callout pitfall"><div class="callout-label">&#9888;&#65039; PITFALL</div><p>Succession and fork/join model <em>completion</em> ordering, not timing. A succession does not say "start the next action 100 ms later" &#8212; it says the first must <em>finish</em> before the second <em>may begin</em>. For real-time timing constraints, use requirement constraints on action durations, not succession.</p></div><span class="section-anchor" id="s4"></span><div class="section-header"><span class="section-num">4</span><h2>State Machines</h2></div>
-<p style="font-size:.8rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--orange);margin-bottom:.25rem">KerML origin: <code>state def</code> &#8594; <code>StateMachine</code> (specialises <code>Behavior</code>); &nbsp;<code>transition</code> &#8594; <code>TransitionUsage</code> (a <code>Succession</code>)</p>
-<p>A <strong>state machine</strong> models a system whose behaviour depends on its current <em>state</em>. In SysML v2, <code>state def</code> maps to a KerML <code>StateMachine</code>, which is itself a specialisation of <code>Behavior</code>. This means state machines are behaviours &#8212; they can appear as action usages, accept parameters, and be composed into larger action networks.</p>
-<div class="callout analogy"><div class="callout-label">🏠 ANALOGY</div><p>Think of a traffic light controller. It does not execute a sequential algorithm &#8212; instead it is always in one of three states (RED, AMBER, GREEN) and changes state in response to events (a timer firing, a sensor trigger). The state machine captures exactly this kind of reactive, event-driven behaviour.</p></div>
+    part def TestStation {
+        perform action check references runDiagnostics;
+    }
+}</code></pre>
+</figure>
+<div class="callout pitfall"><div class="callout-label">PITFALL</div><p>The colon in <code>runDiagnostics : Diagnostics</code> introduces a type. The keyword <code>references</code> identifies an existing usage. Here <code>perform runDiagnostics</code> would be the shorter, unnamed form. The declaration gives no start signal or test schedule.</p></div>
+<span class="section-anchor" id="s2"></span>
+<div class="section-header"><span class="section-num">2</span><h2>Action parameters and data flow</h2></div>
+<p>A parameter is a directed feature. Its <a href="https://www.omg.org/spec/SysML/2.0/Language/PDF#page=73">direction</a> is relative to the action. External participants supply an <code>in</code> value. The action or its contents supply an <code>out</code> value. With <code>inout</code>, both sides can update the feature. The direction alone says nothing about the calculation that relates input to output.</p>
+<h3>Read the parameter types</h3>
+<p>Consider the estimated duration of a survey leg. The International System of Quantities library (<code>ISQ</code>) distinguishes length, speed and duration. The imports let us write the type names without the package prefix.</p>
+<figure class="listing" id="example-04">
+<figcaption><a href="#example-04">04-EN-04.sysml</a></figcaption>
+<pre tabindex="0"><code>package SurveyTiming {
+    private import ISQ::LengthValue;
+    private import ISQ::SpeedValue;
+    private import ISQ::DurationValue;
 
-<h3>Defining states</h3>
-<p>Each state can have optional <strong>entry</strong>, <strong>do</strong>, and <strong>exit</strong> actions:</p>
-<pre class="lined"><code><table><tr><td class="ln" select="none">1</td><td class="lc"><span class="kw">state</span> <span class="kw">def</span> TrafficLightController {</td></tr><tr><td class="ln" select="none">2</td><td class="lc">    <span class="kw">entry</span>;   <span class="cm">// initial pseudo-state — execution begins here</span></td></tr><tr><td class="ln" select="none">3</td><td class="lc"></td></tr><tr><td class="ln" select="none">4</td><td class="lc">    <span class="kw">state</span> RED {</td></tr><tr><td class="ln" select="none">5</td><td class="lc">        <span class="kw">entry</span> <span class="kw">action</span> activateRed   : ActivateRedLight;   <span class="cm">// runs when entering</span></td></tr><tr><td class="ln" select="none">6</td><td class="lc">        <span class="kw">do</span>    <span class="kw">action</span> holdRed       : HoldRedSignal;      <span class="cm">// runs while in state</span></td></tr><tr><td class="ln" select="none">7</td><td class="lc">        <span class="kw">exit</span>  <span class="kw">action</span> deactivateRed : DeactivateLight;    <span class="cm">// runs when leaving</span></td></tr><tr><td class="ln" select="none">8</td><td class="lc">    }</td></tr><tr><td class="ln" select="none">9</td><td class="lc"></td></tr><tr><td class="ln" select="none">10</td><td class="lc">    <span class="kw">state</span> AMBER {</td></tr><tr><td class="ln" select="none">11</td><td class="lc">        <span class="kw">entry</span> <span class="kw">action</span> activateAmber : ActivateAmberLight;</td></tr><tr><td class="ln" select="none">12</td><td class="lc">    }</td></tr><tr><td class="ln" select="none">13</td><td class="lc"></td></tr><tr><td class="ln" select="none">14</td><td class="lc">    <span class="kw">state</span> GREEN {</td></tr><tr><td class="ln" select="none">15</td><td class="lc">        <span class="kw">entry</span> <span class="kw">action</span> activateGreen : ActivateGreenLight;</td></tr><tr><td class="ln" select="none">16</td><td class="lc">        <span class="kw">do</span>    <span class="kw">action</span> holdGreen     : HoldGreenSignal;</td></tr><tr><td class="ln" select="none">17</td><td class="lc">    }</td></tr><tr><td class="ln" select="none">18</td><td class="lc">}</td></tr></table></code></pre>
+    // A signature only. No equation is imposed here.
+    action def EstimateDuration {
+        in attribute distance : LengthValue;
+        in attribute speed : SpeedValue;
+        out attribute elapsed : DurationValue;
+    }
+}</code></pre>
+</figure>
+<p>The signature gives the inputs and output. It leaves the speed profile open. An estimate based on constant speed would need an equation, which we will add below.</p>
+<h3>Transfer an image between subactions</h3>
+<p>Trace the two <a href="https://www.omg.org/spec/SysML/2.0/Language/PDF#page=116">kinds of flow</a> in this pipeline. The first transfers an <code>Image</code>. The second transfers a <code>Preview</code> produced by the reduction step. The model does not constrain the image dimensions.</p>
+<figure class="listing" id="example-05">
+<figcaption><a href="#example-05">04-EN-05.sysml</a></figcaption>
+<pre tabindex="0"><code>package ImagePipeline {
+    item def Image;
+    item def Preview;
+    action def Acquire { out item image : Image; }
+    action def Reduce {
+        in item source : Image;
+        out item thumbnail : Preview;
+    }
+    action def Display { in item picture : Preview; }
 
-<h3>Transitions</h3>
-<p>A <code>transition</code> is a <code>TransitionUsage</code> &#8212; a KerML <code>Succession</code> that adds a <strong>trigger</strong>, an optional <strong>guard</strong>, and an optional <strong>effect</strong> action:</p>
-<pre class="lined"><code><table><tr><td class="ln" select="none">1</td><td class="lc"><span class="cm">// Syntax: transition &lt;source&gt; accept &lt;trigger&gt; if &lt;guard&gt; do &lt;effect&gt; then &lt;target&gt;</span></td></tr><tr><td class="ln" select="none">2</td><td class="lc"></td></tr><tr><td class="ln" select="none">3</td><td class="lc"><span class="kw">state</span> <span class="kw">def</span> TrafficLightController {</td></tr><tr><td class="ln" select="none">4</td><td class="lc">    <span class="kw">state</span> RED;</td></tr><tr><td class="ln" select="none">5</td><td class="lc">    <span class="kw">state</span> AMBER;</td></tr><tr><td class="ln" select="none">6</td><td class="lc">    <span class="kw">state</span> GREEN;</td></tr><tr><td class="ln" select="none">7</td><td class="lc"></td></tr><tr><td class="ln" select="none">8</td><td class="lc">    <span class="kw">entry</span>; <span class="kw">then</span> RED;    <span class="cm">// initial transition: start in RED</span></td></tr><tr><td class="ln" select="none">9</td><td class="lc"></td></tr><tr><td class="ln" select="none">10</td><td class="lc">    <span class="cm">// RED -&gt; GREEN when timer expires</span></td></tr><tr><td class="ln" select="none">11</td><td class="lc">    <span class="kw">transition</span> RED</td></tr><tr><td class="ln" select="none">12</td><td class="lc">        <span class="kw">accept</span> TimerExpired</td></tr><tr><td class="ln" select="none">13</td><td class="lc">        <span class="kw">then</span> GREEN;</td></tr><tr><td class="ln" select="none">14</td><td class="lc"></td></tr><tr><td class="ln" select="none">15</td><td class="lc">    <span class="cm">// Each trigger needs its own transition &#8212; accept takes one payload type</span></td></tr><tr><td class="ln" select="none">16</td><td class="lc">    <span class="kw">transition</span> GREEN</td></tr><tr><td class="ln" select="none">17</td><td class="lc">        <span class="kw">accept</span> TimerExpired</td></tr><tr><td class="ln" select="none">18</td><td class="lc">        <span class="kw">then</span> AMBER;</td></tr><tr><td class="ln" select="none">19</td><td class="lc"></td></tr><tr><td class="ln" select="none">20</td><td class="lc">    <span class="kw">transition</span> GREEN</td></tr><tr><td class="ln" select="none">21</td><td class="lc">        <span class="kw">accept</span> PedestrianRequest</td></tr><tr><td class="ln" select="none">22</td><td class="lc">        <span class="kw">then</span> AMBER;</td></tr><tr><td class="ln" select="none">23</td><td class="lc"></td></tr><tr><td class="ln" select="none">24</td><td class="lc">    <span class="cm">// AMBER -&gt; RED unconditionally after short delay</span></td></tr><tr><td class="ln" select="none">25</td><td class="lc">    <span class="kw">transition</span> AMBER</td></tr><tr><td class="ln" select="none">26</td><td class="lc">        <span class="kw">accept</span> TimerExpired</td></tr><tr><td class="ln" select="none">27</td><td class="lc">        <span class="kw">then</span> RED;</td></tr><tr><td class="ln" select="none">28</td><td class="lc">}</td></tr></table></code></pre>
+    action def ShowPreview {
+        action acquire : Acquire[1];
+        action reduce : Reduce[1];
+        action display : Display[1];
 
-<h3>Guard conditions and effects</h3>
-<pre class="lined"><code><table><tr><td class="ln" select="none">1</td><td class="lc"><span class="kw">state</span> <span class="kw">def</span> SafetyController {</td></tr><tr><td class="ln" select="none">2</td><td class="lc">    <span class="kw">state</span> NORMAL;</td></tr><tr><td class="ln" select="none">3</td><td class="lc">    <span class="kw">state</span> DEGRADED;</td></tr><tr><td class="ln" select="none">4</td><td class="lc">    <span class="kw">state</span> SAFE_SHUTDOWN;</td></tr><tr><td class="ln" select="none">5</td><td class="lc"></td></tr><tr><td class="ln" select="none">6</td><td class="lc">    <span class="kw">entry</span>; <span class="kw">then</span> NORMAL;</td></tr><tr><td class="ln" select="none">7</td><td class="lc"></td></tr><tr><td class="ln" select="none">8</td><td class="lc">    <span class="kw">transition</span> NORMAL</td></tr><tr><td class="ln" select="none">9</td><td class="lc">        <span class="kw">accept</span> HealthCheck                 <span class="cm">// trigger: fired by a HealthCheck event</span></td></tr><tr><td class="ln" select="none">10</td><td class="lc">        <span class="kw">if</span> systemHealth &lt; <span class="nu">0.5</span>           <span class="cm">// guard: only fires when health is low</span></td></tr><tr><td class="ln" select="none">11</td><td class="lc">        <span class="kw">do</span>  <span class="kw">action</span> log : LogDegradation <span class="cm">// effect: executed during the transition</span></td></tr><tr><td class="ln" select="none">12</td><td class="lc">        <span class="kw">then</span> DEGRADED;</td></tr><tr><td class="ln" select="none">13</td><td class="lc"></td></tr><tr><td class="ln" select="none">14</td><td class="lc">    <span class="kw">transition</span> DEGRADED</td></tr><tr><td class="ln" select="none">15</td><td class="lc">        <span class="kw">accept</span> HealthCheck</td></tr><tr><td class="ln" select="none">16</td><td class="lc">        <span class="kw">if</span> systemHealth &lt; <span class="nu">0.1</span></td></tr><tr><td class="ln" select="none">17</td><td class="lc">        <span class="kw">then</span> SAFE_SHUTDOWN;</td></tr><tr><td class="ln" select="none">18</td><td class="lc">}</td></tr></table></code></pre>
+        // The two links impose different timing constraints.
+        flow from acquire.image to reduce.source;
+        succession flow from reduce.thumbnail to display.picture;
+    }
+}</code></pre>
+</figure>
+<p>The streaming <code>flow</code> connects <code>acquire.image</code> to <code>reduce.source</code>. It allows transfer while work is in progress. It imposes no rule that acquisition must finish before reduction starts. The <a href="https://www.omg.org/spec/SysML/2.0/Language/PDF#page=452">succession flow</a> orders three occurrences. The <code>reduce</code> action finishes before the transfer starts. The transfer finishes before <code>display</code> starts.</p>
+<h3>Bind an outer parameter to an inner parameter</h3>
+<p>A <a href="https://www.omg.org/spec/SysML/2.0/Language/PDF#page=104">binding</a> constrains two features to have the same values. Use it when an outer parameter and an inner one denote the same information. The direction of a transfer cannot be inferred from the side of the equals sign.</p>
+<figure class="listing" id="example-06">
+<figcaption><a href="#example-06">04-EN-06.sysml</a></figcaption>
+<pre tabindex="0"><code>package Planning {
+    private import SI::m;
+    private import SI::s;
 
-<h3>Accept and send inside states</h3>
-<p><code>accept</code> waits for an incoming message or signal. <code>send</code> dispatches one. They map to KerML <code>AcceptActionUsage</code> and <code>SendActionUsage</code> respectively:</p>
-<pre class="lined"><code><table><tr><td class="ln" select="none">1</td><td class="lc"><span class="kw">state</span> <span class="kw">def</span> CommandProcessor {</td></tr><tr><td class="ln" select="none">2</td><td class="lc">    <span class="kw">ref</span> <span class="kw">part</span> requester : CommandSource;   <span class="cm">// who the completion signal goes to</span></td></tr><tr><td class="ln" select="none">3</td><td class="lc"></td></tr><tr><td class="ln" select="none">4</td><td class="lc">    <span class="kw">state</span> IDLE;</td></tr><tr><td class="ln" select="none">5</td><td class="lc"></td></tr><tr><td class="ln" select="none">6</td><td class="lc">    <span class="kw">entry</span>; <span class="kw">then</span> IDLE;</td></tr><tr><td class="ln" select="none">7</td><td class="lc"></td></tr><tr><td class="ln" select="none">8</td><td class="lc">    <span class="kw">transition</span> IDLE</td></tr><tr><td class="ln" select="none">9</td><td class="lc">        <span class="kw">accept</span> CommandReceived  <span class="cm">// waits for a CommandReceived event</span></td></tr><tr><td class="ln" select="none">10</td><td class="lc">        <span class="kw">then</span> PROCESSING;</td></tr><tr><td class="ln" select="none">11</td><td class="lc"></td></tr><tr><td class="ln" select="none">12</td><td class="lc">    <span class="kw">state</span> PROCESSING {</td></tr><tr><td class="ln" select="none">13</td><td class="lc">        <span class="kw">do</span> <span class="kw">action</span> work : ProcessCommand;</td></tr><tr><td class="ln" select="none">14</td><td class="lc">        <span class="kw">exit</span> <span class="kw">action</span> notify {</td></tr><tr><td class="ln" select="none">15</td><td class="lc">            <span class="kw">send</span> <span class="kw">new</span> CompletionSignal() <span class="kw">to</span> requester;  <span class="cm">// sends a CompletionSignal on exit</span></td></tr><tr><td class="ln" select="none">16</td><td class="lc">        }</td></tr><tr><td class="ln" select="none">17</td><td class="lc">    }</td></tr><tr><td class="ln" select="none">18</td><td class="lc"></td></tr><tr><td class="ln" select="none">19</td><td class="lc">    <span class="kw">transition</span> PROCESSING</td></tr><tr><td class="ln" select="none">20</td><td class="lc">        <span class="kw">then</span> IDLE;   <span class="cm">// completion transition: fires when the do action finishes</span></td></tr><tr><td class="ln" select="none">21</td><td class="lc">}</td></tr></table></code></pre>
-<div class="callout note"><div class="callout-label">NOTE</div><p>In SysML v2, state machines are first-class behaviours. A <code>state def</code> can be used as the type of an <code>action</code> usage inside a larger action sequence. This means you can compose state machines with sequential and parallel action flows &#8212; something that was awkward in SysML v1.</p></div><span class="section-anchor" id="s5"></span><div class="section-header"><span class="section-num">5</span><h2>Occurrences &amp; Snapshots</h2></div>
-<p style="font-size:.8rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--orange);margin-bottom:.25rem">KerML origin: <code>occurrence def</code> &#8594; <code>Occurrence</code> (KerML Occurrence layer root); &nbsp;<code>snapshot</code> &#8594; structural projection of an occurrence at a time instant</p>
-<p>KerML&#8217;s Occurrence layer introduces two fundamental concepts that underpin everything in this module: <strong>occurrences</strong> (things that happen over a time interval) and <strong>snapshots</strong> (what an occurrence looks like at a single instant). Every action, state, and message in SysML v2 is ultimately an occurrence.</p>
+    action def EstimateDuration {
+        in attribute distance : ISQ::LengthValue;
+        in attribute speed : ISQ::SpeedValue;
+        out attribute elapsed : ISQ::DurationValue;
+        assert constraint { distance &gt;= 0 [m] }
+        assert constraint { speed &gt; 0 [m/s] }
+        assert constraint { elapsed * speed == distance }
+    }
 
-<h3>Occurrence definitions</h3>
-<p><code>occurrence def</code> names a reusable type of happening &#8212; the most general form before you specialise it into an action or state machine. It is useful when you want to describe events or interactions without immediately committing to whether they are actions, states, or messages:</p>
-<pre class="lined"><code><table><tr><td class="ln" select="none">1</td><td class="lc"><span class="kw">occurrence</span> <span class="kw">def</span> SystemEvent;</td></tr><tr><td class="ln" select="none">2</td><td class="lc"><span class="kw">occurrence</span> <span class="kw">def</span> FaultEvent <span class="kw">specializes</span> SystemEvent {</td></tr><tr><td class="ln" select="none">3</td><td class="lc">    <span class="kw">attribute</span> severity  : <span class="ty">Integer</span>;</td></tr><tr><td class="ln" select="none">4</td><td class="lc">    <span class="kw">attribute</span> component : <span class="ty">String</span>;</td></tr><tr><td class="ln" select="none">5</td><td class="lc">}</td></tr><tr><td class="ln" select="none">6</td><td class="lc"></td></tr><tr><td class="ln" select="none">7</td><td class="lc"><span class="kw">occurrence</span> <span class="kw">def</span> RecoveryAction <span class="kw">specializes</span> SystemEvent {</td></tr><tr><td class="ln" select="none">8</td><td class="lc">    <span class="kw">attribute</span> targetComponent : <span class="ty">String</span>;</td></tr><tr><td class="ln" select="none">9</td><td class="lc">}</td></tr></table></code></pre>
+    action def MissionPlan {
+        in attribute routeLength : ISQ::LengthValue;
+        in attribute cruiseSpeed : ISQ::SpeedValue;
+        out attribute flightTime : ISQ::DurationValue;
 
-<h3>Snapshots &#8212; structural slices through time</h3>
-<p>A <strong>snapshot</strong> captures the state of a part at a specific moment within an occurrence. It is a structural projection &#8212; a view of what attribute values and sub-part configurations hold at that instant. Snapshots are used in behavioural models to assert preconditions, postconditions, and invariants:</p>
-<pre class="lined"><code><table><tr><td class="ln" select="none">1</td><td class="lc"><span class="kw">action</span> <span class="kw">def</span> ChargeBattery {</td></tr><tr><td class="ln" select="none">2</td><td class="lc">    <span class="kw">in</span>  <span class="kw">part</span> battery : Battery;</td></tr><tr><td class="ln" select="none">3</td><td class="lc"></td></tr><tr><td class="ln" select="none">4</td><td class="lc">    <span class="cm">// Precondition: what battery looks like when charging begins</span></td></tr><tr><td class="ln" select="none">5</td><td class="lc">    <span class="kw">snapshot</span> startState {</td></tr><tr><td class="ln" select="none">6</td><td class="lc">        <span class="kw">assert</span> <span class="kw">constraint</span> { battery.stateOfCharge &lt; <span class="nu">0.9</span> }</td></tr><tr><td class="ln" select="none">7</td><td class="lc">    }</td></tr><tr><td class="ln" select="none">8</td><td class="lc"></td></tr><tr><td class="ln" select="none">9</td><td class="lc">    <span class="kw">action</span> doCharge : Charge;</td></tr><tr><td class="ln" select="none">10</td><td class="lc"></td></tr><tr><td class="ln" select="none">11</td><td class="lc">    <span class="cm">// Postcondition: what battery looks like when charging ends</span></td></tr><tr><td class="ln" select="none">12</td><td class="lc">    <span class="kw">snapshot</span> endState {</td></tr><tr><td class="ln" select="none">13</td><td class="lc">        <span class="kw">assert</span> <span class="kw">constraint</span> { battery.stateOfCharge &gt;= <span class="nu">0.99</span> }</td></tr><tr><td class="ln" select="none">14</td><td class="lc">    }</td></tr><tr><td class="ln" select="none">15</td><td class="lc">}</td></tr></table></code></pre>
-<div class="callout note"><div class="callout-label">NOTE</div><p>Snapshots are not checkpoints inserted into an action sequence. They describe <em>structural conditions</em> that must hold at the beginning and end of an occurrence. Tooling uses them for verification: if a simulation or formal analysis shows the postcondition is not reachable, there is a modelling defect.</p></div>
+        action estimate : EstimateDuration[1];
+        bind routeLength = estimate.distance;
+        bind cruiseSpeed = estimate.speed;
+        bind flightTime = estimate.elapsed;
+    }
 
-<h3>Time slices and temporal ordering</h3>
-<p>Every occurrence has a <strong>time slice</strong> &#8212; its span from start to finish. SysML v2 inherits from KerML the ability to reference <code>startShot</code> and <code>endShot</code> projections of any occurrence, enabling constraints that span multiple actions:</p>
-<pre class="lined"><code><table><tr><td class="ln" select="none">1</td><td class="lc"><span class="kw">requirement</span> <span class="kw">def</span> ResponseTime {</td></tr><tr><td class="ln" select="none">2</td><td class="lc">    <span class="kw">subject</span> mission : MissionAction;</td></tr><tr><td class="ln" select="none">3</td><td class="lc">    <span class="kw">require</span> <span class="kw">constraint</span> {</td></tr><tr><td class="ln" select="none">4</td><td class="lc">        <span class="cm">// The end of the mission must occur within 60 seconds of its start</span></td></tr><tr><td class="ln" select="none">5</td><td class="lc">        Time::DurationOf(mission) &lt;= <span class="nu">60</span>[s]</td></tr><tr><td class="ln" select="none">6</td><td class="lc">    }</td></tr><tr><td class="ln" select="none">7</td><td class="lc">}</td></tr></table></code></pre>
-<div class="callout analogy"><div class="callout-label">🏠 ANALOGY</div><p>An occurrence is like a film clip: it spans a period of time. A snapshot is a single frame of that clip. A time slice is the subset of the clip from one moment to another. SysML v2 lets you make assertions about individual frames (snapshots) or the whole clip (the occurrence).</p></div><span class="section-anchor" id="s6"></span><div class="section-header"><span class="section-num">6</span><h2>Complete Worked Example</h2></div>
-<p>The following model integrates all four sections: a UAV autopilot behaviour combining sequential actions, data flow, a decision, concurrency, and a state machine for flight mode management.</p>
-<pre class="lined"><code><table><tr><td class="ln" select="none">1</td><td class="lc"><span class="kw">package</span> UAVBehaviour {</td></tr><tr><td class="ln" select="none">2</td><td class="lc">    <span class="kw">private</span> <span class="kw">import</span> ISQ::*;</td></tr><tr><td class="ln" select="none">3</td><td class="lc">    <span class="kw">private</span> <span class="kw">import</span> SI::*;</td></tr><tr><td class="ln" select="none">4</td><td class="lc">    <span class="kw">private</span> <span class="kw">import</span> <span class="ty">ScalarValues</span>::*;</td></tr><tr><td class="ln" select="none">5</td><td class="lc">    <span class="kw">private</span> <span class="kw">import</span> UAVSystem::*;  <span class="cm">// parts from Module 3 worked example</span></td></tr><tr><td class="ln" select="none">6</td><td class="lc"></td></tr><tr><td class="ln" select="none">7</td><td class="lc">    <span class="cm">// ── Occurrences (shared event vocabulary) ───────────────</span></td></tr><tr><td class="ln" select="none">8</td><td class="lc">    <span class="kw">occurrence</span> <span class="kw">def</span> FlightEvent;</td></tr><tr><td class="ln" select="none">9</td><td class="lc">    <span class="kw">occurrence</span> <span class="kw">def</span> TakeoffCleared  <span class="kw">specializes</span> FlightEvent;</td></tr><tr><td class="ln" select="none">10</td><td class="lc">    <span class="kw">occurrence</span> <span class="kw">def</span> LandingCleared  <span class="kw">specializes</span> FlightEvent;</td></tr><tr><td class="ln" select="none">11</td><td class="lc">    <span class="kw">occurrence</span> <span class="kw">def</span> FaultDetected   <span class="kw">specializes</span> FlightEvent {</td></tr><tr><td class="ln" select="none">12</td><td class="lc">        <span class="kw">attribute</span> severity : <span class="ty">Integer</span>;</td></tr><tr><td class="ln" select="none">13</td><td class="lc">    }</td></tr><tr><td class="ln" select="none">14</td><td class="lc"></td></tr><tr><td class="ln" select="none">15</td><td class="lc">    <span class="cm">// ── State machine: flight mode ───────────────────────────</span></td></tr><tr><td class="ln" select="none">16</td><td class="lc">    <span class="kw">state</span> <span class="kw">def</span> FlightModeController {</td></tr><tr><td class="ln" select="none">17</td><td class="lc">        <span class="kw">state</span> GROUND;</td></tr><tr><td class="ln" select="none">18</td><td class="lc">        <span class="kw">state</span> TAKEOFF;</td></tr><tr><td class="ln" select="none">19</td><td class="lc">        <span class="kw">state</span> CRUISE;</td></tr><tr><td class="ln" select="none">20</td><td class="lc">        <span class="kw">state</span> LANDING;</td></tr><tr><td class="ln" select="none">21</td><td class="lc">        <span class="kw">state</span> EMERGENCY;</td></tr><tr><td class="ln" select="none">22</td><td class="lc"></td></tr><tr><td class="ln" select="none">23</td><td class="lc">        <span class="kw">entry</span>; <span class="kw">then</span> GROUND;</td></tr><tr><td class="ln" select="none">24</td><td class="lc"></td></tr><tr><td class="ln" select="none">25</td><td class="lc">        <span class="kw">transition</span> GROUND</td></tr><tr><td class="ln" select="none">26</td><td class="lc">            <span class="kw">accept</span> TakeoffCleared</td></tr><tr><td class="ln" select="none">27</td><td class="lc">            <span class="kw">then</span> TAKEOFF;</td></tr><tr><td class="ln" select="none">28</td><td class="lc"></td></tr><tr><td class="ln" select="none">29</td><td class="lc">        <span class="kw">transition</span> TAKEOFF</td></tr><tr><td class="ln" select="none">30</td><td class="lc">            <span class="kw">accept</span> AltitudeReached</td></tr><tr><td class="ln" select="none">31</td><td class="lc">            <span class="kw">if</span> altitude &gt;= <span class="nu">50</span>[m]</td></tr><tr><td class="ln" select="none">32</td><td class="lc">            <span class="kw">then</span> CRUISE;</td></tr><tr><td class="ln" select="none">33</td><td class="lc"></td></tr><tr><td class="ln" select="none">34</td><td class="lc">        <span class="kw">transition</span> CRUISE</td></tr><tr><td class="ln" select="none">35</td><td class="lc">            <span class="kw">accept</span> LandingCleared</td></tr><tr><td class="ln" select="none">36</td><td class="lc">            <span class="kw">then</span> LANDING;</td></tr><tr><td class="ln" select="none">37</td><td class="lc"></td></tr><tr><td class="ln" select="none">38</td><td class="lc">        <span class="kw">transition</span> LANDING</td></tr><tr><td class="ln" select="none">39</td><td class="lc">            <span class="kw">accept</span> TouchdownDetected</td></tr><tr><td class="ln" select="none">40</td><td class="lc">            <span class="kw">then</span> GROUND;</td></tr><tr><td class="ln" select="none">41</td><td class="lc"></td></tr><tr><td class="ln" select="none">42</td><td class="lc">        <span class="cm">// From each state: fault triggers emergency</span></td></tr><tr><td class="ln" select="none">43</td><td class="lc">        <span class="kw">transition</span> GROUND</td></tr><tr><td class="ln" select="none">44</td><td class="lc">            <span class="kw">accept</span> FaultDetected</td></tr><tr><td class="ln" select="none">45</td><td class="lc">            <span class="kw">if</span> severity &gt;= <span class="nu">2</span></td></tr><tr><td class="ln" select="none">46</td><td class="lc">            <span class="kw">do</span>  <span class="kw">action</span> log : LogEmergency</td></tr><tr><td class="ln" select="none">47</td><td class="lc">            <span class="kw">then</span> EMERGENCY;</td></tr><tr><td class="ln" select="none">48</td><td class="lc">        <span class="kw">transition</span> TAKEOFF</td></tr><tr><td class="ln" select="none">49</td><td class="lc">            <span class="kw">accept</span> FaultDetected</td></tr><tr><td class="ln" select="none">50</td><td class="lc">            <span class="kw">if</span> severity &gt;= <span class="nu">2</span></td></tr><tr><td class="ln" select="none">51</td><td class="lc">            <span class="kw">then</span> EMERGENCY;</td></tr><tr><td class="ln" select="none">52</td><td class="lc">        <span class="kw">transition</span> CRUISE</td></tr><tr><td class="ln" select="none">53</td><td class="lc">            <span class="kw">accept</span> FaultDetected</td></tr><tr><td class="ln" select="none">54</td><td class="lc">            <span class="kw">if</span> severity &gt;= <span class="nu">2</span></td></tr><tr><td class="ln" select="none">55</td><td class="lc">            <span class="kw">then</span> EMERGENCY;</td></tr><tr><td class="ln" select="none">56</td><td class="lc">        <span class="kw">transition</span> LANDING</td></tr><tr><td class="ln" select="none">57</td><td class="lc">            <span class="kw">accept</span> FaultDetected</td></tr><tr><td class="ln" select="none">58</td><td class="lc">            <span class="kw">if</span> severity &gt;= <span class="nu">2</span></td></tr><tr><td class="ln" select="none">59</td><td class="lc">            <span class="kw">then</span> EMERGENCY;</td></tr><tr><td class="ln" select="none">60</td><td class="lc">    }</td></tr><tr><td class="ln" select="none">61</td><td class="lc"></td></tr><tr><td class="ln" select="none">62</td><td class="lc">    <span class="cm">// ── Action: sensor fusion (produces navigation estimate) ─</span></td></tr><tr><td class="ln" select="none">63</td><td class="lc">    <span class="kw">action</span> <span class="kw">def</span> SensorFusion {</td></tr><tr><td class="ln" select="none">64</td><td class="lc">        <span class="kw">in</span>  <span class="kw">item</span> gpsData    : GPSReading;</td></tr><tr><td class="ln" select="none">65</td><td class="lc">        <span class="kw">in</span>  <span class="kw">item</span> imuData    : IMUReading;</td></tr><tr><td class="ln" select="none">66</td><td class="lc">        <span class="kw">out</span> <span class="kw">attribute</span> navEstimate : NavigationState;</td></tr><tr><td class="ln" select="none">67</td><td class="lc">    }</td></tr><tr><td class="ln" select="none">68</td><td class="lc"></td></tr><tr><td class="ln" select="none">69</td><td class="lc">    <span class="cm">// ── Action: guidance (consumes nav, produces command) ────</span></td></tr><tr><td class="ln" select="none">70</td><td class="lc">    <span class="kw">action</span> <span class="kw">def</span> GuidanceLaw {</td></tr><tr><td class="ln" select="none">71</td><td class="lc">        <span class="kw">in</span>  <span class="kw">attribute</span> navEstimate : NavigationState;</td></tr><tr><td class="ln" select="none">72</td><td class="lc">        <span class="kw">in</span>  <span class="kw">attribute</span> targetWP    : Waypoint;</td></tr><tr><td class="ln" select="none">73</td><td class="lc">        <span class="kw">out</span> <span class="kw">attribute</span> motorCmds   : MotorCommandSet;</td></tr><tr><td class="ln" select="none">74</td><td class="lc">    }</td></tr><tr><td class="ln" select="none">75</td><td class="lc"></td></tr><tr><td class="ln" select="none">76</td><td class="lc">    <span class="cm">// ── Top-level autopilot loop ─────────────────────────────</span></td></tr><tr><td class="ln" select="none">77</td><td class="lc">    <span class="kw">action</span> <span class="kw">def</span> AutopilotLoop {</td></tr><tr><td class="ln" select="none">78</td><td class="lc">        <span class="kw">in</span> <span class="kw">part</span> uav : UAV;</td></tr><tr><td class="ln" select="none">79</td><td class="lc"></td></tr><tr><td class="ln" select="none">80</td><td class="lc">        <span class="cm">// State machine runs concurrently with the guidance loop</span></td></tr><tr><td class="ln" select="none">81</td><td class="lc">        <span class="kw">action</span> modeCtrl : FlightModeController;</td></tr><tr><td class="ln" select="none">82</td><td class="lc"></td></tr><tr><td class="ln" select="none">83</td><td class="lc">        <span class="cm">// Sensor fusion and guidance execute in sequence, in a loop</span></td></tr><tr><td class="ln" select="none">84</td><td class="lc">        <span class="kw">action</span> fuse   : SensorFusion;</td></tr><tr><td class="ln" select="none">85</td><td class="lc">        <span class="kw">action</span> guide  : GuidanceLaw;</td></tr><tr><td class="ln" select="none">86</td><td class="lc">        <span class="kw">action</span> actuate: ActuateMotors;</td></tr><tr><td class="ln" select="none">87</td><td class="lc"></td></tr><tr><td class="ln" select="none">88</td><td class="lc">        <span class="cm">// Data flow: fusion output feeds guidance input</span></td></tr><tr><td class="ln" select="none">89</td><td class="lc">        <span class="kw">flow</span> fuse.navEstimate <span class="kw">to</span> guide.navEstimate;</td></tr><tr><td class="ln" select="none">90</td><td class="lc">        <span class="kw">flow</span> guide.motorCmds  <span class="kw">to</span> actuate.motorCmds;</td></tr><tr><td class="ln" select="none">91</td><td class="lc"></td></tr><tr><td class="ln" select="none">92</td><td class="lc">        <span class="cm">// Control flow: sequence within each iteration</span></td></tr><tr><td class="ln" select="none">93</td><td class="lc">        <span class="kw">while</span> uav.flightMode != FlightMode::GROUND {</td></tr><tr><td class="ln" select="none">94</td><td class="lc">            <span class="kw">first</span> fuse; <span class="kw">then</span> guide; <span class="kw">then</span> actuate;</td></tr><tr><td class="ln" select="none">95</td><td class="lc">        }</td></tr><tr><td class="ln" select="none">96</td><td class="lc"></td></tr><tr><td class="ln" select="none">97</td><td class="lc">        <span class="cm">// Precondition snapshot</span></td></tr><tr><td class="ln" select="none">98</td><td class="lc">        <span class="kw">snapshot</span> preCheck {</td></tr><tr><td class="ln" select="none">99</td><td class="lc">            <span class="kw">assert</span> <span class="kw">constraint</span> { uav.battery.health &gt;= <span class="nu">0.2</span> }</td></tr><tr><td class="ln" select="none">100</td><td class="lc">        }</td></tr><tr><td class="ln" select="none">101</td><td class="lc">    }</td></tr><tr><td class="ln" select="none">102</td><td class="lc">}</td></tr></table></code></pre>
-<p>This model demonstrates: <strong>occurrence def</strong> (shared event vocabulary), <strong>state def</strong> with triggers and guards, <strong>action parameters and item flows</strong> (sensor fusion pipeline), <strong>succession</strong> with <code>first/then</code>, <strong>loop</strong> with a termination condition, <strong>concurrent state machine</strong> alongside a sequential loop, and a <strong>snapshot precondition</strong>.</p><span class="section-anchor" id="s7"></span><div class="section-header"><span class="section-num">7</span><h2>Module Summary</h2></div>
-<table><thead><tr><th>SysML v2 concept</th><th>KerML origin</th><th>Key rule</th></tr></thead><tbody><tr><td><code>action def</code></td><td><code>Behavior</code> (Occurrence layer)</td><td>Instances are occurrences, not persistent objects; they happen over a time interval</td></tr><tr><td><code>action</code> (usage)</td><td>Feature typed by <code>Behavior</code></td><td>Composite [1..1] by default; executes within the owning action's lifetime</td></tr><tr><td>Parameters (<code>in</code>/<code>out</code>/<code>inout</code>)</td><td>Directed Features on a <code>Behavior</code></td><td>Same mechanism as port features; typed by any Classifier</td></tr><tr><td>Item flow (<code>flow X to Y</code>)</td><td><code>ItemFlow</code></td><td>Connects output parameter of one sub-action to input of another</td></tr><tr><td><code>bind X = Y</code></td><td><code>BindingConnector</code></td><td>Propagates a value across an action boundary without a separate flow object</td></tr><tr><td><code>succession</code> / <code>first/then</code></td><td><code>Succession</code> (a <code>Connector</code>)</td><td>Source must finish before target may start; models temporal ordering</td></tr><tr><td><code>if</code> / <code>else</code> / <code>merge</code></td><td>Decision / merge <code>ControlNode</code></td><td>Conditional branching; merge recombines branches into shared continuation</td></tr><tr><td><code>fork</code> / <code>join</code></td><td>Fork / join <code>ControlNode</code></td><td>Fork: activate all simultaneously; join: wait for all to complete</td></tr><tr><td><code>loop</code></td><td>Guarded <code>Succession</code> cycle</td><td>Repeats body while condition holds</td></tr><tr><td><code>state def</code></td><td><code>StateDefinition</code> (specialises <code>ActionDefinition</code> / <code>BehaviorDefinition</code>)</td><td>Reactive, event-driven behaviour; entry/do/exit actions per state</td></tr><tr><td><code>transition</code></td><td><code>TransitionUsage</code> (a <code>Succession</code>)</td><td>Adds trigger, guard, and effect to a succession between states</td></tr><tr><td><code>accept</code></td><td><code>AcceptActionUsage</code></td><td>Waits for a signal or message before proceeding</td></tr><tr><td><code>send</code></td><td><code>SendActionUsage</code></td><td>Dispatches a signal or message to another element</td></tr><tr><td><code>occurrence def</code></td><td><code>Occurrence</code> (KerML Occurrence layer root)</td><td>Most general type of happening; base for action def, state def, etc.</td></tr><tr><td><code>snapshot</code></td><td>Structural projection at a time instant</td><td>Asserts structural conditions (pre/postconditions) on an occurrence</td></tr></tbody><caption style="caption-side:bottom;font-size:.8rem;color:var(--muted);padding:.5rem;text-align:center">Table &#8212; Module 4 concepts and their KerML origins</caption></table>
-<a href="SysMLv2_Module5_Requirements_EN.html" style="text-decoration:none;color:inherit;display:block"><div class="next-box"><div class="next-label">Up Next</div><p>Module 5 &mdash; Requirements &amp; Constraints &mdash; Requirement definitions, satisfy relationships, and how to verify a model against its requirements.</p></div></a>
-  </main>
+    action example : MissionPlan {
+        in attribute routeLength = 240 [m];
+        in attribute cruiseSpeed = 4 [m/s];
+    }
+}</code></pre>
+</figure>
+<p>Start at <code>example</code>. The first two bindings give <code>estimate</code> a distance of 240 m and a speed of 4 m/s. Assuming constant speed, the equation gives <strong>240 m ÷ (4 m/s) = 60 s</strong>. The third binding makes that duration the value of <code>flightTime</code>. In the equation, <code>==</code> tests equality. Setting the speed to zero would violate the positive-speed constraint.</p>
+<div class="callout note"><div class="callout-label">NOTE</div><p>The estimated flight duration is an <strong>output value</strong>. The time taken to perform the estimation is a different quantity. A planner could spend a fraction of a second estimating a minute-long flight. Section 5 measures the duration of an occurrence itself.</p></div>
+<span class="section-anchor" id="s3"></span>
+<div class="section-header"><span class="section-num">3</span><h2>Control flow and sequencing</h2></div>
+<p>Return to the camera. The archive must wait until capture finishes, while independent checks may overlap. To express these rules, distinguish a <strong>succession</strong> between two occurrences from a <strong>control node</strong> that combines or selects paths.</p>
+<h3>Order three actions</h3>
+<p>A <a href="https://www.omg.org/spec/SysML/2.0/Language/PDF#page=105">succession</a> relates a source to a target. The <a href="https://www.omg.org/spec/KerML/1.0/PDF#page=319">KerML happens-before relation</a> requires the source to end before the target starts. No maximum delay follows from that relation.</p>
+<figure class="listing" id="example-07">
+<figcaption><a href="#example-07">04-EN-07.sysml</a></figcaption>
+<pre tabindex="0"><code>package ExplicitOrder {
+    action def PrepareCamera;
+    action def CaptureImage;
+    action def SaveImage;
+
+    action def SurveyShot {
+        action prepare : PrepareCamera[1];
+        action capture : CaptureImage[1];
+        action save : SaveImage[1];
+
+        succession first prepare then capture;
+        succession first capture then save;
+    }
+}</code></pre>
+</figure>
+<p>The next package declares the same two links using the <a href="https://www.omg.org/spec/SysML/2.0/Language/PDF#page=134">succession shorthand</a>. Each <code>then action</code> declares a new action usage, which becomes the source for the next link.</p>
+<figure class="listing" id="example-08">
+<figcaption><a href="#example-08">04-EN-08.sysml</a></figcaption>
+<pre tabindex="0"><code>package CompactOrder {
+    action def PrepareCamera;
+    action def CaptureImage;
+    action def SaveImage;
+
+    action def SurveyShot {
+        action prepare : PrepareCamera[1];
+        then action capture : CaptureImage[1];
+        then action save : SaveImage[1];
+    }
+}</code></pre>
+</figure>
+<div class="callout pitfall"><div class="callout-label">PITFALL</div><p>A bare <code>then capture;</code> <strong>references</strong> an existing target. It does not declare a new usage. In <code>first prepare; then capture; then save;</code> both targets have the same source, <code>prepare</code>. That text would leave the relative order of capture and save open. To require a chain, use one of the two listings above.</p></div>
+<h3>Choose a branch and merge it</h3>
+<p>A <a href="https://www.omg.org/spec/SysML/2.0/Language/PDF#page=459">decision node</a> selects one outgoing path per performance. Here the validation result is a Boolean. The <a href="https://www.omg.org/spec/SysML/2.0/Language/PDF#page=135">conditional succession</a> to <code>process</code> is eligible if the result is true. The <code>else</code> branch covers a false result.</p>
+<figure class="listing" id="example-09">
+<figcaption><a href="#example-09">04-EN-09.sysml</a></figcaption>
+<pre tabindex="0"><code>package RequestHandling {
+    action def ValidateRequest {
+        out attribute isValid : ScalarValues::Boolean;
+    }
+
+    action def HandleRequest {
+        first start;
+        then action validate : ValidateRequest[1];
+        then decide checkValid;
+            if validate.isValid then process;
+            else reject;
+
+        action process[0..1];
+        then recombine;
+        action reject[0..1];
+        then recombine;
+
+        // One of the two alternatives feeds this merge.
+        merge recombine;
+        then action respond[1];
+        then done;
+    }
+}</code></pre>
+</figure>
+<p>The inherited <code>start</code> and <code>done</code> mark the boundaries of the enclosing action. Between them, suppose validation returns false. Trace <code>validate</code> → <code>checkValid</code> → <code>reject</code> → <code>recombine</code> → <code>respond</code>. The branch actions are optional individually, as shown by <code>[0..1]</code>. The <a href="https://www.omg.org/spec/SysML/2.0/Language/PDF#page=458">merge</a> needs one incoming path for this visit. It can therefore continue without waiting for the unused branch.</p>
+<div class="callout note"><div class="callout-label">NOTE</div><p>With several guards, choose mutually exclusive conditions if the result must be deterministic. The <code>else</code> applies when all immediately preceding guards in the group are false. Avoid assuming that the first true guard in the file wins.</p></div>
+<h3>Start independent work and wait for all results</h3>
+<p>The <a href="https://www.omg.org/spec/SysML/2.0/Language/PDF#page=133">control nodes</a> <code>fork</code> and <code>join</code> express a different pattern. Each of the three checks must occur after the fork. All three must finish before the join. The model allows overlap without requiring the checks to start at the same instant.</p>
+<figure class="listing" id="example-10">
+<figcaption><a href="#example-10">04-EN-10.sysml</a></figcaption>
+<pre tabindex="0"><code>package StationStartup {
+    action def Initialise {
+        first start;
+        then fork startChecks;
+            then checkStorage;
+            then checkDisplay;
+            then checkClock;
+
+        action checkStorage[1];
+        then allDone;
+        action checkDisplay[1];
+        then allDone;
+        action checkClock[1];
+        then allDone;
+
+        // All three checks must finish.
+        join allDone;
+        then action reportResults[1];
+        then done;
+    }
+}</code></pre>
+</figure>
+<p>Suppose the checks take 2 s, 5 s and 3 s. Even with independent resources, a 4 s deadline from the fork to the join is impossible because one check alone takes 5 s. The checks would take a total of 10 s of work if run serially. The listing itself specifies no durations or deadline.</p>
+<h3>Test a loop before or after its body</h3>
+<p>Use the <a href="https://www.omg.org/spec/SysML/2.0/Language/PDF#page=144">loop body</a> to group the actions that <strong>repeat together</strong>. The declaration <code>count : Natural := 0</code> gives the counter an <a href="https://www.omg.org/spec/SysML/2.0/Language/PDF#page=105">initial value</a>. The assignment increments it after processing. Assume that the input limit stays fixed and each read and processing step finishes.</p>
+<figure class="listing" id="example-11">
+<figcaption><a href="#example-11">04-EN-11.sysml</a></figcaption>
+<pre tabindex="0"><code>package BoundedPolling {
+    private import ScalarValues::Natural;
+
+    // Test before entering the body.
+    action def PollSensor {
+        in attribute limit : Natural;
+        attribute count : Natural := 0;
+
+        first start;
+        then while count &lt; limit {
+            action readSensor[1];
+            then action processReading[1];
+            then assign count := count + 1;
+        }
+        then done;
+    }
+
+    // Test after each completed iteration.
+    action def PollAtLeastOnce {
+        in attribute limit : Natural;
+        attribute count : Natural := 0;
+
+        first start;
+        then loop {
+            action readSensor[1];
+            then action processReading[1];
+            then assign count := count + 1;
+        } until count &gt;= limit;
+        then done;
+    }
+}</code></pre>
+</figure>
+<p>With <code>limit</code> set to 0, the <code>while</code> test fails immediately. The second form, <code>loop</code> followed by <code>until</code>, performs one iteration before testing whether to stop. With a limit of 3, both forms perform three iterations and the count advances from 0 through 1 and 2 to 3.</p>
+<span class="section-anchor" id="s4"></span>
+<div class="section-header"><span class="section-num">4</span><h2>State machines</h2></div>
+<p>A state makes a system’s response depend on its history. A simulated three-colour indicator should react differently to a stop request in green and in red. Inside a <code>state def</code>, model the modes as nested <code>state</code> usages. The default is mutual exclusion among these substates. A <a href="https://www.omg.org/spec/SysML/2.0/Language/PDF#page=151">parallel state</a> allows concurrent substates and forbids transitions between those parallel siblings.</p>
+<h3>Entry, ongoing work and exit</h3>
+<p>A state can have <a href="https://www.omg.org/spec/SysML/2.0/Language/PDF#page=149">entry, do and exit actions</a>, at most one of each. Here <code>entry;</code> declares an empty entry action on the outer state. The succession <code>then red;</code> selects the first substate.</p>
+<figure class="listing" id="example-12">
+<figcaption><a href="#example-12">04-EN-12.sysml</a></figcaption>
+<pre tabindex="0"><code>package IndicatorStates {
+    // Only the initial state is selected here.
+    state def Indicator {
+        entry;
+        then red;
+
+        state red {
+            entry action lightRed;
+            do action monitorLamp;
+            exit action clearRed;
+        }
+        state green { entry action lightGreen; }
+        state amber { entry action lightAmber; }
+    }
+}</code></pre>
+</figure>
+<p>On entering <code>red</code>, the indicator performs <code>lightRed</code>, then begins <code>monitorLamp</code>. The <code>do</code> action can finish or be interrupted by a transition. The exit action <code>clearRed</code> runs on leaving the state. This fragment defines the other colours but gives no path to them yet.</p>
+<h3>Read a transition from source to target</h3>
+<p>A <a href="https://www.omg.org/spec/SysML/2.0/Language/PDF#page=151">transition usage</a> can include an accepter, a Boolean guard and an effect. Each is optional. The following package focuses on the transitions, leaving out the colour-specific actions. Read <code>beginCycle</code> as the transition name, <code>first red</code> as the source and <code>then green</code> as the target.</p>
+<figure class="listing" id="example-13">
+<figcaption><a href="#example-13">04-EN-13.sysml</a></figcaption>
+<pre tabindex="0"><code>package IndicatorTransitions {
+    item def TimerExpired;
+    item def StopRequested;
+
+    state def Indicator {
+        entry;
+        then red;
+
+        state red;
+        state green;
+        state amber;
+
+        transition beginCycle
+            first red accept TimerExpired then green;
+        transition endGreen
+            first green accept TimerExpired then amber;
+        transition earlyStop
+            first green accept StopRequested then amber;
+        transition endAmber
+            first amber accept after 2 [SI::s] then red;
+    }
+}</code></pre>
+</figure>
+<p>Suppose the indicator accepts a <code>TimerExpired</code> message while red. It enters green. A <code>StopRequested</code> message accepted there leads to amber. In amber, <code>accept after 2 [SI::s]</code> uses a <a href="https://www.omg.org/spec/SysML/2.0/Language/PDF#page=139">relative time trigger</a>. Its time signal is due 2 s after evaluation of that trigger. A message type named <code>TimerExpired</code> by itself schedules no timer.</p>
+<h3>Guard a transition using the payload</h3>
+<p>The monitor below accepts reports with a score from 0 to 1. The declaration <code>accept reading : HealthCheck</code> gives the incoming payload a name, so the guard can refer to <code>reading.score</code>. The effect <code>logWarning</code> belongs to one transition.</p>
+<figure class="listing" id="example-14">
+<figcaption><a href="#example-14">04-EN-14.sysml</a></figcaption>
+<pre tabindex="0"><code>package QualityMonitor {
+    item def HealthCheck {
+        attribute score : ScalarValues::Real;
+        assert constraint { score &gt;= 0.0 and score &lt;= 1.0 }
+    }
+
+    state def Monitor {
+        entry;
+        then normal;
+
+        state normal;
+        state degraded;
+        state paused;
+
+        transition recordWarning
+            first normal
+            accept reading : HealthCheck
+            if reading.score &lt; 0.5
+            do action logWarning
+            then degraded;
+
+        transition suspend
+            first degraded
+            accept reading : HealthCheck
+            if reading.score &lt; 0.1
+            then paused;
+    }
+}</code></pre>
+</figure>
+<p>In <code>normal</code>, a score of 0.50 fails the strict comparison. A report with score 0.09 can trigger <code>recordWarning</code>, which logs the warning and enters <code>degraded</code>. That same report does not carry the monitor straight to <code>paused</code>. A subsequent report in the degraded state must meet the second guard. For example, 0.10 fails it and 0.09 passes.</p>
+<div class="callout note"><div class="callout-label">NOTE</div><p>For a transition that fires, the <a href="https://www.omg.org/spec/SysML/2.0/Language/PDF#page=153">order of actions</a> matters. Interrupt any unfinished source <code>do</code> action, perform the source exit, perform the transition effect, enter the target and begin its <code>do</code> action. Skip steps for actions that are absent.</p></div>
+<h3>Accept a request and send a reply</h3>
+<p>The <a href="https://www.omg.org/spec/SysML/2.0/Language/PDF#page=139">accept action</a> waits for a matching transfer. A <a href="https://www.omg.org/spec/SysML/2.0/Language/PDF#page=137">send action</a> specifies a payload and can identify a destination. Here we assume a worker outside the model reports completion explicitly. The processor then sends a fresh <code>Completion</code> to the client.</p>
+<figure class="listing" id="example-15">
+<figcaption><a href="#example-15">04-EN-15.sysml</a></figcaption>
+<pre tabindex="0"><code>package CommandProtocol {
+    part def Client;
+    item def Request;
+    item def WorkFinished;
+    item def Completion;
+
+    state def CommandProcessor {
+        in part requester : Client;
+        entry;
+        then idle;
+
+        state idle;
+        state processing;
+
+        transition beginWork
+            first idle accept Request then processing;
+        // The worker supplies an explicit completion message.
+        transition reply
+            first processing
+            accept WorkFinished
+            do send new Completion() to requester
+            then idle;
+    }
+
+    part station {
+        part client : Client;
+        exhibit state processor : CommandProcessor {
+            in part requester = station::client;
+        }
+    }
+}</code></pre>
+</figure>
+<p>The station <a href="https://www.omg.org/spec/SysML/2.0/Language/PDF#page=154">exhibits</a> the processor state, with <code>requester</code> bound to <code>station::client</code>. A <code>Request</code> takes the processor into <code>processing</code>. Without a <code>WorkFinished</code> message, the model supplies no trigger for the reply. Even after sending, delivery and client processing would need their own evidence.</p>
+<span class="section-anchor" id="s5"></span>
+<div class="section-header"><span class="section-num">5</span><h2>Occurrences, time slices and snapshots</h2></div>
+<p>An <a href="https://www.omg.org/spec/SysML/2.0/Language/PDF#page=86">occurrence</a> is something with a temporal extent. A battery, a charging session and an instantaneous measurement can all be occurrences. An action is a more specific kind, with a performance. A duration value such as 60 s describes a quantity.</p>
+<h3>Describe what happened</h3>
+<p>Use <code>occurrence def</code> when the model needs to classify something that happened without assigning a performer. Here each <code>FaultEvent</code> inherits the component name from <code>SystemEvent</code> and adds a severity. A test run may contain no faults or many.</p>
+<figure class="listing" id="example-16">
+<figcaption><a href="#example-16">04-EN-16.sysml</a></figcaption>
+<pre tabindex="0"><code>package FlightLog {
+    occurrence def SystemEvent {
+        attribute component : ScalarValues::String;
+    }
+
+    occurrence def FaultEvent specializes SystemEvent {
+        attribute severity : ScalarValues::Integer;
+    }
+
+    occurrence def TestRun {
+        occurrence faults : FaultEvent[0..*];
+    }
+}</code></pre>
+</figure>
+<p>Distinguish a fault from a message reporting it. The occurrence declaration describes the fault itself. A test bench may send several reports about that one fault. Counting reports would then overstate the number of faults.</p>
+<h3>Locate a condition in time</h3>
+<p>A <a href="https://www.omg.org/spec/SysML/2.0/Language/PDF#page=86">time slice</a> is a temporal portion of its containing occurrence. A snapshot is a portion at an instant. The next model selects one charging interval in a fictional battery history. The two <code>snapshot</code> declarations use <code>:&gt;&gt;</code> to redefine its existing <code>start</code> and <code>done</code> features.</p>
+<figure class="listing" id="example-17">
+<figcaption><a href="#example-17">04-EN-17.sysml</a></figcaption>
+<pre tabindex="0"><code>package BatteryHistory {
+    part def Battery {
+        attribute stateOfCharge : ScalarValues::Real;
+        assert constraint {
+            stateOfCharge &gt;= 0.0 and stateOfCharge &lt;= 1.0
+        }
+
+        // Both snapshots belong to this charging interval.
+        timeslice charging[1] {
+            snapshot :&gt;&gt; start {
+                assert constraint { stateOfCharge &lt; 0.90 }
+            }
+            snapshot :&gt;&gt; done {
+                assert constraint { stateOfCharge &gt;= 0.99 }
+            }
+        }
+    }
+}</code></pre>
+</figure>
+<p>The charge fraction must stay between 0 and 1 inclusive. At the opening snapshot it must be <strong>below 0.90</strong>. At the closing snapshot it must be <strong>at least 0.99</strong>. An opening value of 0.89 and a closing value of 0.99 pass the endpoint checks. An opening value of 0.90 fails, even if the closing value is 1.00.</p>
+<div class="callout pitfall"><div class="callout-label">PITFALL</div><p>A snapshot named <code>before</code> would not automatically select the beginning. The redefinitions above fix the instants. Two endpoint checks alone cannot establish a monotonic increase, a charging rate or a feasible way to reach the final value.</p></div>
+<h3>Constrain an actual duration</h3>
+<p>The <a href="https://www.omg.org/spec/SysML/2.0/Language/PDF#page=650">Time library</a> defines <code>DurationOf</code> relative to a clock. It takes the time of an occurrence’s end snapshot minus the time of its start snapshot. The next example sets an upper bound on the duration of the <a href="https://www.omg.org/spec/SysML/2.0/Language/PDF#page=166">requirement subject</a>, an occurrence of <code>MissionAction</code>.</p>
+<figure class="listing" id="example-18">
+<figcaption><a href="#example-18">04-EN-18.sysml</a></figcaption>
+<pre tabindex="0"><code>package MissionTiming {
+    private import SI::s;
+    private import Time::DurationOf;
+
+    action def MissionAction;
+    requirement def ResponseTime {
+        subject mission : MissionAction;
+        require constraint { DurationOf(mission) &lt;= 60 [s] }
+    }
+}</code></pre>
+</figure>
+<p>On one clock, a start at 10:00:05 and an end at 10:01:05 give exactly 60 s. The inclusive bound is met. An end at 10:01:06 gives 61 s and exceeds it by 1 s. These are judgements about two hypothetical runs. A requirement definition alone neither identifies a particular run nor records its result.</p>
+<span class="section-anchor" id="s6"></span>
+<div class="section-header"><span class="section-num">6</span><h2>Worked example — A survey image recorder</h2></div>
+<p>An unmanned aerial vehicle (UAV) simulator supplies messages to a recorder. The question is whether the team can count a burst as complete when the simulated survey pass ends. This self-contained model uses its own small <code>UAV</code> definition. It concerns <strong>recording modes</strong> and requires no flight controller model from Module 3.</p>
+<p>Read from the bottom up. The part <code>demo</code> exhibits a state named <code>recorder</code> of type <code>RecorderModes</code>. Entering <code>recording</code> starts <code>RecordBurst</code> as the state’s activity. A burst repeats <code>RecordFrame</code>, where a fork and join coordinate two consumers of one captured image.</p>
+<figure class="listing" id="example-19">
+<figcaption><a href="#example-19">04-EN-19.sysml</a></figcaption>
+<pre tabindex="0"><code>package UAVBehaviour {
+    private import ScalarValues::Natural;
+    private import ScalarValues::Real;
+
+    item def BeginPass {
+        attribute quality : Real;
+        assert constraint { quality &gt;= 0.0 and quality &lt;= 1.0 }
+    }
+    item def EndPass;
+    item def ReviewComplete;
+    item def Image;
+
+    action def Capture { out item image : Image; }
+    action def Archive { in item original : Image; }
+    action def Preview { in item source : Image; }
+
+    action def RecordFrame {
+        // Control ordering and payload transfers are separate.
+        first start;
+        then action capture : Capture[1];
+        then fork dispatch;
+            then archive;
+            then preview;
+
+        action archive : Archive[1];
+        then bothDone;
+        action preview : Preview[1];
+        then bothDone;
+
+        join bothDone;
+        then done;
+
+        flow from capture.image to archive.original;
+        flow from capture.image to preview.source;
+    }
+
+    action def RecordBurst {
+        attribute count : Natural := 0;
+        first start;
+        then while count &lt; 3 {
+            action record : RecordFrame[1];
+            then assign count := count + 1;
+        }
+        then done;
+
+        snapshot :&gt;&gt; done {
+            assert constraint { count &lt;= 3 }
+        }
+    }
+
+    state def RecorderModes {
+        entry;
+        then idle;
+
+        state idle;
+        state recording {
+            do action burst : RecordBurst;
+        }
+        state reviewing;
+
+        transition openSession
+            first idle
+            accept pass : BeginPass
+            if pass.quality &gt;= 0.80
+            then recording;
+
+        // An external event can interrupt the burst.
+        transition closeSession
+            first recording
+            accept EndPass
+            do action logEnd
+            then reviewing;
+
+        transition resetRecorder
+            first reviewing
+            accept ReviewComplete
+            then idle;
+    }
+
+    part def UAV {
+        exhibit state recorder : RecorderModes;
+    }
+
+    part demo : UAV;
+}</code></pre>
+</figure>
+<h3>Follow one complete burst</h3>
+<p>Assume the recorder is idle, the simulator supplies a <code>BeginPass</code> with quality 0.80 and there is no interruption. The guard includes equality. After capture, <code>archive</code> and <code>preview</code> can proceed in either order or overlap. Both flows carry the same captured image. The join keeps <code>record</code> from finishing until both tasks finish. Only then is <code>count</code> incremented, so the next iteration cannot start while the previous image is still being archived.</p>
+<p>After three completed iterations, the next test of <code>count &lt; 3</code> is false. The burst finishes. That alone does not trigger <code>closeSession</code>. When the recorder accepts <code>EndPass</code>, it performs <code>logEnd</code> and enters <code>reviewing</code>. A later <code>ReviewComplete</code> returns it to <code>idle</code>.</p>
+<div class="table-wrap" tabindex="0"><table>
+<caption style="caption-side:bottom;font-size:.8rem;color:var(--muted);padding:.5rem;text-align:center">What the reviewer can infer from a trace</caption>
+<thead><tr><th scope="col">Case</th><th scope="col">Consequence</th><th scope="col">Evidence still needed</th></tr></thead><tbody>
+<tr><td>A start request carries 0.79.</td><td>The guard blocks <code>openSession</code>.</td><td>A new qualifying request is needed to start recording.</td></tr>
+<tr><td><code>EndPass</code> is accepted after the second archive finishes but before the second preview finishes.</td><td>The running activity can be interrupted with <code>count</code> at 1.</td><td>Look for the archived image and any incomplete preview. No rollback is specified.</td></tr>
+<tr><td>Three iterations finish and no <code>EndPass</code> arrives.</td><td>The burst can finish without entering review.</td><td>Check the source and delivery of the expected message.</td></tr>
+</tbody></table></div>
+<div class="callout note"><div class="callout-label">NOTE</div><p>The end assertion <code>count &lt;= 3</code> checks an upper bound. A count of 1 satisfies it too. If a reviewer needs a complete set, retain the count for this burst and the archive and preview results for each image. The model leaves the internals of both tasks unspecified, so task completion alone does not establish image quality.</p></div>
+<span class="section-anchor" id="s7"></span>
+<div class="section-header"><span class="section-num">7</span><h2>Module summary</h2></div>
+<p>Start a review with a question, then locate the declaration that can answer it. A diagram showing a line between two actions is rarely enough by itself.</p>
+<div class="table-wrap" tabindex="0"><table>
+<caption style="caption-side:bottom;font-size:.8rem;color:var(--muted);padding:.5rem;text-align:center">Questions to ask of a behaviour model</caption>
+<thead><tr><th scope="col">Question</th><th scope="col">Notation</th><th scope="col">Check</th></tr></thead><tbody>
+<tr><td>What can be reused?</td><td><code>action def</code> and <code>action</code></td><td>Distinguish the type from the role, and check multiplicity.</td></tr>
+<tr><td>Who performs the work?</td><td><code>perform action</code> and <code>references</code></td><td>Identify the owning part and the referenced usage.</td></tr>
+<tr><td>Who supplies a parameter?</td><td><code>in</code>, <code>out</code>, <code>inout</code></td><td>Read the direction relative to its owner.</td></tr>
+<tr><td>Same value or transfer?</td><td><code>bind</code>, <code>flow</code>, <code>succession flow</code></td><td>A binding expresses equality. A succession flow adds ordering to a transfer.</td></tr>
+<tr><td>What must happen first?</td><td><code>first</code>, <code>then</code></td><td>Check the source and target of each succession.</td></tr>
+<tr><td>One path or all?</td><td><code>decide</code>, <code>merge</code>, <code>fork</code>, <code>join</code></td><td>Match alternatives with a merge and required branches with a join.</td></tr>
+<tr><td>Can the body run zero times?</td><td><code>while</code>, <code>loop</code>, <code>until</code></td><td>Check when the condition is evaluated and what changes it.</td></tr>
+<tr><td>What changes the mode?</td><td><code>state</code>, <code>transition</code>, <code>accept</code>, <code>if</code>, <code>do</code></td><td>Identify the source, trigger, guard, effect and target. Check what can be interrupted.</td></tr>
+<tr><td>Who receives the message?</td><td><code>send</code>, <code>to</code></td><td>Distinguish sending from acceptance and processing.</td></tr>
+<tr><td>When does a condition hold?</td><td><code>timeslice</code>, <code>snapshot</code>, <code>DurationOf</code></td><td>Choose the interval, instant or duration and identify the clock when measuring time.</td></tr>
+</tbody></table></div>
+<p>In the recorder, reaching review and completing a burst are separate claims. Module 5 shows how to turn a claim into a requirement with a subject and a constraint, so a reviewer can tell what evidence to request.</p>
+<span class="section-anchor" id="practice"></span>
+<section class="workshop" aria-labelledby="case-title">
+<div class="series">Locker model · Practice 4</div>
+<h2 id="case-title">When may a direction appear?</h2>
+<p>After a card scan, the site checks the booking and inspects the bay. Both must finish before the decision. The display must wait for that decision. Trace a single execution with no exceptions, one completion per action and a successful start. The buttons record completions.</p>
+<figure class="listing" id="example-20">
+<figcaption><a href="#example-20">04-EN-20.sysml</a></figcaption>
+<pre tabindex="0"><code>package PrepareDirection {
+    action def Prepare {
+        first start;
+        then fork launch;
+            then checkBooking;
+            then inspectBay;
+        action checkBooking[1];
+        then readyToDecide;
+        action inspectBay[1];
+        then readyToDecide;
+        join readyToDecide;
+        then action decideDirection[1];
+        then action showDirection[1];
+        then done;
+    }
+}</code></pre>
+</figure>
+<form class="lab" id="lab" data-lab="join" hidden>
+<p>Build a log of four distinct completions. The monitor reports the first event that breaks the ordering rules.</p>
+<div class="event-buttons"><button type="button" data-event="checkBooking">Booking checked</button><button type="button" data-event="inspectBay">Bay inspected</button><button type="button" data-event="decideDirection">Decision made</button><button type="button" data-event="showDirection">Direction displayed</button></div>
+<div class="chart"></div>
+<p role="status" aria-atomic="true"></p>
+<button type="button" data-back>Undo last</button>
+<button type="reset">Reset experiment</button>
+<small>This exercise checks the rule above. It leaves the SysML file unchanged.</small>
+</form>
+<div class="problem">
+  <p><b>4.1</b>List every ordering of the four completions admitted by this exercise. What lets the two checks swap places?</p>
+  <details><summary>Worked answer</summary>
+    <p>Booking, bay, decision, display is one order. Bay, booking, decision, display is the other. There is no precedence edge between the checks. The fork enables both branches. The join requires a completion from each.</p>
+  </details>
 </div>
-<script>
-const pb=document.getElementById('progress-bar');
-window.addEventListener('scroll',()=>{const h=document.documentElement;pb.style.width=(h.scrollTop/(h.scrollHeight-h.clientHeight)*100)+'%';});
-const links=[...document.querySelectorAll('#sidebar nav a')];
-const sections=[...document.querySelectorAll('.section-anchor')];
-function activateNav(){let cur='';sections.forEach(s=>{if(window.scrollY>=s.offsetTop-100)cur=s.id;});links.forEach(l=>{l.classList.toggle('active',l.getAttribute('href')==='#'+cur);});}
-window.addEventListener('scroll',activateNav,{passive:true});activateNav();
-</script>
-<footer style="margin-top:3rem;padding:1.5rem;text-align:center;font-size:0.85rem;color:#94a3b8;border-top:1px solid #e2e8f0">
-  <p>&copy; Ran Wei &middot; Licensed under <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener" style="color:#38bdf8;text-decoration:none">CC BY 4.0</a></p>
-</footer>
-</body></html>
+<div class="problem">
+  <p><b>4.2</b>The log contains booking, decision, bay, display. Which is the first impossible prefix? State one assumption needed before reporting a defect.</p>
+  <details><summary>Worked answer</summary>
+    <p>Booking followed by decision already contradicts the join. A later bay event cannot repair that prefix. First check that the events record completions in the same execution and their order is reliable. A delayed log message might give the same apparent inversion.</p>
+  </details>
+</div>
+<div class="problem">
+  <p><b>4.3</b>Can these successions guarantee a visible response in two seconds? What if the bay check never finishes?</p>
+  <details><summary>Worked answer</summary>
+    <p>The model gives no upper bounds. If the bay check stalls, the join cannot complete. Add timing assumptions and model a timeout and recovery path separately. The <a href="../mbse/MBSE_Module8_Harmony_EN.html#lab">late approval experiment</a> illustrates a further problem after a timeout.</p>
+  </details>
+</div>
+</section>
+<span class="section-anchor" id="quiz"></span>
+<form class="quiz" data-key="C" aria-labelledby="quiz-title">
+<h2 id="quiz-title">Check your understanding</h2>
+<fieldset><legend>The bay check finished first. What can the trace monitor accept next?</legend>
+<label><input type="radio" name="answer" value="A"><span>A. A decision</span></label>
+<label><input type="radio" name="answer" value="B"><span>B. A second bay completion</span></label>
+<label><input type="radio" name="answer" value="C"><span>C. The booking check finishing</span></label>
+</fieldset>
+<div class="actions" hidden><button type="submit">Check answer</button><button type="reset">Try again</button></div>
+<div role="status"></div>
+<details><summary>Show explanation</summary><p><b>C.</b> The join still needs the other branch. The one-shot execution excludes a second bay completion. No order is imposed on which check finishes first.</p></details>
+</form>
+<nav class="pager" aria-label="Continue studying">
+  <a rel="prev" href="SysMLv2_Module3_StructureModelling_EN.html">← Structure modelling</a>
+  <a rel="next" href="SysMLv2_Module5_Requirements_EN.html">Requirements and constraints →</a>
+</nav>
+</main>
+</div>
+<footer class="series-footer">© Ran Wei · Licensed under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></footer>
+</body>
+</html>

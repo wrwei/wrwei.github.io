@@ -1,581 +1,716 @@
 <!-- Created by Ran Wei · Licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/) -->
 <!DOCTYPE html>
-<html lang="zh">
-<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>SysML v2 模块 6：用例</title>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SysML v2 模块 6：用例、分析案例与验证案例</title>
+<meta name="description" content="找出主体和参与者，再选择能回答特定工程问题的案例类型。">
+<link rel="alternate" hreflang="en" href="SysMLv2_Module6_Cases_EN.html">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,600;0,9..144,700;1,9..144,300&family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
-<style>
-*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
-:root{
-  --navy:#1A2E4A;--blue:#2563EB;--sky:#0EA5E9;--sky-light:#DBEAFE;--sky-pale:#F0F9FF;
-  --slate:#475569;--muted:#94A3B8;--border:#E2E8F0;--bg:#FAFBFD;--white:#FFFFFF;
-  --green:#15803D;--green-bg:#F0FDF4;--orange:#C2410C;--orange-bg:#FFF7ED;
-  --red:#DC2626;--red-bg:#FEF2F2;--code-bg:#F1F5F9;--code-text:#0F172A;
-  --font-display:'Fraunces',Georgia,serif;--font-body:'DM Sans',system-ui,sans-serif;--font-mono:'DM Mono','Fira Code',monospace;
-  --sidebar-w:260px;--content-max:1000px;--transition:0.2s cubic-bezier(0.4,0,0.2,1);
-}
-html{scroll-behavior:smooth;font-size:16px}
-body{font-family:var(--font-body);background:var(--bg);color:var(--navy);line-height:1.7;min-height:100vh}
-#progress-bar{position:fixed;top:0;left:0;height:3px;background:linear-gradient(90deg,var(--sky),var(--blue));width:0%;z-index:1000;transition:width 0.1s linear;box-shadow:0 0 8px rgba(14,165,233,.5)}
-#topbar{position:sticky;top:0;z-index:100;background:rgba(250,251,253,.92);backdrop-filter:blur(12px);border-bottom:1px solid var(--border);display:flex;align-items:center;gap:1rem;padding:0 2rem;height:56px}
-#topbar .brand{font-family:var(--font-display);font-weight:600;font-size:1.05rem;color:var(--navy);letter-spacing:-.01em;text-decoration:none;white-space:nowrap}
-#topbar .brand span{color:var(--sky)}
-#topbar .sep{color:var(--border);font-size:1.2rem}
-#topbar .crumb{color:var(--slate);font-size:.85rem;font-weight:500}
-#topbar .module-dropdown{margin-left:auto;position:relative}
-#topbar .module-dropdown .badge{background:var(--sky-light);color:var(--blue);font-size:.75rem;font-weight:600;padding:.2rem .65rem .2rem .8rem;border-radius:999px;white-space:nowrap;cursor:pointer;display:flex;align-items:center;gap:.3rem;border:none;font-family:inherit}
-#topbar .module-dropdown .badge::after{content:'\25BE';font-size:.7rem}
-#topbar .module-dropdown .dropdown-menu{display:none;position:absolute;top:calc(100% + 6px);right:0;background:var(--white);border:1px solid var(--border);border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,0.1);min-width:220px;padding:.4rem;z-index:200}
-#topbar .module-dropdown.open .dropdown-menu{display:block}
-#topbar .module-dropdown .dropdown-menu a{display:block;padding:.5rem .75rem;border-radius:7px;font-size:.82rem;font-weight:500;color:var(--slate);text-decoration:none}
-#topbar .module-dropdown .dropdown-menu a:hover{background:var(--sky-pale);color:var(--blue)}
-#topbar .module-dropdown .dropdown-menu a.active{background:var(--sky-light);color:var(--blue);font-weight:600}
-#layout{display:flex;min-height:calc(100vh - 56px)}
-#sidebar{width:var(--sidebar-w);flex-shrink:0;position:sticky;top:56px;height:calc(100vh - 56px);overflow-y:auto;padding:2rem 1.25rem 2rem 1.5rem;border-right:1px solid var(--border);background:var(--white);scrollbar-width:thin;scrollbar-color:var(--border) transparent}
-#sidebar .sidebar-label{font-size:.7rem;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:.75rem}
-#sidebar nav{display:flex;flex-direction:column;gap:2px}
-#sidebar nav a{display:flex;align-items:center;gap:.6rem;font-size:.85rem;font-weight:500;color:var(--slate);text-decoration:none;padding:.45rem .75rem;border-radius:8px;transition:var(--transition)}
-#sidebar nav a .num{width:20px;height:20px;border-radius:50%;background:var(--border);color:var(--slate);font-size:.7rem;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:var(--transition)}
-#sidebar nav a:hover{background:var(--sky-pale);color:var(--blue)}
-#sidebar nav a:hover .num{background:var(--sky-light);color:var(--blue)}
-#sidebar nav a.active{background:var(--sky-light);color:var(--blue)}
-#sidebar nav a.active .num{background:var(--blue);color:#fff}
-#main{flex:1;padding:3rem 3rem 5rem;max-width:calc(var(--sidebar-w) + var(--content-max));min-width:0}
-.module-hero{margin-bottom:4rem;padding-bottom:3rem;border-bottom:1px solid var(--border)}
-.module-hero .series{font-size:.8rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--sky);margin-bottom:1rem;display:flex;align-items:center;gap:.5rem}
-.module-hero .series::before{content:'';display:block;width:24px;height:2px;background:var(--sky)}
-#main .module-eyebrow{display:none}
-#main .module-title{font-family:var(--font-display);font-size:clamp(2.2rem,5vw,3.2rem);font-weight:700;color:var(--navy);line-height:1.15;margin-bottom:1rem;letter-spacing:-.03em}
-#main .module-title em{color:var(--blue);font-style:normal}
-#main .module-lead{font-size:1.1rem;color:var(--slate);font-weight:300;max-width:560px;margin-bottom:2rem;line-height:1.65}
-.section-anchor{display:block;height:80px;margin-top:-80px;visibility:hidden}
-.section-header{display:flex;align-items:center;gap:1rem;margin:3rem 0 1.75rem;padding-bottom:1rem;border-bottom:2px solid var(--sky-light)}
-.section-header .section-num{width:36px;height:36px;border-radius:10px;background:var(--navy);color:white;font-family:var(--font-display);font-size:1rem;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0}
-.section-header h2{font-family:var(--font-display);font-size:1.6rem;font-weight:600;color:var(--navy);letter-spacing:-.02em}
-h3{font-size:1.05rem;font-weight:600;color:var(--blue);margin:2rem 0 .75rem;display:flex;align-items:center;gap:.5rem}
-h3::before{content:'';display:block;width:3px;height:1em;background:var(--sky);border-radius:2px;flex-shrink:0}
-p{margin-bottom:1rem;color:var(--slate);font-size:.97rem}
-p strong{color:var(--navy)}
-ul,ol{margin:.5rem 0 1rem 1.5rem}
-li{margin-bottom:.35rem;color:var(--slate)}
-code{font-family:var(--font-mono);font-size:.85em;background:var(--code-bg);padding:.1em .35em;border-radius:4px;color:#0F172A}
-pre{background:var(--code-bg);border-radius:10px;padding:1.25rem 1.5rem;overflow-x:auto;margin:1.5rem 0;border:1px solid var(--border);font-family:var(--font-mono);font-size:.82rem;line-height:1.7;color:var(--code-text)}
-pre code{background:none;padding:0;font-size:.82rem;line-height:1.7;color:var(--code-text)}
-.callout{border-radius:10px;padding:1rem 1.25rem;margin:1.5rem 0;font-size:.92rem;border-left:4px solid}
-.callout.note{background:var(--sky-pale);border-color:var(--blue);color:var(--slate)}
-.callout.note .callout-label{color:var(--blue)}
-.callout.tip{background:var(--green-bg);border-color:var(--green)}
-.callout.tip .callout-label{color:var(--green)}
-.callout.analogy{background:var(--orange-bg);border-color:var(--orange)}
-.callout.analogy .callout-label{color:var(--orange)}
-.callout.pitfall{background:var(--red-bg);border-color:var(--red)}
-.callout.pitfall .callout-label{color:var(--red)}
-.callout-label{font-size:.72rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;margin-bottom:.35rem}
-.callout p{margin-bottom:.5rem;color:var(--slate);font-size:.92rem}
-.callout p:last-child{margin-bottom:0}
-.table-wrap{overflow-x:auto;margin:1.5rem 0;border-radius:10px;border:1px solid var(--border)}
-table{width:100%;border-collapse:collapse;font-size:.88rem}
-th{background:var(--navy);color:white;font-weight:600;text-align:left;padding:.65rem 1rem;font-size:.82rem}
-td{padding:.6rem 1rem;color:var(--slate);vertical-align:top;border-bottom:1px solid var(--border)}
-td:first-child{color:var(--navy);font-weight:500}
-tbody tr:last-child td{border-bottom:none}
-tbody tr:hover{background:var(--sky-pale)}
-.caption{text-align:center;font-size:.8rem;color:var(--muted);font-style:italic;margin-top:.5rem;margin-bottom:1.5rem}
-.next-box{background:var(--sky-pale);border:1px solid var(--sky-light);border-radius:12px;padding:1.5rem 2rem;margin:3rem 0 0}
-.next-box .next-label{font-size:.72rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--sky);margin-bottom:.25rem}
-.next-box p{margin:0;font-weight:500;color:var(--navy)}
-@media(max-width:900px){#sidebar{display:none}#main{padding:2rem 1.5rem 4rem}#topbar{padding:0 1.25rem}}
-pre.lined{padding:0;overflow-x:auto}pre.lined code{display:block;padding:0;background:none}pre.lined table{border-collapse:collapse;width:100%;min-width:max-content}pre.lined td{padding:0;border:none;background:none;font-family:var(--font-mono);font-size:.88rem;line-height:1.7;color:var(--code-text)}pre.lined td.ln{width:2.8em;min-width:2.8em;text-align:right;padding-right:.75em;color:#94A3B8;user-select:none;border-right:1px solid #E2E8F0}pre.lined td.lc{padding-left:.9em;white-space:pre}pre.lined tr:hover td{background:rgba(14,165,233,.06)}
-
-/* SysML syntax highlighting */
-pre.lined .kw{color:#2563EB;font-weight:500}
-pre.lined .ty{color:#0F766E}
-pre.lined .st{color:#B45309}
-pre.lined .cm{color:#94A3B8;font-style:italic}
-pre.lined .nu{color:#7C3AED}
-pre.lined .ct{color:#DC2626}
-pre.lined .op{color:#6366F1}
-</style><link rel="stylesheet" href="../lesson-layout.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;600;700&amp;family=DM+Sans:wght@400;500;600;700&amp;family=DM+Mono&amp;display=swap">
+<link rel="stylesheet" href="lesson.css">
+<link rel="stylesheet" href="../lesson-layout.css">
+<script src="../modelling-lesson.js" defer></script>
+<script src="lesson.js" defer></script>
 </head>
 <body>
+<a class="skip" href="#main">跳至正文</a>
 <div id="progress-bar"></div>
 <header id="topbar">
-  <a href="../../tutorials/" class="brand">Ran <span>Wei</span></a>
-  <span class="sep">/</span>
-  <a href="index_ZH.html" class="crumb" style="text-decoration:none;">SysML v2 系列</a>
-  <span class="sep">/</span>
-  <span class="crumb">模块 6</span>
-  <div class="module-dropdown" id="moduleDropdown">
-    <button class="badge" onclick="this.parentElement.classList.toggle('open')">模块 6 / 9</button>
-    <div class="dropdown-menu">
-      <a href="SysMLv2_Module1_Foundations_ZH.html">1 &mdash; 基础</a>
-      <a href="SysMLv2_Module2_CoreLanguage_ZH.html">2 &mdash; 核心语言概念</a>
-      <a href="SysMLv2_Module3_StructureModelling_ZH.html">3 &mdash; 结构建模</a>
-      <a href="SysMLv2_Module4_BehaviourModelling_ZH.html">4 &mdash; 行为建模</a>
-      <a href="SysMLv2_Module5_Requirements_ZH.html">5 &mdash; 需求与约束</a>
-      <a href="SysMLv2_Module6_Cases_ZH.html" class="active">6 &mdash; 用例</a>
-      <a href="SysMLv2_Module7_Analysis_ZH.html">7 &mdash; 分析与权衡</a>
-      <a href="SysMLv2_Module8_Variability_ZH.html">8 &mdash; 变体与配置</a>
-      <a href="SysMLv2_Module9_Verification_ZH.html">9 &mdash; 验证与确认</a>
-    </div>
-  </div>
-  <a href="SysMLv2_Module6_Cases_EN.html" class="lang-switch" style="font-size:0.78rem;font-weight:500;color:var(--slate);text-decoration:none;border:1px solid var(--border);padding:0.2rem 0.6rem;border-radius:6px;margin-left:0.5rem;">EN</a>
+  <a class="brand series-brand" href="../../" lang="en">Ran <span>Wei</span></a>
+  <a href="index_ZH.html" class="crumb">SysML v2</a>
+  <details id="moduleDropdown">
+    <summary>模块 6 / 9</summary>
+    <nav aria-label="全部模块">
+      <a href="SysMLv2_Module1_Foundations_ZH.html"><span>01</span> 基础</a>
+      <a href="SysMLv2_Module2_CoreLanguage_ZH.html"><span>02</span> 核心语言概念</a>
+      <a href="SysMLv2_Module3_StructureModelling_ZH.html"><span>03</span> 结构建模</a>
+      <a href="SysMLv2_Module4_BehaviourModelling_ZH.html"><span>04</span> 行为建模</a>
+      <a href="SysMLv2_Module5_Requirements_ZH.html"><span>05</span> 需求与约束</a>
+      <a href="SysMLv2_Module6_Cases_ZH.html" aria-current="page"><span>06</span> 用例、分析案例与验证案例</a>
+      <a href="SysMLv2_Module7_Analysis_ZH.html"><span>07</span> 分析与权衡</a>
+      <a href="SysMLv2_Module8_Variability_ZH.html"><span>08</span> 变体与配置</a>
+      <a href="SysMLv2_Module9_Verification_ZH.html"><span>09</span> 验证与确认</a>
+    </nav>
+  </details>
+  <a class="lang-switch" lang="en" hreflang="en" href="SysMLv2_Module6_Cases_EN.html">English</a>
 </header>
 <div id="layout">
-  <aside id="sidebar"><div class="sidebar-label">目录</div><nav><a href="#s0"><span class="num">&#9733;</span>KerML &#8594; SysML 桥接</a><a href="#s1"><span class="num">1</span>用例定义</a><a href="#s2"><span class="num">2</span>参与者与主题</a><a href="#s3"><span class="num">3</span>包含用例</a><a href="#s4"><span class="num">4</span>分析用例</a><a href="#s5"><span class="num">5</span>验证用例</a><a href="#s6"><span class="num">6</span>完整示例</a><a href="#s7"><span class="num">7</span>模块总结</a></nav></aside>
-  <main id="main">
-    <div class="module-hero">
-      <div class="series">SysML v2 &mdash; Ran Wei</div>
-      <h1 class="module-title">模块 6：<em>用例</em></h1>
-      <p class="module-lead">如何用用例描述系统场景、用分析用例评估设计备选方案、用验证用例校验需求 &#8212; SysML v2 用例建模的三大支柱。</p>
-    </div>
-
-<span class="section-anchor" id="s0"></span><div class="section-header"><span class="section-num">&#9733;</span><h2>KerML &#8594; SysML：用例概念</h2></div>
-<p>SysML v2 中的用例本质上是特化的行为。每个用例定义最终都继承自 KerML 的 <code>CaseDefinition</code>，而后者又特化自出现层（Occurrence layer）的 <code>Behavior</code>。用例在模块 4 介绍的通用行为机制之上，补充了结构化的语义 &#8212; 参与者、主题与目标。</p>
-<table><thead><tr><th>SysML v2 概念（L2）</th><th>底层 KerML 构造（L1）</th><th>SysML 增加了什么</th></tr></thead><tbody>
-<tr><td><code>use case def</code></td><td><code>UseCaseDefinition</code>，特化自 <code>CaseDefinition</code> &#8594; <code>Behavior</code></td><td>围绕用户目标组织系统行为；补充参与者与主题语义</td></tr>
-<tr><td><code>use case</code>（使用）</td><td>由 <code>UseCaseDefinition</code> 定型的 Feature</td><td>系统或包上下文中的一个具体场景实例</td></tr>
-<tr><td><code>actor</code></td><td>带 <code>ActorMembership</code> 的 <code>PartDefinition</code></td><td>把某个零件标记为与所考察系统交互的外部实体</td></tr>
-<tr><td><code>subject</code></td><td><code>CaseDefinition</code> 上的 <code>SubjectMembership</code></td><td>标识该用例所描述的系统或组件</td></tr>
-<tr><td><code>objective</code></td><td>用例通过 <code>ObjectiveMembership</code> 拥有的 <code>RequirementUsage</code></td><td>陈述该用例意图达成或验证的目标；是对结果的一条需求</td></tr>
-<tr><td><code>include use case</code></td><td><code>IncludeUseCaseUsage</code> (a <code>PerformActionUsage</code>)</td><td>通过把另一个用例作为子步骤调用来组合用例</td></tr>
-<tr><td><code>analysis def</code></td><td><code>AnalysisCaseDefinition</code>，特化自 <code>CaseDefinition</code></td><td>为分析评估增加返回属性；组织权衡研究的输入</td></tr>
-<tr><td><code>analysis</code>（使用）</td><td>由 <code>AnalysisCaseDefinition</code> 定型的 Feature</td><td>模型上下文中的一次具体分析评估</td></tr>
-<tr><td><code>verification def</code></td><td><code>VerificationCaseDefinition</code>，特化自 <code>CaseDefinition</code></td><td>通过 <code>verify requirement</code> 连到需求；组织 V&amp;V 活动</td></tr>
-<tr><td><code>verification</code>（使用）</td><td>由 <code>VerificationCaseDefinition</code> 定型的 Feature</td><td>绑定到某条特定需求的具体验证流程</td></tr>
-<tr><td><code>verify requirement</code></td><td><code>RequirementVerificationMembership</code></td><td>声明某个验证用例验证某条特定需求</td></tr>
-</tbody><caption style="caption-side:bottom;font-size:.8rem;color:var(--muted);padding:.5rem;text-align:center">表 0 &#8212; 模块 6 的 SysML v2（L2）概念到 KerML（L1）起源的映射</caption></table>
-<div class="callout note"><div class="callout-label">说明</div><p>三类用例 &#8212; 用例、分析用例、验证用例 &#8212; 有共同的祖先 <code>CaseDefinition</code>，因此都支持 <code>subject</code>、<code>objective</code> 和 <code>actor</code> 关键字。它们的差别在于用途，以及各自额外补充的语义（例如分析用例的 <code>return</code>、验证用例的 <code>verify requirement</code>）。</p></div>
-
-<span class="section-anchor" id="s1"></span><div class="section-header"><span class="section-num">1</span><h2>用例定义</h2></div>
-<p style="font-size:.8rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--orange);margin-bottom:.25rem">KerML 起源：<code>use case def</code> &#8594; <code>UseCaseDefinition</code>，特化自 <code>CaseDefinition</code> &#8594; <code>Behavior</code></p>
-<p><strong>用例</strong>描述系统为参与者交付某种有价值结果所执行的一系列动作。在 SysML v2 中，用例是一等的行为：它可以有子动作、参数和控制流，与模块 4 中的动作完全一样。区别在于用例额外引入了<em>目标（objective）</em>的概念 &#8212; 一条描述该用例意图达成什么的需求。</p>
-<div class="callout analogy"><div class="callout-label">类比</div><p>可以把用例想成一份菜谱：它有目标（一道好菜）、主题（厨房）、参与者（厨师、供货商）和一连串步骤。菜谱本身不是那道菜 &#8212; 它描述的是这道菜如何被做出来。</p></div>
-
-<h3>定义用例</h3>
-<p><code>use case def</code> 关键字声明一个可复用的用例模板，其主体包含描述场景流程的动作：</p>
-<pre class="lined"><code><table>
-<tr><td class="ln" select="none">1</td><td class="lc"><span class="kw">use</span> <span class="kw">case</span> <span class="kw">def</span> DriveToDestination {</td></tr>
-<tr><td class="ln" select="none">2</td><td class="lc">    <span class="kw">doc</span> <span class="cm">/* The driver requests a route and the vehicle</span></td></tr>
-<tr><td class="ln" select="none">3</td><td class="lc">         navigates autonomously <span class="kw">to</span> the destination. */</td></tr>
-<tr><td class="ln" select="none">4</td><td class="lc"></td></tr>
-<tr><td class="ln" select="none">5</td><td class="lc">    <span class="kw">objective</span> {</td></tr>
-<tr><td class="ln" select="none">6</td><td class="lc">        <span class="kw">doc</span> <span class="cm">/* Vehicle arrives at the requested destination</span></td></tr>
-<tr><td class="ln" select="none">7</td><td class="lc">             safely <span class="kw">and</span> within the estimated time. */</td></tr>
-<tr><td class="ln" select="none">8</td><td class="lc">    }</td></tr>
-<tr><td class="ln" select="none">9</td><td class="lc"></td></tr>
-<tr><td class="ln" select="none">10</td><td class="lc">    <span class="kw">action</span> enterDestination;     <span class="cm">// step 1</span></td></tr>
-<tr><td class="ln" select="none">11</td><td class="lc">    <span class="kw">action</span> computeRoute;         <span class="cm">// step 2</span></td></tr>
-<tr><td class="ln" select="none">12</td><td class="lc">    <span class="kw">action</span> navigateRoute;        <span class="cm">// step 3</span></td></tr>
-<tr><td class="ln" select="none">13</td><td class="lc">    <span class="kw">action</span> arriveAtDestination;  <span class="cm">// step 4</span></td></tr>
-<tr><td class="ln" select="none">14</td><td class="lc"></td></tr>
-<tr><td class="ln" select="none">15</td><td class="lc">    <span class="kw">first</span> enterDestination <span class="kw">then</span> computeRoute;</td></tr>
-<tr><td class="ln" select="none">16</td><td class="lc">    <span class="kw">first</span> computeRoute <span class="kw">then</span> navigateRoute;</td></tr>
-<tr><td class="ln" select="none">17</td><td class="lc">    <span class="kw">first</span> navigateRoute <span class="kw">then</span> arriveAtDestination;</td></tr>
-<tr><td class="ln" select="none">18</td><td class="lc">}</td></tr>
-</table></code></pre>
-
-<h3>用例的使用</h3>
-<p><code>use case</code> 使用把用例定义实例化到具体上下文中，将其绑定到某个特定的系统或包：</p>
-<pre class="lined"><code><table>
-<tr><td class="ln" select="none">1</td><td class="lc"><span class="kw">package</span> AutonomousVehicleUseCases {</td></tr>
-<tr><td class="ln" select="none">2</td><td class="lc">    <span class="kw">use</span> <span class="kw">case</span> driveCommute : DriveToDestination {</td></tr>
-<tr><td class="ln" select="none">3</td><td class="lc">        <span class="kw">doc</span> <span class="cm">/* Daily commute scenario with familiar route. */</span></td></tr>
-<tr><td class="ln" select="none">4</td><td class="lc">    }</td></tr>
-<tr><td class="ln" select="none">5</td><td class="lc"></td></tr>
-<tr><td class="ln" select="none">6</td><td class="lc">    <span class="kw">use</span> <span class="kw">case</span> driveEmergency : DriveToDestination {</td></tr>
-<tr><td class="ln" select="none">7</td><td class="lc">        <span class="kw">doc</span> <span class="cm">/* Emergency routing to nearest hospital. */</span></td></tr>
-<tr><td class="ln" select="none">8</td><td class="lc">    }</td></tr>
-<tr><td class="ln" select="none">9</td><td class="lc">}</td></tr>
-</table></code></pre>
-<div class="callout note"><div class="callout-label">说明</div><p>由于 <code>use case def</code> 特化自 <code>CaseDefinition</code>，而后者又特化自 <code>Behavior</code>，用例主体支持全部动作构造：<code>first/then</code>、<code>if/else</code>、<code>fork/join</code>、参数以及条目流。用例不只是一段文字描述 &#8212; 它是可执行的行为规约。</p></div>
-
-<span class="section-anchor" id="s2"></span><div class="section-header"><span class="section-num">2</span><h2>参与者与主题</h2></div>
-<p style="font-size:.8rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--orange);margin-bottom:.25rem">KerML 起源：<code>actor</code> &#8594; 带 <code>ActorMembership</code> 的 <code>PartDefinition</code>；&nbsp;<code>subject</code> &#8594; <code>SubjectMembership</code></p>
-<p>每个用例都有一个<strong>主题（subject）</strong> &#8212; 被描述的系统或组件 &#8212; 以及一个或多个<strong>参与者（actor）</strong> &#8212; 与主题交互的外部实体。<code>subject</code> 关键字声明该用例所讲述的那个零件；<code>actor</code> 关键字声明从外部参与其中的零件。</p>
-
-<h3>声明参与者与主题</h3>
-<pre class="lined"><code><table>
-<tr><td class="ln" select="none">1</td><td class="lc"><span class="kw">part</span> <span class="kw">def</span> Driver;       <span class="cm">// external human actor</span></td></tr>
-<tr><td class="ln" select="none">2</td><td class="lc"><span class="kw">part</span> <span class="kw">def</span> CloudService; <span class="cm">// external system actor</span></td></tr>
-<tr><td class="ln" select="none">3</td><td class="lc"><span class="kw">part</span> <span class="kw">def</span> Vehicle;      <span class="cm">// the system under design</span></td></tr>
-<tr><td class="ln" select="none">4</td><td class="lc"></td></tr>
-<tr><td class="ln" select="none">5</td><td class="lc"><span class="kw">use</span> <span class="kw">case</span> <span class="kw">def</span> DriveToDestination {</td></tr>
-<tr><td class="ln" select="none">6</td><td class="lc">    <span class="kw">subject</span> vehicle : Vehicle;      <span class="cm">// the system being described</span></td></tr>
-<tr><td class="ln" select="none">7</td><td class="lc">    <span class="kw">actor</span> driver : Driver;          <span class="cm">// human interacting with the vehicle</span></td></tr>
-<tr><td class="ln" select="none">8</td><td class="lc">    <span class="kw">actor</span> cloud  : CloudService;    <span class="cm">// external service providing maps</span></td></tr>
-<tr><td class="ln" select="none">9</td><td class="lc"></td></tr>
-<tr><td class="ln" select="none">10</td><td class="lc">    <span class="kw">objective</span> {</td></tr>
-<tr><td class="ln" select="none">11</td><td class="lc">        <span class="kw">doc</span> <span class="cm">/* Vehicle arrives safely at destination. */</span></td></tr>
-<tr><td class="ln" select="none">12</td><td class="lc">    }</td></tr>
-<tr><td class="ln" select="none">13</td><td class="lc"></td></tr>
-<tr><td class="ln" select="none">14</td><td class="lc">    <span class="kw">perform</span> driver.enterDestination;  <span class="cm">// actor initiates the flow</span></td></tr>
-<tr><td class="ln" select="none">15</td><td class="lc">    <span class="kw">perform</span> cloud.computeRoute;       <span class="cm">// actor provides route data</span></td></tr>
-<tr><td class="ln" select="none">16</td><td class="lc">    <span class="kw">perform</span> vehicle.navigate;         <span class="cm">// subject performs navigation</span></td></tr>
-<tr><td class="ln" select="none">17</td><td class="lc">}</td></tr>
-</table></code></pre>
-<div class="callout tip"><div class="callout-label">提示</div><p><code>subject</code> 与 <code>actor</code> 关键字在全部三类用例上都可用 &#8212; 用例、分析用例和验证用例。它们划定了被建模系统与其环境之间的边界。</p></div>
-
-<h3>参与者就是零件定义</h3>
-<p>参与者并不是某种特殊元素 &#8212; 它们就是普通的 <code>PartDefinition</code>，只是恰好通过 <code>ActorMembership</code> 被引用而已。因此参与者同样可以拥有自己的属性、端口和行为：</p>
-<pre class="lined"><code><table>
-<tr><td class="ln" select="none">1</td><td class="lc"><span class="kw">part</span> <span class="kw">def</span> Driver {</td></tr>
-<tr><td class="ln" select="none">2</td><td class="lc">    <span class="kw">attribute</span> name : <span class="ty">String</span>;</td></tr>
-<tr><td class="ln" select="none">3</td><td class="lc">    <span class="kw">attribute</span> licenseLevel : LicenseType;</td></tr>
-<tr><td class="ln" select="none">4</td><td class="lc">    <span class="kw">port</span> driverInterface : DriverHMI;</td></tr>
-<tr><td class="ln" select="none">5</td><td class="lc">}</td></tr>
-</table></code></pre>
-<div class="callout pitfall"><div class="callout-label">常见误区</div><p>不要把 <code>actor</code> 当成 SysML v1 里的构造型。在 SysML v2 中，<code>actor</code> 是一种成员关系角色，而非分类器种类。同一个 <code>PartDefinition</code> 可以在这个用例里是参与者、在另一个用例里是主题 &#8212; 角色取决于用例上下文，而不取决于定义本身。</p></div>
-
-<span class="section-anchor" id="s3"></span><div class="section-header"><span class="section-num">3</span><h2>包含用例</h2></div>
-<p style="font-size:.8rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--orange);margin-bottom:.25rem">KerML 起源：<code>include use case</code> &#8594; <code>IncludeUseCaseUsage</code>（一种 <code>PerformActionUsage</code>）</p>
-<p>用例可以通过把其他用例作为子步骤纳入而<strong>组合</strong>起来。<code>include use case</code> 语句在一个用例的主体内调用另一个用例定义，就像 <code>perform action</code> 调用动作定义那样。</p>
-
-<h3>组合用例</h3>
-<pre class="lined"><code><table>
-<tr><td class="ln" select="none">1</td><td class="lc"><span class="kw">use</span> <span class="kw">case</span> <span class="kw">def</span> Authenticate {</td></tr>
-<tr><td class="ln" select="none">2</td><td class="lc">    <span class="kw">subject</span> vehicle : Vehicle;</td></tr>
-<tr><td class="ln" select="none">3</td><td class="lc">    <span class="kw">actor</span> driver : Driver;</td></tr>
-<tr><td class="ln" select="none">4</td><td class="lc"></td></tr>
-<tr><td class="ln" select="none">5</td><td class="lc">    <span class="kw">action</span> scanBiometrics;</td></tr>
-<tr><td class="ln" select="none">6</td><td class="lc">    <span class="kw">action</span> validateIdentity;</td></tr>
-<tr><td class="ln" select="none">7</td><td class="lc">    <span class="kw">first</span> scanBiometrics <span class="kw">then</span> validateIdentity;</td></tr>
-<tr><td class="ln" select="none">8</td><td class="lc">}</td></tr>
-<tr><td class="ln" select="none">9</td><td class="lc"></td></tr>
-<tr><td class="ln" select="none">10</td><td class="lc"><span class="kw">use</span> <span class="kw">case</span> <span class="kw">def</span> DriveToDestination {</td></tr>
-<tr><td class="ln" select="none">11</td><td class="lc">    <span class="kw">subject</span> vehicle : Vehicle;</td></tr>
-<tr><td class="ln" select="none">12</td><td class="lc">    <span class="kw">actor</span> driver : Driver;</td></tr>
-<tr><td class="ln" select="none">13</td><td class="lc"></td></tr>
-<tr><td class="ln" select="none">14</td><td class="lc">    <span class="cm">// Include authentication as a prerequisite step</span></td></tr>
-<tr><td class="ln" select="none">15</td><td class="lc">    <span class="kw">include</span> <span class="kw">use</span> <span class="kw">case</span> auth : Authenticate;</td></tr>
-<tr><td class="ln" select="none">16</td><td class="lc"></td></tr>
-<tr><td class="ln" select="none">17</td><td class="lc">    <span class="kw">action</span> computeRoute;</td></tr>
-<tr><td class="ln" select="none">18</td><td class="lc">    <span class="kw">action</span> navigateRoute;</td></tr>
-<tr><td class="ln" select="none">19</td><td class="lc"></td></tr>
-<tr><td class="ln" select="none">20</td><td class="lc">    <span class="kw">first</span> auth <span class="kw">then</span> computeRoute;</td></tr>
-<tr><td class="ln" select="none">21</td><td class="lc">    <span class="kw">first</span> computeRoute <span class="kw">then</span> navigateRoute;</td></tr>
-<tr><td class="ln" select="none">22</td><td class="lc">}</td></tr>
-</table></code></pre>
-
-<h3>特化用例</h3>
-<p>用例定义可以用 <code>specializes</code> 特化其他用例定义，继承全部参与者、主题和步骤，同时追加或覆盖具体内容：</p>
-<pre class="lined"><code><table>
-<tr><td class="ln" select="none">1</td><td class="lc"><span class="kw">use</span> <span class="kw">case</span> <span class="kw">def</span> DriveInBadWeather <span class="kw">specializes</span> DriveToDestination {</td></tr>
-<tr><td class="ln" select="none">2</td><td class="lc">    <span class="kw">doc</span> <span class="cm">/* Extends base driving use case with weather-specific</span></td></tr>
-<tr><td class="ln" select="none">3</td><td class="lc">         precautions: reduced speed limits <span class="kw">and</span> sensor recalibration. */</td></tr>
-<tr><td class="ln" select="none">4</td><td class="lc"></td></tr>
-<tr><td class="ln" select="none">5</td><td class="lc">    <span class="kw">action</span> recalibrateSensors;  <span class="cm">// additional step</span></td></tr>
-<tr><td class="ln" select="none">6</td><td class="lc">    <span class="kw">first</span> auth <span class="kw">then</span> recalibrateSensors;</td></tr>
-<tr><td class="ln" select="none">7</td><td class="lc">    <span class="kw">first</span> recalibrateSensors <span class="kw">then</span> computeRoute;</td></tr>
-<tr><td class="ln" select="none">8</td><td class="lc">}</td></tr>
-</table></code></pre>
-<div class="callout note"><div class="callout-label">说明</div><p><code>include use case</code> 表达的是组合（被包含的用例作为包含方的一部分执行）；<code>specializes</code> 表达的是继承（子用例<em>本身就是</em>父用例的一种）。两者都可用于构建复杂的用例层次，但语义不同。</p></div>
-
-<span class="section-anchor" id="s4"></span><div class="section-header"><span class="section-num">4</span><h2>分析用例</h2></div>
-<p style="font-size:.8rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--orange);margin-bottom:.25rem">KerML 起源：<code>analysis def</code> &#8594; <code>AnalysisCaseDefinition</code>，特化自 <code>CaseDefinition</code></p>
-<p><strong>分析用例</strong>是为评估备选方案、计算结果而设计的用例。与描述场景的用例不同，分析用例会产出一个<strong>返回值</strong> &#8212; 即分析评估的结果。分析用例是模块 7 中权衡研究的基础。</p>
-
-<h3>定义分析用例</h3>
-<pre class="lined"><code><table>
-<tr><td class="ln" select="none">1</td><td class="lc"><span class="kw">analysis</span> <span class="kw">def</span> EvaluateSensorConfig {</td></tr>
-<tr><td class="ln" select="none">2</td><td class="lc">    <span class="kw">subject</span> vehicle : Vehicle;</td></tr>
-<tr><td class="ln" select="none">3</td><td class="lc"></td></tr>
-<tr><td class="ln" select="none">4</td><td class="lc">    <span class="kw">objective</span> {</td></tr>
-<tr><td class="ln" select="none">5</td><td class="lc">        <span class="kw">doc</span> <span class="cm">/* Determine which sensor configuration provides</span></td></tr>
-<tr><td class="ln" select="none">6</td><td class="lc">             the best detection range at acceptable cost. */</td></tr>
-<tr><td class="ln" select="none">7</td><td class="lc">    }</td></tr>
-<tr><td class="ln" select="none">8</td><td class="lc"></td></tr>
-<tr><td class="ln" select="none">9</td><td class="lc">    <span class="kw">in</span> <span class="kw">attribute</span> sensorOptions : SensorConfig[<span class="nu">1</span>..*];</td></tr>
-<tr><td class="ln" select="none">10</td><td class="lc">    <span class="kw">in</span> <span class="kw">attribute</span> costLimit : <span class="ty">Real</span>;</td></tr>
-<tr><td class="ln" select="none">11</td><td class="lc"></td></tr>
-<tr><td class="ln" select="none">12</td><td class="lc">    <span class="cm">// The return attribute holds the analysis result</span></td></tr>
-<tr><td class="ln" select="none">13</td><td class="lc">    <span class="kw">return</span> <span class="kw">attribute</span> bestConfig : SensorConfig;</td></tr>
-<tr><td class="ln" select="none">14</td><td class="lc">}</td></tr>
-</table></code></pre>
-
-<h3>带评估逻辑的分析用例</h3>
-<p>分析用例的主体可以包含执行计算、筛选备选方案并产出返回值的动作：</p>
-<pre class="lined"><code><table>
-<tr><td class="ln" select="none">1</td><td class="lc"><span class="kw">analysis</span> <span class="kw">def</span> CompareBrakingSystems {</td></tr>
-<tr><td class="ln" select="none">2</td><td class="lc">    <span class="kw">subject</span> vehicle : Vehicle;</td></tr>
-<tr><td class="ln" select="none">3</td><td class="lc"></td></tr>
-<tr><td class="ln" select="none">4</td><td class="lc">    <span class="kw">objective</span> {</td></tr>
-<tr><td class="ln" select="none">5</td><td class="lc">        <span class="kw">doc</span> <span class="cm">/* Select braking system with shortest stopping</span></td></tr>
-<tr><td class="ln" select="none">6</td><td class="lc">             distance under standard test conditions. */</td></tr>
-<tr><td class="ln" select="none">7</td><td class="lc">    }</td></tr>
-<tr><td class="ln" select="none">8</td><td class="lc"></td></tr>
-<tr><td class="ln" select="none">9</td><td class="lc">    <span class="kw">in</span> <span class="kw">attribute</span> candidates : BrakingSystem[<span class="nu">1</span>..*];</td></tr>
-<tr><td class="ln" select="none">10</td><td class="lc">    <span class="kw">return</span> <span class="kw">attribute</span> selectedBrake : BrakingSystem;</td></tr>
-<tr><td class="ln" select="none">11</td><td class="lc"></td></tr>
-<tr><td class="ln" select="none">12</td><td class="lc">    <span class="kw">action</span> computeStoppingDistance {</td></tr>
-<tr><td class="ln" select="none">13</td><td class="lc">        <span class="kw">in</span> <span class="kw">attribute</span> brake : BrakingSystem;</td></tr>
-<tr><td class="ln" select="none">14</td><td class="lc">        <span class="kw">out</span> <span class="kw">attribute</span> distance : ISQ::LengthValue;</td></tr>
-<tr><td class="ln" select="none">15</td><td class="lc">    }</td></tr>
-<tr><td class="ln" select="none">16</td><td class="lc"></td></tr>
-<tr><td class="ln" select="none">17</td><td class="lc">    <span class="kw">action</span> rankCandidates {</td></tr>
-<tr><td class="ln" select="none">18</td><td class="lc">        <span class="kw">in</span> <span class="kw">attribute</span> results : ISQ::LengthValue[<span class="nu">1</span>..*];</td></tr>
-<tr><td class="ln" select="none">19</td><td class="lc">        <span class="kw">out</span> <span class="kw">attribute</span> winner : BrakingSystem;</td></tr>
-<tr><td class="ln" select="none">20</td><td class="lc">    }</td></tr>
-<tr><td class="ln" select="none">21</td><td class="lc">}</td></tr>
-</table></code></pre>
-<div class="callout analogy"><div class="callout-label">类比</div><p>分析用例就像一次科学实验：有假说（目标）、受控的输入（参数）、实验步骤（动作）和结论（返回值）。用例把这些打包成一个可复用的元素，供权衡研究调用。</p></div>
-<div class="callout tip"><div class="callout-label">提示</div><p>分析用例参数上的 <code>return</code> 关键字，正是它区别于普通用例之处。返回属性是计算得到的结果，供下游的权衡研究或决策使用。没有 <code>return</code>，你写的就是一个用例；有了它，才是分析用例。</p></div>
-
-<span class="section-anchor" id="s5"></span><div class="section-header"><span class="section-num">5</span><h2>验证用例</h2></div>
-<p style="font-size:.8rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--orange);margin-bottom:.25rem">KerML 起源：<code>verification def</code> &#8594; <code>VerificationCaseDefinition</code>，特化自 <code>CaseDefinition</code></p>
-<p><strong>验证用例</strong>描述一套用于检查系统是否满足某条特定需求的过程。它通过 <code>verify requirement</code> 语句，把行为世界（测试流程、仿真）与需求世界（模块 5）连接起来。</p>
-
-<h3>定义验证用例</h3>
-<pre class="lined"><code><table>
-<tr><td class="ln" select="none">1</td><td class="lc"><span class="kw">requirement</span> <span class="kw">def</span> BrakingDistanceReq {</td></tr>
-<tr><td class="ln" select="none">2</td><td class="lc">    <span class="kw">doc</span> <span class="cm">/* The vehicle shall stop within 40 metres</span></td></tr>
-<tr><td class="ln" select="none">3</td><td class="lc">         <span class="kw">from</span> <span class="nu">100</span> km/h on dry pavement. */</td></tr>
-<tr><td class="ln" select="none">4</td><td class="lc">    <span class="kw">subject</span> vehicle : Vehicle;</td></tr>
-<tr><td class="ln" select="none">5</td><td class="lc">    <span class="kw">require</span> <span class="kw">constraint</span> {</td></tr>
-<tr><td class="ln" select="none">6</td><td class="lc">        vehicle.stoppingDistance &lt;= <span class="nu">40</span> [m]</td></tr>
-<tr><td class="ln" select="none">7</td><td class="lc">    }</td></tr>
-<tr><td class="ln" select="none">8</td><td class="lc">}</td></tr>
-<tr><td class="ln" select="none">9</td><td class="lc"></td></tr>
-<tr><td class="ln" select="none">10</td><td class="lc"><span class="kw">verification</span> <span class="kw">def</span> VerifyBrakingDistance {</td></tr>
-<tr><td class="ln" select="none">11</td><td class="lc">    <span class="kw">subject</span> vehicle : Vehicle;</td></tr>
-<tr><td class="ln" select="none">12</td><td class="lc"></td></tr>
-<tr><td class="ln" select="none">13</td><td class="lc">    <span class="kw">objective</span> {</td></tr>
-<tr><td class="ln" select="none">14</td><td class="lc">        <span class="kw">verify</span> <span class="kw">requirement</span> brakingReq : BrakingDistanceReq;</td></tr>
-<tr><td class="ln" select="none">15</td><td class="lc">    }</td></tr>
-<tr><td class="ln" select="none">16</td><td class="lc"></td></tr>
-<tr><td class="ln" select="none">17</td><td class="lc">    <span class="kw">action</span> accelerateTo100;</td></tr>
-<tr><td class="ln" select="none">18</td><td class="lc">    <span class="kw">action</span> applyFullBrake;</td></tr>
-<tr><td class="ln" select="none">19</td><td class="lc">    <span class="kw">action</span> measureDistance;</td></tr>
-<tr><td class="ln" select="none">20</td><td class="lc"></td></tr>
-<tr><td class="ln" select="none">21</td><td class="lc">    <span class="kw">first</span> accelerateTo100 <span class="kw">then</span> applyFullBrake;</td></tr>
-<tr><td class="ln" select="none">22</td><td class="lc">    <span class="kw">first</span> applyFullBrake <span class="kw">then</span> measureDistance;</td></tr>
-<tr><td class="ln" select="none">23</td><td class="lc">}</td></tr>
-</table></code></pre>
-
-<h3>verify requirement 语句</h3>
-<p>写在验证用例 <code>objective</code> 内的 <code>verify requirement</code> 语句，在验证过程与被测需求之间建立形式化链接。这正是 SysML v2 用于把 V&amp;V 活动追溯回需求的机制：</p>
-<pre class="lined"><code><table>
-<tr><td class="ln" select="none">1</td><td class="lc"><span class="kw">requirement</span> <span class="kw">def</span> MaxLatencyReq {</td></tr>
-<tr><td class="ln" select="none">2</td><td class="lc">    <span class="kw">subject</span> sys : AutonomousSystem;</td></tr>
-<tr><td class="ln" select="none">3</td><td class="lc">    <span class="kw">require</span> <span class="kw">constraint</span> { sys.responseTime &lt;= <span class="nu">0.1</span> [s] }</td></tr>
-<tr><td class="ln" select="none">4</td><td class="lc">}</td></tr>
-<tr><td class="ln" select="none">5</td><td class="lc"></td></tr>
-<tr><td class="ln" select="none">6</td><td class="lc"><span class="kw">verification</span> <span class="kw">def</span> VerifyLatency {</td></tr>
-<tr><td class="ln" select="none">7</td><td class="lc">    <span class="kw">subject</span> sys : AutonomousSystem;</td></tr>
-<tr><td class="ln" select="none">8</td><td class="lc"></td></tr>
-<tr><td class="ln" select="none">9</td><td class="lc">    <span class="kw">objective</span> {</td></tr>
-<tr><td class="ln" select="none">10</td><td class="lc">        <span class="kw">verify</span> <span class="kw">requirement</span> latencyReq : MaxLatencyReq;</td></tr>
-<tr><td class="ln" select="none">11</td><td class="lc">    }</td></tr>
-<tr><td class="ln" select="none">12</td><td class="lc"></td></tr>
-<tr><td class="ln" select="none">13</td><td class="lc">    <span class="kw">action</span> injectStimulus;</td></tr>
-<tr><td class="ln" select="none">14</td><td class="lc">    <span class="kw">action</span> measureResponse;</td></tr>
-<tr><td class="ln" select="none">15</td><td class="lc">    <span class="kw">action</span> compareToThreshold;</td></tr>
-<tr><td class="ln" select="none">16</td><td class="lc"></td></tr>
-<tr><td class="ln" select="none">17</td><td class="lc">    <span class="kw">first</span> injectStimulus <span class="kw">then</span> measureResponse;</td></tr>
-<tr><td class="ln" select="none">18</td><td class="lc">    <span class="kw">first</span> measureResponse <span class="kw">then</span> compareToThreshold;</td></tr>
-<tr><td class="ln" select="none">19</td><td class="lc">}</td></tr>
-</table></code></pre>
-<div class="callout pitfall"><div class="callout-label">常见误区</div><p>验证用例并不会自动<em>运行</em>测试。它只是<em>描述</em>测试流程并把它连到需求上。执行由工具负责（仿真、测试台架）。模型刻画的是「做什么」和「为什么」，工具提供的是「怎么做」。</p></div>
-<div class="callout note"><div class="callout-label">说明</div><p>一个验证用例可以在其目标中列出多条 <code>verify requirement</code> 语句，从而验证多条需求。反过来，同一条需求也可以被多个验证用例引用，使同一需求可以采用不同的验证方法（测试、分析、检查、演示）。</p></div>
-
-<span class="section-anchor" id="s6"></span><div class="section-header"><span class="section-num">6</span><h2>完整示例</h2></div>
-<p>下面的模型为一个自动驾驶车辆系统综合运用了三类用例：描述驾驶场景的用例、评估传感器的分析用例，以及校验制动合规性的验证用例。</p>
-<pre class="lined"><code><table>
-<tr><td class="ln" select="none">1</td><td class="lc"><span class="kw">package</span> AutonomousVehicleCases {</td></tr>
-<tr><td class="ln" select="none">2</td><td class="lc">    <span class="kw">private</span> <span class="kw">import</span> ISQ::*;</td></tr>
-<tr><td class="ln" select="none">3</td><td class="lc">    <span class="kw">private</span> <span class="kw">import</span> SI::*;</td></tr>
-<tr><td class="ln" select="none">4</td><td class="lc">    <span class="kw">private</span> <span class="kw">import</span> <span class="ty">ScalarValues</span>::*;</td></tr>
-<tr><td class="ln" select="none">5</td><td class="lc"></td></tr>
-<tr><td class="ln" select="none">6</td><td class="lc">    <span class="cm">// ── Part definitions ─────────────────────────────────────</span></td></tr>
-<tr><td class="ln" select="none">7</td><td class="lc">    <span class="kw">part</span> <span class="kw">def</span> Vehicle {</td></tr>
-<tr><td class="ln" select="none">8</td><td class="lc">        <span class="kw">attribute</span> stoppingDistance : ISQ::LengthValue;</td></tr>
-<tr><td class="ln" select="none">9</td><td class="lc">        <span class="kw">attribute</span> responseTime : ISQ::TimeValue;</td></tr>
-<tr><td class="ln" select="none">10</td><td class="lc">        <span class="kw">part</span> sensorSuite : SensorSuite;</td></tr>
-<tr><td class="ln" select="none">11</td><td class="lc">        <span class="kw">part</span> brakingSystem : BrakingSystem;</td></tr>
-<tr><td class="ln" select="none">12</td><td class="lc">    }</td></tr>
-<tr><td class="ln" select="none">13</td><td class="lc"></td></tr>
-<tr><td class="ln" select="none">14</td><td class="lc">    <span class="kw">part</span> <span class="kw">def</span> Driver;</td></tr>
-<tr><td class="ln" select="none">15</td><td class="lc">    <span class="kw">part</span> <span class="kw">def</span> TrafficAuthority;</td></tr>
-<tr><td class="ln" select="none">16</td><td class="lc">    <span class="kw">part</span> <span class="kw">def</span> SensorSuite {</td></tr>
-<tr><td class="ln" select="none">17</td><td class="lc">        <span class="kw">attribute</span> detectionRange : ISQ::LengthValue;</td></tr>
-<tr><td class="ln" select="none">18</td><td class="lc">        <span class="kw">attribute</span> cost : <span class="ty">Real</span>;</td></tr>
-<tr><td class="ln" select="none">19</td><td class="lc">    }</td></tr>
-<tr><td class="ln" select="none">20</td><td class="lc">    <span class="kw">part</span> <span class="kw">def</span> BrakingSystem {</td></tr>
-<tr><td class="ln" select="none">21</td><td class="lc">        <span class="kw">attribute</span> maxDeceleration : ISQ::AccelerationValue;</td></tr>
-<tr><td class="ln" select="none">22</td><td class="lc">    }</td></tr>
-<tr><td class="ln" select="none">23</td><td class="lc">    <span class="kw">part</span> <span class="kw">def</span> SensorConfig {</td></tr>
-<tr><td class="ln" select="none">24</td><td class="lc">        <span class="kw">attribute</span> lidarCount : <span class="ty">Integer</span>;</td></tr>
-<tr><td class="ln" select="none">25</td><td class="lc">        <span class="kw">attribute</span> cameraCount : <span class="ty">Integer</span>;</td></tr>
-<tr><td class="ln" select="none">26</td><td class="lc">        <span class="kw">attribute</span> totalCost : <span class="ty">Real</span>;</td></tr>
-<tr><td class="ln" select="none">27</td><td class="lc">        <span class="kw">attribute</span> effectiveRange : ISQ::LengthValue;</td></tr>
-<tr><td class="ln" select="none">28</td><td class="lc">    }</td></tr>
-<tr><td class="ln" select="none">29</td><td class="lc"></td></tr>
-<tr><td class="ln" select="none">30</td><td class="lc">    <span class="cm">// ── Requirements ─────────────────────────────────────────</span></td></tr>
-<tr><td class="ln" select="none">31</td><td class="lc">    <span class="kw">requirement</span> <span class="kw">def</span> BrakingDistanceReq {</td></tr>
-<tr><td class="ln" select="none">32</td><td class="lc">        <span class="kw">doc</span> <span class="cm">/* Vehicle shall stop within 40 m from 100 km/h</span></td></tr>
-<tr><td class="ln" select="none">33</td><td class="lc">             on dry pavement. */</td></tr>
-<tr><td class="ln" select="none">34</td><td class="lc">        <span class="kw">subject</span> vehicle : Vehicle;</td></tr>
-<tr><td class="ln" select="none">35</td><td class="lc">        <span class="kw">require</span> <span class="kw">constraint</span> {</td></tr>
-<tr><td class="ln" select="none">36</td><td class="lc">            vehicle.stoppingDistance &lt;= <span class="nu">40</span> [m]</td></tr>
-<tr><td class="ln" select="none">37</td><td class="lc">        }</td></tr>
-<tr><td class="ln" select="none">38</td><td class="lc">    }</td></tr>
-<tr><td class="ln" select="none">39</td><td class="lc"></td></tr>
-<tr><td class="ln" select="none">40</td><td class="lc">    <span class="kw">requirement</span> <span class="kw">def</span> SensorRangeReq {</td></tr>
-<tr><td class="ln" select="none">41</td><td class="lc">        <span class="kw">doc</span> <span class="cm">/* Sensor suite shall detect obstacles at 200 m. */</span></td></tr>
-<tr><td class="ln" select="none">42</td><td class="lc">        <span class="kw">subject</span> vehicle : Vehicle;</td></tr>
-<tr><td class="ln" select="none">43</td><td class="lc">        <span class="kw">require</span> <span class="kw">constraint</span> {</td></tr>
-<tr><td class="ln" select="none">44</td><td class="lc">            vehicle.sensorSuite.detectionRange &gt;= <span class="nu">200</span> [m]</td></tr>
-<tr><td class="ln" select="none">45</td><td class="lc">        }</td></tr>
-<tr><td class="ln" select="none">46</td><td class="lc">    }</td></tr>
-<tr><td class="ln" select="none">47</td><td class="lc"></td></tr>
-<tr><td class="ln" select="none">48</td><td class="lc">    <span class="cm">// ── Use Case: Drive to Destination ───────────────────────</span></td></tr>
-<tr><td class="ln" select="none">49</td><td class="lc">    <span class="kw">use</span> <span class="kw">case</span> <span class="kw">def</span> DriveToDestination {</td></tr>
-<tr><td class="ln" select="none">50</td><td class="lc">        <span class="kw">subject</span> vehicle : Vehicle;</td></tr>
-<tr><td class="ln" select="none">51</td><td class="lc">        <span class="kw">actor</span> driver : Driver;</td></tr>
-<tr><td class="ln" select="none">52</td><td class="lc">        <span class="kw">actor</span> traffic : TrafficAuthority;</td></tr>
-<tr><td class="ln" select="none">53</td><td class="lc"></td></tr>
-<tr><td class="ln" select="none">54</td><td class="lc">        <span class="kw">objective</span> {</td></tr>
-<tr><td class="ln" select="none">55</td><td class="lc">            <span class="kw">doc</span> <span class="cm">/* Vehicle arrives at destination safely</span></td></tr>
-<tr><td class="ln" select="none">56</td><td class="lc">                 <span class="kw">and</span> within estimated time. */</td></tr>
-<tr><td class="ln" select="none">57</td><td class="lc">        }</td></tr>
-<tr><td class="ln" select="none">58</td><td class="lc"></td></tr>
-<tr><td class="ln" select="none">59</td><td class="lc">        <span class="kw">action</span> enterDestination;</td></tr>
-<tr><td class="ln" select="none">60</td><td class="lc">        <span class="kw">action</span> planRoute;</td></tr>
-<tr><td class="ln" select="none">61</td><td class="lc">        <span class="kw">action</span> engageAutopilot;</td></tr>
-<tr><td class="ln" select="none">62</td><td class="lc">        <span class="kw">action</span> monitorTraffic;</td></tr>
-<tr><td class="ln" select="none">63</td><td class="lc">        <span class="kw">action</span> arriveAtDestination;</td></tr>
-<tr><td class="ln" select="none">64</td><td class="lc"></td></tr>
-<tr><td class="ln" select="none">65</td><td class="lc">        <span class="kw">first</span> enterDestination <span class="kw">then</span> planRoute;</td></tr>
-<tr><td class="ln" select="none">66</td><td class="lc">        <span class="kw">first</span> planRoute <span class="kw">then</span> engageAutopilot;</td></tr>
-<tr><td class="ln" select="none">67</td><td class="lc">        <span class="kw">first</span> engageAutopilot <span class="kw">then</span> monitorTraffic;</td></tr>
-<tr><td class="ln" select="none">68</td><td class="lc">        <span class="kw">first</span> monitorTraffic <span class="kw">then</span> arriveAtDestination;</td></tr>
-<tr><td class="ln" select="none">69</td><td class="lc">    }</td></tr>
-<tr><td class="ln" select="none">70</td><td class="lc"></td></tr>
-<tr><td class="ln" select="none">71</td><td class="lc">    <span class="cm">// ── Use Case: Emergency Stop ─────────────────────────────</span></td></tr>
-<tr><td class="ln" select="none">72</td><td class="lc">    <span class="kw">use</span> <span class="kw">case</span> <span class="kw">def</span> EmergencyStop {</td></tr>
-<tr><td class="ln" select="none">73</td><td class="lc">        <span class="kw">subject</span> vehicle : Vehicle;</td></tr>
-<tr><td class="ln" select="none">74</td><td class="lc">        <span class="kw">actor</span> driver : Driver;</td></tr>
-<tr><td class="ln" select="none">75</td><td class="lc"></td></tr>
-<tr><td class="ln" select="none">76</td><td class="lc">        <span class="kw">objective</span> {</td></tr>
-<tr><td class="ln" select="none">77</td><td class="lc">            <span class="kw">doc</span> <span class="cm">/* Vehicle comes to a complete stop as</span></td></tr>
-<tr><td class="ln" select="none">78</td><td class="lc">                 quickly as safely possible. */</td></tr>
-<tr><td class="ln" select="none">79</td><td class="lc">        }</td></tr>
-<tr><td class="ln" select="none">80</td><td class="lc"></td></tr>
-<tr><td class="ln" select="none">81</td><td class="lc">        <span class="kw">action</span> detectObstacle;</td></tr>
-<tr><td class="ln" select="none">82</td><td class="lc">        <span class="kw">action</span> activateEmergencyBrake;</td></tr>
-<tr><td class="ln" select="none">83</td><td class="lc">        <span class="kw">action</span> notifyDriver;</td></tr>
-<tr><td class="ln" select="none">84</td><td class="lc">        <span class="kw">action</span> recordIncident;</td></tr>
-<tr><td class="ln" select="none">85</td><td class="lc"></td></tr>
-<tr><td class="ln" select="none">86</td><td class="lc">        <span class="kw">first</span> detectObstacle <span class="kw">then</span> activateEmergencyBrake;</td></tr>
-<tr><td class="ln" select="none">87</td><td class="lc">        <span class="kw">first</span> activateEmergencyBrake <span class="kw">then</span> notifyDriver;</td></tr>
-<tr><td class="ln" select="none">88</td><td class="lc">        <span class="kw">first</span> notifyDriver <span class="kw">then</span> recordIncident;</td></tr>
-<tr><td class="ln" select="none">89</td><td class="lc">    }</td></tr>
-<tr><td class="ln" select="none">90</td><td class="lc"></td></tr>
-<tr><td class="ln" select="none">91</td><td class="lc">    <span class="cm">// ── Analysis Case: Evaluate Sensor Configurations ────────</span></td></tr>
-<tr><td class="ln" select="none">92</td><td class="lc">    <span class="kw">analysis</span> <span class="kw">def</span> EvaluateSensorConfig {</td></tr>
-<tr><td class="ln" select="none">93</td><td class="lc">        <span class="kw">subject</span> vehicle : Vehicle;</td></tr>
-<tr><td class="ln" select="none">94</td><td class="lc"></td></tr>
-<tr><td class="ln" select="none">95</td><td class="lc">        <span class="kw">objective</span> {</td></tr>
-<tr><td class="ln" select="none">96</td><td class="lc">            <span class="kw">doc</span> <span class="cm">/* Determine the sensor configuration that</span></td></tr>
-<tr><td class="ln" select="none">97</td><td class="lc">                 maximises detection range within budget. */</td></tr>
-<tr><td class="ln" select="none">98</td><td class="lc">        }</td></tr>
-<tr><td class="ln" select="none">99</td><td class="lc"></td></tr>
-<tr><td class="ln" select="none">100</td><td class="lc">        <span class="kw">in</span> <span class="kw">attribute</span> configs : SensorConfig[<span class="nu">1</span>..*];</td></tr>
-<tr><td class="ln" select="none">101</td><td class="lc">        <span class="kw">in</span> <span class="kw">attribute</span> budget  : <span class="ty">Real</span>;</td></tr>
-<tr><td class="ln" select="none">102</td><td class="lc">        <span class="kw">return</span> <span class="kw">attribute</span> bestConfig : SensorConfig;</td></tr>
-<tr><td class="ln" select="none">103</td><td class="lc"></td></tr>
-<tr><td class="ln" select="none">104</td><td class="lc">        <span class="kw">action</span> filterByBudget {</td></tr>
-<tr><td class="ln" select="none">105</td><td class="lc">            <span class="kw">in</span> <span class="kw">attribute</span> allConfigs : SensorConfig[<span class="nu">1</span>..*];</td></tr>
-<tr><td class="ln" select="none">106</td><td class="lc">            <span class="kw">in</span> <span class="kw">attribute</span> maxCost : <span class="ty">Real</span>;</td></tr>
-<tr><td class="ln" select="none">107</td><td class="lc">            <span class="kw">out</span> <span class="kw">attribute</span> affordable : SensorConfig[<span class="nu">1</span>..*];</td></tr>
-<tr><td class="ln" select="none">108</td><td class="lc">        }</td></tr>
-<tr><td class="ln" select="none">109</td><td class="lc"></td></tr>
-<tr><td class="ln" select="none">110</td><td class="lc">        <span class="kw">action</span> rankByRange {</td></tr>
-<tr><td class="ln" select="none">111</td><td class="lc">            <span class="kw">in</span> <span class="kw">attribute</span> candidates : SensorConfig[<span class="nu">1</span>..*];</td></tr>
-<tr><td class="ln" select="none">112</td><td class="lc">            <span class="kw">out</span> <span class="kw">attribute</span> ranked : SensorConfig;</td></tr>
-<tr><td class="ln" select="none">113</td><td class="lc">        }</td></tr>
-<tr><td class="ln" select="none">114</td><td class="lc"></td></tr>
-<tr><td class="ln" select="none">115</td><td class="lc">        <span class="kw">flow</span> filterByBudget.affordable <span class="kw">to</span> rankByRange.candidates;</td></tr>
-<tr><td class="ln" select="none">116</td><td class="lc">        <span class="kw">first</span> filterByBudget <span class="kw">then</span> rankByRange;</td></tr>
-<tr><td class="ln" select="none">117</td><td class="lc">    }</td></tr>
-<tr><td class="ln" select="none">118</td><td class="lc"></td></tr>
-<tr><td class="ln" select="none">119</td><td class="lc">    <span class="cm">// ── Verification Case: Braking Distance ──────────────────</span></td></tr>
-<tr><td class="ln" select="none">120</td><td class="lc">    <span class="kw">verification</span> <span class="kw">def</span> VerifyBrakingDistance {</td></tr>
-<tr><td class="ln" select="none">121</td><td class="lc">        <span class="kw">subject</span> vehicle : Vehicle;</td></tr>
-<tr><td class="ln" select="none">122</td><td class="lc"></td></tr>
-<tr><td class="ln" select="none">123</td><td class="lc">        <span class="kw">objective</span> {</td></tr>
-<tr><td class="ln" select="none">124</td><td class="lc">            <span class="kw">verify</span> <span class="kw">requirement</span> : BrakingDistanceReq;</td></tr>
-<tr><td class="ln" select="none">125</td><td class="lc">        }</td></tr>
-<tr><td class="ln" select="none">126</td><td class="lc"></td></tr>
-<tr><td class="ln" select="none">127</td><td class="lc">        <span class="kw">action</span> accelerateTo100 {</td></tr>
-<tr><td class="ln" select="none">128</td><td class="lc">            <span class="kw">doc</span> <span class="cm">/* Bring vehicle to 100 km/h on dry test track. */</span></td></tr>
-<tr><td class="ln" select="none">129</td><td class="lc">        }</td></tr>
-<tr><td class="ln" select="none">130</td><td class="lc"></td></tr>
-<tr><td class="ln" select="none">131</td><td class="lc">        <span class="kw">action</span> applyFullBrake {</td></tr>
-<tr><td class="ln" select="none">132</td><td class="lc">            <span class="kw">doc</span> <span class="cm">/* Apply maximum braking force. */</span></td></tr>
-<tr><td class="ln" select="none">133</td><td class="lc">        }</td></tr>
-<tr><td class="ln" select="none">134</td><td class="lc"></td></tr>
-<tr><td class="ln" select="none">135</td><td class="lc">        <span class="kw">action</span> measureStoppingDistance {</td></tr>
-<tr><td class="ln" select="none">136</td><td class="lc">            <span class="kw">out</span> <span class="kw">attribute</span> measuredDistance : ISQ::LengthValue;</td></tr>
-<tr><td class="ln" select="none">137</td><td class="lc">        }</td></tr>
-<tr><td class="ln" select="none">138</td><td class="lc"></td></tr>
-<tr><td class="ln" select="none">139</td><td class="lc">        <span class="kw">action</span> evaluateResult {</td></tr>
-<tr><td class="ln" select="none">140</td><td class="lc">            <span class="kw">in</span> <span class="kw">attribute</span> distance : ISQ::LengthValue;</td></tr>
-<tr><td class="ln" select="none">141</td><td class="lc">            <span class="kw">doc</span> <span class="cm">/* Compare measured distance against 40 m limit. */</span></td></tr>
-<tr><td class="ln" select="none">142</td><td class="lc">        }</td></tr>
-<tr><td class="ln" select="none">143</td><td class="lc"></td></tr>
-<tr><td class="ln" select="none">144</td><td class="lc">        <span class="kw">flow</span> measureStoppingDistance.measuredDistance</td></tr>
-<tr><td class="ln" select="none">145</td><td class="lc">            <span class="kw">to</span> evaluateResult.distance;</td></tr>
-<tr><td class="ln" select="none">146</td><td class="lc"></td></tr>
-<tr><td class="ln" select="none">147</td><td class="lc">        <span class="kw">first</span> accelerateTo100 <span class="kw">then</span> applyFullBrake;</td></tr>
-<tr><td class="ln" select="none">148</td><td class="lc">        <span class="kw">first</span> applyFullBrake <span class="kw">then</span> measureStoppingDistance;</td></tr>
-<tr><td class="ln" select="none">149</td><td class="lc">        <span class="kw">first</span> measureStoppingDistance <span class="kw">then</span> evaluateResult;</td></tr>
-<tr><td class="ln" select="none">150</td><td class="lc">    }</td></tr>
-<tr><td class="ln" select="none">151</td><td class="lc"></td></tr>
-<tr><td class="ln" select="none">152</td><td class="lc">    <span class="cm">// ── Verification Case: Sensor Range ──────────────────────</span></td></tr>
-<tr><td class="ln" select="none">153</td><td class="lc">    <span class="kw">verification</span> <span class="kw">def</span> VerifySensorRange {</td></tr>
-<tr><td class="ln" select="none">154</td><td class="lc">        <span class="kw">subject</span> vehicle : Vehicle;</td></tr>
-<tr><td class="ln" select="none">155</td><td class="lc"></td></tr>
-<tr><td class="ln" select="none">156</td><td class="lc">        <span class="kw">objective</span> {</td></tr>
-<tr><td class="ln" select="none">157</td><td class="lc">            <span class="kw">verify</span> <span class="kw">requirement</span> : SensorRangeReq;</td></tr>
-<tr><td class="ln" select="none">158</td><td class="lc">        }</td></tr>
-<tr><td class="ln" select="none">159</td><td class="lc"></td></tr>
-<tr><td class="ln" select="none">160</td><td class="lc">        <span class="kw">action</span> placeTargetAt200m;</td></tr>
-<tr><td class="ln" select="none">161</td><td class="lc">        <span class="kw">action</span> runDetectionSweep;</td></tr>
-<tr><td class="ln" select="none">162</td><td class="lc">        <span class="kw">action</span> confirmDetection;</td></tr>
-<tr><td class="ln" select="none">163</td><td class="lc"></td></tr>
-<tr><td class="ln" select="none">164</td><td class="lc">        <span class="kw">first</span> placeTargetAt200m <span class="kw">then</span> runDetectionSweep;</td></tr>
-<tr><td class="ln" select="none">165</td><td class="lc">        <span class="kw">first</span> runDetectionSweep <span class="kw">then</span> confirmDetection;</td></tr>
-<tr><td class="ln" select="none">166</td><td class="lc">    }</td></tr>
-<tr><td class="ln" select="none">167</td><td class="lc">}</td></tr>
-</table></code></pre>
-<p>该模型演示了：带参与者、主题与目标的<strong>用例定义</strong>（驾驶场景）；带输入参数、返回值与评估动作的<strong>分析用例</strong>（传感器选型）；以及用 <code>verify requirement</code> 把测试流程连到形式化需求的<strong>验证用例</strong>。三类用例共享同一 <code>CaseDefinition</code> 血统，并都用带后继关系的动作来描述流程。</p>
-
-<span class="section-anchor" id="s7"></span><div class="section-header"><span class="section-num">7</span><h2>模块总结</h2></div>
-<table><thead><tr><th>SysML v2 概念</th><th>KerML 起源</th><th>关键规则</th></tr></thead><tbody>
-<tr><td><code>use case def</code></td><td><code>UseCaseDefinition</code> &#8594; <code>CaseDefinition</code> &#8594; <code>Behavior</code></td><td>围绕用户目标描述系统场景；具有参与者、主题与目标</td></tr>
-<tr><td><code>actor</code></td><td>带 <code>ActorMembership</code> 的 <code>PartDefinition</code></td><td>与主题交互的外部实体；基于角色，而非某种特殊分类器</td></tr>
-<tr><td><code>subject</code></td><td><code>SubjectMembership</code></td><td>标识该用例所描述的系统或组件；每个用例一个</td></tr>
-<tr><td><code>objective</code></td><td>通过 <code>ObjectiveMembership</code> 的 <code>RequirementUsage</code></td><td>陈述该用例意图达成的目标；是对结果的一条需求</td></tr>
-<tr><td><code>include use case</code></td><td><code>IncludeUseCaseUsage</code></td><td>通过把另一个用例作为子步骤调用来组合用例</td></tr>
-<tr><td><code>analysis def</code></td><td><code>AnalysisCaseDefinition</code> &#8594; <code>CaseDefinition</code></td><td>评估备选方案；用 <code>return</code> 属性承载计算结果</td></tr>
-<tr><td><code>return</code> 属性</td><td><code>AnalysisCaseDefinition</code> 上的有向 Feature</td><td>分析评估的输出；供权衡研究使用</td></tr>
-<tr><td><code>verification def</code></td><td><code>VerificationCaseDefinition</code> &#8594; <code>CaseDefinition</code></td><td>描述一套 V&amp;V 流程；通过 <code>verify requirement</code> 连到需求</td></tr>
-<tr><td><code>verify requirement</code></td><td><code>RequirementVerificationMembership</code></td><td>验证用例与其所测需求之间的形式化链接</td></tr>
-</tbody><caption style="caption-side:bottom;font-size:.8rem;color:var(--muted);padding:.5rem;text-align:center">表 &#8212; 模块 6 的概念及其 KerML 起源</caption></table>
-<div class="next-box"><div class="next-label">下一模块</div><p>模块 7 &#8212; 分析与权衡 &#8212; 如何组织权衡研究、用分析用例评估设计备选方案，并借助目标函数选出最优配置。</p></div>
-  </main>
+<aside id="sidebar">
+  <div class="sidebar-label">目录</div>
+  <nav aria-label="本模块内容">
+    <a href="#s0"><span class="num">★</span>从 KerML 行为到 SysML 的各类用例</a>
+    <a href="#s1"><span class="num">1</span>用例定义与使用</a>
+    <a href="#s2"><span class="num">2</span>参与者与用例对象</a>
+    <a href="#s3"><span class="num">3</span>用例的包含与特化</a>
+    <a href="#s4"><span class="num">4</span>分析用例</a>
+    <a href="#s5"><span class="num">5</span>验证用例</a>
+    <a href="#s6"><span class="num">6</span>完整示例 · 评审仿真车辆</a>
+    <a href="#s7"><span class="num">7</span>模块总结</a>
+    <a href="#practice"><span class="num">P</span>套件柜练习</a>
+    <a href="#quiz"><span class="num">?</span>自测</a>
+  </nav>
+</aside>
+<main id="main" tabindex="-1">
+<header class="module-hero">
+  <div class="series">SysML v2 · 模块 6</div>
+  <h1 class="module-title">用例、分析案例与验证案例</h1>
+  <p class="module-lead">找出主体和参与者，再选择能回答特定工程问题的案例类型。</p>
+  <div class="routes">
+    <a class="prereq" href="SysMLv2_Module5_Requirements_ZH.html">预备知识 · 需求与约束</a>
+    <a href="index_ZH.html#examples">如何检查模型</a>
+    <a href="examples_ZH.html#m6">示例索引</a>
+    <a href="sysml-code.zip" download>下载模型</a>
+    <a href="#practice">套件柜练习</a>
+    <a href="#lab">动手实验</a>
+    <a href="../systems-engineering/study-path/zh/#models">学习路线</a>
+  </div>
+  <details class="local-contents">
+    <summary>目录</summary>
+    <nav aria-label="本模块内容">
+    <a href="#s0"><span class="num">★</span>从 KerML 行为到 SysML 的各类用例</a>
+    <a href="#s1"><span class="num">1</span>用例定义与使用</a>
+    <a href="#s2"><span class="num">2</span>参与者与用例对象</a>
+    <a href="#s3"><span class="num">3</span>用例的包含与特化</a>
+    <a href="#s4"><span class="num">4</span>分析用例</a>
+    <a href="#s5"><span class="num">5</span>验证用例</a>
+    <a href="#s6"><span class="num">6</span>完整示例 · 评审仿真车辆</a>
+    <a href="#s7"><span class="num">7</span>模块总结</a>
+    <a href="#practice"><span class="num">P</span>套件柜练习</a>
+    <a href="#quiz"><span class="num">?</span>自测</a>
+    </nav>
+  </details>
+</header>
+<span class="section-anchor" id="s0"></span>
+<div class="section-header">
+  <span class="section-num">★</span>
+  <h2>从 KerML 行为到 SysML 的各类用例</h2>
 </div>
-<script>
-const pb=document.getElementById('progress-bar');
-window.addEventListener('scroll',()=>{const h=document.documentElement;pb.style.width=(h.scrollTop/(h.scrollHeight-h.clientHeight)*100)+'%';});
-const links=[...document.querySelectorAll('#sidebar nav a')];
-const sections=[...document.querySelectorAll('.section-anchor')];
-function activateNav(){let cur='';sections.forEach(s=>{if(window.scrollY>=s.offsetTop-100)cur=s.id;});links.forEach(l=>{l.classList.toggle('active',l.getAttribute('href')==='#'+cur);});}
-window.addEventListener('scroll',activateNav,{passive:true});activateNav();
-</script>
-<footer style="margin-top:3rem;padding:1.5rem;text-align:center;font-size:0.85rem;color:#94a3b8;border-top:1px solid #e2e8f0">
-  <p>&copy; Ran Wei &middot; 授权协议 <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener" style="color:#38bdf8;text-decoration:none">CC BY 4.0</a></p>
-</footer>
-</body></html>
+<p>驾驶员想观看模拟行程，设计人员要选择传感器组合，评审人员则要判断当前安装的组合能否满足探测距离要求。三个问题可以针对同一辆车，却需要不同的结果。</p>
+<p>在 KerML 中，函数是一种指定了结果参数的行为。SysML 中的计算定义既是动作定义，也是 KerML 函数。SysML 元类 <code>CaseDefinition</code> 特化了 <code>CalculationDefinition</code>，引入了所关注的对象和目标。参见 <a href="https://www.omg.org/spec/KerML/1.0/PDF#page=79">KerML 第 7.4.8.1 节</a>、<a href="https://www.omg.org/spec/SysML/2.0/Language/PDF#page=377">SysML 第 8.3.19.2 节</a>和 <a href="https://www.omg.org/spec/SysML/2.0/Language/PDF#page=399">SysML 第 8.3.22.2 节</a>。</p>
+<p>广义的用例（case）可以用 <code>case def</code> 单独定义。下面介绍三种特化形式，即狭义的用例（use case）、分析用例和验证用例。每种形式都用 <code>subject</code> 参数指定所关注的对象，用 <code>objective</code> 声明一项表达目标的需求使用。还可以用 <code>actor</code> 参数指明外部角色。参见 <a href="https://www.omg.org/spec/SysML/2.0/Language/PDF#page=169">SysML 第 7.22.1–7.22.2 节</a>。</p>
+<div class="table-wrap" role="region" tabindex="0" aria-label="根据问题选择用例类型">
+<table>
+<caption class="caption">根据问题选择用例类型</caption>
+<thead><tr><th scope="col">形式</th><th scope="col">要回答的问题</th><th scope="col">本模块中的结果</th></tr></thead><tbody>
+<tr><td><code>use case def</code></td><td>参与者从交互中获得什么？</td><td>驾驶员看到模拟到达目的地的画面。</td></tr>
+<tr><td><code>analysis def</code></td><td>根据模型和输入能得出什么结论？</td><td>对传感器配置的选择建议。</td></tr>
+<tr><td><code>verification def</code></td><td>所关注的对象是否满足指定需求？</td><td>根据给定证据作出的判定。</td></tr>
+</tbody></table>
+</div>
+<div class="callout note"><div class="callout-label">区分两处对象参数</div><p>用例有自己的对象参数。用例目标本身也是一项需求，也有对象参数。默认情况下，目标针对用例的结果。分析用例必须这样绑定，验证用例则要求目标针对被验证的对象。参见 <a href="https://www.omg.org/spec/SysML/2.0/Language/PDF#page=170">SysML 第 7.22.2 节</a>、<a href="https://www.omg.org/spec/SysML/2.0/Language/PDF#page=172">第 7.23.2 节</a>和<a href="https://www.omg.org/spec/SysML/2.0/Language/PDF#page=176">第 7.24.2 节</a>。</p></div>
+<p>各例使用标准库，分别封装在独立的包中，场景取自一套虚构的仿真系统。数值结果均由手算得出。动作名称用于描述相应层次上的行为，仿真算法仍需另行实现。</p>
+
+<span class="section-anchor" id="s1"></span>
+<div class="section-header">
+  <span class="section-num">1</span>
+  <h2>用例定义与使用</h2>
+</div>
+<h3>从参与者的目标出发</h3>
+<p>用例描述所关注的对象在与外部参与者交互时应有的行为。先说明参与者能观察到什么结果。这里，驾驶员要看到车辆在仿真中到达指定目的地，计算路线只是中间步骤。参见 <a href="https://www.omg.org/spec/SysML/2.0/Language/PDF#page=177">SysML 第 7.25.1 节</a>。</p>
+<figure class="listing" id="example-01">
+<figcaption><a href="#example-01">06-ZH-01.sysml</a></figcaption>
+<pre tabindex="0"><code>package RouteGoal {
+    part def Vehicle;
+    part def Driver;
+
+    use case def DriveToDestination {
+        subject vehicle : Vehicle[1];
+        actor driver : Driver[1];
+        objective {
+            doc /* The driver sees the simulated arrival
+                   at the requested destination. */
+        }
+        action enterDestination;
+        action computeRoute;
+        action navigateRoute;
+        action displayArrival;
+
+        first enterDestination then computeRoute;
+        first computeRoute then navigateRoute;
+        first navigateRoute then displayArrival;
+    }
+}</code></pre>
+</figure>
+<p><code>objective</code> 记录成功的标准。三条先后关系规定了四个动作的顺序。在 <code>first computeRoute then navigateRoute</code> 中，<code>first</code> 标出这条先后关系的起点。计算路线并不会因此变成整个用例的第一个动作。参见 <a href="https://www.omg.org/spec/SysML/2.0/Language/PDF#page=134">SysML 第 7.17.4 节</a>。</p>
+<h3>用同一个定义描述两个场景</h3>
+<p>下一个包只保留两个动作，方便追踪一个值。输入 <code>destination</code> 给出所请求的地名。这里的规划动作直接把这个地名作为终点输出。真正的路线规划器还需确认路线确实能到达该地点。</p>
+<figure class="listing" id="example-02">
+<figcaption><a href="#example-02">06-ZH-02.sysml</a></figcaption>
+<pre tabindex="0"><code>package RouteScenarios {
+    private import ScalarValues::String;
+
+    part def Vehicle;
+    part def Driver;
+    use case def DriveToDestination {
+        subject vehicle : Vehicle[1];
+        actor driver : Driver[1];
+        in destination : String[1];
+        objective {
+            doc /* The driver sees the simulated arrival
+                   at the requested destination. */
+        }
+        action planRoute {
+            in target : String[1] = DriveToDestination::destination;
+            out endpoint : String[1] = target;
+        }
+        action displayArrival {
+            in reported : String[1];
+        }
+        first planRoute then displayArrival;
+        flow planRoute.endpoint to displayArrival.reported;
+    }
+
+    part demoVehicle : Vehicle[1];
+    part alex : Driver[1];
+    use case driveCommute : DriveToDestination[1] {
+        subject :&gt;&gt; vehicle = demoVehicle;
+        actor :&gt;&gt; driver = alex;
+        in :&gt;&gt; destination = "Studio";
+    }
+    use case driveWeekend : DriveToDestination[1] {
+        subject :&gt;&gt; vehicle = demoVehicle;
+        actor :&gt;&gt; driver = alex;
+        in :&gt;&gt; destination = "Museum";
+    }
+}</code></pre>
+</figure>
+<p><code>driveCommute</code> 和 <code>driveWeekend</code> 共用同一辆车和同一名驾驶员。<code>:&gt;&gt;</code> 后给出的绑定选择了不同的目的地。周末场景中的 <code>"Museum"</code> 依次经 <code>target</code>、<code>endpoint</code> 传到 <code>reported</code>。这里由 <code>flow</code> 传递值。仅规定两个动作的先后顺序，并未规定这种传递。参见 <a href="https://www.omg.org/spec/SysML/2.0/Language/PDF#page=104">SysML 第 7.13.4 节</a>、<a href="https://www.omg.org/spec/SysML/2.0/Language/PDF#page=115">第 7.16.2 节</a>和<a href="https://www.omg.org/spec/SysML/2.0/Language/PDF#page=132">第 7.17.2 节</a>。</p>
+
+<span class="section-anchor" id="s2"></span>
+<div class="section-header">
+  <span class="section-num">2</span>
+  <h2>参与者与用例对象</h2>
+</div>
+<p><code>subject</code> 是用例的第一个参数，方向为输入，指明用例关注的对象。每个 <code>actor</code> 都是一项部件使用，承担相对于该对象而言的外部角色。人、设备或服务都可以承担这样的角色。分析用例和验证用例也可以有参与者。参见 <a href="https://www.omg.org/spec/SysML/2.0/Language/PDF#page=169">SysML 第 7.22.2 节</a>。</p>
+<h3>指明各动作的执行者</h3>
+<figure class="listing" id="example-03">
+<figcaption><a href="#example-03">06-ZH-03.sysml</a></figcaption>
+<pre tabindex="0"><code>package RouteParticipants {
+    part def Driver {
+        perform action enterDestination;
+    }
+    part def CloudService {
+        perform action computeRoute;
+    }
+    part def Vehicle {
+        perform action navigate;
+    }
+
+    use case def DriveToDestination {
+        subject vehicle : Vehicle[1];
+        actor driver : Driver[1];
+        actor cloud : CloudService[1];
+        objective {
+            doc /* The driver sees a simulation of the requested trip. */
+        }
+        first start;
+        then perform driver.enterDestination;
+        then perform cloud.computeRoute;
+        then perform vehicle.navigate;
+    }
+}</code></pre>
+</figure>
+<p>部件定义中的 <code>perform action</code> 描述由该部件执行的行为。在用例中，<code>first start</code> 引用继承来的行为起点，随后的每条 <code>perform</code> 都通过相应参与方引用已声明的动作。驾驶员输入目的地，服务计算路线，车辆模拟导航。参见 <a href="https://www.omg.org/spec/SysML/2.0/Language/PDF#page=134">SysML 第 7.17.4 节</a>和<a href="https://www.omg.org/spec/SysML/2.0/Language/PDF#page=136">第 7.17.6 节</a>。</p>
+<div class="callout tip"><div class="callout-label">检查系统边界</div><p>如果把地图服务纳入车辆模型内部，就要重新审视它是否仍应作为外部参与者。单看“计算路线”这个动作名，无法判断它由系统边界的哪一侧执行。</p></div>
+<h3>让同一部件定义承担不同角色</h3>
+<figure class="listing" id="example-04">
+<figcaption><a href="#example-04">06-ZH-04.sysml</a></figcaption>
+<pre tabindex="0"><code>package DriverRoles {
+    private import ScalarValues::String;
+
+    port def DriverHMI;
+    part def Driver {
+        attribute displayName : String;
+        port panel : DriverHMI;
+    }
+    part def Vehicle;
+    use case def PreviewRoute {
+        subject vehicle : Vehicle[1];
+        actor driver : Driver[1];
+        objective { doc /* The driver sees a route preview. */ }
+    }
+    analysis def ReadDisplayName {
+        subject driver : Driver[1];
+        return label : String[1] = driver.displayName;
+        objective { doc /* Report the driver's display name. */ }
+    }
+}</code></pre>
+</figure>
+<p><code>Driver</code> 定义提供显示名称和一个接口端口。在 <code>PreviewRoute</code> 中，驾驶员是参与者。在 <code>ReadDisplayName</code> 中，驾驶员是被分析的对象，返回的字符串就是其显示名称。角色取决于上下文。仅在部件上声明端口，并未建立到车辆的连接。</p>
+
+<span class="section-anchor" id="s3"></span>
+<div class="section-header">
+  <span class="section-num">3</span>
+  <h2>用例的包含与特化</h2>
+</div>
+<h3>把可复用的行为纳入流程</h3>
+<p>若多个场景都需要用户确认目的地，可以为这段交互单独定义用例。<code>include use case</code> 是一种执行动作使用，所包含用例的对象默认与外层用例相同。若要求同一位参与者承担相应角色，应显式绑定角色。参见 <a href="https://www.omg.org/spec/SysML/2.0/Language/PDF#page=180">SysML 第 7.25.3 节</a>。</p>
+<figure class="listing" id="example-05">
+<figcaption><a href="#example-05">06-ZH-05.sysml</a></figcaption>
+<pre tabindex="0"><code>package RouteInclusion {
+    part def Vehicle;
+    part def Driver;
+    use case def SelectDestination {
+        subject vehicle : Vehicle[1];
+        actor user : Driver[1];
+        objective { doc /* The user sees a confirmed destination. */ }
+        action enterName;
+        action confirmName;
+        first enterName then confirmName;
+    }
+
+    use case def DriveToDestination {
+        subject vehicle : Vehicle[1];
+        actor driver : Driver[1];
+        objective { doc /* The driver sees the simulated trip. */ }
+        include use case choose : SelectDestination {
+            subject :&gt;&gt; vehicle = DriveToDestination::vehicle;
+            actor :&gt;&gt; user = DriveToDestination::driver;
+        }
+        action computeRoute;
+        action navigateRoute;
+        first choose then computeRoute;
+        first computeRoute then navigateRoute;
+    }
+}</code></pre>
+</figure>
+<p>本例把两个绑定都写了出来。在 <code>choose</code> 中，对象是 <code>DriveToDestination::vehicle</code>，角色 <code>user</code> 由 <code>DriveToDestination::driver</code> 承担。外层的先后关系要求完成整个选择步骤后再计算路线。包含关系本身不传递目的地字符串。要传值，可以沿用前例中的参数和流。</p>
+<h3>特化整个场景</h3>
+<figure class="listing" id="example-06">
+<figcaption><a href="#example-06">06-ZH-06.sysml</a></figcaption>
+<pre tabindex="0"><code>package RouteVariants {
+    part def Vehicle;
+    part def Driver;
+    use case def DriveToDestination {
+        subject vehicle : Vehicle[1];
+        actor driver : Driver[1];
+        objective { doc /* The driver sees the simulated trip. */ }
+        action computeRoute;
+        action navigateRoute;
+        first computeRoute then navigateRoute;
+    }
+
+    use case def ReplayableTrip specializes DriveToDestination {
+        action saveReplay;
+        first navigateRoute then saveReplay;
+    }
+}</code></pre>
+</figure>
+<p><code>ReplayableTrip</code> 是一种更具体的 <code>DriveToDestination</code>。通过 <code>specializes</code>，它继承了对象、参与者、目标，以及从路线计算到导航的先后关系。新增的先后关系把 <code>saveReplay</code> 放在导航之后。特化场景仍须向驾驶员提供原先规定的结果。参见 <a href="https://www.omg.org/spec/SysML/2.0/Language/PDF#page=72">SysML 第 7.6.2 节</a>。</p>
+<div class="callout note"><div class="callout-label">如何选择关系</div><p>选择目的地是行程场景中的一个步骤。可回放的行程则是行程的一种。特化定义增加的行为不会自动作用于一般定义的其他使用。</p></div>
+
+<span class="section-anchor" id="s4"></span>
+<div class="section-header">
+  <span class="section-num">4</span>
+  <h2>分析用例</h2>
+</div>
+<p>分析用例给出关于分析对象的结果。应为结果指定类型，说明它有什么用，并给出求解方法。单独的 <code>return</code> 声明可以指明输出。这里还将输出绑定到表达式，便于核对答案。参见 <a href="https://www.omg.org/spec/SysML/2.0/Language/PDF#page=170">SysML 第 7.23.1 节</a>和<a href="https://www.omg.org/spec/SysML/2.0/Language/PDF#page=172">第 7.23.2 节</a>。</p>
+<h3>筛选一个传感器配置</h3>
+<p>配置成本和预算采用同一套计价单位，探测距离用米表示。假定给定数值均非负，并且对应相同的仿真条件。</p>
+<figure class="listing" id="example-07">
+<figcaption><a href="#example-07">06-ZH-07.sysml</a></figcaption>
+<pre tabindex="0"><code>package BudgetScreen {
+    private import SI::*;
+    private import ScalarValues::*;
+
+    part def SensorConfig {
+        attribute cost : Real;
+        attribute detectionRange : ISQ::LengthValue;
+    }
+    analysis def EvaluateSensorConfig {
+        subject option : SensorConfig[1];
+        in budget : Real[1];
+        in minimum : ISQ::LengthValue[1];
+        return feasible : Boolean[1] =
+            option.cost &lt;= budget and option.detectionRange &gt;= minimum;
+        objective {
+            doc /* Report whether both the budget and range targets hold. */
+        }
+    }
+
+    part kitA : SensorConfig[1] {
+        attribute :&gt;&gt; cost = 90;
+        attribute :&gt;&gt; detectionRange = 210[m];
+    }
+    analysis screenA : EvaluateSensorConfig[1] {
+        subject :&gt;&gt; option = kitA;
+        in :&gt;&gt; budget = 100;
+        in :&gt;&gt; minimum = 200[m];
+    }
+}</code></pre>
+</figure>
+<p><code>screenA</code> 分析的对象是 <code>kitA</code>。由于 90 ≤ 100 且 210 m ≥ 200 m，结果 <code>feasible</code> 为真。若仅将预算降至 89，结果就变为假。分析目标是如实报告可行性，因此准确的否定答案同样可以达到目标。</p>
+<h3>比较两个方案并处理并列</h3>
+<p>假设两种制动配置已在相同输入条件下完成仿真。两段制动距离都已知，我们要返回距离较短的方案标签。为两个方案分别指定不同的标签，并约定距离相等时如何选择。这个模型只比较两个方案。更通用的权衡分析见 <a href="https://www.omg.org/spec/SysML/2.0/Language/PDF#page=172">SysML 第 7.23.3 节</a>。</p>
+<figure class="listing" id="example-08">
+<figcaption><a href="#example-08">06-ZH-08.sysml</a></figcaption>
+<pre tabindex="0"><code>package CompareRuns {
+    private import SI::*;
+    private import ScalarValues::String;
+
+    part def BrakingSystem {
+        attribute label : String;
+        attribute stoppingDistance : ISQ::LengthValue;
+    }
+    part def Comparison {
+        part left : BrakingSystem[1];
+        part right : BrakingSystem[1];
+    }
+    analysis def CompareBrakingSystems {
+        subject pair : Comparison[1];
+        objective {
+            doc /* Report the label with the shorter simulated stop,
+                   preferring the left option on a tie. */
+        }
+        return winner : String[1] =
+            if pair.left.stoppingDistance &lt;= pair.right.stoppingDistance ?
+                pair.left.label else pair.right.label;
+    }
+
+    part options : Comparison[1] {
+        part :&gt;&gt; left {
+            attribute :&gt;&gt; label = "A";
+            attribute :&gt;&gt; stoppingDistance = 39[m];
+        }
+        part :&gt;&gt; right {
+            attribute :&gt;&gt; label = "B";
+            attribute :&gt;&gt; stoppingDistance = 38[m];
+        }
+    }
+    analysis rank : CompareBrakingSystems[1] {
+        subject :&gt;&gt; pair = options;
+    }
+}</code></pre>
+</figure>
+<p>表达式 <code>if condition ? x else y</code> 在两个值中选一个。这里 39 m ≤ 38 m 为假，所以结果是 <code>"B"</code>。若两段距离均为 38 m，<code>&lt;=</code> 就会选出 <code>"A"</code>。名次无法证明合规性。即使两段距离都超过上限，这条规则也会选出优胜者。</p>
+
+<span class="section-anchor" id="s5"></span>
+<div class="section-header">
+  <span class="section-num">5</span>
+  <h2>验证用例</h2>
+</div>
+<p>验证用例要判断被验证对象是否满足指定需求。验证目标列明待验证的需求。每条 <code>verify requirement</code> 都会为目标引入一条子需求。子需求的对象默认与目标的对象相同，后者绑定到验证用例的对象。参见 <a href="https://www.omg.org/spec/SysML/2.0/Language/PDF#page=176">SysML 第 7.24.2 节</a>。</p>
+<div class="table-wrap" role="region" tabindex="0" aria-label="判定类型的四个取值">
+<table>
+<caption class="caption">判定类型的四个取值</caption>
+<thead><tr><th scope="col"><code>VerdictKind</code></th><th scope="col">含义</th><th scope="col">示例证据</th></tr></thead><tbody>
+<tr><td><code>pass</code></td><td>已判定对象满足需求。</td><td>所有适用的检查均通过。</td></tr>
+<tr><td><code>fail</code></td><td>已判定对象违反某项需求。</td><td>有效测量值超过规定上限。</td></tr>
+<tr><td><code>inconclusive</code></td><td>现有证据不足以作出判定。</td><td>唯一一次仿真的初速度与要求不同。</td></tr>
+<tr><td><code>error</code></td><td>验证过程中发生错误。</td><td>验证工具报告读取错误。</td></tr>
+</tbody></table>
+</div>
+<p>判定的含义见 <a href="https://www.omg.org/spec/SysML/2.0/Language/PDF#page=173">SysML 第 7.24.1 节</a>。以下示例分别约定如何处理超出适用范围的仿真和记录读取错误。标准库计算 <code>PassIf</code> 将真映射为 <code>pass</code>，将假映射为 <code>fail</code>。另外两种结果需要单独处理。参见 <a href="https://www.omg.org/spec/SysML/2.0/Language/PDF#page=534">SysML 第 9.2.17.2.1–9.2.17.2.2 节</a>。</p>
+<h3>先检查适用条件，再判断是否超限</h3>
+<figure class="listing" id="example-09">
+<figcaption><a href="#example-09">06-ZH-09.sysml</a></figcaption>
+<pre tabindex="0"><code>package DistanceVerification {
+    private import SI::*;
+    private import ScalarValues::Boolean;
+    private import VerificationCases::*;
+
+    part def Run {
+        attribute dry : Boolean;
+        attribute initialSpeed : ISQ::SpeedValue;
+        attribute stoppingDistance : ISQ::LengthValue;
+    }
+    constraint def InScope {
+        in trial : Run[1];
+        trial.dry and trial.initialSpeed == 100[km/h]
+    }
+    requirement def BrakingDistanceReq {
+        subject run : Run[1];
+        assume constraint { InScope(run) }
+        require constraint { run.stoppingDistance &lt;= 40[m] }
+    }
+    verification def VerifyBrakingDistance {
+        subject trial : Run[1];
+        objective {
+            verify requirement distanceTarget : BrakingDistanceReq;
+        }
+        return verdict : VerdictKind =
+            if InScope(trial) ? PassIf(BrakingDistanceReq(trial))
+            else VerdictKind::inconclusive;
+    }
+
+    part sample : Run[1] {
+        attribute :&gt;&gt; dry = true;
+        attribute :&gt;&gt; initialSpeed = 100[km/h];
+        attribute :&gt;&gt; stoppingDistance = 39[m];
+    }
+    verification distanceCheck : VerifyBrakingDistance[1] {
+        subject :&gt;&gt; trial = sample;
+    }
+}</code></pre>
+</figure>
+<p>这里两次使用了 <code>InScope</code> 谓词。需求假设路面干燥且初速度为 100 km/h。验证过程先检查这些条件，再判断需求是否满足。若假设不成立，即使制动距离很长，表示需求的蕴含式也为真。据此报告通过，会让读者误以为已经测试了规定条件。</p>
+<p>对给定记录，39 m ≤ 40 m，因此 <code>BrakingDistanceReq(trial)</code> 为真，判定为 <code>pass</code>。在相同条件下，若制动距离为 41 m，则判定为 <code>fail</code>。若只把初速度改成 90 km/h，则判定为 <code>inconclusive</code>。每次判定都只针对一条记录。</p>
+<h3>引用已有的需求使用</h3>
+<p>简写 <code>verify latencyReq</code> 引用已有的需求使用。验证目标和判定表达式引用同一项需求。额外的输入 <code>readerOK</code> 记录数据读取是否成功。即便读取失败，记录里也可能留有数值，所以要先检查状态再使用数值。</p>
+<figure class="listing" id="example-10">
+<figcaption><a href="#example-10">06-ZH-10.sysml</a></figcaption>
+<pre tabindex="0"><code>package LatencyVerification {
+    private import SI::*;
+    private import VerificationCases::*;
+    private import ScalarValues::Boolean;
+
+    part def Trace {
+        attribute readerOK : Boolean;
+        attribute responseTime : ISQ::DurationValue;
+    }
+    requirement def MaxLatencyReq {
+        subject trace : Trace[1];
+        require constraint { trace.responseTime &lt;= 0.1[s] }
+    }
+    requirement latencyReq : MaxLatencyReq[1];
+    verification def VerifyLatency {
+        subject sample : Trace[1];
+        objective { verify latencyReq; }
+        return verdict : VerdictKind =
+            if sample.readerOK ? PassIf(latencyReq(sample))
+            else VerdictKind::error;
+    }
+
+    part recording : Trace[1] {
+        attribute :&gt;&gt; readerOK = true;
+        attribute :&gt;&gt; responseTime = 0.12[s];
+    }
+    verification latencyCheck : VerifyLatency[1] {
+        subject :&gt;&gt; sample = recording;
+    }
+}</code></pre>
+</figure>
+<p>读取成功。响应时间为 0.12 s，比 0.1 s 的上限多出 0.02 s，即 20 ms。判定为 <code>fail</code>。若读取器报告故障，无论记录中的时长是多少，规则都返回 <code>error</code>。验证过程出现故障，无法据此认定被验证对象存在缺陷。</p>
+<div class="callout tip"><div class="callout-label">记录证据获取方式</div><p>一项目标可以列出多项需求，一项需求也可以由多个验证用例检查。针对每个用例，都应说明证据来源和所用方法，例如检查、分析、演示或测试。标准库提供了 <code>VerificationMethod</code> 元数据。参见 <a href="https://www.omg.org/spec/SysML/2.0/Language/PDF#page=537">SysML 第 9.2.17.2.6–9.2.17.2.7 节</a>。</p></div>
+
+<span class="section-anchor" id="s6"></span>
+<div class="section-header">
+  <span class="section-num">6</span>
+  <h2>完整示例 · 评审仿真车辆</h2>
+</div>
+<p>团队有一辆仿真车辆和一套候选传感器。团队希望在预算内尽可能增大探测距离。若距离相同，则保留现有配置。另有两项独立要求，现有传感器的探测距离至少为 200 m，车辆在干燥路面上从 100 km/h 开始制动的距离不超过 40 m。所有距离均来自同一仿真场景的给定记录。</p>
+<p>沿绑定关系找到 <code>candidate</code>。两个用例描述驾驶员看到的内容，一个分析用例比较方案，两个验证用例检查当前车辆。候选配置只是分析用例的输入。判断当前配置是否达标时，不能拿候选配置的数据作依据。</p>
+<figure class="listing" id="example-11">
+<figcaption><a href="#example-11">06-ZH-11.sysml</a></figcaption>
+<pre tabindex="0"><code>package SimulationReview {
+    private import SI::*;
+    private import ScalarValues::*;
+    private import VerificationCases::*;
+
+    part def Driver;
+    part def SensorConfig {
+        attribute cost : Real;
+        attribute detectionRange : ISQ::LengthValue;
+    }
+    part def Vehicle {
+        part suite : SensorConfig[1];
+        attribute stoppingDistance : ISQ::LengthValue;
+        attribute dry : Boolean;
+        attribute initialSpeed : ISQ::SpeedValue;
+    }
+
+    use case def DriveToDestination {
+        subject vehicle : Vehicle[1];
+        actor driver : Driver[1];
+        objective { doc /* The driver sees the simulated trip. */ }
+        action planRoute;
+        action replayTrip;
+        first planRoute then replayTrip;
+    }
+    use case def ReviewStop {
+        subject vehicle : Vehicle[1];
+        actor driver : Driver[1];
+        objective { doc /* The driver sees the recorded stopping distance. */ }
+        action readTrace;
+        action displayDistance;
+        first readTrace then displayDistance;
+    }
+
+    analysis def SelectSuite {
+        subject vehicle : Vehicle[1];
+        in part alternative : SensorConfig[1];
+        in budget : Real[1];
+        objective {
+            doc /* Name the affordable option with the longer range.
+                   Prefer the installed suite on ties. */
+        }
+        return choice : String[1] =
+            if vehicle.suite.cost &lt;= budget ?
+                (if alternative.cost &lt;= budget and
+                    alternative.detectionRange &gt; vehicle.suite.detectionRange ?
+                    "alternative" else "installed")
+            else (if alternative.cost &lt;= budget ? "alternative" else "none");
+    }
+
+    constraint def InScope {
+        in trial : Vehicle[1];
+        trial.dry and trial.initialSpeed == 100[km/h]
+    }
+    requirement def BrakingDistanceReq {
+        subject vehicle : Vehicle[1];
+        assume constraint { InScope(vehicle) }
+        require constraint { vehicle.stoppingDistance &lt;= 40[m] }
+    }
+    requirement def SensorRangeReq {
+        subject vehicle : Vehicle[1];
+        require constraint { vehicle.suite.detectionRange &gt;= 200[m] }
+    }
+    requirement distanceReq : BrakingDistanceReq[1];
+    requirement rangeReq : SensorRangeReq[1];
+
+    verification def VerifyBrakingDistance {
+        subject trial : Vehicle[1];
+        objective { verify distanceReq; }
+        return verdict : VerdictKind =
+            if InScope(trial) ? PassIf(distanceReq(trial))
+            else VerdictKind::inconclusive;
+    }
+    verification def VerifySensorRange {
+        subject trial : Vehicle[1];
+        objective { verify rangeReq; }
+        return verdict : VerdictKind = PassIf(rangeReq(trial));
+    }
+
+    part candidate : Vehicle[1] {
+        part :&gt;&gt; suite {
+            attribute :&gt;&gt; cost = 90;
+            attribute :&gt;&gt; detectionRange = 195[m];
+        }
+        attribute :&gt;&gt; dry = true;
+        attribute :&gt;&gt; initialSpeed = 100[km/h];
+        attribute :&gt;&gt; stoppingDistance = 39[m];
+    }
+    part kitB : SensorConfig[1] {
+        attribute :&gt;&gt; cost = 100;
+        attribute :&gt;&gt; detectionRange = 220[m];
+    }
+    part alex : Driver[1];
+    use case trip : DriveToDestination[1] {
+        subject :&gt;&gt; vehicle = candidate;
+        actor :&gt;&gt; driver = alex;
+    }
+    use case inspection : ReviewStop[1] {
+        subject :&gt;&gt; vehicle = candidate;
+        actor :&gt;&gt; driver = alex;
+    }
+    analysis recommendation : SelectSuite[1] {
+        subject :&gt;&gt; vehicle = candidate;
+        in :&gt;&gt; alternative = kitB;
+        in :&gt;&gt; budget = 100;
+    }
+    verification distanceCheck : VerifyBrakingDistance[1] {
+        subject :&gt;&gt; trial = candidate;
+    }
+    verification rangeCheck : VerifySensorRange[1] {
+        subject :&gt;&gt; trial = candidate;
+    }
+}</code></pre>
+</figure>
+<h3>合并解读结果</h3>
+<div class="table-wrap" role="region" tabindex="0" aria-label="模型对给定场景的描述">
+<table>
+<caption class="caption">模型对给定场景的描述</caption>
+<thead><tr><th scope="col">使用</th><th scope="col">推理过程</th><th scope="col">结果</th></tr></thead><tbody>
+<tr><td><code>trip</code> 和 <code>inspection</code></td><td>同一参与者参与两次交互。</td><td>目标分别是观看行程和查看制动记录。</td></tr>
+<tr><td><code>recommendation</code></td><td>两套配置的成本分别为 90 和 100，均未超过 100 的预算。候选配置的探测距离为 220 m，现有配置为 195 m。</td><td><code>"alternative"</code></td></tr>
+<tr><td><code>distanceCheck</code></td><td>路面和初速度均符合适用条件。记录的制动距离为 39 m，未超过 40 m。</td><td><code>pass</code></td></tr>
+<tr><td><code>rangeCheck</code></td><td>现有配置的探测距离为 195 m，距 200 m 的下限还差 5 m。</td><td><code>fail</code></td></tr>
+</tbody></table>
+</div>
+<p>现在只改变预算。预算为 95 时，只有现有配置在预算内。预算为 89 时，两套配置都超支，结果为 <code>"none"</code>。这两次改动都不会改变探测距离的判定。分析结果只是一个标签。若要验证拟议方案，应建立装有候选配置的车辆模型，再把验证用例的对象绑定到这辆车。</p>
+<div class="callout note"><div class="callout-label">证据的局限</div><p>这里的检查把给定距离当作输入数据。模型没有模拟传感器的物理过程，也没有采集测量数据。仅凭一个场景的记录，无法证明所有工况下的性能。</p></div>
+
+<span class="section-anchor" id="s7"></span>
+<div class="section-header">
+  <span class="section-num">7</span>
+  <h2>模块总结</h2>
+</div>
+<div class="table-wrap" role="region" tabindex="0" aria-label="审查各类用例时应问的问题">
+<table>
+<caption class="caption">审查各类用例时应问的问题</caption>
+<thead><tr><th scope="col">构造</th><th scope="col">审查问题</th></tr></thead><tbody>
+<tr><td><code>subject</code> 和 <code>actor</code></td><td>边界在哪里？哪些外部角色参与？</td></tr>
+<tr><td><code>objective</code></td><td>用例应达成什么目标？这条目标需求针对什么对象？</td></tr>
+<tr><td><code>include use case</code></td><td>对象和参与者角色是否绑定到正确的参与方？</td></tr>
+<tr><td><code>first</code> 和 <code>then</code> 与 <code>flow</code></td><td>是否既描述了动作先后顺序，又描述了必要数值的传递？</td></tr>
+<tr><td><code>analysis</code> 和 <code>return</code></td><td>结果由什么规则得出？出现并列或没有方案符合条件时如何处理？</td></tr>
+<tr><td><code>verification</code> 和 <code>verify</code></td><td>检查哪项需求？证据是什么？采用什么判定规则？</td></tr>
+</tbody></table>
+</div>
+<p>评审时分别记录这三类结论。即使交互目标已经明确，也找到了更好的备选方案，当前设计仍然可能不满足需求。</p>
+<span class="section-anchor" id="practice"></span>
+<section class="workshop" aria-labelledby="case-title">
+<div class="series">套件柜模型 · 练习 6</div>
+<h2 id="case-title">谁达成了目标？</h2>
+<p>服务边界包含柜体、预约服务和人工服务台。模型先关注直接领取的路径。目标用自然语言描述，先后关系规定三个动作的顺序，无法证明交付的物品正确。</p>
+<figure class="listing" id="example-12">
+<figcaption><a href="#example-12">06-ZH-12.sysml</a></figcaption>
+<pre tabindex="0"><code>package Pickup {
+    part def LockerService;
+    part def Student;
+
+    use case def CollectKit {
+        subject service : LockerService;
+        actor student : Student;
+        objective {
+            doc /* 学生领取预约的录音套件。 */
+        }
+        first start;
+        then action registerCard[1];
+        then action showBay[1];
+        then action handOverKit[1];
+        then done;
+    }
+}</code></pre>
+</figure>
+<form class="lab" id="lab" data-lab="pickup" hidden>
+<p>选择动作日志的终点。若已完成交付，比较观测结果与声明的目标。</p>
+<label>最后记录的动作<select name="last"><option value="registerCard">registerCard</option><option value="showBay">showBay</option><option value="handOverKit" selected>handOverKit</option></select></label><label>交付观测<select name="evidence"><option value="unknown">尚未观测</option><option value="match">已收到预约套件</option><option value="empty">收到空盒</option></select></label>
+<div class="chart"></div>
+<p role="status" aria-atomic="true"></p>
+<button type="reset">重置实验</button>
+<small>实验只检查上述规则，不会改动 SysML 文件。</small>
+</form>
+<div class="problem">
+  <p><b>6.1</b>学生为什么是参与者？按这个边界，服务台管理员也应当是外部参与者吗？</p>
+  <details><summary>参考解答</summary>
+    <p>学生从外部与服务交互。本例把服务台职能和执行该职能的管理员都纳入服务。若改以柜体本身为主体，操作柜体的管理员就可以成为外部参与者。</p>
+  </details>
+</div>
+<div class="problem">
+  <p><b>6.2</b>三个动作都已完成，学生却拿到了空盒。仅凭动作顺序能把这条轨迹和成功领取区分开吗？</p>
+  <details><summary>参考解答</summary>
+    <p>两条轨迹可以包含相同的动作名称和顺序。应在交付时观测套件编号，与预约记录比较。还要建模不匹配时的处理路径，包括管理员的操作和恢复过程如何结束。</p>
+  </details>
+</div>
+<div class="problem">
+  <p><b>6.3</b>团队提出两个问题。配备多少管理员能缩短队列？B 版是否满足 R-TIME？分别选择案例类型。</p>
+  <details><summary>参考解答</summary>
+    <p>用分析案例在明确的到达和服务假设下比较队列估计值。用验证案例检查 R-TIME，明确版本、批次和判定规则。领取用例为二者提供背景。</p>
+  </details>
+</div>
+</section>
+<span class="section-anchor" id="quiz"></span>
+<form class="quiz" data-key="A" aria-labelledby="quiz-title">
+<h2 id="quiz-title">自测</h2>
+<fieldset><legend>管理员处理了转来的预约并交付指定套件。上面的直接领取路径对这种替代路径说明了什么？</legend>
+<label><input type="radio" name="answer" value="A"><span>A. 还需另行描述替代路径。</span></label>
+<label><input type="radio" name="answer" value="B"><span>B. 写出“目标”就已经描述了替代路径。</span></label>
+<label><input type="radio" name="answer" value="C"><span>C. 转人工处理必然违反目标。</span></label>
+</fieldset>
+<div class="actions" hidden><button type="submit">检查答案</button><button type="reset">重新作答</button></div>
+<div role="status"></div>
+<details><summary>查看解析</summary><p><b>A.</b> 达成一个目标可以有多条路径。所列序列中没有转人工或服务台处理动作。</p></details>
+</form>
+<nav class="pager" aria-label="继续学习">
+  <a rel="prev" href="SysMLv2_Module5_Requirements_ZH.html">← 需求与约束</a>
+  <a rel="next" href="SysMLv2_Module7_Analysis_ZH.html">分析与权衡 →</a>
+</nav>
+</main>
+</div>
+<footer class="series-footer">© Ran Wei · 采用 <a href="https://creativecommons.org/licenses/by/4.0/deed.zh-hans">CC BY 4.0</a> 许可</footer>
+</body>
+</html>

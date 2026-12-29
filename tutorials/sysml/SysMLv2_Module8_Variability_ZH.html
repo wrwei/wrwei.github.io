@@ -1,620 +1,577 @@
 <!-- Created by Ran Wei · Licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/) -->
 <!DOCTYPE html>
-<html lang="zh">
-<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SysML v2 模块 8：变体与配置</title>
+<meta name="description" content="描述产品备选方案，找出变异点，区分产品族约束和单个配置的选型决定。">
+<link rel="alternate" hreflang="en" href="SysMLv2_Module8_Variability_EN.html">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,600;0,9..144,700;1,9..144,300&family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
-<style>
-*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
-:root{
-  --navy:#1A2E4A;--blue:#2563EB;--sky:#0EA5E9;--sky-light:#DBEAFE;--sky-pale:#F0F9FF;
-  --slate:#475569;--muted:#94A3B8;--border:#E2E8F0;--bg:#FAFBFD;--white:#FFFFFF;
-  --green:#15803D;--green-bg:#F0FDF4;--orange:#C2410C;--orange-bg:#FFF7ED;
-  --red:#DC2626;--red-bg:#FEF2F2;--code-bg:#F1F5F9;--code-text:#0F172A;
-  --font-display:'Fraunces',Georgia,serif;--font-body:'DM Sans',system-ui,sans-serif;--font-mono:'DM Mono','Fira Code',monospace;
-  --sidebar-w:260px;--content-max:1000px;--transition:0.2s cubic-bezier(0.4,0,0.2,1);
-}
-html{scroll-behavior:smooth;font-size:16px}
-body{font-family:var(--font-body);background:var(--bg);color:var(--navy);line-height:1.7;min-height:100vh}
-#progress-bar{position:fixed;top:0;left:0;height:3px;background:linear-gradient(90deg,var(--sky),var(--blue));width:0%;z-index:1000;transition:width 0.1s linear;box-shadow:0 0 8px rgba(14,165,233,.5)}
-#topbar{position:sticky;top:0;z-index:100;background:rgba(250,251,253,.92);backdrop-filter:blur(12px);border-bottom:1px solid var(--border);display:flex;align-items:center;gap:1rem;padding:0 2rem;height:56px}
-#topbar .brand{font-family:var(--font-display);font-weight:600;font-size:1.05rem;color:var(--navy);letter-spacing:-.01em;text-decoration:none;white-space:nowrap}
-#topbar .brand span{color:var(--sky)}
-#topbar .sep{color:var(--border);font-size:1.2rem}
-#topbar .crumb{color:var(--slate);font-size:.85rem;font-weight:500}
-#topbar .module-dropdown{margin-left:auto;position:relative}
-#topbar .module-dropdown .badge{background:var(--sky-light);color:var(--blue);font-size:.75rem;font-weight:600;padding:.2rem .65rem .2rem .8rem;border-radius:999px;white-space:nowrap;cursor:pointer;display:flex;align-items:center;gap:.3rem;border:none;font-family:inherit}
-#topbar .module-dropdown .badge::after{content:'\25BE';font-size:.7rem}
-#topbar .module-dropdown .dropdown-menu{display:none;position:absolute;top:calc(100% + 6px);right:0;background:var(--white);border:1px solid var(--border);border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,0.1);min-width:220px;padding:.4rem;z-index:200}
-#topbar .module-dropdown.open .dropdown-menu{display:block}
-#topbar .module-dropdown .dropdown-menu a{display:block;padding:.5rem .75rem;border-radius:7px;font-size:.82rem;font-weight:500;color:var(--slate);text-decoration:none}
-#topbar .module-dropdown .dropdown-menu a:hover{background:var(--sky-pale);color:var(--blue)}
-#topbar .module-dropdown .dropdown-menu a.active{background:var(--sky-light);color:var(--blue);font-weight:600}
-#layout{display:flex;min-height:calc(100vh - 56px)}
-#sidebar{width:var(--sidebar-w);flex-shrink:0;position:sticky;top:56px;height:calc(100vh - 56px);overflow-y:auto;padding:2rem 1.25rem 2rem 1.5rem;border-right:1px solid var(--border);background:var(--white);scrollbar-width:thin;scrollbar-color:var(--border) transparent}
-#sidebar .sidebar-label{font-size:.7rem;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:.75rem}
-#sidebar nav{display:flex;flex-direction:column;gap:2px}
-#sidebar nav a{display:flex;align-items:center;gap:.6rem;font-size:.85rem;font-weight:500;color:var(--slate);text-decoration:none;padding:.45rem .75rem;border-radius:8px;transition:var(--transition)}
-#sidebar nav a .num{width:20px;height:20px;border-radius:50%;background:var(--border);color:var(--slate);font-size:.7rem;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:var(--transition)}
-#sidebar nav a:hover{background:var(--sky-pale);color:var(--blue)}
-#sidebar nav a:hover .num{background:var(--sky-light);color:var(--blue)}
-#sidebar nav a.active{background:var(--sky-light);color:var(--blue)}
-#sidebar nav a.active .num{background:var(--blue);color:#fff}
-#main{flex:1;padding:3rem 3rem 5rem;max-width:calc(var(--sidebar-w) + var(--content-max));min-width:0}
-.module-hero{margin-bottom:4rem;padding-bottom:3rem;border-bottom:1px solid var(--border)}
-.module-hero .series{font-size:.8rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--sky);margin-bottom:1rem;display:flex;align-items:center;gap:.5rem}
-.module-hero .series::before{content:'';display:block;width:24px;height:2px;background:var(--sky)}
-#main .module-eyebrow{display:none}
-#main .module-title{font-family:var(--font-display);font-size:clamp(2.2rem,5vw,3.2rem);font-weight:700;color:var(--navy);line-height:1.15;margin-bottom:1rem;letter-spacing:-.03em}
-#main .module-title em{color:var(--blue);font-style:normal}
-#main .module-lead{font-size:1.1rem;color:var(--slate);font-weight:300;max-width:560px;margin-bottom:2rem;line-height:1.65}
-.section-anchor{display:block;height:80px;margin-top:-80px;visibility:hidden}
-.section-header{display:flex;align-items:center;gap:1rem;margin:3rem 0 1.75rem;padding-bottom:1rem;border-bottom:2px solid var(--sky-light)}
-.section-header .section-num{width:36px;height:36px;border-radius:10px;background:var(--navy);color:white;font-family:var(--font-display);font-size:1rem;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0}
-.section-header h2{font-family:var(--font-display);font-size:1.6rem;font-weight:600;color:var(--navy);letter-spacing:-.02em}
-h3{font-size:1.05rem;font-weight:600;color:var(--blue);margin:2rem 0 .75rem;display:flex;align-items:center;gap:.5rem}
-h3::before{content:'';display:block;width:3px;height:1em;background:var(--sky);border-radius:2px;flex-shrink:0}
-p{margin-bottom:1rem;color:var(--slate);font-size:.97rem}
-p strong{color:var(--navy)}
-ul,ol{margin:.5rem 0 1rem 1.5rem}
-li{margin-bottom:.35rem;color:var(--slate)}
-code{font-family:var(--font-mono);font-size:.85em;background:var(--code-bg);padding:.1em .35em;border-radius:4px;color:#0F172A}
-pre{background:var(--code-bg);border-radius:10px;padding:1.25rem 1.5rem;overflow-x:auto;margin:1.5rem 0;border:1px solid var(--border);font-family:var(--font-mono);font-size:.82rem;line-height:1.7;color:var(--code-text)}
-pre code{background:none;padding:0;font-size:.82rem;line-height:1.7;color:var(--code-text)}
-.callout{border-radius:10px;padding:1rem 1.25rem;margin:1.5rem 0;font-size:.92rem;border-left:4px solid}
-.callout.note{background:var(--sky-pale);border-color:var(--blue);color:var(--slate)}
-.callout.note .callout-label{color:var(--blue)}
-.callout.tip{background:var(--green-bg);border-color:var(--green)}
-.callout.tip .callout-label{color:var(--green)}
-.callout.analogy{background:var(--orange-bg);border-color:var(--orange)}
-.callout.analogy .callout-label{color:var(--orange)}
-.callout.pitfall{background:var(--red-bg);border-color:var(--red)}
-.callout.pitfall .callout-label{color:var(--red)}
-.callout-label{font-size:.72rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;margin-bottom:.35rem}
-.callout p{margin-bottom:.5rem;color:var(--slate);font-size:.92rem}
-.callout p:last-child{margin-bottom:0}
-.table-wrap{overflow-x:auto;margin:1.5rem 0;border-radius:10px;border:1px solid var(--border)}
-table{width:100%;border-collapse:collapse;font-size:.88rem}
-th{background:var(--navy);color:white;font-weight:600;text-align:left;padding:.65rem 1rem;font-size:.82rem}
-td{padding:.6rem 1rem;color:var(--slate);vertical-align:top;border-bottom:1px solid var(--border)}
-td:first-child{color:var(--navy);font-weight:500}
-tbody tr:last-child td{border-bottom:none}
-tbody tr:hover{background:var(--sky-pale)}
-.caption{text-align:center;font-size:.8rem;color:var(--muted);font-style:italic;margin-top:.5rem;margin-bottom:1.5rem}
-.next-box{background:var(--sky-pale);border:1px solid var(--sky-light);border-radius:12px;padding:1.5rem 2rem;margin:3rem 0 0}
-.next-box .next-label{font-size:.72rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--sky);margin-bottom:.25rem}
-.next-box p{margin:0;font-weight:500;color:var(--navy)}
-@media(max-width:900px){#sidebar{display:none}#main{padding:2rem 1.5rem 4rem}#topbar{padding:0 1.25rem}}
-pre.lined{padding:0;overflow-x:auto}pre.lined code{display:block;padding:0;background:none}pre.lined table{border-collapse:collapse;width:100%;min-width:max-content}pre.lined td{padding:0;border:none;background:none;font-family:var(--font-mono);font-size:.88rem;line-height:1.7;color:var(--code-text)}pre.lined td.ln{width:2.8em;min-width:2.8em;text-align:right;padding-right:.75em;color:#94A3B8;user-select:none;border-right:1px solid #E2E8F0}pre.lined td.lc{padding-left:.9em;white-space:pre}pre.lined tr:hover td{background:rgba(14,165,233,.06)}
-
-/* SysML syntax highlighting */
-pre.lined .kw{color:#2563EB;font-weight:500}
-pre.lined .ty{color:#0F766E}
-pre.lined .st{color:#B45309}
-pre.lined .cm{color:#94A3B8;font-style:italic}
-pre.lined .nu{color:#7C3AED}
-pre.lined .ct{color:#DC2626}
-pre.lined .op{color:#6366F1}
-</style><link rel="stylesheet" href="../lesson-layout.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;600;700&amp;family=DM+Sans:wght@400;500;600;700&amp;family=DM+Mono&amp;display=swap">
+<link rel="stylesheet" href="lesson.css">
+<link rel="stylesheet" href="../lesson-layout.css">
+<script src="../modelling-lesson.js" defer></script>
+<script src="lesson.js" defer></script>
 </head>
 <body>
+<a class="skip" href="#main">跳至正文</a>
 <div id="progress-bar"></div>
 <header id="topbar">
-  <a href="../../tutorials/" class="brand">Ran <span>Wei</span></a>
-  <span class="sep">/</span>
-  <a href="index_ZH.html" class="crumb" style="text-decoration:none;">SysML v2 系列</a>
-  <span class="sep">/</span>
-  <span class="crumb">模块 8</span>
-  <div class="module-dropdown" id="moduleDropdown">
-    <button class="badge" onclick="this.parentElement.classList.toggle('open')">模块 8 / 9</button>
-    <div class="dropdown-menu">
-      <a href="SysMLv2_Module1_Foundations_ZH.html">1 &mdash; 基础</a>
-      <a href="SysMLv2_Module2_CoreLanguage_ZH.html">2 &mdash; 核心语言概念</a>
-      <a href="SysMLv2_Module3_StructureModelling_ZH.html">3 &mdash; 结构建模</a>
-      <a href="SysMLv2_Module4_BehaviourModelling_ZH.html">4 &mdash; 行为建模</a>
-      <a href="SysMLv2_Module5_Requirements_ZH.html">5 &mdash; 需求与约束</a>
-      <a href="SysMLv2_Module6_Cases_ZH.html">6 &mdash; 用例</a>
-      <a href="SysMLv2_Module7_Analysis_ZH.html">7 &mdash; 分析与权衡</a>
-      <a href="SysMLv2_Module8_Variability_ZH.html" class="active">8 &mdash; 变体与配置</a>
-      <a href="SysMLv2_Module9_Verification_ZH.html">9 &mdash; 验证与确认</a>
-    </div>
-  </div>
-  <a href="SysMLv2_Module8_Variability_EN.html" class="lang-switch" style="font-size:0.78rem;font-weight:500;color:var(--slate);text-decoration:none;border:1px solid var(--border);padding:0.2rem 0.6rem;border-radius:6px;margin-left:0.5rem;">EN</a>
+  <a class="brand series-brand" href="../../" lang="en">Ran <span>Wei</span></a>
+  <a href="index_ZH.html" class="crumb">SysML v2</a>
+  <details id="moduleDropdown">
+    <summary>模块 8 / 9</summary>
+    <nav aria-label="全部模块">
+      <a href="SysMLv2_Module1_Foundations_ZH.html"><span>01</span> 基础</a>
+      <a href="SysMLv2_Module2_CoreLanguage_ZH.html"><span>02</span> 核心语言概念</a>
+      <a href="SysMLv2_Module3_StructureModelling_ZH.html"><span>03</span> 结构建模</a>
+      <a href="SysMLv2_Module4_BehaviourModelling_ZH.html"><span>04</span> 行为建模</a>
+      <a href="SysMLv2_Module5_Requirements_ZH.html"><span>05</span> 需求与约束</a>
+      <a href="SysMLv2_Module6_Cases_ZH.html"><span>06</span> 用例、分析案例与验证案例</a>
+      <a href="SysMLv2_Module7_Analysis_ZH.html"><span>07</span> 分析与权衡</a>
+      <a href="SysMLv2_Module8_Variability_ZH.html" aria-current="page"><span>08</span> 变体与配置</a>
+      <a href="SysMLv2_Module9_Verification_ZH.html"><span>09</span> 验证与确认</a>
+    </nav>
+  </details>
+  <a class="lang-switch" lang="en" hreflang="en" href="SysMLv2_Module8_Variability_EN.html">English</a>
 </header>
 <div id="layout">
-  <aside id="sidebar"><div class="sidebar-label">目录</div><nav><a href="#s0"><span class="num">&#9733;</span>KerML &#8594; SysML 桥接</a><a href="#s1"><span class="num">1</span>变体点</a><a href="#s2"><span class="num">2</span>变体定义</a><a href="#s3"><span class="num">3</span>配置管理</a><a href="#s4"><span class="num">4</span>过滤与选择</a><a href="#s5"><span class="num">5</span>产品线建模</a><a href="#s6"><span class="num">6</span>完整示例</a><a href="#s7"><span class="num">7</span>模块总结</a></nav></aside>
-  <main id="main">
-    <div class="module-hero">
-      <div class="series">SysML v2 &mdash; Ran Wei</div>
-      <h1 class="module-title">模块 8：<em>变体与配置</em></h1>
-      <p class="module-lead">如何定义变体点、声明可选变体并配置产品线 &#8212; 让一个模型就能刻画整个系统配置族。</p>
-    </div>
+<aside id="sidebar">
+  <div class="sidebar-label">目录</div>
+  <nav aria-label="本模块内容">
+    <a href="#s0"><span class="num">★</span>从 KerML 的特化到 SysML 的变体</a>
+    <a href="#s1"><span class="num">1</span>变体点与多重性</a>
+    <a href="#s2"><span class="num">2</span>声明和复用变体</a>
+    <a href="#s3"><span class="num">3</span>分阶段确定产品配置</a>
+    <a href="#s4"><span class="num">4</span>根据元数据筛选目录</a>
+    <a href="#s5"><span class="num">5</span>共享结构与产品约束</a>
+    <a href="#s6"><span class="num">6</span>车辆产品线综合示例</a>
+    <a href="#s7"><span class="num">7</span>模块总结</a>
+    <a href="#practice"><span class="num">P</span>套件柜练习</a>
+    <a href="#quiz"><span class="num">?</span>自测</a>
+  </nav>
+</aside>
+<main id="main" tabindex="-1">
+<header class="module-hero">
+  <div class="series">SysML v2 · 模块 8</div>
+  <h1 class="module-title">变体与配置</h1>
+  <p class="module-lead">描述产品备选方案，找出变异点，区分产品族约束和单个配置的选型决定。</p>
+  <div class="routes">
+    <a class="prereq" href="SysMLv2_Module3_StructureModelling_ZH.html">预备知识 · 结构建模</a>
+    <a href="index_ZH.html#examples">如何检查模型</a>
+    <a href="examples_ZH.html#m8">示例索引</a>
+    <a href="sysml-code.zip" download>下载模型</a>
+    <a href="#practice">套件柜练习</a>
+    <a href="#lab">动手实验</a>
+    <a href="../systems-engineering/study-path/zh/#models">学习路线</a>
+  </div>
+  <details class="local-contents">
+    <summary>目录</summary>
+    <nav aria-label="本模块内容">
+    <a href="#s0"><span class="num">★</span>从 KerML 的特化到 SysML 的变体</a>
+    <a href="#s1"><span class="num">1</span>变体点与多重性</a>
+    <a href="#s2"><span class="num">2</span>声明和复用变体</a>
+    <a href="#s3"><span class="num">3</span>分阶段确定产品配置</a>
+    <a href="#s4"><span class="num">4</span>根据元数据筛选目录</a>
+    <a href="#s5"><span class="num">5</span>共享结构与产品约束</a>
+    <a href="#s6"><span class="num">6</span>车辆产品线综合示例</a>
+    <a href="#s7"><span class="num">7</span>模块总结</a>
+    <a href="#practice"><span class="num">P</span>套件柜练习</a>
+    <a href="#quiz"><span class="num">?</span>自测</a>
+    </nav>
+  </details>
+</header>
+<span class="section-anchor" id="s0"></span>
+<div class="section-header"><span class="section-num">&#9733;</span><h2>从 KerML 的特化到 SysML 的变体</h2></div>
+<p>一份车型目录列出了手动、自动和无级变速器。每辆车都装有这三种变速器吗？读模型时要分别看三件事：<strong>允许哪些取值</strong>、<strong>需要几个值</strong>，以及<strong>具体设计选了什么</strong>。</p>
+<p>KerML 提供类型、特征和特化机制。SysML 在此基础上规定了如何在定义和用法上表达可变性。具体来说，<code>isVariation</code> 和 <code>VariantMembership</code> 属于 SysML 的抽象语法。记法见 <a href="https://www.omg.org/spec/SysML/2.0/Language/PDF#page=75">SysML `7.6.7</a>，对应的内核语义见 <a href="https://www.omg.org/spec/SysML/2.0/Language/PDF#page=435">`8.4.2.3</a>。</p>
+<div class="table-wrap" tabindex="0"><table>
+<caption style="caption-side:bottom;font-size:.8rem;color:var(--muted);padding:.5rem;text-align:center">变体点的读法</caption>
+<thead><tr><th scope="col">记法</th><th scope="col">作用</th><th scope="col">含义</th></tr></thead><tbody>
+<tr><td><code>variation part def</code></td><td>可复用的抽象类型</td><td>变体用法特化这个类型。</td></tr>
+<tr><td><code>variation part</code></td><td>某个特征上的选择</td><td>每个变体用法都与这个特征构成子集关系。</td></tr>
+<tr><td><code>variant</code></td><td>提供允许取值的成员</td><td>成员关系拥有一个用法，但该用法并非变体点下的普通特征。</td></tr>
+<tr><td><code>[1]</code></td><td>特征的多重性</td><td>在此上下文中恰好需要一个值。</td></tr>
+</tbody></table></div>
+<div class="callout note"><div class="callout-label">说明</div><p>每段示例都是独立的包，配合标准库即可单独检查。下文通过阅读模型推导选择结果和组合数。即使语法解析成功，也还需要证据才能判定车型设计是否可行。</p></div>
+<span class="section-anchor" id="s1"></span>
+<div class="section-header"><span class="section-num">1</span><h2>变体点与多重性</h2></div>
+<h3>每辆车配一套变速器</h3>
+<p>把 <code>variation</code> 写在表示种类的关键字前面。变体点本身是抽象的，其取值限于各个变体提供的值。它拥有的成员必须是种类相容的变体用法，无须另加 <code>abstract</code> 修饰符。</p>
+<figure class="listing" id="example-01">
+<figcaption><a href="#example-01">08-ZH-01.sysml</a></figcaption>
+<pre tabindex="0"><code>package GearboxOptions {
+    part def Engine;
+    part def Transmission;
+    part def Vehicle {
+        part engine : Engine;
+        variation part transmission : Transmission[1] {
+            variant part manual;
+            variant part automatic;
+            variant part cvt;
+        }
+    }
+}</code></pre>
+</figure>
+<p>各个设计都包含同样的部件角色 <code>engine</code>。<code>transmission</code> 下的三个备选项给同一角色提供可选值。显式写出的 <code>[1]</code> 规定数量。如果改为 <code>[0..1]</code>，也可以不配这个部件。仅凭名称无法保证各类别互斥。这里 <code>automatic</code> 特指传统自动变速器，<code>cvt</code> 单独列为一个选项。</p>
+<h3>属性值的选择</h3>
+<p>同样的区别也适用于属性。下面的模型只规定显示屏横向的像素数，未规定纵向像素数或宽高比。</p>
+<figure class="listing" id="example-02">
+<figcaption><a href="#example-02">08-ZH-02.sysml</a></figcaption>
+<pre tabindex="0"><code>package DisplayOptions {
+    private import ScalarValues::Integer;
+    part def Display {
+        variation attribute widthPixels : Integer[1] {
+            variant attribute narrow = 1280;
+            variant attribute medium = 1920;
+            variant attribute wide = 3840;
+        }
+    }
+}</code></pre>
+</figure>
+<p>可选宽度为 1280、1920 和 3840。虽然 2560 是介于两端之间的整数，但它不在列表中。这里各个备选项的数值不同，很容易区分。</p>
+<div class="callout pitfall"><div class="callout-label">常见误区</div><p>空列表无法为必填特征提供允许的值。设计评审时应作专门检查。<a href="https://www.omg.org/spec/SysML/2.0/Language/PDF#page=436">规范中有关可变性语义的说明</a>解释了为什么结构检查可能漏掉对实例取值的限制。</p></div>
+<span class="section-anchor" id="s2"></span>
+<div class="section-header"><span class="section-num">2</span><h2>声明和复用变体</h2></div>
+<h3>为某个备选项补充细节</h3>
+<p>变体可以引入自己的特征。在这个简化的动力总成模型中，燃油方案有气缸数，电动方案有储能容量，混合动力方案两者都有。名称说明了设计选择，具体数值仍待确定。</p>
+<figure class="listing" id="example-03">
+<figcaption><a href="#example-03">08-ZH-03.sysml</a></figcaption>
+<pre tabindex="0"><code>package DriveOptions {
+    part def Powertrain;
+    part def Vehicle {
+        variation part drive : Powertrain[1] {
+            variant part combustion {
+                attribute cylinders : ScalarValues::Integer;
+            }
+            variant part electric {
+                attribute capacity : ISQ::EnergyValue;
+            }
+            variant part hybrid {
+                attribute cylinders : ScalarValues::Integer;
+                attribute capacity : ISQ::EnergyValue;
+            }
+        }
+    }
+}</code></pre>
+</figure>
+<p>公共类型 <code>Powertrain</code> 没有声明容量。计算若要使用 <code>capacity</code>，就要先确定所选方案具有该属性，或者把相关属性提取到共享类型中。</p>
+<h3>引用已有用法</h3>
+<p>对比下例最后一个声明块中的两种写法。在 <code>variant</code> 后省略种类关键字，即可引用在其他地方声明的用法，见 <a href="https://www.omg.org/spec/SysML/2.0/Language/PDF#page=76">SysML `7.6.7</a>。</p>
+<figure class="listing" id="example-04">
+<figcaption><a href="#example-04">08-ZH-04.sysml</a></figcaption>
+<pre tabindex="0"><code>package ReusableOptions {
+    part def Transmission;
+    part def Manual :&gt; Transmission {
+        attribute gearCount : ScalarValues::Integer;
+    }
+    part def Automatic :&gt; Transmission;
+    part standardManual : Manual {
+        attribute redefines gearCount = 6;
+    }
+    part def Vehicle {
+        variation part transmission : Transmission[1] {
+            variant standardManual;
+            variant part automatic : Automatic;
+        }
+    }
+}</code></pre>
+</figure>
+<p><code>variant standardManual</code> 引用已有的 6 挡手动变速器用法。<code>variant part automatic : Automatic</code> 则声明新的变体用法并指出其类型。在此处，类型名和用法名各有用途。</p>
+<h3>共享变体点定义</h3>
+<figure class="listing" id="example-05">
+<figcaption><a href="#example-05">08-ZH-05.sysml</a></figcaption>
+<pre tabindex="0"><code>package GearboxFamily {
+    part def Transmission;
+    variation part def GearboxChoices :&gt; Transmission {
+        variant part manual;
+        variant part automatic;
+    }
+    part def Car {
+        part gearbox : GearboxChoices[1];
+    }
+    part def Van {
+        part gearbox : GearboxChoices[1];
+    }
+}</code></pre>
+</figure>
+<p><code>Car</code> 和 <code>Van</code> 都把 <code>GearboxChoices</code> 用作普通部件用法的类型。它们共享备选集合，可以各自选择，无须再为两个用法分别声明 <code>variation</code>。变体点可以特化普通类型，但 <a href="https://www.omg.org/spec/SysML/2.0/Language/PDF#page=435">`8.4.2.3</a> 禁止一个变体点特化另一个变体点。</p>
+<span class="section-anchor" id="s3"></span>
+<div class="section-header"><span class="section-num">3</span><h2>分阶段确定产品配置</h2></div>
+<h3>为继承的部件选择取值</h3>
+<p>配置本身也可以是一个类型。这里用 <code>:&gt;</code> 特化车辆定义。在各个特化定义内部，<code>redefines</code>（也写作 <code>:&gt;&gt;</code>）指出要细化哪个继承来的特征。<code>=</code> 后的表达式把它的值绑定到选定的变体。特化与重定义的区别见 <a href="https://www.omg.org/spec/SysML/2.0/Language/PDF#page=72">SysML `7.6</a>。</p>
+<figure class="listing" id="example-06">
+<figcaption><a href="#example-06">08-ZH-06.sysml</a></figcaption>
+<pre tabindex="0"><code>package Editions {
+    part def Transmission;
+    part def Infotainment;
+    part def Vehicle {
+        variation part transmission : Transmission[1] {
+            variant part manual;
+            variant part automatic;
+        }
+        variation part audio : Infotainment[1] {
+            variant part basic;
+            variant part premium;
+        }
+    }
+    part def Sport :&gt; Vehicle {
+        part redefines transmission = Vehicle::transmission::manual;
+        part redefines audio = Vehicle::audio::premium;
+    }
+    part def Economy :&gt; Vehicle {
+        part redefines transmission = Vehicle::transmission::automatic;
+        part redefines audio = Vehicle::audio::basic;
+    }
+}</code></pre>
+</figure>
+<p><code>Vehicle::transmission::manual</code> 是原变体点内某个成员的限定名。<code>Sport</code> 选用手动变速器和高级音响，<code>Economy</code> 选用自动变速器和基础音响。两项选择相互独立时，按选项名称可列出 2 × 2 = 4 种搭配。这里只为其中 2 种定义了车型版本。</p>
+<h3>保留尚未确定的选择</h3>
+<figure class="listing" id="example-07">
+<figcaption><a href="#example-07">08-ZH-07.sysml</a></figcaption>
+<pre tabindex="0"><code>package StagedSelection {
+    part def Transmission;
+    part def Infotainment;
+    part def Vehicle {
+        variation part transmission : Transmission[1] {
+            variant part manual;
+            variant part automatic;
+        }
+        variation part audio : Infotainment[1] {
+            variant part basic;
+            variant part premium;
+        }
+    }
+    part def ManualSeries :&gt; Vehicle {
+        part redefines transmission = Vehicle::transmission::manual;
+    }
+    part def ManualPlus :&gt; ManualSeries {
+        part redefines audio = Vehicle::audio::premium;
+    }
+}</code></pre>
+</figure>
+<p><code>ManualSeries</code> 固定了变速器，评审人员仍能列出两种可用的音响。<code>ManualPlus</code> 继承了手动变速器的选择，再选定音响。得到的类型已经确定了我们跟踪的两项选择，具体车辆的序列号、生产记录等则不在模型范围内。</p>
+<div class="callout tip"><div class="callout-label">提示</div><p>为每个命名配置列出已选取的值、尚未确定的选项，以及仍需证据支持的约束。这样便于区分有意保留的选择和意外遗漏。</p></div>
+<span class="section-anchor" id="s4"></span>
+<div class="section-header"><span class="section-num">4</span><h2>根据元数据筛选目录</h2></div>
+<p>假设设计人员要查看某个市场有哪些可选部件。筛选时关心的是<strong>哪些定义可见</strong>。某辆车是否装配了其中某种部件，则是另一个问题。</p>
+<h3>给可选类型加标记</h3>
+<p>没有内部特征的元数据定义可以用作标记。在部件定义内部写下的注解标注的就是该定义。这里的 <code>EUOption</code> 和 <code>USOption</code> 是虚构目录中的标签，不代表符合法规。一种类型可以同时具有这两个标签。详见 <a href="https://www.omg.org/spec/SysML/2.0/Language/PDF#page=191">SysML `7.27.2</a>。</p>
+<figure class="listing" id="example-08">
+<figcaption><a href="#example-08">08-ZH-08.sysml</a></figcaption>
+<pre tabindex="0"><code>package FeatureTags {
+    metadata def EUOption;
+    metadata def USOption;
+    metadata def PremiumTier;
+    package Catalogue {
+        part def HeatedSeats {
+            @EUOption;
+            @PremiumTier;
+        }
+        part def AirCon {
+            @EUOption;
+            @USOption;
+        }
+        part def Sunroof {
+            @USOption;
+            @PremiumTier;
+        }
+    }
+}</code></pre>
+</figure>
+<h3>筛选导入的成员</h3>
+<p><code>public import Catalogue::*</code> 允许把目录中直接可见且符合条件的成员再公开导出。包级 <code>filter</code> 作用于该包的所有导入。每个成员都要在模型层面满足全部过滤条件，才能导入。<a href="https://www.omg.org/spec/SysML/2.0/Language/PDF#page=61">SysML `7.5.4</a> 还介绍了只针对某一次导入的过滤条件。</p>
+<figure class="listing" id="example-09">
+<figcaption><a href="#example-09">08-ZH-09.sysml</a></figcaption>
+<pre tabindex="0"><code>package CatalogueSelection {
+    metadata def EUOption;
+    metadata def USOption;
+    metadata def PremiumTier;
+    package Catalogue {
+        part def HeatedSeats {
+            @EUOption;
+            @PremiumTier;
+        }
+        part def AirCon {
+            @EUOption;
+            @USOption;
+        }
+        part def Sunroof {
+            @USOption;
+            @PremiumTier;
+        }
+    }
+    package Premium {
+        public import Catalogue::*;
+        filter @PremiumTier;
+    }
+    package EU {
+        public import Catalogue::*;
+        filter @EUOption;
+    }
+}</code></pre>
+</figure>
+<p><code>Premium</code> 导出 <code>HeatedSeats</code> 和 <code>Sunroof</code>。包 <code>EU</code> 导出 <code>HeatedSeats</code> 和 <code>AirCon</code>。两者的交集只有加热座椅。要表达这一交集，可以把两个过滤条件写在同一个导入包中。</p>
+<div class="callout pitfall"><div class="callout-label">常见误区</div><p>导入定义不会改变产品结构。要给汽车配备加热座椅，还需要声明一个以该定义为类型的部件。如果座椅可以选装，还要单独表达这个选择，例如把多重性写成 <code>[0..1]</code>。</p></div>
+<span class="section-anchor" id="s5"></span>
+<div class="section-header"><span class="section-num">5</span><h2>共享结构与产品约束</h2></div>
+<p>组织产品线的一种方法是把可复用类型放在 <code>Platform</code> 中，把公共结构和选项放在 <code>Family</code> 中，再把选定的设计放在 <code>Configurations</code> 中。它们都是普通包，项目结构可以自行安排。</p>
+<figure class="listing" id="example-10">
+<figcaption><a href="#example-10">08-ZH-10.sysml</a></figcaption>
+<pre tabindex="0"><code>package Architecture {
+    package Platform {
+        part def Chassis;
+        part def Brakes;
+        part def Steering;
+    }
+    package Family {
+        private import Platform::*;
+        part def Body;
+        part def TruckBody :&gt; Body {
+            attribute payloadCapacity : ISQ::MassValue;
+        }
+        part def Powertrain;
+        part def Vehicle {
+            part chassis : Chassis;
+            part brakes : Brakes;
+            part steering : Steering;
+            variation part body : Body[1] {
+                variant part sedan;
+                variant part suv;
+                variant part truck : TruckBody;
+            }
+            variation part drive : Powertrain[1] {
+                variant part petrol;
+                variant part diesel;
+                variant part electric;
+            }
+        }
+    }
+    package Configurations {
+        private import Family::*;
+        part def SedanPetrol :&gt; Vehicle {
+            part redefines body = Vehicle::body::sedan;
+            part redefines drive = Vehicle::drive::petrol;
+        }
+        part def ElectricSUV :&gt; Vehicle {
+            part redefines body = Vehicle::body::suv;
+            part redefines drive = Vehicle::drive::electric;
+        }
+    }
+}</code></pre>
+</figure>
+<p>从底盘类型开始，沿着声明关系查看两款配置好的车型。两个特化定义都没有重复声明底盘。虽然车身和动力总成的选择不同，两者都继承了同一个底盘角色。共用一个类型不等于两辆车共用同一副实体底盘。</p>
+<h3>在合适的层级检查约束</h3>
+<p>这个独立示例采用虚构的限值。<code>curbMass</code> 表示整车的整备质量，<code>payloadCapacity</code> 表示皮卡车身的额定载质量。两者均以千克计，都不表示牵引能力。</p>
+<figure class="listing" id="example-11">
+<figcaption><a href="#example-11">08-ZH-11.sysml</a></figcaption>
+<pre tabindex="0"><code>package MassLimits {
+    private import SI::kg;
+    part def Body;
+    part def TruckBody :&gt; Body {
+        attribute payloadCapacity : ISQ::MassValue;
+        assert constraint payloadFloor { payloadCapacity &gt;= 1000[kg] }
+    }
+    part def Vehicle {
+        attribute curbMass : ISQ::MassValue;
+        assert constraint massLimit { curbMass &lt;= 2500[kg] }
+        variation part body : Body[1] {
+            variant part sedan;
+            variant part truck : TruckBody;
+        }
+    }
+    part def HeavyDuty :&gt; Vehicle {
+        part body : TruckBody :&gt;&gt; Vehicle::body = Vehicle::body::truck;
+        assert constraint extraCapacity { body.payloadCapacity &gt;= 1500[kg] }
+    }
+}</code></pre>
+</figure>
+<p>某款皮卡整备质量为 2400 kg，额定载质量为 1200 kg，符合 2500 kg 的整车上限，也达到了皮卡车身 1000 kg 的最低要求。但它距离 <code>HeavyDuty</code> 要求的 1500 kg 还差 300 kg。新增断言收紧了继承来的条件，不能将它们取消。</p>
+<span class="section-anchor" id="s6"></span>
+<div class="section-header"><span class="section-num">6</span><h2>车辆产品线综合示例</h2></div>
+<p>把结构选择与筛选后的部件目录组合起来。评审时，先从产品族定义出发，逐一查看各款车型选定的两个变体，再找出显式引用相应市场目录的部件声明。</p>
+<figure class="listing" id="example-12">
+<figcaption><a href="#example-12">08-ZH-12.sysml</a></figcaption>
+<pre tabindex="0"><code>package VehicleProductLine {
+    private import SI::kg;
+    metadata def EUOption;
+    metadata def USOption;
+    metadata def PremiumTier;
+    package Catalogue {
+        part def HeatedSeats {
+            @EUOption;
+            @PremiumTier;
+        }
+        part def AirCon {
+            @EUOption;
+            @USOption;
+        }
+        part def Sunroof {
+            @USOption;
+            @PremiumTier;
+        }
+    }
+    package Premium {
+        public import Catalogue::*;
+        filter @PremiumTier;
+    }
+    package EU {
+        public import Catalogue::*;
+        filter @EUOption;
+    }
+    package US {
+        public import Catalogue::*;
+        filter @USOption;
+    }
 
-<!-- ═══════════════════ Section 0 ═══════════════════ -->
-<span class="section-anchor" id="s0"></span><div class="section-header"><span class="section-num">&#9733;</span><h2>KerML &#8594; SysML：可变性概念</h2></div>
-<p>SysML v2 的可变性建立在 KerML 的<strong>使用变体（usage variation）</strong>与<strong>变体成员关系（variant membership）</strong>机制之上。<code>variation</code> 使用声明一个可变点 &#8212; 该特征必须恰好绑定到其允许的备选项之一。变体点内的每个 <code>variant</code> 都是一个独立的成员选项。在 KerML 层面，这些都通过使用上的特征成员关系与子集关系来建模。</p>
+    package Platform {
+        part def Chassis;
+        part def Brakes;
+        part def Steering;
+    }
+    package Family {
+        private import Platform::*;
+        part def Body;
+        part def TruckBody :&gt; Body {
+            attribute payloadCapacity : ISQ::MassValue;
+            assert constraint payloadFloor { payloadCapacity &gt;= 1000[kg] }
+        }
+        part def Powertrain;
+        part def Vehicle {
+            part chassis : Chassis;
+            part brakes : Brakes;
+            part steering : Steering;
+            attribute curbMass : ISQ::MassValue;
+            assert constraint massLimit { curbMass &lt;= 2500[kg] }
+            variation part body : Body[1] {
+                variant part sedan;
+                variant part suv;
+                variant part truck : TruckBody;
+            }
+            variation part drive : Powertrain[1] {
+                variant part petrol;
+                variant part diesel;
+                variant part electric;
+            }
+        }
+    }
 
-<table><thead><tr><th>SysML v2 概念（L2）</th><th>底层 KerML 构造（L1）</th><th>SysML 增加了什么</th></tr></thead><tbody>
-<tr><td><code>variation</code>（作用于使用）</td><td><code>isVariation = true</code> 的 Usage</td><td>把某个特征标记为变体点；在任何完整配置中都必须解析为恰好一个变体</td></tr>
-<tr><td><code>variant</code></td><td><code>VariantMembership</code>（一种 <code>OwningMembership</code>）</td><td>在变体点内声明一个具名备选项；每个变体都是该变体使用的子集</td></tr>
-<tr><td><code>variation part def</code></td><td><code>isVariation = true</code> 的 <code>PartDefinition</code></td><td>其使用天然即为变体点的定义 &#8212; 每次使用都必须被解析</td></tr>
-<tr><td><code>variant</code>（位于变体定义内）</td><td>拥有某个使用的 <code>VariantMembership</code></td><td>在变体定义中充当一个选项的使用</td></tr>
-<tr><td>配置绑定</td><td>把变体解析到某个具体变体的 <code>BindingConnector</code></td><td>固定该选择；产出一个完整解析的产品实例</td></tr>
-<tr><td><code>filter</code> 表达式</td><td><code>FilterExpression</code>（作用于元数据的布尔表达式）</td><td>依据元数据条件从包或命名空间中挑选元素</td></tr>
-<tr><td>产品线包</td><td>混合了变体与非变体内容的 <code>Package</code></td><td>把共享平台元素与产品族的变体点组织在一起</td></tr>
-</tbody><caption style="caption-side:bottom;font-size:.8rem;color:var(--muted);padding:.5rem;text-align:center">表 0 &#8212; 模块 8 的 SysML v2（L2）可变性概念到 KerML（L1）起源的映射</caption></table>
+    package Configurations {
+        private import Family::*;
+        part def USPetrolSedan :&gt; Vehicle {
+            part redefines body = Vehicle::body::sedan;
+            part redefines drive = Vehicle::drive::petrol;
+            part cooling : US::AirCon;
+        }
+        part def EUElectricSUV :&gt; Vehicle {
+            part redefines body = Vehicle::body::suv;
+            part redefines drive = Vehicle::drive::electric;
+            part seats : EU::HeatedSeats;
+        }
+        part def USDieselTruck :&gt; Vehicle {
+            part body : TruckBody :&gt;&gt; Vehicle::body = Vehicle::body::truck;
+            part redefines drive = Vehicle::drive::diesel;
+            part roof : US::Sunroof;
+            assert constraint extraCapacity { body.payloadCapacity &gt;= 1500[kg] }
+        }
+    }
+}</code></pre>
+</figure>
+<div class="table-wrap" tabindex="0"><table>
+<caption style="caption-side:bottom;font-size:.8rem;color:var(--muted);padding:.5rem;text-align:center">三种命名配置中的选择</caption>
+<thead><tr><th scope="col">车辆定义</th><th scope="col">车身与动力总成</th><th scope="col">增配部件的类型</th></tr></thead><tbody>
+<tr><td><code>USPetrolSedan</code></td><td>轿车车身和汽油动力</td><td><code>US::AirCon</code></td></tr>
+<tr><td><code>EUElectricSUV</code></td><td>SUV 车身和电力驱动</td><td><code>EU::HeatedSeats</code></td></tr>
+<tr><td><code>USDieselTruck</code></td><td>皮卡车身和柴油动力</td><td><code>US::Sunroof</code></td></tr>
+</tbody></table></div>
+<p>暂不考虑兼容性时，车身和动力总成可列出 3 × 3 = 9 种搭配。模型为其中 3 种命名。高级配置过滤器不会让搭配数成倍增加，它只提供可供查阅的名称，是否使用取决于各个配置的声明。</p>
+<div class="callout note"><div class="callout-label">说明</div><p>在 <code>USDieselTruck</code> 中，显式注明 <code>TruckBody</code> 类型后，就可以访问重定义部件的载质量属性。这里没有给出具体质量数值，模型列出了待检查的限值，尚无从判定某一辆车是否达标。</p></div>
+<span class="section-anchor" id="s7"></span>
+<div class="section-header"><span class="section-num">7</span><h2>模块总结</h2></div>
+<div class="table-wrap" tabindex="0"><table>
+<caption style="caption-side:bottom;font-size:.8rem;color:var(--muted);padding:.5rem;text-align:center">评审配置时要核对的问题</caption>
+<thead><tr><th scope="col">问题</th><th scope="col">查看</th><th scope="col">核对要点</th></tr></thead><tbody>
+<tr><td>允许哪些值？</td><td><code>variation</code> 和 <code>variant</code></td><td>每个所选值都必须来自允许的集合。</td></tr>
+<tr><td>需要多少个值？</td><td>多重性</td><td>区分至多一个与恰好一个。</td></tr>
+<tr><td>哪些选择已经确定？</td><td><code>redefines</code> 和 <code>=</code></td><td>追踪每项绑定，记录尚未决定的选择。</td></tr>
+<tr><td>哪些名称可用？</td><td>元数据和 <code>filter</code></td><td>分别核对导入的名称和实际声明的部件。</td></tr>
+<tr><td>须满足哪些条件？</td><td><code>assert constraint</code></td><td>同时检查公共约束和附加约束。</td></tr>
+</tbody></table></div>
+<p>可以从一款命名车型入手规划验证工作。接下来要明确验证对象、适用的需求，以及作出判定所需的证据。</p>
+<span class="section-anchor" id="practice"></span>
+<section class="workshop" aria-labelledby="case-title">
+<div class="series">套件柜模型 · 练习 8</div>
+<h2 id="case-title">可以提供多少种柜体配置？</h2>
+<p>每个柜体从两种不同的读卡器中选一种，从两种不同的屏幕中选一种。产品目录团队又为本练习添加了一条规则。光学读卡器必须搭配大屏。下面的模型描述可选项，兼容性规则仍在模型之外。</p>
+<figure class="listing" id="example-13">
+<figcaption><a href="#example-13">08-ZH-13.sysml</a></figcaption>
+<pre tabindex="0"><code>package CabinetFamily {
+    part def Reader;
+    part def ContactReader :&gt; Reader;
+    part def OpticalReader :&gt; Reader;
+    part def Screen;
+    part def CompactScreen :&gt; Screen;
+    part def LargeScreen :&gt; Screen;
 
-<div class="callout note"><div class="callout-label">说明</div><p>在 KerML 中，<code>isVariation</code> 是任意 Usage 上的布尔属性。当它为 <code>true</code> 时，该使用即成为变体点，其带 <code>VariantMembership</code> 的自有成员就是允许的选项。SysML v2 用 <code>variation</code> 与 <code>variant</code> 关键字为这套机制提供了语法糖。</p></div>
-
-<!-- ═══════════════════ Section 1 ═══════════════════ -->
-<span class="section-anchor" id="s1"></span><div class="section-header"><span class="section-num">1</span><h2>变体点</h2></div>
-<p style="font-size:.8rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--orange);margin-bottom:.25rem">KerML 起源：<code>variation</code> &#8594; <code>isVariation = true</code> 的 Usage</p>
-<p><strong>变体点</strong>是模型中代表一次选择的特征 &#8212; 不同配置正是在这里产生差异。在 SysML v2 中，给使用加上 <code>variation</code> 前缀即可声明变体点。变体使用本身并不是具体元素，而是一个占位符：在任何完整配置中，它都必须被解析为某一个变体。</p>
-
-<div class="callout analogy"><div class="callout-label">类比</div><p>可以想象一份餐厅菜单。菜单上的「主菜」这一栏就是变体点 &#8212; 每位客人必须且只能选一项。具体的菜品（牛排、鱼、意面）则是变体。菜单定义结构，而每位客人点的那一单就是一个配置。</p></div>
-
-<h3>零件使用上的变体</h3>
-<p>最常见的变体形式作用在零件定义内的零件使用上。<code>variation</code> 关键字声明该特征是一个可变点，<code>variant</code> 成员则声明允许的备选项：</p>
-<pre class="lined"><code><table>
-<tr><td class="ln" select="none">1</td><td class="lc"><span class="kw">part</span> <span class="kw">def</span> Vehicle {</td></tr>
-<tr><td class="ln" select="none">2</td><td class="lc">    <span class="kw">part</span> engine : Engine;</td></tr>
-<tr><td class="ln" select="none">3</td><td class="lc"></td></tr>
-<tr><td class="ln" select="none">4</td><td class="lc">    <span class="cm">// Variation point: transmission type</span></td></tr>
-<tr><td class="ln" select="none">5</td><td class="lc">    <span class="kw">variation</span> <span class="kw">part</span> transmission : Transmission {</td></tr>
-<tr><td class="ln" select="none">6</td><td class="lc">        <span class="kw">variant</span> <span class="kw">part</span> manual    : ManualTransmission;</td></tr>
-<tr><td class="ln" select="none">7</td><td class="lc">        <span class="kw">variant</span> <span class="kw">part</span> automatic : AutomaticTransmission;</td></tr>
-<tr><td class="ln" select="none">8</td><td class="lc">        <span class="kw">variant</span> <span class="kw">part</span> cvt       : CVTTransmission;</td></tr>
-<tr><td class="ln" select="none">9</td><td class="lc">    }</td></tr>
-<tr><td class="ln" select="none">10</td><td class="lc">}</td></tr>
-</table></code></pre>
-<p>在这个模型中，每个 <code>Vehicle</code> 实例都必须恰好有一套变速器 &#8212; 手动、自动或 CVT 三者取一。变体点不是可选项，它强制要求作出选择。</p>
-
-<h3>属性使用上的变体</h3>
-<p>变体点并不限于零件。你可以把它用在属性、端口或任何其他种类的使用上：</p>
-<pre class="lined"><code><table>
-<tr><td class="ln" select="none">1</td><td class="lc"><span class="kw">part</span> <span class="kw">def</span> Display {</td></tr>
-<tr><td class="ln" select="none">2</td><td class="lc">    <span class="cm">// Variation point: screen resolution</span></td></tr>
-<tr><td class="ln" select="none">3</td><td class="lc">    <span class="kw">variation</span> <span class="kw">attribute</span> resolution : ScreenResolution {</td></tr>
-<tr><td class="ln" select="none">4</td><td class="lc">        <span class="kw">variant</span> <span class="kw">attribute</span> hd   : HD;    <span class="cm">// 1280x720</span></td></tr>
-<tr><td class="ln" select="none">5</td><td class="lc">        <span class="kw">variant</span> <span class="kw">attribute</span> fhd  : FHD;   <span class="cm">// 1920x1080</span></td></tr>
-<tr><td class="ln" select="none">6</td><td class="lc">        <span class="kw">variant</span> <span class="kw">attribute</span> uhd  : UHD;   <span class="cm">// 3840x2160</span></td></tr>
-<tr><td class="ln" select="none">7</td><td class="lc">    }</td></tr>
-<tr><td class="ln" select="none">8</td><td class="lc">}</td></tr>
-</table></code></pre>
-
-<div class="callout pitfall"><div class="callout-label">常见误区</div><p>变体点必须至少包含一个 <code>variant</code> 成员。声明一个没有任何变体的 <code>variation</code> 使用属于语义错误 &#8212; 因为根本无从选择。工具应把它标记为不完整。</p></div>
-
-<!-- ═══════════════════ Section 2 ═══════════════════ -->
-<span class="section-anchor" id="s2"></span><div class="section-header"><span class="section-num">2</span><h2>变体定义</h2></div>
-<p style="font-size:.8rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--orange);margin-bottom:.25rem">KerML 起源：<code>variant</code> &#8594; <code>VariantMembership</code>（一种 <code>OwningMembership</code>）</p>
-<p><strong>变体</strong>是变体点内的一个具体备选项。每个变体都是完整规定的元素 &#8212; 它带有自己的特征、约束和子结构。当某个配置选中一个变体时，在解析后的模型中，该变体的完整定义就取代了原来的变体点。</p>
-
-<h3>内联变体定义</h3>
-<p>变体可以直接内联定义在变体点里，并带上各自特有的特征：</p>
-<pre class="lined"><code><table>
-<tr><td class="ln" select="none">1</td><td class="lc"><span class="kw">part</span> <span class="kw">def</span> Powertrain {</td></tr>
-<tr><td class="ln" select="none">2</td><td class="lc">    <span class="kw">variation</span> <span class="kw">part</span> motorType : Motor {</td></tr>
-<tr><td class="ln" select="none">3</td><td class="lc">        <span class="kw">variant</span> <span class="kw">part</span> ice : ICEMotor {</td></tr>
-<tr><td class="ln" select="none">4</td><td class="lc">            <span class="kw">attribute</span> displacement : ISQ::VolumeValue;</td></tr>
-<tr><td class="ln" select="none">5</td><td class="lc">            <span class="kw">attribute</span> cylinders    : <span class="ty">ScalarValues</span>::<span class="ty">Integer</span>;</td></tr>
-<tr><td class="ln" select="none">6</td><td class="lc">        }</td></tr>
-<tr><td class="ln" select="none">7</td><td class="lc">        <span class="kw">variant</span> <span class="kw">part</span> electric : ElectricMotor {</td></tr>
-<tr><td class="ln" select="none">8</td><td class="lc">            <span class="kw">attribute</span> peakPower   : ISQ::PowerValue;</td></tr>
-<tr><td class="ln" select="none">9</td><td class="lc">            <span class="kw">attribute</span> batteryCapacity : ISQ::EnergyValue;</td></tr>
-<tr><td class="ln" select="none">10</td><td class="lc">        }</td></tr>
-<tr><td class="ln" select="none">11</td><td class="lc">        <span class="kw">variant</span> <span class="kw">part</span> hybrid : HybridMotor {</td></tr>
-<tr><td class="ln" select="none">12</td><td class="lc">            <span class="kw">attribute</span> displacement : ISQ::VolumeValue;</td></tr>
-<tr><td class="ln" select="none">13</td><td class="lc">            <span class="kw">attribute</span> peakPower   : ISQ::PowerValue;</td></tr>
-<tr><td class="ln" select="none">14</td><td class="lc">        }</td></tr>
-<tr><td class="ln" select="none">15</td><td class="lc">    }</td></tr>
-<tr><td class="ln" select="none">16</td><td class="lc">}</td></tr>
-</table></code></pre>
-
-<h3>引用外部的变体定义</h3>
-<p>变体也可以引用单独定义的零件定义。当同一个变体出现在模型中多个变体点里时，这种写法很有用：</p>
-<pre class="lined"><code><table>
-<tr><td class="ln" select="none">1</td><td class="lc"><span class="kw">part</span> <span class="kw">def</span> ManualTransmission <span class="kw">:&gt;</span> Transmission {</td></tr>
-<tr><td class="ln" select="none">2</td><td class="lc">    <span class="kw">attribute</span> gearCount : <span class="ty">ScalarValues</span>::<span class="ty">Integer</span>;</td></tr>
-<tr><td class="ln" select="none">3</td><td class="lc">}</td></tr>
-<tr><td class="ln" select="none">4</td><td class="lc"></td></tr>
-<tr><td class="ln" select="none">5</td><td class="lc"><span class="kw">part</span> <span class="kw">def</span> AutomaticTransmission <span class="kw">:&gt;</span> Transmission {</td></tr>
-<tr><td class="ln" select="none">6</td><td class="lc">    <span class="kw">attribute</span> modes : DriveMode[<span class="nu">1</span>..*];</td></tr>
-<tr><td class="ln" select="none">7</td><td class="lc">}</td></tr>
-<tr><td class="ln" select="none">8</td><td class="lc"></td></tr>
-<tr><td class="ln" select="none">9</td><td class="lc"><span class="kw">part</span> <span class="kw">def</span> Vehicle {</td></tr>
-<tr><td class="ln" select="none">10</td><td class="lc">    <span class="cm">// Variants reference externally defined part defs</span></td></tr>
-<tr><td class="ln" select="none">11</td><td class="lc">    <span class="kw">variation</span> <span class="kw">part</span> transmission : Transmission {</td></tr>
-<tr><td class="ln" select="none">12</td><td class="lc">        <span class="kw">variant</span> <span class="kw">part</span> manual    : ManualTransmission;</td></tr>
-<tr><td class="ln" select="none">13</td><td class="lc">        <span class="kw">variant</span> <span class="kw">part</span> automatic : AutomaticTransmission;</td></tr>
-<tr><td class="ln" select="none">14</td><td class="lc">    }</td></tr>
-<tr><td class="ln" select="none">15</td><td class="lc">}</td></tr>
-</table></code></pre>
-
-<h3>变体定义（定义级）</h3>
-<p>你也可以用 <code>variation part def</code> 把整个定义标记为变体。这意味着该定义本身是抽象的 &#8212; 它不能被直接实例化，而必须解析为它的某个变体成员：</p>
-<pre class="lined"><code><table>
-<tr><td class="ln" select="none">1</td><td class="lc"><span class="kw">variation</span> <span class="kw">part</span> <span class="kw">def</span> DriveMode {</td></tr>
-<tr><td class="ln" select="none">2</td><td class="lc">    <span class="kw">variant</span> eco   : EcoMode;</td></tr>
-<tr><td class="ln" select="none">3</td><td class="lc">    <span class="kw">variant</span> sport : SportMode;</td></tr>
-<tr><td class="ln" select="none">4</td><td class="lc">    <span class="kw">variant</span> normal: NormalMode;</td></tr>
-<tr><td class="ln" select="none">5</td><td class="lc">}</td></tr>
-</table></code></pre>
-
-<div class="callout note"><div class="callout-label">说明</div><p>要区分作用在使用上的 <code>variation</code> 与作用在定义上的 <code>variation</code>。变体<em>使用</em>是一个必须在上下文中被解析的具体特征；变体<em>定义</em>则声明类型本身就是一个变体 &#8212; 该定义的每一次使用都继承变体点语义。</p></div>
-
-<!-- ═══════════════════ Section 3 ═══════════════════ -->
-<span class="section-anchor" id="s3"></span><div class="section-header"><span class="section-num">3</span><h2>配置管理</h2></div>
-<p style="font-size:.8rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--orange);margin-bottom:.25rem">KerML 起源：配置绑定 &#8594; 把变体解析到某个具体变体的 <code>BindingConnector</code></p>
-<p><strong>配置</strong>是对模型中全部变体点的一次具体解析。它为每个变体点恰好选定一个变体，从而产出一个完整规定的产品实例。在 SysML v2 中，配置通过特化产品定义、并把每个变体使用绑定到所选变体来建模。</p>
-
-<h3>通过特化创建配置</h3>
-<p>标准做法是新建一个零件定义或使用，特化那个可变的产品，并绑定每一个变体点：</p>
-<pre class="lined"><code><table>
-<tr><td class="ln" select="none">1</td><td class="lc"><span class="cm">// Base product with variation points</span></td></tr>
-<tr><td class="ln" select="none">2</td><td class="lc"><span class="kw">part</span> <span class="kw">def</span> Vehicle {</td></tr>
-<tr><td class="ln" select="none">3</td><td class="lc">    <span class="kw">part</span> engine : Engine;</td></tr>
-<tr><td class="ln" select="none">4</td><td class="lc">    <span class="kw">variation</span> <span class="kw">part</span> transmission : Transmission {</td></tr>
-<tr><td class="ln" select="none">5</td><td class="lc">        <span class="kw">variant</span> <span class="kw">part</span> manual    : ManualTransmission;</td></tr>
-<tr><td class="ln" select="none">6</td><td class="lc">        <span class="kw">variant</span> <span class="kw">part</span> automatic : AutomaticTransmission;</td></tr>
-<tr><td class="ln" select="none">7</td><td class="lc">    }</td></tr>
-<tr><td class="ln" select="none">8</td><td class="lc">    <span class="kw">variation</span> <span class="kw">part</span> infotainment : Infotainment {</td></tr>
-<tr><td class="ln" select="none">9</td><td class="lc">        <span class="kw">variant</span> <span class="kw">part</span> basic   : BasicInfotainment;</td></tr>
-<tr><td class="ln" select="none">10</td><td class="lc">        <span class="kw">variant</span> <span class="kw">part</span> premium : PremiumInfotainment;</td></tr>
-<tr><td class="ln" select="none">11</td><td class="lc">    }</td></tr>
-<tr><td class="ln" select="none">12</td><td class="lc">}</td></tr>
-<tr><td class="ln" select="none">13</td><td class="lc"></td></tr>
-<tr><td class="ln" select="none">14</td><td class="lc"><span class="cm">// Configuration: Sport Edition</span></td></tr>
-<tr><td class="ln" select="none">15</td><td class="lc"><span class="kw">part</span> <span class="kw">def</span> SportEdition <span class="kw">:&gt;</span> Vehicle {</td></tr>
-<tr><td class="ln" select="none">16</td><td class="lc">    <span class="cm">// Resolve transmission to manual</span></td></tr>
-<tr><td class="ln" select="none">17</td><td class="lc">    <span class="kw">part</span> transmission <span class="kw">redefines</span> Vehicle::transmission = transmission::manual;</td></tr>
-<tr><td class="ln" select="none">18</td><td class="lc">    <span class="cm">// Resolve infotainment to premium</span></td></tr>
-<tr><td class="ln" select="none">19</td><td class="lc">    <span class="kw">part</span> infotainment <span class="kw">redefines</span> Vehicle::infotainment = infotainment::premium;</td></tr>
-<tr><td class="ln" select="none">20</td><td class="lc">}</td></tr>
-<tr><td class="ln" select="none">21</td><td class="lc"></td></tr>
-<tr><td class="ln" select="none">22</td><td class="lc"><span class="cm">// Configuration: Economy Edition</span></td></tr>
-<tr><td class="ln" select="none">23</td><td class="lc"><span class="kw">part</span> <span class="kw">def</span> EconomyEdition <span class="kw">:&gt;</span> Vehicle {</td></tr>
-<tr><td class="ln" select="none">24</td><td class="lc">    <span class="kw">part</span> transmission <span class="kw">redefines</span> Vehicle::transmission = transmission::automatic;</td></tr>
-<tr><td class="ln" select="none">25</td><td class="lc">    <span class="kw">part</span> infotainment <span class="kw">redefines</span> Vehicle::infotainment = infotainment::basic;</td></tr>
-<tr><td class="ln" select="none">26</td><td class="lc">}</td></tr>
-</table></code></pre>
-
-<h3>部分配置</h3>
-<p>并非每个配置都必须解析全部变体点。<strong>部分配置</strong>只解析其中一部分，其余保持开放。这在为产品档次或区域变体建模时很有用 &#8212; 某些选择已经固定，另一些仍需灵活：</p>
-<pre class="lined"><code><table>
-<tr><td class="ln" select="none">1</td><td class="lc"><span class="cm">// Partial configuration: European variant (fixes transmission, leaves infotainment open)</span></td></tr>
-<tr><td class="ln" select="none">2</td><td class="lc"><span class="kw">part</span> <span class="kw">def</span> EuropeanVehicle <span class="kw">:&gt;</span> Vehicle {</td></tr>
-<tr><td class="ln" select="none">3</td><td class="lc">    <span class="kw">part</span> transmission <span class="kw">redefines</span> Vehicle::transmission = transmission::manual;</td></tr>
-<tr><td class="ln" select="none">4</td><td class="lc">    <span class="cm">// infotainment variation point remains unresolved</span></td></tr>
-<tr><td class="ln" select="none">5</td><td class="lc">}</td></tr>
-<tr><td class="ln" select="none">6</td><td class="lc"></td></tr>
-<tr><td class="ln" select="none">7</td><td class="lc"><span class="cm">// Full configuration: European Sport (resolves remaining variation)</span></td></tr>
-<tr><td class="ln" select="none">8</td><td class="lc"><span class="kw">part</span> <span class="kw">def</span> EuropeanSport <span class="kw">:&gt;</span> EuropeanVehicle {</td></tr>
-<tr><td class="ln" select="none">9</td><td class="lc">    <span class="kw">part</span> infotainment <span class="kw">redefines</span> Vehicle::infotainment = infotainment::premium;</td></tr>
-<tr><td class="ln" select="none">10</td><td class="lc">}</td></tr>
-</table></code></pre>
-
-<div class="callout tip"><div class="callout-label">提示</div><p>可以用部分配置搭建分层的配置体系：从基础产品出发，先做区域级或档次级的部分配置，再在叶节点做完全解析的配置。这与汽车主机厂在实践中管理产品线的方式一致。</p></div>
-
-<!-- ═══════════════════ Section 4 ═══════════════════ -->
-<span class="section-anchor" id="s4"></span><div class="section-header"><span class="section-num">4</span><h2>过滤与选择</h2></div>
-<p style="font-size:.8rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--orange);margin-bottom:.25rem">KerML 起源：<code>filter</code> &#8594; <code>FilterExpression</code>（作用于元数据的布尔表达式）</p>
-<p><strong>过滤表达式</strong>提供一种查询机制，可依据元数据条件从命名空间中挑选元素。与直接的变体绑定不同，过滤器可以跨包工作，并能同时选中多个元素。它与元数据注解配合使用时尤其强大。</p>
-
-<h3>基本过滤语法</h3>
-<p><code>filter</code> 表达式是施加于包内元素的布尔谓词。只有满足该谓词的元素才会出现在过滤后的视图中：</p>
-<pre class="lined"><code><table>
-<tr><td class="ln" select="none">1</td><td class="lc"><span class="cm">// Metadata for tagging elements</span></td></tr>
-<tr><td class="ln" select="none">2</td><td class="lc"><span class="kw">metadata</span> <span class="kw">def</span> Region {</td></tr>
-<tr><td class="ln" select="none">3</td><td class="lc">    <span class="kw">attribute</span> name : <span class="ty">ScalarValues</span>::<span class="ty">String</span>;</td></tr>
-<tr><td class="ln" select="none">4</td><td class="lc">}</td></tr>
-<tr><td class="ln" select="none">5</td><td class="lc"></td></tr>
-<tr><td class="ln" select="none">6</td><td class="lc"><span class="kw">metadata</span> <span class="kw">def</span> Tier {</td></tr>
-<tr><td class="ln" select="none">7</td><td class="lc">    <span class="kw">attribute</span> level : <span class="ty">ScalarValues</span>::<span class="ty">String</span>;</td></tr>
-<tr><td class="ln" select="none">8</td><td class="lc">}</td></tr>
-<tr><td class="ln" select="none">9</td><td class="lc"></td></tr>
-<tr><td class="ln" select="none">10</td><td class="lc"><span class="kw">package</span> AllFeatures {</td></tr>
-<tr><td class="ln" select="none">11</td><td class="lc">    <span class="kw">part</span> heatedSeats : HeatedSeats {</td></tr>
-<tr><td class="ln" select="none">12</td><td class="lc">        @Region { name = <span class="st">&quot;EU&quot;</span>; }</td></tr>
-<tr><td class="ln" select="none">13</td><td class="lc">        @Tier { level = <span class="st">&quot;premium&quot;</span>; }</td></tr>
-<tr><td class="ln" select="none">14</td><td class="lc">    }</td></tr>
-<tr><td class="ln" select="none">15</td><td class="lc">    <span class="kw">part</span> airCon : AirConditioning {</td></tr>
-<tr><td class="ln" select="none">16</td><td class="lc">        @Region { name = <span class="st">&quot;ALL&quot;</span>; }</td></tr>
-<tr><td class="ln" select="none">17</td><td class="lc">        @Tier { level = <span class="st">&quot;basic&quot;</span>; }</td></tr>
-<tr><td class="ln" select="none">18</td><td class="lc">    }</td></tr>
-<tr><td class="ln" select="none">19</td><td class="lc">    <span class="kw">part</span> sunroof : PanoramicSunroof {</td></tr>
-<tr><td class="ln" select="none">20</td><td class="lc">        @Region { name = <span class="st">&quot;US&quot;</span>; }</td></tr>
-<tr><td class="ln" select="none">21</td><td class="lc">        @Tier { level = <span class="st">&quot;premium&quot;</span>; }</td></tr>
-<tr><td class="ln" select="none">22</td><td class="lc">    }</td></tr>
-<tr><td class="ln" select="none">23</td><td class="lc">}</td></tr>
-</table></code></pre>
-
-<h3>应用过滤表达式</h3>
-<p>过滤表达式依据元数据从包中挑选元素。被过滤的包充当一个视图 &#8212; 它并不复制元素，而是给出一个受限的子集：</p>
-<pre class="lined"><code><table>
-<tr><td class="ln" select="none">1</td><td class="lc"><span class="cm">// Select only premium-tier features</span></td></tr>
-<tr><td class="ln" select="none">2</td><td class="lc"><span class="kw">package</span> PremiumFeatures {</td></tr>
-<tr><td class="ln" select="none">3</td><td class="lc">    <span class="kw">import</span> AllFeatures::**;</td></tr>
-<tr><td class="ln" select="none">4</td><td class="lc">    <span class="kw">filter</span> @Tier <span class="kw">and</span> Tier::level == <span class="st">&quot;premium&quot;</span>;</td></tr>
-<tr><td class="ln" select="none">5</td><td class="lc">}</td></tr>
-<tr><td class="ln" select="none">6</td><td class="lc"></td></tr>
-<tr><td class="ln" select="none">7</td><td class="lc"><span class="cm">// Select only EU-region features</span></td></tr>
-<tr><td class="ln" select="none">8</td><td class="lc"><span class="kw">package</span> EUFeatures {</td></tr>
-<tr><td class="ln" select="none">9</td><td class="lc">    <span class="kw">import</span> AllFeatures::**;</td></tr>
-<tr><td class="ln" select="none">10</td><td class="lc">    <span class="kw">filter</span> @Region <span class="kw">and</span> (Region::name == <span class="st">&quot;EU&quot;</span> <span class="kw">or</span> Region::name == <span class="st">&quot;ALL&quot;</span>);</td></tr>
-<tr><td class="ln" select="none">11</td><td class="lc">}</td></tr>
-</table></code></pre>
-
-<div class="callout note"><div class="callout-label">说明</div><p>过滤表达式作用于元数据注解。它们不会修改底层模型 &#8212; 只是产出一个仅含匹配元素的模型<em>视图</em>。这在概念上类似数据库查询：数据本身没变，只是结果集被收窄了。</p></div>
-
-<h3>把过滤器与变体结合使用</h3>
-<p>过滤器与变体点是互补机制。变体点定义的是<em>强制选择</em>（必须选一个）；过滤器定义的是<em>可选纳入</em>（满足条件才纳入）。设计良好的产品线两者兼用：</p>
-<ul>
-  <li><strong>变体点</strong>用于结构性备选（发动机类型、车身形式）</li>
-  <li><strong>过滤器</strong>用于功能包（舒适选装、区域合规功能）</li>
-</ul>
-
-<div class="callout pitfall"><div class="callout-label">常见误区</div><p>不要用过滤器替代变体点。过滤器是从既有集合中挑选，变体点则声明一次强制选择。如果每个产品都<em>必须</em>在若干备选中恰好取一个，请用 <code>variation</code>/<code>variant</code>；如果某项功能是依据元数据有条件地纳入，才用 <code>filter</code>。</p></div>
-
-<!-- ═══════════════════ Section 5 ═══════════════════ -->
-<span class="section-anchor" id="s5"></span><div class="section-header"><span class="section-num">5</span><h2>产品线建模</h2></div>
-<p style="font-size:.8rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--orange);margin-bottom:.25rem">KerML 起源：产品线 &#8594; 混合了变体与非变体内容的 Package</p>
-<p><strong>产品线</strong>是一族共享同一平台、但在具体功能上有所差异的产品。SysML v2 通过共享定义（平台）、变体点（可配置的部分）与配置（已解析的产品）三者的组合来支持产品线建模。</p>
-
-<h3>平台 + 变体策略</h3>
-<p>推荐的模式把模型分为三层：</p>
-<ol>
-  <li><strong>平台包</strong> &#8212; 共享定义、不变结构与公共约束</li>
-  <li><strong>可变性包</strong> &#8212; 变体点与变体定义</li>
-  <li><strong>配置包</strong> &#8212; 绑定了全部变体点的完整产品</li>
-</ol>
-<pre class="lined"><code><table>
-<tr><td class="ln" select="none">1</td><td class="lc"><span class="kw">package</span> Platform {</td></tr>
-<tr><td class="ln" select="none">2</td><td class="lc">    <span class="cm">// Shared across all products</span></td></tr>
-<tr><td class="ln" select="none">3</td><td class="lc">    <span class="kw">part</span> <span class="kw">def</span> Chassis { <span class="kw">attribute</span> wheelbase : ISQ::LengthValue; }</td></tr>
-<tr><td class="ln" select="none">4</td><td class="lc">    <span class="kw">part</span> <span class="kw">def</span> BrakeSystem { <span class="kw">part</span> frontBrakes : DiscBrake; <span class="kw">part</span> rearBrakes : DiscBrake; }</td></tr>
-<tr><td class="ln" select="none">5</td><td class="lc">    <span class="kw">part</span> <span class="kw">def</span> SteeringSystem { <span class="kw">attribute</span> ratio : <span class="ty">ScalarValues</span>::<span class="ty">Real</span>; }</td></tr>
-<tr><td class="ln" select="none">6</td><td class="lc">}</td></tr>
-<tr><td class="ln" select="none">7</td><td class="lc"></td></tr>
-<tr><td class="ln" select="none">8</td><td class="lc"><span class="kw">package</span> Variability {</td></tr>
-<tr><td class="ln" select="none">9</td><td class="lc">    <span class="kw">private</span> <span class="kw">import</span> Platform::*;</td></tr>
-<tr><td class="ln" select="none">10</td><td class="lc"></td></tr>
-<tr><td class="ln" select="none">11</td><td class="lc">    <span class="kw">part</span> <span class="kw">def</span> ProductVehicle {</td></tr>
-<tr><td class="ln" select="none">12</td><td class="lc">        <span class="kw">part</span> chassis  : Chassis;       <span class="cm">// from platform (invariant)</span></td></tr>
-<tr><td class="ln" select="none">13</td><td class="lc">        <span class="kw">part</span> brakes   : BrakeSystem;   <span class="cm">// from platform (invariant)</span></td></tr>
-<tr><td class="ln" select="none">14</td><td class="lc">        <span class="kw">part</span> steering : SteeringSystem; <span class="cm">// from platform (invariant)</span></td></tr>
-<tr><td class="ln" select="none">15</td><td class="lc"></td></tr>
-<tr><td class="ln" select="none">16</td><td class="lc">        <span class="cm">// Variable aspects</span></td></tr>
-<tr><td class="ln" select="none">17</td><td class="lc">        <span class="kw">variation</span> <span class="kw">part</span> body : BodyStyle {</td></tr>
-<tr><td class="ln" select="none">18</td><td class="lc">            <span class="kw">variant</span> <span class="kw">part</span> sedan : SedanBody;</td></tr>
-<tr><td class="ln" select="none">19</td><td class="lc">            <span class="kw">variant</span> <span class="kw">part</span> suv   : SUVBody;</td></tr>
-<tr><td class="ln" select="none">20</td><td class="lc">            <span class="kw">variant</span> <span class="kw">part</span> truck : TruckBody;</td></tr>
-<tr><td class="ln" select="none">21</td><td class="lc">        }</td></tr>
-<tr><td class="ln" select="none">22</td><td class="lc">        <span class="kw">variation</span> <span class="kw">part</span> powertrain : Powertrain {</td></tr>
-<tr><td class="ln" select="none">23</td><td class="lc">            <span class="kw">variant</span> <span class="kw">part</span> petrol   : PetrolPowertrain;</td></tr>
-<tr><td class="ln" select="none">24</td><td class="lc">            <span class="kw">variant</span> <span class="kw">part</span> diesel   : DieselPowertrain;</td></tr>
-<tr><td class="ln" select="none">25</td><td class="lc">            <span class="kw">variant</span> <span class="kw">part</span> electric : ElectricPowertrain;</td></tr>
-<tr><td class="ln" select="none">26</td><td class="lc">        }</td></tr>
-<tr><td class="ln" select="none">27</td><td class="lc">    }</td></tr>
-<tr><td class="ln" select="none">28</td><td class="lc">}</td></tr>
-<tr><td class="ln" select="none">29</td><td class="lc"></td></tr>
-<tr><td class="ln" select="none">30</td><td class="lc"><span class="kw">package</span> Configurations {</td></tr>
-<tr><td class="ln" select="none">31</td><td class="lc">    <span class="kw">private</span> <span class="kw">import</span> Variability::*;</td></tr>
-<tr><td class="ln" select="none">32</td><td class="lc"></td></tr>
-<tr><td class="ln" select="none">33</td><td class="lc">    <span class="kw">part</span> <span class="kw">def</span> SedanPetrol <span class="kw">:&gt;</span> ProductVehicle {</td></tr>
-<tr><td class="ln" select="none">34</td><td class="lc">        <span class="kw">part</span> body <span class="kw">redefines</span> ProductVehicle::body = body::sedan;</td></tr>
-<tr><td class="ln" select="none">35</td><td class="lc">        <span class="kw">part</span> powertrain <span class="kw">redefines</span> ProductVehicle::powertrain = powertrain::petrol;</td></tr>
-<tr><td class="ln" select="none">36</td><td class="lc">    }</td></tr>
-<tr><td class="ln" select="none">37</td><td class="lc"></td></tr>
-<tr><td class="ln" select="none">38</td><td class="lc">    <span class="kw">part</span> <span class="kw">def</span> SUVElectric <span class="kw">:&gt;</span> ProductVehicle {</td></tr>
-<tr><td class="ln" select="none">39</td><td class="lc">        <span class="kw">part</span> body <span class="kw">redefines</span> ProductVehicle::body = body::suv;</td></tr>
-<tr><td class="ln" select="none">40</td><td class="lc">        <span class="kw">part</span> powertrain <span class="kw">redefines</span> ProductVehicle::powertrain = powertrain::electric;</td></tr>
-<tr><td class="ln" select="none">41</td><td class="lc">    }</td></tr>
-<tr><td class="ln" select="none">42</td><td class="lc">}</td></tr>
-</table></code></pre>
-
-<h3>约束在变体间的传播</h3>
-<p>定义在平台或基础产品上的约束适用于全部配置；变体特有的约束则可以加在变体层级上：</p>
-<pre class="lined"><code><table>
-<tr><td class="ln" select="none">1</td><td class="lc"><span class="kw">part</span> <span class="kw">def</span> ProductVehicle {</td></tr>
-<tr><td class="ln" select="none">2</td><td class="lc">    <span class="cm">// Platform constraint: applies to ALL configurations</span></td></tr>
-<tr><td class="ln" select="none">3</td><td class="lc">    <span class="kw">assert</span> <span class="kw">constraint</span> maxWeight {</td></tr>
-<tr><td class="ln" select="none">4</td><td class="lc">        chassis.totalMass &lt;= <span class="nu">2500</span>[kg]</td></tr>
-<tr><td class="ln" select="none">5</td><td class="lc">    }</td></tr>
-<tr><td class="ln" select="none">6</td><td class="lc"></td></tr>
-<tr><td class="ln" select="none">7</td><td class="lc">    <span class="kw">variation</span> <span class="kw">part</span> body : BodyStyle {</td></tr>
-<tr><td class="ln" select="none">8</td><td class="lc">        <span class="kw">variant</span> <span class="kw">part</span> truck : TruckBody {</td></tr>
-<tr><td class="ln" select="none">9</td><td class="lc">            <span class="cm">// Variant-specific constraint: only applies when truck is selected</span></td></tr>
-<tr><td class="ln" select="none">10</td><td class="lc">            <span class="kw">assert</span> <span class="kw">constraint</span> towingCapacity {</td></tr>
-<tr><td class="ln" select="none">11</td><td class="lc">                payloadCapacity &gt;= <span class="nu">1000</span>[kg]</td></tr>
-<tr><td class="ln" select="none">12</td><td class="lc">            }</td></tr>
-<tr><td class="ln" select="none">13</td><td class="lc">        }</td></tr>
-<tr><td class="ln" select="none">14</td><td class="lc">    }</td></tr>
-<tr><td class="ln" select="none">15</td><td class="lc">}</td></tr>
-</table></code></pre>
-
-<div class="callout tip"><div class="callout-label">提示</div><p>三层模式（平台、可变性、配置）具有良好的可扩展性：平台包可由平台工程团队维护，可变性包由产品管理负责，配置包则由各产品团队负责。每一层从下一层导入内容。</p></div>
-
-<!-- ═══════════════════ Section 6 ═══════════════════ -->
-<span class="section-anchor" id="s6"></span><div class="section-header"><span class="section-num">6</span><h2>完整示例</h2></div>
-<p>下面的模型整合了本模块的全部概念：一条车辆产品线，包含轿车、SUV 与皮卡三种变体，共享同一平台，各自具备动力总成与功能级的可变性，并配有元数据驱动的过滤和完整解析的配置。</p>
-<pre class="lined"><code><table>
-<tr><td class="ln" select="none">1</td><td class="lc"><span class="kw">package</span> VehicleProductLine {</td></tr>
-<tr><td class="ln" select="none">2</td><td class="lc">    <span class="kw">private</span> <span class="kw">import</span> ISQ::*;</td></tr>
-<tr><td class="ln" select="none">3</td><td class="lc">    <span class="kw">private</span> <span class="kw">import</span> SI::*;</td></tr>
-<tr><td class="ln" select="none">4</td><td class="lc">    <span class="kw">private</span> <span class="kw">import</span> <span class="ty">ScalarValues</span>::*;</td></tr>
-<tr><td class="ln" select="none">5</td><td class="lc"></td></tr>
-<tr><td class="ln" select="none">6</td><td class="lc">    <span class="cm">// ── Metadata for filtering ──────────────────────────────</span></td></tr>
-<tr><td class="ln" select="none">7</td><td class="lc">    <span class="kw">metadata</span> <span class="kw">def</span> MarketRegion {</td></tr>
-<tr><td class="ln" select="none">8</td><td class="lc">        <span class="kw">attribute</span> region : <span class="ty">String</span>;</td></tr>
-<tr><td class="ln" select="none">9</td><td class="lc">    }</td></tr>
-<tr><td class="ln" select="none">10</td><td class="lc">    <span class="kw">metadata</span> <span class="kw">def</span> FeatureTier {</td></tr>
-<tr><td class="ln" select="none">11</td><td class="lc">        <span class="kw">attribute</span> tier : <span class="ty">String</span>;</td></tr>
-<tr><td class="ln" select="none">12</td><td class="lc">    }</td></tr>
-<tr><td class="ln" select="none">13</td><td class="lc"></td></tr>
-<tr><td class="ln" select="none">14</td><td class="lc">    <span class="cm">// ── Shared platform ─────────────────────────────────────</span></td></tr>
-<tr><td class="ln" select="none">15</td><td class="lc">    <span class="kw">part</span> <span class="kw">def</span> Chassis {</td></tr>
-<tr><td class="ln" select="none">16</td><td class="lc">        <span class="kw">attribute</span> wheelbase : LengthValue;</td></tr>
-<tr><td class="ln" select="none">17</td><td class="lc">        <span class="kw">attribute</span> curbWeight : MassValue;</td></tr>
-<tr><td class="ln" select="none">18</td><td class="lc">    }</td></tr>
-<tr><td class="ln" select="none">19</td><td class="lc">    <span class="kw">part</span> <span class="kw">def</span> BrakeSystem {</td></tr>
-<tr><td class="ln" select="none">20</td><td class="lc">        <span class="kw">part</span> frontBrakes : DiscBrake;</td></tr>
-<tr><td class="ln" select="none">21</td><td class="lc">        <span class="kw">part</span> rearBrakes  : DiscBrake;</td></tr>
-<tr><td class="ln" select="none">22</td><td class="lc">        <span class="kw">part</span> abs : ABSController;</td></tr>
-<tr><td class="ln" select="none">23</td><td class="lc">    }</td></tr>
-<tr><td class="ln" select="none">24</td><td class="lc">    <span class="kw">part</span> <span class="kw">def</span> SteeringSystem {</td></tr>
-<tr><td class="ln" select="none">25</td><td class="lc">        <span class="kw">attribute</span> steeringRatio : <span class="ty">Real</span>;</td></tr>
-<tr><td class="ln" select="none">26</td><td class="lc">    }</td></tr>
-<tr><td class="ln" select="none">27</td><td class="lc"></td></tr>
-<tr><td class="ln" select="none">28</td><td class="lc">    <span class="cm">// ── Body style variants ──────────────────────────────────</span></td></tr>
-<tr><td class="ln" select="none">29</td><td class="lc">    <span class="kw">part</span> <span class="kw">def</span> BodyStyle;</td></tr>
-<tr><td class="ln" select="none">30</td><td class="lc">    <span class="kw">part</span> <span class="kw">def</span> SedanBody <span class="kw">:&gt;</span> BodyStyle {</td></tr>
-<tr><td class="ln" select="none">31</td><td class="lc">        <span class="kw">attribute</span> doorCount   : <span class="ty">Integer</span> = <span class="nu">4</span>;</td></tr>
-<tr><td class="ln" select="none">32</td><td class="lc">        <span class="kw">attribute</span> trunkVolume : VolumeValue;</td></tr>
-<tr><td class="ln" select="none">33</td><td class="lc">    }</td></tr>
-<tr><td class="ln" select="none">34</td><td class="lc">    <span class="kw">part</span> <span class="kw">def</span> SUVBody <span class="kw">:&gt;</span> BodyStyle {</td></tr>
-<tr><td class="ln" select="none">35</td><td class="lc">        <span class="kw">attribute</span> doorCount     : <span class="ty">Integer</span> = <span class="nu">5</span>;</td></tr>
-<tr><td class="ln" select="none">36</td><td class="lc">        <span class="kw">attribute</span> groundClearance : LengthValue;</td></tr>
-<tr><td class="ln" select="none">37</td><td class="lc">        <span class="kw">attribute</span> roofRails     : <span class="ty">Boolean</span> = <span class="ct">true</span>;</td></tr>
-<tr><td class="ln" select="none">38</td><td class="lc">    }</td></tr>
-<tr><td class="ln" select="none">39</td><td class="lc">    <span class="kw">part</span> <span class="kw">def</span> TruckBody <span class="kw">:&gt;</span> BodyStyle {</td></tr>
-<tr><td class="ln" select="none">40</td><td class="lc">        <span class="kw">attribute</span> doorCount      : <span class="ty">Integer</span> = <span class="nu">4</span>;</td></tr>
-<tr><td class="ln" select="none">41</td><td class="lc">        <span class="kw">attribute</span> bedLength      : LengthValue;</td></tr>
-<tr><td class="ln" select="none">42</td><td class="lc">        <span class="kw">attribute</span> payloadCapacity : MassValue;</td></tr>
-<tr><td class="ln" select="none">43</td><td class="lc">    }</td></tr>
-<tr><td class="ln" select="none">44</td><td class="lc"></td></tr>
-<tr><td class="ln" select="none">45</td><td class="lc">    <span class="cm">// ── Powertrain variants ──────────────────────────────────</span></td></tr>
-<tr><td class="ln" select="none">46</td><td class="lc">    <span class="kw">part</span> <span class="kw">def</span> Powertrain;</td></tr>
-<tr><td class="ln" select="none">47</td><td class="lc">    <span class="kw">part</span> <span class="kw">def</span> PetrolPowertrain <span class="kw">:&gt;</span> Powertrain {</td></tr>
-<tr><td class="ln" select="none">48</td><td class="lc">        <span class="kw">attribute</span> displacement : VolumeValue;</td></tr>
-<tr><td class="ln" select="none">49</td><td class="lc">        <span class="kw">attribute</span> cylinders    : <span class="ty">Integer</span>;</td></tr>
-<tr><td class="ln" select="none">50</td><td class="lc">        <span class="kw">attribute</span> maxPower     : PowerValue;</td></tr>
-<tr><td class="ln" select="none">51</td><td class="lc">    }</td></tr>
-<tr><td class="ln" select="none">52</td><td class="lc">    <span class="kw">part</span> <span class="kw">def</span> DieselPowertrain <span class="kw">:&gt;</span> Powertrain {</td></tr>
-<tr><td class="ln" select="none">53</td><td class="lc">        <span class="kw">attribute</span> displacement : VolumeValue;</td></tr>
-<tr><td class="ln" select="none">54</td><td class="lc">        <span class="kw">attribute</span> maxTorque    : ForceValue;</td></tr>
-<tr><td class="ln" select="none">55</td><td class="lc">    }</td></tr>
-<tr><td class="ln" select="none">56</td><td class="lc">    <span class="kw">part</span> <span class="kw">def</span> ElectricPowertrain <span class="kw">:&gt;</span> Powertrain {</td></tr>
-<tr><td class="ln" select="none">57</td><td class="lc">        <span class="kw">attribute</span> batteryCapacity : EnergyValue;</td></tr>
-<tr><td class="ln" select="none">58</td><td class="lc">        <span class="kw">attribute</span> range           : LengthValue;</td></tr>
-<tr><td class="ln" select="none">59</td><td class="lc">        <span class="kw">attribute</span> chargePower     : PowerValue;</td></tr>
-<tr><td class="ln" select="none">60</td><td class="lc">    }</td></tr>
-<tr><td class="ln" select="none">61</td><td class="lc"></td></tr>
-<tr><td class="ln" select="none">62</td><td class="lc">    <span class="cm">// ── Optional feature packages (metadata-tagged) ─────────</span></td></tr>
-<tr><td class="ln" select="none">63</td><td class="lc">    <span class="kw">package</span> FeatureCatalog {</td></tr>
-<tr><td class="ln" select="none">64</td><td class="lc">        <span class="kw">part</span> heatedSeats : HeatedSeats {</td></tr>
-<tr><td class="ln" select="none">65</td><td class="lc">            @MarketRegion { region = <span class="st">&quot;ALL&quot;</span>; }</td></tr>
-<tr><td class="ln" select="none">66</td><td class="lc">            @FeatureTier { tier = <span class="st">&quot;premium&quot;</span>; }</td></tr>
-<tr><td class="ln" select="none">67</td><td class="lc">        }</td></tr>
-<tr><td class="ln" select="none">68</td><td class="lc">        <span class="kw">part</span> adaptiveCruise : AdaptiveCruiseControl {</td></tr>
-<tr><td class="ln" select="none">69</td><td class="lc">            @MarketRegion { region = <span class="st">&quot;ALL&quot;</span>; }</td></tr>
-<tr><td class="ln" select="none">70</td><td class="lc">            @FeatureTier { tier = <span class="st">&quot;premium&quot;</span>; }</td></tr>
-<tr><td class="ln" select="none">71</td><td class="lc">        }</td></tr>
-<tr><td class="ln" select="none">72</td><td class="lc">        <span class="kw">part</span> towHitch : TowHitch {</td></tr>
-<tr><td class="ln" select="none">73</td><td class="lc">            @MarketRegion { region = <span class="st">&quot;US&quot;</span>; }</td></tr>
-<tr><td class="ln" select="none">74</td><td class="lc">            @FeatureTier { tier = <span class="st">&quot;basic&quot;</span>; }</td></tr>
-<tr><td class="ln" select="none">75</td><td class="lc">        }</td></tr>
-<tr><td class="ln" select="none">76</td><td class="lc">        <span class="kw">part</span> headlightWashers : HeadlightWashers {</td></tr>
-<tr><td class="ln" select="none">77</td><td class="lc">            @MarketRegion { region = <span class="st">&quot;EU&quot;</span>; }</td></tr>
-<tr><td class="ln" select="none">78</td><td class="lc">            @FeatureTier { tier = <span class="st">&quot;basic&quot;</span>; }</td></tr>
-<tr><td class="ln" select="none">79</td><td class="lc">        }</td></tr>
-<tr><td class="ln" select="none">80</td><td class="lc">    }</td></tr>
-<tr><td class="ln" select="none">81</td><td class="lc"></td></tr>
-<tr><td class="ln" select="none">82</td><td class="lc">    <span class="cm">// ── Base product with variation points ───────────────────</span></td></tr>
-<tr><td class="ln" select="none">83</td><td class="lc">    <span class="kw">part</span> <span class="kw">def</span> Vehicle {</td></tr>
-<tr><td class="ln" select="none">84</td><td class="lc">        <span class="cm">// Platform (invariant across all configurations)</span></td></tr>
-<tr><td class="ln" select="none">85</td><td class="lc">        <span class="kw">part</span> chassis  : Chassis;</td></tr>
-<tr><td class="ln" select="none">86</td><td class="lc">        <span class="kw">part</span> brakes   : BrakeSystem;</td></tr>
-<tr><td class="ln" select="none">87</td><td class="lc">        <span class="kw">part</span> steering : SteeringSystem;</td></tr>
-<tr><td class="ln" select="none">88</td><td class="lc"></td></tr>
-<tr><td class="ln" select="none">89</td><td class="lc">        <span class="cm">// Variation point 1: body style</span></td></tr>
-<tr><td class="ln" select="none">90</td><td class="lc">        <span class="kw">variation</span> <span class="kw">part</span> body : BodyStyle {</td></tr>
-<tr><td class="ln" select="none">91</td><td class="lc">            <span class="kw">variant</span> <span class="kw">part</span> sedan : SedanBody;</td></tr>
-<tr><td class="ln" select="none">92</td><td class="lc">            <span class="kw">variant</span> <span class="kw">part</span> suv   : SUVBody;</td></tr>
-<tr><td class="ln" select="none">93</td><td class="lc">            <span class="kw">variant</span> <span class="kw">part</span> truck : TruckBody;</td></tr>
-<tr><td class="ln" select="none">94</td><td class="lc">        }</td></tr>
-<tr><td class="ln" select="none">95</td><td class="lc"></td></tr>
-<tr><td class="ln" select="none">96</td><td class="lc">        <span class="cm">// Variation point 2: powertrain</span></td></tr>
-<tr><td class="ln" select="none">97</td><td class="lc">        <span class="kw">variation</span> <span class="kw">part</span> powertrain : Powertrain {</td></tr>
-<tr><td class="ln" select="none">98</td><td class="lc">            <span class="kw">variant</span> <span class="kw">part</span> petrol   : PetrolPowertrain;</td></tr>
-<tr><td class="ln" select="none">99</td><td class="lc">            <span class="kw">variant</span> <span class="kw">part</span> diesel   : DieselPowertrain;</td></tr>
-<tr><td class="ln" select="none">100</td><td class="lc">            <span class="kw">variant</span> <span class="kw">part</span> electric : ElectricPowertrain;</td></tr>
-<tr><td class="ln" select="none">101</td><td class="lc">        }</td></tr>
-<tr><td class="ln" select="none">102</td><td class="lc"></td></tr>
-<tr><td class="ln" select="none">103</td><td class="lc">        <span class="cm">// Platform constraint: all variants must satisfy</span></td></tr>
-<tr><td class="ln" select="none">104</td><td class="lc">        <span class="kw">assert</span> <span class="kw">constraint</span> maxGrossWeight {</td></tr>
-<tr><td class="ln" select="none">105</td><td class="lc">            chassis.curbWeight &lt;= <span class="nu">3000</span>[kg]</td></tr>
-<tr><td class="ln" select="none">106</td><td class="lc">        }</td></tr>
-<tr><td class="ln" select="none">107</td><td class="lc">    }</td></tr>
-<tr><td class="ln" select="none">108</td><td class="lc"></td></tr>
-<tr><td class="ln" select="none">109</td><td class="lc">    <span class="cm">// ── Filtered feature views ───────────────────────────────</span></td></tr>
-<tr><td class="ln" select="none">110</td><td class="lc">    <span class="kw">package</span> PremiumFeatures {</td></tr>
-<tr><td class="ln" select="none">111</td><td class="lc">        <span class="kw">import</span> FeatureCatalog::**;</td></tr>
-<tr><td class="ln" select="none">112</td><td class="lc">        <span class="kw">filter</span> @FeatureTier <span class="kw">and</span> FeatureTier::tier == <span class="st">&quot;premium&quot;</span>;</td></tr>
-<tr><td class="ln" select="none">113</td><td class="lc">    }</td></tr>
-<tr><td class="ln" select="none">114</td><td class="lc">    <span class="kw">package</span> USFeatures {</td></tr>
-<tr><td class="ln" select="none">115</td><td class="lc">        <span class="kw">import</span> FeatureCatalog::**;</td></tr>
-<tr><td class="ln" select="none">116</td><td class="lc">        <span class="kw">filter</span> @MarketRegion <span class="kw">and</span> (MarketRegion::region == <span class="st">&quot;US&quot;</span></td></tr>
-<tr><td class="ln" select="none">117</td><td class="lc">                                <span class="kw">or</span> MarketRegion::region == <span class="st">&quot;ALL&quot;</span>);</td></tr>
-<tr><td class="ln" select="none">118</td><td class="lc">    }</td></tr>
-<tr><td class="ln" select="none">119</td><td class="lc">    <span class="kw">package</span> EUFeatures {</td></tr>
-<tr><td class="ln" select="none">120</td><td class="lc">        <span class="kw">import</span> FeatureCatalog::**;</td></tr>
-<tr><td class="ln" select="none">121</td><td class="lc">        <span class="kw">filter</span> @MarketRegion <span class="kw">and</span> (MarketRegion::region == <span class="st">&quot;EU&quot;</span></td></tr>
-<tr><td class="ln" select="none">122</td><td class="lc">                                <span class="kw">or</span> MarketRegion::region == <span class="st">&quot;ALL&quot;</span>);</td></tr>
-<tr><td class="ln" select="none">123</td><td class="lc">    }</td></tr>
-<tr><td class="ln" select="none">124</td><td class="lc"></td></tr>
-<tr><td class="ln" select="none">125</td><td class="lc">    <span class="cm">// ── Fully resolved configurations ────────────────────────</span></td></tr>
-<tr><td class="ln" select="none">126</td><td class="lc">    <span class="kw">part</span> <span class="kw">def</span> SedanPetrolUS <span class="kw">:&gt;</span> Vehicle {</td></tr>
-<tr><td class="ln" select="none">127</td><td class="lc">        <span class="kw">part</span> body <span class="kw">redefines</span> Vehicle::body = body::sedan;</td></tr>
-<tr><td class="ln" select="none">128</td><td class="lc">        <span class="kw">part</span> powertrain <span class="kw">redefines</span> Vehicle::powertrain = powertrain::petrol;</td></tr>
-<tr><td class="ln" select="none">129</td><td class="lc">        <span class="cm">// Include US-market features from the filtered view</span></td></tr>
-<tr><td class="ln" select="none">130</td><td class="lc">    }</td></tr>
-<tr><td class="ln" select="none">131</td><td class="lc"></td></tr>
-<tr><td class="ln" select="none">132</td><td class="lc">    <span class="kw">part</span> <span class="kw">def</span> SUVElectricEU <span class="kw">:&gt;</span> Vehicle {</td></tr>
-<tr><td class="ln" select="none">133</td><td class="lc">        <span class="kw">part</span> body <span class="kw">redefines</span> Vehicle::body = body::suv;</td></tr>
-<tr><td class="ln" select="none">134</td><td class="lc">        <span class="kw">part</span> powertrain <span class="kw">redefines</span> Vehicle::powertrain = powertrain::electric;</td></tr>
-<tr><td class="ln" select="none">135</td><td class="lc">        <span class="cm">// Include EU-market features from the filtered view</span></td></tr>
-<tr><td class="ln" select="none">136</td><td class="lc">    }</td></tr>
-<tr><td class="ln" select="none">137</td><td class="lc"></td></tr>
-<tr><td class="ln" select="none">138</td><td class="lc">    <span class="kw">part</span> <span class="kw">def</span> TruckDieselUS <span class="kw">:&gt;</span> Vehicle {</td></tr>
-<tr><td class="ln" select="none">139</td><td class="lc">        <span class="kw">part</span> body <span class="kw">redefines</span> Vehicle::body = body::truck;</td></tr>
-<tr><td class="ln" select="none">140</td><td class="lc">        <span class="kw">part</span> powertrain <span class="kw">redefines</span> Vehicle::powertrain = powertrain::diesel;</td></tr>
-<tr><td class="ln" select="none">141</td><td class="lc"></td></tr>
-<tr><td class="ln" select="none">142</td><td class="lc">        <span class="cm">// Truck-specific constraint override</span></td></tr>
-<tr><td class="ln" select="none">143</td><td class="lc">        <span class="kw">assert</span> <span class="kw">constraint</span> towRating {</td></tr>
-<tr><td class="ln" select="none">144</td><td class="lc">            body.payloadCapacity &gt;= <span class="nu">1500</span>[kg]</td></tr>
-<tr><td class="ln" select="none">145</td><td class="lc">        }</td></tr>
-<tr><td class="ln" select="none">146</td><td class="lc">    }</td></tr>
-<tr><td class="ln" select="none">147</td><td class="lc">}</td></tr>
-</table></code></pre>
-<p>该模型演示了：<strong>共享平台</strong>（底盘、制动、转向）、两个各含三个变体的<strong>变体点</strong>（车身形式、动力总成）、带市场区域与档次过滤表达式的<strong>元数据标记选装功能</strong>、适用于全部配置的<strong>平台级约束</strong>、<strong>变体特有约束</strong>（皮卡拖挂能力），以及面向不同细分市场的三个<strong>完整解析配置</strong>。</p>
-
-<!-- ═══════════════════ Section 7 ═══════════════════ -->
-<span class="section-anchor" id="s7"></span><div class="section-header"><span class="section-num">7</span><h2>模块总结</h2></div>
-
-<table><thead><tr><th>SysML v2 概念</th><th>KerML 起源</th><th>关键规则</th></tr></thead><tbody>
-<tr><td><code>variation</code>（作用于使用）</td><td><code>isVariation = true</code> 的 Usage</td><td>把某个特征标记为变体点；必须解析为恰好一个变体</td></tr>
-<tr><td><code>variant</code></td><td><code>VariantMembership</code></td><td>在变体点内声明一个允许的备选项</td></tr>
-<tr><td><code>variation part def</code></td><td><code>isVariation = true</code> 的 <code>PartDefinition</code></td><td>定义本身即是变体；其每次使用都继承变体语义</td></tr>
-<tr><td>配置绑定</td><td><code>BindingConnector</code></td><td>通过 <code>redefines</code> 把变体使用解析到某个具体变体</td></tr>
-<tr><td>部分配置</td><td>仍有部分变体未解析的特化</td><td>固定一部分选择，其余留待进一步特化</td></tr>
-<tr><td><code>filter</code> 表达式</td><td><code>FilterExpression</code></td><td>依据元数据条件从命名空间中挑选元素；产出一个视图</td></tr>
-<tr><td>产品线包</td><td>内容混合的 Package</td><td>三层模式：平台 + 可变性 + 配置</td></tr>
-<tr><td>元数据标记</td><td>元数据注解</td><td>为元素标注区域、档次等筛选条件，供过滤使用</td></tr>
-</tbody><caption style="caption-side:bottom;font-size:.8rem;color:var(--muted);padding:.5rem;text-align:center">表 &#8212; 模块 8 的概念及其 KerML 起源</caption></table>
-
-<div class="next-box"><div class="next-label">下一模块</div><p><a href="SysMLv2_Module9_Verification_ZH.html" style="color:var(--blue);text-decoration:none;font-weight:600;">模块 9 &#8212; 验证与确认</a> &#8212; 如何定义验证用例、把它们绑定到需求、为验证方法建模，并把 V&amp;V 融入系统工程生命周期。</p></div>
-  </main>
+    part def Cabinet {
+        variation part reader : Reader[1] {
+            variant part contact : ContactReader;
+            variant part optical : OpticalReader;
+        }
+        variation part screen : Screen[1] {
+            variant part compact : CompactScreen;
+            variant part large : LargeScreen;
+        }
+    }
+}</code></pre>
+</figure>
+<form class="lab" id="lab" data-lab="family" hidden>
+<p>在额外的兼容性规则下分别试选四种组合。</p>
+<label>读卡器<select name="choice"><option value="contact">接触式</option><option value="optical">光学</option></select></label><label>屏幕<select name="screen"><option value="compact">小屏</option><option value="large">大屏</option></select></label>
+<div class="chart"></div>
+<p role="status" aria-atomic="true"></p>
+<button type="reset">重置实验</button>
+<small>实验只检查上述规则，不会改动 SysML 文件。</small>
+</form>
+<div class="problem">
+  <p><b>8.1</b>列出应用兼容性规则前的所有组合。</p>
+  <details><summary>参考解答</summary>
+    <p>笛卡尔积包含四个元素。接触式读卡器可配小屏或大屏。光学读卡器起初也可配这两种屏幕。</p>
+  </details>
 </div>
-<script>
-const pb=document.getElementById('progress-bar');
-window.addEventListener('scroll',()=>{const h=document.documentElement;pb.style.width=(h.scrollTop/(h.scrollHeight-h.clientHeight)*100)+'%';});
-const links=[...document.querySelectorAll('#sidebar nav a')];
-const sections=[...document.querySelectorAll('.section-anchor')];
-function activateNav(){let cur='';sections.forEach(s=>{if(window.scrollY>=s.offsetTop-100)cur=s.id;});links.forEach(l=>{l.classList.toggle('active',l.getAttribute('href')==='#'+cur);});}
-window.addEventListener('scroll',activateNav,{passive:true});activateNav();
-</script>
-<footer style="margin-top:3rem;padding:1.5rem;text-align:center;font-size:0.85rem;color:#94a3b8;border-top:1px solid #e2e8f0">
-  <p>&copy; Ran Wei &middot; 授权协议 <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener" style="color:#38bdf8;text-decoration:none">CC BY 4.0</a></p>
-</footer>
-</body></html>
+<div class="problem">
+  <p><b>8.2</b>规则排除了哪个组合？选大屏是否意味着必须用光学读卡器？</p>
+  <details><summary>参考解答</summary>
+    <p>排除光学读卡器配小屏的组合，还剩三种。接触式读卡器配大屏是逆命题的反例。只有在选用光学读卡器时，这条蕴含关系才限制屏幕。</p>
+  </details>
+</div>
+<div class="problem">
+  <p><b>8.3</b>两个站点都选了光学读卡器配大屏。只记录选项名称就能复现它们的具体版本吗？</p>
+  <details><summary>参考解答</summary>
+    <p>部件换版后仍可能沿用选项名。应一并保存产品族版本、兼容性规则版本、选项和解析得到的部件版本。复用证据前还要核对实际安装的部件标识。</p>
+  </details>
+</div>
+</section>
+<span class="section-anchor" id="quiz"></span>
+<form class="quiz" data-key="C" aria-labelledby="quiz-title">
+<h2 id="quiz-title">自测</h2>
+<fieldset><legend>增加哪条规则能把三种允许的组合减少到两种？</legend>
+<label><input type="radio" name="answer" value="A"><span>A. 光学读卡器必须配大屏。</span></label>
+<label><input type="radio" name="answer" value="B"><span>B. 小屏必须配接触式读卡器。</span></label>
+<label><input type="radio" name="answer" value="C"><span>C. 大屏必须配光学读卡器。</span></label>
+</fieldset>
+<div class="actions" hidden><button type="submit">检查答案</button><button type="reset">重新作答</button></div>
+<div role="status"></div>
+<details><summary>查看解析</summary><p><b>C.</b> 第一项重复原规则，在本例的二选一条件下第二项可由原规则推出。第三项会排除接触式读卡器配大屏。</p></details>
+</form>
+<nav class="pager" aria-label="继续学习">
+  <a rel="prev" href="SysMLv2_Module7_Analysis_ZH.html">← 分析与权衡</a>
+  <a rel="next" href="SysMLv2_Module9_Verification_ZH.html">验证与确认 →</a>
+</nav>
+</main>
+</div>
+<footer class="series-footer">© Ran Wei · 采用 <a href="https://creativecommons.org/licenses/by/4.0/deed.zh-hans">CC BY 4.0</a> 许可</footer>
+</body>
+</html>
