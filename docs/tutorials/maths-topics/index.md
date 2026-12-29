@@ -31,9 +31,11 @@ Select a module number to open the lesson. If you’re unsure where to start, tr
 | [Measure Theory](../measure-theory/index.html) | <span data-alias="测度论">Measure Theory</span> |
 | [Functional Analysis](../functional-analysis/index.html) | <span data-alias="泛函分析">Functional Analysis</span> |
 | [Fourier Analysis](../fourier-analysis/index.html) | <span data-alias="傅里叶分析">Fourier Analysis</span> |
+| [Calculus of Variations](../calculus-of-variations/index.html) | <span data-alias="变分法">Variations</span> |
 | [Linear Algebra](../linear-algebra/index.html) | <span data-alias="线性代数">Linear Algebra</span> |
 | [Abstract Algebra](../abstract-algebra/index.html) | <span data-alias="抽象代数">Abstract Algebra</span> |
 | [Field Extensions and Galois Theory](../galois-theory/index.html) | <span data-alias="域扩张与伽罗瓦理论">Galois Theory</span> |
+| [Algebraic Geometry](../algebraic-geometry/index.html) | <span data-alias="代数几何">Algebraic Geometry</span> |
 | [Geometry and Topology](../geometry-topology/index.html) | <span data-alias="几何与拓扑">Geometry and Topology</span> |
 | [Differential Geometry](../differential-geometry/index.html) | <span data-alias="微分几何">Differential Geometry</span> |
 | [Algebraic Topology](../algebraic-topology/index.html) | <span data-alias="代数拓扑">Algebraic Topology</span> |
@@ -42,6 +44,7 @@ Select a module number to open the lesson. If you’re unsure where to start, tr
 | [Probability and Mathematical Statistics](../probability-statistics/index.html) | <span data-alias="概率论与数理统计">Probability and Statistics</span> |
 | [Measure-Theoretic Probability](../measure-probability/index.html) | <span data-alias="测度概率论">Probability Theory</span> |
 | [Stochastic Processes](../stochastic-processes/index.html) | <span data-alias="随机过程">Stochastic Processes</span> |
+| [Statistical Inference](../statistical-inference/index.html) | <span data-alias="统计推断">Inference</span> |
 | [Time Series](../time-series/index.html) | <span data-alias="时间序列">Time Series</span> |
 | [Maths for AI and LLMs](../ai-maths/index.html) | <span data-alias="AI 与大语言模型的数学基础">Maths for AI</span> |
 | [Mathematical Modelling](../mathematical-modelling/index.html) | <span data-alias="数学建模">Modelling</span> |
@@ -329,6 +332,23 @@ Select a module number to open the lesson. If you’re unsure where to start, tr
 
 </section>
 
+<section class="rw-topic-group" data-alias="变分法" markdown="1">
+
+## Calculus of variations
+
+| Topic | Where it is taught |
+|---|---|
+| <span data-alias="泛函与一阶变分">Functionals and first variations</span> | Variations [1](../calculus-of-variations/module_01_EN.html) |
+| <span data-alias="欧拉–拉格朗日方程">Euler–Lagrange equations</span> | Variations [2](../calculus-of-variations/module_02_EN.html) |
+| <span data-alias="自由端点与自然边界条件">Free endpoints and natural conditions</span> | Variations [3](../calculus-of-variations/module_03_EN.html) |
+| <span data-alias="约束与乘子">Constraints and multipliers</span> | Variations [4](../calculus-of-variations/module_04_EN.html) |
+| <span data-alias="二阶变分与凸性">Second variations and convexity</span> | Variations [5](../calculus-of-variations/module_05_EN.html) |
+| <span data-alias="直接法与解的存在性">Existence by the direct method</span> | Variations [6](../calculus-of-variations/module_06_EN.html) |
+| <span data-alias="瑞利商与振动">Rayleigh quotients and vibration</span> | Variations [7](../calculus-of-variations/module_07_EN.html) |
+| <span data-alias="变密度弦的振动">The vibration of a string with variable density</span> | Variations [8](../calculus-of-variations/module_08_EN.html) |
+
+</section>
+
 <section class="rw-topic-group" data-alias="线性代数" markdown="1">
 
 ## Linear algebra
@@ -378,6 +398,23 @@ Select a module number to open the lesson. If you’re unsure where to start, tr
 | <span data-alias="伽罗瓦对应">The Galois correspondence</span> | Galois Theory [6](../galois-theory/module_06_EN.html) |
 | <span data-alias="三次多项式分裂域的所有中间域">Every subfield of a cubic splitting field</span> | Galois Theory [7](../galois-theory/module_07_EN.html) |
 | <span data-alias="尺规作图">Straightedge and compass constructions</span> | Galois Theory [8](../galois-theory/module_08_EN.html) |
+
+</section>
+
+<section class="rw-topic-group" data-alias="代数几何" markdown="1">
+
+## Algebraic geometry
+
+| Topic | Where it is taught |
+|---|---|
+| <span data-alias="仿射代数集">Affine algebraic sets</span> | Algebraic Geometry [1](../algebraic-geometry/module_01_EN.html) |
+| <span data-alias="消失理想与零点定理">Vanishing ideals and the Nullstellensatz</span> | Algebraic Geometry [2](../algebraic-geometry/module_02_EN.html) |
+| <span data-alias="不可约性与坐标环">Irreducibility and coordinate rings</span> | Algebraic Geometry [3](../algebraic-geometry/module_03_EN.html) |
+| <span data-alias="多项式映射与有理逆映射">Polynomial maps and rational inverses</span> | Algebraic Geometry [4](../algebraic-geometry/module_04_EN.html) |
+| <span data-alias="切空间与奇点">Tangents and singular points</span> | Algebraic Geometry [5](../algebraic-geometry/module_05_EN.html) |
+| <span data-alias="射影空间及其坐标图">Projective space and its charts</span> | Algebraic Geometry [6](../algebraic-geometry/module_06_EN.html) |
+| <span data-alias="射影闭包">Projective closure</span> | Algebraic Geometry [7](../algebraic-geometry/module_07_EN.html) |
+| <span data-alias="计算二次曲线上的交点数">Counting intersections on a conic</span> | Algebraic Geometry [8](../algebraic-geometry/module_08_EN.html) |
 
 </section>
 
@@ -477,9 +514,9 @@ Select a module number to open the lesson. If you’re unsure where to start, tr
 | <span data-alias="联合分布、协方差与条件期望">Joint distributions, covariance and conditional expectation</span> | Probability Theory [4](../measure-probability/module_04_EN.html) · Probability and Statistics [3](../probability-statistics/module_03_EN.html) · Mathematical Foundations [23](../math/module_23_EN.html#s3) |
 | <span data-alias="极限定理、集中不等式与蒙特卡洛方法">Limit theorems, concentration and Monte Carlo</span> | Probability Theory [6](../measure-probability/module_06_EN.html), [7](../measure-probability/module_07_EN.html) · Probability and Statistics [5](../probability-statistics/module_05_EN.html) · Mathematical Foundations [24](../math/module_24_EN.html) |
 | <span data-alias="重要性采样与策略更新">Importance sampling and policy updates</span> | Maths for AI [13](../ai-maths/module_13_EN.html#ratio) |
-| <span data-alias="估计与似然">Estimation and likelihood</span> | Probability and Statistics [6](../probability-statistics/module_06_EN.html) · Mathematical Foundations [25](../math/module_25_EN.html) · Maths for AI [2](../ai-maths/module_02_EN.html) |
+| <span data-alias="估计与似然">Estimation and likelihood</span> | Inference [2](../statistical-inference/module_02_EN.html), [4](../statistical-inference/module_04_EN.html), [6](../statistical-inference/module_06_EN.html) · Probability and Statistics [6](../probability-statistics/module_06_EN.html) · Mathematical Foundations [25](../math/module_25_EN.html) · Maths for AI [2](../ai-maths/module_02_EN.html) |
 | <span data-alias="贝叶斯更新与预测">Bayesian updating and prediction</span> | Mathematical Foundations [25](../math/module_25_EN.html#s5) · Reinforcement Learning [1](../rl/module_01_EN.html#thompson) |
-| <span data-alias="置信区间、假设检验与实验设计">Confidence intervals, hypothesis tests and experiments</span> | Probability and Statistics [7](../probability-statistics/module_07_EN.html) · Mathematical Foundations [26](../math/module_26_EN.html) |
+| <span data-alias="置信区间、假设检验与实验设计">Confidence intervals, hypothesis tests and experiments</span> | Inference [7](../statistical-inference/module_07_EN.html), [8](../statistical-inference/module_08_EN.html) · Probability and Statistics [7](../probability-statistics/module_07_EN.html) · Mathematical Foundations [26](../math/module_26_EN.html) |
 | <span data-alias="自助法与置换检验">Bootstrap and permutation tests</span> | Mathematical Foundations [26](../math/module_26_EN.html#s4) |
 | <span data-alias="回归、残差与预测">Regression, residuals and prediction</span> | Probability and Statistics [8](../probability-statistics/module_08_EN.html) · Mathematical Foundations [26](../math/module_26_EN.html#s5) |
 | <span data-alias="时间序列预测与评估">Time series forecasting and evaluation</span> | Time Series [4](../time-series/module_04_EN.html), [8](../time-series/module_08_EN.html) · AI [4](../ai/module_04_EN.html#s8) |
@@ -526,6 +563,23 @@ Select a module number to open the lesson. If you’re unsure where to start, tr
 
 </section>
 
+<section class="rw-topic-group" data-alias="统计推断" markdown="1">
+
+## Statistical inference
+
+| Topic | Where it is taught |
+|---|---|
+| <span data-alias="统计模型与可识别性">Statistical models and identifiability</span> | Inference [1](../statistical-inference/module_01_EN.html) |
+| <span data-alias="似然与充分性">Likelihood and sufficiency</span> | Inference [2](../statistical-inference/module_02_EN.html) |
+| <span data-alias="指数族与完备性">Exponential families and completeness</span> | Inference [3](../statistical-inference/module_03_EN.html) |
+| <span data-alias="估计与风险">Estimation and risk</span> | Inference [4](../statistical-inference/module_04_EN.html) |
+| <span data-alias="得分与信息下界">Scores and information bounds</span> | Inference [5](../statistical-inference/module_05_EN.html) |
+| <span data-alias="似然的渐近理论">Likelihood asymptotics</span> | Inference [6](../statistical-inference/module_06_EN.html) |
+| <span data-alias="检验与置信集">Tests and confidence sets</span> | Inference [7](../statistical-inference/module_07_EN.html) |
+| <span data-alias="删失寿命数据的统计推断">Inference with censored lifetimes</span> | Inference [8](../statistical-inference/module_08_EN.html) |
+
+</section>
+
 <section class="rw-topic-group" data-alias="时间序列" markdown="1">
 
 ## Time series
@@ -559,7 +613,7 @@ Select a module number to open the lesson. If you’re unsure where to start, tr
 | <span data-alias="运输成本与对偶势">Transport costs and dual potentials</span> | Optimisation [8](../optimisation/module_08_EN.html) |
 | <span data-alias="凸性与梯度方法">Convexity and gradient methods</span> | Mathematical Foundations [19](../math/module_19_EN.html) · Maths for AI [5](../ai-maths/module_05_EN.html) |
 | <span data-alias="多元优化">Optimisation in several variables</span> | Calculus [18](../calculus/module_18_EN.html) |
-| <span data-alias="约束、拉格朗日乘子与对偶">Constraints, Lagrange multipliers and duality</span> | Mathematical Foundations [20](../math/module_20_EN.html) · Calculus [18](../calculus/module_18_EN.html#lagrange) |
+| <span data-alias="约束、拉格朗日乘子与对偶">Constraints, Lagrange multipliers and duality</span> | Variations [4](../calculus-of-variations/module_04_EN.html) · Mathematical Foundations [20](../math/module_20_EN.html) · Calculus [18](../calculus/module_18_EN.html#lagrange) |
 | <span data-alias="KKT 条件与二次规划">KKT conditions and quadratic programming</span> | Optimisation [5](../optimisation/module_05_EN.html) · Mathematical Foundations [20](../math/module_20_EN.html#s3) · Control Theory [11](../control/module_11_EN.html#qp) |
 | <span data-alias="随机优化、Adam 与正则化">Stochastic optimisation, Adam and regularisation</span> | Mathematical Foundations [28](../math/module_28_EN.html) · Maths for AI [6](../ai-maths/module_06_EN.html) |
 | <span data-alias="用牛顿法求根">Newton&#x27;s method for finding roots</span> | Numerical Analysis [3](../numerical-analysis/module_03_EN.html) · Calculus [7](../calculus/module_07_EN.html#newton) |
@@ -685,7 +739,7 @@ Select a module number to open the lesson. If you’re unsure where to start, tr
 | <span data-alias="功与势能">Work and potential energy</span> | Mechanics [2](../classical-mechanics/module_02_EN.html) |
 | <span data-alias="动量与碰撞">Momentum and collisions</span> | Mechanics [3](../classical-mechanics/module_03_EN.html) |
 | <span data-alias="中心力与开普勒轨道">Central forces and Kepler orbits</span> | Mechanics [4](../classical-mechanics/module_04_EN.html) |
-| <span data-alias="约束与拉格朗日方程">Constraints and Lagrange’s equations</span> | Mechanics [5](../classical-mechanics/module_05_EN.html) |
+| <span data-alias="约束与拉格朗日方程">Constraints and Lagrange’s equations</span> | Variations [2](../calculus-of-variations/module_02_EN.html), [4](../calculus-of-variations/module_04_EN.html) · Mechanics [5](../classical-mechanics/module_05_EN.html) |
 | <span data-alias="刚体转动与转动惯量">Rigid rotation and inertia</span> | Mechanics [6](../classical-mechanics/module_06_EN.html) |
 | <span data-alias="哈密顿动力学">Hamiltonian dynamics</span> | Mechanics [7](../classical-mechanics/module_07_EN.html) |
 | <span data-alias="轨道计算中的守恒量与误差">Conservation and errors in a computed orbit</span> | Mechanics [8](../classical-mechanics/module_08_EN.html) |

@@ -31,9 +31,11 @@ lang: zh-CN
 | [测度论](../../measure-theory/index_ZH.html) | <span data-alias="Measure Theory">测度论</span> |
 | [泛函分析](../../functional-analysis/index_ZH.html) | <span data-alias="Functional Analysis">泛函分析</span> |
 | [傅里叶分析](../../fourier-analysis/index_ZH.html) | <span data-alias="Fourier Analysis">傅里叶分析</span> |
+| [变分法](../../calculus-of-variations/index_ZH.html) | <span data-alias="Calculus of Variations">变分法</span> |
 | [线性代数](../../linear-algebra/index_ZH.html) | <span data-alias="Linear Algebra">线性代数</span> |
 | [抽象代数](../../abstract-algebra/index_ZH.html) | <span data-alias="Abstract Algebra">抽象代数</span> |
 | [域扩张与伽罗瓦理论](../../galois-theory/index_ZH.html) | <span data-alias="Field Extensions and Galois Theory">伽罗瓦理论</span> |
+| [代数几何](../../algebraic-geometry/index_ZH.html) | <span data-alias="Algebraic Geometry">代数几何</span> |
 | [几何与拓扑](../../geometry-topology/index_ZH.html) | <span data-alias="Geometry and Topology">几何与拓扑</span> |
 | [微分几何](../../differential-geometry/index_ZH.html) | <span data-alias="Differential Geometry">微分几何</span> |
 | [代数拓扑](../../algebraic-topology/index_ZH.html) | <span data-alias="Algebraic Topology">代数拓扑</span> |
@@ -42,6 +44,7 @@ lang: zh-CN
 | [概率论与数理统计](../../probability-statistics/index_ZH.html) | <span data-alias="Probability and Mathematical Statistics">概率与统计</span> |
 | [测度概率论](../../measure-probability/index_ZH.html) | <span data-alias="Measure-Theoretic Probability">测度概率</span> |
 | [随机过程](../../stochastic-processes/index_ZH.html) | <span data-alias="Stochastic Processes">随机过程</span> |
+| [统计推断](../../statistical-inference/index_ZH.html) | <span data-alias="Statistical Inference">统计推断</span> |
 | [时间序列](../../time-series/index_ZH.html) | <span data-alias="Time Series">时间序列</span> |
 | [AI 与大语言模型的数学基础](../../ai-maths/index_ZH.html) | <span data-alias="Maths for AI and LLMs">AI 数学</span> |
 | [数学建模](../../mathematical-modelling/index_ZH.html) | <span data-alias="Mathematical Modelling">数学建模</span> |
@@ -329,6 +332,23 @@ lang: zh-CN
 
 </section>
 
+<section class="rw-topic-group" data-alias="Calculus of variations" markdown="1">
+
+## 变分法 { #calculus-of-variations }
+
+| 主题 | 讲授位置 |
+|---|---|
+| <span data-alias="Functionals and first variations">泛函与一阶变分</span> | 变分法 [1](../../calculus-of-variations/module_01_ZH.html) |
+| <span data-alias="Euler–Lagrange equations">欧拉–拉格朗日方程</span> | 变分法 [2](../../calculus-of-variations/module_02_ZH.html) |
+| <span data-alias="Free endpoints and natural conditions">自由端点与自然边界条件</span> | 变分法 [3](../../calculus-of-variations/module_03_ZH.html) |
+| <span data-alias="Constraints and multipliers">约束与乘子</span> | 变分法 [4](../../calculus-of-variations/module_04_ZH.html) |
+| <span data-alias="Second variations and convexity">二阶变分与凸性</span> | 变分法 [5](../../calculus-of-variations/module_05_ZH.html) |
+| <span data-alias="Existence by the direct method">直接法与解的存在性</span> | 变分法 [6](../../calculus-of-variations/module_06_ZH.html) |
+| <span data-alias="Rayleigh quotients and vibration">瑞利商与振动</span> | 变分法 [7](../../calculus-of-variations/module_07_ZH.html) |
+| <span data-alias="The vibration of a string with variable density">变密度弦的振动</span> | 变分法 [8](../../calculus-of-variations/module_08_ZH.html) |
+
+</section>
+
 <section class="rw-topic-group" data-alias="Linear algebra" markdown="1">
 
 ## 线性代数 { #_13 }
@@ -378,6 +398,23 @@ lang: zh-CN
 | <span data-alias="The Galois correspondence">伽罗瓦对应</span> | 伽罗瓦理论 [6](../../galois-theory/module_06_ZH.html) |
 | <span data-alias="Every subfield of a cubic splitting field">三次多项式分裂域的所有中间域</span> | 伽罗瓦理论 [7](../../galois-theory/module_07_ZH.html) |
 | <span data-alias="Straightedge and compass constructions">尺规作图</span> | 伽罗瓦理论 [8](../../galois-theory/module_08_ZH.html) |
+
+</section>
+
+<section class="rw-topic-group" data-alias="Algebraic geometry" markdown="1">
+
+## 代数几何 { #algebraic-geometry }
+
+| 主题 | 讲授位置 |
+|---|---|
+| <span data-alias="Affine algebraic sets">仿射代数集</span> | 代数几何 [1](../../algebraic-geometry/module_01_ZH.html) |
+| <span data-alias="Vanishing ideals and the Nullstellensatz">消失理想与零点定理</span> | 代数几何 [2](../../algebraic-geometry/module_02_ZH.html) |
+| <span data-alias="Irreducibility and coordinate rings">不可约性与坐标环</span> | 代数几何 [3](../../algebraic-geometry/module_03_ZH.html) |
+| <span data-alias="Polynomial maps and rational inverses">多项式映射与有理逆映射</span> | 代数几何 [4](../../algebraic-geometry/module_04_ZH.html) |
+| <span data-alias="Tangents and singular points">切空间与奇点</span> | 代数几何 [5](../../algebraic-geometry/module_05_ZH.html) |
+| <span data-alias="Projective space and its charts">射影空间及其坐标图</span> | 代数几何 [6](../../algebraic-geometry/module_06_ZH.html) |
+| <span data-alias="Projective closure">射影闭包</span> | 代数几何 [7](../../algebraic-geometry/module_07_ZH.html) |
+| <span data-alias="Counting intersections on a conic">计算二次曲线上的交点数</span> | 代数几何 [8](../../algebraic-geometry/module_08_ZH.html) |
 
 </section>
 
@@ -477,9 +514,9 @@ lang: zh-CN
 | <span data-alias="Joint distributions, covariance and conditional expectation">联合分布、协方差与条件期望</span> | 测度概率 [4](../../measure-probability/module_04_ZH.html) · 概率与统计 [3](../../probability-statistics/module_03_ZH.html) · 数学基础 [23](../../math/module_23_ZH.html#s3) |
 | <span data-alias="Limit theorems, concentration and Monte Carlo">极限定理、集中不等式与蒙特卡洛方法</span> | 测度概率 [6](../../measure-probability/module_06_ZH.html), [7](../../measure-probability/module_07_ZH.html) · 概率与统计 [5](../../probability-statistics/module_05_ZH.html) · 数学基础 [24](../../math/module_24_ZH.html) |
 | <span data-alias="Importance sampling and policy updates">重要性采样与策略更新</span> | AI 数学 [13](../../ai-maths/module_13_ZH.html#ratio) |
-| <span data-alias="Estimation and likelihood">估计与似然</span> | 概率与统计 [6](../../probability-statistics/module_06_ZH.html) · 数学基础 [25](../../math/module_25_ZH.html) · AI 数学 [2](../../ai-maths/module_02_ZH.html) |
+| <span data-alias="Estimation and likelihood">估计与似然</span> | 统计推断 [2](../../statistical-inference/module_02_ZH.html), [4](../../statistical-inference/module_04_ZH.html), [6](../../statistical-inference/module_06_ZH.html) · 概率与统计 [6](../../probability-statistics/module_06_ZH.html) · 数学基础 [25](../../math/module_25_ZH.html) · AI 数学 [2](../../ai-maths/module_02_ZH.html) |
 | <span data-alias="Bayesian updating and prediction">贝叶斯更新与预测</span> | 数学基础 [25](../../math/module_25_ZH.html#s5) · 强化学习 [1](../../rl/module_01_ZH.html#thompson) |
-| <span data-alias="Confidence intervals, hypothesis tests and experiments">置信区间、假设检验与实验设计</span> | 概率与统计 [7](../../probability-statistics/module_07_ZH.html) · 数学基础 [26](../../math/module_26_ZH.html) |
+| <span data-alias="Confidence intervals, hypothesis tests and experiments">置信区间、假设检验与实验设计</span> | 统计推断 [7](../../statistical-inference/module_07_ZH.html), [8](../../statistical-inference/module_08_ZH.html) · 概率与统计 [7](../../probability-statistics/module_07_ZH.html) · 数学基础 [26](../../math/module_26_ZH.html) |
 | <span data-alias="Bootstrap and permutation tests">自助法与置换检验</span> | 数学基础 [26](../../math/module_26_ZH.html#s4) |
 | <span data-alias="Regression, residuals and prediction">回归、残差与预测</span> | 概率与统计 [8](../../probability-statistics/module_08_ZH.html) · 数学基础 [26](../../math/module_26_ZH.html#s5) |
 | <span data-alias="Time series forecasting and evaluation">时间序列预测与评估</span> | 时间序列 [4](../../time-series/module_04_ZH.html), [8](../../time-series/module_08_ZH.html) · AI [4](../../ai/module_04_ZH.html#s8) |
@@ -526,6 +563,23 @@ lang: zh-CN
 
 </section>
 
+<section class="rw-topic-group" data-alias="Statistical inference" markdown="1">
+
+## 统计推断 { #statistical-inference }
+
+| 主题 | 讲授位置 |
+|---|---|
+| <span data-alias="Statistical models and identifiability">统计模型与可识别性</span> | 统计推断 [1](../../statistical-inference/module_01_ZH.html) |
+| <span data-alias="Likelihood and sufficiency">似然与充分性</span> | 统计推断 [2](../../statistical-inference/module_02_ZH.html) |
+| <span data-alias="Exponential families and completeness">指数族与完备性</span> | 统计推断 [3](../../statistical-inference/module_03_ZH.html) |
+| <span data-alias="Estimation and risk">估计与风险</span> | 统计推断 [4](../../statistical-inference/module_04_ZH.html) |
+| <span data-alias="Scores and information bounds">得分与信息下界</span> | 统计推断 [5](../../statistical-inference/module_05_ZH.html) |
+| <span data-alias="Likelihood asymptotics">似然的渐近理论</span> | 统计推断 [6](../../statistical-inference/module_06_ZH.html) |
+| <span data-alias="Tests and confidence sets">检验与置信集</span> | 统计推断 [7](../../statistical-inference/module_07_ZH.html) |
+| <span data-alias="Inference with censored lifetimes">删失寿命数据的统计推断</span> | 统计推断 [8](../../statistical-inference/module_08_ZH.html) |
+
+</section>
+
 <section class="rw-topic-group" data-alias="Time series" markdown="1">
 
 ## 时间序列 { #time-series }
@@ -559,7 +613,7 @@ lang: zh-CN
 | <span data-alias="Transport costs and dual potentials">运输成本与对偶势</span> | 最优化 [8](../../optimisation/module_08_ZH.html) |
 | <span data-alias="Convexity and gradient methods">凸性与梯度方法</span> | 数学基础 [19](../../math/module_19_ZH.html) · AI 数学 [5](../../ai-maths/module_05_ZH.html) |
 | <span data-alias="Optimisation in several variables">多元优化</span> | 微积分 [18](../../calculus/module_18_ZH.html) |
-| <span data-alias="Constraints, Lagrange multipliers and duality">约束、拉格朗日乘子与对偶</span> | 数学基础 [20](../../math/module_20_ZH.html) · 微积分 [18](../../calculus/module_18_ZH.html#lagrange) |
+| <span data-alias="Constraints, Lagrange multipliers and duality">约束、拉格朗日乘子与对偶</span> | 变分法 [4](../../calculus-of-variations/module_04_ZH.html) · 数学基础 [20](../../math/module_20_ZH.html) · 微积分 [18](../../calculus/module_18_ZH.html#lagrange) |
 | <span data-alias="KKT conditions and quadratic programming">KKT 条件与二次规划</span> | 最优化 [5](../../optimisation/module_05_ZH.html) · 数学基础 [20](../../math/module_20_ZH.html#s3) · 控制理论 [11](../../control/module_11_ZH.html#qp) |
 | <span data-alias="Stochastic optimisation, Adam and regularisation">随机优化、Adam 与正则化</span> | 数学基础 [28](../../math/module_28_ZH.html) · AI 数学 [6](../../ai-maths/module_06_ZH.html) |
 | <span data-alias="Newton&#x27;s method for finding roots">用牛顿法求根</span> | 数值分析 [3](../../numerical-analysis/module_03_ZH.html) · 微积分 [7](../../calculus/module_07_ZH.html#newton) |
@@ -685,7 +739,7 @@ lang: zh-CN
 | <span data-alias="Work and potential energy">功与势能</span> | 经典力学 [2](../../classical-mechanics/module_02_ZH.html) |
 | <span data-alias="Momentum and collisions">动量与碰撞</span> | 经典力学 [3](../../classical-mechanics/module_03_ZH.html) |
 | <span data-alias="Central forces and Kepler orbits">中心力与开普勒轨道</span> | 经典力学 [4](../../classical-mechanics/module_04_ZH.html) |
-| <span data-alias="Constraints and Lagrange’s equations">约束与拉格朗日方程</span> | 经典力学 [5](../../classical-mechanics/module_05_ZH.html) |
+| <span data-alias="Constraints and Lagrange’s equations">约束与拉格朗日方程</span> | 变分法 [2](../../calculus-of-variations/module_02_ZH.html), [4](../../calculus-of-variations/module_04_ZH.html) · 经典力学 [5](../../classical-mechanics/module_05_ZH.html) |
 | <span data-alias="Rigid rotation and inertia">刚体转动与转动惯量</span> | 经典力学 [6](../../classical-mechanics/module_06_ZH.html) |
 | <span data-alias="Hamiltonian dynamics">哈密顿动力学</span> | 经典力学 [7](../../classical-mechanics/module_07_ZH.html) |
 | <span data-alias="Conservation and errors in a computed orbit">轨道计算中的守恒量与误差</span> | 经典力学 [8](../../classical-mechanics/module_08_ZH.html) |

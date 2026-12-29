@@ -89,7 +89,13 @@ Find the largest tile that fits a floor, prove why prime decompositions are uniq
 two timetables coincide. Compare rational approximations and classify right triangles with
 integer sides. The course uses school algebra and a first experience of induction.
 
-### Algebraic Number Theory
+#### Calculus of Variations
+
+**8 modules** · [English](../calculus-of-variations/index.html) · [中文](../calculus-of-variations/index_ZH.html)
+
+Find a stationary path, test whether it minimises energy and [estimate the fundamental frequency of a string](../calculus-of-variations/module_08_EN.html#target). Start with [Differential Equations](../differential-equations/index.html). Review weak convergence in [Functional Analysis](../functional-analysis/index.html) before the existence proof.
+
+## Algebraic Number Theory
 
 **8 modules** · [English](../algebraic-number-theory/index.html) · [中文](../algebraic-number-theory/index_ZH.html)
 
@@ -170,6 +176,12 @@ polynomials. You will need functions, equivalence relations and some proof exper
 
 Find the symmetries of the roots of a cubic and use the degrees of field extensions to explain why a cube cannot be doubled with straightedge and compass. Start after [Abstract Algebra](../abstract-algebra/index.html).
 
+### Algebraic Geometry
+
+**8 modules** · [English](../algebraic-geometry/index.html) · [中文](../algebraic-geometry/index_ZH.html)
+
+Connect polynomial equations to ideals, locate singular points and [count intersections on a conic](../algebraic-geometry/module_08_EN.html#count), including points at infinity. Review [Abstract Algebra](../abstract-algebra/index.html) first.
+
 ## Geometry and topology { #geometry-and-topology-courses }
 
 ### Geometry and Topology
@@ -227,6 +239,12 @@ Study conditional expectation, prove convergence results for martingales and sum
 **8 modules** · [English](../stochastic-processes/index.html) · [中文](../stochastic-processes/index_ZH.html)
 
 Follow a system that changes at random. Compute return times and long-run proportions, study continuous-time models and use a queue to decide how much capacity is needed. Start with [Probability and Mathematical Statistics](../probability-statistics/index.html).
+
+### Statistical Inference
+
+**8 modules** · [English](../statistical-inference/index.html) · [中文](../statistical-inference/index_ZH.html)
+
+Decide what the data can identify. Compare estimators, prove information bounds and see how [six surviving units change a lifetime estimate](../statistical-inference/module_08_EN.html#estimate). Start with [Probability and Mathematical Statistics](../probability-statistics/index.html) and [Measure-Theoretic Probability](../measure-probability/index.html).
 
 ### Time Series
 

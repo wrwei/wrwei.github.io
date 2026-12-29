@@ -1,0 +1,203 @@
+<!doctype html>
+  <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Bilingual glossary · Algebraic Geometry</title>
+  <meta name="description" content="The conventions are those of classical algebraic geometry over the complex numbers.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="algebraic-geometry" data-lessons="8" class="reference">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index.html">Algebraic Geometry</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">Reference</button>
+  <div class="dropdown-menu"><a href="module_01_EN.html"><span class="dd-n">1</span>Affine algebraic sets<span class="dd-done" data-lesson="1"></span></a><a href="module_02_EN.html"><span class="dd-n">2</span>Vanishing ideals and the Nullstellensatz<span class="dd-done" data-lesson="2"></span></a><a href="module_03_EN.html"><span class="dd-n">3</span>Irreducibility and coordinate rings<span class="dd-done" data-lesson="3"></span></a><a href="module_04_EN.html"><span class="dd-n">4</span>Polynomial maps and rational inverses<span class="dd-done" data-lesson="4"></span></a><a href="module_05_EN.html"><span class="dd-n">5</span>Tangents and singular points<span class="dd-done" data-lesson="5"></span></a><a href="module_06_EN.html"><span class="dd-n">6</span>Projective space and its charts<span class="dd-done" data-lesson="6"></span></a><a href="module_07_EN.html"><span class="dd-n">7</span>Projective closure<span class="dd-done" data-lesson="7"></span></a><a href="module_08_EN.html"><span class="dd-n">8</span>Counting intersections on a conic<span class="dd-done" data-lesson="8"></span></a><div class="dd-sep"></div><a href="formulas_EN.html">Formula sheet</a><a href="glossary_EN.html">Bilingual glossary</a><a href="mistakes_EN.html">Common mistakes</a></div></div><a class="lang-switch" href="glossary_ZH.html" hreflang="zh-CN">中文</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">On this page</div><nav><a href="#affine"><span class="num">1</span><span class="side-t">Points and equations</span></a><a href="#functions"><span class="num">2</span><span class="side-t">Functions and directions</span></a><a href="#projective"><span class="num">3</span><span class="side-t">Projective curves</span></a></nav>
+  <div class="sidebar-label">Reference</div><div class="side-links"><a href="formulas_EN.html">Formula sheet</a><a href="glossary_EN.html">Bilingual glossary</a><a href="mistakes_EN.html">Common mistakes</a><a href="algebraic-geometry-code.zip">All the Python (ZIP)</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">Algebraic Geometry · Reference</div>
+  <h1 class="module-title">Bilingual glossary</h1>
+  <p class="module-lead">The conventions are those of classical algebraic geometry over the complex numbers.</p></div>
+  <div class="content"><span class="section-anchor" id="affine"></span>
+<div class="section-header"><span class="section-num">1</span><h2>Points and equations</h2></div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>English</th>
+<th>中文</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Affine space</td>
+<td>仿射空间</td>
+<td><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi mathvariant="double-struck">A</mi><mi>n</mi></msup><mo lspace="0em" rspace="0em"><mtext>,</mtext></mo></mrow><annotation encoding="application/x-tex">\mathbb A^n\mathclose{\text{,}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8833em;vertical-align:-0.1944em;"></span><span class="mord"><span class="mord mathbb">A</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.6644em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">n</span></span></span></span></span></span></span></span><span class="mclose"><span class="mord text"><span class="mord">,</span></span></span></span></span></span> the space of complex coordinate tuples.</td>
+</tr>
+<tr>
+<td>Algebraic set</td>
+<td>代数集</td>
+<td>The common zero set of a family of polynomial equations.</td>
+</tr>
+<tr>
+<td>Zariski topology</td>
+<td>扎里斯基拓扑</td>
+<td>The topology whose closed sets are algebraic sets in the ambient space.</td>
+</tr>
+<tr>
+<td>Basic open set</td>
+<td>基本开集</td>
+<td><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>D</mi><mo stretchy="false">(</mo><mi>f</mi><mo stretchy="false">)</mo><mo lspace="0em" rspace="0em"><mtext>,</mtext></mo></mrow><annotation encoding="application/x-tex">D(f)\mathclose{\text{,}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.0278em;">D</span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.1076em;">f</span><span class="mclose">)</span><span class="mclose"><span class="mord text"><span class="mord">,</span></span></span></span></span></span> the points at which <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi></mrow><annotation encoding="application/x-tex">f</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.1076em;">f</span></span></span></span> is nonzero.</td>
+</tr>
+<tr>
+<td>Vanishing ideal</td>
+<td>消失理想</td>
+<td>All polynomials zero at every point of the specified affine subset.</td>
+</tr>
+<tr>
+<td>Radical of an ideal</td>
+<td>理想的根</td>
+<td>All elements having some positive power in the ideal.</td>
+</tr>
+<tr>
+<td>Nullstellensatz</td>
+<td>零点定理</td>
+<td>Here the equality <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>I</mi><mo stretchy="false">(</mo><mi>V</mi><mo stretchy="false">(</mo><mi>J</mi><mo stretchy="false">)</mo><mo stretchy="false">)</mo><mo>=</mo><msqrt><mi>J</mi></msqrt></mrow><annotation encoding="application/x-tex">I(V(J))=\sqrt J</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.0785em;">I</span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.2222em;">V</span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.0962em;">J</span><span class="mclose">))</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1.04em;vertical-align:-0.1133em;"></span><span class="mord sqrt"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.9267em;"><span class="svg-align" style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="mord mathnormal" style="margin-right:0.0962em;padding-left:0.833em;">J</span></span><span style="top:-2.8867em;"><span class="pstrut" style="height:3em;"></span><span class="hide-tail" style="min-width:0.853em;height:1.08em;"><svg xmlns="http://www.w3.org/2000/svg" width="400em" height="1.08em" viewBox="0 0 400000 1080" preserveAspectRatio="xMinYMin slice"><path d="M95,702
+c-2.7,0,-7.17,-2.7,-13.5,-8c-5.8,-5.3,-9.5,-10,-9.5,-14
+c0,-2,0.3,-3.3,1,-4c1.3,-2.7,23.83,-20.7,67.5,-54
+c44.2,-33.3,65.8,-50.3,66.5,-51c1.3,-1.3,3,-2,5,-2c4.7,0,8.7,3.3,12,10
+s173,378,173,378c0.7,0,35.3,-71,104,-213c68.7,-142,137.5,-285,206.5,-429
+c69,-144,104.5,-217.7,106.5,-221
+l0 -0
+c5.3,-9.3,12,-14,20,-14
+H400000v40H845.2724
+s-225.272,467,-225.272,467s-235,486,-235,486c-2.7,4.7,-9,7,-19,7
+c-6,0,-10,-1,-12,-3s-194,-422,-194,-422s-65,47,-65,47z
+M834 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.1133em;"><span></span></span></span></span></span></span></span></span> over <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="double-struck">C</mi><mo lspace="0em" rspace="0em"><mtext>.</mtext></mo></mrow><annotation encoding="application/x-tex">\mathbb C\mathclose{\text{.}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6889em;"></span><span class="mord mathbb">C</span><span class="mclose"><span class="mord text"><span class="mord">.</span></span></span></span></span></span></td>
+</tr>
+<tr>
+<td>Irreducible</td>
+<td>不可约</td>
+<td>Nonempty and impossible to cover by two proper closed subsets.</td>
+</tr>
+<tr>
+<td>Variety</td>
+<td>簇</td>
+<td>In this course a nonempty irreducible algebraic set.</td>
+</tr>
+<tr>
+<td>Irreducible component</td>
+<td>不可约分支</td>
+<td>A maximal irreducible closed subset.</td>
+</tr>
+<tr>
+<td>Noetherian ring</td>
+<td>诺特环</td>
+<td>A ring in which every ideal is finitely generated.</td>
+</tr>
+</tbody>
+</table></div>
+<span class="section-anchor" id="functions"></span>
+<div class="section-header"><span class="section-num">2</span><h2>Functions and directions</h2></div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>English</th>
+<th>中文</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Coordinate ring</td>
+<td>坐标环</td>
+<td>Polynomial functions on an affine algebraic set.</td>
+</tr>
+<tr>
+<td>Pullback</td>
+<td>拉回</td>
+<td>Composition <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>g</mi><mo>↦</mo><mi>g</mi><mo>∘</mo><mi>F</mi></mrow><annotation encoding="application/x-tex">g\mapsto g\circ F</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7054em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">g</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">↦</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6389em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">g</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">∘</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">F</span></span></span></span> with a given map <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mo lspace="0em" rspace="0em"><mtext>.</mtext></mo></mrow><annotation encoding="application/x-tex">F\mathclose{\text{.}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">F</span><span class="mclose"><span class="mord text"><span class="mord">.</span></span></span></span></span></span></td>
+</tr>
+<tr>
+<td>Regular function</td>
+<td>正则函数</td>
+<td>Locally a polynomial quotient with nonvanishing denominator.</td>
+</tr>
+<tr>
+<td>Morphism</td>
+<td>态射</td>
+<td>A map given locally by regular coordinate functions.</td>
+</tr>
+<tr>
+<td>Isomorphism</td>
+<td>同构</td>
+<td>A morphism admitting an inverse morphism.</td>
+</tr>
+<tr>
+<td>Birational map</td>
+<td>双有理映射</td>
+<td>A rational map giving an isomorphism between dense open subsets.</td>
+</tr>
+<tr>
+<td>Zariski tangent space</td>
+<td>扎里斯基切空间</td>
+<td>The common kernel of the linearised equations from the vanishing ideal.</td>
+</tr>
+<tr>
+<td>Singular point</td>
+<td>奇点</td>
+<td>On a reduced plane curve, a point at which both first partial derivatives vanish.</td>
+</tr>
+<tr>
+<td>Tangent cone</td>
+<td>切锥</td>
+<td>For a plane curve, the zeros of the lowest nonzero homogeneous part about a point.</td>
+</tr>
+</tbody>
+</table></div>
+<span class="section-anchor" id="projective"></span>
+<div class="section-header"><span class="section-num">3</span><h2>Projective curves</h2></div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>English</th>
+<th>中文</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Homogeneous coordinates</td>
+<td>齐次坐标</td>
+<td>A nonzero tuple taken up to a common nonzero scalar.</td>
+</tr>
+<tr>
+<td>Affine chart</td>
+<td>仿射坐标图</td>
+<td>An open region identified with affine space by normalising a nonzero coordinate.</td>
+</tr>
+<tr>
+<td>Homogenisation</td>
+<td>齐次化</td>
+<td>Raising all terms to the same degree with a new variable.</td>
+</tr>
+<tr>
+<td>Projective closure</td>
+<td>射影闭包</td>
+<td>The smallest closed subset of the chosen projective space containing the given set.</td>
+</tr>
+<tr>
+<td>Conic</td>
+<td>二次曲线</td>
+<td>A plane curve defined by a homogeneous quadratic equation.</td>
+</tr>
+<tr>
+<td>Intersection multiplicity</td>
+<td>交点重数</td>
+<td>In the conic project, the local order of a restricted equation in a parameter chart.</td>
+</tr>
+</tbody>
+</table></div>
+</div><nav class="module-nav"><a class="mnav prev" href="index.html"><span class="mnav-label">All modules</span><span class="mnav-title">Algebraic Geometry</span></a>
+  </nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">Tutorials</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

@@ -1,0 +1,59 @@
+<!doctype html>
+  <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Glossary · Statistical Inference</title>
+  <meta name="description" content="Use the linked definitions to separate the data, the target, the rule and the guarantee it offers.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="statistical-inference" data-lessons="8" class="reference">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index.html">Statistical Inference</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">Reference</button>
+  <div class="dropdown-menu"><a href="module_01_EN.html"><span class="dd-n">1</span>Statistical models and identifiability<span class="dd-done" data-lesson="1"></span></a><a href="module_02_EN.html"><span class="dd-n">2</span>Likelihood and sufficiency<span class="dd-done" data-lesson="2"></span></a><a href="module_03_EN.html"><span class="dd-n">3</span>Exponential families and completeness<span class="dd-done" data-lesson="3"></span></a><a href="module_04_EN.html"><span class="dd-n">4</span>Estimation and risk<span class="dd-done" data-lesson="4"></span></a><a href="module_05_EN.html"><span class="dd-n">5</span>Scores and information bounds<span class="dd-done" data-lesson="5"></span></a><a href="module_06_EN.html"><span class="dd-n">6</span>Likelihood asymptotics<span class="dd-done" data-lesson="6"></span></a><a href="module_07_EN.html"><span class="dd-n">7</span>Tests and confidence sets<span class="dd-done" data-lesson="7"></span></a><a href="module_08_EN.html"><span class="dd-n">8</span>Inference with censored lifetimes<span class="dd-done" data-lesson="8"></span></a><div class="dd-sep"></div><a href="formulas_EN.html">Formula sheet</a><a href="glossary_EN.html">Glossary</a><a href="mistakes_EN.html">Common mistakes</a></div></div><a class="lang-switch" href="glossary_ZH.html" hreflang="zh-CN">中文</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">On this page</div><nav><a href="#models"><span class="num">1</span><span class="side-t">Model and data reduction</span></a><a href="#estimation"><span class="num">2</span><span class="side-t">Criteria and precision</span></a><a href="#testing"><span class="num">3</span><span class="side-t">Tests and observation designs</span></a></nav>
+  <div class="sidebar-label">Reference</div><div class="side-links"><a href="formulas_EN.html">Formula sheet</a><a href="glossary_EN.html">Glossary</a><a href="mistakes_EN.html">Common mistakes</a><a href="statistical-inference-code.zip">All the Python (ZIP)</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">Statistical Inference · Reference</div>
+  <h1 class="module-title">Glossary</h1>
+  <p class="module-lead">Use the linked definitions to separate the data, the target, the rule and the guarantee it offers.</p></div>
+  <div class="content"><span class="section-anchor" id="models"></span>
+<div class="section-header"><span class="section-num">1</span><h2>Model and data reduction</h2></div>
+<ul>
+<li><strong><a href="module_01_EN.html#model">Estimand</a> · 估计目标.</strong> The property of the data-generating law or parameter to be learned.</li>
+<li><strong><a href="module_01_EN.html#model">Identifiability</a> · 可识别性.</strong> Equal laws of the observations force the same target value.</li>
+<li><strong><a href="module_01_EN.html#distinguish">Total variation distance</a> · 全变差距离.</strong> The largest possible absolute discrepancy in probability over events, interpreted as a supremum.</li>
+<li><strong><a href="module_02_EN.html#function">Likelihood</a> · 似然.</strong> The observed density or mass treated as a function of the parameter, with a fixed reference measure.</li>
+<li><strong><a href="module_02_EN.html#sufficient">Sufficiency</a> · 充分性.</strong> A common conditional law of the data given the statistic works throughout the family.</li>
+<li><strong><a href="module_02_EN.html#minimal">Minimal sufficient statistic</a> · 最小充分统计量.</strong> A sufficient summary recoverable from every other sufficient summary, up to null sets.</li>
+<li><strong><a href="module_03_EN.html#form">Natural parameter</a> · 自然参数.</strong> Coefficient of the natural statistic in an exponential family log density.</li>
+<li><strong><a href="module_03_EN.html#derivatives">Log partition function</a> · 对数配分函数.</strong> Logarithm of the integral needed to normalise an exponential tilt.</li>
+<li><strong><a href="module_03_EN.html#complete">Completeness</a> · 完备性.</strong> Every integrable function of the statistic with mean zero throughout the model is almost surely zero under each law.</li>
+</ul>
+<span class="section-anchor" id="estimation"></span>
+<div class="section-header"><span class="section-num">2</span><h2>Criteria and precision</h2></div>
+<ul>
+<li><strong><a href="module_04_EN.html#loss">Risk</a> · 风险.</strong> Expected loss of a rule over repeated samples at a fixed parameter.</li>
+<li><strong><a href="module_04_EN.html#improve">UMVU estimator</a> · 一致最小方差无偏估计量.</strong> An unbiased estimator of minimum variance among unbiased competitors at every parameter.</li>
+<li><strong><a href="module_04_EN.html#minimax">Bayes rule</a> · 贝叶斯规则.</strong> A rule minimising prior-averaged risk for a specified prior and loss.</li>
+<li><strong><a href="module_04_EN.html#minimax">Minimax rule</a> · 极小极大规则.</strong> A rule minimising the supremum of risk over the parameter space.</li>
+<li><strong><a href="module_05_EN.html#score">Score</a> · 得分.</strong> Derivative or gradient of the log likelihood with respect to the parameter.</li>
+<li><strong><a href="module_05_EN.html#score">Fisher information</a> · 费舍尔信息量.</strong> Expected outer product of the score with itself, equal to its covariance in the regular model.</li>
+<li><strong><a href="module_05_EN.html#vector">Nuisance parameter</a> · 干扰参数.</strong> An unknown parameter needed in the model although the current target concerns another quantity.</li>
+<li><strong><a href="module_06_EN.html#consistency">Consistency</a> · 相合性.</strong> Convergence in probability of an estimator to its target as the sample grows.</li>
+<li><strong><a href="module_06_EN.html#consequences">Delta method</a> · 德尔塔方法.</strong> First-order approximation transferring a limit law through a differentiable transformation.</li>
+</ul>
+<span class="section-anchor" id="testing"></span>
+<div class="section-header"><span class="section-num">3</span><h2>Tests and observation designs</h2></div>
+<ul>
+<li><strong><a href="module_07_EN.html#decision">Size</a> · 检验大小.</strong> Supremum of the rejection probability over null parameters.</li>
+<li><strong><a href="module_07_EN.html#decision">Power function</a> · 功效函数.</strong> Rejection probability as a function of the parameter.</li>
+<li><strong><a href="module_07_EN.html#exponential">Pivot</a> · 枢轴量.</strong> A function of the sample and parameter with a known law independent of the parameter.</li>
+<li><strong><a href="module_07_EN.html#invert">Coverage</a> · 覆盖率.</strong> Probability that the random set includes the true parameter in repeated experiments.</li>
+<li><strong><a href="module_08_EN.html#observed">Right censoring</a> · 右删失.</strong> A record giving only a lower bound on a lifetime when follow-up ends before failure.</li>
+<li><strong><a href="module_08_EN.html#stopping">Total exposure</a> · 总暴露时间.</strong> Time contributed by all units while under observation and still at risk.</li>
+</ul>
+</div><nav class="module-nav"><a class="mnav prev" href="index.html"><span class="mnav-label">All modules</span><span class="mnav-title">Statistical Inference</span></a>
+  </nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">Tutorials</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>
