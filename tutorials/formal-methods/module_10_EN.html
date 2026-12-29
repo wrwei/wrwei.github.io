@@ -290,9 +290,9 @@ On leaving the block, Isabelle generalises x and discharges local assumptions: p
 <code>A x</code> establishes <code>⋀x. A x ⟹ P x</code>, not an unconditional <code>⋀x. P x</code>.</p>
 </div>
 <h3 id="shape-assms">Lemmas with assumptions: assumes, shows and ?thesis</h3>
-<p>Statements about programs usually have conditions. Here is a function that every programmer has written
-in some form: <code>clamp lo hi x</code> keeps a value x inside the range from lo to hi, as a volume control or a
-sensor reading does.</p>
+<p>Statements about programs usually have conditions. Here is a function that every programmer has written in
+some form: when lo ≤ hi, <code>clamp lo hi x</code> keeps a value x inside the range from lo to hi, as a volume
+control or a sensor reading does.</p>
 <div class="isa"><div class="isa-bar"><span class="isa-title">Isabelle</span><button type="button" class="copy-btn" data-copy="fun clamp :: &quot;int ⇒ int ⇒ int ⇒ int&quot; where
   &quot;clamp lo hi x = (if x &lt; lo then lo else if hi &lt; x then hi else x)&quot;">Copy</button></div><pre class="isa-body"><code><span class="isa-cmd">fun</span> clamp :: <span class="isa-inner">&quot;int ⇒ int ⇒ int ⇒ int&quot;</span> <span class="isa-minor">where</span>
   <span class="isa-inner">&quot;clamp lo hi x = (if x &lt; lo then lo else if hi &lt; x then hi else x)&quot;</span></code></pre></div>
@@ -420,9 +420,9 @@ step to the next. They make the flow of a proof visible, as words like “hence�
 paper.</p>
 <h3 id="facts-then">Chaining facts with then</h3>
 <div class="box box-definition"><div class="box-label">Definition 10.3<span class="box-title">Fact, this and chaining</span></div>
-<p>A <strong>fact</strong> is a proved statement available in a proof: an assumption, the result of <code>have</code> or <code>show</code>, or
-a lemma from the library or from your theory. After each step, the fact it produced is called
-<strong>this</strong>. <strong>Forward chaining</strong> passes facts to the next claim, whose proof method receives them, as
+<p>A <strong>fact</strong> is a statement available in the current proof context: an assumption, the result of <code>have</code> or
+<code>show</code>, or a lemma from the library or from your theory. After each step, the fact it produced is
+called <strong>this</strong>. <strong>Forward chaining</strong> passes facts to the next claim, whose proof method receives them, as
 <code>using</code> does.</p>
 </div>
 <p><code>then</code> chains <code>this</code> into the next claim. A proof in which every step uses the result of the step before
@@ -546,12 +546,13 @@ recommends the longer forms, which this series uses.</p>
 goal (1 subgoal):
  1. hi &lt; x ⟶ ¬ x &lt; lo ⟶ lo ≤ hi</span></code></pre></div>
 <p>The simplifier unfolded <code>clamp</code> and split the <code>if</code>s, and what remains is the one case that needs the
-assumption: when x is above the range, <code>clamp</code> returns hi, and lo ≤ hi is exactly what <code>simp</code> did not
-know. The assumption was available as a local fact, but <strong>these methods do not automatically use every
-local fact</strong>. They receive the goal and facts passed with <code>then</code>, <code>from</code>, <code>with</code> or <code>using</code>, and consult
-their configured context rules (for <code>simp</code>, the simp rules, including the equation of <code>clamp</code>). A fact
-registered with <code>[simp]</code> can therefore be used without being passed explicitly. Premises already inside
-the subgoal are also available. Explicit fact passing makes the dependencies of these proofs visible.</p>
+assumption: when x is at least lo and greater than hi, <code>clamp</code> returns hi, and lo ≤ hi is exactly what
+<code>simp</code> did not know. The assumption was available as a local fact, but <strong>these methods do not
+automatically use every local fact</strong>. They receive the goal and facts passed with <code>then</code>, <code>from</code>,
+<code>with</code> or <code>using</code>, and consult their configured context rules (for <code>simp</code>, the simp rules, including the
+equation of <code>clamp</code>). A fact registered with <code>[simp]</code> can therefore be used without being passed
+explicitly. Premises already inside the subgoal are also available. Explicit fact passing makes the
+dependencies of these proofs visible.</p>
 <div class="callout keyidea"><div class="callout-label">Key idea</div>
 <p>Local assumptions and proved facts are available to pass to a method; availability alone does not add
 them to its input or rule collections. When a step fails, first check that it receives the facts it needs.</p>
@@ -646,11 +647,11 @@ derives t₁ R tₙ by <strong>transitivity</strong>: a R b and b R c give a R c
 <code>finally</code> ends it; <code>…</code> stands for the right-hand side of the previous step.</p>
 </div>
 <h3 id="calc-ineq">Inequalities</h3>
-<p>Chains may mix <code>=</code>, <code>≤</code> and <code>&lt;</code>. The result has the strictest relation of the chain: one <code>&lt;</code> anywhere
-makes the whole chain <code>&lt;</code>.</p>
+<p>Chains may mix <code>=</code>, <code>≤</code> and <code>&lt;</code>. If any step uses <code>&lt;</code>, the result is <code>&lt;</code>. Otherwise, a step with <code>≤</code>
+makes the result <code>≤</code>. A chain of equations gives an equation.</p>
 <div class="box box-example"><div class="box-label">Example 10.1<span class="box-title">Indices in a binary heap</span></div>
-<p>A binary heap is often stored in an array: the node at index i has its left child at index 2i + 1.
-If i is one of the first n indices, is the child within the first 2n?</p>
+<p>A binary heap is often stored in a zero-based array. The left child of the node at index i, if it
+exists, has index 2i + 1. If i is one of the first n indices, is the child within the first 2n?</p>
 <div class="isa"><div class="isa-bar"><span class="isa-title">Isabelle</span><button type="button" class="copy-btn" data-copy="lemma heap_child:
   fixes i n :: nat
   assumes &quot;i &lt; n&quot;
@@ -675,9 +676,8 @@ it, Isabelle would not know which kind of numbers i and n are. The chain is &lt;
 result is <code>2 * i + 1 &lt; 2 * n</code>. Only the last step needs the assumption, and only that step is given it.</p>
 </div>
 <div class="callout pitfall"><div class="callout-label">Watch out</div>
-<p>For these numeric chains, <code>finally</code> produces the strictest relation, and <code>.</code> directly uses that fact.
-It does not automatically weaken <code>&lt;</code> to <code>≤</code>. A weaker claim fails,
-even though it follows:</p>
+<p>This chain includes a strict inequality, so <code>finally</code> gives a strict inequality, and <code>.</code> directly uses
+that fact. It does not automatically weaken <code>&lt;</code> to <code>≤</code>. A weaker claim fails, even though it follows:</p>
 <div class="isa isa-fails"><div class="isa-bar"><span class="isa-title">Isabelle</span><span class="isa-tag isa-tag-fails">fails on purpose</span></div><pre class="isa-body"><code><span class="isa-cmd">lemma</span>
   <span class="isa-minor">fixes</span> x y z :: nat
   <span class="isa-minor">assumes</span> <span class="isa-inner">&quot;x &lt; y&quot;</span> <span class="isa-minor">and</span> <span class="isa-inner">&quot;y ≤ z&quot;</span>
@@ -717,8 +717,8 @@ derived as projection (1) from:
 not, the input is below, inside or above a range. In Isar each case gets its own part of the block,
 separated by <code>next</code>.</p>
 <h3 id="cases-bool">Two cases: true or false</h3>
-<p><code>clamp lo hi x</code> should agree with the mathematical description “the maximum of lo and the minimum of hi
-and x”. Prove it by cases on the first test of <code>clamp</code>:</p>
+<p>When lo ≤ hi, <code>clamp lo hi x</code> should agree with the mathematical description “the maximum of lo and the
+minimum of hi and x”. Prove it by cases on the first test of <code>clamp</code>:</p>
 <div class="isa"><div class="isa-bar"><span class="isa-title">Isabelle</span><button type="button" class="copy-btn" data-copy="lemma clamp_max_min:
   assumes &quot;lo ≤ hi&quot;
   shows &quot;clamp lo hi x = max lo (min hi x)&quot;
@@ -774,8 +774,8 @@ empty list:</p>
 | &quot;first_or d (y # ys) = y&quot;">Copy</button></div><pre class="isa-body"><code><span class="isa-cmd">fun</span> first_or :: <span class="isa-inner">&quot;'a ⇒ 'a list ⇒ 'a&quot;</span> <span class="isa-minor">where</span>
   <span class="isa-inner">&quot;first_or d [] = d&quot;</span>
 | <span class="isa-inner">&quot;first_or d (y # ys) = y&quot;</span></code></pre></div>
-<p>The first element of <code>xs @ ys</code> is the first element of xs, unless xs is empty; then it is the first
-element of ys:</p>
+<p>If xs is nonempty, the first element of <code>xs @ ys</code> is the first element of xs. Otherwise use the first
+element of ys, or the default value d if both lists are empty:</p>
 <div class="isa"><div class="isa-bar"><span class="isa-title">Isabelle</span><button type="button" class="copy-btn" data-copy="lemma first_or_append: &quot;first_or d (xs @ ys) = first_or (first_or d ys) xs&quot;
 proof (cases xs)">Copy</button></div><pre class="isa-body"><code><span class="isa-cmd">lemma</span> first_or_append: <span class="isa-inner">&quot;first_or d (xs @ ys) = first_or (first_or d ys) xs&quot;</span>
 <span class="isa-proof">proof</span> (cases xs)</code></pre></div>
@@ -953,11 +953,11 @@ goal (1 subgoal):
 qed">Copy</button></div><pre class="isa-body"><code>  <span class="isa-proof">then</span> <span class="isa-proof">show</span> ?<span class="isa-proof">case</span> <span class="isa-proof">by</span> simp
 <span class="isa-proof">qed</span></code></pre></div>
 <div class="box box-definition"><div class="box-label">Definition 10.5<span class="box-title">Named case</span></div>
-<p>In a proof by <code>cases</code> or <code>induction</code>, <strong><code>case c</code></strong> enters the case named c, and <strong><code>case (c x y …)</code></strong> also
-gives names to its variables. The case assumes its facts, available together under the name c. In an
-induction, <code>case</code> also sets <strong><code>?case</code></strong> to the claim of the case, <strong>c.IH</strong> is the induction hypothesis
-and <strong>c.prems</strong> are the premises of the claim (Section 10.6.2). In a proof by <code>cases</code>, every case proves
-the same claim, <code>?thesis</code>.</p>
+<p>In a proof by <code>cases</code> or <code>induction</code>, <strong><code>case c</code></strong> enters the case named c, and <strong><code>case (c x y …)</code></strong>
+also gives names to its variables. The case assumes its facts, available together under the name c. In an
+induction, <code>case</code> also sets <strong><code>?case</code></strong> to the claim of the case, <strong>c.IH</strong> is the induction hypothesis and
+<strong>c.prems</strong> are the premises of the claim (Section 10.6.2). In our proofs by <code>cases</code>, every case proves the
+same claim, <code>?thesis</code>.</p>
 </div>
 <p>For natural numbers the cases are called <code>0</code> and <code>Suc</code>: <code>case 0</code>, then <code>case (Suc n)</code> with the
 hypothesis <code>Suc.IH</code>. For a datatype of your own they are named after its constructors.</p>
@@ -1429,7 +1429,7 @@ receives the passed facts and can also use its configured context rules and the 
 <li><code>obtain x where …</code> uses an existential fact, as the rule (∃E) does.</li>
 <li><strong>Calculations</strong> chain steps with <code>also</code> and end them with <code>finally</code>; <code>…</code> stands for the previous
 right-hand side, and <code>.</code> directly uses the fact that the chain produced. For numeric chains mixing
-<code>=</code>, <code>≤</code> and <code>&lt;</code>, the result has the strictest relation of the chain.</li>
+<code>=</code>, <code>≤</code> and <code>&lt;</code>, any strict inequality in the chain makes the result strict.</li>
 <li><strong>Case analysis</strong> uses <code>proof (cases …)</code> with <code>case True</code>/<code>case False</code> or the constructors of a
 datatype, <code>consider</code> for cases of your own, and <code>proof</code> with a disjunction passed to it.</li>
 <li><strong>Induction</strong> uses <code>proof (induction x)</code> with <code>case Nil</code>, <code>case (Cons x xs)</code>, <code>case 0</code>,
@@ -1649,8 +1649,8 @@ converse does not hold: each y may need a different x.</p>
 </div></details>
 </div>
 <div class="exercise" id="ex-10-6"><div class="ex-label"><span class="ex-num">Exercise 10.6</span><span class="ex-stars" title="2">★★</span><span class="ex-title">A calculation</span></div>
-<p>Prove <code>(a + b) * (a - b) = a * a - b * b</code> for integers a and b with a chain of equations, one law per
-step, as in Section 10.4.1.</p>
+<p>Prove <code>(a + b) * (a - b) = a * a - b * b</code> for integers a and b with a chain of equations, as in Section
+10.4.1. Show the expansion, distribution and cancellation steps separately.</p>
 <details class="solution"><summary>Show solution</summary><div class="details-body">
 <div class="isa"><div class="isa-bar"><span class="isa-title">Isabelle</span><button type="button" class="copy-btn" data-copy="lemma
   fixes a b :: int
@@ -1797,7 +1797,7 @@ In the case where P x holds, filter keeps x, and both sides grow by one; the hyp
 <div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">1</span><div>In <code>then have &quot;B&quot; by blast</code>, what does <code>then</code> do?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">It proves B from the pending goal</button></li><li><button type="button" class="quiz-opt" data-i="1">It passes the most recent fact, <code>this</code>, to the proof of B</button></li><li><button type="button" class="quiz-opt" data-i="2">It starts a fresh block, like <code>next</code></button></li><li><button type="button" class="quiz-opt" data-i="3">It is needed before every <code>have</code></button></li></ol><div class="quiz-expl" hidden><code>then</code> is short for <code>from this</code>: the fact produced by the previous step is passed to the method that proves the next claim.</div></div>
 <div class="quiz-q" data-answer="3"><div class="quiz-stem"><span class="quiz-n">2</span><div>Which command solves a pending goal of the enclosing block?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0"><code>have</code></button></li><li><button type="button" class="quiz-opt" data-i="1"><code>assume</code></button></li><li><button type="button" class="quiz-opt" data-i="2"><code>note</code></button></li><li><button type="button" class="quiz-opt" data-i="3"><code>show</code></button></li></ol><div class="quiz-expl" hidden><code>have</code> only adds a fact. <code>show</code> claims a statement and, once its proof is finished, uses it to solve a pending goal.</div></div>
 <div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">3</span><div>In <code>also have &quot;… = x + 1&quot;</code>, what does <code>…</code> stand for?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">The right-hand side of the previous step</button></li><li><button type="button" class="quiz-opt" data-i="1">The left-hand side of the first step of the chain</button></li><li><button type="button" class="quiz-opt" data-i="2">The whole previous equation</button></li><li><button type="button" class="quiz-opt" data-i="3">Any term that makes the step true</button></li></ol><div class="quiz-expl" hidden><code>…</code> abbreviates the right-hand side of the previous fact, so the chain continues from where it stopped.</div></div>
-<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">4</span><div><code>proof</code> fails on the goal <code>False</code>, while <code>proof -</code> works. Why?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0"><code>False</code> cannot be proved in Isar</button></li><li><button type="button" class="quiz-opt" data-i="1"><code>proof -</code> proves the goal immediately</button></li><li><button type="button" class="quiz-opt" data-i="2"><code>proof</code> applies a standard rule for the goal, and none fits <code>False</code>; <code>proof -</code> leaves the goal as it is</button></li><li><button type="button" class="quiz-opt" data-i="3"><code>proof</code> needs the assumptions to be named first</button></li></ol><div class="quiz-expl" hidden>Without a method, <code>proof</code> applies a standard introduction rule chosen by the goal. <code>proof -</code> applies no rule, so the steps inside the block have to prove the goal.</div></div>
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">4</span><div>With no facts passed in, <code>proof</code> fails on the goal <code>False</code>, while <code>proof -</code> works. Why?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0"><code>False</code> cannot be proved in Isar</button></li><li><button type="button" class="quiz-opt" data-i="1"><code>proof -</code> proves the goal immediately</button></li><li><button type="button" class="quiz-opt" data-i="2"><code>proof</code> applies a standard rule for the goal, and none fits <code>False</code>; <code>proof -</code> leaves the goal as it is</button></li><li><button type="button" class="quiz-opt" data-i="3"><code>proof</code> needs the assumptions to be named first</button></li></ol><div class="quiz-expl" hidden>Without a method or chained facts, <code>proof</code> applies a standard introduction rule chosen by the goal. <code>proof -</code> applies no rule, so the steps inside the block have to prove the goal.</div></div>
 <div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">5</span><div>In <code>case (Cons x xs)</code> of a proof by <code>induction xs</code>, what is <code>Cons.IH</code>?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">The claim of the case, <code>?case</code></button></li><li><button type="button" class="quiz-opt" data-i="1">The assumption <code>xs = x # xs</code></button></li><li><button type="button" class="quiz-opt" data-i="2">The induction hypothesis: the claim for the tail <code>xs</code></button></li><li><button type="button" class="quiz-opt" data-i="3">The premises of the lemma</button></li></ol><div class="quiz-expl" hidden>The induction step assumes the claim for the shorter list. <code>Cons.prems</code> holds the premises, and <code>?case</code> the claim to prove.</div></div>
 <div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">6</span><div>Isabelle reports “Failed to refine any pending goal” at a <code>show</code>. What is the most likely cause?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">The method after <code>by</code> is too weak</button></li><li><button type="button" class="quiz-opt" data-i="1">The shown statement, with the assumptions of its block, solves no pending goal, for example because a <code>next</code> is missing</button></li><li><button type="button" class="quiz-opt" data-i="2">A fact name is misspelt</button></li><li><button type="button" class="quiz-opt" data-i="3">The theory has no <code>end</code></button></li></ol><div class="quiz-expl" hidden>The claim itself was proved, but it does not fit any goal. Compare it with the goal in the state, and check <code>next</code>, <code>?case</code> and the assumptions.</div></div>
 <div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">Try again</button></div></div>

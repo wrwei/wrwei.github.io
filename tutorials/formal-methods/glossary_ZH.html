@@ -91,7 +91,7 @@
 <tbody>
 <tr>
 <td><strong>半可判定的</strong><br>semi-decidable</td>
-<td>存在一个算法，对答案为“是”的每个输入都回答“是”，但对其他输入可能永远运行下去。谓词逻辑中的有效性是半可判定的。</td>
+<td>存在一个算法，对答案为“是”的每个输入最终都回答“是”，对答案为“否”的输入绝不回答“是”，可以回答“否”或一直运行下去。谓词逻辑中的有效性是半可判定的。</td>
 <td><a href="module_03_ZH.html#decidability">3.9</a></td>
 </tr>
 <tr>
@@ -111,7 +111,7 @@
 </tr>
 <tr>
 <td><strong>β 归约</strong><br>β-reduction</td>
-<td>把 <code>λx. t</code> 作用于参数 a 的那一步：结果是把 t 中的 x 换成 a。</td>
+<td>把 <code>λx. t</code> 作用于参数 a，结果是把 t 中每个自由出现的 x 换成 a，代入时要避免变元捕获。</td>
 <td><a href="module_08_ZH.html#lambda">8.2.1</a></td>
 </tr>
 <tr>
@@ -131,7 +131,7 @@
 </tr>
 <tr>
 <td><strong>变式</strong><br>variant</td>
-<td>循环的度量：每一步都会减小的量，它表明循环会停止。</td>
+<td>循环的度量，每次迭代都会在某个良基序下严格减小，因此循环不可能无限次迭代。</td>
 <td><a href="module_05_ZH.html#loop-invariant">5.8.1</a></td>
 </tr>
 <tr>
@@ -166,7 +166,7 @@
 </tr>
 <tr>
 <td><strong>不可满足的</strong><br>unsatisfiable</td>
-<td>在任何赋值下（或在任何结构中）都不为真。</td>
+<td>命题公式在每个赋值下都为假，或谓词逻辑公式在每个结构的每个赋值下都为假。</td>
 <td><a href="module_02_ZH.html#classify">2.4</a>, <a href="module_03_ZH.html#validity">3.4</a></td>
 </tr>
 <tr>
@@ -239,7 +239,7 @@
 </tr>
 <tr>
 <td><strong>冲突驱动子句学习（CDCL）</strong><br>CDCL (conflict-driven clause learning)</td>
-<td>发生冲突后，SAT 求解器添加一个子句，排除导致冲突的那组决策，使搜索不会两次犯同样的错误。</td>
+<td>SAT 求解器在发生冲突后学习一个子句，排除导致冲突的一组赋值。只要保留这个子句，就不会再出现这组赋值。</td>
 <td><a href="module_02_ZH.html#sat">2.8</a></td>
 </tr>
 <tr>
@@ -342,7 +342,7 @@
 </tr>
 <tr>
 <td><strong>代入</strong><br>substitution</td>
-<td>φ[t/x]，把 φ 中每个自由的 x 换成项 t；也指规则 (=E)，即用相等的东西替换相等的东西。</td>
+<td>φ[t/x]，把 φ 中每个自由出现的 x 换成项 t，必要时先给约束变元改名以避免变元捕获。也指规则 (=E)，即用相等的东西替换相等的东西。</td>
 <td><a href="module_03_ZH.html#substitution">3.5.2</a>, <a href="module_06_ZH.html#equality">6.8</a></td>
 </tr>
 <tr>
@@ -352,7 +352,7 @@
 </tr>
 <tr>
 <td><strong>单调的</strong><br>monotone</td>
-<td>归纳定义的规则必须是单调的：关于被定义谓词成立的事实越多，规则能推出的结论不能越少。否定形式的前提会破坏这一点。</td>
+<td>归纳定义必须是单调的。增加关于被定义谓词的事实后，原先能推出的结论必须仍然能推出。前提中对该谓词的否定可能破坏单调性。</td>
 <td><a href="module_11_ZH.html#versus">11.6.4</a></td>
 </tr>
 <tr>
@@ -362,7 +362,7 @@
 </tr>
 <tr>
 <td><strong>单元传播</strong><br>unit propagation</td>
-<td>DPLL 算法中的一步：如果一个子句中除一个文字外都为假，剩下的那个文字必须为真，于是给它赋值。</td>
+<td>DPLL 算法中的一步。如果一个子句恰有一个文字未赋值，其余文字都为假，就给这个文字赋值使它为真。</td>
 <td><a href="module_02_ZH.html#sat">2.8</a></td>
 </tr>
 <tr>
@@ -417,7 +417,7 @@
 </tr>
 <tr>
 <td><strong>DPLL 算法</strong><br>DPLL procedure</td>
-<td>SAT 求解器所依据的搜索方法：单元传播、决策，以及发生冲突后回到最近的决策。</td>
+<td>许多 SAT 求解器所依据的搜索方法，使用单元传播和决策。若发生冲突且有决策还有另一种取值未试过，就回溯到最近的一个这样的决策。</td>
 <td><a href="module_02_ZH.html#sat">2.8</a></td>
 </tr>
 <tr>
@@ -437,7 +437,7 @@
 </tr>
 <tr>
 <td><strong>对角线论证</strong><br>diagonal argument</td>
-<td>康托尔证明“没有函数 f 能把一个集合映射到其幂集上”的方法：由所有不属于 f x 的元素 x 组成的集合不是 f 的值。</td>
+<td>康托尔证明从集合到其幂集不存在满射的方法。对任意这样的函数 f，所有不属于 f x 的元素 x 组成的集合都不是 f 的值。</td>
 <td><a href="module_04_ZH.html#cantor">4.7.4</a></td>
 </tr>
 <tr>
@@ -462,7 +462,7 @@
 </tr>
 <tr>
 <td><strong>多态的</strong><br>polymorphic</td>
-<td>类型中含有类型变元的函数（例如 <code>rev :: 'a list ⇒ 'a list</code>）对该类型的每个实例都适用。</td>
+<td>类型中含有类型变量的函数（例如 <code>rev :: 'a list ⇒ 'a list</code>）对该类型的每个实例都适用。</td>
 <td><a href="module_08_ZH.html#types">8.1.1</a></td>
 </tr>
 </tbody>
@@ -621,7 +621,7 @@
 </tr>
 <tr>
 <td><strong>公平性</strong><br>fairness</td>
-<td>排除不公平运行的假设，例如“守卫一直为真的事件终究会发生”。活性的证明需要它。</td>
+<td>排除不公平运行的假设，例如“守卫一直为真的事件终究会发生”。证明活性时常常需要这类假设。</td>
 <td><a href="module_13_ZH.html#liveness">13.8.1</a></td>
 </tr>
 <tr>
@@ -691,7 +691,7 @@
 </tr>
 <tr>
 <td><strong>规则反演</strong><br>rule inversion</td>
-<td>从事实 I t 往回推理：只有结论能与 t 匹配的规则才可能推出它，因此这些规则的前提成立。</td>
+<td>从事实 I t 往回推理。每条结论能与 I t 匹配的规则给出一种可能的情形。在该情形下，相应规则的前提成立。</td>
 <td><a href="module_11_ZH.html#inversion">11.6.3</a></td>
 </tr>
 <tr>
@@ -870,12 +870,12 @@
 </tr>
 <tr>
 <td><strong>基数</strong><br>cardinality</td>
-<td>有限集合 A 的元素个数，记作</td>
-<td>A</td>
+<td>有限集 A 的元素个数，记作 |A|。Isabelle 中写作 <code>card A</code>。</td>
+<td><a href="module_04_ZH.html#finite">4.7.1</a></td>
 </tr>
 <tr>
 <td><strong>极小元素</strong><br>minimal element</td>
-<td>偏序中没有任何元素严格位于其下的元素；极大元素则没有任何元素严格位于其上。一个偏序可以有好几个极小元素。</td>
+<td>偏序中没有任何元素严格位于其下的元素。极大元素则没有任何元素严格位于其上。一个偏序可以有多个极小元素，也可以有多个极大元素。</td>
 <td><a href="module_04_ZH.html#hasse">4.4.2</a></td>
 </tr>
 <tr>
@@ -1003,7 +1003,7 @@
 <tbody>
 <tr>
 <td><strong>康托尔定理</strong><br>Cantor’s theorem</td>
-<td>没有函数能把一个集合映射到它的幂集上，所以有些集合比另一些集合更大。证明用的是对角线论证。</td>
+<td>从任何集合到它的幂集都不存在满射，因此有些集合比另一些集合更大。证明用的是对角线论证。</td>
 <td><a href="module_04_ZH.html#cantor">4.7.4</a></td>
 </tr>
 <tr>
@@ -1028,12 +1028,12 @@
 </tr>
 <tr>
 <td><strong>可满足但非有效的</strong><br>contingent</td>
-<td>可满足但不是重言式的公式：在真值表的某些行为真，在另一些行为假。</td>
+<td>可满足但不是重言式的公式，在真值表的某些行中为真，在另一些行中为假。</td>
 <td><a href="module_02_ZH.html#classify">2.4</a></td>
 </tr>
 <tr>
 <td><strong>可满足的</strong><br>satisfiable</td>
-<td>至少在一个赋值下（或至少在一个结构中）为真。</td>
+<td>命题公式在某个赋值下为真，或谓词逻辑公式在某个结构的某个赋值下为真。</td>
 <td><a href="module_02_ZH.html#classify">2.4</a>, <a href="module_03_ZH.html#validity">3.4</a></td>
 </tr>
 <tr>
@@ -1058,7 +1058,7 @@
 </tr>
 <tr>
 <td><strong>可信基</strong><br>trusted base</td>
-<td>经过验证的结果仍然依赖的一切：证明检查器，以及关于编译器、硬件和环境的假设。</td>
+<td>可信计算基是保证证明检查可靠所依赖的软件和硬件。要把定理应用于实际运行的系统，可能还需要关于编译器、硬件和运行环境的假设。</td>
 <td><a href="module_01_ZH.html#formal">1.2</a></td>
 </tr>
 <tr>
@@ -1105,11 +1105,6 @@
 <td><a href="module_01_ZH.html#trust">1.4</a></td>
 </tr>
 <tr>
-<td><strong>类别</strong><br>sort (in Isabelle)</td>
-<td>类型类的集合，写作 {c₁, …, cₙ}。类型变元可以被限制到某个类别，例如 <code>'a::{one, plus}</code>。</td>
-<td><a href="module_08_ZH.html#classes">8.6.2</a></td>
-</tr>
-<tr>
 <td><strong>类别（多类别逻辑中）</strong><br>sort (in many-sorted logic)</td>
 <td>在多类别逻辑中是“类型”的另一个说法：符号的每个参数和结果都有一个类别。</td>
 <td><a href="module_03_ZH.html#types">3.8</a></td>
@@ -1120,7 +1115,7 @@
 <td><a href="module_08_ZH.html#types">8.1.1</a></td>
 </tr>
 <tr>
-<td><strong>类型变元</strong><br>type variable</td>
+<td><strong>类型变量</strong><br>type variable</td>
 <td>代表任意类型的变量，例如 <code>'a</code>，读作 alpha。</td>
 <td><a href="module_03_ZH.html#validity">3.4</a>, <a href="module_08_ZH.html#types">8.1.1</a></td>
 </tr>
@@ -1136,12 +1131,17 @@
 </tr>
 <tr>
 <td><strong>类型合一</strong><br>type unification</td>
-<td>寻找使两个类型相等的类型。失败时 Isabelle 报告“Type unification failed”。</td>
+<td>为类型变量寻找代换，使两个类型相同。失败时 Isabelle 报告“Type unification failed”（类型合一失败）。</td>
 <td><a href="module_08_ZH.html#type-errors">8.1.4</a></td>
 </tr>
 <tr>
 <td><strong>类型类</strong><br>type class</td>
 <td>提供某些运算（有时还附带定律）的一组类型，有名字，例如 <code>plus</code>、<code>numeral</code> 和 <code>linorder</code>。</td>
+<td><a href="module_08_ZH.html#classes">8.6.2</a></td>
+</tr>
+<tr>
+<td><strong>类型类约束</strong><br>sort (in Isabelle)</td>
+<td>一组类型类，记作 {c₁, …, cₙ}。可以给类型变量加上这样的约束，例如 <code>'a::{one, plus}</code>。</td>
 <td><a href="module_08_ZH.html#classes">8.6.2</a></td>
 </tr>
 <tr>
@@ -1181,7 +1181,7 @@
 </tr>
 <tr>
 <td><strong>良序</strong><br>well-order</td>
-<td>没有无限下降链的线性序，例如 <code>nat</code> 上的 &lt;。<code>less_induct</code> 对它成立。</td>
+<td>不存在无限严格下降链的线性序，例如 <code>nat</code> 上的 ≤。<code>less_induct</code> 使用相应的严格序。</td>
 <td><a href="module_11_ZH.html#complete">11.8</a></td>
 </tr>
 <tr>
@@ -1221,7 +1221,7 @@
 </tr>
 <tr>
 <td><strong>逻辑推论</strong><br>logical consequence</td>
-<td>如果使所有 φᵢ 为真的每个赋值（或结构）也使 ψ 为真，ψ 就是 φ₁, …, φₙ 的逻辑推论，记作 φ₁, …, φₙ ⊨ ψ。</td>
+<td>如果使所有 φᵢ 为真的每个赋值都使 ψ 为真，ψ 就是 φ₁, …, φₙ 的逻辑推论，记作 φ₁, …, φₙ ⊨ ψ。在谓词逻辑中，要考虑每个结构和每个变元赋值。</td>
 <td><a href="module_02_ZH.html#consequence">2.6</a>, <a href="module_03_ZH.html#validity">3.4</a></td>
 </tr>
 </tbody>
@@ -1289,7 +1289,7 @@
 </tr>
 <tr>
 <td><strong>模型</strong><br>model</td>
-<td>使一个公式为真的赋值或结构。</td>
+<td>在命题逻辑中，指使公式为真的赋值。在谓词逻辑中，指使公式为真的结构，若有自由变元，还要给出它们的赋值。</td>
 <td><a href="module_02_ZH.html#classify">2.4</a>, <a href="module_03_ZH.html#structures">3.3</a></td>
 </tr>
 <tr>
@@ -1342,7 +1342,7 @@
 </tr>
 <tr>
 <td><strong>逆命题</strong><br>converse (of an implication)</td>
-<td>A ⟶ B 的逆命题是 B ⟶ A，两者意思不同。误证逆命题是常见的错误。</td>
+<td>A ⟶ B 的逆命题是 B ⟶ A。两者一般不等价。误证逆命题是常见的错误。</td>
 <td><a href="module_06_ZH.html#informal">6.1</a></td>
 </tr>
 <tr>
@@ -1375,12 +1375,12 @@
 </tr>
 <tr>
 <td><strong>排中律</strong><br>law of excluded middle</td>
-<td>A ∨ ¬A：每个命题非真即假。自然演绎只有借助 (RAA) 才能推出它。</td>
+<td>A ∨ ¬A。每个命题非真即假。在本系列的自然演绎系统中，推导这条定律需要 (RAA) 或等价的经典规则。</td>
 <td><a href="module_02_ZH.html#classify">2.4</a>, <a href="module_06_ZH.html#classical">6.5</a></td>
 </tr>
 <tr>
 <td><strong>判定过程</strong><br>decision procedure</td>
-<td>对某一类公式中的每一个都能判定其是否成立、成立时还能给出证明的程序，例如 <code>linarith</code>。</td>
+<td>能判定某一类公式中每个公式是否成立的程序。在 Isabelle 中，判定过程还能证明其中有效的公式。例如 <code>presburger</code> 可判定 Presburger 算术。</td>
 <td><a href="module_09_ZH.html#arith">9.5</a></td>
 </tr>
 <tr>
@@ -1400,12 +1400,12 @@
 </tr>
 <tr>
 <td><strong>偏序</strong><br>partial order</td>
-<td>自反、反对称且传递的关系，例如 ⊆ 或整除。</td>
+<td>自反、反对称且传递的关系，例如集合之间的 ⊆ 或正整数上的整除关系。</td>
 <td><a href="module_04_ZH.html#partial-orders">4.4.1</a></td>
 </tr>
 <tr>
 <td><strong>Presburger 算术</strong><br>Presburger arithmetic</td>
-<td>整数和自然数上的线性算术，带量词、整除以及按常数的 <code>div</code> 和 <code>mod</code>。它是可判定的，<code>presburger</code> 可以判定它。</td>
+<td>整数和自然数上的线性算术，允许使用量词、被常数整除的关系，以及以常数为除数的 <code>div</code> 和 <code>mod</code>。它是可判定的，<code>presburger</code> 可以判定它。</td>
 <td><a href="module_09_ZH.html#arith">9.5</a></td>
 </tr>
 </tbody>
@@ -1478,7 +1478,7 @@
 </tr>
 <tr>
 <td><strong>确认</strong><br>validation</td>
-<td>检查规约描述的是否正是真正想要的东西：“我们构建的是否是正确的产品？”。</td>
+<td>检查规约描述的是否正是实际需求。“我们构建的是否是正确的产品？”</td>
 <td><a href="module_01_ZH.html#formal">1.2</a></td>
 </tr>
 <tr>
@@ -1501,8 +1501,8 @@
 <tbody>
 <tr>
 <td><strong>容斥原理</strong><br>inclusion–exclusion</td>
-<td>对有限集合，</td>
-<td>A ∪ B</td>
+<td>对有限集有 |A ∪ B| = |A| + |B| − |A ∩ B|。两个基数之和把公共元素算了两次。</td>
+<td><a href="module_04_ZH.html#finite">4.7.1</a></td>
 </tr>
 </tbody>
 </table></div>
@@ -1544,7 +1544,7 @@
 </tr>
 <tr>
 <td><strong>事实</strong><br>fact</td>
-<td>在 Isar 中，证明可以使用的已证明陈述：假设、<code>have</code> 或 <code>show</code> 的结果，或者引理。</td>
+<td>在 Isar 中，证明可以使用的陈述，例如假设、<code>have</code> 或 <code>show</code> 的结果，或者引理。</td>
 <td><a href="module_10_ZH.html#facts-then">10.3.1</a></td>
 </tr>
 <tr>
@@ -1730,7 +1730,7 @@
 </tr>
 <tr>
 <td><strong>未指定的</strong><br>unspecified</td>
-<td>全函数的一个一无所知的值，例如 <code>hd []</code>；<code>value</code> 对它求值时会因异常而停止。</td>
+<td>全函数的某个取值，定义未规定它具体是什么，例如 <code>hd []</code> 的值。用 <code>value</code> 对它求值时会因异常而停止。</td>
 <td><a href="module_08_ZH.html#patterns">8.4.3</a></td>
 </tr>
 <tr>
@@ -1793,7 +1793,7 @@
 </tr>
 <tr>
 <td><strong>线性算术</strong><br>linear arithmetic</td>
-<td>由变元、数、+、−、=、&lt;、≤ 和联结词构成的公式，其中变元可以乘以数，但不能乘以另一个变元。<code>linarith</code> 可以判定它。</td>
+<td>由变元、数、+、−、=、&lt;、≤ 和联结词构成的公式，其中变元可以乘以数，但变元之间不能相乘。<code>linarith</code> 可以证明许多这类目标，但对 <code>nat</code> 和 <code>int</code> 并不完备。</td>
 <td><a href="module_09_ZH.html#arith">9.5</a></td>
 </tr>
 <tr>
@@ -1803,7 +1803,7 @@
 </tr>
 <tr>
 <td><strong>像</strong><br>image</td>
-<td>与 S 中某个元素有关系 R 的所有元素组成的集合，或者 f 在 S 上的所有值。Isabelle 中写作 <code>r `` S</code> 和 <code>f ` A</code>。</td>
+<td>S 在关系 R 下的像由所有满足以下条件的 y 组成：存在 x ∈ S 使得 (x, y) ∈ R。S 在函数 f 下的像由 f 在 S 上的所有取值组成。Isabelle 中分别写作 <code>r `` S</code> 和 <code>f ` S</code>。</td>
 <td><a href="module_04_ZH.html#rel-ops">4.2.4</a>, <a href="module_04_ZH.html#fun-def">4.6.1</a></td>
 </tr>
 <tr>
@@ -1866,7 +1866,7 @@
 </tr>
 <tr>
 <td><strong>验证</strong><br>verification</td>
-<td>表明一个实现满足它的规约：“我们是否在正确地构建产品？”。</td>
+<td>表明实现满足规约。“我们是否在正确地构建产品？”</td>
 <td><a href="module_01_ZH.html#formal">1.2</a></td>
 </tr>
 <tr>
@@ -1966,7 +1966,7 @@
 </tr>
 <tr>
 <td><strong>约束变元</strong><br>bound variable</td>
-<td>处在关于该变元的量词辖域中的变元出现。在整个辖域中给它改名不改变含义。</td>
+<td>受量词约束的变元出现。把量词中的变元和它所约束的每一处出现一起换成一个新名字，含义不变。</td>
 <td><a href="module_03_ZH.html#scope">3.2.4</a></td>
 </tr>
 <tr>
@@ -2094,7 +2094,7 @@
 </tr>
 <tr>
 <td><strong>终止性</strong><br>termination</td>
-<td>函数的每次求值都会停止。<code>fun</code> 只有在用度量证明了终止性之后才接受递归定义。</td>
+<td>函数的每次求值都会停止。<code>fun</code> 先用递减的度量或度量的字典序组合证明终止性，再接受递归定义。</td>
 <td><a href="module_05_ZH.html#why-terminate">5.7.1</a></td>
 </tr>
 <tr>
@@ -2169,7 +2169,7 @@
 </tr>
 <tr>
 <td><strong>自由变元</strong><br>free variable</td>
-<td>不受任何量词约束的变元出现；在 Isabelle 中，指不是常量的名字。引理中的自由变元隐含地是全称的。</td>
+<td>不受任何量词约束的变元出现。在 Isabelle 中，自由变元是没有被约束的变元，与常量有别。引理中的自由变元隐含地受全称量词约束。</td>
 <td><a href="module_03_ZH.html#scope">3.2.4</a>, <a href="module_08_ZH.html#terms">8.1.2</a></td>
 </tr>
 <tr>

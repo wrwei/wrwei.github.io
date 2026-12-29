@@ -260,7 +260,7 @@ step, but it does no arithmetic:</p>
 <div class="isa-output"><div class="isa-output-bar">Output</div><pre class="isa-output-body"><code>&quot;7 * 7&quot;
   :: &quot;nat&quot;</code></pre></div>
 <h3 id="currying">Functions of several arguments</h3>
-<p>Every HOL function takes exactly one argument. A function of two numbers takes the first number and
+<p>Every HOL function takes exactly one argument. For example, curried addition on natural numbers takes the first number and
 returns a function that waits for the second. Its type is <code>nat ⇒ nat ⇒ nat</code>, which means
 <code>nat ⇒ (nat ⇒ nat)</code>, because ⇒ groups to the right. Application groups to the left: <code>f x y</code> means
 <code>(f x) y</code>. Figure 8.1 follows the two steps.</p>
@@ -455,8 +455,8 @@ fun pop :: &quot;'a stack ⇒ ('a × 'a stack) option&quot; where
 <span class="isa-cmd">fun</span> pop :: <span class="isa-inner">&quot;'a stack ⇒ ('a × 'a stack) option&quot;</span> <span class="isa-minor">where</span>
   <span class="isa-inner">&quot;pop Empty = None&quot;</span>
 | <span class="isa-inner">&quot;pop (Push x s) = Some (x, s)&quot;</span></code></pre></div>
-<p><code>pop</code> returns two things at once, the top element and the rest of the stack, as a <strong>pair</strong> <code>(x, s)</code> of
-type <code>'a × 'a stack</code>.</p>
+<p>On a non-empty stack, <code>pop</code> returns an option containing the <strong>pair</strong> <code>(x, s)</code> of
+type <code>'a × 'a stack</code>, the top element and the rest of the stack.</p>
 <div class="isa"><div class="isa-bar"><span class="isa-title">Isabelle</span><button type="button" class="copy-btn" data-copy="value &quot;pop (Push Red (Push Green Empty))&quot;">Copy</button></div><pre class="isa-body"><code><span class="isa-cmd">value</span> <span class="isa-inner">&quot;pop (Push Red (Push Green Empty))&quot;</span></code></pre></div>
 <div class="isa-output"><div class="isa-output-bar">Output</div><pre class="isa-output-body"><code>&quot;Some (Red, Push Green Empty)&quot;
   :: &quot;(light × light stack) option&quot;</code></pre></div>
@@ -509,7 +509,7 @@ rule is a function on such pairs:</p>
 <div class="isa-output"><div class="isa-output-bar">Output</div><pre class="isa-output-body"><code>consts
   safe :: &quot;light × light ⇒ bool&quot;</code></pre></div>
 <p><code>definition</code> introduces a constant with a single equation <code>f x₁ … xₙ = t</code>, where the right-hand side <code>t</code>
-must not mention <code>f</code>: no recursion and no pattern matching. Isabelle stores the equation as a theorem
+must not mention <code>f</code>: no recursion and no pattern matching on the left. Isabelle stores the equation as a theorem
 named <code>safe_def</code>:</p>
 <div class="isa"><div class="isa-bar"><span class="isa-title">Isabelle</span><button type="button" class="copy-btn" data-copy="thm safe_def">Copy</button></div><pre class="isa-body"><code><span class="isa-cmd">thm</span> safe_def</code></pre></div>
 <div class="isa-output"><div class="isa-output-bar">Output</div><pre class="isa-output-body"><code>safe ?p = (fst ?p = Red ∨ snd ?p = Red)</code></pre></div>
@@ -538,14 +538,14 @@ lemma safe_Red: &quot;safe (Red, l)&quot;
 
 <span class="isa-cmd">lemma</span> safe_Red: <span class="isa-inner">&quot;safe (Red, l)&quot;</span>
   <span class="isa-proof">by</span> (simp add: safe_def)</code></pre></div>
-<p>The last lemma holds for every state <code>l</code> of the east–west light: whatever it shows, the junction is safe
-while the north–south light is red.</p>
+<p>The last lemma holds for every state <code>l</code> of the east–west light: whatever it shows, the junction satisfies this rule
+while the north–south light shows red alone.</p>
 <div class="callout keyidea"><div class="callout-label">Key idea</div>
 <p>By default, <code>definition</code> does not register its equation as a simplification rule. You can supply it with
 <code>simp add: f_def</code> or register it for later use (Module 9). This is deliberate. A
 definition introduces a concept; once you have proved its important properties, such as <code>safe_Red</code>,
 later proofs should use those properties rather than the definition. Proofs then stay short, and if the
-definition changes, only the proofs of the properties need repair. Module 9 shows more ways of
+definition changes but the properties still hold, only the proofs of the properties need repair. Module 9 shows more ways of
 controlling the simplifier.</p>
 </div>
 <div class="callout pitfall"><div class="callout-label">Watch out</div>
@@ -687,7 +687,7 @@ variables, and the plain variable <code>l</code> is not such a pattern:</p>
   False</span></code></pre></div>
 <h3 id="names">When a name is misspelt</h3>
 <p>Section 8.1 showed that a misspelt name in a term becomes a free variable. In a definition, a free
-variable on the right-hand side is not determined by the arguments, so Isabelle rejects it:</p>
+variable occurring only on the right-hand side is not determined by the arguments, so Isabelle rejects it:</p>
 <div class="isa isa-fails"><div class="isa-bar"><span class="isa-title">Isabelle</span><span class="isa-tag isa-tag-fails">fails on purpose</span></div><pre class="isa-body"><code><span class="isa-cmd">fun</span> cycle_time :: <span class="isa-inner">&quot;light list ⇒ nat&quot;</span> <span class="isa-minor">where</span>
   <span class="isa-inner">&quot;cycle_time [] = 0&quot;</span>
 | <span class="isa-inner">&quot;cycle_time (l # ls) = duraton l + cycle_time ls&quot;</span></code></pre></div>
@@ -787,7 +787,7 @@ thousand lemmas about them. These are the ones you will use most:</p>
 </tr>
 <tr>
 <td><code>[m..&lt;n]</code></td>
-<td>the numbers from <code>m</code> up to <code>n − 1</code></td>
+<td>the natural numbers from <code>m</code> up to but excluding <code>n</code></td>
 <td><code>[2..&lt;5] = [2, 3, 4]</code></td>
 </tr>
 </tbody>
@@ -853,8 +853,8 @@ several generators and conditions, separated by commas.</p>
 <div class="callout pitfall"><div class="callout-label">Watch out</div>
 <p>Some list functions are unspecified for some arguments: <code>hd []</code>, the first element of the empty list,
 and <code>xs ! n</code> when <code>n</code> is not a position of <code>xs</code>. They denote <em>some</em> value of the right type, without
-specifying which, and computing it with <code>value</code> stops with an exception, as for <code>top_value</code> in
-Section 8.4. Before you use <code>hd xs</code> or <code>xs ! n</code> in a definition, make sure that <code>xs</code> is not empty or that
+specifying which, and computing it with <code>value</code> can raise an exception, as for <code>top_value</code> in
+Section 8.4. Before using <code>hd xs</code> in a definition, make sure <code>xs</code> is non-empty. Before using <code>xs ! n</code>, check that
 <code>n &lt; length xs</code>.</p>
 </div>
 <span class="section-anchor" id="numbers"></span>
@@ -909,13 +909,13 @@ value &quot;(-17::int) mod 5&quot;">Copy</button></div><pre class="isa-body"><co
 
 &quot;3&quot;
   :: &quot;int&quot;</code></pre></div>
-<p>On <code>int</code>, <code>div</code> rounds down, towards minus infinity, so <code>-17 div 5</code> is −4, and <code>mod</code> is chosen to make
+<p>On <code>int</code> with a non-zero divisor, <code>div</code> rounds down, towards minus infinity, so <code>-17 div 5</code> is −4, and <code>mod</code> is chosen to make
 <code>(a div b) * b + a mod b = a</code> hold: (−4) · 5 + 3 = −17. And division by zero?</p>
 <div class="isa"><div class="isa-bar"><span class="isa-title">Isabelle</span><button type="button" class="copy-btn" data-copy="value &quot;(17::nat) div 0&quot;">Copy</button></div><pre class="isa-body"><code><span class="isa-cmd">value</span> <span class="isa-inner">&quot;(17::nat) div 0&quot;</span></code></pre></div>
 <div class="isa-output"><div class="isa-output-bar">Output</div><pre class="isa-output-body"><code>&quot;0&quot;
   :: &quot;nat&quot;</code></pre></div>
 <div class="box box-fact"><div class="box-label">Fact 8.1<span class="box-title">Division by zero</span></div>
-<p>In HOL, <code>a div 0 = 0</code> and <code>a mod 0 = a</code> for every <code>a</code> (the library’s lemmas <code>div_by_0</code> and <code>mod_by_0</code>).</p>
+<p>In HOL, <code>a div 0 = 0</code> and <code>a mod 0 = a</code> for every natural number or integer <code>a</code> (the library’s lemmas <code>div_by_0</code> and <code>mod_by_0</code>).</p>
 </div>
 <p>This is not a mistake. Every HOL function is total, so <code>17 div 0</code> must be some number. The library
 chooses 0, a value that makes many laws hold without side conditions. A program that is required to reject
@@ -977,8 +977,8 @@ Module 1, which promised that you would learn to read it here:</p>
 Type 'a not of sort term_of
 Cannot derive subsort relation numeral &lt; term_of</span></code></pre></div>
 <p>To print a result, <code>value</code> must turn the computed value back into a term. It does so with an overloaded
-function <code>term_of</code>, which exists for the types in the class <code>term_of</code>: <code>nat</code>, <code>int</code>, lists, and the
-datatypes you define, among others. Now read the message line by line.</p>
+function <code>term_of</code>, which exists for the types in the class <code>term_of</code>: <code>nat</code>, <code>int</code>, lists of such types, and the
+datatypes you define here, among others. Now read the message line by line.</p>
 <ul>
 <li><strong>Wellsortedness error</strong>: some type is required to be in a class it is not known to be in.</li>
 <li><strong>Type 'a not of sort term_of</strong>: the type of <code>2 + 2</code> is the unknown <code>'a</code>, and <code>value</code> needs it to be in
@@ -1016,7 +1016,7 @@ equations of <code>trace</code> apply:</p>
 </div>
 <span class="section-anchor" id="termination"></span>
 <div class="section-header"><span class="section-num">7</span><h2>Why fun requires termination</h2></div>
-<p>Every <code>fun</code> you have written produced a line “Found termination order”. Module 5 (Section 5.7)
+<p>Every successful <code>fun</code> definition so far produced a line “Found termination order”. Module 5 (Section 5.7)
 explained why Isabelle insists on termination, what a measure is, and how to read the message when <code>fun</code>
 rejects a definition. Module 1 promised that this module would explain why termination matters, so this
 section recalls the argument and connects it with the three ways of defining a function in Section 8.4.
@@ -1061,8 +1061,8 @@ sizes of the arguments.</p>
 <div class="box box-definition"><div class="box-label">Definition 8.9<span class="box-title">Size</span></div>
 <p>For the datatypes here, Isabelle supplies a <strong>size</strong>, a natural number written <code>size x</code>. For a natural
 number <code>n</code> the size is <code>n</code> itself, and for a list its length. For our stack, <code>Empty</code> has size 0 and each
-<code>Push</code> adds 1 to the size of the inner stack: <code>size (Push 1 (Push 2 Empty))</code> is 2. Every <code>light</code> has size
-0. Other datatypes can have different size equations; inspect their generated <code>t.size</code> facts rather
+<code>Push</code> adds 1 to the size of the inner stack: <code>size (Push 1 (Push 2 Empty))</code> is 2. Every <code>light</code> has size 0.
+Other datatypes can have different size equations; inspect their generated <code>t.size</code> facts rather
 than assuming that <code>size</code> counts every constructor or every stored element.</p>
 </div>
 <p>When the search succeeds, <code>fun</code> prints the measure it found. You have seen three kinds of report in this
@@ -1090,7 +1090,7 @@ module:</p>
 </tbody>
 </table></div>
 <p>As in Module 5, the arguments of a function with several arguments form one tuple <code>p</code>, so <code>fst p</code> is the
-first argument. <code>&lt;*mlex*&gt;</code> chains measures lexicographically, as for Ackermann’s function in Module 5: if
+first argument. <code>&lt;*mlex*&gt;</code> chains measures lexicographically, as for Ackermann’s function in Module 5. With two measures, if
 the first measure stays the same, the next one must decrease. The final <code>{}</code> ends the chain.</p>
 <p>When the search fails, Isabelle prints what it tried. Module 5 read the message for <code>bad</code>, with one call
 and one measure. In general the message has four parts:</p>
@@ -1110,9 +1110,9 @@ under one of the picked measures and <code>&lt;=</code> under all the measures p
 the message ends with <strong>Could not find lexicographic termination order</strong>. Exercise 8.8 gives you three
 more reports to predict and read.</p>
 <div class="box box-example"><div class="box-label">Example 8.2<span class="box-title">A function nobody has proved terminating</span></div>
-<p>Module 5 ended its section on termination with the Collatz function, which counts the steps that the
-famous “3n + 1” process takes from <code>n</code> to 1: halve an even number, triple an odd one and add 1. Here is
-what Isabelle says about it:</p>
+<p>Module 5 ended its section on termination with the Collatz function. Starting from a positive <code>n</code>,
+halve even numbers and triple odd numbers and add 1. The function counts the steps to 1 if this
+“3n + 1” process reaches it. Here 0 is also a base case. Isabelle reports:</p>
 <div class="isa isa-fails"><div class="isa-bar"><span class="isa-title">Isabelle</span><span class="isa-tag isa-tag-fails">fails on purpose</span></div><pre class="isa-body"><code><span class="isa-cmd">fun</span> collatz :: <span class="isa-inner">&quot;nat ⇒ nat&quot;</span> <span class="isa-minor">where</span>
   <span class="isa-inner">&quot;collatz n = (if n ≤ 1 then 0
                 else if n mod 2 = 0 then collatz (n div 2) + 1
@@ -1141,7 +1141,7 @@ Could not find lexicographic termination order.</span></code></pre></div>
 tried to prove that the size decreases (<code>&lt;</code>) or at least does not grow (<code>&lt;=</code>): <code>False</code>, under the
 conditions of the call, that <code>n</code> is above 1 and odd. Since <code>3 * n + 1</code> is larger than <code>n</code>, no proof is
 possible. (Isabelle writes <code>F</code> only when such a goal becomes plain <code>False</code>, without conditions; here the
-conditions remain, so the entry is <code>?</code>.) The row of call b) has no <code>&lt;</code>, so there is no termination
+conditions remain, so the entry is <code>?</code>.) The row of call b) has no <code>&lt;</code>, so this measure yields no termination
 order. No other measure is known either: as Module 5 explained, a termination proof would settle the
 Collatz conjecture, which is still open.</p>
 </div>
@@ -1184,7 +1184,7 @@ value &quot;map wait [Red, RedAmber, Green, Amber]&quot;">Copy</button></div><pr
 <span class="isa-cmd">value</span> <span class="isa-inner">&quot;map wait [Red, RedAmber, Green, Amber]&quot;</span></code></pre></div>
 <div class="isa-output"><div class="isa-output-bar">Output</div><pre class="isa-output-body"><code>&quot;[32, 2, 0, 35]&quot;
   :: &quot;nat list&quot;</code></pre></div>
-<p>A driver who arrives at amber waits 3 + 30 + 2 = 35 seconds.</p>
+<p>A driver who arrives as the light turns amber waits 3 + 30 + 2 = 35 seconds.</p>
 <p>When no such reformulation is natural, you can supply the measure yourself. Module 5 met an example:
 <code>sum_from i n = (if n &lt; i then 0 else i + sum_from (i + 1) n)</code> adds up the numbers from <code>i</code> to <code>n</code>. It
 terminates because the distance <code>n + 1 - i</code> decreases at every call, but neither argument gets smaller,
@@ -1198,9 +1198,9 @@ termination
   <span class="isa-proof">by</span> pat_completeness auto
 <span class="isa-cmd">termination</span>
   <span class="isa-proof">by</span> (relation <span class="isa-inner">&quot;measure (λ(i, n). n + 1 - i)&quot;</span>) auto</code></pre></div>
-<p><code>function</code> takes the same equations as <code>fun</code>, but leaves proof obligations for you. The line
+<p>Here <code>function</code> takes the same equation as <code>fun</code>, but leaves proof obligations for you. The line
 <code>by pat_completeness auto</code> proves that the patterns cover every case and do not contradict each other;
-with a single equation that is a formality. <code>termination</code> then asks for the termination proof, and you
+with this single all-variable pattern that is a formality. <code>termination</code> then asks for the termination proof, and you
 name the measure. <code>λ(i, n). n + 1 - i</code> is the function that maps the pair of arguments <code>(i, n)</code> to
 <code>n + 1 - i</code>; <code>measure</code> turns it into the relation “has a smaller measure”, and the method <code>relation</code>
 makes Isabelle use that relation. <code>auto</code> proves the rest: that the relation is well-founded, as it is
@@ -1307,7 +1307,7 @@ evaluates a term.</li>
 <li>Types are built from base types (<code>bool</code>, <code>nat</code>, <code>int</code>), type constructors written after their
 arguments (<code>'a list</code>, <code>'a option</code>), pairs <code>'a × 'b</code>, functions <code>'a ⇒ 'b</code> and type variables. Isabelle
 infers types; an annotation <code>t :: τ</code> fixes one. In terms, undeclared names can become free variables.</li>
-<li><code>λx. t</code> is a function without a name. Functions of several arguments are curried: <code>nat ⇒ nat ⇒ nat</code>
+<li><code>λx. t</code> is a function without a name. Functions of several arguments can be curried: <code>nat ⇒ nat ⇒ nat</code>
 means <code>nat ⇒ (nat ⇒ nat)</code>, <code>f x y</code> means <code>(f x) y</code>, and a partial application is a function.</li>
 <li><code>datatype</code> defines enumerations and recursive types such as stacks and lists. Functions take values
 apart by pattern matching in equations or with <code>case</code>. Options represent results that may be missing.</li>
@@ -1494,7 +1494,7 @@ value &quot;filter (λp. ¬ safe p) safe_cycle&quot;">Copy</button></div><pre cl
 <div class="isa-output"><div class="isa-output-bar">Output</div><pre class="isa-output-body"><code>&quot;[]&quot;
   :: &quot;(light × light) list&quot;</code></pre></div>
 <p>No state is unsafe. <code>value</code> can use <code>safe</code> and <code>safe_cycle</code> without being told: the code generator
-always uses the equations of definitions, unlike <code>simp</code>.</p>
+uses these defining equations by default, unlike <code>simp</code>.</p>
 </div></details>
 </div>
 <div class="exercise" id="ex-8-5"><div class="ex-label"><span class="ex-num">Exercise 8.5</span><span class="ex-stars" title="2">★★</span><span class="ex-title">From lists to stacks</span></div>
@@ -1529,7 +1529,7 @@ on top.</p>
 </div></details>
 </div>
 <div class="exercise" id="ex-8-6"><div class="ex-label"><span class="ex-num">Exercise 8.6</span><span class="ex-stars" title="2">★★</span><span class="ex-title">An average</span></div>
-<p>Define <code>average :: nat list ⇒ nat</code> with <code>definition</code>, as the sum of the list divided by its length. Compute
+<p>Define <code>average :: nat list ⇒ nat</code> with <code>definition</code>, using integer division of the sum of its elements by the length. Compute
 the average duration of the states of one cycle, and <code>average []</code>. Why does <code>average []</code> not fail? Then
 prove <code>average [] = 0</code> and, for every <code>n</code>, <code>average [n] = n</code>.</p>
 <details class="solution"><summary>Show solution</summary><div class="details-body">
@@ -1611,7 +1611,7 @@ those of the form <code>Suc (Suc (Suc (Suc ?va)))</code>, that is, 4 and above.<
 <div class="isa-output"><div class="isa-output-bar">Output</div><pre class="isa-output-body"><code>&quot;[Some Red, Some Green, None]&quot;
   :: &quot;light option list&quot;</code></pre></div>
 <p>For the proof, split on <code>l</code> with <code>cases</code>. In each case the goal is about a numeral, such as
-<code>light_of 2 = Some Green</code>, and the equations of <code>light_of</code> are about <code>Suc</code> patterns. <code>numeral_eq_Suc</code>
+<code>light_of 2 = Some Green</code>, and the equations of <code>light_of</code> are about <code>0</code> and <code>Suc</code> patterns. <code>numeral_eq_Suc</code>
 turns the numerals into <code>Suc</code> form:</p>
 <div class="isa"><div class="isa-bar"><span class="isa-title">Isabelle</span><button type="button" class="copy-btn" data-copy="lemma &quot;light_of (code_of l) = Some l&quot;
   by (cases l) (simp_all add: numeral_eq_Suc)">Copy</button></div><pre class="isa-body"><code><span class="isa-cmd">lemma</span> <span class="isa-inner">&quot;light_of (code_of l) = Some l&quot;</span>
@@ -1686,8 +1686,8 @@ a:  F
 
 Could not find lexicographic termination order.</span></code></pre></div>
 <p>The call goes from <code>n</code> to <code>n + 1</code>, so the size grows, and the matrix entry is <code>F</code>: the claim that the
-size does not grow, <code>n + 1 ≤ n</code>, became plain <code>False</code>. No measure can work at all: it would have to
-decrease from <code>n</code> to <code>n + 1</code> to <code>n + 2</code> and so on, an infinite descending chain of natural numbers.
+size decreases, <code>n + 1 &lt; n</code>, became plain <code>False</code>. No measure can work at all: it would have to
+decrease as the argument goes from <code>n</code> to <code>n + 1</code> to <code>n + 2</code> and so on, an infinite descending chain of natural numbers.
 But <code>forever</code> is not dangerous in the way <code>bad</code> is: every constant function satisfies
 <code>forever n = forever (n + 1)</code>, so the equation is not contradictory. It is merely not a definition: it
 does not determine which function <code>forever</code> is, and as a program it runs forever. Like <code>f n = f n</code> in
@@ -1695,7 +1695,7 @@ Module 5, it shows that <code>fun</code> rejects every recursion whose terminati
 equations are contradictory or not.</p>
 </li>
 <li>
-<p>The measure is <code>n - i</code>. The call happens only when <code>i &lt; n</code>, and then <code>n - (i + 1) &lt; n - i</code>:</p>
+<p><code>fun</code> rejects the definition. The single row in Exercise 5.8 is <code>&lt;= ? &lt;=</code>, so none of the proposed measures proves a strict decrease. Supply <code>n - i</code> instead. The call happens only when <code>i &lt; n</code>, and then <code>n - (i + 1) &lt; n - i</code>:</p>
 <div class="isa"><div class="isa-bar"><span class="isa-title">Isabelle</span><button type="button" class="copy-btn" data-copy="function count_up :: &quot;nat ⇒ nat ⇒ nat&quot; where
   &quot;count_up i n = (if i &lt; n then count_up (i + 1) n + 1 else 0)&quot;
   by pat_completeness auto
@@ -1723,7 +1723,7 @@ value &quot;count_up 3 10&quot;">Copy</button></div><pre class="isa-body"><code>
 <div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">2</span><div>What is the type of <code>map Suc</code>?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0"><code>nat ⇒ nat</code></button></li><li><button type="button" class="quiz-opt" data-i="1"><code>(nat ⇒ nat) ⇒ nat list ⇒ nat list</code></button></li><li><button type="button" class="quiz-opt" data-i="2"><code>nat list ⇒ nat list</code></button></li><li><button type="button" class="quiz-opt" data-i="3"><code>nat list</code></button></li></ol><div class="quiz-expl" hidden><code>map :: ('a ⇒ 'b) ⇒ 'a list ⇒ 'b list</code> has received its first argument, <code>Suc :: nat ⇒ nat</code>. The partial application waits for a list of natural numbers.</div></div>
 <div class="quiz-q" data-answer="3"><div class="quiz-stem"><span class="quiz-n">3</span><div>What does <code>value &quot;(3::nat) - 5&quot;</code> print?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0"><code>- 2</code></button></li><li><button type="button" class="quiz-opt" data-i="1">an error, because the result is negative</button></li><li><button type="button" class="quiz-opt" data-i="2"><code>2</code></button></li><li><button type="button" class="quiz-opt" data-i="3"><code>0</code></button></li></ol><div class="quiz-expl" hidden>Subtraction on <code>nat</code> is truncated: <code>m - n = 0</code> whenever <code>m ≤ n</code>.</div></div>
 <div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">4</span><div>You define <code>safe</code> with <code>definition</code>, and <code>lemma &quot;safe (Red, Green)&quot; by simp</code> fails. Why?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0"><code>simp</code> does not use the equation of a <code>definition</code> unless you add it, as in <code>simp add: safe_def</code></button></li><li><button type="button" class="quiz-opt" data-i="1">The lemma is false</button></li><li><button type="button" class="quiz-opt" data-i="2"><code>definition</code> cannot define functions on pairs</button></li><li><button type="button" class="quiz-opt" data-i="3"><code>simp</code> cannot prove statements about datatypes</button></li></ol><div class="quiz-expl" hidden><code>definition</code> does not register its equation with <code>simp</code> by default. You can supply or register it when unfolding is useful.</div></div>
-<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">5</span><div>Why does <code>fun</code> refuse a recursive definition whose termination it cannot prove?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">Because non-terminating functions would make <code>value</code> slow</button></li><li><button type="button" class="quiz-opt" data-i="1">Because HOL has no type for infinite computations</button></li><li><button type="button" class="quiz-opt" data-i="2">Because the equations of a non-terminating “definition” can be contradictory, as <code>f x = f x + 1</code> implies <code>0 = 1</code></button></li><li><button type="button" class="quiz-opt" data-i="3">Because the code generator cannot translate such functions</button></li></ol><div class="quiz-expl" hidden><code>fun</code> proves your equations from a construction that needs a termination argument. Without one, accepting the equations could make the logic inconsistent.</div></div>
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">5</span><div>Why does <code>fun</code> refuse a recursive definition whose termination it cannot prove?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">Because non-terminating functions would make <code>value</code> slow</button></li><li><button type="button" class="quiz-opt" data-i="1">Because HOL has no type for infinite computations</button></li><li><button type="button" class="quiz-opt" data-i="2">Because the equations of a non-terminating “definition” can be contradictory, as <code>f x = f x + 1</code> implies <code>0 = 1</code> on the natural numbers</button></li><li><button type="button" class="quiz-opt" data-i="3">Because the code generator cannot translate such functions</button></li></ol><div class="quiz-expl" hidden><code>fun</code> proves your equations from a construction that needs a termination argument. Without one, accepting the equations could make the logic inconsistent.</div></div>
 <div class="quiz-q" data-answer="3"><div class="quiz-stem"><span class="quiz-n">6</span><div><code>value &quot;2 + 2&quot;</code> reports “Cannot derive subsort relation numeral &lt; term_of”. What is the cause?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">The number 2 is too small for <code>value</code></button></li><li><button type="button" class="quiz-opt" data-i="1">Natural numbers cannot be added with <code>value</code></button></li><li><button type="button" class="quiz-opt" data-i="2">The class <code>numeral</code> is not defined in <code>Main</code></button></li><li><button type="button" class="quiz-opt" data-i="3">The type of <code>2 + 2</code> is unknown; Isabelle knows only that it has numerals, which is not enough to print the result</button></li></ol><div class="quiz-expl" hidden><code>value</code> needs the class <code>term_of</code> to print a result. A type annotation such as <code>:: nat</code> fixes the type and removes the error.</div></div>
 <div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">Try again</button></div></div>
 

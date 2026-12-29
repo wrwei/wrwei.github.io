@@ -158,8 +158,8 @@ formulas. Inside a formula, write ⟶. Note also that ⟹ binds more weakly than
 <span class="section-anchor" id="rules"></span>
 <div class="section-header"><span class="section-num">2</span><h2>Rules are theorems</h2></div>
 <h3 id="rules-thm">Look a rule up with thm</h3>
-<p>In Isabelle a rule is not a separate kind of object. It is a theorem whose statement uses ⟹, and <code>thm</code>
-shows it:</p>
+<p>In Isabelle a rule is a theorem. Rules with premises usually connect them to the conclusion with ⟹.
+The command <code>thm</code> displays the theorem:</p>
 <div class="isa"><div class="isa-bar"><span class="isa-title">Isabelle</span><button type="button" class="copy-btn" data-copy="thm conjI">Copy</button></div><pre class="isa-body"><code><span class="isa-cmd">thm</span> conjI</code></pre></div>
 <div class="isa-output"><div class="isa-output-bar">Output</div><pre class="isa-output-body"><code>⟦?P; ?Q⟧ ⟹ ?P ∧ ?Q</code></pre></div>
 <p>Compare it with (∧I) as Module 6 drew it:</p>
@@ -398,7 +398,7 @@ local to the premise, so it cannot occur in any assumption from outside. This is
 condition of (∀I).</li>
 <li>In <code>exE</code>, <code>⟦∃x. ?P x; ⋀x. ?P x ⟹ ?Q⟧ ⟹ ?Q</code>, the second premise says “for an arbitrary x with ?P x,
 derive ?Q”. ?Q stands outside the scope of ⋀x, so it cannot mention x. This is the condition of (∃E)
-that the eigenvariable must not occur in the conclusion.</li>
+that the eigenvariable must not occur free in the conclusion.</li>
 </ul>
 </div>
 <span class="section-anchor" id="backward"></span>
@@ -1073,7 +1073,7 @@ which <code>assumption</code> closes with ?x = s:</p>
 goal (1 subgoal):
  1. ⟦∀x. safe x ⟶ safe (step x); safe s; safe (step s)⟧
     ⟹ safe (step (step s))</code></pre></div>
-<p>For the second step, the same three methods:</p>
+<p>For the second step we no longer need to keep the universal assumption, so replace <code>frule spec</code> by <code>erule allE</code>:</p>
 <div class="isa"><div class="isa-bar"><span class="isa-title">Isabelle</span><button type="button" class="copy-btn" data-copy="  apply (erule allE)
   apply (erule impE)
   apply assumption">Copy</button></div><pre class="isa-body"><code>  <span class="isa-proof">apply</span> (erule allE)
@@ -1266,7 +1266,7 @@ goal (1 subgoal):
 goal (2 subgoals):
  1. A ∧ B ⟹ B ∧ A
  2. B ∧ A ⟹ A ∧ B</code></pre></div>
-<p>Each subgoal is the swap lemma again, without the implication:</p>
+<p>Both subgoals have the shape of the swap lemma with the antecedent of the HOL implication now an assumption:</p>
 <div class="isa"><div class="isa-bar"><span class="isa-title">Isabelle</span><button type="button" class="copy-btn" data-copy="  apply (erule conjE)
   apply (rule conjI)
   apply assumption
@@ -1716,7 +1716,7 @@ goal (2 subgoals):
  1. ⟦¬ A; ¬ B; A⟧ ⟹ False
  2. ⟦¬ A; ¬ B; B⟧ ⟹ False</code></pre></div>
 <p>In the first case, ¬A is the right one, and it comes first. In the second case, <code>erule notE</code> would take
-¬A again and leave A to prove, which is impossible; choose ¬B instead:</p>
+¬A again and leave A to prove. You could still derive A from ¬B and B, but <code>assumption</code> alone would fail. To close the branch directly, choose ¬B:</p>
 <div class="isa"><div class="isa-bar"><span class="isa-title">Isabelle</span><button type="button" class="copy-btn" data-copy="  apply (erule notE)
   apply assumption
   apply (erule_tac P = B in notE)">Copy</button></div><pre class="isa-body"><code>  <span class="isa-proof">apply</span> (erule notE)

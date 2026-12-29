@@ -127,7 +127,7 @@ Failed to parse prop</span></code></pre></div>
 <span class="section-anchor" id="rules"></span>
 <div class="section-header"><span class="section-num">2</span><h2>规则就是定理</h2></div>
 <h3 id="rules-thm">用 thm 查看规则</h3>
-<p>在 Isabelle 中，规则并不是另一种对象，而是一个陈述中用到了 ⟹ 的定理，<code>thm</code> 可以把它显示出来：</p>
+<p>在 Isabelle 中，规则本身就是定理。如果规则有前提，通常用 ⟹ 把前提和结论连接起来。用 <code>thm</code> 就能查看这条规则：</p>
 <div class="isa"><div class="isa-bar"><span class="isa-title">Isabelle</span><button type="button" class="copy-btn" data-copy="thm conjI">复制</button></div><pre class="isa-body"><code><span class="isa-cmd">thm</span> conjI</code></pre></div>
 <div class="isa-output"><div class="isa-output-bar">输出</div><pre class="isa-output-body"><code>⟦?P; ?Q⟧ ⟹ ?P ∧ ?Q</code></pre></div>
 <p>把它和模块 6 画出的 (∧I) 比较一下：</p>
@@ -328,8 +328,7 @@ Failed to parse prop</span></code></pre></div>
 <ul>
 <li><strong>引入规则</strong>（introduction rule）的联结词出现在结论中：<code>conjI</code>、<code>disjI1</code>、<code>disjI2</code>、<code>impI</code>、<code>notI</code>、<code>allI</code>、<code>exI</code>、<code>iffI</code>。</li>
 <li><strong>消去规则</strong>（elimination rule）的联结词（或者 <code>False</code>）出现在第一个前提中，这个前提叫作<strong>主前提</strong>（major premise）；它的结论是一个任意的公式，即一个像 <code>?R</code> 这样的图式变量。它的其他前提说明在证明这个公式时可以假设什么：<code>conjE</code>、<code>disjE</code>、<code>impE</code>、<code>notE</code>、<code>FalseE</code>、<code>allE</code>、<code>exE</code>。</li>
-<li><strong>分解规则</strong>把联结词放在主前提中，并用主前提的一部分或一个实例作为
-结论：<code>conjunct1</code>, <code>conjunct2</code>, <code>mp</code>, <code>spec</code>, <code>iffD1</code>, <code>iffD2</code>.</li>
+<li><strong>析构规则</strong>（destruction rule）的联结词出现在主前提中，结论则是主前提的一部分或它的一个实例：<code>conjunct1</code>、<code>conjunct2</code>、<code>mp</code>、<code>spec</code>、<code>iffD1</code>、<code>iffD2</code>。</li>
 </ul>
 </div>
 <p>对同一条纸上规则，Isabelle 常常提供两个版本：一条读起来和纸上规则一样的析构规则（<code>conjunct1</code>、<code>mp</code>、<code>spec</code>），以及一条做同样的工作、但形式更适合对假设进行推理的消去规则（<code>conjE</code>、<code>impE</code>、<code>allE</code>）。第 7.4 节会说明第二种形式好在哪里。</p>
@@ -339,7 +338,7 @@ Failed to parse prop</span></code></pre></div>
 <li>在 <code>impI</code>，即 <code>(?P ⟹ ?Q) ⟹ ?P ⟶ ?Q</code> 中，前提 <code>?P ⟹ ?Q</code> 是 ?Q 的一个推导，其中可以使用假设 ?P：这就是模块 6 中的 [A]¹。这个假设恰好在该前提内部可用，所以不需要用编号来标记解除。</li>
 <li>在 <code>disjE</code> 中，前提 <code>?P ⟹ ?R</code> 和 <code>?Q ⟹ ?R</code> 是两种情形，各有自己的假设。</li>
 <li>在 <code>allI</code>，即 <code>(⋀x. ?P x) ⟹ ∀x. ?P x</code> 中，前提说的是“对任意的 x，?P x 成立”。变元 x 局限于这个前提之内，所以它不可能出现在外面的任何假设中。这正是 (∀I) 的本征变元条件。</li>
-<li>在 <code>exE</code>，即 <code>⟦∃x. ?P x; ⋀x. ?P x ⟹ ?Q⟧ ⟹ ?Q</code> 中，第二个前提说的是“对任意一个满足 ?P x 的 x，推导出 ?Q”。?Q 位于 ⋀x 的辖域（scope）之外，所以不能提到 x。这正是 (∃E) 的附加条件：本征变元不能出现在结论中。</li>
+<li>在 <code>exE</code>，即 <code>⟦∃x. ?P x; ⋀x. ?P x ⟹ ?Q⟧ ⟹ ?Q</code> 中，第二个前提说的是“对任意一个满足 ?P x 的 x，推导出 ?Q”。?Q 位于 ⋀x 的辖域（scope）之外，所以不能依赖这个局部的 x。这正是 (∃E) 的附加条件：本征变元不能在结论中自由出现。</li>
 </ul>
 </div>
 <span class="section-anchor" id="backward"></span>
@@ -356,7 +355,7 @@ goal (1 subgoal):
  1. A ∧ B ⟶ B ∧ A</code></pre></div>
 <p><code>proof (prove)</code> 表示 Isabelle 正在等待证明步骤。它下面列出了仍有待证明的<strong>子目标</strong>（subgoal），并带有编号。一开始只有一个子目标：整个陈述。</p>
 <div class="box box-definition"><div class="box-label">定义 7.4<span class="box-title">子目标与证明状态</span></div>
-<p><strong>子目标</strong>的形式是 <code>⋀x₁ … xₖ. ⟦H₁; …; Hₙ⟧ ⟹ C</code>：对变元 x₁ … xₖ 的任意取值（第 7.6 节），在<strong>假设</strong>H₁ … Hₙ 之下，证明<strong>结论</strong>C。变元和假设都可以没有。<strong>证明状态</strong>（proof state）是子目标的列表。列表为空时，证明就完成了。</p>
+<p><strong>子目标</strong>的形式是 <code>⋀x₁ … xₖ. ⟦H₁; …; Hₙ⟧ ⟹ C</code>：对变元 x₁ … xₖ 的任意取值（第 7.6 节），在<strong>假设</strong> H₁ … Hₙ 之下，证明<strong>结论</strong> C。变元和假设都可以没有。<strong>证明状态</strong>（proof state）是子目标的列表。列表为空时，证明就完成了。</p>
 </div>
 <p>子目标就是模块 6 反向搜索中的目标 Γ ⊢ C（<a href="module_06_ZH.html#search">第 6.7 节</a>），只不过是用 Pure 写的：假设 Γ 写在 ⟹ 前面，结论 C 写在它后面。</p>
 <div class="box box-definition"><div class="box-label">定义 7.5<span class="box-title">证明方法 rule</span></div>
@@ -374,7 +373,7 @@ goal (1 subgoal):
 goal (2 subgoals):
  1. A ∧ B ⟹ B
  2. A ∧ B ⟹ A</code></pre></div>
-<p><code>conjI</code>有两个前提，因此现在有两个子目标，分别对应树的每个分支，两者都保留假设A ∧ B，<code>rule</code>和<code>assumption</code>步骤在此作用于子目标1，子目标2等待其轮次，其他方法如<code>auto</code>和<code>simp_all</code>可以作用于所有子目标（模块5）。</p>
+<p><code>conjI</code> 有两个前提，所以现在有两个子目标，分别对应证明树的两个分支。它们都保留了假设 A ∧ B。这里的 <code>rule</code> 和 <code>assumption</code> 步骤只作用于子目标 1，子目标 2 要等一等。其他方法，如 <code>auto</code> 和 <code>simp_all</code>，可以作用于所有子目标（模块 5）。</p>
 <p>现在反向使用 (∧E₂)：</p>
 <div class="isa"><div class="isa-bar"><span class="isa-title">Isabelle</span><button type="button" class="copy-btn" data-copy="  apply (rule conjunct2)">复制</button></div><pre class="isa-body"><code>  <span class="isa-proof">apply</span> (<span class="isa-minor">rule</span> conjunct2)</code></pre></div>
 <div class="isa-output"><div class="isa-output-bar">输出</div><pre class="isa-output-body"><code>proof (prove)
@@ -416,7 +415,7 @@ No subgoals!</code></pre></div>
 </div>
 <h3 id="backward-unification">合一</h3>
 <div class="box box-definition"><div class="box-label">定义 7.8<span class="box-title">合一</span></div>
-<p><strong>合一</strong>通过为模式变量选择值使两个项相同。Isabelle 在应用规则时使用它：在<code>rule</code>中，在规则结论与子目标结论之间；在<code>assumption</code>中，在子目标结论与假设之间。如果没有值的选择能使两个项相同，则该应用无法成功。Isabelle 还尊重类型和变量作用域，并基于绑定变量重命名和 lambda 转换比较项；它在合一时不证明任意算术恒等式。高阶合一无一般判定过程，因此搜索未必找到所有可能的实例化。</p>
+<p><strong>合一</strong>（unification）就是给图式变量选择合适的值，使两个项变得相同。Isabelle 每次应用规则时都会用到合一。<code>rule</code> 把规则的结论与子目标的结论合一，<code>assumption</code> 把子目标的结论与某个假设合一。如果怎样取值都不能使两个项相同，这一步就无法成功。合一必须遵守类型和变元辖域的限制。比较两个项时，Isabelle 允许约束变元改名和 λ 转换，但不会在合一过程中去证明任意的算术恒等式。高阶合一没有通用的判定算法，搜索也未必能找到所有可行的实例化方式。</p>
 </div>
 <div class="table-wrap"><table>
 <thead>
@@ -583,7 +582,7 @@ goal (1 subgoal):
   <span class="isa-proof">apply</span> assumption
   <span class="isa-proof">apply</span> assumption
   <span class="isa-proof">done</span></code></pre></div>
-<p>第7.6节有一个<code>frule</code>有用的情况：一个需要两次使用的量化假设。</p>
+<p>第 7.6 节有一个适合用 <code>frule</code> 的例子，其中一个带量词的假设需要用两次。</p>
 <h3 id="assumptions-intro">一次走多步：intro 与 elim</h3>
 <div class="box box-definition"><div class="box-label">定义 7.11<span class="box-title">证明方法 intro 与 elim</span></div>
 <p><code>apply (intro r₁ … rₙ)</code> 把给定的引入规则应用到子目标 1 上，然后再应用到由此产生的子目标上，只要其中还有规则适用，就一直这样做下去。<code>apply (elim r₁ … rₙ)</code> 对假设应用消去规则，做法相同。</p>
@@ -651,7 +650,7 @@ goal (2 subgoals):
 </tr>
 </tbody>
 </table></div>
-<p>这些是惯例配对，并非由方法名强制执行的限制。<code>rule</code> 也可以逆向使用消去或破坏定理，正如 <code>rule conjunct2</code> 已做的那样。类似地，当 <code>erule</code> 的第一个前提和结论匹配时，它可以使用如 <code>mp</code> 这样的定理。这些方法在将定理与子目标及其假设进行合一（resolve）的方式上有所不同。</p>
+<p>表中列的是常见搭配，方法名并不限制你只能使用哪类规则。<code>rule</code> 也可以反向应用消去规则或析构规则，前面的 <code>rule conjunct2</code> 就是一个例子。同样，只要定理的第一个前提和结论都能匹配相应的假设和目标，<code>erule</code> 就能使用这条定理，例如 <code>mp</code>。这些方法的区别在于怎样将定理与子目标及其假设进行归结。</p>
 <div class="callout tip"><div class="callout-label">提示</div>
 <p>先看子目标，再找规则。如果你想处理结论的主联结词（main connective），就用 <code>rule</code> 应用它的引入规则。如果你想使用某个假设，就用 <code>erule</code> 应用这个假设的联结词的消去规则。第 7.8 节会说明把两者弄混时会发生什么。</p>
 </div>
@@ -663,7 +662,7 @@ goal (2 subgoals):
 <li><code>notE</code>，即 <code>⟦¬ ?P; ?P⟧ ⟹ ?R</code>，在 ?R 为 False 时就是 (¬E)，否则就是先用 (¬E) 再用 (⊥E)：由 ¬A 和 A 可以得出任何公式。</li>
 <li><code>FalseE</code>，即 <code>False ⟹ ?P</code>，就是 (⊥E)。</li>
 </ul>
-<p><code>notE</code> 要和 <code>erule</code> 一起用，它的效果值得记住：<strong>要使用假设 ¬A，就去证明 A</strong>。<code>erule notE</code> 删去 ¬A，并且不管原来的结论是什么，都把它变成 A。下面是模块 6 中的 ¬(A ∨ B) ⟶ ¬A ∧ ¬B：</p>
+<p>这里把 <code>notE</code> 和 <code>erule</code> 一起用，它的效果值得记住：<strong>要使用假设 ¬A，就去证明 A</strong>。<code>erule notE</code> 删去 ¬A，并且不管原来的结论是什么，都把它变成 A。下面是模块 6 中的 ¬(A ∨ B) ⟶ ¬A ∧ ¬B：</p>
 <div class="prooftree"><div class="pt-scroll"><div class="pt-node" style="margin-right:2.1rem"><div class="pt-prem"><div class="pt-node"><div class="pt-prem"><div class="pt-node" style="margin-right:2.1rem"><div class="pt-prem"><div class="pt-node"><div class="pt-prem"><div class="pt-node pt-leaf"><span class="pt-f">[¬(A ∨ B)]¹</span></div><div class="pt-node"><div class="pt-prem"><div class="pt-node pt-leaf"><span class="pt-f">[A]²</span></div></div><div class="pt-bar"><span class="pt-rule">∨I₁</span></div><div class="pt-concl"><span class="pt-f">A ∨ B</span></div></div></div><div class="pt-bar"><span class="pt-rule">¬E</span></div><div class="pt-concl"><span class="pt-f">⊥</span></div></div></div><div class="pt-bar"><span class="pt-rule">¬I²</span></div><div class="pt-concl"><span class="pt-f">¬A</span></div></div><div class="pt-node"><div class="pt-prem"><div class="pt-node"><div class="pt-prem"><div class="pt-node pt-leaf"><span class="pt-f">[¬(A ∨ B)]¹</span></div><div class="pt-node"><div class="pt-prem"><div class="pt-node pt-leaf"><span class="pt-f">[B]³</span></div></div><div class="pt-bar"><span class="pt-rule">∨I₂</span></div><div class="pt-concl"><span class="pt-f">A ∨ B</span></div></div></div><div class="pt-bar"><span class="pt-rule">¬E</span></div><div class="pt-concl"><span class="pt-f">⊥</span></div></div></div><div class="pt-bar"><span class="pt-rule">¬I³</span></div><div class="pt-concl"><span class="pt-f">¬B</span></div></div></div><div class="pt-bar"><span class="pt-rule">∧I</span></div><div class="pt-concl"><span class="pt-f">¬A ∧ ¬B</span></div></div></div><div class="pt-bar"><span class="pt-rule">⟶I¹</span></div><div class="pt-concl"><span class="pt-f">¬(A ∨ B) ⟶ ¬A ∧ ¬B</span></div></div></div></div>
 <div class="isa"><div class="isa-bar"><span class="isa-title">Isabelle</span><button type="button" class="copy-btn" data-copy="lemma &quot;¬ (A ∨ B) ⟶ ¬ A ∧ ¬ B&quot;
   apply (rule impI)
@@ -843,11 +842,11 @@ goal (1 subgoal):
 <div class="isa-output"><div class="isa-output-bar">输出</div><pre class="isa-output-body"><code><span class="isa-error">Failed to apply proof method⌂:
 goal (1 subgoal):
  1. ⋀y x. R x (?y8 y x) ⟹ R (?x4 y) y</span></code></pre></div>
-<p>此直接规则序列阻塞了预期的 <code>assumption</code> 步骤。为此证明，在 <code>exI</code> 之前重启使用 <code>exE</code>，使得见证可以依赖于命名主密钥：</p>
+<p>按这个顺序应用规则，原本打算用的 <code>assumption</code> 就行不通了。先用 <code>oops</code> 放弃这次尝试。重新证明时，先用 <code>exE</code> 再用 <code>exI</code>，让见证可以依赖已经命名的万能钥匙：</p>
 <div class="isa"><div class="isa-bar"><span class="isa-title">Isabelle</span><button type="button" class="copy-btn" data-copy="  oops">复制</button></div><pre class="isa-body"><code>  <span class="isa-proof">oops</span></code></pre></div>
-<p>在纸面上，此尝试性树会在其（∃E）作用域外使用本征变元 a 作为存在见证，这违反了侧条件。Isabelle 拒绝用后续固定的 x 实例化 <code>?x4 y</code>，从而强制执行了相同的作用域限制。这并未证明不存在任何 HOL 方法能解决剩余的模式目标：HOL 的选择算子可以表达主密钥而无需引用该局部名称。要点在于此特定逐条证明所要求的依赖关系。</p>
+<p>在纸上的推导树中，这种做法相当于在 (∃E) 的辖域之外，把本征变元 a 当作存在量词的见证，违反了附加条件。Isabelle 不允许用后来才固定的 x 实例化 <code>?x4 y</code>，正是为了遵守同样的辖域限制。这并不意味着 HOL 中没有任何方法能解决这个仍含图式变量的目标。借助 HOL 的选择算子，无须引用这个局部名字也能表示一把万能钥匙。这里要看清的是，按上面的方法逐条应用规则时，见证需要依赖哪些变元。</p>
 <div class="callout keyidea"><div class="callout-label">要点</div>
-<p><strong>先固定，后猜测。</strong> <code>rule allI</code>和<code>erule exE</code>固定变量；<code>rule exI</code>、<code>erule allE</code>和<code>drule spec</code>创建未知项。未知项只能由在创建它之前已固定的变量构成的项组成，这由显示子目标中的其参数记录。上下文参数和常量仍然可用。先固定变量是这些证明的一种有用策略，而非对每个可能的HOL证明的要求。这是第6.7节的建议，即先打开存在性假设，然后选择实例和见证，Isabelle的未知项展示了其工作原理。</p>
+<p><strong>先固定，后猜测。</strong><code>rule allI</code> 和 <code>erule exE</code> 固定变元，<code>rule exI</code>、<code>erule allE</code> 和 <code>drule spec</code> 引入未知量。一个未知量能依赖哪些局部变元，取决于引入它之前已经固定了哪些变元。子目标中这个未知量所带的参数记录了这种依赖关系。上下文中的参数和常量也仍然可用。先固定变元是这类证明的一种实用策略，其他 HOL 证明未必需要这样做。第 6.7 节建议先拆开带存在量词的假设，再选择实例和见证。Isabelle 对未知量的处理说明了这个策略为什么有效。</p>
 </div>
 <p>如果一个陈述不是有效的（valid），那么什么顺序都不行。逆命题（converse）(∀y. ∃x. R x y) ⟶ (∃x. ∀y. R x y) 说的是：如果每扇门都有钥匙，那么存在一把万能钥匙。<a href="module_06_ZH.html#quantifiers">第 6.6 节</a>给出了一个反模型（countermodel），练习 7.9 则让你亲眼看着证明的尝试卡住。</p>
 <h3 id="quantifiers-inst">自己选定实例</h3>
@@ -858,7 +857,7 @@ goal (1 subgoal):
 <div class="isa-output"><div class="isa-output-bar">输出</div><pre class="isa-output-body"><code>proof (prove)
 goal (1 subgoal):
  1. ?n + ?n = 6</code></pre></div>
-<p>无假设固定 <code>?n</code>，且 <code>simp</code>（模块 1）不通过搜索数值见证来求解此方程：</p>
+<p>没有哪个假设能确定 <code>?n</code> 的值，<code>simp</code>（模块 1）也不会靠搜索数值见证来求解这个等式：</p>
 <div class="isa isa-fails"><div class="isa-bar"><span class="isa-title">Isabelle</span><span class="isa-tag isa-tag-fails">故意出错的例子</span></div><pre class="isa-body"><code>  <span class="isa-proof">apply</span> simp
   <span class="isa-proof">done</span></code></pre></div>
 <div class="isa-output"><div class="isa-output-bar">输出</div><pre class="isa-output-body"><code><span class="isa-error">Failed to apply proof method⌂:
@@ -894,7 +893,7 @@ goal (1 subgoal):
 goal (1 subgoal):
  1. ⟦∀x. safe x ⟶ safe (step x); safe s; safe (step s)⟧
     ⟹ safe (step (step s))</code></pre></div>
-<p>对第二步，用同样的三个证明方法：</p>
+<p>第二步也分三步来做。这次无须再保留全称假设，所以把 <code>frule spec</code> 换成 <code>erule allE</code>：</p>
 <div class="isa"><div class="isa-bar"><span class="isa-title">Isabelle</span><button type="button" class="copy-btn" data-copy="  apply (erule allE)
   apply (erule impE)
   apply assumption">复制</button></div><pre class="isa-body"><code>  <span class="isa-proof">apply</span> (erule allE)
@@ -930,7 +929,7 @@ goal (1 subgoal):
 <span class="section-anchor" id="classical"></span>
 <div class="section-header"><span class="section-num">7</span><h2>经典推理与相等</h2></div>
 <h3 id="classical-raa">反证法</h3>
-<p>目前使用的显式自然演绎规则均有直觉主义对应规则；其中没有（RAA）。这并不意味着底层 HOL 理论是直觉主义的，也不意味着自动化使用的所有库事实都是构造性的。模块 6 解释了某些重言式在没有（RAA）的情况下无法推导（<a href="module_06_ZH.html#classical">Section 6.5</a>），而 A ∨ ¬A，即排中律，是标准示例。尝试在不使用它的情况下：</p>
+<p>到目前为止，我们明确使用的自然演绎规则在直觉主义逻辑中都有对应规则，还没有用过 (RAA)。这并不意味着底层的 HOL 理论属于直觉主义逻辑，也不意味着自动证明方法用到的库中事实都有构造性证明。模块 6 的<a href="module_06_ZH.html#classical">第 6.5 节</a>讲过，不用 (RAA) 就推导不出某些重言式（tautology）。排中律（law of excluded middle）A ∨ ¬A 是典型的例子。先试试不用 (RAA) 来证明它：</p>
 <div class="isa"><div class="isa-bar"><span class="isa-title">Isabelle</span><button type="button" class="copy-btn" data-copy="lemma &quot;A ∨ ¬ A&quot;
   apply (rule disjI1)">复制</button></div><pre class="isa-body"><code><span class="isa-cmd">lemma</span> <span class="isa-inner">&quot;A ∨ ¬ A&quot;</span>
   <span class="isa-proof">apply</span> (<span class="isa-minor">rule</span> disjI1)</code></pre></div>
@@ -996,7 +995,7 @@ goal (1 subgoal):
 <div class="isa"><div class="isa-bar"><span class="isa-title">Isabelle</span><button type="button" class="copy-btn" data-copy="thm excluded_middle">复制</button></div><pre class="isa-body"><code><span class="isa-cmd">thm</span> excluded_middle</code></pre></div>
 <div class="isa-output"><div class="isa-output-bar">输出</div><pre class="isa-output-body"><code>¬ ?P ∨ ?P</code></pre></div>
 <h3 id="classical-demorgan">一条德摩根律</h3>
-<p>在德摩根定律的四个方向中，第 6.5 节指出需要（RAA）：¬(A ∧ B) ⟶ ¬A ∨ ¬B。思路：假设 ¬A ∨ ¬B 为假。那么 A 必须成立，否则 ¬A ∨ ¬B 将成立；同理 B 也成立。但 A ∧ B 与 ¬(A ∧ B) 矛盾。</p>
+<p>第 6.5 节指出，德摩根律（De Morgan’s laws）的四个方向中只有一个需要 (RAA)：¬(A ∧ B) ⟶ ¬A ∨ ¬B。思路：假设 ¬A ∨ ¬B 为假。那么 A 必须成立，否则 ¬A ∨ ¬B 将成立；同理 B 也成立。但 A ∧ B 与 ¬(A ∧ B) 矛盾。</p>
 <div class="prooftree"><div class="pt-scroll"><div class="pt-node" style="margin-right:2.1rem"><div class="pt-prem"><div class="pt-node"><div class="pt-prem"><div class="pt-node"><div class="pt-prem"><div class="pt-node pt-leaf"><span class="pt-f">[¬(A ∧ B)]¹</span></div><div class="pt-node"><div class="pt-prem"><div class="pt-node" style="margin-right:2.6rem"><div class="pt-prem"><div class="pt-node"><div class="pt-prem"><div class="pt-node pt-leaf"><span class="pt-f">[¬(¬A ∨ ¬B)]²</span></div><div class="pt-node"><div class="pt-prem"><div class="pt-node pt-leaf"><span class="pt-f">[¬A]³</span></div></div><div class="pt-bar"><span class="pt-rule">∨I₁</span></div><div class="pt-concl"><span class="pt-f">¬A ∨ ¬B</span></div></div></div><div class="pt-bar"><span class="pt-rule">¬E</span></div><div class="pt-concl"><span class="pt-f">⊥</span></div></div></div><div class="pt-bar"><span class="pt-rule">RAA³</span></div><div class="pt-concl"><span class="pt-f">A</span></div></div><div class="pt-node"><div class="pt-prem"><div class="pt-node"><div class="pt-prem"><div class="pt-node pt-leaf"><span class="pt-f">[¬(¬A ∨ ¬B)]²</span></div><div class="pt-node"><div class="pt-prem"><div class="pt-node pt-leaf"><span class="pt-f">[¬B]⁴</span></div></div><div class="pt-bar"><span class="pt-rule">∨I₂</span></div><div class="pt-concl"><span class="pt-f">¬A ∨ ¬B</span></div></div></div><div class="pt-bar"><span class="pt-rule">¬E</span></div><div class="pt-concl"><span class="pt-f">⊥</span></div></div></div><div class="pt-bar"><span class="pt-rule">RAA⁴</span></div><div class="pt-concl"><span class="pt-f">B</span></div></div></div><div class="pt-bar"><span class="pt-rule">∧I</span></div><div class="pt-concl"><span class="pt-f">A ∧ B</span></div></div></div><div class="pt-bar"><span class="pt-rule">¬E</span></div><div class="pt-concl"><span class="pt-f">⊥</span></div></div></div><div class="pt-bar"><span class="pt-rule">RAA²</span></div><div class="pt-concl"><span class="pt-f">¬A ∨ ¬B</span></div></div></div><div class="pt-bar"><span class="pt-rule">⟶I¹</span></div><div class="pt-concl"><span class="pt-f">¬(A ∧ B) ⟶ ¬A ∨ ¬B</span></div></div></div></div>
 <div class="isa"><div class="isa-bar"><span class="isa-title">Isabelle</span><button type="button" class="copy-btn" data-copy="lemma de_morgan_and: &quot;¬ (A ∧ B) ⟶ ¬ A ∨ ¬ B&quot;
   apply (rule impI)
@@ -1063,7 +1062,7 @@ goal (1 subgoal):
 goal (2 subgoals):
  1. A ∧ B ⟹ B ∧ A
  2. B ∧ A ⟹ A ∧ B</code></pre></div>
-<p>每个子目标都又是那条交换引理，只是没有了蕴涵：</p>
+<p>两个子目标都是前面交换引理的形式，只是原来 HOL 蕴涵的前件已经成为假设：</p>
 <div class="isa"><div class="isa-bar"><span class="isa-title">Isabelle</span><button type="button" class="copy-btn" data-copy="  apply (erule conjE)
   apply (rule conjI)
   apply assumption
@@ -1084,9 +1083,9 @@ goal (2 subgoals):
 <p>要使用一个已有的等价式，<code>iffD1</code> 和 <code>iffD2</code> 的作用就像两个方向上的 <code>mp</code>。</p>
 <span class="section-anchor" id="errors"></span>
 <div class="section-header"><span class="section-num">8</span><h2>当步骤失败时</h2></div>
-<p>任何步骤都可能失败，且 Isabelle 的消息简短。本节收集你将遇到的消息及其原因和修复方法。Isabelle 标记失败的步骤并显示其接收到的证明状态。其前的步骤不受影响，因此你可以用其他步骤替换失败的步骤。</p>
+<p>证明的任何一步都可能失败，而 Isabelle 的提示往往很简短。本节列出几条常见的提示，解释原因并说明怎样改正。Isabelle 会标出失败的步骤，并显示执行这一步之前的证明状态。前面的步骤不受影响，所以你可以只替换出错的那一步。</p>
 <h3 id="errors-apply">应用证明方法失败</h3>
-<p>这是最常见的消息，表示该方法对子目标 1 无法执行任何操作：对于 <code>rule</code>，规则结论与子目标结论无法合一；对于 <code>erule</code>，要么无法合一，要么没有假设匹配规则的主要前提；对于 <code>drule</code> 和 <code>frule</code>，没有假设匹配主要前提；对于 <code>assumption</code>，没有假设与结论合一。Isabelle 展示了它接收到的证明状态。以下是模块 6 在 6.4 节中警告过的早期选择，随后是一个充满希望的 <code>assumption</code>：</p>
+<p>最常见的提示是“Failed to apply proof method”（未能应用证明方法）。它表示这个方法没法处理子目标 1。对 <code>rule</code> 来说，规则的结论无法与子目标的结论合一。对 <code>erule</code> 来说，可能是同样的原因，也可能没有假设与规则的主前提匹配。对 <code>drule</code> 和 <code>frule</code> 来说，没有假设与主前提匹配。对 <code>assumption</code> 来说，没有假设与结论合一。Isabelle 会显示执行这一步之前的证明状态。下面试试模块 6 第 6.4 节提醒过的错误做法：过早选择析取式的一边，然后指望 <code>assumption</code> 完成证明。</p>
 <div class="isa isa-fails"><div class="isa-bar"><span class="isa-title">Isabelle</span><span class="isa-tag isa-tag-fails">故意出错的例子</span></div><pre class="isa-body"><code><span class="isa-cmd">lemma</span> <span class="isa-inner">&quot;A ∨ ¬ A&quot;</span>
   <span class="isa-proof">apply</span> (<span class="isa-minor">rule</span> disjI1)
   <span class="isa-proof">apply</span> assumption
@@ -1094,8 +1093,8 @@ goal (2 subgoals):
 <div class="isa-output"><div class="isa-output-bar">输出</div><pre class="isa-output-body"><code><span class="isa-error">Failed to apply proof method⌂:
 goal (1 subgoal):
  1. A</span></code></pre></div>
-<p><code>disjI1</code> 左侧的子目标 A 没有任何前提，因此 <code>assumption</code> 没有可合一的对象。另外三种常见原因也会产生相同的消息，随后显示失败步骤发生前的证明状态。</p>
-<p><strong>在假设成为假设之前将其拆解。</strong>在目标 A ∧ B ⟶ B ∧ A 中，合取 A ∧ B 不是假设，而是蕴含式的一部分，因此 <code>erule conjE</code> 找不到可操作的内容：</p>
+<p><code>disjI1</code> 留下了子目标 A，它根本没有假设，所以 <code>assumption</code> 找不到可以合一的对象。下面还有三种常见的原因。每种都会产生同样的消息，后面跟着失败步骤之前的证明状态。</p>
+<p><strong>过早拆解假设。</strong>在目标 A ∧ B ⟶ B ∧ A 中，合取式 A ∧ B 仍是蕴涵式的一部分，还没有成为假设，所以 <code>erule conjE</code> 找不到可用的假设：</p>
 <div class="isa isa-fails"><div class="isa-bar"><span class="isa-title">Isabelle</span><span class="isa-tag isa-tag-fails">故意出错的例子</span></div><pre class="isa-body"><code><span class="isa-cmd">lemma</span> <span class="isa-inner">&quot;A ∧ B ⟶ B ∧ A&quot;</span>
   <span class="isa-proof">apply</span> (erule conjE)
   <span class="isa-proof">done</span></code></pre></div>
@@ -1103,7 +1102,7 @@ goal (1 subgoal):
 goal (1 subgoal):
  1. A ∧ B ⟶ B ∧ A</span></code></pre></div>
 <p>首先应用 <code>impI</code>：它将 A ∧ B 移入假设。</p>
-<p><strong>期望假设能深入公式内部。</strong> 在 <code>impI</code> 和 <code>conjI</code> 之后，子目标 1 为 A ∧ B ⟹ B。B 是假设的一部分，但并非假设本身，因此 <code>assumption</code> 失败：</p>
+<p><strong>指望 <code>assumption</code> 能拆开公式。</strong> 在 <code>impI</code> 和 <code>conjI</code> 之后，子目标 1 为 A ∧ B ⟹ B。B 是假设的一部分，但并非假设本身，因此 <code>assumption</code> 失败：</p>
 <div class="isa isa-fails"><div class="isa-bar"><span class="isa-title">Isabelle</span><span class="isa-tag isa-tag-fails">故意出错的例子</span></div><pre class="isa-body"><code><span class="isa-cmd">lemma</span> <span class="isa-inner">&quot;A ∧ B ⟶ B ∧ A&quot;</span>
   <span class="isa-proof">apply</span> (<span class="isa-minor">rule</span> impI)
   <span class="isa-proof">apply</span> (<span class="isa-minor">rule</span> conjI)
@@ -1114,7 +1113,7 @@ goal (2 subgoals):
  1. A ∧ B ⟹ B
  2. A ∧ B ⟹ A</span></code></pre></div>
 <p><code>assumption</code> 仅对完整公式进行合一。首先使用 <code>erule conjE</code> 分解假设。</p>
-<p><strong>使用适用于错误联结词的规则。</strong> <code>disjI1</code> 结论为析取，但子目标 A ∧ B ⟹ B ∧ A 的结论为合取：</p>
+<p><strong>用错了联结词的规则。</strong><code>disjI1</code> 的结论是析取式，但子目标 A ∧ B ⟹ B ∧ A 的结论是合取式：</p>
 <div class="isa isa-fails"><div class="isa-bar"><span class="isa-title">Isabelle</span><span class="isa-tag isa-tag-fails">故意出错的例子</span></div><pre class="isa-body"><code><span class="isa-cmd">lemma</span> <span class="isa-inner">&quot;A ∧ B ⟶ B ∧ A&quot;</span>
   <span class="isa-proof">apply</span> (<span class="isa-minor">rule</span> impI)
   <span class="isa-proof">apply</span> (<span class="isa-minor">rule</span> disjI1)
@@ -1122,34 +1121,34 @@ goal (2 subgoals):
 <div class="isa-output"><div class="isa-output-bar">输出</div><pre class="isa-output-body"><code><span class="isa-error">Failed to apply proof method⌂:
 goal (1 subgoal):
  1. A ∧ B ⟹ B ∧ A</span></code></pre></div>
-<p>如有疑问，使用 <code>thm</code> 查阅该规则：对于 <code>rule</code>，其结论必须与子目标的结论合一。固定连接词必须匹配，但像 <code>?P</code> 这样的模式结论可以匹配不同的形状。该规则在实例化前不必显示目标的连接词。</p>
-<h3 id="errors-name">未定义的定理</h3>
-<p>拼写错误的规则名会给出不同的消息。许多规则名以大写 I 结尾，其外观与小写 l 非常相似：</p>
+<p>拿不准时，用 <code>thm</code> 查看规则。使用 <code>rule</code> 时，规则的结论必须能与子目标的结论合一。规则中固定的联结词必须匹配，但如果结论是 <code>?P</code> 这样的图式变量，就可以匹配多种形式。因此在实例化之前，规则中未必已经出现了目标的联结词。</p>
+<h3 id="errors-name">未定义的事实</h3>
+<p>拼错规则名会得到另一条提示：“Undefined fact”（未定义的事实）。许多规则名以大写字母 I 结尾，它看上去很像小写字母 l：</p>
 <div class="isa isa-fails"><div class="isa-bar"><span class="isa-title">Isabelle</span><span class="isa-tag isa-tag-fails">故意出错的例子</span></div><pre class="isa-body"><code><span class="isa-cmd">lemma</span> <span class="isa-inner">&quot;A ∧ B ⟶ B ∧ A&quot;</span>
   <span class="isa-proof">apply</span> (<span class="isa-minor">rule</span> impI)
   <span class="isa-proof">apply</span> (<span class="isa-minor">rule</span> conjl)
   <span class="isa-proof">done</span></code></pre></div>
 <div class="isa-output"><div class="isa-output-bar">输出</div><pre class="isa-output-body"><code><span class="isa-error">Undefined fact: &quot;conjl&quot;⌂</span></code></pre></div>
-<h3 id="errors-done">证明失败</h3>
-<p><code>done</code> 在子目标未消解时失败，并列出它们。采用与上文相同的早期选择，并在其后直接写入 <code>done</code>：</p>
+<h3 id="errors-done">未能完成证明</h3>
+<p>如果还有未证明的子目标，<code>done</code> 就会报告“Failed to finish proof”（未能完成证明），并列出剩下的子目标。像上面那样过早选择析取式的一边，然后马上写 <code>done</code>：</p>
 <div class="isa isa-fails"><div class="isa-bar"><span class="isa-title">Isabelle</span><span class="isa-tag isa-tag-fails">故意出错的例子</span></div><pre class="isa-body"><code><span class="isa-cmd">lemma</span> <span class="isa-inner">&quot;A ∨ ¬ A&quot;</span>
   <span class="isa-proof">apply</span> (<span class="isa-minor">rule</span> disjI1)
   <span class="isa-proof">done</span></code></pre></div>
 <div class="isa-output"><div class="isa-output-bar">输出</div><pre class="isa-output-body"><code><span class="isa-error">Failed to finish proof:
 goal (1 subgoal):
  1. A</span></code></pre></div>
-<p><code>done</code> 本身无法证明任何内容，甚至无法证明结论是其假设之一的子目标。添加缺失的步骤，或者如果剩余子目标不可证明，如本例所示，则返回并选择不同的策略。（一行证明 <code>by m</code>，如 <code>by blast</code> 所示，行为略有不同：在方法 m 之后，它通过假设关闭剩余子目标，并且仅当其他内容剩余时才报告 Failed to finish proof。）</p>
-<h3 id="errors-forget">遗忘完成</h3>
-<p>没有<code>done</code>，当下一条命令到达时证明仍然开放，且下一条引理被拒绝：</p>
+<p><code>done</code> 本身不做任何证明，即使子目标的结论恰好是它的一个假设，也不会替你证明。请补上缺少的步骤。如果剩下的子目标像这里这样不可证，就退回去另作选择。（<code>by m</code> 这样的一行证明，例如 <code>by blast</code>，做法略有不同。应用方法 m 后，它还会尝试用假设关闭剩下的子目标。如果仍有子目标，才会报告“Failed to finish proof”。）</p>
+<h3 id="errors-forget">忘了写 done</h3>
+<p>漏掉 <code>done</code> 时，前一个证明还没有结束。如果接下来就写另一条引理，Isabelle 会拒绝它：</p>
 <div class="isa isa-fails"><div class="isa-bar"><span class="isa-title">Isabelle</span><span class="isa-tag isa-tag-fails">故意出错的例子</span></div><pre class="isa-body"><code><span class="isa-cmd">lemma</span> <span class="isa-inner">&quot;A ⟶ A&quot;</span>
   <span class="isa-proof">apply</span> (<span class="isa-minor">rule</span> impI)
   <span class="isa-proof">apply</span> assumption
 
 <span class="isa-cmd">lemma</span> <span class="isa-inner">&quot;B ⟶ B&quot;</span></code></pre></div>
 <div class="isa-output"><div class="isa-output-bar">输出</div><pre class="isa-output-body"><code><span class="isa-error">Bad context for command &quot;lemma&quot;⌂</span></code></pre></div>
-<p>引理不能始于证明内部。在最后一个<code>apply</code>后添加<code>done</code>。若未完成的证明是理论中的最后一个，则拒绝<code>end</code>，并提示“在“prove”模式下非法使用证明命令”。</p>
-<h3 id="errors-rule">一次绕道，而非错误：使用 rule 而非 erule</h3>
-<p>某些错误根本不会报错，只会产生一个奇怪的证明状态。通常的情况是：将带有 <code>rule</code> 的消除规则应用于 <code>erule</code> 时</p>
+<p>证明尚未结束时不能另起一条引理，所以 Isabelle 报告“Bad context for command “lemma””（当前上下文不能使用 <code>lemma</code> 命令）。在最后一个 <code>apply</code> 后面补上 <code>done</code> 即可。如果没有结束的是理论中的最后一个证明，Isabelle 就会拒绝 <code>end</code>，并提示“Illegal application of proof command in “prove” mode”（在 prove 模式下非法使用证明命令）。</p>
+<h3 id="errors-rule">用 rule 代替 erule 会绕远路</h3>
+<p>有些步骤不会触发报错，却会产生奇怪的证明状态。常见的例子是本来可以用 <code>erule</code>，却用 <code>rule</code> 来应用消去规则：</p>
 <div class="isa"><div class="isa-bar"><span class="isa-title">Isabelle</span><button type="button" class="copy-btn" data-copy="lemma &quot;A ∨ B ⟶ B ∨ A&quot;
   apply (rule impI)
   apply (rule disjE)">复制</button></div><pre class="isa-body"><code><span class="isa-cmd">lemma</span> <span class="isa-inner">&quot;A ∨ B ⟶ B ∨ A&quot;</span>
@@ -1160,24 +1159,21 @@ goal (3 subgoals):
  1. A ∨ B ⟹ ?P2 ∨ ?Q2
  2. ⟦A ∨ B; ?P2⟧ ⟹ B ∨ A
  3. ⟦A ∨ B; ?Q2⟧ ⟹ B ∨ A</code></pre></div>
-<p><code>rule</code> 仅将 <code>disjE</code> 的结论 ?R 与 B ∨ A 进行合一。主要前提成为子目标 1，因此 Isabelle 要求证明某个它尚不知晓的析取式，且两个案例涉及未知公式。<code>apply assumption</code> 通过将未知析取式与 A ∨ B 进行合一来修复此问题，结果将是 <code>erule</code> 版本，其中假设 A ∨ B 在两个案例中均予保留。从一开始就使用 <code>erule</code>。</p>
+<p><code>rule</code> 只把 <code>disjE</code> 的结论 ?R 与 B ∨ A 合一。主前提变成了子目标 1，所以 Isabelle 要你证明一个尚未确定的析取式，两个分支里的假设也还是未知的公式。这时用 <code>apply assumption</code> 就可以把未知的析取式与 A ∨ B 合一。结果与用 <code>erule</code> 时类似，只是两个分支中都保留了假设 A ∨ B。这里一开始就用 <code>erule</code> 更省事。</p>
 <div class="isa"><div class="isa-bar"><span class="isa-title">Isabelle</span><button type="button" class="copy-btn" data-copy="  oops">复制</button></div><pre class="isa-body"><code>  <span class="isa-proof">oops</span></code></pre></div>
 <details class="trouble"><summary>如果出了问题</summary><div class="details-body">
 <ul>
-<li><strong>应用证明方法失败</strong>：该规则不适用于子目标 1，或其假设不匹配主要结论
-前提。检查主连接词；在分解假设前使用 <code>impI</code>；使用 <code>thm</code> 读取规则。</li>
-<li><strong>未定义的定理</strong>：拼写错误的规则名称，例如将<code>conjl</code>误写为<code>conjI</code>。</li>
-<li><strong>证明未完成</strong>：<code>done</code>处仍有子目标；它们已列出。</li>
-<li><strong>命令“lemma”的上下文错误</strong>：前一个证明没有<code>done</code>。</li>
-<li><strong>内部语法错误…解析 prop</strong> 失败：语句本身存在错误，例如在
-公式（第 7.1 节）。</li>
-<li><strong>一个无法关闭的子目标，包含如<code>?x4 y</code></strong>这样的未知量：量词规则应用过早。
-在创建未知变量之前先固定变量（第7.6节）。</li>
+<li><strong>Failed to apply proof method</strong>：规则不适用于子目标 1，或者没有假设与它的主前提匹配。检查主联结词。若要拆开蕴涵的前件，先用 <code>impI</code> 使它成为假设。用 <code>thm</code> 查看规则。</li>
+<li><strong>Undefined fact</strong>：规则名拼错了，例如把 <code>conjI</code> 误写成 <code>conjl</code>。</li>
+<li><strong>Failed to finish proof</strong>：执行 <code>done</code> 时仍有子目标，Isabelle 会列出它们。</li>
+<li><strong>Bad context for command “lemma”</strong>：前一个证明漏写了 <code>done</code>。</li>
+<li><strong>Inner syntax error … Failed to parse prop</strong>：陈述本身有误，例如在 HOL 公式内部使用了 ⟹（第 7.1 节）。</li>
+<li><strong>子目标含有 <code>?x4 y</code> 这样的未知量，无法关闭</strong>：过早使用了量词规则。先固定变元，再引入未知量（第 7.6 节）。</li>
 </ul>
 </div></details>
 <span class="section-anchor" id="blast"></span>
 <div class="section-header"><span class="section-num">9</span><h2>让 Isabelle 进行搜索：blast 与 auto</h2></div>
-<p>模块 6 通过让 <code>blast</code> 证明其推导（<a href="module_06_ZH.html#isabelle">Section 6.9</a>）结束。你现在已手动完成了 <code>blast</code> 自动执行的操作。<code>blast</code> 属于 Isabelle 的 <strong>classical reasoner</strong>，这是一组基于自然演绎规则证明方法的家族。它应用引入和消除规则，如本模块中的规则：安全规则（第 6.7 节）自由应用，其他规则作为选择。当选择无果时，它可以回溯并尝试其他选择，在其搜索范围内。它可能找到完整证明、失败或达到资源限制。以下示例采用单次调用：</p>
+<p><a href="module_06_ZH.html#isabelle">第 6.9 节</a>在模块 6 末尾让 <code>blast</code> 证明了纸上推导的公式。你刚才手动做的事，正是 <code>blast</code> 自动完成的工作。<code>blast</code> 属于 Isabelle 的<strong>经典推理器</strong>（classical reasoner），这是一组基于自然演绎规则的证明方法。它使用的引入规则和消去规则与本模块中见到的类似。第 6.7 节介绍的安全规则可以直接应用，其他规则则要作出选择。如果一条路走不通，它可以在搜索范围内回溯，尝试其他选择。它可能找到完整的证明，也可能失败或耗尽可用的资源。下面每个例子只需调用一次 <code>blast</code>：</p>
 <div class="isa"><div class="isa-bar"><span class="isa-title">Isabelle</span><button type="button" class="copy-btn" data-copy="lemma &quot;¬ (A ∧ B) ⟶ ¬ A ∨ ¬ B&quot;
   by blast
 
@@ -1193,14 +1189,14 @@ lemma &quot;⟦∀x. safe x ⟶ safe (step x); safe s⟧ ⟹ safe (step (step s)
 
 <span class="isa-cmd">lemma</span> <span class="isa-inner">&quot;⟦∀x. safe x ⟶ safe (step x); safe s⟧ ⟹ safe (step (step s))&quot;</span>
   <span class="isa-proof">by</span> blast</code></pre></div>
-<p><code>blast</code> 找到了在 7.6 节中仅靠合一无法正确处理的实例步骤 s：当一个选择失败时，它会尝试另一个选择。无论 <code>blast</code> 找到什么，定理均由 Isabelle 的内核根据逻辑规则构建。如 Module 1 所述，该保证针对相对于理论公理和可信基础设施的普通重构证明；承认和预言方法引入了不同的证据。</p>
-<p>当命题无效时，<code>blast</code> 失败，正如第 6.9 节对主密钥所示：</p>
+<p>第 7.6 节中，单靠合一选错了实例，而 <code>blast</code> 找到了正确的实例 step s。一个选择失败后，它会尝试另一个。无论 <code>blast</code> 找到了什么证明，定理都由 Isabelle 的内核根据逻辑规则构造。如模块 1 所述，这一保证适用于按常规方式重构的证明，前提是接受理论的公理并信任底层系统。跳过证明或使用预言机方法得到的结果需要另行审查。</p>
+<p>如果陈述无效，<code>blast</code> 就无法证明它。第 6.9 节的万能钥匙就是一例：</p>
 <div class="isa isa-fails"><div class="isa-bar"><span class="isa-title">Isabelle</span><span class="isa-tag isa-tag-fails">故意出错的例子</span></div><pre class="isa-body"><code><span class="isa-cmd">lemma</span> <span class="isa-inner">&quot;(∀y. ∃x. R x y) ⟶ (∃x. ∀y. R x y)&quot;</span>
   <span class="isa-proof">by</span> blast</code></pre></div>
 <div class="isa-output"><div class="isa-output-bar">输出</div><pre class="isa-output-body"><code><span class="isa-error">Failed to apply initial proof method⌂:
 goal (1 subgoal):
  1. (∀y. ∃x. R x y) ⟶ (∃x. ∀y. R x y)</span></code></pre></div>
-<p>借助<code>by</code>，Isabelle 调用该方法作为初始证明方法，因此消息仅表明<code>blast</code>未找到证明，它并未说明该命题为假或对于<code>blast</code>而言过于困难；<code>nitpick</code>（Modules 2 和 3）可以寻找反例。<code>auto</code> 的行为不同：它尽其所能并展示剩余部分。</p>
+<p>使用 <code>by</code> 时，Isabelle 把所用的方法称作<strong>初始</strong>证明方法。因此，“Failed to apply initial proof method”（未能应用初始证明方法）只说明 <code>blast</code> 没找到证明。你无法从这条消息判断是陈述为假，还是对 <code>blast</code> 来说太难。可以用 <code>nitpick</code>（模块 2 和 3）寻找反例。<code>auto</code> 的做法不同，它会尽可能推进证明，再显示剩下的子目标。</p>
 <div class="isa"><div class="isa-bar"><span class="isa-title">Isabelle</span><button type="button" class="copy-btn" data-copy="lemma &quot;(∀y. ∃x. R x y) ⟶ (∃x. ∀y. R x y)&quot;
   apply auto">复制</button></div><pre class="isa-body"><code><span class="isa-cmd">lemma</span> <span class="isa-inner">&quot;(∀y. ∃x. R x y) ⟶ (∃x. ∀y. R x y)&quot;</span>
   <span class="isa-proof">apply</span> auto</code></pre></div>
@@ -1208,56 +1204,48 @@ goal (1 subgoal):
 goal (1 subgoal):
  1. ∀y. ∃x. R x y ⟹ ∃x. ∀y. R x y</code></pre></div>
 <div class="isa"><div class="isa-bar"><span class="isa-title">Isabelle</span><button type="button" class="copy-btn" data-copy="  oops">复制</button></div><pre class="isa-body"><code>  <span class="isa-proof">oops</span></code></pre></div>
-<p><code>auto</code> 将蕴含式转化为假设并在此停止。<code>auto</code> 结合经典推理与化简器，并保留其无法证明的子目标；Module 9 深入介绍它。<code>blast</code> 不调用化简器且对等式知之甚少，但 <em>Programming and Proving in Isabelle/HOL</em> 称其为“复杂逻辑目标的首选方法”。</p>
-<p>那么应该使用哪一个？对于常规逻辑，使用 <code>blast</code> 或 <code>auto</code>。但自动化在目标过大或不完全为真时经常失败，此时手动步骤是查明原因的方法：手动应用若干规则，查看子目标，并对各部分调用 <code>blast</code>，或发现其中一部分无法被证明。这就是为什么该模块首先全部手动操作的原因。</p>
+<p><code>auto</code> 把蕴涵式的前件变成了假设，随后就停下了。<code>auto</code> 把经典推理与化简器结合起来，保留未能证明的子目标。模块 9 会详细介绍它。<code>blast</code> 不调用化简器，处理等式的能力也有限，但《Programming and Proving in Isabelle/HOL》称它为“复杂逻辑目标的首选方法”。</p>
+<p>那么该选哪一个呢？常规的逻辑问题用 <code>blast</code> 或 <code>auto</code> 即可。但目标过大或陈述有误时，自动化方法经常会失败。这时手动证明就能帮你查明原因。先手动应用几条规则，看看子目标，再对各个部分调用 <code>blast</code>。你也许会发现其中一部分无法证明。这就是本模块一开始让你手动完成每一步的原因。</p>
 <div class="callout tip"><div class="callout-label">提示</div>
-<p>当<code>blast</code>失败时的良好例程：使用<code>intro</code>（<code>impI</code>, <code>allI</code>, <code>conjI</code>, …）应用明显的引入规则，并用<code>elim</code>（<code>conjE</code>, <code>exE</code>, …）分解明显的假设。然后在每个子目标上尝试<code>blast</code>。看似错误的子目标是整个命题可能为假的提示；请在引理上尝试<code>nitpick</code>。</p>
+<p>如果 <code>blast</code> 失败了，不妨用 <code>intro</code> 应用显然适用的引入规则（<code>impI</code>、<code>allI</code>、<code>conjI</code> 等），再用 <code>elim</code> 拆开容易处理的假设（用 <code>conjE</code>、<code>exE</code> 等）。然后对每个子目标试用 <code>blast</code>。如果某个子目标看起来为假，整个陈述也有可能为假。试试对原引理使用 <code>nitpick</code>。</p>
 </div>
 <span class="section-anchor" id="summary"></span>
 <div class="section-header"><span class="section-num">10</span><h2>小结</h2></div>
 <ul>
-<li>Isabelle 具有两个逻辑层级：元逻辑 <strong>Pure</strong>，包含 ⟹、⋀ 和 ≡，用于规则和目标的
-被书写的是对象逻辑<strong>HOL</strong>，其中包含¬ ∧ ∨ ⟶ ∀ ∃ 和 =，公式在其中被书写。</li>
-<li>规则是一个定理：<code>thm conjI</code> 展示了 <code>⟦?P; ?Q⟧ ⟹ ?P ∧ ?Q</code>。<strong>模式变量</strong> 如 <code>?P</code> 可以
-由适当类型的项和允许的变量依赖关系实例化：通过<strong>合一</strong>自动完成，或通过<code>of</code>和<code>rule_tac</code>手动完成。</li>
-<li>模块 6 的每条规则在 Isabelle 中均有对应名称：<code>conjI</code>, <code>conjunct1</code>, <code>conjunct2</code>, <code>conjE</code>, <code>disjI1</code>,
-<code>disjI2</code>, <code>disjE</code>, <code>impI</code>, <code>mp</code>, <code>impE</code>, <code>notI</code>, <code>notE</code>, <code>FalseE</code>, <code>allI</code>, <code>spec</code>, <code>allE</code>, <code>exI</code>, <code>exE</code>, <code>ccontr</code>, <code>classical</code>, <code>refl</code> and <code>subst</code>.</li>
-<li>证明脚本从根节点构建论文树：<code>rule</code> 将规则的结论与
-目标；<code>erule</code>、<code>drule</code> 和 <code>frule</code> 以不同方式对假设应用规则进行形式化规约；<code>assumption</code> 关闭分支；<code>intro</code> 和 <code>elim</code> 重复；<code>done</code> 检查是否无剩余。</li>
-<li><code>allI</code> 和 <code>exE</code> 创建 <strong>固定变量</strong> (⋀x)，它们强制执行本征变元条件；<code>exI</code>，
-<code>allE</code> 和 <code>spec</code> 创建未知项。先固定前者，稍后猜测后者。</li>
-<li>经典证明使用<code>ccontr</code>，即（RAA），或<code>classical</code>。</li>
-<li>常见的消息有 Failed to apply proof method、Undefined fact、Failed to finish proof 和 Bad
-上下文用于命令。</li>
-<li><code>blast</code> 使用相同的规则进行搜索，且要么成功要么失败；<code>auto</code> 展示其无法处理的内容
-证明。</li>
+<li>Isabelle 有两层逻辑。用元逻辑 <strong>Pure</strong> 的 ⟹、⋀ 和 ≡ 书写规则和目标，用对象逻辑 <strong>HOL</strong> 的 ¬、∧、∨、⟶、∀、∃ 和 = 书写公式。</li>
+<li>规则就是定理。<code>thm conjI</code> 显示 <code>⟦?P; ?Q⟧ ⟹ ?P ∧ ?Q</code>。像 <code>?P</code> 这样的<strong>图式变量</strong>可以用类型正确、变元依赖关系符合要求的项来实例化。Isabelle 可以通过<strong>合一</strong>自动完成这一步，你也可以用 <code>of</code> 和 <code>rule_tac</code> 手动指定。</li>
+<li>模块 6 的每条规则在 Isabelle 中都有相应的名字：<code>conjI</code>、<code>conjunct1</code>、<code>conjunct2</code>、<code>conjE</code>、<code>disjI1</code>、<code>disjI2</code>、<code>disjE</code>、<code>impI</code>、<code>mp</code>、<code>impE</code>、<code>notI</code>、<code>notE</code>、<code>FalseE</code>、<code>allI</code>、<code>spec</code>、<code>allE</code>、<code>exI</code>、<code>exE</code>、<code>ccontr</code>、<code>classical</code>、<code>refl</code> 和 <code>subst</code>。</li>
+<li>证明脚本从根结点开始构造纸上的证明树。<code>rule</code> 把规则的结论与目标匹配，<code>erule</code>、<code>drule</code> 和 <code>frule</code> 以不同方式把规则应用到假设上。<code>assumption</code> 关闭分支，<code>intro</code> 和 <code>elim</code> 反复应用规则，<code>done</code> 检查是否还剩下子目标。</li>
+<li><code>allI</code> 和 <code>exE</code> 引入<strong>固定变元</strong>（⋀x），从而保证本征变元条件得到满足。<code>exI</code>、<code>allE</code> 和 <code>spec</code> 引入未知量。先固定，后猜测。</li>
+<li>经典证明可以用 <code>ccontr</code>，即 (RAA)，也可以用 <code>classical</code>。</li>
+<li>常见的提示有 Failed to apply proof method、Undefined fact、Failed to finish proof 和 Bad context for command。</li>
+<li><code>blast</code> 用同样的规则搜索证明，要么成功，要么失败。<code>auto</code> 则会显示未能证明的子目标。</li>
 </ul>
 <span class="section-anchor" id="exercises"></span>
 <div class="section-header"><span class="section-num">11</span><h2>练习</h2></div>
-<div class="exercise" id="ex-7-1"><div class="ex-label"><span class="ex-num">练习 7.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">读取一条规则</span></div>
+<div class="exercise" id="ex-7-1"><div class="ex-label"><span class="ex-num">练习 7.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">读懂一条规则</span></div>
 <p><code>thm impE</code> 打印 <code>⟦?P ⟶ ?Q; ?P; ?Q ⟹ ?R⟧ ⟹ ?R</code>。</p>
 <ol>
-<li>哪个前提是大前提？</li>
-<li>哪个前提拥有自己的假设，它是什么？</li>
-<li>将规则绘制为纸面规则，采用 Module 6 的风格。</li>
+<li>哪个前提是主前提？</li>
+<li>哪个前提有自己的假设？这个假设是什么？</li>
+<li>仿照模块 6 的写法，在纸上画出这条规则。</li>
 <li>通常用哪种方法应用 <code>impE</code>？它怎样处理子目标 ⟦A ⟶ B; A⟧ ⟹ C？</li>
 </ol>
 <details class="solution"><summary>查看解答</summary><div class="details-body">
 <ol>
 <li>
-<p><code>?P ⟶ ?Q</code>: 它包含该规则所消除的连接词。</p>
+<p><code>?P ⟶ ?Q</code>，因为其中有这条规则要消去的联结词。</p>
 </li>
 <li>
 <p>第三条，<code>?Q ⟹ ?R</code>：在证明 ?R 时，你可以假设 ?Q。</p>
 </li>
 <li>
-<p>作为论文规则，已释放的假设标记为：</p>
+<p>在纸上画出规则，标明解除的假设：</p>
 <div class="math-display"><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mstyle scriptlevel="0" displaystyle="true"><mfrac><mrow><mtable rowspacing="0.16em" columnalign="center" columnspacing="1em"><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mrow></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mrow></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mrow><mi>P</mi><mo>⟶</mo><mi>Q</mi></mrow></mstyle></mtd></mtr></mtable><mspace width="2em"/><mtable rowspacing="0.16em" columnalign="center" columnspacing="1em"><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mrow></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mrow></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mi>P</mi></mstyle></mtd></mtr></mtable><mspace width="2em"/><mtable rowspacing="0.16em" columnalign="center" columnspacing="1em"><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mrow><mo stretchy="false">[</mo><mi>Q</mi><msup><mo stretchy="false">]</mo><mn>1</mn></msup></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mrow><mi mathvariant="normal">⋮</mi><mpadded height="0em" voffset="0em"><mspace mathbackground="black" width="0em" height="1.5em"></mspace></mpadded></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mi>R</mi></mstyle></mtd></mtr></mtable></mrow><mi>R</mi></mfrac></mstyle><mtext>  </mtext><mo stretchy="false">(</mo><msup><mrow><mi mathvariant="normal">i</mi><mi mathvariant="normal">m</mi><mi mathvariant="normal">p</mi><mi mathvariant="normal">E</mi></mrow><mn>1</mn></msup><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">\dfrac{\begin{matrix}\\ \\ P \imp Q\end{matrix} \qquad \begin{matrix}\\ \\ P\end{matrix} \qquad \begin{matrix}[Q]^1\\ \vdots\\ R\end{matrix}}{R}\;(\mathrm{impE}^1)
 </annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:5.336em;vertical-align:-0.686em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:4.65em;"><span style="top:-3.694em;"><span class="pstrut" style="height:4.38em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0077em;">R</span></span></span><span style="top:-4.61em;"><span class="pstrut" style="height:4.38em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-6.65em;"><span class="pstrut" style="height:4.38em;"></span><span class="mord"><span class="mord"><span class="mtable"><span class="col-align-c"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:2.05em;"><span style="top:-4.21em;"><span class="pstrut" style="height:3em;"></span><span class="mord"></span></span><span style="top:-3.01em;"><span class="pstrut" style="height:3em;"></span><span class="mord"></span></span><span style="top:-1.81em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.1389em;">P</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">⟶</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mord mathnormal">Q</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:1.55em;"><span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:2em;"></span><span class="mord"><span class="mtable"><span class="col-align-c"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:2.05em;"><span style="top:-4.21em;"><span class="pstrut" style="height:3em;"></span><span class="mord"></span></span><span style="top:-3.01em;"><span class="pstrut" style="height:3em;"></span><span class="mord"></span></span><span style="top:-1.81em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.1389em;">P</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:1.55em;"><span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:2em;"></span><span class="mord"><span class="mtable"><span class="col-align-c"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:2.38em;"><span style="top:-5.2275em;"><span class="pstrut" style="height:3.6875em;"></span><span class="mord"><span class="mopen">[</span><span class="mord mathnormal">Q</span><span class="mclose"><span class="mclose">]</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">1</span></span></span></span></span></span></span></span></span></span><span style="top:-3.3675em;"><span class="pstrut" style="height:3.6875em;"></span><span class="mord"><span class="mord"><span class="mord">⋮</span><span class="mord rule" style="border-right-width:0em;border-top-width:1.5em;bottom:0em;"></span></span></span></span><span style="top:-2.1675em;"><span class="pstrut" style="height:3.6875em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0077em;">R</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:1.88em;"><span></span></span></span></span></span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.686em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mopen">(</span><span class="mord"><span class="mord"><span class="mord mathrm">impE</span></span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8873em;"><span style="top:-3.1362em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">1</span></span></span></span></span></span></span></span><span class="mclose">)</span></span></span></span></span></div>
 </li>
 <li>
-<p>根据 <code>erule</code>，它移除假设 A ⟶ B 并留下两个子目标：证明 A，然后证明 C
-以 B 作为额外假设。</p>
+<p>用 <code>erule</code>。它删去假设 A ⟶ B，留下两个子目标。先证明 A，再以 B 为额外假设证明 C。</p>
 <div class="isa"><div class="isa-bar"><span class="isa-title">Isabelle</span><button type="button" class="copy-btn" data-copy="lemma &quot;⟦A ⟶ B; A⟧ ⟹ C&quot;
   apply (erule impE)">复制</button></div><pre class="isa-body"><code><span class="isa-cmd">lemma</span> <span class="isa-inner">&quot;⟦A ⟶ B; A⟧ ⟹ C&quot;</span>
   <span class="isa-proof">apply</span> (erule impE)</code></pre></div>
@@ -1272,10 +1260,10 @@ goal (2 subgoals):
 </div></details>
 </div>
 <div class="exercise" id="ex-7-2"><div class="ex-label"><span class="ex-num">练习 7.2</span><span class="ex-stars" title="1">★</span><span class="ex-title">从树到脚本</span></div>
-<p>编写一个 apply 脚本，按此树逐步执行，说明哪个命令关闭哪个叶节点，然后在 Isabelle 中验证该脚本。</p>
+<p>编写一个 apply 脚本，按此树逐步执行，说明哪个命令关闭哪个叶结点，然后在 Isabelle 中验证该脚本。</p>
 <div class="prooftree"><div class="pt-scroll"><div class="pt-node" style="margin-right:2.1rem"><div class="pt-prem"><div class="pt-node"><div class="pt-prem"><div class="pt-node"><div class="pt-prem"><div class="pt-node pt-leaf"><span class="pt-f">[A]¹</span></div><div class="pt-node pt-leaf"><span class="pt-f">[B]²</span></div></div><div class="pt-bar"><span class="pt-rule">∧I</span></div><div class="pt-concl"><span class="pt-f">A ∧ B</span></div></div></div><div class="pt-bar"><span class="pt-rule">⟶I²</span></div><div class="pt-concl"><span class="pt-f">B ⟶ A ∧ B</span></div></div></div><div class="pt-bar"><span class="pt-rule">⟶I¹</span></div><div class="pt-concl"><span class="pt-f">A ⟶ B ⟶ A ∧ B</span></div></div></div></div>
 <details class="solution"><summary>查看解答</summary><div class="details-body">
-<p>针对 (⟶I¹) 和 (⟶I²) 的两个 <code>impI</code> 步骤，针对 (∧I) 的一个 <code>conjI</code> 步骤，以及每个叶节点的一个 <code>assumption</code> 步骤：</p>
+<p>两步 <code>impI</code> 对应 (⟶I¹) 和 (⟶I²)，一步 <code>conjI</code> 对应 (∧I)，再对每个叶结点各用一次 <code>assumption</code>：</p>
 <div class="isa"><div class="isa-bar"><span class="isa-title">Isabelle</span><button type="button" class="copy-btn" data-copy="lemma &quot;A ⟶ B ⟶ A ∧ B&quot;
   apply (rule impI)
   apply (rule impI)">复制</button></div><pre class="isa-body"><code><span class="isa-cmd">lemma</span> <span class="isa-inner">&quot;A ⟶ B ⟶ A ∧ B&quot;</span>
@@ -1291,11 +1279,11 @@ goal (1 subgoal):
   <span class="isa-proof">apply</span> assumption
   <span class="isa-proof">apply</span> assumption
   <span class="isa-proof">done</span></code></pre></div>
-<p>第一个<code>assumption</code>关闭叶节点[A]¹（子目标1为A），第二个关闭[B]²。</p>
+<p>第一个 <code>assumption</code> 关闭叶结点 [A]¹（子目标 1 是 A），第二个关闭 [B]²。</p>
 </div></details>
 </div>
 <div class="exercise" id="ex-7-3"><div class="ex-label"><span class="ex-num">练习 7.3</span><span class="ex-stars" title="1">★</span><span class="ex-title">采用哪种方法？</span></div>
-<p>对每个子目标，命名你采取的第一步（方法与规则），并说明其后的剩余部分。随后在 Isabelle 中完成每个证明。</p>
+<p>针对每个子目标，写出你会采取的第一步（方法和规则），说明这一步结束后还剩什么。然后在 Isabelle 中完成各个证明。</p>
 <ol>
 <li><code>⟦A; B⟧ ⟹ B ∧ A</code></li>
 <li><code>A ∧ B ⟹ B</code></li>
@@ -1308,8 +1296,7 @@ goal (1 subgoal):
 <li><code>rule conjI</code> 留下 B 和 A 两个子目标，分别用 <code>assumption</code> 完成。</li>
 <li><code>erule conjE</code> 留下 ⟦A; B⟧ ⟹ B，用 <code>assumption</code> 完成。</li>
 <li><code>rule impI</code> 留下 ⟦¬ A; A⟧ ⟹ B。再用 <code>erule notE</code> 把目标化为 A，最后用 <code>assumption</code> 完成。</li>
-<li><code>erule allE</code> 用实例 P t 替换假设，其中 t 是未知项，且 <code>assumption</code>
-将 sets 赋值为 c。（<code>drule spec</code> 同样适用。）</li>
+<li><code>erule allE</code> 用实例 P t 替换假设，其中 t 是未知量。<code>assumption</code> 将 t 实例化为 c。（用 <code>drule spec</code> 也可以。）</li>
 <li><code>rule exI</code> 留下待证的 P t，其中见证 t 未知。<code>assumption</code> 将 t 实例化为 c。</li>
 </ol>
 <div class="isa"><div class="isa-bar"><span class="isa-title">Isabelle</span><button type="button" class="copy-btn" data-copy="lemma &quot;⟦A; B⟧ ⟹ B ∧ A&quot;
@@ -1372,7 +1359,7 @@ lemma &quot;P c ⟹ ∃x. P x&quot;
 <li><code>(A ∧ B ⟶ C) ⟶ (A ⟶ B ⟶ C)</code></li>
 </ol>
 <details class="solution"><summary>查看解答</summary><div class="details-body">
-<p>在第一个证明中，将合取式拆开，并两次使用嵌套蕴含，其中<code>drule mp</code>：</p>
+<p>证明第一个公式时，先拆开合取式，再用两次 <code>drule mp</code> 逐层利用嵌套的蕴涵：</p>
 <div class="isa"><div class="isa-bar"><span class="isa-title">Isabelle</span><button type="button" class="copy-btn" data-copy="lemma &quot;(A ⟶ B ⟶ C) ⟶ (A ∧ B ⟶ C)&quot;
   apply (rule impI)
   apply (rule impI)
@@ -1392,7 +1379,7 @@ lemma &quot;P c ⟹ ∃x. P x&quot;
   <span class="isa-proof">apply</span> assumption
   <span class="isa-proof">apply</span> assumption
   <span class="isa-proof">done</span></code></pre></div>
-<p>在第二种情况中，<code>erule impE</code>要求你证明 A ∧ B，<code>conjI</code> 将其分解：</p>
+<p>证明第二个公式时，<code>erule impE</code> 要你证明 A ∧ B，用 <code>conjI</code> 就可以把这个目标拆开：</p>
 <div class="isa"><div class="isa-bar"><span class="isa-title">Isabelle</span><button type="button" class="copy-btn" data-copy="lemma &quot;(A ∧ B ⟶ C) ⟶ (A ⟶ B ⟶ C)&quot;
   apply (rule impI)
   apply (rule impI)
@@ -1417,8 +1404,8 @@ goal (2 subgoals):
   <span class="isa-proof">done</span></code></pre></div>
 </div></details>
 </div>
-<div class="exercise" id="ex-7-5"><div class="ex-label"><span class="ex-num">练习 7.5</span><span class="ex-stars" title="2">★★</span><span class="ex-title">两个不含 RAA 的德摩根定律</span></div>
-<p>Exercise 6.5 和 Section 6.5 在纸上推导了 <code>¬ A ∨ ¬ B ⟶ ¬ (A ∧ B)</code> 和 <code>¬ A ∧ ¬ B ⟶ ¬ (A ∨ B)</code>。在 Isabelle 中证明两者，不使用 <code>ccontr</code> 或 <code>classical</code>。在第二个证明中，你将遇到 Section 7.5 中的陷阱：<code>erule notE</code> 取第一个被否定的假设。用 <code>erule_tac P = B in notE</code> 命名你希望的那个（<code>notE</code> 的变量名为 P）。</p>
+<div class="exercise" id="ex-7-5"><div class="ex-label"><span class="ex-num">练习 7.5</span><span class="ex-stars" title="2">★★</span><span class="ex-title">不用 RAA 证明两条德摩根律</span></div>
+<p>练习 6.5 和第 6.5 节 在纸上推导了 <code>¬ A ∨ ¬ B ⟶ ¬ (A ∧ B)</code> 和 <code>¬ A ∧ ¬ B ⟶ ¬ (A ∨ B)</code>。在 Isabelle 中证明两者，不使用 <code>ccontr</code> 或 <code>classical</code>。在第二个证明中，你将遇到 第 7.5 节中的陷阱：<code>erule notE</code> 会选取第一个形如否定式的假设。用 <code>erule_tac P = B in notE</code> 指定你想用的那个假设（<code>notE</code> 的变量名为 P）。</p>
 <details class="solution"><summary>查看解答</summary><div class="details-body">
 <div class="isa"><div class="isa-bar"><span class="isa-title">Isabelle</span><button type="button" class="copy-btn" data-copy="lemma &quot;¬ A ∨ ¬ B ⟶ ¬ (A ∧ B)&quot;
   apply (rule impI)
@@ -1439,7 +1426,7 @@ goal (2 subgoals):
   <span class="isa-proof">apply</span> (erule notE)
   <span class="isa-proof">apply</span> assumption
   <span class="isa-proof">done</span></code></pre></div>
-<p>在第二条定律中，情况分解留下两个子目标，其中假设中同时包含 ¬A 和 ¬B：</p>
+<p>证明第二条定律时，分情形讨论会留下两个子目标，各自的假设都含有 ¬A 和 ¬B：</p>
 <div class="isa"><div class="isa-bar"><span class="isa-title">Isabelle</span><button type="button" class="copy-btn" data-copy="lemma &quot;¬ A ∧ ¬ B ⟶ ¬ (A ∨ B)&quot;
   apply (rule impI)
   apply (erule conjE)
@@ -1453,7 +1440,7 @@ goal (2 subgoals):
 goal (2 subgoals):
  1. ⟦¬ A; ¬ B; A⟧ ⟹ False
  2. ⟦¬ A; ¬ B; B⟧ ⟹ False</code></pre></div>
-<p>在第一种情况下，¬A 是正确的且优先出现。在第二种情况下，<code>erule notE</code> 会再次选取 ¬A 而留下 A 需证明，这是不可能的；因此选择 ¬B：</p>
+<p>在第一种情形中，我们需要的 ¬A 正好排在最前面。在第二种情形中，<code>erule notE</code> 又会选中 ¬A，留下目标 A。这时不能直接用 <code>assumption</code> 完成证明，但仍能从 ¬B 和 B 推出 A。更直接的做法是一开始就选 ¬B：</p>
 <div class="isa"><div class="isa-bar"><span class="isa-title">Isabelle</span><button type="button" class="copy-btn" data-copy="  apply (erule notE)
   apply assumption
   apply (erule_tac P = B in notE)">复制</button></div><pre class="isa-body"><code>  <span class="isa-proof">apply</span> (erule notE)
@@ -1467,12 +1454,12 @@ goal (1 subgoal):
   <span class="isa-proof">done</span></code></pre></div>
 </div></details>
 </div>
-<div class="exercise" id="ex-7-6"><div class="ex-label"><span class="ex-num">练习 7.6</span><span class="ex-stars" title="2">★★</span><span class="ex-title">写访问</span></div>
-<p>在访问控制策略中，每位管理员均可写入。证明任何不可写入者均非管理员：</p>
+<div class="exercise" id="ex-7-6"><div class="ex-label"><span class="ex-num">练习 7.6</span><span class="ex-stars" title="2">★★</span><span class="ex-title">写入权限</span></div>
+<p>某项访问控制策略规定，每位管理员都有写入权限。请证明，没有写入权限的人都不是管理员：</p>
 <p><code>(∀u. admin u ⟶ can_write u) ⟶ (∀u. ¬ can_write u ⟶ ¬ admin u)</code></p>
-<p>首先规划量词步骤的顺序：哪个规则固定变量，哪个生成未知项？</p>
+<p>先安排好应用量词规则的顺序。哪条规则固定变元，哪条规则引入未知量？</p>
 <details class="solution"><summary>查看解答</summary><div class="details-body">
-<p><code>allI</code>在结论中固定u，<code>allE</code>创建假设的未知实例。先固定：</p>
+<p><code>allI</code> 固定结论中的 u，<code>allE</code> 引入假设的一个含未知量的实例。先固定变元：</p>
 <div class="isa"><div class="isa-bar"><span class="isa-title">Isabelle</span><button type="button" class="copy-btn" data-copy="lemma &quot;(∀u. admin u ⟶ can_write u) ⟶ (∀u. ¬ can_write u ⟶ ¬ admin u)&quot;
   apply (rule impI)
   apply (rule allI)
@@ -1493,7 +1480,7 @@ goal (1 subgoal):
 <div class="isa-output"><div class="isa-output-bar">输出</div><pre class="isa-output-body"><code>proof (prove)
 goal (1 subgoal):
  1. ⋀u. ⟦¬ can_write u; admin u; can_write u⟧ ⟹ False</code></pre></div>
-<p><code>assumption</code> 使用固定项 u 实例化了未知量，这是可能的，因为 u 是最先固定的。</p>
+<p><code>assumption</code> 能把未知量实例化为固定变元 u，正是因为我们先固定了 u。</p>
 <div class="isa"><div class="isa-bar"><span class="isa-title">Isabelle</span><button type="button" class="copy-btn" data-copy="  apply (erule notE)
   apply assumption
   done">复制</button></div><pre class="isa-body"><code>  <span class="isa-proof">apply</span> (erule notE)
@@ -1502,7 +1489,7 @@ goal (1 subgoal):
 </div></details>
 </div>
 <div class="exercise" id="ex-7-7"><div class="ex-label"><span class="ex-num">练习 7.7</span><span class="ex-stars" title="2">★★</span><span class="ex-title">存在量词拆分</span></div>
-<p>证明<code>(∃x. P x ∧ Q x) ⟶ (∃x. P x) ∧ (∃x. Q x)</code>，这是练习6.6在纸上推导出的结果。然后用一两句话，基于固定变量和未知项，解释为什么逆命题<code>(∃x. P x) ∧ (∃x. Q x) ⟶ (∃x. P x ∧ Q x)</code>无法被证明。</p>
+<p>请证明练习 6.6 在纸上推导出的 <code>(∃x. P x ∧ Q x) ⟶ (∃x. P x) ∧ (∃x. Q x)</code>。然后从固定变元和未知量的角度，用一两句话解释为什么无法证明逆命题 <code>(∃x. P x) ∧ (∃x. Q x) ⟶ (∃x. P x ∧ Q x)</code>。</p>
 <details class="solution"><summary>查看解答</summary><div class="details-body">
 <div class="isa"><div class="isa-bar"><span class="isa-title">Isabelle</span><button type="button" class="copy-btn" data-copy="lemma &quot;(∃x. P x ∧ Q x) ⟶ (∃x. P x) ∧ (∃x. Q x)&quot;
   apply (rule impI)
@@ -1526,13 +1513,13 @@ goal (2 subgoals):
   <span class="isa-proof">apply</span> (<span class="isa-minor">rule</span> exI)
   <span class="isa-proof">apply</span> assumption
   <span class="isa-proof">done</span></code></pre></div>
-<p>逆命题不成立：P 可为“是偶数”，Q 为“是奇数”，论域为自然数。二者均有见证，但无数字同时满足二者。在证明尝试中，两个 <code>exE</code> 步骤固定了两个不同的变量，一个满足 P，一个满足 Q，而 <code>exI</code> 的单一未知见证无法同时成为二者：合一从不使两个不同的固定变量相等。不同的名称并不断言不同的值；相反，我们没有等式允许我们将这些任意见证视为相同。这是 Isabelle 中练习 6.6 的本征变元条件失效情形。</p>
+<p>逆命题无效。例如在自然数上，令 P 表示“是偶数”，Q 表示“是奇数”。二者都有见证，但没有一个数既是偶数又是奇数。尝试证明时，两步 <code>exE</code> 固定了两个不同的变元，一个满足 P，一个满足 Q。<code>exI</code> 引入的唯一一个未知见证不可能同时实例化为这两个变元，因为合一不会把两个不同的固定变元等同起来。名字不同并不意味着取值不同，只是我们没有等式能说明这两个任意的见证相等。这正是练习 6.6 中违反本征变元条件的错误在 Isabelle 中的表现。</p>
 </div></details>
 </div>
-<div class="exercise" id="ex-7-8"><div class="ex-label"><span class="ex-num">练习 7.8</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">Peirce 定律</span></div>
-<p>练习 6.8 利用反证法 (RAA) 在纸上推导了皮尔士定律 ((A ⟶ B) ⟶ A) ⟶ A。请按照 <code>ccontr</code> 逐步跟随推导树，将其转化为 apply 脚本，并指出哪一步执行了 (⊥E) 的工作。随后，使用 <code>classical</code> 缩短该脚本。</p>
+<div class="exercise" id="ex-7-8"><div class="ex-label"><span class="ex-num">练习 7.8</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">皮尔士定律</span></div>
+<p>练习 6.8 在纸上用归谬法 (RAA) 推导了皮尔士定律 ((A ⟶ B) ⟶ A) ⟶ A。请用 <code>ccontr</code> 一步步照着推导树写出 apply 脚本，并指出哪一步起到了 (⊥E) 的作用。然后用 <code>classical</code> 缩短脚本。</p>
 <details class="solution"><summary>查看解答</summary><div class="details-body">
-<p>在练习 6.8 的树底部是 (⟶I¹)、(RAA²) 和 (¬E)，前提为 [¬A]² 和 A。与第 7.7 节类似，<code>rule ccontr</code>、<code>rule notE</code> 和 <code>assumption</code> 取最后两步并留下 A 以证明：</p>
+<p>练习 6.8 的推导树底部有 (⟶I¹)、(RAA²) 和 (¬E)，其中 (¬E) 的前提是 [¬A]² 和 A。和第 7.7 节一样，<code>rule ccontr</code>、<code>rule notE</code> 和 <code>assumption</code> 完成后两步，留下目标 A：</p>
 <div class="isa"><div class="isa-bar"><span class="isa-title">Isabelle</span><button type="button" class="copy-btn" data-copy="lemma &quot;((A ⟶ B) ⟶ A) ⟶ A&quot;
   apply (rule impI)
   apply (rule ccontr)
@@ -1559,13 +1546,13 @@ goal (2 subgoals):
 goal (2 subgoals):
  1. A ⟹ A
  2. ⟦¬ A; A⟧ ⟹ A</code></pre></div>
-<p>此单个<code>erule notE</code>同时完成了树中(¬E)和(⊥E)的工作，因为<code>notE</code>可得出结论任意公式，此处为B。剩余的两个子目标均为假设：</p>
+<p>这一步 <code>erule notE</code> 同时起到了树中 (¬E) 和 (⊥E) 的作用，因为 <code>notE</code> 的结论可以是任意公式，这里是 B。剩下的两个子目标都已在各自的假设中：</p>
 <div class="isa"><div class="isa-bar"><span class="isa-title">Isabelle</span><button type="button" class="copy-btn" data-copy="  apply assumption
   apply assumption
   done">复制</button></div><pre class="isa-body"><code>  <span class="isa-proof">apply</span> assumption
   <span class="isa-proof">apply</span> assumption
   <span class="isa-proof">done</span></code></pre></div>
-<p>借助<code>classical</code>，<code>impI</code>之后的三个步骤合并为一个：</p>
+<p>用 <code>classical</code> 就能把 <code>impI</code> 后面的三步合并为一步：</p>
 <div class="isa"><div class="isa-bar"><span class="isa-title">Isabelle</span><button type="button" class="copy-btn" data-copy="lemma &quot;((A ⟶ B) ⟶ A) ⟶ A&quot;
   apply (rule impI)
   apply (rule classical)">复制</button></div><pre class="isa-body"><code><span class="isa-cmd">lemma</span> <span class="isa-inner">&quot;((A ⟶ B) ⟶ A) ⟶ A&quot;</span>
@@ -1588,9 +1575,9 @@ goal (1 subgoal):
 </div></details>
 </div>
 <div class="exercise" id="ex-7-9"><div class="ex-label"><span class="ex-num">练习 7.9</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">一个必须失败的证明</span></div>
-<p>第 6.7 节展示了针对 (∀y. ∃x. R x y) ⟶ (∃x. ∀y. R x y) 的后向搜索永远无法闭合。在 Isabelle 中观察其过程：应用你能找到的最佳顺序的量词规则，并展示你陷入困境的状态。然后，使用本征变元和未知项解释为何任何顺序都无法奏效。</p>
+<p>第 6.7 节说明了为什么对 (∀y. ∃x. R x y) ⟶ (∃x. ∀y. R x y) 的反向搜索永远无法完成证明。现在用 Isabelle 观察这个过程。按你认为最好的顺序应用量词规则，展示证明卡住时的状态。然后从固定变元和未知量的角度解释为什么任何顺序都行不通。</p>
 <details class="solution"><summary>查看解答</summary><div class="details-body">
-<p>结论中 ∃x 的直接引入使用 <code>exI</code>，并在任何内容被固定之前创建未知见证者：</p>
+<p>直接用 <code>exI</code> 引入结论中的 ∃x，就会在固定任何变元之前引入未知的见证：</p>
 <div class="isa"><div class="isa-bar"><span class="isa-title">Isabelle</span><button type="button" class="copy-btn" data-copy="lemma &quot;(∀y. ∃x. R x y) ⟶ (∃x. ∀y. R x y)&quot;
   apply (rule impI)
   apply (rule exI)
@@ -1607,18 +1594,18 @@ goal (1 subgoal):
  1. ⋀y x. R x (?y6 y) ⟹ R ?x2 y</code></pre></div>
 <div class="isa"><div class="isa-bar"><span class="isa-title">Isabelle</span><button type="button" class="copy-btn" data-copy="  oops">复制</button></div><pre class="isa-body"><code>  <span class="isa-proof">oops</span></code></pre></div>
 <p>为关闭子目标，R x (?y6 y) 与 R ?x2 y 必须完全相同。实例 ?y6 y 可化为 y，因为 <code>allI</code> 在 <code>allE</code> 创建 ?y6 之前固定了 y。但见证 ?x2 必须化为 x，而 <code>exE</code> 在 <code>exI</code> 创建 ?x2 之后才固定 x，这是不允许的。先分解假设仅转移问题：<code>erule allE</code> 和 <code>erule exE</code> 在创建见证前固定 x，使见证可化为 x，但 ∀y 的实例在 <code>allI</code> 固定 y 前创建，故无法化为 y。总有一个未知量创建过早。结论中的 y 只能在见证创建后固定，因其 ∀y 位于 ∃x 内部；假设中的 x 只能在实例创建后固定，因其 ∃x 位于 ∀y 内部。</p>
-<p>这是 Isabelle 中第 6.7 节永无止境的搜索：每扇新门都需要一把新钥匙。该公式无效（第 6.6 节给出了反例），因此任何顺序都无效；导致 Isabelle 拒绝这些合一的条件正是保持其证明健全性的条件。</p>
+<p>这就是第 6.7 节中无休止的搜索在 Isabelle 中的表现。每扇新门都需要一把新钥匙。这个公式无效（第 6.6 节给出了反模型），因此换什么顺序都行不通。正是促使 Isabelle 拒绝这些合一的条件保证了证明的可靠性。</p>
 </div></details>
 </div>
 <span class="section-anchor" id="quiz"></span>
 <div class="section-header"><span class="section-num">12</span><h2>自测题</h2></div>
 <div class="quiz" data-n="6">
-<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">1</span><div>在子目标<code>⟦A ⟶ B; A⟧ ⟹ B</code>中，⟹表示什么？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">公式 (A ⟶ B) ∧ A ⟶ B 已被证明</button></li><li><button type="button" class="quiz-opt" data-i="1">必须证明 B，且 A ⟶ B 和 A 可用作假设</button></li><li><button type="button" class="quiz-opt" data-i="2">A ⟶ B 和 A 是该子目标的结论</button></li><li><button type="button" class="quiz-opt" data-i="3">与 ⟶ 的含义相同，只是 Isabelle 显示时用了不同的箭头</button></li></ol><div class="quiz-expl" hidden>⟹ 是 Pure 的“从 … 推断”。其左侧为子目标的假设，右侧为仍需证明的结论。</div></div>
-<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">2</span><div><code>thm exI</code> 打印 <code>?P ?x ⟹ ∃x. ?P x</code>。<code>?x</code> 中的问号是什么意思？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">该 x 是可选的</button></li><li><button type="button" class="quiz-opt" data-i="1">该 x 是当前子目标的本征变元</button></li><li><button type="button" class="quiz-opt" data-i="2">该 ?x 是本征变元：它可由具有正确类型和允许作用域的项实例化</button></li><li><button type="button" class="quiz-opt" data-i="3">x 尚未定义</button></li></ol><div class="quiz-expl" hidden>本征变元是受类型和范围约束的占位符。Isabelle 通过合一填充它们，或者你使用 <code>of</code> 或 <code>rule_tac</code> 选择它们；后续局部变量不能通过早期未知变量逃逸。</div></div>
-<div class="quiz-q" data-answer="3"><div class="quiz-stem"><span class="quiz-n">3</span><div>子目标是 <code>A ∨ B ⟹ B ∨ A</code>。哪一步对假设执行了 (∨E)，使得每个情况各留下一个子目标？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0"><code>apply (rule disjI1)</code></button></li><li><button type="button" class="quiz-opt" data-i="1"><code>apply (rule disjE)</code></button></li><li><button type="button" class="quiz-opt" data-i="2"><code>apply (drule disjI2)</code></button></li><li><button type="button" class="quiz-opt" data-i="3"><code>apply (erule disjE)</code></button></li></ol><div class="quiz-expl" hidden><code>erule</code> 将大前提 A ∨ B 与假设进行合一，并留下两个分支。<code>rule disjE</code> 留下三个带有未知公式的子目标。</div></div>
-<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">4</span><div>在<code>apply (rule allI)</code>之后，子目标读作<code>⋀x. ∀x. P x ∧ Q x ⟹ P x</code>。在⋀之后的x是什么？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">固定变量：它代表任意值，且合一操作从不替换它</button></li><li><button type="button" class="quiz-opt" data-i="1">一个统一（unification）稍后选择的本征变元</button></li><li><button type="button" class="quiz-opt" data-i="2">与假设中由 ∀ 绑定的 x 相同的变量</button></li><li><button type="button" class="quiz-opt" data-i="3">Isabelle 库中的一个常量</button></li></ol><div class="quiz-expl" hidden><code>allI</code> 将 HOL 量词规约为 Pure 的 ⋀。该固定变量即 Module 6 所称的本征变元。</div></div>
-<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">5</span><div>证明在<code>⋀y x. R x (?y8 y x) ⟹ R (?x4 y) y</code>处卡住，且<code>apply assumption</code>失败。为什么？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">关系 R 必须具有自反性</button></li><li><button type="button" class="quiz-opt" data-i="1">在 x 被固定之前创建了未知量 ?x4，因此它不能成为 x</button></li><li><button type="button" class="quiz-opt" data-i="2"><code>assumption</code> 无法处理两个固定变量</button></li><li><button type="button" class="quiz-opt" data-i="3">所证明的陈述为假</button></li></ol><div class="quiz-expl" hidden>该命题有效（即 <code>ex_all</code>），但 <code>exI</code> 出现在 <code>exE</code> 之前。先修正，后猜测。</div></div>
-<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">6</span><div><code>by blast</code> 报告“初始证明方法应用失败”。你了解什么？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">该命题为假</button></li><li><button type="button" class="quiz-opt" data-i="1"><code>blast</code> 需要在其后跟随 <code>done</code></button></li><li><button type="button" class="quiz-opt" data-i="2"><code>blast</code> 未找到证明；该命题可能为假，或对 <code>blast</code> 而言过于困难</button></li><li><button type="button" class="quiz-opt" data-i="3">内核拒绝了一个证明，该证明声称 <code>blast</code> 找到了</button></li></ol><div class="quiz-expl" hidden><code>blast</code> 要么找到完整证明，要么失败。失败对真值不作任何断言；使用 <code>nitpick</code> 来寻找反例，或手动应用某些规则。</div></div>
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">1</span><div>在子目标 <code>⟦A ⟶ B; A⟧ ⟹ B</code> 中，⟹ 表示什么？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">公式 (A ⟶ B) ∧ A ⟶ B 已被证明</button></li><li><button type="button" class="quiz-opt" data-i="1">必须证明 B，且 A ⟶ B 和 A 可用作假设</button></li><li><button type="button" class="quiz-opt" data-i="2">A ⟶ B 和 A 是该子目标的结论</button></li><li><button type="button" class="quiz-opt" data-i="3">与 ⟶ 的含义相同，只是 Isabelle 显示时用了不同的箭头</button></li></ol><div class="quiz-expl" hidden>⟹ 是 Pure 的“从 … 推断”。其左侧为子目标的假设，右侧为仍需证明的结论。</div></div>
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">2</span><div><code>thm exI</code> 打印 <code>?P ?x ⟹ ∃x. ?P x</code>。<code>?x</code> 中的问号是什么意思？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">x 可有可无</button></li><li><button type="button" class="quiz-opt" data-i="1">x 是当前子目标的固定变元</button></li><li><button type="button" class="quiz-opt" data-i="2">?x 是图式变量，可以用类型正确且在允许的作用域内的项来实例化</button></li><li><button type="button" class="quiz-opt" data-i="3">x 尚未定义</button></li></ol><div class="quiz-expl" hidden>图式变量是受类型和作用域限制的占位符。Isabelle 可以通过合一来填入合适的项，你也可以用 <code>of</code> 或 <code>rule_tac</code> 手动指定。后引入的局部变元不能通过先前引入的未知量跑到自己的作用域之外。</div></div>
+<div class="quiz-q" data-answer="3"><div class="quiz-stem"><span class="quiz-n">3</span><div>子目标是 <code>A ∨ B ⟹ B ∨ A</code>。哪一步对假设执行了 (∨E)，给每种情形各留下一个子目标？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0"><code>apply (rule disjI1)</code></button></li><li><button type="button" class="quiz-opt" data-i="1"><code>apply (rule disjE)</code></button></li><li><button type="button" class="quiz-opt" data-i="2"><code>apply (drule disjI2)</code></button></li><li><button type="button" class="quiz-opt" data-i="3"><code>apply (erule disjE)</code></button></li></ol><div class="quiz-expl" hidden><code>erule</code> 将主前提 A ∨ B 与假设进行合一，并留下两个分支。<code>rule disjE</code> 留下三个带有未知公式的子目标。</div></div>
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">4</span><div>执行 <code>apply (rule allI)</code> 后，子目标是 <code>⋀x. ∀x. P x ∧ Q x ⟹ P x</code>。⋀ 后的 x 是什么？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">固定变元，代表任意值，合一不会替换它</button></li><li><button type="button" class="quiz-opt" data-i="1">稍后通过合一来实例化的图式变量</button></li><li><button type="button" class="quiz-opt" data-i="2">与假设中由 ∀ 约束的 x 是同一个变元</button></li><li><button type="button" class="quiz-opt" data-i="3">Isabelle 库中的一个常量</button></li></ol><div class="quiz-expl" hidden><code>allI</code> 将 HOL 的全称量词转化为 Pure 的 ⋀。这个固定变元就是模块 6 所说的本征变元。</div></div>
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">5</span><div>证明在 <code>⋀y x. R x (?y8 y x) ⟹ R (?x4 y) y</code> 处卡住了，<code>apply assumption</code> 失败了。为什么？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">关系 R 必须具有自反性</button></li><li><button type="button" class="quiz-opt" data-i="1">在 x 被固定之前创建了未知量 ?x4，因此它不能成为 x</button></li><li><button type="button" class="quiz-opt" data-i="2"><code>assumption</code> 无法处理两个固定变元</button></li><li><button type="button" class="quiz-opt" data-i="3">所证明的陈述为假</button></li></ol><div class="quiz-expl" hidden>该命题有效（即 <code>ex_all</code>），但 <code>exI</code> 出现在 <code>exE</code> 之前。先固定，后猜测。</div></div>
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">6</span><div><code>by blast</code> 报告“Failed to apply initial proof method”。由此能得出什么结论？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">该命题为假</button></li><li><button type="button" class="quiz-opt" data-i="1"><code>blast</code> 需要在其后跟随 <code>done</code></button></li><li><button type="button" class="quiz-opt" data-i="2"><code>blast</code> 未找到证明；该命题可能为假，或对 <code>blast</code> 而言过于困难</button></li><li><button type="button" class="quiz-opt" data-i="3">内核拒绝了 <code>blast</code> 找到的证明</button></li></ol><div class="quiz-expl" hidden><code>blast</code> 要么找到完整证明，要么失败。失败对真值不作任何断言；使用 <code>nitpick</code> 来寻找反例，或手动应用某些规则。</div></div>
 <div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">重新作答</button></div></div>
 
 </div>

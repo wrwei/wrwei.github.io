@@ -1,7 +1,7 @@
 <!-- Created by Ran Wei · Licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/) -->
 <!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Module 12: Verifying functional programs — Formal Methods with Isabelle</title>
-<meta name="description" content="Prove that a program does what its specification says, for every input. You will verify insertion sort, a binary search tree and a queue made of two lists, see why a specification needs each of its parts, and turn the verified functions into Haskell code.">
+<meta name="description" content="Prove that a program does what its specification says, for every input that meets the preconditions. You will verify insertion sort, a binary search tree and a queue made of two lists, see why a specification needs each of its parts, and turn the verified functions into Haskell code.">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
@@ -38,8 +38,8 @@
     <div class="module-hero">
       <div class="series">Formal Methods with Isabelle &middot; Part IV · Verification</div>
       <h1 class="module-title"><span class="title-n">Module 12</span>Verifying functional programs</h1>
-      <p class="module-lead">Prove that a program does what its specification says, for every input. You will verify insertion sort, a binary search tree and a queue made of two lists, see why a specification needs each of its parts, and turn the verified functions into Haskell code.</p>
-      <div class="hero-chips"><span class="chip chip-time">&#9201; 230 min</span><span class="chip chip-needs">You need: Modules 1–11</span></div>
+      <p class="module-lead">Prove that a program does what its specification says, for every input that meets the preconditions. You will verify insertion sort, a binary search tree and a queue made of two lists, see why a specification needs each of its parts, and turn the verified functions into Haskell code.</p>
+      <div class="hero-chips"><span class="chip chip-time">&#9201; 230 min</span><span class="chip chip-needs">You need: Modules 1–11, especially Module 8 (functions), Module 10 (Isar) and Module 11 (auxiliary lemmas)</span></div>
     </div>
 <section class="goals"><h3 class="goals-h">In this module you will</h3><ul><li>Separate a specification (what a program must do) from an implementation (how it does it), and state the theorem that connects them</li><li>Verify insertion sort against the specification “sorted, and a permutation of the input”, finding the lemmas the proofs need</li><li>Explain why each half of a specification is needed, and catch weak specifications with Quickcheck and Nitpick</li><li>Verify a binary search tree with an invariant and an abstraction function</li><li>Prove a queue made of two lists correct by data refinement, and say where its invariant is needed</li><li>Export verified functions as Haskell code, and say what the generated code is and is not guaranteed to do</li></ul></section>
 <div class="content">
@@ -1117,7 +1117,7 @@ constructors, <code>Nd</code> included, and with them the power to build any tre
 builds. As exported here, other Haskell code cannot say how to compare the elements of its own types,
 so it cannot yet call <code>isort</code> or the tree functions. Writing <code>export_code open …</code> exports everything:
 the classes with their operations, and the datatypes with their constructors. Then the functions can be
-used on any type, but the protection of the invariants is gone. Choosing what to export is part of
+used with any type that has the required class instances, but the protection of the invariants is gone. Choosing what to export is part of
 designing the interface of verified code.</p>
 <h3 id="guarantee">What is guaranteed</h3>
 <p>Every function in the generated module comes from equations that are theorems in the logic: for your

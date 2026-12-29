@@ -1,7 +1,7 @@
 <!-- Created by Ran Wei · Licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/) -->
 <!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>模块 2：命题逻辑 — 用 Isabelle 学形式化方法</title>
-<meta name="description" content="认识由 ¬、∧、∨、⟶ 和 ⟷ 构成的公式。用真值表检验重言式、等价关系和论证的有效性，把公式改写为范式，再用 Isabelle 检验需求公式。">
+<meta name="description" content="认识由 ¬、∧、∨、⟶ 和 ⟷ 构成的公式。用真值表检验重言式、逻辑等价性和论证的有效性，把公式改写为范式，再用 Isabelle 检验需求公式。">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
@@ -38,7 +38,7 @@
     <div class="module-hero">
       <div class="series">用 Isabelle 学形式化方法 &middot; 第一部分 · 基础</div>
       <h1 class="module-title"><span class="title-n">模块 2</span>命题逻辑</h1>
-      <p class="module-lead">认识由 ¬、∧、∨、⟶ 和 ⟷ 构成的公式。用真值表检验重言式、等价关系和论证的有效性，把公式改写为范式，再用 Isabelle 检验需求公式。</p>
+      <p class="module-lead">认识由 ¬、∧、∨、⟶ 和 ⟷ 构成的公式。用真值表检验重言式、逻辑等价性和论证的有效性，把公式改写为范式，再用 Isabelle 检验需求公式。</p>
       <div class="hero-chips"><span class="chip chip-time">&#9201; 210 分钟</span><span class="chip chip-needs">开始之前：模块 1</span></div>
     </div>
 <section class="goals"><h3 class="goals-h">在本模块中，你将</h3><ul><li>读写含有 ¬、∧、∨、⟶ 和 ⟷ 的公式，并了解 Isabelle 按怎样的优先级和结合方向读它们</li><li>计算真值表，并判断一个公式是重言式、矛盾式，还是可满足但非有效的公式</li><li>用等价定律变换公式，并把公式化为否定范式、合取范式和析取范式</li><li>区分有效和无效的论证形式，并为无效的论证形式给出反例</li><li>把需求写成公式，检查它们是否一致，以及某条性质是否能由它们推出</li><li>在 Isabelle 中用 <code>simp</code>、<code>blast</code> 和 <code>auto</code> 证明重言式，用 <code>quickcheck</code> 和 <code>nitpick</code> 寻找反例</li></ul></section>
@@ -48,7 +48,7 @@
 <p>模块 1 写排序的规约时，中间用了一个“并且”：sorted ys ∧ mset ys = mset xs。需求里满是这样的小词：<strong>不</strong>、<strong>并且</strong>、<strong>或者</strong>、<strong>如果……那么</strong>、<strong>仅当</strong>、<strong>除非</strong>。每个小词都由较小的陈述构成一个较大的陈述，而较大的陈述是否为真，只取决于那些较小的陈述是否为真。<strong>命题逻辑</strong>（propositional logic）就是关于这些小词的逻辑。它是本系列中最简单的逻辑，却已经很有用：SAT 求解器是判定命题逻辑问题的程序，每天都在检查硬件设计和软件配置。后面的每一种逻辑，包括 Isabelle 的逻辑，都包含命题逻辑。</p>
 <p>有一个例子贯穿本模块：机房门的控制器。它读取门禁读卡器、密码键盘、火警报警器和封锁开关的状态，然后决定是否给门解锁。</p>
 <div class="box box-definition"><div class="box-label">定义 2.1<span class="box-title">命题</span></div>
-<p>A <strong>proposition</strong>是一个为真或为假的陈述。一个<strong>atomic proposition</strong>，或 <strong>atom</strong>，是在所选建模层级中被视为不可分割的陈述。在公式中，atoms 是如 A、B 或 <code>fire</code> 这样的名称。命题逻辑从不深入考察 atom 内部：它仅使用 atom 为真或为假这一事实。</p>
+<p><strong>命题</strong>（proposition）是一个有真假的陈述。在选定的建模层次上，如果我们把一个命题看作不可再分的整体，就称它为<strong>原子命题</strong>（atomic proposition），简称<strong>原子</strong>（atom）。公式中用 A、B 或 <code>fire</code> 这样的名字表示原子。命题逻辑只看原子的真假，不分析它的内部结构。</p>
 </div>
 <p>对于这扇门，“火警正在报警”和“出示了有效的门禁卡”都是原子。像“给门解锁”这样的命令不是命题；在知道 x 是什么之前，“x &gt; 3”也不是命题，关于变量的陈述是模块 3 的主题。有五个<strong>联结词</strong>（connective）可以由较小的命题构成较大的命题。</p>
 <div class="box box-definition"><div class="box-label">定义 2.2<span class="box-title">联结词</span></div>
@@ -145,9 +145,9 @@
 </tr>
 </tbody>
 </table></div>
-<p>两个条目值得重新审视。<strong>Or</strong> 在逻辑中是包含性的：当 A 和 B 均为真时 A ∨ B 为真，而诸如“茶还是咖啡？”之类的问题通常邀请二选一而非两者兼得。这种排他性解读是 <em>exclusive or</em>，即 ¬(A ⟷ B)；语境决定了英语意图的解读。而 <strong>but</strong> 添加了逻辑所忽略的对比：“徽章有效但门仍关闭”对应 <code>badge ∧ ¬ opens</code>。</p>
+<p>表中有两点值得细看。逻辑中的<strong>或</strong>允许两者同时成立，A 和 B 都为真时，A ∨ B 也为真。但日常问“喝茶还是喝咖啡？”通常是让你二选一。这种排他性的“或”叫做<strong>异或</strong>（exclusive or），写作 ¬(A ⟷ B)。日常语言中得靠语境来区分两种意思。<strong>但是</strong>还带有转折的语气，命题逻辑不表达这一层意思。“门禁卡有效，但是门仍未解锁”写成 <code>badge ∧ ¬ opens</code>。</p>
 <div class="callout pitfall"><div class="callout-label">注意</div>
-<p>“仅当 B 时 A”是 A ⟶ B，而非 B ⟶ A。“仅当徽章有效时门才打开”表明每当门打开时，徽章必定有效：<code>opens ⟶ badge</code>。它并未说明有效徽章会打开门；那将是 <code>badge ⟶ opens</code>，“若徽章有效则门打开”。带有“仅当”的要求陈述了必要条件；此示例并不要求徽章有效时门必须打开。</p>
+<p>“A 仅当 B”是 A ⟶ B，不能写成 B ⟶ A。“只有门禁卡有效，门才解锁”表示每当门解锁时，门禁卡必定有效，即 <code>opens ⟶ badge</code>。它没有说只要门禁卡有效就一定解锁，后者应写作 <code>badge ⟶ opens</code>。“仅当”给出的是必要条件，所以这条需求没有规定门禁卡有效时必须解锁。</p>
 </div>
 <div class="box box-example"><div class="box-label">例 2.1<span class="box-title">把一条门禁规则形式化</span></div>
 <p>安全团队的第一条需求是：“仅当出示了有效的门禁卡并输入了正确的密码时，门才打开，除非火警正在报警。”为每个基本陈述选一个原子：</p>
@@ -177,7 +177,7 @@
 </tr>
 </tbody>
 </table></div>
-<p>此处 <code>opens</code> 对控制器解锁决策进行建模，但不建模物理门运动、执行器故障或人员进入。以下公式每次描述一种情况。</p>
+<p>这里的 <code>opens</code> 只表示控制器决定解锁。模型不考虑门扇是否实际移动、执行器是否故障或是否有人进入。下面每个公式一次描述一种情形。</p>
 <p>“仅当出示了有效的门禁卡并输入了正确的密码时，门才打开”是 <code>opens ⟶ badge ∧ pin</code>，而“X，除非 F”是 ¬F ⟶ X，所以这条需求是</p>
 <div class="math-display"><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi mathvariant="normal">¬</mi><mrow><mi>f</mi><mi>i</mi><mi>r</mi><mi>e</mi></mrow><mo>⟶</mo><mo stretchy="false">(</mo><mrow><mi>o</mi><mi>p</mi><mi>e</mi><mi>n</mi><mi>s</mi></mrow><mo>⟶</mo><mrow><mi>b</mi><mi>a</mi><mi>d</mi><mi>g</mi><mi>e</mi></mrow><mo>∧</mo><mrow><mi>p</mi><mi>i</mi><mi>n</mi></mrow><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">\lnot \mathit{fire} \imp (\mathit{opens} \imp \mathit{badge} \land \mathit{pin})
 </annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord">¬</span><span class="mord"><span class="mord mathit">fire</span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">⟶</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord"><span class="mord mathit">opens</span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">⟶</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord"><span class="mord mathit">badge</span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">∧</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord"><span class="mord mathit">pin</span></span><span class="mclose">)</span></span></span></span></span></div>
@@ -288,7 +288,7 @@
 </ul>
 </div>
 <div class="box box-isabelle"><div class="box-label">在 Isabelle 中检验</div>
-<p>Isabelle 打印的公式仅包含其优先级所需的括号，因此它可以向您展示它如何解析您的公式。<code>value</code>，您在 Module 1 中已接触过，可以符号化地简化表达式，但它不枚举自由变元的赋值。对于以下示例，它会将公式原样打印出来。依次将光标置于每一行上：</p>
+<p>Isabelle 显示公式时只保留按优先级必需的括号，因此你能从输出看出它怎样解析公式。模块 1 中的 <code>value</code> 可以对表达式做符号化简，但不会枚举自由变元的赋值。下面几个例子中，它会显示公式本身。依次把光标放到每一行上。</p>
 <div class="isa"><div class="isa-bar"><span class="isa-title">Isabelle</span><button type="button" class="copy-btn" data-copy="value &quot;(¬ A) ∧ (B ⟶ C)&quot;
 value &quot;A ⟶ (B ⟶ C)&quot;
 value &quot;(A ⟶ B) ⟶ C&quot;">复制</button></div><pre class="isa-body"><code><span class="isa-cmd">value</span> <span class="isa-inner">&quot;(¬ A) ∧ (B ⟶ C)&quot;</span>
@@ -316,7 +316,7 @@ value &quot;(A ⟶ B) ⟶ C&quot;">复制</button></div><pre class="isa-body"><c
 </div>
 <p>下面把所有联结词的真值表合在一张表里。每一行是 A 和 B 的一种赋值，每一列给出一个公式在该行中的值。</p>
 <div class="truthtable"><div class="table-wrap"><table><thead><tr><th class="tt-atom">A</th><th class="tt-atom">B</th><th>¬A</th><th>A ∧ B</th><th>A ∨ B</th><th>A ⟶ B</th><th class="tt-main">A ⟷ B</th></tr></thead><tbody><tr><td class="tt-t">T</td><td class="tt-t">T</td><td class="tt-f">F</td><td class="tt-t">T</td><td class="tt-t">T</td><td class="tt-t">T</td><td class="tt-main tt-t">T</td></tr><tr><td class="tt-t">T</td><td class="tt-f">F</td><td class="tt-f">F</td><td class="tt-f">F</td><td class="tt-t">T</td><td class="tt-f">F</td><td class="tt-main tt-f">F</td></tr><tr><td class="tt-f">F</td><td class="tt-t">T</td><td class="tt-t">T</td><td class="tt-f">F</td><td class="tt-t">T</td><td class="tt-t">T</td><td class="tt-main tt-f">F</td></tr><tr><td class="tt-f">F</td><td class="tt-f">F</td><td class="tt-t">T</td><td class="tt-f">F</td><td class="tt-f">F</td><td class="tt-t">T</td><td class="tt-main tt-t">T</td></tr></tbody></table></div><p class="tt-verdict">可满足但非有效：2 行为真。</p></div>
-<p>这些页面上的表格在页面构建时由公式生成，这避免了手动转录行；我们仍需选择正确的公式。它们按字母顺序列出原子，从每个原子均为 T 的行开始，并以对最后一列进行分类的行结束；第 2.4 节解释了这些术语。</p>
+<p>本系列的真值表在构建页面时由公式自动生成，省去了逐行抄写的工作。选择正确的公式仍然要靠我们自己。表中原子按字母顺序排列，第一行把所有原子都赋为 T。表格末尾给出最后一列所对应公式的分类，第 2.4 节会解释这些术语。</p>
 <p>A ⟶ B 这一列会让大多数人感到意外。蕴涵式恰好只在一行中为假：前件为真而后件为假的那一行。当 A 为假时，无论 B 是什么，A ⟶ B 都为真；这时称它为<strong>空真</strong>（vacuously true）。</p>
 <div class="callout analogy"><div class="callout-label">打个比方</div>
 <p>把 A ⟶ B 想象成一个承诺：“如果你考试及格，我就请你吃晚饭。”只有在你及格了而我没有请你吃饭时，这个承诺才被违背。如果你没及格，那么无论我请不请你吃饭，我都信守了承诺。</p>
@@ -389,7 +389,7 @@ value &quot;(A ⟶ B) ⟶ C&quot;">复制</button></div><pre class="isa-body"><c
 <p>每一行都是 T。这个公式叫做皮尔士定律（Peirce’s law），得名于逻辑学家查尔斯·桑德斯·皮尔士（Charles Sanders Peirce）。</p>
 </div>
 <div class="box box-isabelle"><div class="box-label">在 Isabelle 中检验</div>
-<p><strong>重言式就是引理。</strong> 当一条引理含有变量时，Isabelle 把它理解为关于变量所有取值的断言，就像模块 1 中的 <code>xs</code> 那样。在公式中，Isabelle 根据联结词推断出变量的类型是 <code>bool</code>，所以这条断言说的是：公式对 <code>True</code> 和 <code>False</code> 的每一种组合都为真。证明了这条引理，就表明这个公式是重言式。</p>
+<p><strong>把重言式写成引理。</strong> 当一条引理含有变量时，Isabelle 把它理解为关于变量所有取值的断言，就像模块 1 中的 <code>xs</code> 那样。在公式中，Isabelle 根据联结词推断出变量的类型是 <code>bool</code>，所以这条断言说的是：公式对 <code>True</code> 和 <code>False</code> 的每一种组合都为真。证明了这条引理，就表明这个公式是重言式。</p>
 <div class="isa"><div class="isa-bar"><span class="isa-title">Isabelle</span><button type="button" class="copy-btn" data-copy="lemma &quot;A ∨ ¬ A&quot;">复制</button></div><pre class="isa-body"><code><span class="isa-cmd">lemma</span> <span class="isa-inner">&quot;A ∨ ¬ A&quot;</span></code></pre></div>
 <div class="isa-output"><div class="isa-output-bar">输出</div><pre class="isa-output-body"><code>proof (prove)
 goal (1 subgoal):
@@ -397,8 +397,7 @@ goal (1 subgoal):
 <div class="isa"><div class="isa-bar"><span class="isa-title">Isabelle</span><button type="button" class="copy-btn" data-copy="  by simp">复制</button></div><pre class="isa-body"><code>  <span class="isa-proof">by</span> simp</code></pre></div>
 <p>有三种证明方法可以证明重言式：</p>
 <ul>
-<li><code>simp</code>，来自 Module 1 的化简器使用已知等式和逻辑规则对目标进行化简。
-部分目标以此方式关闭；其他目标需要额外的推理。</li>
+<li><code>simp</code> 是模块 1 中介绍的化简器。它用已知等式和逻辑规则化简目标。有些目标这样就能证完，另一些还需要进一步推理。</li>
 <li><code>blast</code> 搜索证明：它把公式拆开，分情况讨论，当某个选择走不通时就回溯。它要么完全证明目标，要么失败。</li>
 <li><code>auto</code> 把化简器与 <code>blast</code> 所用的那类逻辑步骤结合起来，并把它证明不了的部分留下来。</li>
 </ul>
@@ -408,7 +407,7 @@ goal (1 subgoal):
 <div class="isa-output"><div class="isa-output-bar">输出</div><pre class="isa-output-body"><code><span class="isa-error">Failed to apply initial proof method⌂:
 goal (1 subgoal):
  1. ((A ⟶ B) ⟶ A) ⟶ A</span></code></pre></div>
-<p>此处“Failed to apply initial proof method”表示该方法未能产生成功的初始证明步骤。该消息并未确立该命题为假，也未指出缺失的推理规则。<code>blast</code> 证明了它：</p>
+<p>这里，“Failed to apply initial proof method”（未能应用初始证明方法）表示该方法未能成功迈出证明的第一步。这条消息既不能说明命题为假，也没有指出缺少哪条推理规则。<code>blast</code> 可以证明它。</p>
 <div class="isa"><div class="isa-bar"><span class="isa-title">Isabelle</span><button type="button" class="copy-btn" data-copy="lemma &quot;((A ⟶ B) ⟶ A) ⟶ A&quot;
   by blast">复制</button></div><pre class="isa-body"><code><span class="isa-cmd">lemma</span> <span class="isa-inner">&quot;((A ⟶ B) ⟶ A) ⟶ A&quot;</span>
   <span class="isa-proof">by</span> blast</code></pre></div>
@@ -448,10 +447,10 @@ Nitpick found a counterexample:
     B = True
     C = False</code></pre></div>
 <div class="isa"><div class="isa-bar"><span class="isa-title">Isabelle</span><button type="button" class="copy-btn" data-copy="  oops">复制</button></div><pre class="isa-body"><code>  <span class="isa-proof">oops</span></code></pre></div>
-<p>两者都找到了相同的反例：A 和 B 为真，C 为假。在该行中，公式为 T ⟶ T ⟶ F，其值为 F。Quickcheck <em>tests</em>：它逐个评估公式的赋值，直到找到一个使其为假的赋值。Nitpick <em>searches</em>：它将问题转化为 SAT 求解器的可满足性问题（第 2.8 节）。这两个工具在此例中都快速找到了该赋值。若搜索未找到反例或达到资源限制，则并未提供内核检查的证明。在默认设置下，Isabelle/jEdit 也会像你在 Module 1 中看到的那样，自动对新引理尝试 Quickcheck；Nitpick 默认并非自动。</p>
+<p>两个工具找到了同一个反例，即 A 和 B 为真、C 为假。在这一行中，公式化为 T ⟶ T ⟶ F，值为 F。Quickcheck 做的是<strong>测试</strong>，它逐个尝试赋值，计算公式的值，直到找到使公式为假的赋值。Nitpick 做的是<strong>搜索</strong>，它把问题转成可满足性问题，交给 SAT 求解器（第 2.8 节）。在这个例子中，两者都很快找到了反例。如果没有搜到反例或耗尽了资源，我们仍没有得到内核检查过的证明。正如模块 1 所示，默认设置下 Isabelle/jEdit 会自动对新引理尝试 Quickcheck，但不会自动运行 Nitpick。</p>
 </div>
 <div class="callout keyidea"><div class="callout-label">要点</div>
-<p>证明表明公式是重言式；反例表明它不是。失败的证明既非如此，因为该方法可能太弱，且“未找到反例”并非证明。在这些示例中，完成的证明确立了全称声明，而真实的反例驳斥了它。</p>
+<p>证明能说明公式是重言式，反例能说明它不是。证明尝试失败时，这两种结论都不能下，因为证明方法可能不够强。同样，“未找到反例”也不能算证明。在这些例子里，完整的证明能确立全称命题，而一个真正的反例就能推翻它。</p>
 </div>
 <span class="section-anchor" id="equivalence"></span>
 <div class="section-header"><span class="section-num">5</span><h2>逻辑等价与等价定律</h2></div>
@@ -560,7 +559,7 @@ Nitpick found a counterexample:
 \equiv &amp; v \imp e &amp; \text{蕴涵律}
 \end{array}
 </annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:7.2em;vertical-align:-3.35em;"></span><span class="mord"><span class="mtable"><span class="arraycolsep" style="width:0.5em;"></span><span class="col-align-l"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:3.85em;"><span style="top:-6.01em;"><span class="pstrut" style="height:3em;"></span><span class="mord"></span></span><span style="top:-4.81em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mrel">≡</span></span></span><span style="top:-3.61em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mrel">≡</span></span></span><span style="top:-2.41em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mrel">≡</span></span></span><span style="top:-1.21em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mrel">≡</span></span></span><span style="top:-0.01em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mrel">≡</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:3.35em;"><span></span></span></span></span></span><span class="arraycolsep" style="width:0.5em;"></span><span class="arraycolsep" style="width:0.5em;"></span><span class="col-align-l"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:3.85em;"><span style="top:-6.01em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">¬</span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.0359em;">v</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">∧</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord">¬</span><span class="mord mathnormal">e</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">∨</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord mathnormal">e</span></span></span><span style="top:-4.81em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mopen">(</span><span class="mord">¬</span><span class="mord mathnormal" style="margin-right:0.0359em;">v</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">∨</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord">¬¬</span><span class="mord mathnormal">e</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">∨</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord mathnormal">e</span></span></span><span style="top:-3.61em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mopen">(</span><span class="mord">¬</span><span class="mord mathnormal" style="margin-right:0.0359em;">v</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">∨</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord mathnormal">e</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">∨</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord mathnormal">e</span></span></span><span style="top:-2.41em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">¬</span><span class="mord mathnormal" style="margin-right:0.0359em;">v</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">∨</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mopen">(</span><span class="mord mathnormal">e</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">∨</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord mathnormal">e</span><span class="mclose">)</span></span></span><span style="top:-1.21em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">¬</span><span class="mord mathnormal" style="margin-right:0.0359em;">v</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">∨</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord mathnormal">e</span></span></span><span style="top:-0.01em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0359em;">v</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">⟶</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mord mathnormal">e</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:3.35em;"><span></span></span></span></span></span><span class="arraycolsep" style="width:0.5em;"></span><span class="arraycolsep" style="width:0.5em;"></span><span class="col-align-l"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:3.85em;"><span style="top:-6.01em;"><span class="pstrut" style="height:3em;"></span><span class="mord"></span></span><span style="top:-4.81em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord text"><span class="mord cjk_fallback">德摩根律</span></span></span></span><span style="top:-3.61em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord text"><span class="mord cjk_fallback">双重否定律</span></span></span></span><span style="top:-2.41em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord text"><span class="mord cjk_fallback">结合律</span></span></span></span><span style="top:-1.21em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord text"><span class="mord cjk_fallback">幂等律</span></span></span></span><span style="top:-0.01em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord text"><span class="mord cjk_fallback">蕴涵律</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:3.35em;"><span></span></span></span></span></span><span class="arraycolsep" style="width:0.5em;"></span></span></span></span></span></span></span></div>
-<p>因此该测试等价于 <code>if not valid or expired:</code>。这可以是一个拒绝票据的合理条件：当票据无效或已过期时拒绝。蕴含式 <code>valid ⟶ expired</code> 具有相同的真值表，但在此目的下措辞帮助较小；它并未断言有效性与过期性之间的因果关系。化简暴露了一个冗余检查，并未确立策略是错误的。拒绝是否是预期行为仍然是一个验证问题。</p>
+<p>因此，这个判断等价于 <code>if not valid or expired:</code>。这可以是一个合理的拒票条件，票无效或过期就拒绝。蕴涵式 <code>valid ⟶ expired</code> 的真值表相同，但不如前面的写法直观，它也没有说有效与过期之间有什么因果关系。化简揭示了一次多余的检查，却不能说明策略有错。在这种情况下拒票是否符合原意，仍属于确认问题。</p>
 </div>
 <div class="callout pitfall"><div class="callout-label">注意</div>
 <p>有三个公式看起来很像 A ⟶ B，但其中只有一个与它等价：</p>
@@ -593,7 +592,7 @@ Nitpick found a counterexample:
 <p>同样，¬(A ∧ B) 与 ¬A ∨ ¬B 等价，而不是与 ¬A ∧ ¬B 等价：否定把 ∧ 变成 ∨，也把 ∨ 变成 ∧。</p>
 </div>
 <div class="box box-isabelle"><div class="box-label">在 Isabelle 中检验</div>
-<p>在 Isabelle 中，等价式是带有 ⟷ 的引理。（Isabelle 也有符号 ≡，但它用于元等价，常出现在定义中，如 Module 7 所述。）<code>blast</code> 在一步内证明了 Example 2.5 的整个化简：</p>
+<p>在 Isabelle 中，可以用含 ⟷ 的引理表示等价式。Isabelle 也有符号 ≡，但它表示元逻辑中的相等，常用于定义，模块 7 会讲到。用 <code>blast</code> 一步就能证明例 2.5 的整个化简过程所得到的等价式。</p>
 <div class="isa"><div class="isa-bar"><span class="isa-title">Isabelle</span><button type="button" class="copy-btn" data-copy="lemma &quot;¬ (valid ∧ ¬ expired) ∨ expired ⟷ (valid ⟶ expired)&quot;
   by blast">复制</button></div><pre class="isa-body"><code><span class="isa-cmd">lemma</span> <span class="isa-inner">&quot;¬ (valid ∧ ¬ expired) ∨ expired ⟷ (valid ⟶ expired)&quot;</span>
   <span class="isa-proof">by</span> blast</code></pre></div>
@@ -706,9 +705,9 @@ Quickcheck found a counterexample:
 <div class="box box-fact"><div class="box-label">事实 2.6<span class="box-title">不一致的前提推出一切</span></div>
 <p>如果没有任何赋值能使 φ₁, …, φₙ 全都为真，那么对每个公式 ψ，都有 φ₁, …, φₙ ⊨ ψ。特别地，A, ¬A ⊨ B。</p>
 </div>
-<p>没有哪一行能使前提全都为真，所以无论 ψ 是什么，都不存在坏行。这就是<strong>爆炸原理</strong>（principle of explosion），它的拉丁文名称是 <strong>ex falso quodlibet</strong>：从谬误出发，可以推出任何东西。</p>
+<p>没有哪一行能使前提全都为真，所以无论 ψ 是什么，都不存在坏行。这就是<strong>爆炸原理</strong>（principle of explosion），它的拉丁文名称是 <strong>ex falso quodlibet</strong>：从矛盾的前提出发，可以推出任何结论。</p>
 <div class="callout keyidea"><div class="callout-label">要点</div>
-<p>在相信某个性质从一组需求中推导出来之前，请检查这些需求是否一致。从不一致的前提可以推出任何结论，包括其反面。这并不意味着每种证明方法都能找到证明；它表明仅凭蕴含关系并不能证明这些需求描述的是一个可达的系统。</p>
+<p>在接受由一组需求推出的性质之前，先检查这些需求是否一致。从不一致的前提可以推出任何结论，连它的反面也能推出。这并不表示每种证明方法都能找到证明。它说明仅凭逻辑推论，不能断定存在一个满足这些需求的系统。</p>
 </div>
 <div class="box box-isabelle"><div class="box-label">在 Isabelle 中检验</div>
 <p>由事实 2.5，当从前提到结论的蕴涵式是重言式时，论证就是有效的，所以 <code>blast</code> 可以检查它。以否定后件式为例：</p>
@@ -740,8 +739,7 @@ Nitpick found a counterexample:
 </div>
 <div class="box box-definition"><div class="box-label">定义 2.11<span class="box-title">范式</span></div>
 <ul>
-<li>公式处于<strong>否定范式（NNF）</strong>，当且仅当其仅使用原子、<code>True</code>、<code>False</code>以及
-连接词 ¬、∧ 和 ∨，且每个 ¬ 直接位于原子之前。</li>
+<li>如果一个公式只使用原子、<code>True</code>、<code>False</code> 和联结词 ¬、∧、∨，且每个 ¬ 都直接作用于原子，就说它是<strong>否定范式</strong>（negation normal form，NNF）。</li>
 <li>如果一个公式是若干子句的合取，例如 (A ∨ ¬B) ∧ (¬A ∨ C ∨ D) ∧ ¬C，就说它是<strong>合取范式</strong>（conjunctive normal form，CNF）。</li>
 <li>如果一个公式是若干个文字合取式的析取，例如 (A ∧ ¬B) ∨ (¬A ∧ C) ∨ D，就说它是<strong>析取范式</strong>（disjunctive normal form，DNF）。</li>
 </ul>
@@ -782,7 +780,7 @@ Nitpick found a counterexample:
 <p>分配可能使公式爆炸式增长。用分配律把 (A₁ ∧ B₁) ∨ (A₂ ∧ B₂) ∨ … ∨ (Aₙ ∧ Bₙ) 化为合取范式，会得到 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mn>2</mn><mi>n</mi></msup></mrow><annotation encoding="application/x-tex">2^n</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6644em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.6644em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">n</span></span></span></span></span></span></span></span></span></span></span> 个子句，从每一对中选出 Aᵢ 或 Bᵢ 的每一种选法都对应一个子句：三对时有 8 个子句，二十对时超过一百万个。这就是 Isabelle 的化简器默认不使用分配律的原因。在 <code>HOL.thy</code> 中化简器确实使用的定律列表旁边，有一条注释说，加入分配律“might cause exponential blow-up”（可能导致指数级膨胀）。</p>
 </div>
 <div class="callout note"><div class="callout-label">须知</div>
-<p>SAT 编码可通过 <strong>Tseitin 转换</strong>避免此爆炸：为每个复合子公式赋予新原子作为其名称，添加将该名称与其部分关联的子句，并要求命名整个公式的原子为真。最后这一要求至关重要：仅定义名称不会要求原公式成立。所得 CNF 的大小与原公式成正比。它在扩展后的原子集上不必逻辑等价，但<strong>equisatisfiable</strong>：当且仅当原公式可满足时才可满足。原公式的每个满足赋值均可通过为新原子赋予合适的值来扩展，而 CNF 的模型在丢弃新原子后即为原公式的模型。</p>
+<p>SAT 编码可以用 <strong>Tseitin 变换</strong>避免这种膨胀。为每个复合子公式引入一个新原子作为它的名字，添加子句来规定这个名字与各部分的关系，并要求代表整个公式的原子为真。最后一步至关重要，仅定义名字并不要求原公式成立。得到的 CNF 的大小与原公式的大小成正比。在扩展后的原子集上，两个公式未必逻辑等价，却是<strong>等可满足的</strong>（equisatisfiable），即一个可满足当且仅当另一个也可满足。对原公式的每个满足赋值，都可以给新原子选取合适的值，使它扩展成 CNF 的模型。反过来，从 CNF 的模型中去掉新原子的赋值，得到的就是原公式的模型。</p>
 </div>
 <h3 id="nf-tables">由真值表求范式</h3>
 <p>由真值表可以直接得到两种范式。</p>
@@ -837,10 +835,9 @@ Nitpick found a counterexample:
 <p>SAT 是 <strong>NP 完全</strong>的。这是斯蒂芬·库克（Stephen Cook）在 1971 年证明的。</p>
 </div>
 <p><strong>NP</strong>是这样一类判定问题（即回答“是”或“否”的问题）：一旦有人给出一个解，答案“是”就能很快地得到<strong>检验</strong>，也就是说，检验所需的步数不超过问题规模的某个多项式。SAT 就是其中之一。下面这些问题也是：考试能否排出一张没有冲突的时间表？这个数独能否填完？这几个版本的软件包能否一起安装？如果一个问题属于 NP，并且 NP 中的每个问题都能高效地转化为它，这个问题就是 <strong>NP 完全</strong>的（NP-complete）。SAT 是第一个被证明为 NP 完全的问题；列昂尼德·列文（Leonid Levin）独立地得到了同样的结果。因此，只要 SAT 有一个快速的（多项式时间的）算法，NP 中的每个问题就都有快速算法。没有人知道这样的算法是否存在：这就是 <strong>P 与 NP 问题</strong>（P versus NP），其中 P 是能在多项式时间内<strong>求解</strong>的问题类。这个问题自 1971 年以来一直悬而未决，是克雷数学研究所的七个千禧年大奖难题之一。</p>
-<p>即便如此，SAT 求解仍是实用的成功。真值表枚举在原子数量上呈指数时间；一般 SAT 的多项式时间算法尚未可知。来自实际问题的公式常具有求解器可利用的结构。许多求解器源自 <strong>DPLL 过程</strong>，以戴维斯、普特南、洛根曼和洛文德命名，他们于 20 世纪 60 年代初描述了该过程。它作用于 CNF 并重复两个步骤：</p>
+<p>尽管如此，SAT 求解在实践中很成功。真值表枚举所需的时间随原子个数呈指数增长，目前也没有已知的多项式时间算法能求解一般的 SAT 问题。但实际问题的公式往往具有求解器可以利用的结构。许多求解器都源自 <strong>DPLL 算法</strong>，它以 20 世纪 60 年代初描述这一算法的 Davis、Putnam、Logemann 和 Loveland 四人命名。该算法对合取范式反复执行以下两步。</p>
 <ol>
-<li><strong>单元传播。</strong> 若一个未满足子句恰好包含一个未赋值文字且其所有其他
-当字面量为假时，该字面量必须为真：据此进行赋值。在可能的情况下重复此过程。</li>
+<li><strong>单元传播</strong>（unit propagation）。如果一个尚未满足的子句恰好有一个文字未赋值，其他文字全为假，那么要使该子句成立，剩下的文字就必须为真。据此给相应的原子赋值。只要还能这样做，就继续。</li>
 <li><strong>决策</strong>（decision）。否则，选一个还没有取值的原子，给它试一个值。</li>
 </ol>
 <p>当某个子句变为假时，就出现了<strong>冲突</strong>（conflict）。这时算法回到最近的、另一个值还没有试过的那个决策，撤销该决策之后所做的一切，然后试另一个值。如果每个子句都变为真，公式就是可满足的；如果发生冲突时已经没有可以回退的决策，公式就是不可满足的。</p>
@@ -948,7 +945,7 @@ Nitpick found a counterexample:
          (badge ∧ pin ⟶ opens) ∧
          fire ∧ lockdown)&quot;</span>
   <span class="isa-proof">by</span> blast</code></pre></div>
-<p>Isabelle 证明不存在满足它们的赋值。在封锁期间的火灾中，R2 称门必须打开，R3 称门必须保持关闭，且没有控制器能同时执行两者。当有人出示有效徽章和正确的 PIN 码时，R3 与 R4 之间也会发生同样的冲突。此类冲突隐藏在罕见事件的组合中，而这正是测试很少涉及之处。在这些情况下适用 Fact 2.6：从要求 <strong>与冲突的传感器读数</strong> 可推出任意结论，即使门既打开又关闭。原始要求在其它情况下是可满足的；问题在于它们在这些情况下无法同时成立。仅针对不可能前提的证明无法保证控制器应如何响应。</p>
+<p>Isabelle 证明了不存在同时满足这些条件的赋值。封锁期间若火警响起，R2 要求解锁，R3 要求保持锁定，任何控制器都不可能同时做到。封锁期间若有人出示有效门禁卡并输入正确密码，R3 和 R4 也会发生同样的冲突。这样的冲突隐藏在罕见事件的组合中，测试很少覆盖这些情形。此时可以应用事实 2.6。从原需求<strong>连同引发冲突的传感器读数</strong>可以推出任何结论，甚至可以推出门既已解锁又保持锁定。原需求在其他情形下可满足，问题在于它们在这些情形下无法同时成立。只在不可能同时成立的前提下做证明，无法保证控制器会怎样响应。</p>
 <h3 id="repair">修复需求</h3>
 <p>这些冲突不是逻辑上的错误，而是还没有人做出的决定，而且只有编写需求的人才能做出这些决定；这就是模块 1 所说的确认。假设团队决定人身安全优先：火警优先于封锁，封锁优先于门禁卡。R3 和 R4 变为：</p>
 <div class="table-wrap"><table>
@@ -1002,7 +999,7 @@ Nitpick found a counterexample:
   <span class="isa-proof">by</span> blast</code></pre></div>
 <p>引理 <code>door_rule_ok</code> 是一次具体而微的验证。需求是规约，<code>opens</code> 的规则是实现，而这个证明一次就覆盖了四个传感器的全部十六种情形。它还表明，修复后的需求在每一种情形下都是一致的，因为在每种情形下，按这条规则做出的决定都满足全部需求。引理 <code>door_determined</code> 进一步说明，其他任何决定都做不到这一点：需求没有给控制器留下任何选择的余地。</p>
 <h3 id="properties">能推出的性质，以及一条推不出的性质</h3>
-<p>最后，性质。团队希望确保在火灾之外，控制器绝不会在缺少正确 PIN 码的情况下命令解锁门：<code>opens ∧ ¬ fire ⟶ pin</code>。这由需求推导得出。这是否能防止未经授权的物理进入还取决于模型之外的方面：</p>
+<p>团队希望确保在没有火警时，如果密码不正确，控制器就绝不会发出解锁指令，即 <code>opens ∧ ¬ fire ⟶ pin</code>。这个性质确实能由需求推出。它能否阻止未经授权的人实际进入机房，还取决于模型之外的因素。</p>
 <div class="isa"><div class="isa-bar"><span class="isa-title">Isabelle</span><button type="button" class="copy-btn" data-copy="lemma &quot;(opens ⟶ badge ∧ pin ∨ fire) ∧
        (fire ⟶ opens) ∧
        (lockdown ∧ ¬ fire ⟶ ¬ opens) ∧
@@ -1054,8 +1051,7 @@ Nitpick found a counterexample:
 <li>每个公式都有与之等价的<strong>否定范式</strong>、<strong>合取范式</strong>和<strong>析取范式</strong>。分配律可能使合取范式变得指数级地大；Tseitin 变换能避免这一点。</li>
 <li><strong>SAT</strong> 是 NP 完全的（库克，1971 年），但在实践中，CDCL 求解器能判定非常大的公式。</li>
 <li>对于需求，<strong>一致性</strong>就是可满足性；当“需求 ⟶ 性质”是重言式时，这条性质就能从需求推出；每个反例都是一个需要讨论的情形。</li>
-<li>在 Isabelle 中，变量类型为 <code>bool</code> 的引理声明了一个重言式。<code>simp</code>、<code>blast</code> 和 <code>auto</code>
-证明重言式 (<code>blast</code> 和 <code>auto</code> 比 <code>simp</code> 更多); <code>quickcheck</code> 和 <code>nitpick</code> 寻找反例; ¬φ 的反例是 φ 的模型。这些方法各有优劣; 一种方法的失败并不能确立一个主张为假。</li>
+<li>在 Isabelle 中，如果一条命题逻辑引理的变元类型都是 <code>bool</code>，它就断言所写的公式是重言式。<code>simp</code>、<code>blast</code> 和 <code>auto</code> 都能证明重言式，后两者能证明的比 <code>simp</code> 更多。<code>quickcheck</code> 和 <code>nitpick</code> 能寻找反例，¬φ 的反例是 φ 的模型。各种方法各有所长，一种方法失败并不能说明命题为假。</li>
 </ul>
 <p>数学基础系列中的模块<a href="../math/module_02_ZH.html">逻辑、量词与规格说明</a>面向一般的计算机学科讲解命题逻辑和谓词逻辑，练习更多。</p>
 <span class="section-anchor" id="exercises"></span>
@@ -1150,10 +1146,9 @@ lemma &quot;(¬ fire ⟶ (opens ⟶ badge ∧ pin)) ⟷ (opens ⟶ badge ∧ pin
 <details class="solution"><summary>查看解答</summary><div class="details-body">
 <ol>
 <li><code>warm ⟶ fast</code>, <code>¬ fast</code> ⊨ <code>¬ warm</code>（<code>warm</code>、<code>fast</code> 分别表示缓存是热的、请求很快）：否定后件式，有效。</li>
-<li><code>ok ⟶ accepts</code>, <code>¬ ok</code> ⊨ <code>¬ accepts</code>（<code>ok</code> 表示“输入合法”，<code>accepts</code> 表示“解析器接受输入”）：否定前件，无效。反例：ok = F，accepts = T，即一个宽松的解析器接受了某个不合法的输入。</li>
+<li><code>ok ⟶ accepts</code>, <code>¬ ok</code> ⊭ <code>¬ accepts</code>（⊭ 读作“不能推出”，<code>ok</code> 表示“输入合法”，<code>accepts</code> 表示“解析器接受输入”）：否定前件，无效。反例：ok = F，accepts = T，即一个宽松的解析器接受了某个不合法的输入。</li>
 <li><code>tls ∨ internal</code>, <code>¬ internal</code> ⊨ <code>tls</code>（<code>tls</code>、<code>internal</code> 分别表示使用 TLS、运行在内部网络上）：析取三段论，有效。</li>
-<li><code>night ⟶ early</code>, <code>early ⟶ ready</code>, <code>ready</code> ⊨ <code>night</code>: 无效，属于肯定后件的谬误。
-反例：night = F, early = F, ready = T；报告可能因其他原因而就绪。</li>
+<li><code>night ⟶ early</code>、<code>early ⟶ ready</code>、<code>ready</code> ⊭ <code>night</code>。论证无效，属于肯定后件的谬误。反例为 night = F、early = F、ready = T。报告也可能因为其他原因而就绪。</li>
 </ol>
 <div class="isa"><div class="isa-bar"><span class="isa-title">Isabelle</span><button type="button" class="copy-btn" data-copy="lemma &quot;(warm ⟶ fast) ∧ ¬ fast ⟶ ¬ warm&quot;
   by blast
@@ -1273,7 +1268,7 @@ Nitpick found a counterexample:
          manual ∧ high)&quot;</span>
   <span class="isa-proof">by</span> blast</code></pre></div>
 <p>去问工程师哪条需求优先。防止水箱溢出很可能是他们的回答，于是 R3 变为 R3′：<code>manual ∧ ¬ high ⟶ pump</code>。</p>
-<p>存在第二个冲突，R3′ 未消除：在自动模式下，当水位报告为低且高时，R1 声明泵运行而 R2 声明其不运行；传感器在所述顺序标记下从不同时报告两者；第 3 部分使该环境假设显式化。</p>
+<p>R3′ 没有消除另一个冲突。自动模式下，若传感器同时报告水位低和水位高，R1 要求水泵运行，R2 却要求水泵停止。如果两条水位线按题意设置，且传感器工作正常，就不可能同时报告这两种情况。第 3 问明确提出了这个关于环境的假设。</p>
 <ol start="3">
 <li>仅凭这些需求推不出来。Nitpick 找到了这样一种情形：传感器同时报告水位低和水位高，处于手动模式，而水泵关着：</li>
 </ol>

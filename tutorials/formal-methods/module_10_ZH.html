@@ -39,7 +39,7 @@
       <div class="series">用 Isabelle 学形式化方法 &middot; 第三部分 · Isabelle/HOL 实践</div>
       <h1 class="module-title"><span class="title-n">模块 10</span>用 Isar 编写结构化证明</h1>
       <p class="module-lead">写出读者能逐行理解、Isabelle 能逐步检查的证明。用 Isar 表达每一步，传递事实，用等式和不等式链推理，并把证明拆分为不同情形与归纳步骤。</p>
-      <div class="hero-chips"><span class="chip chip-time">&#9201; 220 分钟</span><span class="chip chip-needs">开始之前：模块 1–9，尤其是模块 5（归纳）、模块 7（Isabelle 中的规则）和模块 9（自动化）</span></div>
+      <div class="hero-chips"><span class="chip chip-time">&#9201; 220 分钟</span><span class="chip chip-needs">开始之前：模块 1–9</span></div>
     </div>
 <section class="goals"><h3 class="goals-h">在本模块中，你将</h3><ul><li>用 assume、fix、have 和 show 把证明写成 proof … qed 块</li><li>用 then、from、with、using、note、moreover 和 ultimately 在步骤之间传递事实</li><li>用 also、finally 和 … 证明等式链和不等式链</li><li>把证明拆分成若干情形，并用命名情形、?case 和归纳假设写出归纳证明</li><li>把自然演绎证明和 apply 脚本改写成 Isar，并根据 Isabelle 的消息修复 Isar 证明</li></ul></section>
 <div class="content">
@@ -82,7 +82,7 @@ qed">复制</button></div><pre class="isa-body"><code><span class="isa-cmd">lemm
   <span class="isa-proof">then</span> <span class="isa-proof">show</span> <span class="isa-inner">&quot;∃u. staff u&quot;</span> <span class="isa-proof">by</span> blast
 <span class="isa-proof">qed</span></code></pre></div>
 <p>这些关键字你都还没有学过，但多半照样能读懂这个证明，因为它说出了每一步成立的是什么。它就是纸上的证明，一行对一行：“假设每个管理员都是员工，并且存在一个管理员。把其中一个管理员叫作 a。由第一个假设，a 是员工。所以存在一个员工。”</p>
-<p><strong>Isar</strong>是 Isabelle 用来写这种<strong>结构化证明</strong>（structured proof）的语言，它的名字是 Intelligible semi-automated reasoning（可理解的半自动推理）的缩写。Isar 证明是由陈述组成的文本。每一步断言一个事实，Isabelle 检查这个断言确实能由前面的内容推出，通常只需简短地调用一下自动化工具，例如 <code>by blast</code>。这样的设计带来了三点好处。</p>
+<p><strong>Isar</strong> 是 Isabelle 用来写这种<strong>结构化证明</strong>（structured proof）的语言，它的名字是 Intelligible semi-automated reasoning（可理解的半自动推理）的缩写。Isar 证明是由陈述组成的文本。每一步断言一个事实，Isabelle 检查这个断言确实能由前面的内容推出，通常只需简短地调用一下自动化工具，例如 <code>by blast</code>。这样的设计带来了三点好处。</p>
 <ul>
 <li><strong>不用运行就能读懂证明。</strong> 事实都写在文本里，而不是藏在证明状态中。</li>
 <li><strong>出错的步骤会在出错的地方被标出来。</strong> 它的陈述告诉你原本想证明的是什么，所以你知道该修复什么。</li>
@@ -206,7 +206,7 @@ qed">复制</button></div><pre class="isa-body"><code>    <span class="isa-proof
     <span class="isa-proof">show</span> <span class="isa-inner">&quot;A&quot;</span> <span class="isa-proof">using</span> ab <span class="isa-proof">by</span> blast
   <span class="isa-proof">qed</span>
 <span class="isa-proof">qed</span></code></pre></div>
-<p><code>show</code> 可解决其块中任何待证目标，而不仅是第一个：Isabelle 会寻找由所示事实解决的目标。<code>next</code> 分隔不同目标的证明。它关闭块的当前部分并打开一个新块，因此对一个目标所做的假设在下一个目标中不可用。此处内部块中未假设任何内容，因此 <code>next</code> 可省略。在下面的案例分析与归纳模式（第 10.5 节和第 10.6 节）中，使用它来分隔案例上下文。图 10.1 展示了此证明的结构。</p>
+<p><code>show</code> 可以解决当前块中的任一待证目标。Isabelle 会查找能由刚证明的事实解决的目标，不限于第一个。<code>next</code> 分隔不同目标的证明。它结束当前块的一部分，开始新的部分，因此针对一个目标所作的局部假设不会延续到下一个目标。这里内层块中没有引入假设，可以省去 <code>next</code>。在下面的情形分析和归纳证明（第 10.5 节和第 10.6 节）中，用它来分隔各个情形的上下文。图 10.1 展示了这个证明的结构。</p>
 <figure class="fig" id="fig-10-1"><div class="fig-svg"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 350" width="760" height="350" role="img"><title>Isar 证明的块结构</title><defs><marker id="fig-10-1__ah-6D28D9" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#6D28D9"/></marker></defs><rect x="44" y="49" width="330" height="252" rx="10" fill="#F0F9FF" stroke="#2563EB" stroke-width="1.6"/><text x="364" y="65" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans SC', sans-serif" font-size="11.5" font-weight="700" fill="#2563EB" text-anchor="end">块 1</text><rect x="67.652" y="133" width="300" height="140" rx="8" fill="#F0FDF4" stroke="#15803D" stroke-width="1.6"/><text x="359.652" y="149" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans SC', sans-serif" font-size="11.5" font-weight="700" fill="#15803D" text-anchor="end">块 2</text><line x1="114.782" y1="203" x2="359.652" y2="203" stroke="#15803D" stroke-width="1.2" stroke-dasharray="5 4"/><text x="60.0" y="40" font-family="'Isabelle DejaVu Sans Mono', 'DejaVu Sans Mono', Consolas, Menlo, 'PingFang SC', 'Microsoft YaHei', monospace" font-size="13" font-weight="700" fill="#1A2E4A" text-anchor="start">lemma &quot;A ∧ B ⟶ B ∧ A&quot;</text><text x="60.0" y="68" font-family="'Isabelle DejaVu Sans Mono', 'DejaVu Sans Mono', Consolas, Menlo, 'PingFang SC', 'Microsoft YaHei', monospace" font-size="13" font-weight="700" fill="#1A2E4A" text-anchor="start">proof (rule impI)</text><text x="75.652" y="96" font-family="'Isabelle DejaVu Sans Mono', 'DejaVu Sans Mono', Consolas, Menlo, 'PingFang SC', 'Microsoft YaHei', monospace" font-size="13" font-weight="400" fill="#1A2E4A" text-anchor="start">assume ab: &quot;A ∧ B&quot;</text><text x="75.652" y="124" font-family="'Isabelle DejaVu Sans Mono', 'DejaVu Sans Mono', Consolas, Menlo, 'PingFang SC', 'Microsoft YaHei', monospace" font-size="13" font-weight="400" fill="#1A2E4A" text-anchor="start">show &quot;B ∧ A&quot;</text><text x="75.652" y="152" font-family="'Isabelle DejaVu Sans Mono', 'DejaVu Sans Mono', Consolas, Menlo, 'PingFang SC', 'Microsoft YaHei', monospace" font-size="13" font-weight="700" fill="#1A2E4A" text-anchor="start">proof (rule conjI)</text><text x="91.304" y="180" font-family="'Isabelle DejaVu Sans Mono', 'DejaVu Sans Mono', Consolas, Menlo, 'PingFang SC', 'Microsoft YaHei', monospace" font-size="13" font-weight="400" fill="#1A2E4A" text-anchor="start">show &quot;B&quot; using ab by blast</text><text x="75.652" y="208" font-family="'Isabelle DejaVu Sans Mono', 'DejaVu Sans Mono', Consolas, Menlo, 'PingFang SC', 'Microsoft YaHei', monospace" font-size="13" font-weight="700" fill="#1A2E4A" text-anchor="start">next</text><text x="91.304" y="236" font-family="'Isabelle DejaVu Sans Mono', 'DejaVu Sans Mono', Consolas, Menlo, 'PingFang SC', 'Microsoft YaHei', monospace" font-size="13" font-weight="400" fill="#1A2E4A" text-anchor="start">show &quot;A&quot; using ab by blast</text><text x="75.652" y="264" font-family="'Isabelle DejaVu Sans Mono', 'DejaVu Sans Mono', Consolas, Menlo, 'PingFang SC', 'Microsoft YaHei', monospace" font-size="13" font-weight="700" fill="#1A2E4A" text-anchor="start">qed</text><text x="60.0" y="292" font-family="'Isabelle DejaVu Sans Mono', 'DejaVu Sans Mono', Consolas, Menlo, 'PingFang SC', 'Microsoft YaHei', monospace" font-size="13" font-weight="700" fill="#1A2E4A" text-anchor="start">qed</text><circle cx="30" cy="92" r="4" fill="#6D28D9" stroke="#6D28D9" stroke-width="1"/><line x1="30" y1="92" x2="71.652" y2="92" stroke="#6D28D9" stroke-width="1.8"/><path d="M30 92 V176 H85.304" stroke="#6D28D9" stroke-width="1.8" fill="none" marker-end="url(#fig-10-1__ah-6D28D9)"/><path d="M30 176 V232 H85.304" stroke="#6D28D9" stroke-width="1.8" fill="none" marker-end="url(#fig-10-1__ah-6D28D9)"/><line x1="380" y1="63" x2="396" y2="63" stroke="#2563EB" stroke-width="1.1" stroke-dasharray="3 3"/><text x="404" y="68" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans SC', sans-serif" font-size="12.5" font-weight="600" fill="#2563EB" text-anchor="start">块 1 的目标：</text><text x="497.5" y="68" font-family="'Isabelle DejaVu Sans Mono', 'DejaVu Sans Mono', Consolas, Menlo, 'PingFang SC', 'Microsoft YaHei', monospace" font-size="12.5" font-weight="400" fill="#2563EB" text-anchor="start">A ∧ B ⟹ B ∧ A</text><line x1="380" y1="91" x2="396" y2="91" stroke="#6D28D9" stroke-width="1.1" stroke-dasharray="3 3"/><text x="404" y="96" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans SC', sans-serif" font-size="12.5" font-weight="400" fill="#6D28D9" text-anchor="start">在块 1 中加入事实 ab</text><line x1="380" y1="119" x2="396" y2="119" stroke="#2563EB" stroke-width="1.1" stroke-dasharray="3 3"/><text x="404" y="124" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans SC', sans-serif" font-size="12.5" font-weight="400" fill="#2563EB" text-anchor="start">断言 B ∧ A，它的证明是块 2</text><line x1="380" y1="147" x2="396" y2="147" stroke="#15803D" stroke-width="1.1" stroke-dasharray="3 3"/><text x="404" y="152" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans SC', sans-serif" font-size="12.5" font-weight="600" fill="#15803D" text-anchor="start">块 2 的目标：</text><text x="497.5" y="152" font-family="'Isabelle DejaVu Sans Mono', 'DejaVu Sans Mono', Consolas, Menlo, 'PingFang SC', 'Microsoft YaHei', monospace" font-size="12.5" font-weight="400" fill="#15803D" text-anchor="start">1. B</text><text x="545.5" y="152" font-family="'Isabelle DejaVu Sans Mono', 'DejaVu Sans Mono', Consolas, Menlo, 'PingFang SC', 'Microsoft YaHei', monospace" font-size="12.5" font-weight="400" fill="#15803D" text-anchor="start">2. A</text><line x1="380" y1="175" x2="396" y2="175" stroke="#15803D" stroke-width="1.1" stroke-dasharray="3 3"/><text x="404" y="180" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans SC', sans-serif" font-size="12.5" font-weight="400" fill="#15803D" text-anchor="start">解决块 2 的目标 1</text><line x1="380" y1="203" x2="396" y2="203" stroke="#475569" stroke-width="1.1" stroke-dasharray="3 3"/><text x="404" y="208" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans SC', sans-serif" font-size="12.5" font-weight="400" fill="#475569" text-anchor="start">在块 2 中开始新的一部分</text><line x1="380" y1="231" x2="396" y2="231" stroke="#15803D" stroke-width="1.1" stroke-dasharray="3 3"/><text x="404" y="236" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans SC', sans-serif" font-size="12.5" font-weight="400" fill="#15803D" text-anchor="start">解决块 2 的目标 2</text><line x1="380" y1="259" x2="396" y2="259" stroke="#2563EB" stroke-width="1.1" stroke-dasharray="3 3"/><text x="404" y="264" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans SC', sans-serif" font-size="12.5" font-weight="400" fill="#2563EB" text-anchor="start">块 2 结束，于是</text><text x="404" y="282" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans SC', sans-serif" font-size="12.5" font-weight="400" fill="#2563EB" text-anchor="start">show &quot;B ∧ A&quot; 解决块 1 的目标</text><text x="26" y="336" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans SC', sans-serif" font-size="11.5" font-weight="400" fill="#6D28D9" text-anchor="start" font-style="italic">事实 ab 流入嵌套的块</text></svg>
 </div><figcaption><span class="fig-num">图 10.1</span> <p>这个嵌套证明的块结构。每个 <code>proof … qed</code> 开启一个块，它有自己的待证目标，每个 <code>show</code> 解决其中一个。在外层块中假设的事实 <code>ab</code>，可以在嵌套于其中的每个块中使用。</p>
 </figcaption></figure>
@@ -233,10 +233,10 @@ qed">复制</button></div><pre class="isa-body"><code>  <span class="isa-proof">
   <span class="isa-proof">qed</span>
 <span class="isa-proof">qed</span></code></pre></div>
 <div class="box box-definition"><div class="box-label">定义 10.2<span class="box-title">固定变元</span></div>
-<p><code>fix x</code> 引入一个 <strong>固定变量</strong> x，类似于 Module 7 中由 ⋀ 绑定的变量：它是任意值的名称，证明除了其类型和可用假设外对 x 一无所知。离开该块时，Isabelle 对 x 进行概括并解除局部假设：在 <code>A x</code> 下证明 <code>P x</code> 即确立 <code>⋀x. A x ⟹ P x</code>，而非无条件地确立 <code>⋀x. P x</code>。</p>
+<p><code>fix x</code> 引入一个<strong>固定变元</strong>（fixed variable）x，类似于模块 7 中由 ⋀ 约束的变元。x 代表任意一个值，除了它的类型和已有的假设之外，证明对这个值一无所知。离开这个块时，Isabelle 将 x 全称量化，并解除局部假设。例如，在假设 <code>A x</code> 下证明 <code>P x</code>，得到的是 <code>⋀x. A x ⟹ P x</code>，不能直接得出无条件的 <code>⋀x. P x</code>。</p>
 </div>
 <h3 id="shape-assms">带假设的引理：assumes、shows 和 ?thesis</h3>
-<p>关于程序的陈述通常带有条件。下面这个函数，每个程序员都以某种形式写过：<code>clamp lo hi x</code> 把值 x 限制在从 lo 到 hi 的范围之内，音量调节或传感器读数就是这样处理的。</p>
+<p>关于程序的陈述通常带有条件。下面这个函数，每个程序员都以某种形式写过：当 lo ≤ hi 时，<code>clamp lo hi x</code> 把值 x 限制在从 lo 到 hi 的范围之内，音量调节或传感器读数就是这样处理的。</p>
 <div class="isa"><div class="isa-bar"><span class="isa-title">Isabelle</span><button type="button" class="copy-btn" data-copy="fun clamp :: &quot;int ⇒ int ⇒ int ⇒ int&quot; where
   &quot;clamp lo hi x = (if x &lt; lo then lo else if hi &lt; x then hi else x)&quot;">复制</button></div><pre class="isa-body"><code><span class="isa-cmd">fun</span> clamp :: <span class="isa-inner">&quot;int ⇒ int ⇒ int ⇒ int&quot;</span> <span class="isa-minor">where</span>
   <span class="isa-inner">&quot;clamp lo hi x = (if x &lt; lo then lo else if hi &lt; x then hi else x)&quot;</span></code></pre></div>
@@ -352,7 +352,7 @@ qed">复制</button></div><pre class="isa-body"><code><span class="isa-cmd">lemm
 <p>到目前为止，证明都是用 <code>using</code> 把事实交给方法的。Isar 有好几种方式把事实从一步传给下一步。它们让证明的脉络清晰可见，就像纸上的“因此”“由此可得”这样的词语一样。</p>
 <h3 id="facts-then">用 then 链接事实</h3>
 <div class="box box-definition"><div class="box-label">定义 10.3<span class="box-title">事实、this 与链接</span></div>
-<p><strong>事实</strong>（fact）是证明中可以使用的、已经得证的陈述：一个假设、<code>have</code> 或 <code>show</code> 的结果，或者来自库或你自己理论中的一条引理。每一步之后，这一步产生的事实叫作 <strong>this</strong>。<strong>正向链接</strong>（forward chaining）把事实传给下一个断言，由证明这个断言的方法接收，就像 <code>using</code> 那样。</p>
+<p><strong>事实</strong>（fact）是当前证明上下文中可以使用的陈述：一个假设、<code>have</code> 或 <code>show</code> 的结果，或者来自库或你自己理论中的一条引理。每一步之后，这一步产生的事实叫作 <strong>this</strong>。<strong>正向链接</strong>（forward chaining）把事实传给下一个断言，由证明这个断言的方法接收，就像 <code>using</code> 那样。</p>
 </div>
 <p><code>then</code> 把 <code>this</code> 链接到下一个断言。如果证明的每一步都使用前一步的结果，它读起来就像一条流水线：</p>
 <div class="isa"><div class="isa-bar"><span class="isa-title">Isabelle</span><button type="button" class="copy-btn" data-copy="lemma &quot;A ∧ (A ⟶ B) ⟶ B ∨ C&quot;
@@ -419,7 +419,7 @@ goal (1 subgoal):
 <div class="isa"><div class="isa-bar"><span class="isa-title">Isabelle</span><button type="button" class="copy-btn" data-copy="  from both show &quot;B ∧ A&quot; by (rule conjI)
 qed">复制</button></div><pre class="isa-body"><code>  <span class="isa-proof">from</span> both <span class="isa-proof">show</span> <span class="isa-inner">&quot;B ∧ A&quot;</span> <span class="isa-proof">by</span> (<span class="isa-minor">rule</span> conjI)
 <span class="isa-proof">qed</span></code></pre></div>
-<p>事实的顺序在此至关重要：<code>rule conjI</code> 使用第一个事实处理左合取项，使用第二个事实处理右合取项。<code>blast</code>、<code>simp</code> 和 <code>auto</code> 未将这些位置角色分配给事实。它们的搜索或重写仍可能依赖事实顺序；一般不保证重排事实会保持自动化工具的行为不变。</p>
+<p>这里事实的顺序很重要。<code>rule conjI</code> 用第一条事实证明左边的合取项，用第二条证明右边的合取项。<code>blast</code>、<code>simp</code> 和 <code>auto</code> 没有这种按位置分配事实的约定。不过，事实的顺序仍有可能影响搜索或重写，调整顺序后不能保证自动化工具的行为不变。</p>
 <div class="box box-fact"><div class="box-label">事实 10.1<span class="box-title">链接的简写</span></div>
 <div class="table-wrap"><table>
 <thead>
@@ -462,9 +462,9 @@ qed">复制</button></div><pre class="isa-body"><code>  <span class="isa-proof">
 <div class="isa-output"><div class="isa-output-bar">输出</div><pre class="isa-output-body"><code><span class="isa-error">Failed to finish proof⌂:
 goal (1 subgoal):
  1. hi &lt; x ⟶ ¬ x &lt; lo ⟶ lo ≤ hi</span></code></pre></div>
-<p>化简器展开<code>clamp</code>并拆分<code>if</code>s，剩余的是需要假设的那个情况：当x在范围之上时，<code>clamp</code>返回hi，且lo ≤ hi正是<code>simp</code>所不知道的内容。该假设作为局部事实可用，但<strong>这些方法不会自动使用每个局部事实</strong>。它们接收通过<code>then</code>、<code>from</code>、<code>with</code>或<code>using</code>传递的目标和事实，并查询其配置上下文规则（对于<code>simp</code>，即化简规则，包括<code>clamp</code>的等式）。因此，使用<code>[simp]</code>注册的事实无需显式传递即可使用。子目标内已有的前提也可用。显式事实传递使这些证明的依赖关系可见。</p>
+<p>化简器展开了 <code>clamp</code>，拆分了两个 <code>if</code>。剩下的正是需要假设的那种情形。当 x 不小于 lo 且大于 hi 时，<code>clamp</code> 返回 hi，而 <code>simp</code> 缺少的正是 lo ≤ hi。这个假设是可用的局部事实，但<strong>证明方法不会自动使用每一条局部事实</strong>。它们接收目标和用 <code>then</code>、<code>from</code>、<code>with</code> 或 <code>using</code> 传入的事实，也会使用上下文中为它们配置的规则。对于 <code>simp</code> 来说，这些规则就是化简规则，其中包括 <code>clamp</code> 的等式。因此，用 <code>[simp]</code> 登记过的事实即使不显式传入也能用。子目标中已有的前提也可以用。显式传递事实能让读者看出证明依赖哪些事实。</p>
 <div class="callout keyidea"><div class="callout-label">要点</div>
-<p>局部假设与已证事实可供传递给方法；仅具备可用性并不会将它们加入方法的输入或规则集合。当某步失败时，首先检查其是否接收到了所需的事实。</p>
+<p>你可以把局部假设和已证事实传给证明方法，但它们不会仅仅因为在当前上下文中可用，就自动加入方法的输入或规则集。某一步失败时，先检查所需的事实是否已经传给了方法。</p>
 </div>
 <h3 id="facts-obtain">使用存在性事实：obtain</h3>
 <p>模块 6 中的规则 (∃E) 说：由 ∃x. P x，你可以引入一个新名字 a 以及 P a，只要结论中不提到 a。在 Isar 中，这就是 <code>obtain</code>。再看一看第 10.1 节中的 Isar 证明：</p>
@@ -532,17 +532,16 @@ qed">复制</button></div><pre class="isa-body"><code><span class="isa-cmd">lemm
 <li><code>…</code> 读作“上一步的右边”。要输入它，就输入三个点 <code>...</code>：Isabelle/jEdit 会提供符号 …，而直接用三个点也可以。</li>
 <li><code>also</code> 把新的一步加入链中。Isabelle 用传递性把各步组合起来：由 a = b 和 b = c 推出 a = c。</li>
 <li><code>finally</code> 组合最后一步，并把结果“最前面的式子 = 最后面的式子”传给下一个断言。</li>
-<li><code>.</code>（单个点）在匹配声明时直接使用传入的事实，而不推导较弱的
-通过逻辑搜索得出推论。此处主张为<code>?thesis</code>，即引理陈述。</li>
+<li><code>.</code>（单个点）在传入的事实与断言匹配时直接使用该事实。它不会通过逻辑搜索推导出较弱的结论。这里的断言是 <code>?thesis</code>，也就是引理的陈述。</li>
 </ul>
 <p>每一步都有自己的依据：<code>distrib_right</code> 是定律 (a + b)c = ac + bc，<code>distrib_left</code> 是定律 a(b + c) = ab + ac，而 <code>algebra_simps</code> 是交换律等一组定律，<code>simp</code> 用它们来重新排列各项。</p>
 <div class="box box-definition"><div class="box-label">定义 10.4<span class="box-title">计算推理</span></div>
 <p><strong>计算推理</strong>（calculation）是由步骤 t₁ R t₂、t₂ R t₃、… 组成的一条链，每一步都有自己的证明；Isabelle 由它们通过<strong>传递性</strong>（transitivity）推出 t₁ R tₙ：由 a R b 和 b R c 得到 a R c。在 Isar 中，<code>also</code> 延长这条链，<code>finally</code> 结束它；<code>…</code> 代表上一步的右边。</p>
 </div>
 <h3 id="calc-ineq">不等式</h3>
-<p>一条链中可以混用 <code>=</code>、<code>≤</code> 和 <code>&lt;</code>。结果取链中最严格的关系：只要任何地方有一个 <code>&lt;</code>，整条链的结果就是 <code>&lt;</code>。</p>
+<p>一条链中可以混用 <code>=</code>、<code>≤</code> 和 <code>&lt;</code>。只要有一步是 <code>&lt;</code>，结果就是 <code>&lt;</code>。否则，只要有一步是 <code>≤</code>，结果就是 <code>≤</code>。全是等式的链得出等式。</p>
 <div class="box box-example"><div class="box-label">例 10.1<span class="box-title">二叉堆中的下标</span></div>
-<p>二叉堆（binary heap）常常存放在数组中：下标为 i 的结点，它的左子结点的下标是 2i + 1。如果 i 是前 n 个下标之一，这个子结点是否在前 2n 个下标之内？</p>
+<p>二叉堆（binary heap）常用下标从零开始的数组存储。下标为 i 的结点如果有左子结点，它的下标就是 2i + 1。如果 i 是前 n 个下标之一，这个子结点是否在前 2n 个下标之内？</p>
 <div class="isa"><div class="isa-bar"><span class="isa-title">Isabelle</span><button type="button" class="copy-btn" data-copy="lemma heap_child:
   fixes i n :: nat
   assumes &quot;i &lt; n&quot;
@@ -565,7 +564,7 @@ qed">复制</button></div><pre class="isa-body"><code><span class="isa-cmd">lemm
 <p><code>fixes i n :: nat</code> 为整个陈述声明引理的变量及其类型；没有它，Isabelle 就不知道 i 和 n 是哪一种数。这条链依次是 &lt;、= 和 ≤，所以结果是 <code>2 * i + 1 &lt; 2 * n</code>。只有最后一步需要这个假设，也只有这一步得到了它。</p>
 </div>
 <div class="callout pitfall"><div class="callout-label">注意</div>
-<p>对于这些数值链，<code>finally</code> 产生最严格的关系，<code>.</code> 直接利用该事实。它不会自动将 <code>&lt;</code> 弱化为 <code>≤</code>。即使该主张成立，一个较弱的断言也会失败：</p>
+<p>这条链含有严格不等式，因此 <code>finally</code> 得出的也是严格不等式。<code>.</code> 直接使用这个事实，不会自动把 <code>&lt;</code> 弱化为 <code>≤</code>。即使可以推出较弱的结论，直接用单个点证明它也会失败：</p>
 <div class="isa isa-fails"><div class="isa-bar"><span class="isa-title">Isabelle</span><span class="isa-tag isa-tag-fails">故意出错的例子</span></div><pre class="isa-body"><code><span class="isa-cmd">lemma</span>
   <span class="isa-minor">fixes</span> x y z :: nat
   <span class="isa-minor">assumes</span> <span class="isa-inner">&quot;x &lt; y&quot;</span> <span class="isa-minor">and</span> <span class="isa-inner">&quot;y ≤ z&quot;</span>
@@ -601,7 +600,7 @@ derived as projection (1) from:
 <div class="section-header"><span class="section-num">5</span><h2>情形分析</h2></div>
 <p>许多关于程序的证明都要分情形：列表为空或不为空，<code>if</code> 的条件成立或不成立，输入在某个范围之下、之内或之上。在 Isar 中，每种情形在块中各占一部分，彼此用 <code>next</code> 分隔。</p>
 <h3 id="cases-bool">两种情形：真或假</h3>
-<p><code>clamp lo hi x</code> 应当与这样的数学描述一致：“先取 hi 和 x 中较小的那个，再取它与 lo 中较大的那个”。按 <code>clamp</code> 的第一个条件判断分情形来证明这一点：</p>
+<p>当 lo ≤ hi 时，<code>clamp lo hi x</code> 应当与这样的数学描述一致：“先取 hi 和 x 中较小的那个，再取它与 lo 中较大的那个”。按 <code>clamp</code> 的第一个条件判断分情形来证明这一点：</p>
 <div class="isa"><div class="isa-bar"><span class="isa-title">Isabelle</span><button type="button" class="copy-btn" data-copy="lemma clamp_max_min:
   assumes &quot;lo ≤ hi&quot;
   shows &quot;clamp lo hi x = max lo (min hi x)&quot;
@@ -649,7 +648,7 @@ qed
 | &quot;first_or d (y # ys) = y&quot;">复制</button></div><pre class="isa-body"><code><span class="isa-cmd">fun</span> first_or :: <span class="isa-inner">&quot;'a ⇒ 'a list ⇒ 'a&quot;</span> <span class="isa-minor">where</span>
   <span class="isa-inner">&quot;first_or d [] = d&quot;</span>
 | <span class="isa-inner">&quot;first_or d (y # ys) = y&quot;</span></code></pre></div>
-<p><code>xs @ ys</code> 的第一个元素就是 xs 的第一个元素，除非 xs 为空；这时它是 ys 的第一个元素：</p>
+<p>如果 xs 非空，<code>xs @ ys</code> 的第一个元素就是 xs 的第一个元素。否则取 ys 的第一个元素，如果两个列表都为空，就用默认值 d：</p>
 <div class="isa"><div class="isa-bar"><span class="isa-title">Isabelle</span><button type="button" class="copy-btn" data-copy="lemma first_or_append: &quot;first_or d (xs @ ys) = first_or (first_or d ys) xs&quot;
 proof (cases xs)">复制</button></div><pre class="isa-body"><code><span class="isa-cmd">lemma</span> first_or_append: <span class="isa-inner">&quot;first_or d (xs @ ys) = first_or (first_or d ys) xs&quot;</span>
 <span class="isa-proof">proof</span> (cases xs)</code></pre></div>
@@ -808,7 +807,7 @@ goal (1 subgoal):
 qed">复制</button></div><pre class="isa-body"><code>  <span class="isa-proof">then</span> <span class="isa-proof">show</span> ?<span class="isa-proof">case</span> <span class="isa-proof">by</span> simp
 <span class="isa-proof">qed</span></code></pre></div>
 <div class="box box-definition"><div class="box-label">定义 10.5<span class="box-title">命名情形</span></div>
-<p>在用 <code>cases</code> 或 <code>induction</code> 做的证明中，<strong><code>case c</code></strong>进入名为 c 的情形，<strong><code>case (c x y …)</code></strong>还会给这种情形的变量起名字。情形会假设它的那些事实，这些事实合在一起可以用名字 c 来引用。在归纳中，<code>case</code> 还会把<strong><code>?case</code></strong>设为这种情形的断言，<strong>c.IH</strong>是归纳假设，<strong>c.prems</strong> 是断言的前提（第 10.6.2 节）。在用 <code>cases</code> 做的证明中，每种情形证明的都是同一个断言 <code>?thesis</code>。</p>
+<p>在用 <code>cases</code> 或 <code>induction</code> 做的证明中，<strong><code>case c</code></strong> 进入名为 c 的情形，<strong><code>case (c x y …)</code></strong> 还会给这种情形中的变元起名字。进入情形时引入的假设可以合在一起用名字 c 引用。在归纳证明中，<code>case</code> 还会把 <strong><code>?case</code></strong> 设为当前情形的断言。<strong>c.IH</strong> 表示归纳假设，<strong>c.prems</strong> 表示断言的前提（第 10.6.2 节）。在这里用 <code>cases</code> 做的证明中，每种情形证明的都是同一个断言 <code>?thesis</code>。</p>
 </div>
 <p>对自然数，两种情形叫作 <code>0</code> 和 <code>Suc</code>：先是 <code>case 0</code>，然后是 <code>case (Suc n)</code>，后者的归纳假设是 <code>Suc.IH</code>。对你自己定义的数据类型，情形以它的构造子命名。</p>
 <h3 id="induction-names">归纳假设、前提与 ?case</h3>
@@ -940,7 +939,7 @@ goal (1 subgoal):
   <span class="isa-proof">apply</span> assumption
   <span class="isa-proof">apply</span> assumption
   <span class="isa-proof">done</span></code></pre></div>
-<p>Isar 证明一条规则一条规则地沿着这棵树走。它需要树中所用形式的 (∧E₁) 和 (∧E₂)，即由 A ∧ B 得到 A、由 A ∧ B 得到 B：这就是模块 7 中的析构规则（destruction rule）<code>conjunct1</code> 和 <code>conjunct2</code>。</p>
+<p>Isar 证明一条规则一条规则地沿着这棵树走。它需要树中所用形式的 (∧E₁) 和 (∧E₂)，即由 A ∧ B 分别得到 A 和 B：这就是模块 7 中的析构规则（destruction rule）<code>conjunct1</code> 和 <code>conjunct2</code>。</p>
 <div class="isa"><div class="isa-bar"><span class="isa-title">Isabelle</span><button type="button" class="copy-btn" data-copy="thm conjunct1 conjunct2">复制</button></div><pre class="isa-body"><code><span class="isa-cmd">thm</span> conjunct1 conjunct2</code></pre></div>
 <div class="isa-output"><div class="isa-output-bar">输出</div><pre class="isa-output-body"><code>  ?P ∧ ?Q ⟹ ?P
   ?P ∧ ?Q ⟹ ?Q</code></pre></div>
@@ -1222,18 +1221,16 @@ qed">复制</button></div><pre class="isa-body"><code><span class="isa-cmd">lemm
 <li><strong>先写骨架。</strong> 陈述引理，写出 <code>proof …</code>、<code>assume</code>、<code>fix</code> 和 <code>show</code> 这几行以及 <code>qed</code>，让证明大纲来填入各种情形。然后一次证明一步。</li>
 <li><strong>每一步只表达一个想法。</strong> 如果某个 <code>by</code> 需要一长串事实或者一个巧妙的方法，就在中间插入一个 <code>have</code>。</li>
 <li><strong>只链接需要的事实。</strong> 在用到某个事实的地方，用 <code>then</code>、<code>with</code> 或 <code>using</code> 传递它；只有当它要在较远的地方用到时，才给它起名字。</li>
-<li><strong>让自动化工具完成小步骤。</strong> <code>simp</code>、<code>blast</code>、<code>auto</code> 和 <code>linarith</code> 负责证明各个步骤；Isar 提供供人阅读的结构。</li>
+<li><strong>让自动化工具完成小步骤。</strong> <code>simp</code>、<code>blast</code>、<code>auto</code> 和 <code>linarith</code> 负责证明各个步骤；Isar 提供便于读者理解的证明结构。</li>
 </ul>
 <span class="section-anchor" id="summary"></span>
 <div class="section-header"><span class="section-num">9</span><h2>小结</h2></div>
 <ul>
 <li><strong>Isar</strong> 把证明写成结构化的文本：每一步陈述什么为真，由 Isabelle 检查。这样的证明不用 Isabelle 也能读懂，出错的步骤会在出错的地方被标出来。</li>
 <li><strong>证明块</strong> <code>proof m … qed</code> 以一个初始方法开始：<code>proof (rule r)</code>、<code>proof</code>（应用目标的一条标准规则）或 <code>proof -</code>（什么也不做）。在块中，<code>assume</code> 取一个前提，<code>fix</code> 取一个任意的值，<code>have</code> 证明一个中间事实，<code>show</code> 解决一个待证目标。<code>next</code> 把不同目标的证明分隔开。</li>
-<li><strong>事实</strong>在步骤之间传递：<code>then</code> 传递 <code>this</code>，<code>from a</code> 传递命名事实，<code>with a</code> 传递
-两类事实。<code>using a</code> 放在待证命题后，<code>note</code> 收集事实，而 <code>moreover … ultimately</code> 先收集多条事实，再一起使用。<code>hence</code> 和 <code>thus</code> 分别是 <code>then have</code> 和 <code>then show</code> 的旧写法。证明方法接收传入的事实，也可以使用为该方法配置的上下文规则和子目标的前提。</li>
+<li><strong>事实</strong>在步骤之间传递：<code>then</code> 传递 <code>this</code>，<code>from a</code> 传递命名事实，<code>with a</code> 同时传递这两类事实。<code>using a</code> 放在待证命题后，<code>note</code> 收集事实，而 <code>moreover … ultimately</code> 先收集多条事实，再一起使用。<code>hence</code> 和 <code>thus</code> 分别是 <code>then have</code> 和 <code>then show</code> 的旧写法。证明方法接收传入的事实，也可以使用为该方法配置的上下文规则和子目标的前提。</li>
 <li><code>obtain x where …</code> 使用一个存在性事实，就像规则 (∃E) 那样。</li>
-<li><strong>计算</strong>使用<code>also</code>进行链式步骤并以<code>finally</code>结束；<code>…</code>代表前一个
-右侧，且 <code>.</code> 直接使用了所生成链的事实。对于混合 <code>=</code>、<code>≤</code> 和 <code>&lt;</code> 的数值链，结果具有该链中最严格的关系。</li>
+<li><strong>计算推理</strong>用 <code>also</code> 把各步连成链，用 <code>finally</code> 结束这条链。<code>…</code> 代表上一步的右边，<code>.</code> 直接使用整条链得出的事实。在混用 <code>=</code>、<code>≤</code> 和 <code>&lt;</code> 的数值链中，只要有一步是严格不等式，结果就是严格不等式。</li>
 <li><strong>情形分析</strong>使用 <code>proof (cases …)</code>，配合 <code>case True</code>/<code>case False</code> 或数据类型的构造子；自己定义的情形用 <code>consider</code>；还可以把析取式传给 <code>proof</code>。</li>
 <li><strong>归纳</strong>使用 <code>proof (induction x)</code>，配合 <code>case Nil</code>、<code>case (Cons x xs)</code>、<code>case 0</code>、<code>case (Suc n)</code>；在一种情形中，<code>?case</code> 是它的断言，<code>c.IH</code> 是归纳假设，<code>c.prems</code> 是前提。</li>
 <li>自然演绎证明和 apply 脚本可以一步一步地改写成 Isar；Isabelle 的消息（Failed to finish proof、Failed to refine any pending goal、Undefined case……）会指出需要修复的那一步。</li>
@@ -1434,7 +1431,7 @@ qed">复制</button></div><pre class="isa-body"><code><span class="isa-cmd">lemm
 </div></details>
 </div>
 <div class="exercise" id="ex-10-6"><div class="ex-label"><span class="ex-num">练习 10.6</span><span class="ex-stars" title="2">★★</span><span class="ex-title">一个计算推理</span></div>
-<p>像第 10.4.1 节那样，用一条等式链证明：对整数 a 和 b，<code>(a + b) * (a - b) = a * a - b * b</code>。每一步用一条定律。</p>
+<p>像第 10.4.1 节那样，用一条等式链证明：对整数 a 和 b，<code>(a + b) * (a - b) = a * a - b * b</code>。分别写出展开、分配乘法和消去中间项的步骤。</p>
 <details class="solution"><summary>查看解答</summary><div class="details-body">
 <div class="isa"><div class="isa-bar"><span class="isa-title">Isabelle</span><button type="button" class="copy-btn" data-copy="lemma
   fixes a b :: int
@@ -1569,7 +1566,7 @@ qed">复制</button></div><pre class="isa-body"><code><span class="isa-cmd">lemm
 <div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">1</span><div>在 <code>then have &quot;B&quot; by blast</code> 中，<code>then</code> 做了什么？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">它由待证目标证明 B</button></li><li><button type="button" class="quiz-opt" data-i="1">它把最近的事实 <code>this</code> 传给 B 的证明</button></li><li><button type="button" class="quiz-opt" data-i="2">它像 <code>next</code> 一样开始一个新的块</button></li><li><button type="button" class="quiz-opt" data-i="3">每个 <code>have</code> 之前都需要它</button></li></ol><div class="quiz-expl" hidden><code>then</code> 是 <code>from this</code> 的简写：前一步产生的事实被传给证明下一个断言的方法。</div></div>
 <div class="quiz-q" data-answer="3"><div class="quiz-stem"><span class="quiz-n">2</span><div>哪个命令能解决它所在块中的一个待证目标？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0"><code>have</code></button></li><li><button type="button" class="quiz-opt" data-i="1"><code>assume</code></button></li><li><button type="button" class="quiz-opt" data-i="2"><code>note</code></button></li><li><button type="button" class="quiz-opt" data-i="3"><code>show</code></button></li></ol><div class="quiz-expl" hidden><code>have</code> 只是增加一个事实。<code>show</code> 断言一个陈述，并在这个陈述的证明完成之后，用它来解决一个待证目标。</div></div>
 <div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">3</span><div>在 <code>also have &quot;… = x + 1&quot;</code> 中，<code>…</code> 代表什么？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">上一步的右边</button></li><li><button type="button" class="quiz-opt" data-i="1">链中第一步的左边</button></li><li><button type="button" class="quiz-opt" data-i="2">上一个完整的等式</button></li><li><button type="button" class="quiz-opt" data-i="3">任何能使这一步成立的项</button></li></ol><div class="quiz-expl" hidden><code>…</code> 是上一个事实右边的缩写，所以链会从上次停下的地方继续下去。</div></div>
-<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">4</span><div>对目标 <code>False</code>，<code>proof</code> 会失败，而 <code>proof -</code> 可以。为什么？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0"><code>False</code> 在 Isar 中无法证明</button></li><li><button type="button" class="quiz-opt" data-i="1"><code>proof -</code> 立即证明了目标</button></li><li><button type="button" class="quiz-opt" data-i="2"><code>proof</code> 对目标应用一条标准规则，而没有哪条标准规则适合 <code>False</code>；<code>proof -</code> 则让目标保持原样</button></li><li><button type="button" class="quiz-opt" data-i="3"><code>proof</code> 要求先给假设命名</button></li></ol><div class="quiz-expl" hidden>不带方法时，<code>proof</code> 应用一条由目标选定的标准引入规则。<code>proof -</code> 不应用任何规则，所以必须由块中的步骤来证明目标。</div></div>
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">4</span><div>没有传入事实时，对目标 <code>False</code>，<code>proof</code> 会失败，而 <code>proof -</code> 可以。为什么？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0"><code>False</code> 在 Isar 中无法证明</button></li><li><button type="button" class="quiz-opt" data-i="1"><code>proof -</code> 立即证明了目标</button></li><li><button type="button" class="quiz-opt" data-i="2"><code>proof</code> 对目标应用一条标准规则，而没有哪条标准规则适合 <code>False</code>；<code>proof -</code> 则让目标保持原样</button></li><li><button type="button" class="quiz-opt" data-i="3"><code>proof</code> 要求先给假设命名</button></li></ol><div class="quiz-expl" hidden>既不指定方法也不传入事实时，<code>proof</code> 应用一条由目标选定的标准引入规则。<code>proof -</code> 不应用任何规则，所以必须由块中的步骤来证明目标。</div></div>
 <div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">5</span><div>在用 <code>induction xs</code> 做的证明中，<code>case (Cons x xs)</code> 里的 <code>Cons.IH</code> 是什么？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">这种情形的断言 <code>?case</code></button></li><li><button type="button" class="quiz-opt" data-i="1">假设 <code>xs = x # xs</code></button></li><li><button type="button" class="quiz-opt" data-i="2">归纳假设：关于尾部 <code>xs</code> 的断言</button></li><li><button type="button" class="quiz-opt" data-i="3">引理的前提</button></li></ol><div class="quiz-expl" hidden>归纳步骤假设断言对较短的列表成立。<code>Cons.prems</code> 存放前提，<code>?case</code> 是要证明的断言。</div></div>
 <div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">6</span><div>Isabelle 在一个 <code>show</code> 处报告“Failed to refine any pending goal”。最可能的原因是什么？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0"><code>by</code> 后面的方法太弱</button></li><li><button type="button" class="quiz-opt" data-i="1"><code>show</code> 的陈述连同它所在块的假设，解决不了任何待证目标，例如因为缺少一个 <code>next</code></button></li><li><button type="button" class="quiz-opt" data-i="2">某个事实的名字拼错了</button></li><li><button type="button" class="quiz-opt" data-i="3">理论没有 <code>end</code></button></li></ol><div class="quiz-expl" hidden>断言本身已经得到证明，但它与任何目标都不相符。把它和状态中的目标比较一下，并检查 <code>next</code>、<code>?case</code> 和那些假设。</div></div>
 <div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">重新作答</button></div></div>

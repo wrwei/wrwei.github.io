@@ -141,8 +141,8 @@ Operator:  next_light :: light ⇒ light
 Operand:   3::??'a :: ??'a
 </code></pre>
 <p>The type <code>light</code> is not in the class <code>numeral</code>, the class of types that have numerals, so <code>3</code> cannot be a
-light. An arity is Isabelle’s record that a type belongs to a class. Give the function a value of its own
-type, such as <code>Red</code> (<a href="module_08_EN.html#classes">Section 8.6.2</a>).</p>
+light. An arity is Isabelle’s record that a type belongs to a class. Give the function a value of the
+type it expects, such as <code>Red</code> (<a href="module_08_EN.html#classes">Section 8.6.2</a>).</p>
 <h3 id="not-of-sort">Variable not of sort</h3>
 <pre class="code"><code class="language-text">Type unification failed: Variable 'a::type not of sort ord
 
@@ -162,13 +162,13 @@ Cannot derive subsort relation numeral &lt; term_of
 about the type of <code>2 + 2</code> is that it has numerals, and <code>value</code> needs a type whose values it can print
 (<a href="module_08_EN.html#classes">Section 8.6.2</a>).</p>
 <ul>
-<li><strong>A number without a type.</strong> Add an annotation: <code>value &quot;2 + 3 :: nat&quot;</code>
+<li><strong>A numeral without a type annotation.</strong> Add an annotation: <code>value &quot;2 + 3 :: nat&quot;</code>
 (<a href="module_01_EN.html#first-compute">Section 1.7.2</a>).</li>
-<li><strong><code>value</code> on an infinite set</strong>, such as <code>{x. x &lt; (5::nat)}</code>. The message then says <code>not of sort enum</code>:
-<code>value</code> would have to try every natural number. Take the elements from a finite set, as in
-<code>{x ∈ {0..10}. x &lt; 5}</code> (<a href="module_04_EN.html#sets-isabelle">Section 4.1.4</a>).</li>
-<li><strong><code>export_code</code> on a definition that quantifies over <code>nat</code>.</strong> It has no program, for the same reason
-(<a href="module_08_EN.html#codegen">Section 8.8</a>).</li>
+<li><strong>A set comprehension over an infinite domain.</strong> The set <code>{x. x &lt; (5::nat)}</code> has only five elements, but
+<code>value</code> has no finite range to enumerate here and reports <code>not of sort enum</code>. Specify the range
+explicitly, as in <code>{x ∈ {0..10::nat}. x &lt; 5}</code> (<a href="module_04_EN.html#sets-isabelle">Section 4.1.4</a>).</li>
+<li><strong><code>export_code</code> on a definition that quantifies over <code>nat</code>.</strong> Direct code generation fails if it
+would have to enumerate every natural number (<a href="module_08_EN.html#codegen">Section 8.8</a>).</li>
 </ul>
 <h3 id="undefined-type">Undefined type name</h3>
 <pre class="code"><code class="language-text">Undefined type name: &quot;lights&quot;
@@ -225,9 +225,9 @@ Could not find lexicographic termination order.
 </code></pre>
 <p><code>fun</code> could not prove that the recursion terminates, and rejected the definition; the first lines only
 announce the constant, which is not defined afterwards. Read the message from the bottom up: <strong>Calls</strong>
-lists the recursive calls (<code>~&gt;</code> means “calls”), <strong>Measures</strong> the measures tried, and the <strong>Result matrix</strong>
-says for each call and measure whether it decreases (<code>&lt;</code>), does not grow (<code>&lt;=</code>) or neither could be shown
-(<code>?</code>). <strong>Unfinished subgoals</strong> are what Isabelle could not prove
+lists the recursive calls (<code>~&gt;</code> means “calls”), <strong>Measures</strong> the measures tried, and the <strong>Result
+matrix</strong> says for each call and measure whether it decreases (<code>&lt;</code>), does not grow (<code>&lt;=</code>), neither could be
+shown (<code>?</code>), or it grows (<code>F</code>). <strong>Unfinished subgoals</strong> are what Isabelle could not prove
 (<a href="module_08_EN.html#termination-messages">Section 8.7.2</a>).</p>
 <ul>
 <li><strong>The recursion does not terminate</strong>, as in <code>bad n = bad n + 1</code>. Such an equation could prove <code>0 = 1</code>;
@@ -277,8 +277,8 @@ variable is not such a pattern. Write an equation for each constructor, or use <
    cycle_time
     ls
 </code></pre>
-<p>A name on the right-hand side is not a constant, so Isabelle took it for a variable, which has no value.
-Usually it is a misspelt function name, here <code>duraton</code> for <code>duration</code>
+<p>A name on the right-hand side is not a constant, so Isabelle took it for a variable that does not occur on
+the left-hand side. Usually it is a misspelt function name, here <code>duraton</code> for <code>duration</code>
 (<a href="module_08_EN.html#names">Section 8.4.4</a>).</p>
 <h3 id="bad-lhs">Bad arguments on lhs</h3>
 <pre class="code"><code class="language-text">Bad arguments on lhs: &quot;(a, b)&quot;
@@ -304,9 +304,10 @@ differ on your screen. Rewrite the rules without negating the predicate
 <pre class="code"><code class="language-text">No code equations for ev,
 requested by dependencies
 </code></pre>
-<p>An inductive predicate is not a program, so <code>value</code> and Quickcheck cannot run it. Prove facts about it with
-its rules instead, search for counterexamples with Nitpick, or define a recursive function if you need to
-compute (<a href="module_11_EN.html#versus">Section 11.6.4</a>, <a href="module_13_EN.html#fails">Section 13.5.1</a>).</p>
+<p>By default an inductive predicate such as <code>ev</code> has no executable code equations, so <code>value</code> and
+Quickcheck cannot run it directly. Prove facts about it with its rules instead, search for
+counterexamples with Nitpick, or define a recursive function if you need to compute
+(<a href="module_11_EN.html#versus">Section 11.6.4</a>, <a href="module_13_EN.html#fails">Section 13.5.1</a>).</p>
 <span class="section-anchor" id="proofs"></span>
 <div class="section-header"><span class="section-num">5</span><h2>Proofs that fail</h2></div>
 <h3 id="initial-method">Failed to apply initial proof method</h3>
@@ -314,9 +315,9 @@ compute (<a href="module_11_EN.html#versus">Section 11.6.4</a>, <a href="module_
 goal (1 subgoal):
  1. ((A ⟶ B) ⟶ A) ⟶ A
 </code></pre>
-<p>The method after <code>by</code> could do nothing with the goal, which the message shows unchanged. For <code>simp</code> it means
-that no rule applied at all, for <code>auto</code> that it could not change the goal; <code>blast</code> and <code>linarith</code> say it
-whenever they find no proof (<a href="module_02_EN.html#classify">Section 2.4</a>,
+<p>The method after <code>by</code> could do nothing with the goal, which the message shows unchanged. For <code>simp</code> it
+means that simplification left the goal unchanged, for <code>auto</code> that it could not change the goal;
+<code>blast</code> and <code>linarith</code> say it whenever they find no proof (<a href="module_02_EN.html#classify">Section 2.4</a>,
 <a href="module_09_EN.html#modifiers">Section 9.2.4</a>, <a href="module_09_EN.html#arith">Section 9.5</a>).</p>
 <ul>
 <li><strong>A definition is not unfolded.</strong> The equation of a <code>definition</code> is not a simp rule: write
@@ -343,15 +344,16 @@ reads <code>Failed to finish proof:</code> and lists the subgoals that remain
 <ul>
 <li><strong>The claim is false</strong>, as here: <code>n + n = n * n</code> does not hold in general. Fix the statement, or abandon
 it with <code>oops</code>.</li>
-<li><strong>A fact is not passed to the method.</strong> A method sees only the facts you give it
+<li><strong>A fact is not passed to the method.</strong> Methods do not automatically use all local facts
 (<a href="module_10_EN.html#facts-visible">Section 10.3.3</a>), and see <a href="#not-passed">the entry below</a>.</li>
 <li><strong>An equation in the other orientation.</strong> To the simplifier, <code>u = v</code> and <code>v = u</code> are different terms.
 State lemmas in the orientation that the definitions produce
 (<a href="module_09_EN.html#simp-rules">Section 9.2.3</a>).</li>
 <li><strong>A <code>case</code> or <code>if</code> in an assumption.</strong> Split it with <code>split: option.splits</code> or <code>split: if_splits</code>
 (<a href="module_09_EN.html#splits">Section 9.3.3</a>).</li>
-<li><strong>A recursive function applied to a variable</strong>, such as <code>sum_upto n</code>: no equation applies until you do
-induction (<a href="module_05_EN.html#simp-not-enough">Section 5.4.1</a>).</li>
+<li><strong>A recursive function applied to a variable</strong>, such as <code>sum_upto n</code>: the defining equations cannot
+match until the constructor of <code>n</code> is known. Try induction
+(<a href="module_05_EN.html#simp-not-enough">Section 5.4.1</a>).</li>
 <li><strong><code>done</code> with subgoals left.</strong> <code>done</code> proves nothing itself; add the missing steps.</li>
 </ul>
 <h3 id="induction-stuck">An induction leaves a goal</h3>
@@ -366,8 +368,9 @@ the table of remedies.</p>
 <ul>
 <li><strong>Induction on the wrong variable.</strong> Induct on the argument that the function takes apart
 (<a href="module_05_EN.html#list-induction">Section 5.5.1</a>).</li>
-<li><strong>A missing lemma.</strong> A term in the goal that no equation can rewrite needs a lemma about it, proved first
-and declared <code>[simp]</code> (<a href="module_05_EN.html#lemmas">Section 5.5.3</a>, <a href="module_11_EN.html#lemmas">Section 11.3</a>).</li>
+<li><strong>A missing lemma.</strong> A term in the goal that no equation can rewrite needs a lemma about it, proved
+first and passed with <code>simp add:</code> or, if suitable for routine rewriting, declared <code>[simp]</code>
+(<a href="module_05_EN.html#lemmas">Section 5.5.3</a>, <a href="module_11_EN.html#lemmas">Section 11.3</a>).</li>
 <li><strong>The hypothesis fixes a value that the step needs to vary</strong>, as <code>0</code> above. Generalise it:
 <code>induction xs arbitrary: acc</code> (<a href="module_11_EN.html#generalise">Section 11.2</a>).</li>
 <li><strong>The hypothesis is true but says too little.</strong> Prove a stronger claim
@@ -441,8 +444,9 @@ goal (1 subgoal):
        ⟦r aa b; steps r b c; steps r a b ⟹ steps r a c; steps r a aa⟧
        ⟹ steps r a c
 </code></pre>
-<p><code>induction rule: steps.induct</code> always inducts on the first premise. Put the premise you want to induct on
-first (<a href="module_11_EN.html#closure">Section 11.7.1</a>).</p>
+<p>With no arguments or chained fact specified here, <code>induction rule: steps.induct</code> selects the first
+matching <code>steps</code> premise. Put the intended premise first or pass it explicitly in a structured proof
+(<a href="module_11_EN.html#closure">Section 11.7.1</a>).</p>
 <h3 id="invariant-step">The step case of an invariant fails</h3>
 <pre class="code"><code class="language-text">Failed to finish proof⌂:
 goal (1 subgoal):
@@ -459,9 +463,9 @@ counterexample to induction. If the state is reachable, the design is wrong; sea
 goal (1 subgoal):
  1. False
 </code></pre>
-<p><code>proof</code> with no method applies the standard rule for the goal, and no rule fits a goal such as <code>False</code> or
-an equation between numbers. Write <code>proof -</code>, which starts the block without changing the goal, or name
-the rule: <code>proof (rule r)</code> (<a href="module_10_EN.html#shape-start">Section 10.2.6</a>).</p>
+<p><code>proof</code> with no method applies the standard rule for the goal, which may fail on a goal such as <code>False</code> or
+an equation between numbers. Write <code>proof -</code>, which starts the block without changing the goal, or name the
+rule: <code>proof (rule r)</code> (<a href="module_10_EN.html#shape-start">Section 10.2.6</a>).</p>
 <h3 id="refine">Failed to refine any pending goal</h3>
 <pre class="code"><code class="language-text">Failed to refine any pending goal
 </code></pre>
@@ -500,10 +504,11 @@ goal (1 subgoal):
 goal (1 subgoal):
  1. hi &lt; x ⟶ ¬ x &lt; lo ⟶ lo ≤ hi
 </code></pre>
-<p>A proof method sees only the goal and the facts passed to it with <code>then</code>, <code>from</code>, <code>with</code> or <code>using</code>. Here
-the lemma’s assumption <code>lo ≤ hi</code> was not passed: write <code>using assms</code>
-(<a href="module_10_EN.html#facts-visible">Section 10.3.3</a>). When the goal left over is the induction hypothesis
-itself, the hypothesis was not passed: write <code>then show ?case</code> or <code>using Cons.IH</code>
+<p>Methods can use the premises of the subgoal, their configured context rules and facts passed with
+<code>then</code>, <code>from</code>, <code>with</code> or <code>using</code>. They do not automatically use all local facts. Here the lemma’s
+assumption <code>lo ≤ hi</code> was not passed: write <code>using assms</code>
+(<a href="module_10_EN.html#facts-visible">Section 10.3.3</a>). When the goal left over is the induction
+hypothesis itself, the hypothesis was not passed: write <code>then show ?case</code> or <code>using Cons.IH</code>
 (<a href="module_10_EN.html#induction-names">Section 10.6.2</a>).</p>
 <h3 id="ih-not-fit">The induction hypothesis does not fit</h3>
 <pre class="code"><code class="language-text">Failed to apply initial proof method⌂:
@@ -521,8 +526,8 @@ using this:
 goal (1 subgoal):
  1. x ≤ z
 </code></pre>
-<p><code>finally</code> produces the strictest relation of the chain, and <code>.</code> accepts only that exact fact. Claim
-<code>x &lt; z</code>, or replace <code>.</code> by a method that can weaken it, such as <code>by simp</code>
+<p>This chain includes a strict inequality, so <code>finally</code> gives a strict inequality, and <code>.</code> accepts only
+that exact fact. Claim <code>x &lt; z</code>, or replace <code>.</code> by a method that can weaken it, such as <code>by simp</code>
 (<a href="module_10_EN.html#calc-ineq">Section 10.4.2</a>).</p>
 <h3 id="vacuous">Vacuous calculation result</h3>
 <pre class="code"><code class="language-text">Vacuous calculation result: (⋀x y. x ≤ y ⟹ a ≤ a) ⟹ b ≤ a
@@ -558,10 +563,11 @@ Evaluated terms:
   double n = 2
   n * n = 1
 </code></pre>
-<p>The claim is false for these values, so no proof can succeed. Fix the statement, or abandon it with <code>oops</code>.
-Isabelle/jEdit runs Quickcheck on every new lemma and marks the line with a blue <strong>i</strong> when it finds a
-counterexample (<a href="module_01_EN.html#first-refute">Section 1.7.5</a>, <a href="module_09_EN.html#quickcheck">Section 9.7.1</a>).
-Values such as a₁ and a₂ are different elements of a type about which Quickcheck knows nothing else.</p>
+<p>The claim is false for these values, so no proof can succeed. Fix the statement, or abandon it with
+<code>oops</code>. By default, Isabelle/jEdit runs Quickcheck on new lemmas and marks the line with a blue <strong>i</strong>
+when it finds a counterexample (<a href="module_01_EN.html#first-refute">Section 1.7.5</a>,
+<a href="module_09_EN.html#quickcheck">Section 9.7.1</a>). Values such as a₁ and a₂ are different elements of a
+type about which Quickcheck knows nothing else.</p>
 <h3 id="quickcheck-none">Quickcheck found no counterexample</h3>
 <pre class="code"><code class="language-text">Testing conjecture with Quickcheck-exhaustive...
 
@@ -582,12 +588,13 @@ Nitpick found a counterexample:
     C = False
 </code></pre>
 <p>Nitpick found values for the free variables that make the claim false
-(<a href="module_02_EN.html#classify">Section 2.4</a>). In larger answers, <code>card 'a = 2</code> gives the size of the domain
-it used, and <strong>Skolem constant</strong> shows values chosen for bound variables
-(<a href="module_03_EN.html#validity">Section 3.4</a>). A counterexample marked potentially spurious might disappear
-in a larger model: treat it as a hint (<a href="module_09_EN.html#nitpick">Section 9.7.2</a>). Without the option
-<code>card</code>, Nitpick tries several sizes in parallel, and its answer can change from run to run; <code>[card = 6]</code>
-or <code>[card 'a = 2]</code> makes it repeatable (<a href="module_13_EN.html#traces">Section 13.6</a>).</p>
+(<a href="module_02_EN.html#classify">Section 2.4</a>). In larger answers, <code>card 'a = 2</code> gives the size of the
+domain it used, and <strong>Skolem constant</strong> shows values chosen for bound variables
+(<a href="module_03_EN.html#validity">Section 3.4</a>). A counterexample marked potentially spurious might
+disappear in a larger model: treat it as a hint (<a href="module_09_EN.html#nitpick">Section 9.7.2</a>). Without the
+option <code>card</code>, Nitpick tries several sizes in parallel, and its answer can change from run to run;
+<code>[card = 6]</code> or <code>[card 'a = 2]</code> fixes the domain size but does not guarantee the same counterexample
+(<a href="module_13_EN.html#traces">Section 13.6</a>).</p>
 <h3 id="nitpick-none">Nitpick found no counterexample</h3>
 <pre class="code"><code class="language-text">Nitpicking formula...
 
@@ -621,20 +628,21 @@ or a lemma that is not in the library. Or give the provers more time: <code>sled
 <h3 id="tracing-paused">Tracing paused</h3>
 <pre class="code"><code class="language-text">Tracing paused. Stop, or continue with next 100, 1000, 10000 messages?
 </code></pre>
-<p>Isabelle/jEdit shows at most 1000 trace messages for a command. If this happens with a small goal, suspect
-a rule that loops. Remove <code>using [[simp_trace]]</code> when you are done
+<p>By default, Isabelle/jEdit pauses after displaying 1000 trace messages for a command. If this happens
+with a small goal, suspect a rule that loops. Remove <code>using [[simp_trace]]</code> when you are done
 (<a href="module_09_EN.html#tracing">Section 9.3.5</a>).</p>
 <h3 id="simp-loops">The simplifier never stops</h3>
-<p>No message: the proof keeps running. The simp set contains rules that loop, such as an equation and its
-mirror image, or an assumption like <code>∀x. f x = g (f x)</code> that rewrites a term into one that contains it.
-Remove the rule; use <code>simp flip: name</code> to turn a rule round for one call, and <code>simp (no_asm)</code> to ignore the
-assumptions (<a href="module_09_EN.html#loops">Section 9.3.4</a>, <a href="module_09_EN.html#assumptions">Section 9.3.2</a>).</p>
+<p>If the proof keeps running without a message, check for looping simp rules. Two rules may undo each
+other. An assumption like <code>∀x. f x = g (f (g x))</code> can also loop because the result contains another
+subterm that matches the same rule. Remove the rule; use <code>simp flip: name</code> to turn a rule round for one
+call, and <code>simp (no_asm)</code> to ignore the assumptions (<a href="module_09_EN.html#loops">Section 9.3.4</a>,
+<a href="module_09_EN.html#assumptions">Section 9.3.2</a>).</p>
 <h3 id="auto-tools">A blue i next to a new lemma</h3>
 <pre class="code"><code class="language-text">Auto solve_direct: the current goal can be solved directly with List.rev_rev_ident: rev (rev ?xs) = ?xs
 </code></pre>
-<p>Isabelle/jEdit runs Auto Quickcheck and Auto solve_direct on every new statement. This message says that
-the library already has the lemma; you can use the library’s theorem instead of proving it again. The
-message “Auto Quickcheck found a counterexample:” says that the statement is false
+<p>By default, Isabelle/jEdit runs Auto Quickcheck and Auto solve_direct on new statements. This message
+says that the library already has the lemma; you can use the library’s theorem instead of proving it
+again. The message “Auto Quickcheck found a counterexample:” says that the statement is false
 (<a href="module_01_EN.html#first-prove">Section 1.7.3</a>, <a href="module_01_EN.html#first-refute">Section 1.7.5</a>).</p>
 <span class="section-anchor" id="install"></span>
 <div class="section-header"><span class="section-num">8</span><h2>Installation and the editor</h2></div>
@@ -653,9 +661,9 @@ application once. Open Isabelle2026.app again, click <strong>Cancel</strong>, an
 <p>Close other large programs. Isabelle’s home page asks for 4 GB of memory and 2 processor cores for small
 experiments, and 8 GB and 4 cores for medium-sized applications (<a href="module_01_EN.html#install">Section 1.5</a>).</p>
 <h3 id="windows-defender">A prover fails to run on Windows</h3>
-<p>Windows Defender can block Isabelle’s external provers, which Sledgehammer and <code>smt</code> use. Exclude the whole
-Isabelle folder in <strong>Virus &amp; threat protection</strong>, as Isabelle’s installation page recommends, and try
-again (<a href="module_01_EN.html#install">Section 1.5</a>, <a href="module_09_EN.html#sledgehammer">Section 9.8</a>).</p>
+<p>Windows Defender can block Isabelle’s external provers, which Sledgehammer and <code>smt</code> use. Consult the
+advice on <strong>Virus &amp; threat protection</strong> on Isabelle’s official installation page, then try again
+(<a href="module_01_EN.html#install">Section 1.5</a>, <a href="module_09_EN.html#sledgehammer">Section 9.8</a>).</p>
 <h3 id="prover-ready">Nothing is checked yet</h3>
 <p>After a start, Isabelle loads HOL first. Wait until the <strong>Theories</strong> panel on the right says
 <strong>Prover: ready</strong> (<a href="module_01_EN.html#install">Section 1.5</a>). A theory that imports a library theory
