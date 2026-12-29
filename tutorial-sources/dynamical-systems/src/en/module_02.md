@@ -90,6 +90,12 @@ print(f"{4+2*r-r*r:.5f}")
 The two-step ratio approaches the predicted value before rounding becomes important. The full orbit approaches a pair, so testing whether consecutive values are nearly identical would miss convergence to this cycle.
 :::
 
+::: widget name=logistic-return
+Begin at $x_0=0.3$. Predict whether the gaps $\abs{x_n-x_{n-1}}$ and $\abs{x_n-x_{n-2}}$ will both approach zero at $r=2.8$ and $r=3.2$. Increase the iteration count. In the cobweb each vertical segment reads $F_r(x)$ off the blue graph, and the horizontal segment takes that value back to the diagonal as the next input.
+
+At $2.8$ the fixed-point multiplier is $-0.8$. Both gaps shrink in its basin. At $3.2$ the two-cycle has multiplier $0.16$. Once the orbit is attracted to that pair, the two-step gap tends to zero and the one-step gap tends to $p_+-p_-=\sqrt{0.84}/3.2$. Try $3.5$ next. The marked two-cycle persists but its multiplier is $-1.25$. Small displayed gaps may round to zero and a finite plot alone cannot prove a period.
+:::
+
 ## Exercises {#exercises}
 
 :::: exercise Geometric convergence {#ex-2-1} ★

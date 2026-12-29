@@ -127,6 +127,26 @@ for n in range(9):
 The uniform law balances both chains. The paused version has a positive two-step matrix. What common mass can you read from its three column minima?
 :::
 
+## Sample at a random time {#average}
+
+For a three-state clockwise cycle, pause independently with probability $p$ and advance with probability $q=1-p$. Start at zero. Let $J$ be uniform on $\{0,\ldots,n\}$, independent of the chain. Averaging over $J$ gives the distribution of a reading taken at this random time.
+
+$$
+P(X_J=i)=\frac{1}{n+1}\sum_{j=0}^{n}P(X_j=i)
+=E\!\left[\frac{1}{n+1}\sum_{j=0}^n\mathbf1\{X_j=i\}\right].
+$$
+
+The right side is the **expected** time fraction. For a random chain it need not equal the fraction in one finite record. The experiment compares this averaged law and the law at $n$ with the uniform distribution.
+
+::: widget name=cycle-average
+With no pauses, choose $n=8$ and then $n=9$. Why does the orange distance rise again? Try a pause probability of $1/2$ and then one. When is uniform still invariant but no longer unique?
+:::
+
+With no pauses, nine readings give three visits to each state. The tenth gives counts $(4,3,3)$, so the distance rises from zero to $1/15$. At $p=1$ the chain never moves, and **every** law is invariant. For $0<p<1$ the possible numbers of advances in two steps have probabilities $p^2,2pq,q^2$. Each column sees each of these once, giving $\alpha=3\min(p^2,2pq,q^2)$. The displayed bound keeps the initial distance $2/3$ as a factor.
+```check
+same(sum(abs(Rational(i_,10)-Rational(1,3)) for i_ in (4,3,3))/2,Rational(1,15))
+```
+
 ## Exercises {#exercises}
 
 :::: exercise Common mass on the cycle {#ex-3-1} ★

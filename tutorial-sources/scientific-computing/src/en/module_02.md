@@ -85,6 +85,12 @@ for capacity in (2, 4, 16, 32):
 Each row starts with capacity. In this model the grouped scan reaches the row-order count as soon as four blocks fit. Real processors have several cache levels, prefetching and placement restrictions. The experiment verifies the counting model. Measuring elapsed time requires specifying hardware, software, input sizes, warm-up and repeated runs.
 :::
 
+::: widget name=cache-rows
+Scan an aligned row-major $8\times8$ array in groups of four rows, visiting the columns of each group in order. The tiles show element offsets coloured by the outcome of each read. The outlined tile is the current read. Predict what happens at read 5 if three cache blocks fit. Then allow a fourth block. How many misses does that one slot save over all 64 reads?
+
+The first four offsets are $0,8,16,24$, in blocks $0,2,4,6$. Read 5 asks for offset $1$ in block $0$. With three slots the fourth read evicted that block. The cycle repeats, giving 64 misses. With four slots each block is fetched once, so there are 16 misses, saving 48. Try five rows per group with four slots. The last group has only three rows, so the total is $5\cdot8+3\cdot2=46$ misses. That partial group explains why the full-scan count need not be either extreme.
+:::
+
 ## A loop change can change the mathematics {#stencil}
 
 Consider the grid update $y_i=(x_{i-1}+x_{i+1})/2$ with fixed endpoints. The right side uses the old grid for both neighbours. A separate output buffer lets us change traversal order freely. In-place left-to-right replacement can read a newly computed value as the next left neighbour.
@@ -142,5 +148,5 @@ Before processing $i$, keep the old $x_{i-1}$ in a scalar called left. Entries a
 - [ ] Addition requires two passes.
 - [x] Too many distinct blocks are visited before reuse.
 - [ ] The matrix has negative entries.
-> Reuse distance can exceed the cache capacity.
+> Visiting at least $C$ distinct other blocks evicts the old block under the assumed policy.
 ```

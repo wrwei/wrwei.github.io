@@ -5,6 +5,10 @@ function close(value, expected, places = 5) {
 }
 
 export function checkAnalysis(load, lang) {
+  variations(load, lang)
+  computing(load, lang)
+  mechanics(load, lang)
+  dynamics(load, lang)
   pdes(load, lang)
   fourier(load, lang)
   functional(load, lang)
@@ -218,6 +222,182 @@ function pdes(load,lang) {
       close(b,a/(a-r*lap))
       close(f,Math.exp(-(Math.PI**2)*k**2*r/n**2))
       close(limit,2/maxLoss)
+    }
+  }
+}
+
+function dynamics(load,lang) {
+  const logistic = load('dynamical-systems','logistic-return',lang)
+  for (const rate of [240,280,299,300,301,320,344,345,350,360]) {
+    const r=rate/100
+    for (const seed of [1,6,10,17,19]) {
+      const iterates=[seed/20]
+      for(let i=1;i<=40;i++){
+        const x=iterates.at(-1)
+        iterates.push(r*x*(1-x))
+      }
+      for (const n of [2,3,7,21,40]) {
+        const [last,one,two,m]=logistic({rate,seed,n})
+        close(last,iterates[n])
+        close(one,Math.abs(iterates[n-1]-iterates[n]))
+        close(two,Math.abs(iterates[n-2]-iterates[n]))
+        if (rate<=300) assert.equal(m,'—')
+        else {
+          const p=(r+1+Math.sqrt((r-3)*(r+1)))/(2*r),q=r*p*(1-p)
+          close(m,r*(1-2*p)*r*(1-2*q))
+        }
+      }
+    }
+  }
+  const shear = load('dynamical-systems','shear-gain',lang)
+  for (let b=0;b<=20;b++) {
+    const gain=t=>{
+      const trace=2+(b*t)**2
+      return Math.exp(-t)*Math.sqrt((trace+Math.sqrt(trace**2-4))/2)
+    }
+    let lo=0,hi=3
+    for (let j=0;j<65;j++) {
+      const a=(2*lo+hi)/3,c=(lo+2*hi)/3
+      if(gain(c)>gain(a))lo=a
+      else hi=c
+    }
+    const tc=b<=2?0:(lo+hi)/2
+    for (const angle of [0,35,90,135,180]) for (const tick of [0,1,5,10,19,40]) {
+      const [picked,max,peak,top]=shear({b,angle,tick})
+      const t=tick/10,u=Math.PI*angle/180
+      close(picked,Math.exp(-t)*Math.sqrt(1+b*t*Math.sin(2*u)+(b*t*Math.sin(u))**2))
+      close(max,gain(t))
+      assert.ok(Math.abs(Number(peak)-tc)<5.1e-6)
+      close(top,gain(tc))
+    }
+  }
+}
+
+function mechanics(load,lang) {
+  const sectors=load('classical-mechanics','kepler-sectors',lang)
+  for(let ecc=0;ecc<=90;ecc+=5) for(let part=1;part<=8;part++){
+    const [near,far,a1,a2]=sectors({ecc,part})
+    const e=ecc/100,b=Math.sqrt(1-e**2),area=part*Math.PI*b/32
+    close(a1,area)
+    close(a2,area)
+    // Integrate r² dθ/2 in true polar angle, independently of eccentric anomaly.
+    for(const [degrees,sign] of [[near,1],[far,-1]]){
+      const d=Number(degrees)*Math.PI/180/2000
+      let total=0
+      for(let j=0;j<2000;j++)total+=.5*d*(b*b/(1+sign*e*Math.cos((j+.5)*d)))**2
+      assert.ok(Math.abs(total-area)<1e-6)
+    }
+    assert.equal(+near>+far,ecc>0)
+  }
+  const rolling=load('classical-mechanics','rolling-limit',lang)
+  for(const body of ['0.4','0.5','0.625','1']) for(const slope of [5,15,30,37,45,60]){
+    const k=Number(body),u=slope*Math.PI/180,s=Math.sin(u),c=Math.cos(u)
+    for(let grip=0;grip<=100;grip+=5){
+      const [critical,translation,rotation,loss]=rolling({body,slope,grip})
+      const free=s/(1+k),need=(s-free)/c
+      const a=need<=grip/100+1e-14?free:s-c*grip/125,b=(s-a)/k
+      close(critical,need)
+      close(translation,a)
+      close(rotation,b)
+      close(loss,1-(a*a+k*b*b)/(a*s))
+    }
+  }
+}
+
+function computing(load,lang) {
+  const cache=load('scientific-computing','cache-rows',lang)
+  for(let group=1;group<=8;group++) for(let capacity=1;capacity<=8;capacity++){
+    // In each group, either all blocks in the active column survive until
+    // the next column or none do. Treat the final incomplete group separately.
+    let n=0,misses=0
+    const reads=[]
+    for(let start=0;start<8;start+=group){
+      const count=Math.min(8-start,group)
+      for(let i=0;i<8*count;i++){
+        const col=Math.floor(i/count),row=start+i%count
+        const miss=(col%4)===0||count>capacity
+        if(miss)misses++
+        reads[++n]={offset:8*row+col,miss,misses}
+      }
+    }
+    for(const step of [1,2,4,5,9,17,31,46,63,64]){
+      const [offset,status,part,total]=cache({group,capacity,step})
+      const r=reads[step]
+      assert.equal(+offset,r.offset)
+      assert.equal(status,r.miss?(lang==='en'?'Miss':'未命中'):(lang==='en'?'Hit':'命中'))
+      assert.equal(+part,r.misses)
+      assert.equal(+total,misses)
+    }
+  }
+  const source=load('scientific-computing','source-mode',lang)
+  for(let j=1;j<=16;j++){
+    // Independent response via the tridiagonal Dirichlet Green matrix.
+    const samples=Array.from({length:15},(_,a)=>{
+      const i=4*(a+1)
+      let response=0
+      for(let k=1;k<64;k++){
+        response+=Math.min(i,k)*(64-Math.max(i,k))*Math.sin(j*Math.PI*k/64)/64**3
+      }
+      return {response,s:Math.sin(j*Math.PI*i/64)}
+    })
+    for(const shift of [-7,-2,0,2,7])for(const penalty of ['0','1e-7','1e-6','1e-5','1e-4','1e-3']){
+      const [amplitude,estimate,error,rmse]=source({j,shift,penalty})
+      const amp=1/(j*Math.PI)**2
+      close(amplitude,amp,7)
+      if(j===16&&penalty==='0'){
+        assert.equal(estimate,lang==='en'?'Nonunique':'不唯一')
+        assert.equal(error,'—')
+        assert.equal(+rmse,0)
+        continue
+      }
+      let numerator=0,denominator=+penalty
+      const value=s=>s*(amp+shift/10000)
+      for(const {response,s} of samples){
+        numerator+=response*value(s)
+        denominator+=response*response
+      }
+      const theta=numerator/denominator
+      close(estimate,theta,7)
+      close(error,Math.abs(1-theta),7)
+      close(rmse,Math.sqrt(samples.reduce((a,{response,s})=>a+(response*theta-value(s))**2,0)/15),7)
+    }
+  }
+}
+
+function variations(load,lang) {
+  const spring=load('calculus-of-variations','spring-end',lang)
+  for(let k=0;k<=9;k++){
+    // Simpson's rule is exact for the quadratic integrand.
+    const J=z=>{
+      const integrand=x=>(.5+z-x)**2/2-(.5+z)*x+x*x/2
+      return (integrand(0)+4*integrand(.5)+integrand(1))/6+k*z*z/2
+    }
+    const gradient=z=>(J(z+1)-J(z-1))/2
+    const minimiser=gradient(0)/(gradient(0)-gradient(1))
+    for(let end=-25;end<=75;end+=2){
+      const z=end/100,[best,slope,res,gap]=spring({k,end})
+      close(best,minimiser)
+      close(slope,gradient(z)-k*z)
+      close(res,gradient(z))
+      close(gap,J(z)-J(minimiser))
+    }
+  }
+  const mode=load('calculus-of-variations','mode-variation',lang)
+  for(const ratio of [0,9,10,11,39,40,41,90,100])for(let k=1;k<=3;k++){
+    for(const fourth of ['-1','0','1'])for(const amp of [-20,-7,0,10,20]){
+      const [q,quadratic,quartic,full]=mode({k,ratio,fourth,amp})
+      // Midpoint rule over complete trigonometric periods.
+      let second=0,four=0
+      for(let j=0;j<64;j++){
+        const angle=k*Math.PI*(j+.5)/64
+        second+=((k*Math.PI*Math.cos(angle))**2-ratio/10*(Math.PI*Math.sin(angle))**2)/64
+        four+=Number(fourth)*(amp/10*Math.sin(angle))**4/64
+      }
+      const two=.5*second*(amp/10)**2
+      close(q,second)
+      close(quadratic,two)
+      close(quartic,four)
+      close(full,two+four)
     }
   }
 }

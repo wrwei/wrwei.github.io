@@ -36,7 +36,7 @@ The fraction of time spent full is $\pi_K$. To identify it with the fraction of 
 
 Use [uniformisation](module_05_EN.html#uniformisation) with a clock of rate $\lambda+\mu$. At each tick choose an arrival with probability $\lambda/(\lambda+\mu)$, otherwise a potential completion. Marks are independent across ticks. The independent splitting rule generates the two required Poisson streams. Ignore completion attempts while idle, and count arrival attempts while full. Exponential memorylessness makes the construction equivalent to the queue above.
 
-The pre-tick state has stationary law $\pi$ and is independent of the **current** mark. Consequently an arrival sees the same law immediately before it joins. To justify long-run fractions, include the fresh mark with each pre-tick state in a finite chain. Given that pair, update the state and draw a fresh independent mark. This chain is irreducible and has the product of $\pi$ and the mark law as its invariant law. Apply the [time-average theorem](module_03_EN.html#cycles) to count state-and-arrival pairs and divide by the fraction of arrival marks. This proves **Poisson arrivals see time averages**, often called PASTA, for this model.
+In stationarity the pre-tick state has law $\pi$ and is independent of the **current** mark. Consequently an arrival sees the same law immediately before it joins. To justify long-run fractions, include the fresh mark with each pre-tick state in a finite chain. Given that pair, update the state and draw a fresh independent mark. This chain is irreducible and has the product of $\pi$ and the mark law as its invariant law. Apply the [time-average theorem](module_03_EN.html#cycles) to count state-and-arrival pairs and divide by the fraction of arrival marks. This proves **Poisson arrivals see time averages**, often called PASTA, for this model.
 
 Thus the blocking probability is $B=\pi_K$ and the admitted rate is $\lambda_{\rm eff}=\lambda(1-B)$. Sum the neighbouring balance equations to obtain a useful independent check, $\lambda_{\rm eff}=\mu(1-\pi_0)$. This is the rate at which service finishes while busy, averaged over all time.
 
@@ -124,6 +124,21 @@ rounds(100*queue_(7,8)[1],"4.77")
 ```
 :::
 
+### Inspect the tradeoff across capacities {#tradeoff}
+
+::: widget name=queue-design
+At the worst constant input rate, look for a capacity meeting both limits at service speed six. Switch to seven, then shorten the deadline to 45 seconds. Test your conclusion against the monotonicity argument before searching beyond the displayed capacities.
+:::
+
+These criteria have different denominators. To cross-check a design, count failures among **all** attempted arrivals. An attempt fails if it is discarded or if admitted and late. Therefore its failure probability is $B+(1-B)P(W>d\mid\text{admitted})$. At the recommended setting this is about $5.41\%$. A single aggregate percentage hides whether rejection or slow service caused each failure, so we retain both original requirements.
+```check
+rho_=Rational(3,5)
+w_=[rho_**i_ for i_ in range(9)]
+B_=w_[-1]/sum(w_)
+late_=sum(v_*exp(-7)*sum(Integer(7)**j_/factorial(j_) for j_ in range(i_+1)) for i_,v_ in enumerate(w_[:-1]))/sum(w_[:-1])
+rounds(100*(B_+(1-B_)*late_),"5.41")
+```
+
 ## What would make you change the model? {#validation}
 
 For a project, rerun the calculation with a 45-second deadline and report the first acceptable capacity for each speed, or prove that none works. Put the units, denominators, service discipline and stationarity assumption next to your decision. A threshold on an individual packet's delay is a statement about a distribution, so the mean delay alone cannot certify it.
@@ -133,10 +148,10 @@ Before deploying the model, collect arrival times including rejected attempts, s
 For an independent simulation check, start runs from an empty system and use complete busy cycles, or initialise from the invariant law with an exponential remaining service time if busy. Record all attempts, admissions and late completions for the same arrival cohort, draining the remaining work after the observation window. A packet still waiting at the end cannot be recorded as on time. Use independent runs or cycle totals to assess simulation uncertainty. Consecutive delays on a busy server share workload.
 
 ::: compute Validate the recommendation on independent runs
-A second implementation keeps a list of scheduled completion times. A packet that sees space immediately reserves a service interval after the last queued packet. Each run starts with the stationary number of packets and independent exponential remaining workloads. The run ends after a fixed number of attempted arrivals, so every included job has a known completion time even if it lies beyond the observation window.
+A second implementation keeps a list of scheduled completion times. A packet that sees space immediately reserves a service interval after the last queued packet. Each run begins just **before** a typical attempted arrival, with occupancy drawn from $\pi$ and independent exponential remaining workloads. The first arrival is processed immediately. The run ends after a fixed number of attempted arrivals, so every included job has a known completion time even if it lies beyond the observation window.
 ```python
 from collections import deque
-from math import log1p
+from math import log1p, sqrt
 from random import Random
 
 rng = Random(4085)
@@ -153,8 +168,9 @@ def run(n):
     for _ in range(initial):
         finish.append((finish[-1] if finish else t) + gap(speed))
     lost = late = 0
-    for _ in range(n):
-        t += gap(rate)
+    for i in range(n):
+        if i > 0:
+            t += gap(rate)
         while finish and finish[0] <= t:
             finish.popleft()
         if len(finish) == cap:
@@ -165,14 +181,48 @@ def run(n):
     return lost, late, n-lost
 
 traces = [run(1200) for _ in range(200)]
-lost, late, admitted = map(sum, zip(*traces))
-print(round(lost/(lost+admitted), 5), round(late/admitted, 5))
+
+# Independent runs are the sampling units.
+m = len(traces)
+for col in (0,1):
+    pairs = [(row[col], row[0]+row[2] if col == 0 else row[2]) for row in traces]
+    denominator = sum(b for a,b in pairs)
+    ratio = sum(a for a,b in pairs) / denominator
+    ss = sum((a - ratio*b)**2 for a,b in pairs)
+    se = sqrt(ss*m/(m-1)) / denominator
+    print(f"{ratio:.5f}", f"{se:.5f}")
 ```
 ```output
-0.00703 0.04963
+0.00719 0.00032
+0.04933 0.00113
 ```
 Keep the rate and capacity fixed and compare the fractions with the analytic values. Change the seed to investigate sampling variability. To estimate the variability of the second fraction, resample whole independent runs and recompute the ratio of totals. Resampling individual packets would break the dependence created by queueing.
 :::
+
+### Why the first arrival occurs at time zero {#initialise}
+
+Observe the queue just before a typical arrival. If we first generate a fresh waiting time until another arrival, the queue may drain during that gap. For $K=1$, take an ordinary stationary snapshot and wait for the **first arrival after the snapshot**. It sees a busy server only if the server was already busy and the next arrival beats the service clock. Its blocking probability is therefore $B\lambda/(\lambda+\mu)=B^2$. With rates four and six this is $0.16$, compared with the long-run blocking fraction $0.4$. The two observation rules select different arrivals.
+
+We can verify the simulation's initialisation by matrix multiplication. Let $A$ add one packet unless full and $D$ remove one unless empty, written as stochastic matrices. Put $p=\lambda/(\lambda+\mu)$. Invariance at every clock tick gives $\pi=p\pi A+(1-p)\pi D$. From just before one arrival to just before the next, first apply $A$, then apply $D$ once for each potential completion before the next arrival mark. The transition matrix for this observation rule is
+
+$$
+R=A\sum_{j=0}^{\infty}p(1-p)^jD^j
+=pA[I-(1-p)D]^{-1}.
+$$
+
+The geometric series converges because $D$ is stochastic and $1-p<1$. Rearranging the invariance equation gives $\pi[I-(1-p)D]=p\pi A$, hence $\pi R=\pi$. After the first immediate arrival, ordinary exponential interarrival times preserve the intended law from one observation to the next.
+
+### Measure uncertainty across runs {#uncertainty}
+
+The first output row gives blocking and its estimated standard error. The second gives the admitted late fraction and its estimated standard error. For independent runs $r=1,\ldots,m$, write $A_r$ for the numerator count and $B_r$ for the denominator count. Let $\hat p=\sum A_r/\sum B_r$. For a target ratio $p=E[A_r]/E[B_r]$ with $E[B_r]>0$, subtract $p$ and collect terms.
+
+$$
+\hat p-p=\frac{m^{-1}\sum_r(A_r-pB_r)}{\bar B},\qquad
+\widehat{\operatorname{SE}}(\hat p)=
+\frac{\sqrt{\sum_r(A_r-\hat p B_r)^2/(m-1)}}{\sqrt m\,\bar B}.
+$$
+
+The numerators in the first average have mean zero. The independent-run central limit theorem and convergence of $\bar B$ justify the large-sample estimate on the right for identically distributed runs with finite second moments. Here every count is bounded by 1,200. The formula retains the dependence between late and admitted counts within each run. The displayed uncertainty measures simulation noise under the assumed model.
 
 ## Exercises {#exercises}
 

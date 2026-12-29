@@ -84,6 +84,12 @@ for e in (0, 0.5, 0.9):
 The close pass gets faster as eccentricity grows. A simulation at fixed step size may need refinement near this part of the orbit.
 :::
 
+::: widget name=kepler-sectors
+Set $a=\gamma=1$. First try a circle and a duration $T/8$. Both sectors span $45^\circ$. Raise $e$ to $0.6$ without changing the clock. Predict which angle grows. Can you recover either area without computing its angle?
+
+The total area is $\pi b$ with $b=\sqrt{1-e^2}$. Equal times sweep the same fraction of this area, here $\pi(0.8)/8=\pi/10$ per sector. A point on the ellipse relative to the focus has coordinates $(\cos u-e,b\sin u)$, where $u$ is called the **eccentric anomaly**. Its area increment is $(x\,\dd y-y\,\dd x)/2=b(1-e\cos u)\,\dd u/2$. Integration from the closest point gives $b(u-e\sin u)/2$. To advance a fraction $f$ of a period we therefore solve $u-e\sin u=2\pi f$. Its derivative is at least $1-e>0$, so bisection works. Starting at the farthest point instead adds $\pi$ to the starting parameter and changes the minus sign to a plus for the increment. The displayed angles are measured at the focus from each starting radius.
+:::
+
 ## Exercises {#exercises}
 
 :::: exercise Recover the ellipse {#ex-4-1} ★

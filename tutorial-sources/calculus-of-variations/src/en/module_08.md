@@ -129,6 +129,18 @@ Module 7 obtained $6.5484587$ with two sine modes. That is a tighter upper estim
 
 The small residual tests the algebraic eigenpair. The refinement study tests the approximation space. The upper-bound proof assumes exact arithmetic and exact integrals. The printed rounded values are estimates, with no interval arithmetic to certify their last digits. For a report, compare the best bounds from both trial families, then repeat with $\rho=1+x/2$ and explain the direction of the change using the quotient.
 
+## Can we prove which way the peak moves? {#peak}
+
+The nodal experiment suggests a claim about the **continuous** first mode. For $\beta>0$ it has a unique peak to the right of the midpoint, after choosing its sign. Here is an independent check that uses no mesh.
+
+Replace a minimiser by its absolute value. It remains absolutely continuous with the same mass and no greater slope energy, so it also minimises the quotient. By Module 7 this nonnegative minimiser $u$ is a classical solution. An interior zero would be a local minimum with $u'=0$. Uniqueness for the linear initial value problem would then force $u$ to vanish identically. Thus $u>0$ inside, and $u''=-\lambda_1\rho u<0$ gives a unique maximum.
+
+Reflect the mode by setting $v(x)=u(1-x)$ and differentiate $W=v'u-vu'$. For $0<x<1/2$,
+$$
+W'=-\lambda_1[\rho(1-x)-\rho(x)]uv<0 .
+$$
+Both functions vanish at zero, giving $W(0)=0$. At the midpoint, $W(1/2)=-2u(1/2)u'(1/2)<0$. Consequently $u'(1/2)>0$. The mode is still rising at the midpoint, so its maximum must occur farther right. The proof establishes the direction of the shift but gives no decimal estimate of its size.
+
 ## Exercises {#exercises}
 
 :::: exercise A single free node {#ex-8-1} ★

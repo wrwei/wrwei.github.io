@@ -24,7 +24,7 @@ I_C=\sum_i m_i\norm{\boldsymbol\rho_i}^2 .
 $$
 The **moment of inertia** $I_C$ refers to the normal axis through the centre. Its units are mass times length squared. Moving mass outwards while keeping the axis fixed increases the cost in energy of attaining a given angular speed.
 
-The normal component of angular momentum about the centre is $\sum_i m_i(\boldsymbol\rho_i\times\dot{\boldsymbol\rho}_i)\cdot\mathbf e_z=I_C\omega$. On differentiation, the acceleration of the centre contributes a term proportional to $\sum_i m_i\boldsymbol\rho_i$, which vanishes. If internal forces have zero total torque, the planar equations are
+The normal component of angular momentum about the centre is $\sum_i m_i(\boldsymbol\rho_i\times\dot{\boldsymbol\rho}_i)\cdot\mathbf e_z=I_C\omega$. On differentiation, the acceleration of the centre contributes a term proportional to $\sum_i m_i\boldsymbol\rho_i$, which vanishes. If both the resultant of internal forces and their total torque vanish, the planar equations are
 $$
 M\dot{\mathbf V}=\mathbf F_{\rm ext},\qquad
 I_C\dot\omega=\tau_{C,z}^{\rm ext}.
@@ -103,6 +103,16 @@ for kappa in (0.4, 0.5, 1.0):
 1.0 0.2887 ---
 ```
 The hoop requires more friction than is available, so its entry is left blank. With enough friction the disk beats the hoop by having the smaller $\kappa$.
+:::
+
+::: widget name=rolling-limit
+At $30^\circ$ and $\mu_s=0.25$, which can roll from rest, the disk or the hoop? Try raising $\mu_s$ and see when the acceleration stops changing. Then lower it to zero. Is more slipping always accompanied by more energy loss?
+
+The disk needs $\mu_s\ge\tan(30^\circ)/3\approx0.19245$. The hoop needs $\mu_s\ge\tan(30^\circ)/2\approx0.28868$. For a failed static test we now **choose** a kinetic friction model $\mu_k=0.8\mu_s$ and assume downhill slip. Let $A=a/g$ and $B=R\dot\omega/g$. With uphill friction $f=\mu_k Mg\cos\alpha$, the two force and torque equations give
+$$
+A=\sin\alpha-\mu_k\cos\alpha,\qquad B=\mu_k\cos\alpha/\kappa .
+$$
+The failed test implies $A>B$, so the slip speed $(A-B)gt$ is indeed positive for $t>0$. In time $t$ the centre travels $Agt^2/2$, while the surfaces slide past each other by $(A-B)gt^2/2$. Friction dissipates $f$ times this second distance. With $\mu_s=0$ the sliding distance is greatest but the force is zero. In pure rolling it is the sliding distance that vanishes.
 :::
 
 ## Exercises {#exercises}

@@ -87,6 +87,16 @@ for shear in (0, 5, 20):
 The observed peak is a lower bound on the continuous maximum for this particular start. Finding the worst initial direction at fixed time requires the largest singular value of $e^{At}$.
 :::
 
+::: widget name=shear-gain
+Replace $20$ by $b\ge0$ and take a unit start $x_0=(\cos\theta,\sin\theta)^\top$. Predict the gain $\norm{x(t)}_2$ at $\theta=0^\circ$ and $90^\circ$. Now try to reach the green curve at $t=1$ with $b=8$. That curve maximises over the initial direction separately at each time.
+
+Write $e^{At}=e^{-t}S$ with $S=\begin{pmatrix}1&bt\\0&1\end{pmatrix}$. The first direction gives $e^{-t}$, the second $e^{-t}\sqrt{1+b^2t^2}$. To get the green curve, $S^\top S$ has trace $2+b^2t^2$ and determinant one. Taking the square root of its larger eigenvalue gives
+$$
+\max_{\norm{x_0}_2=1}\norm{x(t)}_2=e^{-t}\frac{\sqrt{4+b^2t^2}+bt}{2}.
+$$
+Its logarithmic derivative is $-1+b/\sqrt{4+b^2t^2}$. Thus $b\le2$ rules out amplification. For $b>2$ the peak occurs at $t=\sqrt{1-4/b^2}$ although both eigenvalues of $A$ remain $-1$.
+:::
+
 ## Exercises {#exercises}
 
 :::: exercise A damped oscillator {#ex-4-1} ★
@@ -114,7 +124,7 @@ same(limit(xt,t,oo),b)
 ::::
 
 :::: exercise From flow to sampled map {#ex-4-3} ★★★
-Let $A$ have eigenvalues $\pm ib$ with $b>0$. At which positive sampling intervals $h$ is every state fixed by $e^{Ah}$? What happens at half the smallest such interval?
+Let the real $2\times2$ matrix $A$ have eigenvalues $\pm ib$ with $b>0$. At which positive sampling intervals $h$ is every state fixed by $e^{Ah}$? What happens at half the smallest such interval?
 ::: solution nocheck
 By the trigonometric formula $e^{Ah}=I\cos(bh)+(A/b)\sin(bh)$. For a nonzero real vector the two directions are independent, so returning requires $\cos(bh)=1$ and $\sin(bh)=0$. This occurs for positive integer multiples of $2\pi/b$. At $h=\pi/b$ the map is $-I$, giving every nonzero vector least period two.
 :::
@@ -123,11 +133,11 @@ By the trigonometric formula $e^{Ah}=I\cos(bh)+(A/b)\sin(bh)$. For a nonzero rea
 ## Check yourself {#quiz}
 
 ```quiz
-? What does a negative determinant imply for a real planar linear flow?
+? What does $\det A<0$ imply for the planar system $\dot x=Ax$ with real $A$?
 - [ ] A centre
 - [x] A saddle
 - [ ] A stable spiral
-> The two eigenvalues are real with opposite signs.
+> The eigenvalues of $A$ are real with opposite signs. The time map $e^{At}$ itself has positive determinant since it varies continuously from the identity and stays invertible.
 
 ? Which term can appear for a repeated eigenvalue with one eigenline?
 - [x] $te^{\lambda t}$

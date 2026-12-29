@@ -42,7 +42,7 @@ This corrected family stays feasible for both signs of small $t$. Differentiatin
 $$
 \lambda=\frac{\delta J[u;\zeta]}{\delta G[u;\zeta]}.
 $$
-The ratio depends on the fixed correcting direction and is independent of $\eta$. The asserted identity follows.
+This fixed choice works for every $\eta$. In fact the multiplier is unique. Testing the identity with any other correcting direction $\xi$ gives the same ratio $\delta J[u;\xi]/\delta G[u;\xi]=\lambda$ whenever its denominator is nonzero.
 :::
 
 Thus the augmented functional $J-\lambda(G-A)$ is stationary under arbitrary zero-endpoint variations. For integral constraints the Euler–Lagrange equation applies to its integrand, and the original constraint supplies one additional equation for the unknown constant.

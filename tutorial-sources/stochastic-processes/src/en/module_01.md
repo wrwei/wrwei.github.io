@@ -109,6 +109,29 @@ for step in range(1, 7):
 The columns are time, probability of being full now, and probability of having filled at least once. At time three the gap is the probability of the path $0121$. Do not renormalise the surviving row. Its shrinking total carries the information we need.
 :::
 
+## Run the chain with a known destination {#bridge}
+
+::: widget name=buffer-bridge
+Keep the empty start and set $n=3$. Change the last reading from 2 to 1. Why do the conditional and unconditional bars coincide now? Then set $n=1$ and ask for a full buffer.
+:::
+
+Every row of $P$ puts mass $1/2$ on one. If that last observation is one, each earlier state receives the same weight, so nothing changes after normalising. A full buffer after just one step from zero is impossible. There we have no conditional distribution to plot.
+
+There is also a way to **generate** paths with a prescribed destination $j$ at time $n$. Define $h_s(i)=(P^{n-s})_{ij}$, the remaining chance of success from $i$ at time $s$. With $h_s(i)>0$ and $s<n$, the next-step law on the conditioned path is
+
+$$
+P(X_{s+1}=k\mid X_s=i,X_n=j)=P_{ik}\frac{h_{s+1}(k)}{h_s(i)}.
+$$
+
+Multiply the chance of the step by the chance of finishing from its destination, then divide by the current success probability. Chapman–Kolmogorov makes each new row sum to one. The same calculation holds given the entire history to date, provided the conditioning event has positive probability. In a product along a successful path, the consecutive $h$ factors cancel, leaving exactly its old probability divided by $h_0(i_0)$ for a fixed start.
+
+From an empty start heading for state two at time three, the chance of moving to one immediately becomes $(1/2)(1/4)/(3/16)=2/3$. At time two, if the state is one, the final step goes to two with certainty. Conditioning preserves the Markov property here, while changing its time dependence.
+```check
+P_=Matrix([[2,2,0],[1,2,1],[0,2,2]])/4
+same((P_**2)[1,2],Rational(1,4))
+same(P_[0,1]*(P_**2)[1,2]/(P_**3)[0,2],Rational(2,3))
+```
+
 ## Does the busy light retain enough information? {#state}
 
 Replace the numerical reading by a light $Y_n=\mathbf 1\{X_n>0\}$. Start from an empty buffer. Compare two histories with the light on at time two.

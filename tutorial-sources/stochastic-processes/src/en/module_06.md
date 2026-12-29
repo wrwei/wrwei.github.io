@@ -16,10 +16,10 @@ A fair random walk starts at zero. You may choose after each step whether to sto
 
 A **filtration** $\mathcal F_0\subseteq\mathcal F_1\subseteq\cdots$ records the information available by each time. Formally each $\mathcal F_n$ is a sigma-algebra of events. On a finite tree, knowing this information means knowing the current node. For an integrable $Y$, the conditional expectation $E[Y\mid\mathcal F_n]$ averages the values of $Y$ over the possible continuations from each node with their conditional probabilities. A process $M_n$ is **adapted** when its value is known from $\mathcal F_n$ at each time.
 
-An adapted process with $E[\lvert M_n\rvert]<\infty$ for every $n$ is a **martingale** if
+An adapted process with $E[\lvert M_n\rvert]<\infty$ for every $n$ is a **martingale** if for each $n$ the following equality holds almost surely.
 
 $$
-E[M_{n+1}\mid\mathcal F_n]=M_n\quad\text{almost surely}.
+E[M_{n+1}\mid\mathcal F_n]=M_n.
 $$
 
 Repeated conditioning gives $E[M_m\mid\mathcal F_n]=M_n$ for $m\ge n$ by the tower property. In particular expectations are constant. The converse fails. If $Z$ is a fair sign revealed at time zero, then $M_n=(-1)^n Z$ has constant expectation zero. Its next value is already known to be the negative of the current one.
@@ -117,6 +117,23 @@ for n in range(1, 101):
 ```
 The probability rises with the deadline. The threshold may be overshot, and the surviving paths still carry positive likelihood ratios. Each effect can make the bound strict. Try changing the threshold and its matching assertion together.
 :::
+
+## What does checking more often buy? {#tradeoff}
+
+::: widget name=sequential-alarm
+Set $a=20$ and move from eight observations to nine. Why can a single check become less likely to signal while the chance of having signalled never falls? Compare both curves with the chance of detecting a sustained change to $p_1=3/4$.
+:::
+
+After eight marks, only eight ones cross. After nine, even eight ones and one zero give $3^8/2^9<20$. Thus a check only at time nine requires nine ones. Under the baseline its probability is $1/512$. A running alarm has already caught every path starting with eight ones, including the paths whose ninth mark is zero. Its probability by time nine remains $1/256$.
+```check
+holds(3**8<20*2**9)
+holds(3**9>=20*2**9)
+same(Rational(1,2)**9,Rational(1,512))
+```
+
+To compute detection under the alternative, keep the same boundary $3^k\ge a2^n$ and change the probabilities assigned to the edges of the tree. Under either model the event of a crossing **by** a deadline grows with that deadline. The single-time events need not be nested.
+
+For an indefinite run started under the alternative, the strong law gives $\log M_n/n\to(3/4)\log 3-\log 2>0$ almost surely, since $3^3>2^4$. Therefore every fixed threshold is eventually crossed with probability one. This argument assumes the marks have the new rate **from the first observation**. A change after a long baseline period is a different detection problem because earlier evidence may have driven the ratio far below one.
 
 ## Exercises {#exercises}
 

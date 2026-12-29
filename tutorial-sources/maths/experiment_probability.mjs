@@ -30,6 +30,14 @@ export function checkProbability(load, lang) {
   panels(load, lang)
   decay(load, lang)
   modeGrid(load, lang)
+  bufferBridge(load, lang)
+  exitRace(load, lang)
+  cycle(load, lang)
+  windowCount(load, lang)
+  repair(load, lang)
+  sequential(load, lang)
+  bridgeCross(load, lang)
+  queueDesign(load, lang)
 }
 
 function alarms(load, lang) {
@@ -561,5 +569,201 @@ function modeGrid(load,lang) {
       near(gain,Math.abs(discrete),5.01e-6*Math.abs(discrete))
       near(exact,trueValue,5.01e-6*trueValue)
       if(r<=.5) assert.ok(Math.abs(factor)<=1)
+    }
+}
+
+function bufferBridge(load,lang) {
+  const bridge=load('stochastic-processes','buffer-bridge',lang)
+  for(let initial=0;initial<=2;initial++) for(let time=1;time<=9;time++) {
+    const mass=[[0,0,0],[0,0,0],[0,0,0]]
+    function visit(x,n,weight) {
+      const moves=x===0?[2,2,0]:x===1?[1,2,1]:[0,2,2]
+      moves.forEach((v,y)=>{
+        if(v===0)return
+        if(n===1)mass[y][x]+=weight*v
+        else visit(y,n-1,weight*v)
+      })
+    }
+    visit(initial,time,1)
+    for(let end=0;end<=2;end++) {
+      const [prob,...law]=bridge({initial,time,end})
+      const total=mass[end].reduce((a,b)=>a+b)
+      near(prob,total/4**time,5.01e-7)
+      for(let i=0;i<3;i++) {
+        if(total)near(law[i],mass[end][i]/total,5.01e-7)
+        else assert.equal(law[i],'—')
+      }
+    }
+  }
+}
+
+function exitRace(load,lang) {
+  const race=load('stochastic-processes','exit-race',lang)
+  for(const wall of ['10','20','30']) for(let bias=1;bias<=19;bias++) {
+    const L=+wall,p=bias/20,q=1-p
+    // Tridiagonal elimination for the first-step systems, one right-hand side at a time.
+    function solve(left,right,charge) {
+      const coeff=[0],offset=[left],values=[]
+      for(let i=1;i<L;i++) {
+        const pivot=1-q*coeff[i-1]
+        coeff[i]=p/pivot
+        offset[i]=(charge+q*offset[i-1])/pivot
+      }
+      values[L]=right
+      for(let i=L-1;i>=0;i--)values[i]=offset[i]+coeff[i]*values[i+1]
+      return values
+    }
+    const up=solve(0,1,0),down=solve(1,0,0),steps=solve(0,0,1)
+    for(let position=0;position<=10;position++) {
+      const [i,u,d,s]=race({wall,position,bias}),state=L*position/10
+      near(i,state,0)
+      for(const [v,a] of [[u,up[state]],[d,down[state]]])near(v,a,+v>0&&+v<1e-5?5.01e-7*a:5.01e-8)
+      near(s,steps[state],5.01e-7)
+    }
+  }
+}
+
+function cycle(load,lang) {
+  const compare=load('stochastic-processes','cycle-average',lang)
+  for(let pause=0;pause<=20;pause++) {
+    const p=pause/20,q=1-p
+    const sum=[0,0,0]
+    const tv=a=>Math.max(...a.map(x=>Math.abs(x-1/3)))
+    let overlap
+    for(let n=0;n<=36;n++) {
+      const [fixed,mean,alpha,bound]=compare({pause,n})
+      // Number of advances is binomial. Reduce the count modulo three.
+      let coefficient=1
+      const law=[0,0,0]
+      for(let j=0;j<=n;j++) {
+        law[j%3]+=coefficient*q**j*p**(n-j)
+        coefficient*=(n-j)/(j+1)
+      }
+      law.forEach((v,i)=>sum[i]+=v)
+      near(fixed,tv(law),5.01e-7)
+      near(mean,tv(sum.map(v=>v/(n+1))),5.01e-7)
+      if(n===2)overlap=3*Math.min(...law)
+      if(n>=2)near(alpha,overlap,5.01e-6)
+      const upper=(2/3)*(1-(overlap??0))**Math.floor(n/2)
+      near(bound,upper,5.01e-7)
+      assert.ok(tv(law)<=upper+1e-13)
+    }
+  }
+}
+
+function windowCount(load,lang) {
+  const count=load('stochastic-processes','arrival-window',lang)
+  const fact=n=>n<2?1:n*fact(n-1)
+  for(let total=0;total<=10;total++) for(let minute=0;minute<=10;minute++)
+    for(let threshold=0;threshold<=10;threshold++) {
+      const [f,F,avg,cov]=count({total,minute,threshold})
+      const poisson=(t,n)=>Math.exp(-t)*t**n/fact(n)
+      const prob=k=>poisson(minute,k)*poisson(10-minute,total-k)/poisson(10,total)
+      let accum=0,m=0,mix=0
+      for(let k=0;k<=total;k++) {
+        const z=prob(k)
+        if(k<=threshold)accum+=z
+        m+=z*k
+        mix+=z*k*(total-k)
+      }
+      near(f,threshold>total?0:prob(threshold),5.01e-8)
+      near(F,accum,5.01e-8)
+      near(avg,m,1e-12)
+      near(cov,mix-m*(total-m),1e-12)
+    }
+}
+
+function repair(load,lang) {
+  const uniform=load('stochastic-processes','repair-bounds',lang)
+  for(let c=3;c<=8;c++) for(let tick=0;tick<=8;tick++) for(let cut=0;cut<=24;cut++) {
+    const [a,b,p,missing]=uniform({c,tick,cut})
+    const lambda=tick*c/4
+    let lower=0,tail=0,fact=1
+    for(let j=0;j<=122;j++) {
+      if(j)fact*=j
+      const prob=lambda**j*Math.exp(-lambda)/fact
+      if(j>cut)tail+=prob
+      else lower+=prob*(1-(1-4/c)**j)/4
+    }
+    const exact=(1-Math.exp(-tick))/4
+    near(a,lower,5.01e-10)
+    near(b,lower+tail,5.01e-10)
+    near(p,exact,5.01e-10)
+    near(missing,tail,tail*5.01e-6)
+    assert.ok(+a<=+p&&+p<=+b)
+  }
+}
+
+function sequential(load,lang) {
+  const test=load('stochastic-processes','sequential-alarm',lang)
+  const binom=(n,k)=>{
+    if(k<0||k>n)return 0
+    let value=1
+    for(let i=1;i<=k;i++)value=value*(n-i+1)/i
+    return value
+  }
+  for(let a=2;a<=50;a+=2) {
+    const crossings=[]
+    let baseline=0,detection=0
+    for(let n=0;n<=30;n++) {
+      const [ever,once,bound,power]=test({a,n})
+      let last=0
+      for(let k=0;k<=n;k++) {
+        if(3n**BigInt(k)<BigInt(a)*2n**BigInt(n))continue
+        // Count all prefixes ending at k, removing extensions of earlier first crossings.
+        let count=binom(n,k)
+        last+=count/2**n
+        for(const [j,x,c] of crossings)count-=c*binom(n-j,k-x)
+        assert.ok(count>=0)
+        if(count>0) {
+          crossings.push([n,k,count])
+          baseline+=count/2**n
+          detection+=count*3**k/4**n
+        }
+      }
+      near(ever,baseline,5.01e-8)
+      near(once,last,5.01e-8)
+      near(bound,1/a,5.01e-8)
+      near(power,detection,5.01e-8)
+      assert.ok(last<=baseline&&baseline<=1/a)
+    }
+  }
+}
+
+function bridgeCross(load,lang) {
+  const path=load('stochastic-processes','bridge-crossing',lang)
+  for(let middle=-2;middle<=6;middle++) for(let last=-2;last<=6;last++)
+    for(let spacing=1;spacing<=4;spacing++) {
+      const [p,q,all,none]=path({middle,last,spacing})
+      const x=middle/4,y=last/4
+      const weight=d=>Math.exp(-2*d*d/spacing)
+      const hit=(a,b)=>Math.max(a,b)>=1?1:weight(2-b-a)/weight(b-a)
+      const u=hit(0,x),v=hit(x,y)
+      near(p,u,5.01e-8)
+      near(q,v,5.01e-8)
+      near(all,u+v-u*v,5.01e-8)
+      near(none,1-(u+v-u*v),5.01e-8)
+    }
+}
+
+function queueDesign(load,lang) {
+  const test=load('stochastic-processes','queue-design',lang)
+  for(let rate=400;rate<=420;rate++) for(let speed=6;speed<=7;speed++)
+    for(let seconds=45;seconds<=60;seconds+=5) for(let capacity=1;capacity<=15;capacity++) {
+      const [B,L,T,ok]=test({rate,speed,capacity,seconds})
+      const rho=rate/(100*speed),m=speed*seconds/60
+      const block=(1-1/rho)/(1-rho**(-capacity-1))
+      const idle=(1-rho)/(1-rho**(capacity+1))
+      // Sum by potential completions in the time window, not by number waiting.
+      let sum=0,fact=1
+      for(let j=0;j<capacity;j++) {
+        if(j)fact*=j
+        const atLeastJ=(rho**j-rho**capacity)/(1-rho**capacity)
+        sum+=Math.exp(-m)*m**j/fact*atLeastJ
+      }
+      near(B,100*block,5.01e-5)
+      near(L,100*sum,5.01e-5)
+      near(T,speed*(1-idle))
+      assert.equal(ok,(block<=.01&&sum<=.1)?(lang==='en'?'Yes':'是'):(lang==='en'?'No':'否'))
     }
 }

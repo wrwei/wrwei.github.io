@@ -22,7 +22,7 @@ J[u+t\eta]=J[u]+t\,\delta J[u;\eta]+\tfrac12 t^2Q_u[\eta]+o(t^2).
 $$
 At a local minimum $\delta J=0$ and $Q_u[\eta]\ge0$ for every such direction. A single negative value excludes a minimum. A zero value can hide terms of higher order. For example $J_\pm[u]=\pm\int_0^1u^4\,\dd x$ both have zero first and second variations at the zero curve, yet one has a strict minimum there and the other a strict maximum.
 
-For nonlinear equality constraints the straight line may leave the feasible set. Along a twice differentiable feasible path the second derivative at a regular constrained extremal is the second variation of $J-\lambda G$ on its tangent direction. Indeed the multiplier term is constant along the path, and the contribution of the path's second derivative vanishes by stationarity of the augmented functional.
+For nonlinear equality constraints the straight line may leave the feasible set. Assume both the objective and constraint functionals are twice continuously differentiable in the chosen function norm. Along a twice differentiable feasible path the second derivative at a regular constrained extremal is the second variation of $J-\lambda G$ on its tangent direction. Indeed the multiplier term is constant along the path, and the contribution of the path's second derivative vanishes by stationarity of the augmented functional.
 
 ## A local necessary condition {#legendre}
 
@@ -88,6 +88,16 @@ for c in (0.5, 1, 2, 5):
 5 -1.00000 -0.25000
 ```
 When $c=5$ both tested directions reduce the energy, yet the third mode increases it. Finding a decreasing direction rules out minimality, while a finite collection of increasing directions cannot prove it.
+:::
+
+::: widget name=mode-variation
+Add $\sigma\int_0^1u^4\,\dd x$ to $J_\lambda$ and inspect the line $u=t\sin(k\pi x)$. At $\lambda=\pi^2$ and $k=1$, switch the quartic sign without changing the quadratic approximation. What does the approximation miss? Now try $\lambda=4\pi^2$ and $\sigma=1$. Compare $k=2$ with $k=1$ before classifying the zero curve.
+
+Since $\sin^4 z=(3-4\cos(2z)+\cos(4z))/8$, the full change along this line is
+$$
+\Delta J=\frac{k^2\pi^2-\lambda}{4}t^2+\frac{3\sigma}{8}t^4 .
+$$
+The second variation is twice the coefficient of $t^2$. At the first threshold the fourth-order term decides whether that line rises, falls or stays flat. At the second threshold the positive quartic term raises the energy on the second mode, yet the first mode has a negative quadratic coefficient. Hence zero is a saddle even though its restriction to the second mode has a strict minimum.
 :::
 
 ## Exercises {#exercises}

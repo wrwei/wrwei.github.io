@@ -61,7 +61,7 @@ $$
 L=\tfrac12mR^2(\dot\theta^2+\Omega^2\sin^2\theta)+mgR\cos\theta,\qquad
 \ddot\theta=\sin\theta(\Omega^2\cos\theta-g/R).
 $$
-The bottom is linearly oscillatory for $\Omega^2<g/R$ and unstable for $\Omega^2>g/R$. In the latter case two further equilibria appear with $\cos\theta_*=g/(R\Omega^2)$. Differentiating the right side at either gives $-\Omega^2\sin^2\theta_*<0$, so both have oscillatory linearisation.
+The bottom is linearly oscillatory for $\Omega^2<g/R$ and unstable for $\Omega^2>g/R$. To see the instability directly, fix a small $\delta>0$ with $\Omega^2\cos\delta>g/R$. Release the bead from any $0<\theta_0<\delta$. Until $\theta$ reaches $\delta$ the acceleration is at least $\sin\theta_0(\Omega^2\cos\delta-g/R)>0$ if $\delta<\pi/2$. So it exits that neighbourhood in finite time, however close to the bottom it starts. Here two further equilibria appear with $\cos\theta_*=g/(R\Omega^2)$. Differentiating the right side at either gives $-\Omega^2\sin^2\theta_*<0$, so both have oscillatory linearisation.
 
 Multiplying the equation by $mR^2\dot\theta$ and integrating gives the constant
 $$

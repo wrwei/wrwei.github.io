@@ -66,7 +66,7 @@ $$
 s_Z^2=\frac{1}{k-1}\sum_{i=1}^k(Z_i-\overline Z)^2,\qquad
 \widehat{\operatorname{SE}}=\frac{s_Z}{\sqrt k}.
 $$
-For paired sampling the independent units are the pair averages. Treating the two members within each pair as independent gives the wrong variance. With positive finite variance and large $k$, the central limit theorem and consistency of $s_Z$ motivate an approximate $95\%$ interval $\overline Z\pm1.96\,\widehat{\operatorname{SE}}$. Its coverage is a repeated-experiment property and can be poor for small samples or highly skewed outputs.
+For paired sampling the independent units are the pair averages. Treating the two members within each pair as independent drops the covariance term, which is nonzero in our quadratic example. With positive finite variance and large $k$, the central limit theorem and consistency of $s_Z$ motivate an approximate $95\%$ interval $\overline Z\pm1.96\,\widehat{\operatorname{SE}}$. Its coverage is a repeated-experiment property and can be poor for small samples or highly skewed outputs.
 
 ::: compute Equal function budgets
 Use $4096$ evaluations of $g$ for each method. Print the number of independent units, estimate, estimated standard error and theoretical standard error.

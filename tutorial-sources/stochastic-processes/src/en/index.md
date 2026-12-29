@@ -9,7 +9,7 @@ A buffer is empty now. It might fill at least once during the next minute, or it
 
 Begin with [conditional probability and expectations](../probability-statistics/index.html), [matrix multiplication](../linear-algebra/index.html) and basic [calculus](../calculus/index.html). Module 3 uses the strong law of large numbers. For the integration results used in the proofs, see [Measure Theory](../measure-theory/index.html). We state the existence of Brownian motion as a starting point and prove the passage formulas used in the examples.
 
-Each lesson includes a calculation to reproduce, three solved exercises and a self-check. The [Python examples](stochastic-processes-code.zip) use only the standard library. Extract the archive and run `python module_01.py` to compare the probability of filling by a deadline with the probability of being full at that deadline.
+Each lesson includes an interactive experiment, a calculation to reproduce, three solved exercises and a self-check. Try [a threshold alarm](module_06_EN.html#tradeoff) or [a hidden crossing](module_07_EN.html#intervals). The [Python examples](stochastic-processes-code.zip) use only the standard library. Extract the archive and run `python module_01.py` to compare the probability of filling by a deadline with the probability of being full at that deadline.
 
 <!-- modules -->
 

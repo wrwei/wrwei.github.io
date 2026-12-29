@@ -110,6 +110,30 @@ $$
 
 For a fair walk the mean time to either boundary solves $e_i=1+(e_{i-1}+e_{i+1})/2$ with zero boundary values. The second difference is $-2$, so a quadratic works. Substituting verifies $e_i=i(L-i)$. The first-step uniqueness argument identifies the answer.
 
+### The price of a bias {#drift}
+
+How does the mean exit time change when one direction is favoured? Let $p\ne q$. The quantity $L u_i$ is the expected final position. Define $v_i=L u_i-i$, the expected net displacement. At the two walls $v_i=0$. In the interior, using the recurrence for $u_i$ gives
+
+$$
+p v_{i+1}+q v_{i-1}
+= L u_i-p(i+1)-q(i-1)=v_i-(p-q).
+$$
+
+Divide by $p-q$. The resulting equation has the unit time charge and zero boundary values of the mean exit time problem, so uniqueness gives $e_i=(L u_i-i)/(p-q)$. The numerator and denominator can both be negative. For the fair walk this expression is $0/0$ and we use the earlier quadratic.
+
+::: widget name=exit-race
+Start at 4 with $L=10$. Sweep $p$ from 0.35 to 0.65. Does increasing the chance of an upper exit always shorten the wait? Then set $p=1/2$ and double the interval length with the starting fraction held fixed.
+:::
+
+At $p=0.4$ the walk usually exits through the nearby lower wall. Raising $p$ to $0.5$ lengthens the average wait. At $p=0.65$ the drift towards the upper wall is strong enough to make the mean shorter again. In the fair case, doubling both $L$ and $i$ multiplies $i(L-i)$ by four while leaving $i/L$ unchanged.
+```check
+for p_ in [Rational(2,5),Rational(13,20)]:
+    r_=(1-p_)/p_
+    e_=(10*(1-r_**4)/(1-r_**10)-4)/(2*p_-1)
+    holds(0<e_)
+    holds(e_<24)
+```
+
 ## A certain return with infinite mean {#recurrence}
 
 A state $i$ is **transient** if $P_i(T_i^+<\infty)<1$ and **recurrent** if the probability is one. A recurrent state is **positive recurrent** when the mean return time is finite and **null recurrent** otherwise.

@@ -24,6 +24,8 @@ $$
 
 This factors into the density of $H$ and the probability of $J=j$. Thus the holding time and destination are independent given the current state. The sequence of states visited at actual jumps is the **embedded jump chain** with transition probabilities $R_{ij}=q_{ij}/q_i$ for $i\ne j$ and no self-loops at states with positive exit rates. Exponential memorylessness also lets us predict from a time between jumps without knowing the age of the current visit.
 
+Could infinitely many jumps use up only a finite time? On a finite state space take $c>0$ no smaller than any exit rate. At each jump generate a fresh unit-rate exponential $E$ and use $E/q_i$ as the next holding time in state $i$ with $q_i>0$. This is at least $E/c$. The sum of the independent lower bounds diverges almost surely by the strong law. An absorbing state ends the sequence earlier. We can therefore speak of the state at every finite time.
+
 ## Read a rate matrix in units of time {#generator}
 
 The **generator** $Q$ has off-diagonal entries $q_{ij}$ and diagonal entries $q_{ii}=-q_i$. Rows sum to zero. Its units are inverse time. Write $P(t)_{ij}=P_i(X_t=j)$ for the transition probabilities over a duration $t$. Here $P(0)=I$ and the Markov property gives $P(s+t)=P(s)P(t)$.
@@ -34,7 +36,7 @@ $$
 P(h)=I+hQ+O(h^2),\qquad Q=\lim_{h\downarrow0}\frac{P(h)-I}{h}.
 $$
 
-Insert the expansion into $P(t+h)=P(t)P(h)$ and into $P(h)P(t)$. The finite-dimensional differential equations are
+Insert the expansion into $P(t+h)=P(t)P(h)$ and into $P(h)P(t)$. This gives the right derivative. At $t>0$, $P(t)-P(t-h)=P(t-h)(P(h)-I)$ first gives left continuity as $h\downarrow0$, since the stochastic matrices are bounded. Divide the same identity by $h$ to get the matching left derivative. The finite-dimensional equations are
 
 $$
 P'(t)=P(t)Q=QP(t),\qquad P(t)=e^{tQ}=\sum_{k=0}^\infty\frac{t^k Q^k}{k!}.
@@ -96,6 +98,21 @@ print(f"{(1-exp(-2))/4:.8f}")
 ```
 The last line is the analytic value. The bounds concern truncation in exact arithmetic. Rounding to eight places and floating-point cancellation in `1 - mass` require separate care for certified numerical enclosures. For very large means the first weight may underflow, so use shorter time intervals or a method centred near the Poisson mode.
 :::
+
+### What happens if we speed up the auxiliary clock? {#tail}
+
+::: widget name=repair-bounds
+Keep $t=1/2$ hour and $M=6$. Compare rates $c=3,4,8$. Does the actual repair probability move? Increase the cutoff and observe how much mass is still omitted.
+:::
+
+Write $v_n$ for the chance of repair after exactly $n$ ticks, starting in working order. The repair column of $K$ gives $v_{n+1}=(1-v_n)/c+(1-3/c)v_n$. Thus $v_{n+1}-1/4=(1-4/c)(v_n-1/4)$. When $c=4$ a single tick makes both initial states indistinguishable in distribution. However, the probability of **no** tick up to time $t$ is $e^{-4t}$. Hence $r(t)=(1-e^{-4t})/4$ as before.
+
+A faster clock inserts more fictitious self-loops and places more of the Poisson mass beyond a fixed cutoff. To see the latter, couple the two clocks by adding independent ticks to the slower one. This cannot decrease its count. The graph shows terms through 36 and estimates the omitted tail by summing through 140. For the largest displayed mean, 16, the next-term ratios after 140 are at most $16/141$, so a geometric tail bound makes the remaining error less than $10^{-75}$. The displayed endpoints are rounded approximations.
+```check
+c_,v_=symbols("c_ v_")
+same((1-v_)/c_+(1-3/c_)*v_-Rational(1,4),(1-4/c_)*(v_-Rational(1,4)))
+holds(exp(-16)*16**141/factorial(141)/(1-Rational(16,141))<Rational(1,10**75))
+```
 
 ## Whose stationary distribution? {#observation}
 

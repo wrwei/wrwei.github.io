@@ -39,7 +39,7 @@ $$
 \frac{\dd}{\dd t}(m\mathbf v)=m\mathbf a
 =\sum_j\mathbf F_j(\mathbf r,\mathbf v,t).
 $$
-This is a model assumption about the physical system. The conclusions we derive will depend on which force laws and approximations enter it. To determine a trajectory we prescribe the initial position and velocity. For forces continuous in time and locally Lipschitz in position and velocity, the associated first-order system has a unique local solution.
+This is a model assumption about the physical system. The conclusions we derive will depend on which force laws and approximations enter it. To determine a trajectory we prescribe the initial position and velocity. For forces continuous in time and locally Lipschitz in position and velocity with a common Lipschitz bound in a neighbourhood of the initial time, the associated first-order system has a unique local solution.
 
 For the circular example, the required total radial force is $mv^2/R$ towards the centre. A tension, a gravitational force or several forces together can provide it. Adding another inward force just because the path is circular would count the same requirement twice. Newton's third law pairs interaction forces on different bodies, which is why the reaction to a force on the selected particle belongs in the other body's balance.
 

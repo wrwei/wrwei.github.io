@@ -62,11 +62,25 @@ same(integrate((1-t/10)**5,(t,0,10)),Rational(5,3))
 ```
 :::
 
-::: widget name=distributions
-Choose the binomial law with 40% success. At threshold two compare the point mass with the cumulative probability. Change the threshold to zero to check the chance of a silent first window.
+::: widget name=arrival-window
+Choose a total of five and a first window of four minutes. At $k=2$ compare the point probability with the cumulative probability. Change $k$ to zero, then try a value exceeding the total. The dark part of the top bar shows the fraction of time in the first window.
 :::
 
 If the total is fixed at five, a large count in the first window leaves fewer for the remaining six minutes. Conditional counts are dependent despite the independent increments before conditioning.
+
+### How can independent counts become dependent? {#conditional}
+
+Write $A,B$ for the two counts, $N=A+B$ and $p$ for the first window's fraction of the time. Given $N=k$, we have $B=k-A$. Hence $\operatorname{Cov}(A,B\mid N=k)=-kp(1-p)$. When $k>0$ and $0<p<1$ the conditional correlation is exactly $-1$. This does not contradict independent increments. We can see the cancellation explicitly.
+
+$$
+\begin{aligned}
+\operatorname{Cov}(A,B)
+&=E[\operatorname{Cov}(A,B\mid N)]+\operatorname{Cov}(E[A\mid N],E[B\mid N])\\
+&=-p(1-p)E[N]+p(1-p)\operatorname{Var}(N)=0.
+\end{aligned}
+$$
+
+The first identity follows by expanding both covariances and cancelling $E[E[A\mid N]E[B\mid N]]$. For the last step use the equal mean and variance of a Poisson count. Inside each fixed-total group the two counts compete. Across groups with larger totals both conditional means grow together. A random total with variance larger than its mean and the same binomial allocation would instead give positive covariance.
 
 ## A deadline for the third packet {#arrivals}
 

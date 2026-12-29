@@ -61,7 +61,7 @@ $$
 L=\tfrac12mR^2(\dot\theta^2+\Omega^2\sin^2\theta)+mgR\cos\theta,\qquad
 \ddot\theta=\sin\theta(\Omega^2\cos\theta-g/R).
 $$
-当 $\Omega^2<g/R$ 时，最低点附近的线性化运动为振动，而当 $\Omega^2>g/R$ 时，最低点不稳定。在后一情形出现另外两个平衡点，满足 $\cos\theta_*=g/(R\Omega^2)$。在任一点取右侧的导数均得 $-\Omega^2\sin^2\theta_*<0$，所以两者的线性化运动均为振动。
+当 $\Omega^2<g/R$ 时，最低点附近的线性化运动为振动，而当 $\Omega^2>g/R$ 时，最低点不稳定。可直接证明后一种情形的不稳定性。固定足够小的 $0<\delta<\pi/2$ 使 $\Omega^2\cos\delta>g/R$，从任意 $0<\theta_0<\delta$ 处静止释放小珠。在 $\theta$ 达到 $\delta$ 之前，角加速度至少为 $\sin\theta_0(\Omega^2\cos\delta-g/R)>0$。因此不论起点多接近最低点，小珠都会在有限时间内离开这个邻域。此时出现另外两个平衡点，满足 $\cos\theta_*=g/(R\Omega^2)$。在任一点取右侧的导数均得 $-\Omega^2\sin^2\theta_*<0$，所以两者的线性化运动均为振动。
 
 将方程乘以 $mR^2\dot\theta$ 并积分，得到守恒量
 $$

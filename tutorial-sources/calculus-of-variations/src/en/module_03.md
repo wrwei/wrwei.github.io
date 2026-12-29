@@ -77,6 +77,12 @@ for k in (0, 1, 4, 99):
 The spring force magnitude approaches $1/2$ even though displacement tends to zero. A vanishing displacement in the stiff limit can support a finite reaction.
 :::
 
+::: widget name=spring-end
+All trial curves here solve the interior equation and satisfy $u(0)=0$. Can you choose the right endpoint by watching the slope alone? Start with $k=3$ and $z=0.25$. Predict which way to move $z$ to lower the energy. Compare the two values $0.12$ and $0.13$.
+
+Write $u_z(x)=x(1-x)/2+zx$. Changing $z$ uses the direction $\eta(x)=x$, so the derivative of the energy with respect to $z$ is precisely the boundary residual $u_z'(1)+kz=(1+k)z-1/2$. At the initial setting it is $0.5$, so decrease $z$. Integrating this derivative from the optimum $z_*=1/[2(1+k)]$ gives the energy gap $(1+k)(z-z_*)^2/2$. Here $z_*=0.125$ lies between two slider positions. Both neighbouring trials are equally good in energy and have residuals of opposite signs.
+:::
+
 ## A sliding endpoint {#transverse}
 
 Now omit the terminal energy and allow the right endpoint $(b,u(b))$ to slide on a smooth guide $y=g(x)$. Take $b$ in the interior of its allowed range. Consider a smooth family $u_t$ defined on a common neighbourhood of the intervals, with $u_0=u$, $b(0)=b$ and $u_t(b(t))=g(b(t))$. Write $\eta(x)=\partial_t u_t(x)|_{t=0}$ and $\beta=b'(0)$.

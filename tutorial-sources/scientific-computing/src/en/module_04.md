@@ -66,7 +66,7 @@ A useful $M$ makes the eigenvalues of $B$ less spread out at modest setup and ap
 ## Test diagonal scaling {#experiment}
 
 ::: compute A system with unequal variable scales
-Let $T$ be the unscaled tridiagonal matrix of Module 3, $S$ a positive diagonal matrix and $A=STS$. The diagonal preconditioner $M=2S^2$ gives $B=T/2$ exactly. Use a known exact solution, and confirm convergence with a fresh product $b-Ax$ before accepting a recursive residual.
+Let $T$ be the unscaled tridiagonal matrix of Module 3, $S$ a positive diagonal matrix and $A=STS$. The diagonal preconditioner $M=2S^2$ with $L=\sqrt2 S$ gives $B=T/2$ exactly. Use a known exact solution, and confirm convergence with a fresh product $b-Ax$ before accepting a recursive residual.
 ```python
 from math import fsum
 

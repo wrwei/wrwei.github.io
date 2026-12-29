@@ -9,7 +9,7 @@ lead: 跟踪有限缓冲区中的数据包，研究信号越界的概率，再�
 
 开始前请熟悉[条件概率与期望](../probability-statistics/index_ZH.html)、[矩阵乘法](../linear-algebra/index_ZH.html)和基本[微积分](../calculus/index_ZH.html)。模块 3 使用强大数定律。证明中用到的积分结论可参阅[测度论](../measure-theory/index_ZH.html)。我们把布朗运动的存在性作为起点，推导例子中使用的穿越公式。
 
-每课都有可复现的计算、三道带解答的练习和自测题。[Python 示例](stochastic-processes-code.zip) 只用标准库。解压后运行 `python module_01.py`，比较截至某时刻曾经装满的概率与当时处于满状态的概率。
+每课都有交互实验、可复现的计算、三道带解答的练习和自测题。可以试试[阈值报警](module_06_ZH.html#tradeoff)或[读数之间的隐蔽越界](module_07_ZH.html#intervals)。[Python 示例](stochastic-processes-code.zip) 只用标准库。解压后运行 `python module_01.py`，比较截至某时刻曾经装满的概率与当时处于满状态的概率。
 
 <!-- modules -->
 

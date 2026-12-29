@@ -112,6 +112,25 @@ print(round(erfc(1/sqrt(2)), 4))
 The corrected estimator is unbiased under this model by iterated expectation. The sampled alarm is systematically low. Increasing the number of independent runs reduces Monte Carlo noise in both estimators while leaving the grid bias of the first intact. The formula assumes a constant boundary and standard Brownian variance.
 :::
 
+## Read two bridges from three observations {#intervals}
+
+Between observations $x$ and $y$ separated by $h$, look at a fraction $u$ of the way through the interval, with $0\le u\le1$. Let $W$ be the Brownian increment process starting at its left endpoint. Subtract the fraction $u$ of the total increment. The residual $Z=W_{uh}-uW_h$ has covariance $uh-uh=0$ with $W_h$. Joint normality makes them independent. Also
+
+$$
+\operatorname{Var}(Z)=uh+u^2h-2u^2h=hu(1-u).
+$$
+
+The conditional value therefore has mean $(1-u)x+uy$ and standard deviation $\sqrt{hu(1-u)}$. The conditional mean is a straight line even though a sample path can wander far away from it. A pointwise standard deviation is not a simultaneous bound on that path.
+
+::: widget name=bridge-crossing
+Take the readings $0,1/2,0$ with interval length one. Is the chance of at least one crossing the sum of the two interval probabilities? Reduce the spacing, then move the middle reading exactly to the level.
+:::
+
+Each interval has conditional crossing probability $e^{-1}$. The bridge residuals on separate intervals are independent given the readings, so the chance of at least one crossing is $1-(1-e^{-1})^2\approx0.6004$. Summing would count double crossings twice. If the middle reading is one, both closed intervals contain a hit at their shared endpoint. The union then has probability one.
+```check
+rounds(1-(1-exp(-1))**2,"0.6004")
+```
+
 ## Exercises {#exercises}
 
 :::: exercise Overlapping increments {#ex-7-1} ★

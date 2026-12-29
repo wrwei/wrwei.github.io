@@ -24,7 +24,7 @@ I_C=\sum_i m_i\norm{\boldsymbol\rho_i}^2 .
 $$
 **转动惯量** $I_C$ 针对穿过质心且垂直于平面的轴。其量纲为质量乘以长度平方。轴固定时，把质量向外移动会增加达到给定角速率所需的能量。
 
-相对质心的角动量法向分量为 $\sum_i m_i(\boldsymbol\rho_i\times\dot{\boldsymbol\rho}_i)\cdot\mathbf e_z=I_C\omega$。求导时，质心加速度引出的项含有 $\sum_i m_i\boldsymbol\rho_i$，所以为零。若内力总力矩为零，平面运动方程就是
+相对质心的角动量法向分量为 $\sum_i m_i(\boldsymbol\rho_i\times\dot{\boldsymbol\rho}_i)\cdot\mathbf e_z=I_C\omega$。求导时，质心加速度引出的项含有 $\sum_i m_i\boldsymbol\rho_i$，所以为零。若内力合力与总力矩均为零，平面运动方程就是
 $$
 M\dot{\mathbf V}=\mathbf F_{\rm ext},\qquad
 I_C\dot\omega=\tau_{C,z}^{\rm ext}.
@@ -103,6 +103,16 @@ for kappa in (0.4, 0.5, 1.0):
 1.0 0.2887 ---
 ```
 圆环需要的摩擦力超出了可用范围，因此时间一栏留空。若摩擦足够大，圆盘因 $\kappa$ 较小而比圆环更早到达。
+:::
+
+::: widget name=rolling-limit
+在 $30^\circ$ 斜面上取 $\mu_s=0.25$，圆盘和圆环谁能从静止开始纯滚动？增大 $\mu_s$，观察加速度何时停止变化。再把系数降到零。滑得越厉害，能量损失一定越大吗？
+
+圆盘要求 $\mu_s\ge\tan(30^\circ)/3\approx0.19245$，而圆环要求 $\mu_s\ge\tan(30^\circ)/2\approx0.28868$。若静摩擦条件不成立，这里另**选取**动摩擦模型 $\mu_k=0.8\mu_s$，并假设接触处向下滑。令 $A=a/g$、$B=R\dot\omega/g$。代入沿斜面向上的摩擦力 $f=\mu_k Mg\cos\alpha$，由平动和转动方程得
+$$
+A=\sin\alpha-\mu_k\cos\alpha,\qquad B=\mu_k\cos\alpha/\kappa .
+$$
+静摩擦条件不成立意味着 $A>B$，于是 $t>0$ 时滑动速度 $(A-B)gt$ 确实为正。经过时间 $t$，质心走了 $Agt^2/2$，两表面相对滑动的距离是 $(A-B)gt^2/2$。摩擦耗散的能量为 $f$ 乘以后一个距离。取 $\mu_s=0$ 时滑动距离最大，但力为零。纯滚动时则是滑动距离为零。
 :::
 
 ## 练习 {#exercises}

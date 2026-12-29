@@ -84,7 +84,7 @@ Let $f=(P,Q)$ be $C^1$ on a simply connected open region of the plane. If $\part
 :::
 
 ::: proof
-A nonconstant periodic orbit traced over a least period is a simple closed curve by uniqueness. A self-intersection before completing the period would give an earlier return to the same state. The enclosed domain $D$ lies in the region by simple connectivity. The vector field is tangent to the orbit, so its normal flux around the boundary vanishes. Green's theorem gives
+A nonconstant periodic solution never has zero velocity, since uniqueness would then make it an equilibrium. Hence some coordinate is strictly monotone for a short time after departure and there is a positive interval with no return. Among the return times up to a known period there is therefore a smallest positive one by closedness away from zero. Uniqueness makes this a period. The orbit traced over this least period is a simple closed curve. A self-intersection before completing the period would give an earlier return to the same state. The enclosed domain $D$ lies in the region by simple connectivity. The vector field is tangent to the orbit, so its normal flux around the boundary vanishes. Green's theorem gives
 $$
 0=\int_{\partial D}f\cdot\nu\,\dd s
 =\iint_D(\partial_xP+\partial_yQ)\,\dd A.
