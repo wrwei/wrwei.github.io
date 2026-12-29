@@ -6,7 +6,7 @@ Run these commands from the repository root. GitHub Pages deploys the files unde
 
 ## Check the catalogue
 
-Use a Python 3.12 environment with the root `requirements.txt` installed for MkDocs. Run the last two commands only on a trusted local build. They run the Python downloads and load each course in Chromium. The browser check needs the Node packages described below.
+Use a Python 3.12 environment with the root `requirements.txt` installed for MkDocs. Run the last three commands only on a trusted local build. They run the Python downloads and load each course in Chromium. The browser check needs the Node packages described below.
 
 ```sh
 python -B tutorial-sources/maths/check_tables.py
@@ -14,6 +14,7 @@ python -B tutorial-sources/maths/make_topics.py docs/tutorials
 python -m mkdocs build --strict
 python -B tutorial-sources/maths/check_site.py site
 python -B tutorial-sources/maths/check_examples.py site/tutorials
+node tutorial-sources/maths/check_experiments.mjs
 node tutorial-sources/maths/check_courses.mjs site/tutorials
 ```
 
@@ -22,6 +23,7 @@ node tutorial-sources/maths/check_courses.mjs site/tutorials
 * `check_site.py` follows local links and fragments, compares the topic map to the published lessons, checks paired answer keys and exercise counts, and inspects download archives.
 * `check_examples.py` runs each shared course's standard-library-only Python scripts from the ZIP in a temporary directory and compares their output to the English and Chinese pages. Courses with numerical dependencies use their own checkers below.
 
+* `check_experiments.mjs` independently checks the results of the interactive examples at different settings and in both languages.
 * `check_courses.mjs` checks mobile and desktop layouts, quiz feedback, resets, the language switch and shared progress for courses built with the Linear Algebra tools. Set `CHROME_PATH` if needed. To limit the run, append course folder names after `site/tutorials`.
 
 A successful run tests the files and the calculations encoded in the examples. Review theorem hypotheses, counterexamples, numerical tolerances, alternative quiz answers and translated claims separately. When editing examples, decide whether the calculation demonstrates a general identity, checks a particular case or illustrates a sampling claim. Make that distinction clear to readers.
@@ -50,6 +52,12 @@ node tutorial-sources/linear-algebra/tools/build.mjs "docs/tutorials/$course" "$
 After a calculation changes, run both Python commands with `--update` first and inspect the captured results. Then repeat the full checks above without that flag to build the download. To preview the course separately, use `"$source_dir/out/site"` as the first argument to the Node builder.
 
 For a new course, add both entry points to the catalogue and add the English entry to [the navigation](../../mkdocs.yml). Check its placement in the study path, register the lessons in the topic index and run the catalogue checks.
+
+## Add an interactive experiment
+
+For a course using the shared renderer, add `src/experiments/<name>.js` and refer to it in both editions with a `::: widget name=<name>` block. Include a question in the caption. Use [the batch comparison](../mathematical-modelling/src/experiments/rinse-limit.js) as an example. The renderer bundles the shared [drawing functions and controls](interactive/runtime.js) with just the experiments referenced in the course.
+
+Return a drawing, alternative text, numerical results and a summary for the current settings. Add independent calculations to `check_experiments.mjs` and test the rendered controls with `check_courses.mjs`. Pre-existing courses without a local experiments directory continue to use the Foundations widgets.
 
 ## Build Calculus
 

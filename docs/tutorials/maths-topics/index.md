@@ -23,8 +23,10 @@ If you are new to university mathematics, try the [entry diagnostic](../math/dia
 | [Abstract Algebra](../abstract-algebra/index.html) | Abstract Algebra |
 | [Field Extensions and Galois Theory](../galois-theory/index.html) | Galois Theory |
 | [Geometry and Topology](../geometry-topology/index.html) | Geometry and Topology |
+| [Differential Geometry](../differential-geometry/index.html) | Differential Geometry |
 | [Probability and Mathematical Statistics](../probability-statistics/index.html) | Probability and Statistics |
 | [Maths for AI and LLMs](../ai-maths/index.html) | Maths for AI |
+| [Mathematical Modelling](../mathematical-modelling/index.html) | Modelling |
 | [Differential Equations](../differential-equations/index.html) | Differential Equations |
 | [Numerical Analysis](../numerical-analysis/index.html) | Numerical Analysis |
 | [Optimisation](../optimisation/index.html) | Optimisation |
@@ -207,11 +209,24 @@ If you are new to university mathematics, try the [entry diagnostic](../math/dia
 
 | Topic | Where it is taught |
 |---|---|
-| Euclidean motions, curves and curvature | Geometry and Topology [1](../geometry-topology/module_01_EN.html), [2](../geometry-topology/module_02_EN.html) |
+| Euclidean motions, curves and curvature | Differential Geometry [1](../differential-geometry/module_01_EN.html), [2](../differential-geometry/module_02_EN.html) · Geometry and Topology [1](../geometry-topology/module_01_EN.html), [2](../geometry-topology/module_02_EN.html) |
 | Metric spaces and topologies | Geometry and Topology [3](../geometry-topology/module_03_EN.html), [4](../geometry-topology/module_04_EN.html) |
 | Continuity and homeomorphisms | Geometry and Topology [5](../geometry-topology/module_05_EN.html) |
 | Compactness and connectedness | Geometry and Topology [6](../geometry-topology/module_06_EN.html), [7](../geometry-topology/module_07_EN.html) |
 | Surfaces and the Euler characteristic | Geometry and Topology [8](../geometry-topology/module_08_EN.html) |
+
+## Differential geometry
+
+| Topic | Where it is taught |
+|---|---|
+| Arc length and plane curvature | Differential Geometry [1](../differential-geometry/module_01_EN.html) |
+| Frames along space curves | Differential Geometry [2](../differential-geometry/module_02_EN.html) |
+| Surface patches and tangent planes | Differential Geometry [3](../differential-geometry/module_03_EN.html) |
+| The first fundamental form | Differential Geometry [4](../differential-geometry/module_04_EN.html) |
+| Normal and principal curvatures | Differential Geometry [5](../differential-geometry/module_05_EN.html) |
+| Geodesics on surfaces | Differential Geometry [6](../differential-geometry/module_06_EN.html) |
+| Parallel transport | Differential Geometry [7](../differential-geometry/module_07_EN.html) |
+| Curvature and area on the sphere | Differential Geometry [8](../differential-geometry/module_08_EN.html) |
 
 ## Probability, statistics and information
 
@@ -278,6 +293,19 @@ If you are new to university mathematics, try the [entry diagnostic](../math/dia
 | Markov decision processes and Bellman equations | Reinforcement Learning [2](../rl/module_02_EN.html), [3](../rl/module_03_EN.html) |
 | Policy gradients | Maths for AI [12](../ai-maths/module_12_EN.html) · Reinforcement Learning [9](../rl/module_09_EN.html) |
 | PPO, estimating KL and preference optimisation | Maths for AI [13](../ai-maths/module_13_EN.html), [14](../ai-maths/module_14_EN.html) · Reinforcement Learning [10](../rl/module_10_EN.html) |
+
+## Mathematical modelling
+
+| Topic | Where it is taught |
+|---|---|
+| Quantities, units and dimensional analysis | Modelling [1](../mathematical-modelling/module_01_EN.html) |
+| Mass balance and the mixing assumption | Modelling [2](../mathematical-modelling/module_02_EN.html) |
+| Batch processes and the continuous limit | Modelling [3](../mathematical-modelling/module_03_EN.html) |
+| Least squares on the log scale | Modelling [4](../mathematical-modelling/module_04_EN.html) |
+| Identifiability and better experiments | Modelling [5](../mathematical-modelling/module_05_EN.html) |
+| Testing predictions on later observations | Modelling [6](../mathematical-modelling/module_06_EN.html) |
+| Sensitivity and worst-case bounds | Modelling [7](../mathematical-modelling/module_07_EN.html) |
+| Optimising a rinse plan under two constraints | Modelling [8](../mathematical-modelling/module_08_EN.html) |
 
 ## Differential equations
 

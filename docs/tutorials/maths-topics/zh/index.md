@@ -23,8 +23,10 @@
 | [抽象代数](../../abstract-algebra/index_ZH.html) | 抽象代数 |
 | [域扩张与伽罗瓦理论](../../galois-theory/index_ZH.html) | 伽罗瓦理论 |
 | [几何与拓扑](../../geometry-topology/index_ZH.html) | 几何与拓扑 |
+| [微分几何](../../differential-geometry/index_ZH.html) | 微分几何 |
 | [概率论与数理统计](../../probability-statistics/index_ZH.html) | 概率与统计 |
 | [AI 与大语言模型的数学基础](../../ai-maths/index_ZH.html) | AI 数学 |
+| [数学建模](../../mathematical-modelling/index_ZH.html) | 数学建模 |
 | [微分方程](../../differential-equations/index_ZH.html) | 微分方程 |
 | [数值分析](../../numerical-analysis/index_ZH.html) | 数值分析 |
 | [最优化](../../optimisation/index_ZH.html) | 最优化 |
@@ -207,11 +209,24 @@
 
 | 主题 | 讲授位置 |
 |---|---|
-| 欧氏运动、曲线与曲率 | 几何与拓扑 [1](../../geometry-topology/module_01_ZH.html), [2](../../geometry-topology/module_02_ZH.html) |
+| 欧氏运动、曲线与曲率 | 微分几何 [1](../../differential-geometry/module_01_ZH.html), [2](../../differential-geometry/module_02_ZH.html) · 几何与拓扑 [1](../../geometry-topology/module_01_ZH.html), [2](../../geometry-topology/module_02_ZH.html) |
 | 度量空间与拓扑 | 几何与拓扑 [3](../../geometry-topology/module_03_ZH.html), [4](../../geometry-topology/module_04_ZH.html) |
 | 连续性与同胚 | 几何与拓扑 [5](../../geometry-topology/module_05_ZH.html) |
 | 紧致性与连通性 | 几何与拓扑 [6](../../geometry-topology/module_06_ZH.html), [7](../../geometry-topology/module_07_ZH.html) |
 | 曲面与欧拉示性数 | 几何与拓扑 [8](../../geometry-topology/module_08_ZH.html) |
+
+## 微分几何
+
+| 主题 | 讲授位置 |
+|---|---|
+| 弧长与平面曲率 | 微分几何 [1](../../differential-geometry/module_01_ZH.html) |
+| 空间曲线的标架 | 微分几何 [2](../../differential-geometry/module_02_ZH.html) |
+| 曲面参数片与切平面 | 微分几何 [3](../../differential-geometry/module_03_ZH.html) |
+| 第一基本形式 | 微分几何 [4](../../differential-geometry/module_04_ZH.html) |
+| 法曲率与主曲率 | 微分几何 [5](../../differential-geometry/module_05_ZH.html) |
+| 曲面上的测地线 | 微分几何 [6](../../differential-geometry/module_06_ZH.html) |
+| 平行移动 | 微分几何 [7](../../differential-geometry/module_07_ZH.html) |
+| 球面上的曲率与面积 | 微分几何 [8](../../differential-geometry/module_08_ZH.html) |
 
 ## 概率、统计与信息论
 
@@ -278,6 +293,19 @@
 | 马尔可夫决策过程与贝尔曼方程 | 强化学习 [2](../../rl/module_02_ZH.html), [3](../../rl/module_03_ZH.html) |
 | 策略梯度 | AI 数学 [12](../../ai-maths/module_12_ZH.html) · 强化学习 [9](../../rl/module_09_ZH.html) |
 | PPO、KL 估计与偏好优化 | AI 数学 [13](../../ai-maths/module_13_ZH.html), [14](../../ai-maths/module_14_ZH.html) · 强化学习 [10](../../rl/module_10_ZH.html) |
+
+## 数学建模
+
+| 主题 | 讲授位置 |
+|---|---|
+| 变量、单位与量纲分析 | 数学建模 [1](../../mathematical-modelling/module_01_ZH.html) |
+| 质量守恒与混合假设 | 数学建模 [2](../../mathematical-modelling/module_02_ZH.html) |
+| 分批过程与连续极限 | 数学建模 [3](../../mathematical-modelling/module_03_ZH.html) |
+| 对数尺度上的最小二乘法 | 数学建模 [4](../../mathematical-modelling/module_04_ZH.html) |
+| 可辨识性与实验设计 | 数学建模 [5](../../mathematical-modelling/module_05_ZH.html) |
+| 用后续观测检验预测 | 数学建模 [6](../../mathematical-modelling/module_06_ZH.html) |
+| 灵敏度与最坏情形界 | 数学建模 [7](../../mathematical-modelling/module_07_ZH.html) |
+| 两个约束下冲洗方案的优化 | 数学建模 [8](../../mathematical-modelling/module_08_ZH.html) |
 
 ## 微分方程
 

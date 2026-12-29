@@ -1,0 +1,172 @@
+<!doctype html>
+  <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>双语术语表 · 微分几何</title>
+  <meta name="description" content="把每个术语和它测量的量对照起来。部分术语依赖平面或曲面的定向。">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="differential-geometry" data-lessons="8" class="reference">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index_ZH.html">微分几何</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">参考</button>
+  <div class="dropdown-menu"><a href="module_01_ZH.html"><span class="dd-n">1</span>弧长与平面曲率<span class="dd-done" data-lesson="1"></span></a><a href="module_02_ZH.html"><span class="dd-n">2</span>空间曲线的标架<span class="dd-done" data-lesson="2"></span></a><a href="module_03_ZH.html"><span class="dd-n">3</span>曲面参数片与切平面<span class="dd-done" data-lesson="3"></span></a><a href="module_04_ZH.html"><span class="dd-n">4</span>第一基本形式<span class="dd-done" data-lesson="4"></span></a><a href="module_05_ZH.html"><span class="dd-n">5</span>法曲率与主曲率<span class="dd-done" data-lesson="5"></span></a><a href="module_06_ZH.html"><span class="dd-n">6</span>曲面上的测地线<span class="dd-done" data-lesson="6"></span></a><a href="module_07_ZH.html"><span class="dd-n">7</span>平行移动<span class="dd-done" data-lesson="7"></span></a><a href="module_08_ZH.html"><span class="dd-n">8</span>球面上的曲率与面积<span class="dd-done" data-lesson="8"></span></a><div class="dd-sep"></div><a href="formulas_ZH.html">公式表</a><a href="glossary_ZH.html">双语术语表</a><a href="mistakes_ZH.html">常见错误</a></div></div><a class="lang-switch" href="glossary_EN.html" hreflang="en">English</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">本页内容</div><nav><a href="#curves"><span class="num">1</span><span class="side-t">曲线与标架</span></a><a href="#surface"><span class="num">2</span><span class="side-t">曲面上的量</span></a><a href="#motion"><span class="num">3</span><span class="side-t">运动与角度</span></a></nav>
+  <div class="sidebar-label">参考</div><div class="side-links"><a href="formulas_ZH.html">公式表</a><a href="glossary_ZH.html">双语术语表</a><a href="mistakes_ZH.html">常见错误</a><a href="differential-geometry-code.zip">全部 Python 代码（ZIP）</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">微分几何 · 参考</div>
+  <h1 class="module-title">双语术语表</h1>
+  <p class="module-lead">把每个术语和它测量的量对照起来。部分术语依赖平面或曲面的定向。</p></div>
+  <div class="content"><span class="section-anchor" id="curves"></span>
+<div class="section-header"><span class="section-num">1</span><h2>曲线与标架</h2></div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>English</th>
+<th>中文</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Regular curve</td>
+<td>正则曲线</td>
+<td>速度处处非零的可微参数曲线。</td>
+</tr>
+<tr>
+<td>Arc length</td>
+<td>弧长</td>
+<td>沿道路累积的距离，重复行走也计入。</td>
+</tr>
+<tr>
+<td>Signed curvature</td>
+<td>有向曲率</td>
+<td>单位弧长的朝向角变化量，左转为正。</td>
+</tr>
+<tr>
+<td>Principal normal</td>
+<td>主法向量</td>
+<td>曲率为正处，单位切向量变化方向的单位向量。</td>
+</tr>
+<tr>
+<td>Binormal</td>
+<td>副法向量</td>
+<td>单位切向量与主法向量的叉积。</td>
+</tr>
+<tr>
+<td>Osculating plane</td>
+<td>密切平面</td>
+<td>过曲线上一点由切向量与主法向量张成的平面。</td>
+</tr>
+<tr>
+<td>Torsion</td>
+<td>挠率</td>
+<td>密切平面绕切向方向的单位弧长有向旋转速率。</td>
+</tr>
+</tbody>
+</table></div>
+<span class="section-anchor" id="surface"></span>
+<div class="section-header"><span class="section-num">2</span><h2>曲面上的量</h2></div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>English</th>
+<th>中文</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Regular patch</td>
+<td>正则参数片</td>
+<td>两个偏导向量线性无关的光滑局部坐标参数化。</td>
+</tr>
+<tr>
+<td>Tangent space</td>
+<td>切空间</td>
+<td>曲面上的曲线在一点能有的全部速度组成的向量空间。</td>
+</tr>
+<tr>
+<td>Orientation</td>
+<td>定向</td>
+<td>三维空间中正则曲面上单位法向量的连续选取。</td>
+</tr>
+<tr>
+<td>First fundamental form</td>
+<td>第一基本形式</td>
+<td>在曲面坐标中表示的切向量点积。</td>
+</tr>
+<tr>
+<td>Shape operator</td>
+<td>形算子</td>
+<td>单位法向量沿切向方向的导数取负。</td>
+</tr>
+<tr>
+<td>Second fundamental form</td>
+<td>第二基本形式</td>
+<td>将一个切向量经形算子映射后，与另一个切向量取点积。</td>
+</tr>
+<tr>
+<td>Principal curvatures</td>
+<td>主曲率</td>
+<td>形算子的特征值。</td>
+</tr>
+<tr>
+<td>Gaussian curvature</td>
+<td>高斯曲率</td>
+<td>两个主曲率之积。</td>
+</tr>
+<tr>
+<td>Mean curvature</td>
+<td>平均曲率</td>
+<td>两个有向主曲率的算术平均值。</td>
+</tr>
+</tbody>
+</table></div>
+<span class="section-anchor" id="motion"></span>
+<div class="section-header"><span class="section-num">3</span><h2>运动与角度</h2></div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>English</th>
+<th>中文</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Geodesic</td>
+<td>测地线</td>
+<td>在仿射参数下速度场平行的道路。</td>
+</tr>
+<tr>
+<td>Covariant derivative</td>
+<td>协变导数</td>
+<td>沿道路的切向量场导数在切平面上的投影。</td>
+</tr>
+<tr>
+<td>Parallel transport</td>
+<td>平行移动</td>
+<td>保持协变导数为零地移动切向量。</td>
+</tr>
+<tr>
+<td>Holonomy</td>
+<td>闭路平行移动</td>
+<td>沿闭道路移动一周后在初始切空间上得到的线性映射。</td>
+</tr>
+<tr>
+<td>Colatitude</td>
+<td>余纬</td>
+<td>从北极量起的极角。</td>
+</tr>
+<tr>
+<td>Spherical excess</td>
+<td>球面超额</td>
+<td>球面三角形内角和减去 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>π</mi><mo lspace="0em" rspace="0em"><mtext>，</mtext></mo></mrow><annotation encoding="application/x-tex">\pi\mathclose{\text{，}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">π</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">，</span></span></span></span></span></span>用弧度计。</td>
+</tr>
+</tbody>
+</table></div>
+</div><nav class="module-nav"><a class="mnav prev" href="index_ZH.html"><span class="mnav-label">全部模块</span><span class="mnav-title">微分几何</span></a>
+  </nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">教程</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

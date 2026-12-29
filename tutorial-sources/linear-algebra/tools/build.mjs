@@ -11,6 +11,9 @@ const root = courseDirectory ? path.resolve(courseDirectory) : sharedRoot
 const course = JSON.parse(fs.readFileSync(path.join(root, 'course.json'), 'utf8'))
 const calculus = path.resolve(sharedRoot, '../calculus')
 const math = path.resolve(sharedRoot, '../math')
+const experiments = path.join(root, 'src/experiments')
+const custom = fs.existsSync(experiments)
+const experimentNames = new Set()
 const require = createRequire(path.join(calculus, 'tools', 'package.json'))
 const katex = path.dirname(require.resolve('katex/package.json')) + '/dist'
 const out = output ? path.resolve(output) : path.join(root, 'out/site')
@@ -55,6 +58,12 @@ function renderCourse(lang) {
     env.plainHeadings = name === 'index'
     const content = finish(md.render(body, env), env)
     hasWidgets ||= env.widgets.length > 0
+    if (custom) for (const widget of env.widgets) {
+      if (!/^[a-z][a-z0-9-]*$/.test(widget) || !fs.existsSync(path.join(experiments, widget + '.js'))) {
+        problems.push(lang + '/' + name + ': missing experiment ' + widget)
+      }
+      experimentNames.add(widget)
+    }
     problems.push(...env.errors.map(problem => lang + '/' + name + ': ' + problem))
     if (env.moduleNo && (!meta.needs || !Number(meta.minutes) || !parts[Number(meta.part) - 1] ||
         (!Array.isArray(meta.goals) || meta.goals.length < 3) || env.counts.exercise < 3 || env.counts.quiz < 3)) {
@@ -76,7 +85,7 @@ function renderCourse(lang) {
   <meta name="description" content="${html(lead)}">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="${html(fonts)}"><link rel="stylesheet" href="assets/katex.min.css">
-  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css">${custom && widget ? '<link rel="stylesheet" href="assets/experiments.css">' : ''}</head>
   <body data-series="${html(course.id)}" data-lessons="${lessons.length}" ${attributes}>${body}
   <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">${lang === 'zh' ? '教程' : 'Tutorials'}</a></p></footer>
   ${widget ? '<script src="assets/widgets.js" defer></script>' : ''}<script src="assets/tutorial.js" defer></script>
@@ -150,7 +159,17 @@ for (const name of ['style.css', 'tutorial.js', 'favicon.svg']) {
   fs.copyFileSync(path.join(calculus, 'src/assets', name), path.join(assets, name))
 }
 fs.copyFileSync(path.join(sharedRoot, 'src/linear-algebra.css'), path.join(assets, 'linear-algebra.css'))
-if (hasWidgets) fs.copyFileSync(path.join(math, 'assets/widgets.js'), path.join(assets, 'widgets.js'))
+if (custom && hasWidgets) {
+  const runtime = path.resolve(sharedRoot, '../maths/interactive')
+  fs.copyFileSync(path.join(runtime, 'experiments.css'), path.join(assets, 'experiments.css'))
+  // Each course ships only the experiments used by its lessons. Keep local file previews working.
+  const source = [path.join(runtime, 'runtime.js'),
+    ...Array.from(experimentNames).sort().map(name => path.join(experiments, name + '.js'))]
+  fs.writeFileSync(path.join(assets, 'widgets.js'),
+    "(() => {\n'use strict'\n" + source.map(file => fs.readFileSync(file, 'utf8')).join('\n;\n') + '\n})()\n')
+} else if (hasWidgets) {
+  fs.copyFileSync(path.join(math, 'assets/widgets.js'), path.join(assets, 'widgets.js'))
+}
 fs.copyFileSync(path.join(katex, 'katex.min.css'), path.join(assets, 'katex.min.css'))
 fs.cpSync(path.join(katex, 'fonts'), path.join(assets, 'fonts'), {recursive: true})
 fs.copyFileSync(path.join(katex, '../LICENSE'), path.join(assets, 'KATEX-LICENSE.txt'))

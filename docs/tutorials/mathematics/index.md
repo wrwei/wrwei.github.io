@@ -13,7 +13,9 @@ Linear Algebra. From there, you can take several routes.
 - **Find a lesson** in [Mathematics by topic](../maths-topics/index.md) or
   [数学主题索引](../maths-topics/zh/index.md), including examples from computer science and AI.
 
-## Proof and discrete mathematics
+<span id="proof-and-discrete-mathematics"></span>
+
+## Foundations and proof
 
 ### Mathematical Foundations for Computer Science and AI
 
@@ -38,6 +40,8 @@ Start here if you want more practice writing arguments before Real Analysis or A
 
 When can two infinite sets be paired? Construct bijections, study orders and choice, and learn
 how a proof relates to a model. Use compactness to colour a countably infinite graph.
+
+## Discrete mathematics and number theory
 
 ### Discrete Mathematics and Combinatorics
 
@@ -104,7 +108,9 @@ can have large effects when reconstructing a signal.
 Approximate a periodic function by waves, analyse what happens near a jump and solve the heat equation on a ring. Review complex exponentials and [Real Analysis](../real-analysis/index.html) first.
 Modules 4–8 also draw on [Measure Theory](../measure-theory/index.html).
 
-## Algebra and geometry
+<span id="algebra-and-geometry"></span>
+
+## Algebra
 
 ### Linear Algebra
 
@@ -128,6 +134,8 @@ polynomials. You will need functions, equivalence relations and some proof exper
 
 Find the symmetries of the roots of a cubic and use the degrees of field extensions to explain why a cube cannot be doubled with straightedge and compass. Start after [Abstract Algebra](../abstract-algebra/index.html).
 
+## Geometry and topology { #geometry-and-topology-courses }
+
 ### Geometry and Topology
 
 **8 modules** · [English](../geometry-topology/index.html) · [中文](../geometry-topology/index_ZH.html)
@@ -136,7 +144,15 @@ Explore distances and curvature, then use open sets to define continuity. Learn 
 and connectedness distinguish spaces. Compare a sphere with a torus by counting vertices, edges
 and faces. You can start the topology sequence at Module 3.
 
-## Probability and AI
+### Differential Geometry
+
+**8 modules** · [English](../differential-geometry/index.html) · [中文](../differential-geometry/index_ZH.html)
+
+Reconstruct a curve from its curvature, find geodesics and carry a vector around a spherical triangle. Review vector calculus and [Geometry and Topology](../geometry-topology/index.html) before starting.
+
+<span id="probability-and-ai"></span>
+
+## Probability, statistics and AI
 
 ### Probability and Mathematical Statistics
 
@@ -155,6 +171,12 @@ Then explore diffusion, attention, reinforcement learning and the numerical cost
 serving models. Each topic links to applications in the [AI series](../ai/index.html).
 
 ## Applied mathematics
+
+### Mathematical Modelling
+
+**8 modules** · [English](../mathematical-modelling/index.html) · [中文](../mathematical-modelling/index_ZH.html)
+
+Model the water needed to rinse a dye tank. Fit a rate to observations, test the forecast and explore the [interactive water budget](../mathematical-modelling/module_08_EN.html#plan). Begin after introductory calculus.
 
 ### Differential Equations
 
