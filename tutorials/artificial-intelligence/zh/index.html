@@ -5538,7 +5538,7 @@
 <p>查明一次更新为何丢失，逐步模拟集合通信，再<a href="../../ai-systems/module_08_ZH.html#layouts">为 32 块 GPU 选择训练布局</a>。改变显存预算，观察布局选择如何变化。<a href="../../ai-systems/ai-systems-code.zip">八个 Python 实验</a>都可用 NumPy 在 CPU 上运行。</p>
 <h3 id="triton-gpu-kernel">用 Triton 编写 GPU kernel<a class="headerlink" href="#triton-gpu-kernel" title="Permanent link">&para;</a></h3>
 <p><strong>12 个模块</strong> · <a href="../../triton/">English</a> · <a href="../../triton/index_ZH.html">中文</a></p>
-<p>编写用于矩阵乘法、softmax、归一化和 FlashAttention 的核函数。与 PyTorch 的结果对照，研究编译器输出并测量性能。最后把核函数集成到一次训练中。</p>
+<p>先把<a href="../../triton/module_02_ZH.html#online-lab">一行 softmax 输入分成两块</a>，再逐步跟踪 FlashAttention。通过 <a href="../../triton/index_ZH.html#setup">CPU 实验</a>将核函数的计算结果与 PyTorch 对照，查看 GPU 指令。综合项目将评估把核函数集成到训练步中的开销。</p>
 
 
 
