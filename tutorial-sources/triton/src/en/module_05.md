@@ -1109,7 +1109,23 @@ dx=r\,\big(g-\bar g-\hat x\;\overline{g\odot\hat x}\,\big),
 $$
 $dw=\sum dy\odot\hat x$ and $db=\sum dy$ over rows. Tutorial 05 names the two means $c_1=\overline{\hat x\odot g}$ and $c_2=\bar g$ and computes `dx = (wdy - (xhat * c1 + c2)) * rstd`: the same formula.
 
-(b) $\mu=2$, $x-\mu=(-1,1,-3,3)$, $\sigma^2=5$, $r=1/\sqrt5$ and $\hat x=(-1,1,-3,3)/\sqrt5$. $g=(2,-2,0,1)$, so $\bar g=1/4$ and $\overline{g\odot\hat x}=(-2-2+0+3)/(4\sqrt5)=-1/(4\sqrt5)$. Then $dx=\big(g-\tfrac14+(x-\mu)/20\big)/\sqrt5=(1.7,-2.2,-0.4,0.9)/\sqrt5=(0.7603,-0.9839,-0.1789,0.4025)$. Adding a constant to every entry of $x$ leaves LayerNorm's output unchanged, so the derivative along $(1,1,\dots,1)$, the sum of $dx$, is 0; and as for RMSNorm, $(x-\mu)\cdot dx=0$ when $\epsilon=0$.
+(b) $\mu=2$, $x-\mu=(-1,1,-3,3)$, $\sigma^2=5$, $r=1/\sqrt5$ and $\hat x=(-1,1,-3,3)/\sqrt5$. With $g=(2,-2,0,1)$ we get $\bar g=1/4$ and
+
+$$
+\overline{g\odot\hat x}=\frac{-2-2+0+3}{4\sqrt5}=-\frac1{4\sqrt5}.
+$$
+
+Substitute these averages into the backward pass.
+
+$$
+\begin{aligned}
+dx&=\frac{g-\tfrac14+(x-\mu)/20}{\sqrt5}\\
+  &=\frac{(1.7,-2.2,-0.4,0.9)}{\sqrt5}\\
+  &\approx(0.7603,-0.9839,-0.1789,0.4025).
+\end{aligned}
+$$
+
+Adding a constant to every entry of $x$ leaves LayerNorm's output unchanged, so the derivative along $(1,1,\dots,1)$, the sum of $dx$, is zero. As for RMSNorm, $(x-\mu)\cdot dx=0$ when $\epsilon=0$.
 
 (c) $\mu$ and $r$, 8 bytes per row, which Module 2's forward kernel already writes. The kernel needs two reductions per row, $\sum_jg_j$ and $\sum_jg_j\hat x_j$, and two weight gradients summed over rows, so two rows of partial sums per program, or two rows of atomics. Masked lanes now matter: $x$ loads 0 there, so $\hat x=-\mu r\neq0$. It would add nothing if $g$ were 0 on those lanes, but tutorial 05 loads $w$ without `other=`, an undefined value, so it zeroes both $\hat x$ and $w\odot dy$ on masked lanes with `tl.where`. RMSNorm's $\hat x$ is 0 there by itself.
 ```check

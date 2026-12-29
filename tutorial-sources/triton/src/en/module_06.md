@@ -121,7 +121,32 @@ The autograd wrapper, `CrossEntropyFunction`, saves the overwritten logits, whic
 How should such a kernel be tested? Against a float64 reference computed from the same inputs, as in Module 1. The kernel computes in fp32, so its loss and gradient should agree with the reference to about $10^{-7}$ relative to the largest value; in fp16 the gradient is rounded once, at the store, so it should be within $2^{-11}$ of the largest value plus fp32's error. The ignore index needs a test that a wrong kernel fails: the compute block fills the ignored rows with NaN, so that a kernel reading them would turn the loss into NaN, and checks that their gradient rows come back exactly 0. The masks need poison past the end, as in Module 1: the last row of logits is followed by canaries, which a missing mask in the second pass would overwrite. And the gradient as a whole gets `torch.autograd.gradcheck` in float64, with the z-loss and an ignored token, which compares it with finite differences of the kernel's own loss.
 
 ::: example One row by hand
-Take a row of four logits, $x=(1,0,0,-1)$, target $y=1$, the second entry counting from 0, $\lambda=10^{-4}$, one token, and blocks of 2. After the first block, $m=1$ and $d=1+e^{-1}=1.367879$. The second block's maximum, 0, does not raise $m$, so nothing is rescaled and $d=1.367879+e^{-1}+e^{-2}=1.871094$. Then $\ell=1+\ln1.871094=1.626523$, and the probabilities are $e^{x-\ell}=(0.534447,0.196612,0.196612,0.072329)$. The loss is $\ell-x_y=1.626523$ nats, plus $\lambda\ell^2=2.6456\times10^{-4}$ for the z-loss. The factor $1+2\lambda\ell$ is 1.000325, so the gradient is $(0.534621,-0.803324,0.196676,0.072353)$. Without the z-loss the gradient would sum to 0: adding the same constant to every logit changes no probability, so the cross-entropy cannot feel it. With the z-loss it sums to $2\lambda\ell=3.253\times10^{-4}$, the pull on $\log Z$ that the z-loss exists for.
+Take one token with logits $x=(1,0,0,-1)$, target $y=1$ (the second entry counting from zero), $\lambda=10^{-4}$ and blocks of size two. After the first block, $m=1$ and $d=1+e^{-1}\approx1.367879$. The second block's maximum, zero, does not raise $m$, so there is no need to rescale the previous sum.
+
+$$
+\begin{aligned}
+d &= 1+2e^{-1}+e^{-2}\approx1.871094,\\
+\ell &=1+\ln d\approx1.626523.
+\end{aligned}
+$$
+
+The probabilities $p=e^{x-\ell}$ form a column vector.
+
+$$
+p\approx\begin{bmatrix}
+0.534447\\0.196612\\0.196612\\0.072329
+\end{bmatrix}.
+$$
+
+The cross-entropy is $\ell-x_y\approx1.626523$ nats. The z-loss adds $\lambda\ell^2\approx2.6456\times10^{-4}$. Multiply each probability by $1+2\lambda\ell\approx1.000325$ and subtract one from the target entry to get the gradient.
+
+$$
+\nabla_x L\approx\begin{bmatrix}
+0.534621\\-0.803324\\0.196676\\0.072353
+\end{bmatrix}.
+$$
+
+Without the z-loss the gradient sums to zero because adding the same constant to every logit preserves all probabilities. With the z-loss the sum is $2\lambda\ell\approx3.253\times10^{-4}$, the derivative of the penalty under a common shift of the logits.
 ```check
 d1_ = 1 + exp(-1)
 rounds(d1_, "1.367879")

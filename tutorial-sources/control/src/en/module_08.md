@@ -581,7 +581,17 @@ same(1*10 + Rational(1, 100)*1, Rational(1001, 100))
 ::: solution
 (a) With $C=\begin{bmatrix}0&0&1&0\end{bmatrix}$ the rows of $W_o$ are $(0,0,1,0)$, $(0,0,0,1)$, $(0,0,15.7756,0)$ and $(0,0,0,15.7756)$: rank 2. The cart's position and velocity never enter the pole's equation, which involves only the angle and the force, so two carts that differ in where they are or how fast they move produce the same angle record. An observer could never correct its estimate of where the cart is.
 
-(b) Transposing Ackermann's formula gives $L=\varphi(A)W_o^{-1}e_4$, with $\varphi(s)=(s+10)(s+15)(s+20)(s+25)$ and $e_4$ the last unit vector, so $L=(70,\ 1{,}790.8,\ -28{,}385,\ -143{,}989)$.
+(b) Transposing Ackermann's formula gives $L=\varphi(A)W_o^{-1}e_4$, where $e_4$ is the fourth standard basis vector. Use the target polynomial
+
+$$
+\varphi(s)=(s+10)(s+15)(s+20)(s+25).
+$$
+
+Substitution gives the following gain, rounded for display.
+
+$$
+L\approx\begin{bmatrix}70\\1{,}790.8\\-28{,}385\\-143{,}989\end{bmatrix}.
+$$
 
 (c) The angle has to be inferred from the cart's acceleration, which it affects only through the coefficient $-0.7171$, two derivatives away from the measured position. So the gain is huge: a position error of 1 mm changes the rate of the angular-velocity estimate by 144 rad/s², and measurement noise is amplified as much. Observable is not the same as well observed. Measuring the angle as well, as the compute block's design does, makes the job far easier.
 ```check

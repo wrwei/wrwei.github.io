@@ -1,0 +1,68 @@
+# Mathematics tutorials
+
+The [mathematics catalogue](../../docs/tutorials/mathematics/index.md) groups courses by subject. The [study path](../../docs/tutorials/mathematics/study-path/index.md) and its [Chinese edition](../../docs/tutorials/mathematics/study-path/zh/index.md) explain prerequisites. `make_topics.py` is the source of both topic indexes. The older `SCOPE.md` concerns a previous AI curriculum.
+
+Run these commands from the repository root. GitHub Pages deploys the files under `docs` through MkDocs, so commit the rendered pages and downloads alongside their sources.
+
+## Check the catalogue
+
+Use a Python 3.12 environment with the root `requirements.txt` installed for MkDocs. Run the last two commands only on a trusted local build. They run the Python downloads and load each course in Chromium. The browser check needs the Node packages described below.
+
+```sh
+python -B tutorial-sources/maths/check_tables.py
+python -B tutorial-sources/maths/make_topics.py docs/tutorials
+python -m mkdocs build --strict
+python -B tutorial-sources/maths/check_site.py site
+python -B tutorial-sources/maths/check_examples.py site/tutorials
+node tutorial-sources/maths/check_courses.mjs site/tutorials
+```
+
+* `check_tables.py` checks pipe-delimited tables in both editions. Within a formula in a table use `\lVert x\rVert` for a norm and `\mid` for a conditioning bar. Markdown can split a formula at a pipe or consume an escape before KaTeX sees it.
+* `make_topics.py` resolves module and section references against the published HTML. Add course names to `MATHS` and lesson references to `TABLE`, then regenerate both indexes.
+* `check_site.py` follows local links and fragments, compares the topic map to the published lessons, checks paired answer keys and exercise counts, and inspects download archives.
+* `check_examples.py` runs each shared course's standard-library-only Python scripts from the ZIP in a temporary directory and compares their output to the English and Chinese pages. Courses with numerical dependencies use their own checkers below.
+
+* `check_courses.mjs` checks mobile and desktop layouts, quiz feedback, resets, the language switch and shared progress for courses built with the Linear Algebra tools. Set `CHROME_PATH` if needed. To limit the run, append course folder names after `site/tutorials`.
+
+A successful run tests the files and the calculations encoded in the examples. Review theorem hypotheses, counterexamples, numerical tolerances, alternative quiz answers and translated claims separately. When editing examples, decide whether the calculation demonstrates a general identity, checks a particular case or illustrates a sampling claim. Make that distinction clear to readers.
+
+## Build a course that has a course.json file
+
+These courses share the renderer and calculation checker from Calculus and Linear Algebra. Node 22 or later and Python 3.12 work with the toolchain. Install the dependencies in a separate environment from Mathematical Foundations.
+
+```sh
+npm ci --prefix tutorial-sources/calculus/tools
+python -m pip install -r tutorial-sources/calculus/tools/requirements.txt
+```
+
+For Control Theory also install the packages in [its configuration](../control/course.json), including `scipy==1.17.1` and `control==0.10.2`. The requirements for a reader running the ZIP may be smaller than those for the checker.
+
+Edit `src/en` and `src/zh` under the course directory. Keep section identifiers stable across languages and use matching Python examples. The following example builds Number Theory.
+
+```sh
+course=number-theory
+source_dir="tutorial-sources/$course"
+python -I tutorial-sources/linear-algebra/tools/check.py --course "$source_dir" --lang en
+python -I tutorial-sources/linear-algebra/tools/check.py --course "$source_dir" --lang zh
+node tutorial-sources/linear-algebra/tools/build.mjs "docs/tutorials/$course" "$source_dir"
+```
+
+After a calculation changes, run both Python commands with `--update` first and inspect the captured results. Then repeat the full checks above without that flag to build the download. To preview the course separately, use `"$source_dir/out/site"` as the first argument to the Node builder.
+
+For a new course, add both entry points to the catalogue and add the English entry to [the navigation](../../mkdocs.yml). Check its placement in the study path, register the lessons in the topic index and run the catalogue checks.
+
+## Build Calculus
+
+Use the same environment and installed Node dependencies as above. The last two commands run interactive checks in Chromium. Set `CHROME_PATH` to the browser executable on your machine.
+
+```sh
+python -I tutorial-sources/calculus/tools/calc.py --lang en
+python -I tutorial-sources/calculus/tools/calc.py --lang zh
+node tutorial-sources/calculus/tools/build.mjs --out docs/tutorials/calculus
+node tutorial-sources/calculus/tools/widget-test.mjs --lang both --site ../../docs/tutorials/calculus
+node tutorial-sources/calculus/tools/widget-parity.mjs docs/tutorials/calculus
+```
+
+## Build Mathematical Foundations
+
+Use the [Foundations instructions](../math/README.md), a separate environment with NumPy 1.26.4 and the Node packages under `tutorial-sources/ai/tools`. Set `MATH_PYTHON` to the Python executable in that environment. The build runs the lab scripts. Review captured output changes, particularly hardware timings and last-digit numerical differences, before committing. Run `node tutorial-sources/math/validate.mjs` to check both editions in a browser.

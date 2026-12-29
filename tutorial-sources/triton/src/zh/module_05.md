@@ -1109,7 +1109,23 @@ dx=r\,\big(g-\bar g-\hat x\;\overline{g\odot\hat x}\,\big),
 $$
 按行求和，$dw=\sum dy\odot\hat x$，$db=\sum dy$。教程 05 把两个均值命名为 $c_1=\overline{\hat x\odot g}$ 和 $c_2=\bar g$，并计算 `dx = (wdy - (xhat * c1 + c2)) * rstd`：同一个公式。
 
-(b) $\mu=2$，$x-\mu=(-1,1,-3,3)$，$\sigma^2=5$，$r=1/\sqrt5$，$\hat x=(-1,1,-3,3)/\sqrt5$。$g=(2,-2,0,1)$，所以 $\bar g=1/4$，$\overline{g\odot\hat x}=(-2-2+0+3)/(4\sqrt5)=-1/(4\sqrt5)$。于是 $dx=\big(g-\tfrac14+(x-\mu)/20\big)/\sqrt5=(1.7,-2.2,-0.4,0.9)/\sqrt5=(0.7603,-0.9839,-0.1789,0.4025)$。给 $x$ 的每个条目加上同一个常数，LayerNorm 的输出不变，所以沿 $(1,1,\dots,1)$ 的导数，即 $dx$ 各条目之和，为 0；并且与 RMSNorm 一样，$\epsilon=0$ 时 $(x-\mu)\cdot dx=0$。
+(b) $\mu=2$，$x-\mu=(-1,1,-3,3)$，$\sigma^2=5$，$r=1/\sqrt5$，$\hat x=(-1,1,-3,3)/\sqrt5$。由 $g=(2,-2,0,1)$ 可得 $\bar g=1/4$，且
+
+$$
+\overline{g\odot\hat x}=\frac{-2-2+0+3}{4\sqrt5}=-\frac1{4\sqrt5}.
+$$
+
+将这两个平均值代入反向传播公式。
+
+$$
+\begin{aligned}
+dx&=\frac{g-\tfrac14+(x-\mu)/20}{\sqrt5}\\
+  &=\frac{(1.7,-2.2,-0.4,0.9)}{\sqrt5}\\
+  &\approx(0.7603,-0.9839,-0.1789,0.4025).
+\end{aligned}
+$$
+
+给 $x$ 的每个条目加上同一个常数，LayerNorm 的输出不变，所以沿 $(1,1,\dots,1)$ 的导数，即 $dx$ 各条目之和，为零。与 RMSNorm 一样，$\epsilon=0$ 时 $(x-\mu)\cdot dx=0$。
 
 (c) $\mu$ 和 $r$，每行 8 字节，模块 2 的前向 kernel 已经写出它们。kernel 每行需要两次归约，即 $\sum_jg_j$ 和 $\sum_jg_j\hat x_j$，还需要两个按行求和的权重梯度，所以每个程序要有两行部分和，或者两行原子操作。现在被屏蔽的通道很重要：$x$ 在那里加载 0，所以 $\hat x=-\mu r\neq0$。如果 $g$ 在这些通道上为 0，它就什么也不加；但教程 05 加载 $w$ 时没有给 `other=`，得到的是未定义的值，所以它用 `tl.where` 在被屏蔽的通道上把 $\hat x$ 和 $w\odot dy$ 都清零。RMSNorm 的 $\hat x$ 在那里自然就是 0。
 ```check
