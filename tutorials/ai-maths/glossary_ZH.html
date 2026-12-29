@@ -36,7 +36,7 @@
 </tr>
 <tr>
 <td>边缘概率</td>
-<td>通过求和其他可能结果得到的事件概率。</td>
+<td>通过对其他可能结果求和或积分得到的事件概率。</td>
 </tr>
 <tr>
 <td>先验和后验</td>
@@ -44,7 +44,7 @@
 </tr>
 <tr>
 <td>似然</td>
-<td>固定观测值作为候选参数函数的概率。</td>
+<td>将固定观测值的概率或密度看作候选参数的函数。</td>
 </tr>
 <tr>
 <td>保留数据</td>
@@ -92,7 +92,7 @@
 </tr>
 <tr>
 <td>温度</td>
-<td>正的缩放参数，在归一化前将logits除以该参数用于采样。</td>
+<td>正的缩放参数，在归一化前将 logit 除以该参数用于采样。</td>
 </tr>
 </tbody>
 </table></div>
@@ -116,7 +116,7 @@
 </tr>
 <tr>
 <td>移动平均值</td>
-<td>在Adam中，对近期值进行加权求和，权重呈指数衰减。</td>
+<td>在 Adam 中，对近期值进行加权求和，权重呈指数衰减。</td>
 </tr>
 <tr>
 <td>混合精度</td>
@@ -148,7 +148,7 @@
 </tr>
 <tr>
 <td>证据下界</td>
-<td>对数似然的一个下界；它与对数似然之差是到后验的 KL 散度。</td>
+<td>对数似然的一个下界；对数似然减去这个下界，等于近似分布到后验的 KL 散度。</td>
 </tr>
 <tr>
 <td>重参数化技巧</td>
@@ -160,7 +160,7 @@
 </tr>
 <tr>
 <td>分数</td>
-<td>对数密度的梯度 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi mathvariant="normal">∇</mi><mi>x</mi></msub><mi>ln</mi><mo>⁡</mo><mi>p</mi><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo><mo lspace="0em" rspace="0em"><mtext>，</mtext></mo></mrow><annotation encoding="application/x-tex">\nabla_x\ln p(x)\mathclose{\text{，}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord"><span class="mord">∇</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">x</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mop">ln</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal">p</span><span class="mopen">(</span><span class="mord mathnormal">x</span><span class="mclose">)</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">，</span></span></span></span></span></span>指向密度更高的方向。</td>
+<td>对数密度的梯度 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi mathvariant="normal">∇</mi><mi>x</mi></msub><mi>ln</mi><mo>⁡</mo><mi>p</mi><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo><mo lspace="0em" rspace="0em"><mtext>，</mtext></mo></mrow><annotation encoding="application/x-tex">\nabla_x\ln p(x)\mathclose{\text{，}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord"><span class="mord">∇</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">x</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mop">ln</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal">p</span><span class="mopen">(</span><span class="mord mathnormal">x</span><span class="mclose">)</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">，</span></span></span></span></span></span>非零时指向局部密度增大的方向。</td>
 </tr>
 <tr>
 <td>对比学习</td>
@@ -188,7 +188,7 @@
 </tr>
 <tr>
 <td>对数导数技巧</td>
-<td>恒等式 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">∇</mi><mi>π</mi><mo>=</mo><mi>π</mi><mtext> </mtext><mi mathvariant="normal">∇</mi><mi>ln</mi><mo>⁡</mo><mi>π</mi><mo lspace="0em" rspace="0em"><mtext>，</mtext></mo></mrow><annotation encoding="application/x-tex">\nabla\pi=\pi\,\nabla\ln\pi\mathclose{\text{，}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord">∇</span><span class="mord mathnormal" style="margin-right:0.0359em;">π</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">π</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">∇</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mop">ln</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">π</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">，</span></span></span></span></span></span>它把期望的梯度变成一个期望。</td>
+<td>当 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>π</mi><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\pi&gt;0</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.5782em;vertical-align:-0.0391em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">π</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">&gt;</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0</span></span></span></span> 时成立的恒等式 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">∇</mi><mi>π</mi><mo>=</mo><mi>π</mi><mtext> </mtext><mi mathvariant="normal">∇</mi><mi>ln</mi><mo>⁡</mo><mi>π</mi><mo lspace="0em" rspace="0em"><mtext>，</mtext></mo></mrow><annotation encoding="application/x-tex">\nabla\pi=\pi\,\nabla\ln\pi\mathclose{\text{，}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord">∇</span><span class="mord mathnormal" style="margin-right:0.0359em;">π</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">π</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">∇</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mop">ln</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">π</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">，</span></span></span></span></span></span>它把期望的梯度变成一个期望。</td>
 </tr>
 <tr>
 <td>基线</td>
@@ -248,7 +248,7 @@
 </tr>
 <tr>
 <td>过平滑</td>
-<td>在邻域上反复求平均使所有节点的特征趋于相同。</td>
+<td>在邻域上反复求平均使同一连通分量中各节点的特征逐渐失去差异。</td>
 </tr>
 </tbody>
 </table></div>
@@ -272,11 +272,11 @@
 </tr>
 <tr>
 <td>次正规数</td>
-<td>小于最小正规数的浮点数，精度较低。</td>
+<td>绝对值小于最小正正规数的非零浮点数，相对精度较低。</td>
 </tr>
 <tr>
 <td>损失缩放</td>
-<td>把损失乘以一个因子，使小梯度不会下溢。</td>
+<td>把损失乘以一个因子，降低小梯度下溢的风险。</td>
 </tr>
 <tr>
 <td>主权重</td>
@@ -284,7 +284,7 @@
 </tr>
 <tr>
 <td>FLOP</td>
-<td>一次浮点加法或乘法。</td>
+<td>一次浮点运算，例如加法或乘法。</td>
 </tr>
 <tr>
 <td>算术强度</td>
