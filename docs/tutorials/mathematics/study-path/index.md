@@ -27,6 +27,7 @@ Division requires x ≠ 0. Factoring gives x(x − 1) = 0, so both 0 and 1 work.
   [sets, relations and functions](../../math/module_03_EN.html). Practise negating a statement precisely.
 - **Proof.** Work through [Mathematical Reasoning and Proof](../../mathematical-proof/index.html).
   Write direct proofs, practise induction and find counterexamples when a claim is false.
+- **Finding a proof.** When you can follow a proof but have trouble starting one, try [Mathematical Problem Solving](../../problem-solving/index.html). Work out why some patterns of lamps are impossible and which four lamps reveal the obstruction.
 - **Foundations.** In [Set Theory and Mathematical Logic](../../set-theory-logic/index.html),
   compare infinite sets and explain why valid deductions preserve truth.
 

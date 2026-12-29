@@ -41,6 +41,12 @@ Learn to choose a witness, disprove a universal claim and write direct, indirect
 proofs. The final project asks when counting tracks tells you whether a rail network is a tree.
 Start here if you want more practice writing arguments before Real Analysis or Abstract Algebra.
 
+### Mathematical Problem Solving
+
+**8 modules** · [English](../problem-solving/index.html) · [中文](../problem-solving/index_ZH.html)
+
+Practise finding the first step of a proof. Try reversing an operation, constructing an invariant and averaging over arrangements. Finish by [identifying an odd coin in three weighings](../problem-solving/module_08_EN.html#brief) and proving that the method handles as many coins as possible. Start with [Mathematical Reasoning and Proof](../mathematical-proof/index.html).
+
 ### Set Theory and Mathematical Logic
 
 **8 modules** · [English](../set-theory-logic/index.html) · [中文](../set-theory-logic/index_ZH.html)

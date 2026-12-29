@@ -5,6 +5,7 @@ export function checkFoundations(load, lang) {
   numbers(load, lang)
   optimisation(load, lang)
   categories(load, lang)
+  problemSolving(load, lang)
   const seats=load('mathematical-proof','seats',lang)
   const stations=load('mathematical-proof','stations',lang)
   const yn=value=>value?(lang==='en'?'Yes':'是'):(lang==='en'?'No':'否')
@@ -162,5 +163,136 @@ function categories(load, lang) {
     const alone=Array.from('abc').filter(x=>!unit.includes(x))
     const after=alone.reduce((n,x)=>n+product(counts(x)),product(sum(unit)))
     assert.deepEqual(Array.from(join({unit,s,i})),[before,after,after-before,yes(before===after)].map(String))
+  }
+}
+
+function problemSolving(load,lang){
+  const buttons=load('problem-solving','forced-buttons',lang)
+  const panel=load('problem-solving','lamp-corners',lang)
+  const parity=load('problem-solving','ducci-parity',lang)
+  const lines=load('problem-solving','untangle',lang)
+  const jump=load('problem-solving','counter-weight',lang)
+  const orders=load('problem-solving','path-order',lang)
+  const game=load('problem-solving','pile-plan',lang)
+  const scale=load('problem-solving','weighing-evidence',lang)
+  const yes=x=>x?(lang==='en'?'Yes':'是'):(lang==='en'?'No':'否')
+
+  // Explore forwards from every possible starting diagonal. Each point
+  // should be reached once, by the history returned by the reverse solver.
+  const seen=new Set()
+  function visit(d,a,b,history){
+    if(a>16||b>16)return
+    const pair=a+','+b
+    assert(!seen.has(pair))
+    seen.add(pair)
+    assert.deepEqual(Array.from(buttons({a,b})),['('+d+', '+d+')',String(history.length),history||'—',yes(d===1)])
+    visit(d,a+b,b,history+'L')
+    visit(d,a,a+b,history+'R')
+  }
+  for(let d=1;d<=16;d++)visit(d,d,d,'')
+  assert.equal(seen.size,256)
+
+  // Apply literal switch presses to a twelve-bit picture and minimise
+  // by exhaustive enumeration of the switch subsets.
+  const masks=[0xf00,0xf0,0xf,0x888,0x444,0x222,0x111]
+  const pictures=[],best=new Map()
+  for(let m=0;m<128;m++){
+    const digits=m.toString(2).padStart(7,'0')
+    const lit=masks.reduce((lit,bits,i)=>digits[i]==='1'?lit^bits:lit,0)
+    const k=digits.replaceAll('0','').length
+    best.set(lit,Math.min(best.get(lit)??7,k))
+    pictures.push(lit)
+  }
+  assert.equal(best.size,64)
+  for(let m=0;m<128;m++)for(let bad=0;bad<=12;bad++){
+    const lit=pictures[m]^(bad?1<<(12-bad):0)
+    const [fails,min]=panel({mask:String(m),bad})
+    const affected=bad===0?0:(bad<=4?2:1)*(bad%4===1?3:1)
+    assert.equal(+fails,affected)
+    assert.equal(min,String(best.get(lit)??'—'))
+  }
+
+  for(const start of ['0 1 4 9','0 1 2 4','1 2 4 8','0 0 0 1','1 0 0','0 1 0 0 0','1 0 2 1 3 4 1 2']){
+    let row=start.split(' ').map(Number)
+    for(let step=0;step<=16;step++){
+      const res=parity({start,step}),odd=row.filter(x=>x%2).length
+      assert.deepEqual(Array.from(res),[Math.max(...row),odd,odd?'—':row.map(x=>x/2).join(' ')].map(String))
+      if([4,8].includes(row.length)&&step===row.length)assert.equal(odd,0)
+      const shifted=row.slice(1).concat(row[0])
+      row=shifted.map((v,i)=>Math.abs(v-row[i]))
+    }
+  }
+  for(let top=1;top<=12;top++)for(let base=1;base<=12;base++)for(let x=1;x<=7;x++){
+    const ad=Math.sqrt(base**2+x**2),bc=Math.sqrt(top**2+(8-x)**2)
+    for(const mode of ['old','new','both']){
+      const [old,next,saved,unique]=lines({x,top,base,mode})
+      assert.equal(+old,8+top+base)
+      assert(Math.abs(+next-ad-bc)<0.000051)
+      assert(+saved>0 && Math.abs(+saved+ad+bc-old)<0.000051)
+      assert.equal(unique,yes([top+base,ad,bc].every(t=>t>8)))
+    }
+  }
+
+  for(let h=3;h<=6;h++)for(let n=1;n<=12;n++){
+    const q=2/(1+Math.sqrt(5))
+    const [count,total,limit,gap]=jump({h,n})
+    const s=q**h*(1-q**(n+1))/(1-q)*(1+2*q*(1-q**n)/(1-q))
+    assert.equal(+count,(n+1)*(2*n+1))
+    assert(Math.abs(total-s)<0.00000051)
+    assert(Math.abs(limit-q**(h-5))<0.00000051)
+    assert(Math.abs(gap-(q**(h-5)-s))<0.00000051)
+  }
+
+  function permutations(s) {
+    return s?[...s].flatMap(v=>permutations(s.replace(v,'')).map(p=>v+p)):['']
+  }
+  const queues=permutations('ABCDE')
+  for(const shape of ['path','ring','star']){
+    const size=[]
+    for(const [idx,p] of queues.entries()){
+      const [marked,count,mean,guarantee]=orders({shape,order:idx+1})
+      const expected=[...'ABCDE'].filter(v=>{
+        const prior=p.slice(0,p.indexOf(v))
+        if(shape==='star')return v==='A'?!prior.length:!prior.includes('A')
+        return [...prior].every(u=>{
+          const gap=Math.abs(u.charCodeAt(0)-v.charCodeAt(0))
+          return gap!==1&&(shape==='path'||gap!==4)
+        })
+      })
+      assert.equal(marked,expected.join(' '))
+      assert.equal(+count,expected.length)
+      size.push({count:+count,mean:+mean,guarantee:+guarantee})
+    }
+    const average=size.reduce((n,item)=>n+item.count,0)/120
+    assert(size.every(item=>Math.abs(item.mean-average)<0.000051&&item.guarantee===Math.ceil(average)))
+  }
+
+  // Backward induction, independent of the periodic formulas in the diagram.
+  for(const ending of ['win','loss']){
+    const wins=[]
+    for(let pile=0;pile<=100;pile++){
+      const moves=[1,3,4].filter(k=>k<=pile&&!wins[pile-k])
+      wins.push(pile?moves.length>0:ending==='win')
+      const [status,picks]=game({pile,ending})
+      assert.equal(status===(lang==='en'?'Winning':'必胜'),wins.at(-1))
+      assert.equal(picks,moves.join(', ')||'—')
+    }
+  }
+
+  const cases=new Map()
+  for(const coin of 'ABCDEFGHIJKL')for(const heavy of [false,true]){
+    const weight=pan=>[...pan].reduce((s,v)=>s+10+(v===coin?(heavy?1:-1):0),0)
+    const reports=[['ABCG','DEFH'],['ABFH','GIJK'],['CEHK','BFIL']].map(
+      ([a,b])=>'-0+'[1+weight(a)-weight(b)]).join('')
+    assert(!cases.has(reports))
+    cases.set(reports,[coin,heavy])
+  }
+  assert.equal(cases.size,24)
+  for(const w1 of '-0+')for(const w2 of '-0+')for(const w3 of '-0+'){
+    const key=w1+w2+w3
+    const [coin,mass,counts]=scale({w1,w2,w3}),actual=cases.get(key)
+    assert.equal(coin,actual?.[0]??'—')
+    if(actual)assert.equal(mass===(lang==='en'?'Heavy':'偏重'),actual[1])
+    assert.equal(counts,[1,2,3].map(k=>[...cases.keys()].filter(s=>s.startsWith(key.slice(0,k))).length).join(' → '))
   }
 }

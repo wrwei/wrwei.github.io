@@ -17,6 +17,7 @@ lang: zh-CN
 | [微积分预备知识](../../precalculus/index_ZH.html) | <span data-alias="Precalculus">微积分预备</span> |
 | [计算机科学与人工智能的数学基础](../../math/index_ZH.html) | <span data-alias="Mathematical Foundations for Computer Science and AI">数学基础</span> |
 | [数学推理与证明](../../mathematical-proof/index_ZH.html) | <span data-alias="Mathematical Reasoning and Proof">数学证明</span> |
+| [数学解题方法](../../problem-solving/index_ZH.html) | <span data-alias="Mathematical Problem Solving">解题方法</span> |
 | [集合论与数理逻辑](../../set-theory-logic/index_ZH.html) | <span data-alias="Set Theory and Mathematical Logic">集合与逻辑</span> |
 | [证明论](../../proof-theory/index_ZH.html) | <span data-alias="Proof Theory">证明论</span> |
 | [可计算性理论](../../computability/index_ZH.html) | <span data-alias="Computability">可计算性</span> |
@@ -107,7 +108,24 @@ lang: zh-CN
 | <span data-alias="Contraposition and the converse">逆否命题与逆命题</span> | 数学证明 [4](../../mathematical-proof/module_04_ZH.html) |
 | <span data-alias="Contradiction and least counterexamples">反证法与最小反例</span> | 数学证明 [5](../../mathematical-proof/module_05_ZH.html) |
 | <span data-alias="Existence and uniqueness">存在性与唯一性</span> | 数学证明 [6](../../mathematical-proof/module_06_ZH.html) |
-| <span data-alias="Proof and induction">证明与归纳</span> | 数学证明 [7](../../mathematical-proof/module_07_ZH.html) · 形式化方法 [5](../../formal-methods/module_05_ZH.html), [6](../../formal-methods/module_06_ZH.html), [11](../../formal-methods/module_11_ZH.html) · 数学基础 [4](../../math/module_04_ZH.html) · 计算机科学基础 [4](../../cs/module_04_ZH.html) |
+| <span data-alias="Proof and induction">证明与归纳</span> | 解题方法 [3](../../problem-solving/module_03_ZH.html), [7](../../problem-solving/module_07_ZH.html) · 数学证明 [7](../../mathematical-proof/module_07_ZH.html) · 形式化方法 [5](../../formal-methods/module_05_ZH.html), [6](../../formal-methods/module_06_ZH.html), [11](../../formal-methods/module_11_ZH.html) · 数学基础 [4](../../math/module_04_ZH.html) · 计算机科学基础 [4](../../cs/module_04_ZH.html) |
+
+</section>
+
+<section class="rw-topic-group" data-alias="Mathematical problem solving" markdown="1">
+
+## 数学解题方法 { #mathematical-problem-solving }
+
+| 主题 | 讲授位置 |
+|---|---|
+| <span data-alias="Working backwards from the last move">从最后一步倒推</span> | 解题方法 [1](../../problem-solving/module_01_ZH.html) |
+| <span data-alias="Invariants and a panel of lamps">不变量与灯阵</span> | 解题方法 [2](../../problem-solving/module_02_ZH.html) |
+| <span data-alias="Descent in a circle of differences">循环差分中的递降法</span> | 解题方法 [3](../../problem-solving/module_03_ZH.html) |
+| <span data-alias="Extremal choices and uncrossing">极值法与消除交叉</span> | 解题方法 [4](../../problem-solving/module_04_ZH.html) |
+| <span data-alias="A weighted bound on a grid">方格上的加权界</span> | 解题方法 [5](../../problem-solving/module_05_ZH.html) |
+| <span data-alias="Averaging over all orders">对所有次序取平均</span> | 解题方法 [6](../../problem-solving/module_06_ZH.html) |
+| <span data-alias="Finding a winning strategy">寻找必胜策略</span> | 解题方法 [7](../../problem-solving/module_07_ZH.html) |
+| <span data-alias="Twelve coins and three weighings">十二枚硬币与三次称量</span> | 解题方法 [8](../../problem-solving/module_08_ZH.html) |
 
 </section>
 
@@ -185,7 +203,7 @@ lang: zh-CN
 
 | 主题 | 讲授位置 |
 |---|---|
-| <span data-alias="Counting and finite probability">计数与有限概率</span> | 数学基础 [5](../../math/module_05_ZH.html) · 计算机科学基础 [4](../../cs/module_04_ZH.html) |
+| <span data-alias="Counting and finite probability">计数与有限概率</span> | 解题方法 [6](../../problem-solving/module_06_ZH.html), [8](../../problem-solving/module_08_ZH.html) · 数学基础 [5](../../math/module_05_ZH.html) · 计算机科学基础 [4](../../cs/module_04_ZH.html) |
 | <span data-alias="Sequences, sums, recurrences and growth rates">数列、求和、递推与增长率</span> | 数学基础 [6](../../math/module_06_ZH.html) · 计算机科学基础 [5](../../cs/module_05_ZH.html) |
 | <span data-alias="Graphs, trees and shortest paths">图、树与最短路径</span> | 图论 [1](../../graph-theory/module_01_ZH.html), [2](../../graph-theory/module_02_ZH.html) · 数学基础 [7](../../math/module_07_ZH.html) · 计算机科学基础 [7](../../cs/module_07_ZH.html) |
 | <span data-alias="Trees, spanning trees and edge counts">树、生成树与边数</span> | 图论 [2](../../graph-theory/module_02_ZH.html), [7](../../graph-theory/module_07_ZH.html) · 数学证明 [8](../../mathematical-proof/module_08_ZH.html) |

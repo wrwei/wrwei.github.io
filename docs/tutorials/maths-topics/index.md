@@ -17,6 +17,7 @@ Select a module number to open the lesson. If you’re unsure where to start, tr
 | [Precalculus](../precalculus/index.html) | <span data-alias="微积分预备知识">Precalculus</span> |
 | [Mathematical Foundations for Computer Science and AI](../math/index.html) | <span data-alias="计算机科学与人工智能的数学基础">Mathematical Foundations</span> |
 | [Mathematical Reasoning and Proof](../mathematical-proof/index.html) | <span data-alias="数学推理与证明">Proof</span> |
+| [Mathematical Problem Solving](../problem-solving/index.html) | <span data-alias="数学解题方法">Problem Solving</span> |
 | [Set Theory and Mathematical Logic](../set-theory-logic/index.html) | <span data-alias="集合论与数理逻辑">Set Theory and Logic</span> |
 | [Proof Theory](../proof-theory/index.html) | <span data-alias="证明论">Proof Theory</span> |
 | [Computability](../computability/index.html) | <span data-alias="可计算性理论">Computability</span> |
@@ -107,7 +108,24 @@ Select a module number to open the lesson. If you’re unsure where to start, tr
 | <span data-alias="逆否命题与逆命题">Contraposition and the converse</span> | Proof [4](../mathematical-proof/module_04_EN.html) |
 | <span data-alias="反证法与最小反例">Contradiction and least counterexamples</span> | Proof [5](../mathematical-proof/module_05_EN.html) |
 | <span data-alias="存在性与唯一性">Existence and uniqueness</span> | Proof [6](../mathematical-proof/module_06_EN.html) |
-| <span data-alias="证明与归纳">Proof and induction</span> | Proof [7](../mathematical-proof/module_07_EN.html) · Formal Methods [5](../formal-methods/module_05_EN.html), [6](../formal-methods/module_06_EN.html), [11](../formal-methods/module_11_EN.html) · Mathematical Foundations [4](../math/module_04_EN.html) · CS Fundamentals [4](../cs/module_04_EN.html) |
+| <span data-alias="证明与归纳">Proof and induction</span> | Problem Solving [3](../problem-solving/module_03_EN.html), [7](../problem-solving/module_07_EN.html) · Proof [7](../mathematical-proof/module_07_EN.html) · Formal Methods [5](../formal-methods/module_05_EN.html), [6](../formal-methods/module_06_EN.html), [11](../formal-methods/module_11_EN.html) · Mathematical Foundations [4](../math/module_04_EN.html) · CS Fundamentals [4](../cs/module_04_EN.html) |
+
+</section>
+
+<section class="rw-topic-group" data-alias="数学解题方法" markdown="1">
+
+## Mathematical problem solving
+
+| Topic | Where it is taught |
+|---|---|
+| <span data-alias="从最后一步倒推">Working backwards from the last move</span> | Problem Solving [1](../problem-solving/module_01_EN.html) |
+| <span data-alias="不变量与灯阵">Invariants and a panel of lamps</span> | Problem Solving [2](../problem-solving/module_02_EN.html) |
+| <span data-alias="循环差分中的递降法">Descent in a circle of differences</span> | Problem Solving [3](../problem-solving/module_03_EN.html) |
+| <span data-alias="极值法与消除交叉">Extremal choices and uncrossing</span> | Problem Solving [4](../problem-solving/module_04_EN.html) |
+| <span data-alias="方格上的加权界">A weighted bound on a grid</span> | Problem Solving [5](../problem-solving/module_05_EN.html) |
+| <span data-alias="对所有次序取平均">Averaging over all orders</span> | Problem Solving [6](../problem-solving/module_06_EN.html) |
+| <span data-alias="寻找必胜策略">Finding a winning strategy</span> | Problem Solving [7](../problem-solving/module_07_EN.html) |
+| <span data-alias="十二枚硬币与三次称量">Twelve coins and three weighings</span> | Problem Solving [8](../problem-solving/module_08_EN.html) |
 
 </section>
 
@@ -185,7 +203,7 @@ Select a module number to open the lesson. If you’re unsure where to start, tr
 
 | Topic | Where it is taught |
 |---|---|
-| <span data-alias="计数与有限概率">Counting and finite probability</span> | Mathematical Foundations [5](../math/module_05_EN.html) · CS Fundamentals [4](../cs/module_04_EN.html) |
+| <span data-alias="计数与有限概率">Counting and finite probability</span> | Problem Solving [6](../problem-solving/module_06_EN.html), [8](../problem-solving/module_08_EN.html) · Mathematical Foundations [5](../math/module_05_EN.html) · CS Fundamentals [4](../cs/module_04_EN.html) |
 | <span data-alias="数列、求和、递推与增长率">Sequences, sums, recurrences and growth rates</span> | Mathematical Foundations [6](../math/module_06_EN.html) · CS Fundamentals [5](../cs/module_05_EN.html) |
 | <span data-alias="图、树与最短路径">Graphs, trees and shortest paths</span> | Graph Theory [1](../graph-theory/module_01_EN.html), [2](../graph-theory/module_02_EN.html) · Mathematical Foundations [7](../math/module_07_EN.html) · CS Fundamentals [7](../cs/module_07_EN.html) |
 | <span data-alias="树、生成树与边数">Trees, spanning trees and edge counts</span> | Graph Theory [2](../graph-theory/module_02_EN.html), [7](../graph-theory/module_07_EN.html) · Proof [8](../mathematical-proof/module_08_EN.html) |

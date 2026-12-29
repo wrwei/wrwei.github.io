@@ -1,0 +1,141 @@
+<!doctype html>
+  <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>寻找必胜策略 · 数学解题方法</title>
+  <meta name="description" content="每次可以取走一枚、三枚或四枚棋子。从 100 枚开始，找出必胜策略，并证明它能应对对手的所有走法。">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"><link rel="stylesheet" href="assets/experiments.css"></head>
+  <body data-series="problem-solving" data-lessons="8" data-lesson="7">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index_ZH.html">数学解题方法</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">模块 7 / 8</button>
+  <div class="dropdown-menu"><a href="module_01_ZH.html"><span class="dd-n">1</span>从最后一步倒推<span class="dd-done" data-lesson="1"></span></a><a href="module_02_ZH.html"><span class="dd-n">2</span>不变量与灯阵<span class="dd-done" data-lesson="2"></span></a><a href="module_03_ZH.html"><span class="dd-n">3</span>循环差分中的递降法<span class="dd-done" data-lesson="3"></span></a><a href="module_04_ZH.html"><span class="dd-n">4</span>极值法与消除交叉<span class="dd-done" data-lesson="4"></span></a><a href="module_05_ZH.html"><span class="dd-n">5</span>方格上的加权界<span class="dd-done" data-lesson="5"></span></a><a href="module_06_ZH.html"><span class="dd-n">6</span>对所有次序取平均<span class="dd-done" data-lesson="6"></span></a><a href="module_07_ZH.html" class="active"><span class="dd-n">7</span>寻找必胜策略<span class="dd-done" data-lesson="7"></span></a><a href="module_08_ZH.html"><span class="dd-n">8</span>十二枚硬币与三次称量<span class="dd-done" data-lesson="8"></span></a><div class="dd-sep"></div><a href="formulas_ZH.html">怎样选择解题方法</a><a href="glossary_ZH.html">解题术语</a><a href="mistakes_ZH.html">解题中的常见错误</a></div></div><a class="lang-switch" href="module_07_EN.html" hreflang="en">English</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">本页内容</div><nav><a href="#outcome"><span class="num">1</span><span class="side-t">从终局出发</span></a><a href="#proof"><span class="num">2</span><span class="side-t">对七种余数做两项检验</span></a><a href="#mirror"><span class="num">3</span><span class="side-t">不用算术的同类证明</span></a><a href="#exercises"><span class="num">4</span><span class="side-t">练习</span></a><a href="#quiz"><span class="num">5</span><span class="side-t">自测</span></a></nav>
+  <div class="sidebar-label">参考</div><div class="side-links"><a href="formulas_ZH.html">怎样选择解题方法</a><a href="glossary_ZH.html">解题术语</a><a href="mistakes_ZH.html">解题中的常见错误</a><a href="problem-solving-code.zip">全部 Python 代码（ZIP）</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">数学解题方法 · 策略与保证</div>
+  <h1 class="module-title"><span class="title-n">模块 7</span>寻找必胜策略</h1>
+  <p class="module-lead">每次可以取走一枚、三枚或四枚棋子。从 100 枚开始，找出必胜策略，并证明它能应对对手的所有走法。</p><div class="hero-chips"><span class="chip chip-time">55 分钟</span><span class="chip chip-needs">开始之前 归纳法与除法余数</span></div></div><section class="goals"><h2 class="goals-h">在本模块中，你将</h2><ul><li>从下一位行动者的角度给局面分类</li><li>由小规模表格提出猜想</li><li>证明必胜策略的两个条件</li></ul></section>
+  <div class="content"><span class="section-anchor" id="outcome"></span>
+<div class="section-header"><span class="section-num">1</span><h2>从终局出发</h2></div>
+<p>两个人轮流从同一堆棋子中取子。每回合必须恰好取 1、3 或 4 枚，且不能超过剩余数量。无法行动的人输。棋子每次都变少，所以不会平局。若有 100 枚，你想先手还是后手？</p>
+<p>若轮到行动的一方有策略能应对任何回应并最终获胜，就称该局面为<strong>必胜局面</strong>。若对方能保证获胜，就称为<strong>必败局面</strong>。每次行动后判断的视角都要切换。</p>
+<ul>
+<li>只要有一步能转到必败局面，当前局面就是必胜局面。</li>
+<li>若每一步合法操作都会给对方留下必胜局面，当前局面就是必败局面。空堆也属于这种情况。</li>
+</ul>
+<p>由归纳法，这两条规则穷尽所有情形。每一步都通向一个已经判定过的更小棋堆。证明必胜只需给出一种走法，证明必败则要检查<strong>全部</strong>走法。</p>
+<div class="box box-example"><div class="box-label">例 7.1<span class="box-title">最初几个决策</span></div>
+<p>0 枚时必败。1 枚时取完即可。2 枚时只能留下 1 枚，故必败。3 枚或 4 枚时可以取完。5 枚或 6 枚时可以留下 2 枚。但从 7 枚出发只能留下 6、4 或 3 枚，都是必胜局面，因此 7 枚必败。</p>
+</div>
+<div class="box box-compute"><div class="box-label">动手计算<span class="box-title">用计算提出猜想</span></div>
+<p>下标 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi></mrow><annotation encoding="application/x-tex">n</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">n</span></span></span></span> 处的列表将记录所有能给对手留下必败局面的走法。空列表表示行动者无法保证获胜。运行前先预测 8 枚和 9 枚时的结果。</p>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="moves = (1, 3, 4)
+good = []
+for n in range(101):
+    good.append([k for k in moves if k &lt;= n and not good[n-k]])
+
+print([n for n in range(30) if not good[n]])
+for n in (8, 9, 97, 100):
+    print(n, good[n])
+assert all((not good[n]) == (n % 7 in {0, 2}) for n in range(101))">复制</button></div><pre class="pycode-body"><code>moves = (<span class="py-num">1</span>, <span class="py-num">3</span>, <span class="py-num">4</span>)
+good = []
+<span class="py-kw">for</span> n <span class="py-kw">in</span> <span class="py-bi">range</span>(<span class="py-num">101</span>):
+    good.<span class="py-fn">append</span>([k <span class="py-kw">for</span> k <span class="py-kw">in</span> moves <span class="py-kw">if</span> k &lt;= n <span class="py-kw">and</span> <span class="py-kw">not</span> good[n-k]])
+
+<span class="py-bi">print</span>([n <span class="py-kw">for</span> n <span class="py-kw">in</span> <span class="py-bi">range</span>(<span class="py-num">30</span>) <span class="py-kw">if</span> <span class="py-kw">not</span> good[n]])
+<span class="py-kw">for</span> n <span class="py-kw">in</span> (<span class="py-num">8</span>, <span class="py-num">9</span>, <span class="py-num">97</span>, <span class="py-num">100</span>):
+    <span class="py-bi">print</span>(n, good[n])
+<span class="py-kw">assert</span> <span class="py-bi">all</span>((<span class="py-kw">not</span> good[n]) == (n % <span class="py-num">7</span> <span class="py-kw">in</span> {<span class="py-num">0</span>, <span class="py-num">2</span>}) <span class="py-kw">for</span> n <span class="py-kw">in</span> <span class="py-bi">range</span>(<span class="py-num">101</span>))</code></pre></div>
+<div class="pyout"><div class="pyout-bar">输出</div><pre class="pyout-body"><code>[0, 2, 7, 9, 14, 16, 21, 23, 28]
+8 [1]
+9 []
+97 [4]
+100 []</code></pre></div>
+<p>观察到的必败堆大小每隔七个就重复出现一对。无论有限表格多长，在解释规律之前，它都不能单凭已有数据判定下一个大小。</p>
+</div>
+<span class="section-anchor" id="proof"></span>
+<div class="section-header"><span class="section-num">2</span><h2>对七种余数做两项检验</h2></div>
+<div class="box box-theorem"><div class="box-label">定理 7.1<span class="box-title">必败棋堆</span></div>
+<p>每次取 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo separator="true">,</mo><mn>3</mn><mo separator="true">,</mo><mn>4</mn></mrow><annotation encoding="application/x-tex">1,3,4</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8389em;vertical-align:-0.1944em;"></span><span class="mord">1</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">3</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">4</span></span></span></span> 枚时，棋堆必败当且仅当它的大小模 7 余 0 或 2。</p>
+</div>
+<div class="proof"><div class="proof-label">证明</div>
+<p>第一，集合 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">{</mo><mn>0</mn><mo separator="true">,</mo><mn>2</mn><mo stretchy="false">}</mo></mrow><annotation encoding="application/x-tex">\{0,2\}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">{</span><span class="mord">0</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">2</span><span class="mclose">}</span></span></span></span> 中两个余数之差模 7 只可能为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn><mo separator="true">,</mo><mn>2</mn><mo separator="true">,</mo><mn>5</mn><mo lspace="0em" rspace="0em"><mtext>。</mtext></mo></mrow><annotation encoding="application/x-tex">0,2,5\mathclose{\text{。}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8778em;vertical-align:-0.1944em;"></span><span class="mord">0</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">2</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">5</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">。</span></span></span></span></span></span>这些都不是允许取走的数量，所以两个候选必败局面之间没有一步可达的走法。</p>
+<p>第二，其他每个余数都能走到候选集合中。下表为每种情况给出一步。即使取这种余数所对应的最小棋堆，也足够减去指定的数。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>余数</th>
+<th>取走</th>
+<th>新余数</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>1</td>
+<td>0</td>
+</tr>
+<tr>
+<td>3</td>
+<td>1</td>
+<td>2</td>
+</tr>
+<tr>
+<td>4</td>
+<td>4</td>
+<td>0</td>
+</tr>
+<tr>
+<td>5</td>
+<td>3</td>
+<td>2</td>
+</tr>
+<tr>
+<td>6</td>
+<td>4</td>
+<td>2</td>
+</tr>
+</tbody>
+</table></div>
+<p>0 枚时必败，结合这两项检验，对棋堆大小做归纳就证明了整个分类。</p>
+<span class="qed" aria-label="end of proof">&#8718;</span></div>
+<p>现在 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>100</mn><mo>=</mo><mn>14</mn><mo>⋅</mo><mn>7</mn><mo>+</mo><mn>2</mn><mo lspace="0em" rspace="0em"><mtext>，</mtext></mo></mrow><annotation encoding="application/x-tex">100=14\cdot7+2\mathclose{\text{，}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">100</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">14</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">⋅</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">7</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord">2</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">，</span></span></span></span></span></span>所以选后手。若对方先取 3 枚，就剩 97 枚，余数为 6。你取 4 枚，留下 93 枚，余数为 2。在对手<strong>每次</strong>行动后都按表回应。对手拿到的总是必败局面，而游戏一定结束，所以最终面对空堆的是对手。</p>
+<span class="section-anchor" id="mirror"></span>
+<div class="section-header"><span class="section-num">3</span><h2>不用算术的同类证明</h2></div>
+<p>换成两堆棋子。每次只能从其中一堆取任意正数枚。相等的两堆行动后不可能仍然相等。不相等时可以从较大的一堆中取子，使两堆相等。两堆都空时也相等，且每步使总数下降，因此必败局面恰好是两堆相等。虽然操作规则完全变了，两项检验依然适用。</p>
+<div class="widget-wrap"><div class="widget-label">动手试试</div><div class="widget" data-widget="pile-plan"></div><div class="widget-caption">
+<p>有 17 枚时，是否有两种取法都能获胜？把棋堆调为 1 枚并反转终局规则。检查你对必败局面的描述在 0、1、2 枚时是否仍然成立。</p>
+</div></div>
+<span class="section-anchor" id="exercises"></span>
+<div class="section-header"><span class="section-num">4</span><h2>练习</h2></div>
+<div class="exercise" id="ex-7-1"><div class="ex-label"><span class="ex-num">练习 7.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">两种好走法</span></div>
+<p>找出从 17 枚出发的所有必胜走法。</p>
+<details class="solution"><summary>查看解答<span class="chk" title="本框中的结果已用计算机代数系统 SymPy 检验">&#10003; 已检验</span></summary><div class="details-body">
+<p>取 1 枚剩 16 枚，余 2。取 3 枚剩 14 枚，余 0。取 4 枚剩 13 枚，余 6，故对手走得好就会输。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-7-2"><div class="ex-label"><span class="ex-num">练习 7.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">另一种取子规则</span></div>
+<p>若每次取 2 枚或 3 枚，证明必败棋堆的大小模 5 余 0 或 1。</p>
+<details class="solution"><summary>查看解答</summary><div class="details-body">
+<p>0 枚与 1 枚都是终局。候选余数的差模 5 为 0、1 或 4，因此不能一步互达。余数为 2、3、4 时分别取 2、3、3 枚，余数分别变为 0、0、1。对棋堆大小归纳即可。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-7-3"><div class="ex-label"><span class="ex-num">练习 7.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">反转胜负规则</span></div>
+<p>回到取 1、3、4 枚的规则，但现在无子可取的一方获胜。确定全部必败局面。</p>
+<details class="solution"><summary>查看解答<span class="chk" title="本框中的结果已用计算机代数系统 SymPy 检验">&#10003; 已检验</span></summary><div class="details-body">
+<p>0 枚必胜，1 枚必败。对 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>&gt;</mo><mn>0</mn><mo lspace="0em" rspace="0em"><mtext>，</mtext></mo></mrow><annotation encoding="application/x-tex">n&gt;0\mathclose{\text{，}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.5782em;vertical-align:-0.0391em;"></span><span class="mord mathnormal">n</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">&gt;</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord">0</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">，</span></span></span></span></span></span>新规则下 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi></mrow><annotation encoding="application/x-tex">n</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">n</span></span></span></span> 枚的胜负与旧规则下 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">n-1</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6667em;vertical-align:-0.0833em;"></span><span class="mord mathnormal">n</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">1</span></span></span></span> 枚相同。用归纳法可证。留下至少一枚的走法恰好对应于旧规则从 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">n-1</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6667em;vertical-align:-0.0833em;"></span><span class="mord mathnormal">n</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">1</span></span></span></span> 枚出发的走法。若还可以一步取完，也只会让对方获胜。因此必败大小恰好是模 7 余 1 或 3 的正整数。</p>
+</div></details>
+</div>
+<span class="section-anchor" id="quiz"></span>
+<div class="section-header"><span class="section-num">5</span><h2>自测</h2></div>
+<div class="quiz" data-n="3">
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">1</span><div>在原规则下怎样证明一个局面必胜？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">给出一步通向必败局面的操作。</button></li><li><button type="button" class="quiz-opt" data-i="1">给出一步通向必胜局面的操作。</button></li><li><button type="button" class="quiz-opt" data-i="2">统计已经取走多少枚。</button></li></ol><div class="quiz-expl" hidden>你行动之后轮到对手。</div></div>
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">2</span><div>每次取 1、3、4 枚时，哪一堆必败？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">24</button></li><li><button type="button" class="quiz-opt" data-i="1">25</button></li><li><button type="button" class="quiz-opt" data-i="2">23</button></li></ol><div class="quiz-expl" hidden>三个余数依次是 2、3、4。</div></div>
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">3</span><div>什么保证两堆棋子的归纳论证有效？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">每一步都让两堆相等。</button></li><li><button type="button" class="quiz-opt" data-i="1">每一步都减少棋子总数。</button></li><li><button type="button" class="quiz-opt" data-i="2">两堆开始时都必须非空。</button></li></ol><div class="quiz-expl" hidden>无论选哪一堆，总数都是一个严格递减的非负整数。</div></div>
+<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">重新作答</button></div></div>
+</div><section class="done-box" data-lesson="7"><div class="done-q">学完这个模块了吗？</div><button type="button" class="done-btn" data-yes="已完成" data-no="标记为已完成" data-undo="标记为未完成">标记为已完成</button><div class="done-progress" data-label="已完成 {d} / {n} 个模块"></div></section><nav class="module-nav"><a class="mnav prev" href="module_06_ZH.html"><span class="mnav-label">上一模块</span><span class="mnav-title">对所有次序取平均</span></a>
+  <a class="mnav next" href="module_08_ZH.html"><span class="mnav-label">下一模块</span><span class="mnav-title">十二枚硬币与三次称量</span></a></nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">教程</a></p></footer>
+  <script src="assets/widgets.js" defer></script><script src="assets/tutorial.js" defer></script>
+  </body></html>
