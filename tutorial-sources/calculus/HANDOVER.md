@@ -17,7 +17,7 @@ python3 -I tools/calc.py
 python3 -I tools/calc.py --lang zh
 node tools/check.mjs
 node tools/build.mjs
-node tools/widget-test.mjs --lang en
+node tools/widget-test.mjs --lang both
 node tools/widget-parity.mjs
 ```
 

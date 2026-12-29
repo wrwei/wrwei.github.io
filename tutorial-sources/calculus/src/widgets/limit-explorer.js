@@ -152,8 +152,8 @@ CalcWidgets.register('limit-explorer', function (root, api) {
     lines.push(t(nb('ε = ' + eps) + ': the band ' + band + '.   ' + nb('δ = ' + d) + ': the x with ' + xcond(d) + '.',
       nb('ε = ' + eps) + '：带 ' + band + '。' + nb('δ = ' + d) + '：满足 ' + xcond(d) + ' 的 x。'))
     if (!w) {
-      lines.push(t('Inside: at all ' + result.n + ' sample points with ' + xcond(d) + ', f(x) lies in the band. This δ wins against this ε.',
-        '在带内：在满足 ' + xcond(d) + ' 的全部 ' + result.n + ' 个采样点上，f(x) 都落在带里。对这个 ε，这个 δ 获胜。'))
+      lines.push(t('Inside: at all ' + result.n + ' sample points with ' + xcond(d) + ', f(x) lies in the band. This δ passes the sample. A proof must cover every permitted x.',
+        '在带内：在满足 ' + xcond(d) + ' 的全部 ' + result.n + ' 个采样点上，f(x) 都落在带里。这个 δ 通过了采样检验。证明还要覆盖所有符合条件的 x。'))
     } else {
       var ax = nb('x ≈ ' + fmt(w.x, 5)), ay = nb('f(x) ≈ ' + fmt(w.y, 5)), dev = nb('|f(x) − L| ≈ ' + fmt(w.dev, 4) + ' ≥ ε')
       lines.push(t('Escapes: at ' + ax + ', ' + ay + ', which is outside the band (' + dev + ').' + (F.L !== null ? ' Try a smaller δ.' : ''),

@@ -5,6 +5,7 @@
 //   export async function run(t) { ... }     // t: see below
 // t.page       the puppeteer Page             t.root     CSS selector of the widget's element
 // t.lang       'en' or 'zh'                   t.check(ok, what)   record a result
+// t.label(english, chinese)   text expected in the current language, including control labels
 // Selectors are CSS selectors inside the widget; "SEL >> nth=K" picks the K-th match (from 0).
 // t.click(x)   click the button whose text is x, or the element matching selector x (inside the widget)
 // t.type(sel, text, {clear: true})   type into an input inside the widget
@@ -59,6 +60,7 @@ for (const file of tests) {
     const find = (sel, fn, ...args) => page.evaluate(new Function('root', 'sel', 'args', `const find = ${FIND}; const el = find(root, sel); return (${fn})(el, ...args)`), root, sel, args)
     const t = {
       page, root, lang,
+      label: (en, zh) => lang === 'zh' ? zh : en,
       check(ok, what) { console.log(`${ok ? 'ok  ' : 'FAIL'} ${name} (${lang}): ${what}`); if (ok) passed++; else failed++ },
       async click(x) {
         const ok = await page.evaluate((root, x) => {

@@ -33,11 +33,11 @@ CalcWidgets.register('accumulation', function (root, api) {
   function approx(v, sig) { return Math.abs(v) < 1e-7 ? '0' : num.fmt(v, sig || 4) }
 
   // The integral of f from p to q (either order): { r: value } or { r: NaN, why: reason }.
-  // The interval is cut into pieces no wider than a grid step, so that a lucky first estimate cannot
-  // hide an oscillation or a spike, and each piece is integrated adaptively. It fails ('value') where
+  // Splitting at most one grid step apart reduces the chance of missing a narrow spike or oscillation.
+  // Each piece is integrated adaptively. It fails ('value') where
   // f is undefined or beyond BIG at a point it samples, and ('settle') where a piece does not settle
   // within LIMIT evaluations: near a point where f is unbounded, as 1/x is near 0, the adaptive steps
-  // pile up without end, and the integral does not exist; a function that oscillates too fast does the
+  // can exhaust the evaluation budget. A function that oscillates too fast can do the
   // same. Results are kept until f changes: one redraw asks for the same integrals several times.
   var cache = {}, cached = 0
   function integralInfo(p, q) {
@@ -49,7 +49,8 @@ CalcWidgets.register('accumulation', function (root, api) {
       var y
       evals++
       try { y = state.f(s) } catch (e) { y = NaN }
-      if (!isFinite(y) || Math.abs(y) > BIG) { why = why || 'value'; return 0 }
+      if (!isFinite(y)) { why = why || 'value'; return 0 }
+      if (Math.abs(y) > BIG) { why = why || 'limit'; return 0 }
       return y
     }
     var n = Math.max(1, Math.ceil(Math.abs(q - p) / ((state.view[1] - state.view[0]) / GRID) - 1e-9)), total = 0
@@ -66,7 +67,7 @@ CalcWidgets.register('accumulation', function (root, api) {
   function integral(p, q) { return integralInfo(p, q).r }
 
   // The graph of A: from a outwards in both directions, segment by segment; past a point where f is
-  // undefined (or too large) A is not defined.
+  // undefined (or too large) the numerical plot stops.
   function computeCurve() {
     var v = state.view, xs = [], As = [], i, s
     for (i = 0; i <= GRID; i++) { xs.push(v[0] + (v[1] - v[0]) * i / GRID); As.push(NaN) }
@@ -274,10 +275,12 @@ CalcWidgets.register('accumulation', function (root, api) {
     var lines = ['a = ' + two(a) + ', x = ' + two(x)]
     var info = integralInfo(a, x), Ax = info.r
     if (!isFinite(Ax)) {
-      if (info.why === 'settle') lines.push(t('A(x) cannot be computed: somewhere between a and x, f is unbounded (then A(x) is not defined) or oscillates too fast for the numerical method.',
-        '无法计算 A(x)：在 a 与 x 之间某处，f 无界（此时 A(x) 没有定义），或者振荡太快，数值方法无法处理。'))
-      else lines.push(t('A(x) is not defined: f is undefined, or larger than 10⁸, somewhere between a and x.',
-        'A(x) 没有定义：在 a 与 x 之间，f 在某处无定义或大于 10⁸。'))
+      if (info.why === 'settle') lines.push(t('The estimate for A(x) did not settle within the sampling budget. Check for rapid oscillation or an unbounded integrand.',
+        '采样次数达到上限，A(x) 的估计值仍未稳定。请检查被积函数是否快速振荡或无界。'))
+      else if (info.why === 'limit') lines.push(t('A sample exceeded the display limit of |f| = 10⁸. The integral may still exist. Try rescaling f.',
+        '某个采样值超出了显示上限 |f| = 10⁸。积分仍可能存在。请尝试将 f 按比例缩小。'))
+      else lines.push(t('A non-finite value stopped the calculation. Check the domain of f between a and x.',
+        '计算中出现了非有限值。请检查 f 在 a 与 x 之间的定义域。'))
       return lines.join('\n')
     }
     if (x === a) lines.push(t('A(x) = 0   (x = a: no area yet)', 'A(x) = 0   （x = a：还没有面积）'))
@@ -287,13 +290,13 @@ CalcWidgets.register('accumulation', function (root, api) {
     try { fx = state.f(x) } catch (e) { fx = NaN }
     var s = slope(x)
     if (s.kind === 'side' || !isFinite(fx)) {
-      lines.push(t('The slope of A at x cannot be measured: f is not defined on both sides of x.', '无法测量 A 在 x 处的斜率：f 在 x 的两侧并非都有定义。'))
+      lines.push(t('The widget could not estimate the slope of A at x. Check the values near x.', '无法估计 A 在 x 处的斜率。请检查 x 附近的函数值。'))
     } else if (s.kind === 'corner') {
-      lines.push(t('f jumps at x, and A has a corner: its slope from the left is ≈ ' + approx(s.L) + ', from the right ≈ ' + approx(s.R) + '.',
-        'f 在 x 处跳跃，A 在这里有一个尖角：左侧斜率 ≈ ' + approx(s.L) + '，右侧斜率 ≈ ' + approx(s.R) + '。'))
+      lines.push(t('A possible corner in A at x. The estimated slope from the left is ≈ ' + approx(s.L) + ', from the right ≈ ' + approx(s.R) + '.',
+        'A 在 x 处可能有尖角。估计的左侧斜率 ≈ ' + approx(s.L) + '，右侧斜率 ≈ ' + approx(s.R) + '。'))
       lines.push(t('Part 1 of the Fundamental Theorem needs f to be continuous at x.', '微积分基本定理第一部分要求 f 在 x 处连续。'))
     } else {
-      lines.push(t('slope of A at x ≈ ' + approx(s.d) + ' = f(x) ' + eq(fx), 'A 在 x 处的斜率 ≈ ' + approx(s.d) + ' = f(x) ' + eq(fx)))
+      lines.push(t('slope of A at x ≈ ' + approx(s.d) + '\nf(x) ' + eq(fx), 'A 在 x 处的斜率 ≈ ' + approx(s.d) + '\nf(x) ' + eq(fx)))
     }
     return lines.join('\n')
   }

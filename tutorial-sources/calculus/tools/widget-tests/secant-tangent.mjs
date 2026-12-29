@@ -25,8 +25,8 @@ export async function run(t) {
     'the secant is drawn with slope 3 and the tangent with slope 2')
 
   // Halving h halves the gap; a negative h gives the secant from the left.
-  await t.click('Halve h')
-  await t.click('Halve h')
+  await t.click(t.label('Halve h', 'h 减半'))
+  await t.click(t.label('Halve h', 'h 减半'))
   t.check(await val('.st-hval') === '= 0.25' && await val('.st-dq') === '= 2.25' && await val('.st-gap') === '= 0.25',
     'two halvings: h = 0.25, quotient 2.25, gap 0.25')
   await t.select('select >> nth=1', '-')
@@ -41,12 +41,12 @@ export async function run(t) {
   await t.select('select >> nth=0', 'cube')
   t.check(await val('.st-dq') === '= 2.997001' && await val('.st-der') === '= 3a² = 3', 'x³ at 1 with h = −0.001: quotient 2.997001, derivative 3')
   await t.select('select >> nth=0', 'sin')
-  t.check(await val('.st-der') === '= cos a ≈ 0.5403023' && (await t.text('.st-note')).includes('Module 5'), 'sin x at 1: f′(1) = cos 1 ≈ 0.5403023, credited to Module 5')
+  t.check(await val('.st-der') === '= cos a ≈ 0.5403023' && (await t.text('.st-note')).includes(t.label('Module 5', '模块 5')), 'sin x at 1: f′(1) = cos 1 ≈ 0.5403023, credited to Module 5')
 
   // √x at 0: no derivative, a vertical tangent, and no secant to the left.
   await t.select('select >> nth=0', 'sqrt')
   await t.set('input[type=range] >> nth=0', 0)
-  t.check(await val('.st-der') === 'does not exist' && await t.attr('.st-tangent', 'data-slope') === 'vertical' && await val('.st-dq') === '—',
+  t.check(await val('.st-der') === t.label('does not exist', '不存在') && await t.attr('.st-tangent', 'data-slope') === 'vertical' && await val('.st-dq') === '—',
     '√x at 0 with h < 0: no derivative, a vertical tangent, no secant')
   await t.select('select >> nth=1', '+')
   t.check(await val('.st-dq') === '≈ 31.62278', '√x at 0 with h = 0.001: the quotient 1/√h ≈ 31.62278')
@@ -55,12 +55,12 @@ export async function run(t) {
   await t.select('select >> nth=0', 'custom')
   await t.type('.st-field input', '|x|')
   await t.wait(400)
-  t.check(await val('.st-der') === 'does not exist' && (await t.text('.st-msg')).includes('≈ −1') && (await t.text('.st-msg')).includes('≈ 1') && await val('.st-dq') === '= 1',
+  t.check(await val('.st-der') === t.label('does not exist', '不存在') && (await t.text('.st-msg')).includes('≈ −1') && (await t.text('.st-msg')).includes('≈ 1') && await val('.st-dq') === '= 1',
     '|x| at 0: the one-sided slopes −1 and 1 differ; the quotient for h > 0 is 1')
   await t.set('input[type=range] >> nth=0', 1)
   await t.type('.st-field input', 'x^3 - 3x')
   await t.wait(400)
-  t.check(await val('.st-der') === '≈ 0 (numerical)', 'x³ − 3x at 1: the numerical derivative is ≈ 0')
+  t.check(await val('.st-der') === t.label('≈ 0 (numerical)', '≈ 0（数值估计）'), 'x³ − 3x at 1: the numerical derivative is ≈ 0')
   await t.type('.st-field input', 'x^')
   await t.wait(400)
   t.check((await t.text('.st-field .cw-msg')).length > 0 && await val('.st-dq') === '—' && await t.count('.st-secant') === 0,

@@ -29,7 +29,7 @@ export async function run(t) {
   t.check(await val('.te-R') === '= 1' && await val('.te-I') === '(−1, 1]' && await t.count('.te-band') === 1 && await val('.te-err') === '≈ 1.537399 × 10⁻⁸',
     'ln(1 + x): R = 1, interval (−1, 1], band drawn; at x₀ = 0.5 with n = 20 the error is ≈ 1.537399 × 10⁻⁸')
   await t.set(X0, 1.5)
-  t.check(await val('.te-err') === '≈ 97.74488' && (await t.text('.te-msg')).includes('outside'), 'x₀ = 1.5 is outside: with n = 20 the error is ≈ 97.74488')
+  t.check(await val('.te-err') === '≈ 97.74488' && (await t.text('.te-msg')).includes(t.label('outside', '收敛区间之外')), 'x₀ = 1.5 is outside: with n = 20 the error is ≈ 97.74488')
   await t.set(N, 5)
   t.check(await val('.te-err') === '≈ −0.8368343', 'at x₀ = 1.5 the absolute error with n = 5 is smaller than with n = 20')
   await t.shot('outside')
@@ -39,7 +39,7 @@ export async function run(t) {
   await t.set(N, 1)
   const degreeOneError = await val('.te-err')
   await t.set(N, 2)
-  t.check(degreeOneError === '≈ −0.5837093' && await val('.te-err') === '≈ 0.5412907' && (await t.text('.te-msg')).includes('increasing n need not improve'),
+  t.check(degreeOneError === '≈ −0.5837093' && await val('.te-err') === '≈ 0.5412907' && (await t.text('.te-msg')).includes(t.label('increasing n need not improve', '增大 n 不一定能改善')),
     'outside, degrees 1 and 2: absolute error decreases from 0.5837093 to 0.5412907; no claim of monotonic growth')
 
   // 1/(1 - x) about -1: radius 2, interval (-3, 1).
@@ -56,7 +56,7 @@ export async function run(t) {
   // sqrt(1 + x) at x0 = -1.5: not defined there.
   await t.select('select', 'sqrt')
   await t.set(X0, -1.5)
-  t.check(await val('.te-f') === 'not defined' && await val('.te-err') === '—' && (await t.text('.te-msg')).includes('not defined'),
+  t.check(await val('.te-f') === t.label('not defined', '无定义') && await val('.te-err') === '—' && (await t.text('.te-msg')).includes(t.label('not defined', '无定义')),
     '√(1 + x) at x₀ = −1.5: f is not defined, no error shown')
 
   // cos x about 2 with n = 0: T0 is the constant cos 2; at x0 = a the error is exactly 0.

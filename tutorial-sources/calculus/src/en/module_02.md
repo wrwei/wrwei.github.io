@@ -748,7 +748,7 @@ Read Definition 2.3 as a game for two players. The challenger names a tolerance 
 - To show that $L$ is not the limit, the challenger needs one $\varepsilon$ that no $\delta$ can answer.
 
 ::: figure id=fig-02-5
-The game for $y = x^2$ near $a = 3$, with $L = 9$ and the challenge $\varepsilon = 3$. The orange band is $L - \varepsilon < y < L + \varepsilon$; the green strip is $a - \delta < x < a + \delta$. Left: with $\delta = 0.4$ the graph over the strip stays in the band, so $\delta = 0.4$ wins. Right: with $\delta = 0.8$ the graph leaves the band near both edges of the strip (red), so $\delta = 0.8$ loses.
+The game for $y=x^2$ near $a=3$ has target $L=9$ and tolerance $\varepsilon=3$. The orange band is $6<y<12$. The green strip is $3-\delta<x<3+\delta$. On the left, $\delta=0.4$ keeps the graph inside the band because $6<2.6^2<x^2<3.4^2<12$ throughout the strip. On the right, $\delta=0.8$ admits $x=2.3$ and $3.7$, whose squares lie outside the band.
 :::
 
 ```check
@@ -764,7 +764,7 @@ A machine cuts square tiles that should have an area of 400 cm², and so a side 
 :::
 
 ::: widget name=limit-explorer
-Play the game. With $\dfrac{x^2 - 1}{x - 1}$ at $a = 1$, set $\varepsilon = 0.5$ and find the largest $\delta$ on the slider that wins; then make $\varepsilon$ smaller and find $\delta$ again. What is the pattern? Do the same for $\dfrac{\sin x}{x}$, where $\delta$ can be much larger than $\varepsilon$, and for $x\sin(1/x)$, where $\delta = \varepsilon$ always wins (Example 2.9 shows why). Zoom in to see the graph close to the point. Then choose $\abs{x}/x$ or $\sin(1/x)$, which have no limit at 0: try each candidate $L$, and check that once $\varepsilon \le 1$ no $\delta$ wins.
+For $\dfrac{x^2-1}{x-1}$ at $a=1$, set $\varepsilon=0.5$ and find the largest $\delta$ on the slider that passes the sample. Try a smaller $\varepsilon$. Can you prove your pattern by cancelling $x-1$ when $x\ne1$? Repeat for $\dfrac{\sin x}{x}$, where $\delta$ can be much larger than $\varepsilon$, and $x\sin(1/x)$, where $\delta=\varepsilon$ always works by Example 2.9. Then choose $\abs{x}/x$ or $\sin(1/x)$. Both attain $1$ and $-1$ arbitrarily close to zero. Use those two values to explain why no $\delta$ can win once $\varepsilon\le1$, even if the samples miss an extreme value.
 :::
 
 ### Proofs with ε and δ {#proofs}
@@ -807,7 +807,7 @@ Prove that $\lim_{x\to3} x^2 = 9$.
 
 $$\abs{x^2 - 9} = \abs{x + 3}\,\abs{x - 3} < 7 \cdot \frac{\varepsilon}{7} = \varepsilon.$$
 
-For the challenge $\varepsilon = 0.5$ the proof gives $\delta = \min(1, \tfrac{0.5}{7}) = \tfrac{1}{14} \approx 0.0714$. That is not the largest $\delta$ that wins: $x^2 < 9.5$ when $x < \sqrt{9.5} \approx 3.0822$, and $x^2 > 8.5$ when $x > \sqrt{8.5} \approx 2.9155$, so every $\delta$ up to $\sqrt{9.5} - 3 \approx 0.0822$ wins. A proof does not need the best $\delta$, only one that wins.
+For $\varepsilon=0.5$ the proof gives $\delta=\tfrac1{14}\approx0.0714$. Can we do better? For positive $x$, the condition $8.5<x^2<9.5$ is equivalent to $\sqrt{8.5}<x<\sqrt{9.5}$. The distances from 3 to the endpoints are about $0.0845$ and $0.0822$. The smaller distance $\sqrt{9.5}-3$ works because the strip is open. Any larger $\delta$ admits $x=\sqrt{9.5}$, where the error equals $0.5$. The definition only asks us to find one positive $\delta$ that works.
 
 ```check
 same(expand((x - 3)*(x + 3)), x**2 - 9)
@@ -927,7 +927,7 @@ same(2/MP**2*(ep*MP**2/2), ep); same(MP - MP/2, MP/2)
 
 ### Testing a δ {#testing-delta}
 
-The explorer of Section 2.7 decides whether a $\delta$ wins by computing $f$ at thousands of points of the strip. The same test takes a few lines of Python with NumPy.
+The explorer in Section 2.7 tests a candidate $\delta$ at several thousand points in the strip. A sample can suggest a counterexample to check exactly. A successful sample still leaves all the points in between to consider. Here is the same experiment in Python with NumPy.
 
 ::: compute Testing a δ at many points
 The function `wins` checks $\abs{f(x) - L} < \varepsilon$ at many points $x$ with $0 < \abs{x - a} < \delta$; here it tests the parabola of Example 2.13 against the challenge $\varepsilon = 0.5$:

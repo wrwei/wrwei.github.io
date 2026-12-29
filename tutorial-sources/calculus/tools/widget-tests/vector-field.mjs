@@ -34,7 +34,7 @@ export async function run(t) {
   // The gradient field: its potential's level curves are drawn, and the circulation is 0 (Theorem 20.3). The constant field: all 0.
   await t.select('select', 'gradient')
   ;[c, cu, f, d] = await four(t)
-  t.check((await t.count('.vf-levels path')) >= 1 && (await t.text('.vf-key')).includes('potential') && c === 0 && cu === 0 && near(f, 8 * Math.PI, 6e-3),
+  t.check((await t.count('.vf-levels path')) >= 1 && (await t.text('.vf-key')).includes(t.label('potential', '势函数')) && c === 0 && cu === 0 && near(f, 8 * Math.PI, 6e-3),
     'gradient field: level curves of ½(x² + y²) drawn; circulation ≈ 0, flux ≈ 25.133')
   await t.select('select', 'constant')
   t.check((await four(t)).every(v => v === 0), 'constant field: all four numbers ≈ 0')
@@ -67,34 +67,34 @@ export async function run(t) {
   await t.set('input[type=range] >> nth=1', 0.2)
   ;[c, cu] = await four(t)
   let verdict = await t.text('.vf-verdict')
-  t.check(near(c, TWO_PI) && cu === 0 && verdict.includes('differ'), 'vortex, circle round the origin: circulation ≈ 6.2832, curl integral ≈ 0, and the readout says they differ')
+  t.check(near(c, TWO_PI) && cu === 0 && verdict.includes(t.label('differ', '不相等')), 'vortex, circle round the origin: circulation ≈ 6.2832, curl integral ≈ 0, and the readout says they differ')
   await t.set('input[type=range] >> nth=0', 2)
   await t.set('input[type=range] >> nth=1', 1)
   ;[c, cu] = await four(t)
-  t.check(c === 0 && cu === 0 && (await t.count('.vf-yes')) === 1 && (await t.text('.vf-verdict')).includes('check that P and Q'),
+  t.check(c === 0 && cu === 0 && (await t.count('.vf-yes')) === 1 && (await t.text('.vf-verdict')).includes(t.label('check that P and Q', '请检查 P 和 Q')),
     'vortex, origin outside the circle: both sides ≈ 0, and the readout distinguishes agreement from checking the hypotheses')
   await t.set('input[type=range] >> nth=0', 0)
   await t.set('input[type=range] >> nth=1', 0)
   verdict = await t.text('.vf-verdict')
-  t.check((await t.text('.vf-curl')).includes('—') && near(num(await t.text('.vf-circ')), TWO_PI) && verdict.includes('could not be estimated reliably'),
+  t.check((await t.text('.vf-curl')).includes('—') && near(num(await t.text('.vf-circ')), TWO_PI) && verdict.includes(t.label('could not be estimated reliably', '无法可靠地估算')),
     'vortex, circle centred at the origin: the unreliable double integral estimates are withheld (—)')
   await t.shot('vortex')
 
   await t.type('.vf-fields .cw-field:nth-child(1) input', 'sqrt(x)')
   await t.type('.vf-fields .cw-field:nth-child(2) input', '0')
   await t.wait(400)
-  const boundaryIssue = (await four(t)).every(Number.isNaN) && (await t.text('.vf-verdict')).includes('sampled value')
+  const boundaryIssue = (await four(t)).every(Number.isNaN) && (await t.text('.vf-verdict')).includes(t.label('sampled value', '采样得到的 F'))
 
   await t.type('.vf-fields .cw-field:nth-child(1) input', 'sin(12345*x)')
   await t.wait(400)
   const integrationIssue = Number.isNaN((await four(t))[0]) &&
-    (await t.text('.vf-verdict')).includes('could not estimate one or both line integrals')
+    (await t.text('.vf-verdict')).includes(t.label('could not estimate one or both line integrals', '无法可靠地估算至少一个线积分'))
   t.check(boundaryIssue && integrationIssue,
     'distinguishes a nonfinite boundary sample from running out of integration budget for a smooth field')
 
   // A formula that does not parse: a message, no arrows, no error.
   await t.type('.vf-fields .cw-field:nth-child(1) input', 'x^^2')
   await t.wait(400)
-  t.check((await t.text('.cw-msg')).length > 0 && (await t.count('.vf-field line')) === 0 && (await t.text('.vf-readout')).includes('Type formulas'),
+  t.check((await t.text('.cw-msg')).length > 0 && (await t.count('.vf-field line')) === 0 && (await t.text('.vf-readout')).includes(t.label('Type formulas', '请为 P 和 Q 输入')),
     'a bad formula gives a message and draws no field')
 }

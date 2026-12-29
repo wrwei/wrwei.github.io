@@ -748,7 +748,7 @@ $$\abs{f(x) - L} < \varepsilon.$$
 - 要证明 $L$ 不是极限，挑战者需要一个 $\varepsilon$，使得没有任何 $\delta$ 能够回应。
 
 ::: figure id=fig-02-5
-对于 $y = x^2$ 接近 $a = 3$ 的情况，涉及 $L = 9$ 和挑战 $\varepsilon = 3$。橙色带是 $L - \varepsilon < y < L + \varepsilon$；绿色带状区域是 $a - \delta < x < a + \delta$。左图：在 $\delta = 0.4$ 的情况下，图像在带状区域内保持在带状区域中，因此 $\delta = 0.4$ 获胜。右图：在 $\delta = 0.8$ 的情况下，图像在带状区域的两侧附近离开带状区域（红色），因此 $\delta = 0.8$ 失败。
+考察 $y=x^2$ 在 $a=3$ 附近的行为，目标为 $L=9$，容许误差为 $\varepsilon=3$。橙色横带表示 $6<y<12$，绿色竖带表示 $3-\delta<x<3+\delta$。左图取 $\delta=0.4$，竖带内处处有 $6<2.6^2<x^2<3.4^2<12$，故图像始终在横带内。右图取 $\delta=0.8$，竖带内包含 $x=2.3$ 和 $3.7$，两者平方后都落在横带外。
 :::
 
 ```check
@@ -764,7 +764,7 @@ holds(Abs(Rational(37, 10)**2 - 9) >= 3); holds(Abs(Rational(23, 10)**2 - 9) >= 
 :::
 
 ::: widget name=limit-explorer
-玩这个游戏。在 $\dfrac{x^2 - 1}{x - 1}$ 处 $a = 1$，设定 $\varepsilon = 0.5$ 并找到滑块上最大的 $\delta$ 使得它获胜；然后让 $\varepsilon$ 更小，并再次找到 $\delta$。有什么规律吗？对 $\dfrac{\sin x}{x}$ 做同样的事情，其中 $\delta$ 可以比 $\varepsilon$ 大得多，并且对于 $x\sin(1/x)$，其中 $\delta = \varepsilon$ 始终获胜（例 2.9 展示了原因）。放大以查看接近该点的图像。然后选择 $\abs{x}/x$ 或 $\sin(1/x)$，它们在 0 处没有极限：尝试每个候选 $L$，并检查一旦 $\varepsilon \le 1$ 没有 $\delta$ 获胜。
+考察 $\dfrac{x^2-1}{x-1}$ 在 $a=1$ 附近的行为。取 $\varepsilon=0.5$，找出滑块上能通过采样检验的最大 $\delta$。再减小 $\varepsilon$ 试试。能否利用 $x\ne1$ 时可以约去因子 $x-1$ 来证明发现的规律？再试试 $\dfrac{\sin x}{x}$ 和 $x\sin(1/x)$。前者的 $\delta$ 可以远大于 $\varepsilon$，后者取 $\delta=\varepsilon$ 总能获胜，理由见例 2.9。接着选取 $\abs{x}/x$ 或 $\sin(1/x)$。在任意靠近零的地方，这两个函数都能取到 $1$ 和 $-1$。用这两个值说明，即使采样漏掉了某个极值，只要 $\varepsilon\le1$，任何 $\delta$ 都无法获胜。
 :::
 
 ### 使用 ε 和 δ 的证明 {#proofs}
@@ -807,7 +807,7 @@ same(Abs(mnz)*(ep/Abs(mnz)), ep)
 
 $$\abs{x^2 - 9} = \abs{x + 3}\,\abs{x - 3} < 7 \cdot \frac{\varepsilon}{7} = \varepsilon.$$
 
-对于挑战 $\varepsilon = 0.5$，证明给出 $\delta = \min(1, \tfrac{0.5}{7}) = \tfrac{1}{14} \approx 0.0714$。这并不是最大的 $\delta$ 能够获胜：当 $x < \sqrt{9.5} \approx 3.0822$ 时为 $x^2 < 9.5$，当 $x > \sqrt{8.5} \approx 2.9155$ 时为 $x^2 > 8.5$，因此每个 $\delta$ 直到 $\sqrt{9.5} - 3 \approx 0.0822$ 都能获胜。一个证明不需要最好的 $\delta$，只需要一个能够获胜的。
+当 $\varepsilon=0.5$ 时，证明给出 $\delta=\tfrac1{14}\approx0.0714$。还能更大吗？对正数 $x$，条件 $8.5<x^2<9.5$ 等价于 $\sqrt{8.5}<x<\sqrt{9.5}$。从 3 到左右端点的距离分别约为 $0.0845$ 和 $0.0822$。由于竖带是开区间，取较小的距离 $\sqrt{9.5}-3$ 即可。再增大 $\delta$ 就会包含 $x=\sqrt{9.5}$，此时误差恰好为 $0.5$。极限的定义只要求找出一个合适的正数 $\delta$。
 
 ```check
 same(expand((x - 3)*(x + 3)), x**2 - 9)
@@ -927,7 +927,7 @@ same(2/MP**2*(ep*MP**2/2), ep); same(MP - MP/2, MP/2)
 
 ### 测试一个 δ {#testing-delta}
 
-第 2.7 节的探索者决定一个 $\delta$ 是否获胜，通过在带状区域的成千上万个点上计算 $f$。同样的测试用几行 Python 代码和 NumPy 即可实现。
+第 2.7 节的交互工具在竖带内选取数千个点，检验候选的 $\delta$。采样可能提示一个值得精确核实的反例。即使所有采样点都满足要求，仍须考虑它们之间的其他点。下面用 Python 和 NumPy 重现这个实验。
 
 ::: compute 在许多点上测试一个 δ
 函数 `wins` 在许多满足 $0 < \abs{x - a} < \delta$ 的点 $x$ 上检查 $\abs{f(x) - L} < \varepsilon$。这里针对挑战 $\varepsilon = 0.5$ 检验例 2.13 的抛物线：
