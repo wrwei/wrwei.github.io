@@ -37,7 +37,8 @@ theme:
   features:
     - navigation.top
     - navigation.footer
-    - navigation.expand
+    - navigation.indexes
+    - navigation.sections
     - search.highlight
     - search.suggest
     - content.tooltips
@@ -74,7 +75,39 @@ nav:
   - Home: index.md
   - Publications: publications.md
   - Research Group: group.md
-  - Tutorials: tutorials/index.md
+  - Tutorials:
+    - tutorials/index.md
+    - Mathematics:
+      - tutorials/mathematics/index.md
+      - Mathematical Foundations for Computer Science and AI: tutorials/math/index.html
+      - Calculus: tutorials/calculus/index.html
+      - Linear Algebra: tutorials/linear-algebra/index.html
+      - Maths for AI and LLMs: tutorials/ai-maths/index.html
+      - Control Theory: tutorials/control/index.html
+      - Mathematics by topic: tutorials/maths-topics/index.md
+      - A path through mathematics: tutorials/mathematics/study-path/index.md
+    - Computer Science:
+      - tutorials/computer-science/index.md
+      - Computer Science Fundamentals: tutorials/cs/index.html
+      - Git and GitHub, Step by Step: tutorials/git/index.html
+      - Object-Oriented Design: tutorials/ood/index.html
+      - Formal Methods with Isabelle: tutorials/formal-methods/index.html
+      - Isabelle for model verification: tutorials/formal-methods/model-verification/index.md
+      # DevOps stays offline while the series is being revised.
+    - Systems Engineering:
+      - tutorials/systems-engineering/index.md
+      - Model-Based Systems Engineering: tutorials/mbse/index.html
+      - SysML v2: tutorials/sysml/index.html
+      - Model-Driven Engineering with Eclipse Epsilon: tutorials/mde/index.html
+    - Artificial Intelligence:
+      - tutorials/artificial-intelligence/index.md
+      - "AI: From Machine Learning to Large Language Models": tutorials/ai/index.html
+      - Reinforcement Learning: tutorials/rl/index.html
+      - Foundation Models and Pre-training: tutorials/llm/index.html
+      - Pretraining in Practice: tutorials/pretrain/index.html
+      - Systems for AI: tutorials/ai-systems/index.html
+      - GPU Kernels with Triton: tutorials/triton/index.html
+      - AI Agents: tutorials/agent/index.html
   - More:
     - Mentors: mentors.md
     - Friends & Collaborators: friends.md

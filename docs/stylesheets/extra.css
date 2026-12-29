@@ -328,6 +328,87 @@ ul.rw-pub-list li:last-child {
   border-color: rgba(232, 199, 102, 0.45);
 }
 
+/* ---- Tutorial directory ---- */
+.rw-tutorials {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+  gap: 1rem;
+  align-items: start;
+  margin-block: 1.5rem 2rem;
+}
+
+.rw-tutorials section {
+  border: 1px solid var(--md-default-fg-color--lightest);
+  border-radius: .5rem;
+  overflow: hidden;
+}
+
+.rw-tutorials [id] {
+  scroll-margin-top: 3.5rem;
+}
+
+.rw-tutorials a:is(:hover, :focus-visible) {
+  text-decoration: underline;
+  text-underline-offset: .16em;
+}
+
+.rw-tutorials h2 {
+  font-size: 1rem;
+  font-weight: 600;
+  margin: 0;
+}
+
+.rw-tutorials h2 a {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  padding: .85rem;
+  color: var(--md-default-fg-color);
+  background: var(--md-code-bg-color);
+}
+
+.rw-tutorials .md-icon {
+  display: flex;
+  color: var(--md-typeset-a-color);
+}
+
+.rw-tutorials .md-icon:last-child {
+  margin-left: auto;
+}
+
+.md-typeset .rw-tutorials ul {
+  margin: 0 .85rem;
+  padding: 0;
+  list-style: none;
+}
+
+.md-typeset .rw-tutorials ul li {
+  display: flex;
+  align-items: baseline;
+  gap: .65rem;
+  margin: 0;
+  font-size: .77rem;
+}
+
+.rw-tutorials li + li {
+  border-top: 1px solid var(--md-default-fg-color--lightest);
+}
+
+.rw-tutorials li a {
+  padding-block: .55rem;
+  color: color-mix(in srgb, var(--md-typeset-a-color) 60%, var(--md-default-fg-color));
+}
+
+.rw-tutorials li a:first-child {
+  flex: 1;
+  text-wrap: balance;
+}
+
+.rw-tutorials li a[lang] {
+  flex-shrink: 0;
+  font-size: .7rem;
+}
+
 /* ---- Visitor counter ---- */
 .rw-visitor-counter {
   text-align: center;

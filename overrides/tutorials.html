@@ -1,0 +1,33 @@
+{% extends "main.html" %}
+
+{% block content %}
+  {{ page.content }}
+  {# Use the sidebar's categories and topics so the directory stays in sync with it. #}
+  <div class="rw-tutorials">
+    {% for category in page.parent.children if category.is_section %}
+      {% set guide = category.children[0] %}
+      {% set slug = category.title | lower | replace(' ', '-') %}
+      <section id="{{ slug }}" aria-labelledby="{{ slug }}-heading">
+        {% if slug == 'computer-science' %}<span id="computer-science-and-software"></span>{% endif %}
+        <h2 id="{{ slug }}-heading">
+          <a href="{{ guide.url | url }}">
+            <span class="md-icon" aria-hidden="true">{% include ".icons/" ~ guide.meta.icon ~ ".svg" %}</span>
+            {{ category.title }}
+            <span class="md-icon" aria-hidden="true">{% include ".icons/octicons/arrow-right-24.svg" %}</span>
+          </a>
+        </h2>
+        <ul>
+          {% for topic in category.children[1:] %}
+            {# Series use static HTML. MkDocs guides have a zh/ subdirectory. #}
+            {% set zh = 'index_ZH.html' if topic.file.is_static_page() else 'zh/' %}
+            <li id="{{ topic.title | lower | replace(',', '') | replace(':', '') | replace(' ', '-') }}">
+              <a href="{{ topic.url | url }}">{{ topic.title }}</a>
+              <a href="{{ (topic.url ~ zh) | url }}" lang="zh-CN" hreflang="zh-CN"
+                 aria-label="{{ topic.title | e }} 中文版">中文</a>
+            </li>
+          {% endfor %}
+        </ul>
+      </section>
+    {% endfor %}
+  </div>
+{% endblock %}

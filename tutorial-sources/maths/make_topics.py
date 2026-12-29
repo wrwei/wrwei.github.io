@@ -1,23 +1,29 @@
 """Generate docs/tutorials/maths-topics/index.md (English) and zh/index.md (Chinese) from one table, and
-check that every linked module page exists. Run from the repository root after adding a series or module:
+check that every linked module and section exists. Run from the repository root after adding a series or module:
     python3 tutorial-sources/maths/make_topics.py docs/tutorials"""
 import os, sys
+from pathlib import Path
 
 ROOT = sys.argv[1]
-SERIES = {  # key: (folder, English short name, Chinese short name, English full name, Chinese full name)
+MATHS = {  # key: (folder, English short name, Chinese short name, English full name, Chinese full name)
     "F": ("math", "Mathematical Foundations", "数学基础",
           "Mathematical Foundations for Computer Science and AI", "计算机科学与人工智能的数学基础"),
     "C": ("calculus", "Calculus", "微积分", "Calculus", "微积分"),
     "LA": ("linear-algebra", "Linear Algebra", "线性代数", "Linear Algebra", "线性代数"),
     "AIM": ("ai-maths", "Maths for AI", "AI 数学", "Maths for AI and LLMs", "AI 与大语言模型的数学基础"),
+    "CT": ("control", "Control Theory", "控制理论", "Control Theory", "控制理论"),
+}
+RELATED = {
     "I": ("formal-methods", "Formal Methods", "形式化方法", "Formal Methods with Isabelle", "用 Isabelle 学形式化方法"),
     "CS": ("cs", "CS Fundamentals", "计算机科学基础", "Computer Science Fundamentals", "计算机科学基础"),
     "RL": ("rl", "Reinforcement Learning", "强化学习", "Reinforcement Learning", "强化学习"),
-    "CT": ("control", "Control Theory", "控制理论", "Control Theory", "控制理论"),
+    "AI": ("ai", "AI", "AI", "From Machine Learning to Large Language Models", "从机器学习到大语言模型"),
+    "SYS": ("ai-systems", "Systems for AI", "AI 系统", "Systems for AI", "AI 系统"),
 }
+SERIES = {**MATHS, **RELATED}
 
 # (English section, Chinese section, [(English topic, Chinese topic, [(series, [modules]), ...]), ...])
-# In each row the first series listed teaches the topic in most depth.
+# Use a module number for a whole lesson or (number, section ID) for a specific topic.
 TABLE = [
     ("Language, logic and discrete mathematics", "数学语言、逻辑与离散数学", [
         ("Algebra refresher", "代数复习", [("F", [0])]),
@@ -27,7 +33,9 @@ TABLE = [
         ("Proof and induction", "证明与归纳", [("I", [5, 6, 11]), ("F", [4]), ("CS", [4])]),
         ("Counting and finite probability", "计数与有限概率", [("F", [5]), ("CS", [4])]),
         ("Sequences, sums, recurrences and growth rates", "数列、求和、递推与增长率", [("F", [6]), ("CS", [5])]),
-        ("Graphs, trees and state machines", "图、树与状态机", [("F", [7]), ("CS", [7]), ("I", [13])]),
+        ("Graphs, trees and shortest paths", "图、树与最短路径", [("F", [7]), ("CS", [7])]),
+        ("State machines, reachability and invariants", "状态机、可达性与不变式", [("I", [13]), ("F", [(7, "s6")])]),
+        ("Dynamic programming and value iteration", "动态规划与价值迭代", [("CS", [(8, "s4")]), ("RL", [(3, "iteration")])]),
         ("Modular arithmetic and algebraic structures", "模运算与代数结构", [("F", [8])]),
         ("Computability and formal languages", "可计算性与形式语言", [("CS", [13])]),
         ("Machine-checked proof", "机器检验的证明", [("I", [7, 8, 9, 10, 11, 12, 13, 14])]),
@@ -37,8 +45,10 @@ TABLE = [
         ("Derivatives", "导数", [("C", [4, 5, 6, 7]), ("F", [16])]),
         ("The shape of a graph and optimisation in one variable", "函数图像与一元优化", [("C", [8])]),
         ("Integrals", "积分", [("C", [9, 10, 11, 12]), ("F", [17])]),
-        ("Differential equations", "微分方程", [("C", [13]), ("CT", [2]), ("F", [17])]),
-        ("Sequences, series and Taylor series", "数列、级数与泰勒级数", [("C", [14, 15]), ("F", [16])]),
+        ("Ordinary differential equations", "常微分方程", [("C", [13]), ("CT", [2]), ("F", [(17, "s6")])]),
+        ("Sequences, series and Taylor series", "数列、级数与泰勒级数", [("C", [14, 15]), ("F", [15, 16])]),
+        ("Complex numbers and Euler's formula", "复数与欧拉公式", [("C", [(15, "euler")]), ("CT", [(3, "complex")])]),
+        ("Fixed points and contraction mappings", "不动点与压缩映射", [("F", [(15, "s6")]), ("RL", [(3, "contraction")])]),
         ("Curves, partial derivatives and multiple integrals", "曲线、偏导数与重积分", [("C", [16, 17, 18, 19]), ("F", [18])]),
         ("Vector calculus", "向量微积分", [("C", [20])]),
         ("Matrix calculus and automatic differentiation", "矩阵微积分与自动微分", [("F", [18])]),
@@ -50,26 +60,40 @@ TABLE = [
         ("Determinants, inverses and LU", "行列式、逆矩阵与 LU 分解", [("LA", [6])]),
         ("Orthogonality, QR and least squares", "正交性、QR 分解与最小二乘", [("LA", [7, 8]), ("F", [12])]),
         ("Eigenvalues and quadratic forms", "特征值与二次型", [("LA", [9, 10]), ("F", [13])]),
-        ("Singular values, low-rank approximation and PCA", "奇异值、低秩近似与主成分分析", [("LA", [11, 12]), ("F", [14])]),
-        ("Powers of a matrix: gradients through time and message passing", "矩阵的幂：随时间传播的梯度与消息传递", [("AIM", [17])]),
+        ("Singular values, pseudoinverses and low-rank approximation", "奇异值、伪逆与低秩近似", [("LA", [11, 12]), ("F", [14])]),
+        ("Principal component analysis (PCA)", "主成分分析（PCA）", [("LA", [(12, "pca")]), ("F", [(14, "s5"), (23, "s6")])]),
+        ("Matrix powers, spectral radius and stability", "矩阵幂、谱半径与稳定性", [("F", [(13, "s5")]), ("AIM", [(17, "products")])]),
+        ("Gradients through time and graph message passing", "随时间传播的梯度与图上的消息传递", [("AIM", [17])]),
         ("The geometry of attention and rotary positions", "注意力的几何与旋转位置编码", [("AIM", [15])]),
     ]),
     ("Probability, statistics and information", "概率、统计与信息论", [
         ("Probability and Bayes' rule", "概率与贝叶斯法则", [("F", [21]), ("AIM", [1]), ("CS", [4])]),
         ("Random variables, distributions and expectation", "随机变量、分布与期望", [("F", [22, 23])]),
+        ("Joint distributions, covariance and conditional expectation", "联合分布、协方差与条件期望", [("F", [(23, "s3")])]),
         ("Limit theorems, concentration and Monte Carlo", "极限定理、集中不等式与蒙特卡洛方法", [("F", [24])]),
+        ("Importance sampling and policy updates", "重要性采样与策略更新", [("AIM", [(13, "ratio")])]),
         ("Estimation and likelihood", "估计与似然", [("F", [25]), ("AIM", [2])]),
-        ("Inference, experiments and regression", "统计推断、实验与回归", [("F", [26])]),
+        ("Bayesian updating and prediction", "贝叶斯更新与预测", [("F", [(25, "s5")]), ("RL", [(1, "thompson")])]),
+        ("Confidence intervals, hypothesis tests and experiments", "置信区间、假设检验与实验设计", [("F", [26])]),
+        ("Bootstrap and permutation tests", "自助法与置换检验", [("F", [(26, "s4")])]),
+        ("Regression, residuals and prediction", "回归、残差与预测", [("F", [(26, "s5")])]),
+        ("Time series forecasting and evaluation", "时间序列预测与评估", [("AI", [(4, "s8")])]),
+        ("Queueing delays and Little's law", "排队延迟与利特尔定律", [("AI", [(10, "s12")]), ("SYS", [(3, "feeding")])]),
         ("Comparing two models on one test set", "在同一测试集上比较两个模型", [("AIM", [18])]),
         ("Entropy, cross-entropy and KL divergence", "熵、交叉熵与 KL 散度", [("F", [27]), ("AIM", [3])]),
+        ("Mutual information and the data processing inequality", "互信息与数据处理不等式", [("F", [(27, "s5")])]),
         ("Perplexity and sampling", "困惑度与采样", [("AIM", [4])]),
         ("Contrastive learning and InfoNCE", "对比学习与 InfoNCE", [("AIM", [11])]),
     ]),
     ("Optimisation and numerical computing", "优化与数值计算", [
         ("Convexity and gradient methods", "凸性与梯度方法", [("F", [19]), ("AIM", [5])]),
         ("Optimisation in several variables", "多元优化", [("C", [18])]),
-        ("Constraints, Lagrange multipliers and duality", "约束、拉格朗日乘子与对偶", [("F", [20]), ("CT", [11])]),
+        ("Constraints, Lagrange multipliers and duality", "约束、拉格朗日乘子与对偶", [("F", [20]), ("C", [(18, "lagrange")])]),
+        ("KKT conditions and quadratic programming", "KKT 条件与二次规划", [("F", [(20, "s3")]), ("CT", [(11, "qp")])]),
         ("Stochastic optimisation, Adam and regularisation", "随机优化、Adam 与正则化", [("F", [28]), ("AIM", [6])]),
+        ("Newton's method for finding roots", "用牛顿法求根", [("C", [(7, "newton")])]),
+        ("Numerical differentiation and integration", "数值微分与数值积分", [("C", [(4, "numerical"), (11, "numerical")]), ("F", [(16, "s6"), (17, "s5")])]),
+        ("Euler and Runge–Kutta methods", "欧拉法与龙格–库塔法", [("C", [(13, "euler")]), ("F", [(17, "s6")])]),
         ("Floating point, conditioning and stability", "浮点数、条件数与数值稳定性", [("F", [29]), ("AIM", [7]), ("LA", [8])]),
         ("Number formats, quantisation and mixed precision", "数值格式、量化与混合精度", [("AIM", [8, 19])]),
         ("Counting FLOPs, bytes and time", "统计浮点运算、字节与时间", [("AIM", [20])]),
@@ -78,7 +102,7 @@ TABLE = [
         ("Generalisation, kernels and learning theory", "泛化、核方法与学习理论", [("F", [30])]),
         ("The ELBO and the reparameterisation trick", "ELBO 与重参数化技巧", [("AIM", [9])]),
         ("Noise, scores and diffusion", "噪声、得分与扩散", [("AIM", [10])]),
-        ("Convolution and the Fourier view", "卷积与傅里叶视角", [("AIM", [16])]),
+        ("Convolution and Fourier transforms", "卷积与傅里叶变换", [("AIM", [16]), ("CT", [(5, "bandwidth")])]),
         ("Markov decision processes and Bellman equations", "马尔可夫决策过程与贝尔曼方程", [("RL", [2, 3])]),
         ("Policy gradients", "策略梯度", [("AIM", [12]), ("RL", [9])]),
         ("PPO, estimating KL and preference optimisation", "PPO、KL 估计与偏好优化", [("AIM", [13, 14]), ("RL", [10])]),
@@ -88,13 +112,13 @@ TABLE = [
         ("State-space models and linearisation", "状态空间模型与线性化", [("CT", [2])]),
         ("Transfer functions, poles and the Laplace transform", "传递函数、极点与拉普拉斯变换", [("CT", [3])]),
         ("PID control", "PID 控制", [("CT", [4])]),
-        ("Frequency response and Bode plots", "频率响应与伯德图", [("CT", [5]), ("AIM", [16])]),
+        ("Frequency response and Bode plots", "频率响应与伯德图", [("CT", [5])]),
         ("Stability margins, the Nyquist criterion and time delay", "稳定裕度、奈奎斯特判据与时滞", [("CT", [6])]),
-        ("Sampling and digital control", "采样与数字控制", [("CT", [7]), ("AIM", [17])]),
+        ("Sampling and digital control", "采样与数字控制", [("CT", [7])]),
         ("Controllability, observability and pole placement", "可控性、可观测性与极点配置", [("CT", [8])]),
-        ("Optimal control: the linear quadratic regulator", "最优控制：线性二次型调节器", [("CT", [9]), ("RL", [3])]),
-        ("State estimation: the Kalman filter", "状态估计：卡尔曼滤波器", [("CT", [10])]),
-        ("Model predictive control", "模型预测控制", [("CT", [11]), ("RL", [11])]),
+        ("Optimal control with the linear quadratic regulator", "线性二次型调节器与最优控制", [("CT", [9])]),
+        ("State estimation with the Kalman filter", "用卡尔曼滤波器估计状态", [("CT", [10])]),
+        ("Model predictive control", "模型预测控制", [("CT", [11])]),
         ("System identification and an autoscaler", "系统辨识与自动扩缩容器", [("CT", [12])]),
     ]),
     ("Capstones", "综合项目", [
@@ -109,13 +133,17 @@ def cell(entries, lang):
     for key, mods in entries:
         folder, en_short, zh_short = SERIES[key][:3]
         links = []
-        for m in mods:
+        for ref in mods:
+            m, section = ref if isinstance(ref, tuple) else (ref, None)
             target = f"{folder}/module_{m:02d}_{'EN' if lang == 'en' else 'ZH'}.html"
-            if not os.path.exists(os.path.join(ROOT, target)):
+            path = Path(ROOT, target)
+            if section:
+                target += f"#{section}"
+            if not path.is_file() or (section and f'id="{section}"' not in path.read_text(encoding="utf-8")):
                 missing.append(target)
             links.append(f"[{m}]({'../' if lang == 'en' else '../../'}{target})")
         parts.append(f"{en_short if lang == 'en' else zh_short} {', '.join(links)}")
-    return "; ".join(parts) if lang == "en" else "；".join(parts)
+    return " · ".join(parts)
 
 def page(lang):
     en = lang == "en"
@@ -123,35 +151,27 @@ def page(lang):
     out = []
     if en:
         out += ["# Mathematics by topic", "",
-                "Where each topic of mathematics is taught on this site. Eight series teach mathematics at different "
-                "depths: Mathematical Foundations covers the whole range at an introductory level, with study routes for "
-                "computer science and for AI; Calculus and Linear Algebra go deeper; Maths for AI and LLMs applies the "
-                "mathematics to modern models, and Control Theory to feedback loops; and Formal Methods, Computer Science Fundamentals and Reinforcement "
-                "Learning teach the logic, discrete mathematics and decision-making they need.", "",
-                "In each row the first series listed teaches the topic in most depth. Numbers are module numbers, and "
-                "each links to the English module. [中文版](zh/index.md)", "",
-                "**Where to start.** New to university mathematics: Mathematical Foundations from its "
-                f"[entry diagnostic]({up}math/diagnostic_EN.html) or [algebra refresher]({up}math/module_00_EN.html). "
-                "For depth: Calculus, then Linear Algebra. For AI: Calculus and Linear Algebra (or the AI route of "
-                "Mathematical Foundations), then Maths for AI and LLMs alongside the AI series. For proof: Formal "
-                "Methods with Isabelle.", ""]
+                "[Mathematics](../mathematics/index.md) · [A path through mathematics](../mathematics/study-path/index.md) · [中文版](zh/index.md)", "",
+                "Find a topic across the five mathematics series and related lessons in computer science and AI. "
+                "Select a module number to open the lesson or jump straight to the relevant section.", "",
+                "If you are new to university mathematics, try the [entry diagnostic](../math/diagnostic_EN.html) "
+                "or the [algebra refresher](../math/module_00_EN.html) in Mathematical Foundations.", ""]
+        groups = [("Mathematics series", MATHS), ("Related series", RELATED)]
     else:
         out += ["# 数学主题索引", "",
-                "本站各数学主题分别在哪里讲授。八个系列以不同深度讲授数学：计算机科学与人工智能的数学基础以入门水平覆盖全部范围，"
-                "并为计算机科学和 AI 各设一条学习路线；微积分和线性代数讲得更深；AI 与大语言模型的数学基础把这些数学用于现代模型，控制理论把它们用于反馈回路；"
-                "形式化方法、计算机科学基础和强化学习则讲授各自需要的逻辑、离散数学和决策。", "",
-                "每一行中列在最前面的系列讲得最深。数字是模块编号，每个都链接到对应的中文模块。[English](../index.md)", "",
-                "**从哪里开始。** 初学大学数学：从数学基础的"
-                f"[入门诊断]({up}math/diagnostic_ZH.html)或[代数复习]({up}math/module_00_ZH.html)开始。"
-                "想学得更深：先学微积分，再学线性代数。为 AI 做准备：微积分和线性代数（或数学基础的 AI 路线），"
-                "然后配合 AI 系列学习 AI 与大语言模型的数学基础。学习证明：用 Isabelle 学形式化方法。", ""]
-    out += ["| " + ("Series" if en else "系列") + " | " + ("Short name" if en else "简称") + " |", "|---|---|"]
-    for key, (folder, en_short, zh_short, en_full, zh_full) in SERIES.items():
-        idx = f"{up}{folder}/index.html" if en else f"{up}{folder}/index_ZH.html"
-        if not os.path.exists(os.path.join(ROOT, idx.replace(up, ""))):
-            missing.append(idx)
-        out.append(f"| [{en_full if en else zh_full}]({idx}) | {en_short if en else zh_short} |")
-    out.append("")
+                "[数学](../../mathematics/index.md) · [数学学习路线](../../mathematics/study-path/zh/index.md) · [English](../index.md)", "",
+                "按主题查找五个数学系列以及计算机科学和人工智能课程中的相关内容。点击模块编号即可打开相应课程或直接跳到相关小节。", "",
+                "刚开始学大学数学，可以先做数学基础的[入门诊断](../../math/diagnostic_ZH.html)，"
+                "或从[代数复习](../../math/module_00_ZH.html)开始。", ""]
+        groups = [("数学系列", MATHS), ("相关系列", RELATED)]
+    for title, courses in groups:
+        out += [f"| {title} | {'Short name' if en else '简称'} |", "|---|---|"]
+        for folder, en_short, zh_short, en_full, zh_full in courses.values():
+            idx = f"{folder}/index.html" if en else f"{folder}/index_ZH.html"
+            if not os.path.exists(os.path.join(ROOT, idx)):
+                missing.append(idx)
+            out.append(f"| [{en_full if en else zh_full}]({up}{idx}) | {en_short if en else zh_short} |")
+        out.append("")
     for en_sec, zh_sec, rows in TABLE:
         out += [f"## {en_sec if en else zh_sec}", "",
                 "| " + ("Topic" if en else "主题") + " | " + ("Where it is taught" if en else "讲授位置") + " |",
@@ -165,9 +185,12 @@ base = os.path.join(ROOT, "maths-topics")
 os.makedirs(os.path.join(base, "zh"), exist_ok=True)
 open(os.path.join(base, "index.md"), "w", encoding="utf-8").write(page("en"))
 open(os.path.join(base, "zh", "index.md"), "w", encoding="utf-8").write(page("zh"))
-for extra in ("math/diagnostic_EN.html", "math/diagnostic_ZH.html"):
+for extra in ("mathematics/index.md", "mathematics/study-path/index.md", "mathematics/study-path/zh/index.md",
+              "math/diagnostic_EN.html", "math/diagnostic_ZH.html"):
     if not os.path.exists(os.path.join(ROOT, extra)):
         missing.append(extra)
 rows = sum(len(r) for _, _, r in TABLE)
 links = sum(len(m) for _, _, r in TABLE for _, _, e in r for _, m in e)
 print(f"{len(TABLE)} sections, {rows} topics, {links} module links per language; missing targets: {missing or 'none'}")
+if missing:
+    sys.exit(1)
