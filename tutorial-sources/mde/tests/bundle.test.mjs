@@ -32,7 +32,8 @@ test('zip downloads open with the JDK jar tool', () => {
   writeZip(file, zipEntries([example()]));
   const listing = spawnSync('jar', ['tf', file], {encoding: 'utf8'});
   assert.equal(listing.status, 0, listing.stderr);
-  assert.deepEqual(listing.stdout.trim().split(/\r?\n/), ['m01-tour/tour.eol', 'm01-tour/a.flexmi', 'm01-tour/c.emf']);
+  assert.deepEqual(listing.stdout.trim().split(/\r?\n/), ['m01-tour/tour.eol', 'm01-tour/a.flexmi', 'm01-tour/c.emf', 'LICENSE']);
+  assert.deepEqual(zipEntries([example()]).at(-1).data, fs.readFileSync(new URL('../../../LICENSE', import.meta.url)));
   const first = fs.readFileSync(file);
   writeZip(file, zipEntries([example()]));
   assert.deepEqual(fs.readFileSync(file), first, 'the same files give the same bytes');

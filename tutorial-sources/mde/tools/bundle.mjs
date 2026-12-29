@@ -42,10 +42,12 @@ export function writeBundle(dest, modules) {
  * because Git for Windows checks text files out with CRLF and the committed zip must not change with the platform.
  */
 export function zipEntries(examples) {
-  return examples.flatMap(example => FILE_FIELDS.filter(field => example[field]).map(field => ({
+  const entries = examples.flatMap(example => FILE_FIELDS.filter(field => example[field]).map(field => ({
     name: `${example.id}/${example[field]}`,
     data: Buffer.from(fs.readFileSync(path.join(example.dir, example[field]), 'utf8').replace(/\r\n/g, '\n'), 'utf8'),
   })));
+  entries.push({name: 'LICENSE', data: fs.readFileSync(new URL('../../../LICENSE', import.meta.url))});
+  return entries;
 }
 
 /** Stored (uncompressed) entries with a fixed 1980-01-01 timestamp, so the same files give the same bytes. */

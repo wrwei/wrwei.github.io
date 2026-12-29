@@ -536,6 +536,7 @@ def write_downloads(plans, symbols):
                  f'checked with {VERSION}. Open a .thy file in Isabelle/jEdit, or check them all with\n'
                  f'    isabelle build -D .\n')
     with zipfile.ZipFile(os.path.join(OUT, 'formal-methods-theories.zip'), 'w', zipfile.ZIP_DEFLATED) as z:
+        z.write(os.path.join(ROOT, '..', '..', 'LICENSE'), 'formal-methods-theories/LICENSE')
         for f in sorted(os.listdir(d)):
             z.write(os.path.join(d, f), 'formal-methods-theories/' + f)
 

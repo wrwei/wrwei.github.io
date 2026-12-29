@@ -63,7 +63,8 @@ def main():
         assert sha256((EXAMPLES / name).read_bytes()).hexdigest() == digest, name
     with zipfile.ZipFile(EXAMPLES / 'isabelle-tutorial.zip') as archive:
         expected = {'ROOT', 'Isabelle_Tutorial.thy', 'Exercise_Answers.thy', 'README.txt', 'proof-status.json'}
-        assert set(archive.namelist()) == expected
+        assert set(archive.namelist()) == expected | {'LICENSE'}
+        assert archive.read('LICENSE') == (ROOT / 'LICENSE').read_bytes()
         for name in expected:
             assert archive.read(name) == (EXAMPLES / name).read_bytes(), name
     local_links = 0

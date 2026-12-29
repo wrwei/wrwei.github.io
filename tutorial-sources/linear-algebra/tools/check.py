@@ -52,11 +52,8 @@ except SystemExit as result:
         archive = output / calc.ZIP
         with ZipFile(archive) as source:
             files = {Path(name).name: source.read(name) for name in source.namelist()}
-        # These scripts are distributed separately from the site. Carry the
-        # repository's permission notice with the original example programs.
-        licence = default_root.parents[1] / "LICENSE"
-        if licence.is_file():
-            files["LICENSE"] = licence.read_bytes()
+        if files.get("LICENSE") != (default_root.parents[1] / "LICENSE").read_bytes():
+            raise SystemExit("Course download is missing the repository code licence")
         temporary = archive.with_suffix(".tmp")
         with ZipFile(temporary, "w") as target:
             for name, content in sorted(files.items()):

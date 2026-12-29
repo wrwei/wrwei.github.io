@@ -29,6 +29,7 @@ import sys
 import zipfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+CODE_LICENCE = os.path.join(ROOT, '..', '..', 'LICENSE')
 TOOLS = os.path.join(ROOT, 'tools')
 SRC = os.path.join(ROOT, 'src', 'en')
 OUT = os.path.join(ROOT, 'out')
@@ -440,6 +441,8 @@ def export_code(pages):
               '    python -m pip install sympy numpy matplotlib\n\n'
               'Every output shown on the pages was produced by this code.\n')
     with zipfile.ZipFile(os.path.join(OUT, ZIP), 'w', zipfile.ZIP_DEFLATED) as z:
+        # The shared Python course builder also packages this archive's members.
+        z.write(CODE_LICENCE, 'calculus-code/LICENSE')
         z.writestr('calculus-code/README.txt', readme)
         for name in sorted(written) + data_files:
             z.write(os.path.join(code_dir, name), f'calculus-code/{name}')

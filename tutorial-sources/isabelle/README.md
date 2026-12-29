@@ -19,7 +19,8 @@ project pages and carry over section fragments.
 - `examples/Exercise_Answers.thy`: complete exercise answers.
 - `examples/ROOT`: the independent `Isabelle_Web_Tutorial` session.
 - `examples/proof-status.json`: proof-check provenance and source hashes.
-- `examples/isabelle-tutorial.zip`: downloadable source bundle.
+- `examples/isabelle-tutorial.zip` contains the five files above and a copy
+  of the repository's [code licence](../../LICENSE) as `LICENSE`.
 
 The `<!-- checked: Theory.thy -->` markers identify excerpts that must occur in
 the named theory after Isabelle symbol escapes are rendered. Keep the canonical
