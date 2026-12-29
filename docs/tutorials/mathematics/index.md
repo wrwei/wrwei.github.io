@@ -158,6 +158,12 @@ Reconstruct a curve from its curvature, find geodesics and carry a vector around
 
 <span id="probability-and-ai"></span>
 
+### Algebraic Topology
+
+**8 modules** · [English](../algebraic-topology/index.html) · [中文](../algebraic-topology/index_ZH.html)
+
+Study the loops on a circle and a torus, then compute the homology of triangulated surfaces. Start with [Geometry and Topology](../geometry-topology/index.html) and the group theory in [Abstract Algebra](../abstract-algebra/index.html).
+
 ## Probability, statistics and AI
 
 ### Probability and Mathematical Statistics
@@ -182,13 +188,7 @@ Calculate the probability of a token sequence, measure prediction errors and fol
 Then explore diffusion, attention, reinforcement learning and the numerical costs of training and
 serving models. Each topic links to applications in the [AI series](../ai/index.html).
 
-## Applied mathematics
-
-### Mathematical Modelling
-
-**8 modules** · [English](../mathematical-modelling/index.html) · [中文](../mathematical-modelling/index_ZH.html)
-
-Model the water needed to rinse a dye tank. Fit a rate to observations, test the forecast and explore the [interactive water budget](../mathematical-modelling/module_08_EN.html#plan). Begin after introductory calculus.
+## Differential equations and dynamics
 
 ### Differential Equations
 
@@ -204,6 +204,29 @@ before starting, and eigenvectors before studying systems.
 
 Compare how transport, waves and diffusion move the same initial shape. Study boundary conditions, weak solutions and the stability of finite differences. Review multivariable calculus, ordinary differential equations and [Fourier Analysis](../fourier-analysis/index.html).
 
+### Dynamical Systems
+
+**8 modules** · [English](../dynamical-systems/index.html) · [中文](../dynamical-systems/index_ZH.html)
+
+Track orbits, decide whether equilibria attract nearby points and study how periodic behaviour changes as a parameter moves. Review [Differential Equations](../differential-equations/index.html) and eigenvalues first.
+
+### Control Theory
+
+**12 modules** · [English](../control/index.html) · [中文](../control/index_ZH.html)
+
+Design feedback loops for a queue, a motor and an inverted pendulum. Study stability, digital control,
+state estimation and optimisation, then build an autoscaler and compare it with Kubernetes' rule.
+For the prerequisites, review differential equations in [Calculus](../calculus/module_13_EN.html)
+and eigenvalues in [Linear Algebra](../linear-algebra/module_09_EN.html).
+
+## Applied mathematics
+
+### Mathematical Modelling
+
+**8 modules** · [English](../mathematical-modelling/index.html) · [中文](../mathematical-modelling/index_ZH.html)
+
+Model the water needed to rinse a dye tank. Fit a rate to observations, test the forecast and explore the [interactive water budget](../mathematical-modelling/module_08_EN.html#plan). Begin after introductory calculus.
+
 ### Numerical Analysis
 
 **8 modules** · [English](../numerical-analysis/index.html) · [中文](../numerical-analysis/index_ZH.html)
@@ -218,12 +241,3 @@ Differential Equations for the last two modules.
 
 Find a nearest feasible point, solve a linear programme by hand and use dual bounds to check a
 numerical answer. Finish by proving when a freight quote changes the best transport plan.
-
-### Control Theory
-
-**12 modules** · [English](../control/index.html) · [中文](../control/index_ZH.html)
-
-Design feedback loops for a queue, a motor and an inverted pendulum. Study stability, digital control,
-state estimation and optimisation, then build an autoscaler and compare it with Kubernetes' rule.
-For the prerequisites, review differential equations in [Calculus](../calculus/module_13_EN.html)
-and eigenvalues in [Linear Algebra](../linear-algebra/module_09_EN.html).

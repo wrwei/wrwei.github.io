@@ -23,6 +23,7 @@ MATHS = {  # key: (folder, English short name, Chinese short name, English full 
     "GAL": ("galois-theory", "Galois Theory", "伽罗瓦理论", "Field Extensions and Galois Theory", "域扩张与伽罗瓦理论"),
     "GT": ("geometry-topology", "Geometry and Topology", "几何与拓扑", "Geometry and Topology", "几何与拓扑"),
     "DG": ("differential-geometry", "Differential Geometry", "微分几何", "Differential Geometry", "微分几何"),
+    "AT": ("algebraic-topology", "Algebraic Topology", "代数拓扑", "Algebraic Topology", "代数拓扑"),
     "PS": ("probability-statistics", "Probability and Statistics", "概率与统计", "Probability and Mathematical Statistics", "概率论与数理统计"),
     "SP": ("stochastic-processes", "Stochastic Processes", "随机过程", "Stochastic Processes", "随机过程"),
     "AIM": ("ai-maths", "Maths for AI", "AI 数学", "Maths for AI and LLMs", "AI 与大语言模型的数学基础"),
@@ -31,6 +32,7 @@ MATHS = {  # key: (folder, English short name, Chinese short name, English full 
     "PDE": ("partial-differential-equations", "PDEs", "偏微分方程", "Partial Differential Equations", "偏微分方程"),
     "NA": ("numerical-analysis", "Numerical Analysis", "数值分析", "Numerical Analysis", "数值分析"),
     "OPT": ("optimisation", "Optimisation", "最优化", "Optimisation", "最优化"),
+    "DS": ("dynamical-systems", "Dynamical Systems", "动力系统", "Dynamical Systems", "动力系统"),
     "CT": ("control", "Control Theory", "控制理论", "Control Theory", "控制理论"),
 }
 RELATED = {
@@ -189,7 +191,7 @@ TABLE = [
         ("Metric spaces and topologies", "度量空间与拓扑", [("GT", [3, 4])]),
         ("Continuity and homeomorphisms", "连续性与同胚", [("GT", [5])]),
         ("Compactness and connectedness", "紧致性与连通性", [("GT", [6, 7])]),
-        ("Surfaces and the Euler characteristic", "曲面与欧拉示性数", [("GT", [8])]),
+        ("Surfaces and the Euler characteristic", "曲面与欧拉示性数", [("AT", [6, 8]), ("GT", [8])]),
     ]),
     ("Differential geometry", "微分几何", [
         ("Arc length and plane curvature", "弧长与平面曲率", [("DG", [1])]),
@@ -200,6 +202,16 @@ TABLE = [
         ("Geodesics on surfaces", "曲面上的测地线", [("DG", [6])]),
         ("Parallel transport", "平行移动", [("DG", [7])]),
         ("Curvature and area on the sphere", "球面上的曲率与面积", [("DG", [8])]),
+    ]),
+    ("Algebraic topology", "代数拓扑", [
+        ("Homotopies and deformation retracts", "同伦与形变收缩", [("AT", [1])]),
+        ("The fundamental group", "基本群", [("AT", [2])]),
+        ("Winding around a circle", "绕圆的圈数", [("AT", [3])]),
+        ("Covering spaces and lifting", "覆叠空间与提升", [("AT", [4])]),
+        ("The torus and its loops", "环面与环路", [("AT", [5])]),
+        ("Simplicial complexes and chains", "单纯复形与链", [("AT", [6])]),
+        ("Homology over the two-element field", "二元域上的同调", [("AT", [7])]),
+        ("Triangulated surfaces and Euler characteristic", "曲面的三角剖分与欧拉示性数", [("AT", [8])]),
     ]),
     ("Probability, statistics and information", "概率、统计与信息论", [
         ("Conditional probability and independence", "条件概率与独立性", [("PS", [1])]),
@@ -281,7 +293,7 @@ TABLE = [
     ("Differential equations", "微分方程", [
         ("Initial values, uniqueness and forcing", "初值、唯一性与外力", [("DE", [1, 2])]),
         ("Oscillations and resonance", "振动与共振", [("DE", [3])]),
-        ("Linear systems, phase lines and bifurcations", "线性系统、相线与分岔", [("DE", [4, 5])]),
+        ("Linear systems, phase lines and bifurcations", "线性系统、相线与分岔", [("DS", [3, 4, 6]), ("DE", [4, 5])]),
         ("Boundary values and eigenfunctions", "边值与特征函数", [("DE", [6])]),
         ("Fourier series and the heat equation", "傅里叶级数与热方程", [("PDE", [5]), ("DE", [7])]),
         ("Transport and the wave equation", "输运与波动方程", [("PDE", [1, 3]), ("DE", [8])]),
@@ -295,6 +307,16 @@ TABLE = [
         ("Harmonic functions and the Dirichlet problem", "调和函数与狄利克雷问题", [("PDE", [6])]),
         ("Weak solutions of Poisson’s equation", "泊松方程的弱解", [("PDE", [7])]),
         ("Finite differences and stability", "有限差分与稳定性", [("PDE", [8])]),
+    ]),
+    ("Dynamical systems", "动力系统", [
+        ("Iteration and orbits", "迭代与轨道", [("DS", [1])]),
+        ("Fixed points and cycles", "不动点与周期轨道", [("DS", [2])]),
+        ("Flows and phase lines", "流与相线", [("DS", [3])]),
+        ("Linear systems and phase portraits", "线性系统与相图", [("DS", [4])]),
+        ("Nonlinear stability and Lyapunov functions", "非线性稳定性与李雅普诺夫函数", [("DS", [5])]),
+        ("Bifurcations", "分岔", [("DS", [6])]),
+        ("Periodic motion and return maps", "周期运动与回归映射", [("DS", [7])]),
+        ("Symbolic dynamics and chaos", "符号动力系统与混沌", [("DS", [8])]),
     ]),
     ("Dynamics and control", "动态系统与控制", [
         ("Feedback, open and closed loops", "反馈、开环与闭环", [("CT", [1])]),

@@ -1,0 +1,43 @@
+<!doctype html>
+  <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>术语表 · 动力系统</title>
+  <meta name="description" content="每个术语都可追溯到相关论证或定义。">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="dynamical-systems" data-lessons="8" class="reference">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index_ZH.html">动力系统</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">参考</button>
+  <div class="dropdown-menu"><a href="module_01_ZH.html"><span class="dd-n">1</span>迭代与轨道<span class="dd-done" data-lesson="1"></span></a><a href="module_02_ZH.html"><span class="dd-n">2</span>不动点与周期轨道<span class="dd-done" data-lesson="2"></span></a><a href="module_03_ZH.html"><span class="dd-n">3</span>流与相线<span class="dd-done" data-lesson="3"></span></a><a href="module_04_ZH.html"><span class="dd-n">4</span>线性系统与相图<span class="dd-done" data-lesson="4"></span></a><a href="module_05_ZH.html"><span class="dd-n">5</span>非线性稳定性与李雅普诺夫函数<span class="dd-done" data-lesson="5"></span></a><a href="module_06_ZH.html"><span class="dd-n">6</span>分岔<span class="dd-done" data-lesson="6"></span></a><a href="module_07_ZH.html"><span class="dd-n">7</span>周期运动与回归映射<span class="dd-done" data-lesson="7"></span></a><a href="module_08_ZH.html"><span class="dd-n">8</span>符号动力系统与混沌<span class="dd-done" data-lesson="8"></span></a><div class="dd-sep"></div><a href="formulas_ZH.html">稳定性判别与公式</a><a href="glossary_ZH.html">术语表</a><a href="mistakes_ZH.html">常见错误</a></div></div><a class="lang-switch" href="glossary_EN.html" hreflang="en">English</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">本页内容</div><nav><a href="#states"><span class="num">1</span><span class="side-t">状态与时间</span></a><a href="#stability"><span class="num">2</span><span class="side-t">稳定性与变化</span></a><a href="#symbols"><span class="num">3</span><span class="side-t">符号动力系统</span></a></nav>
+  <div class="sidebar-label">参考</div><div class="side-links"><a href="formulas_ZH.html">稳定性判别与公式</a><a href="glossary_ZH.html">术语表</a><a href="mistakes_ZH.html">常见错误</a><a href="dynamical-systems-code.zip">全部 Python 代码（ZIP）</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">动力系统 · 参考</div>
+  <h1 class="module-title">术语表</h1>
+  <p class="module-lead">每个术语都可追溯到相关论证或定义。</p></div>
+  <div class="content"><span class="section-anchor" id="states"></span>
+<div class="section-header"><span class="section-num">1</span><h2>状态与时间</h2></div>
+<p><strong><a href="module_01_ZH.html#state">正向轨道</a></strong>。从指定初始状态开始的未来迭代序列。</p>
+<p><strong><a href="module_01_ZH.html#state">正向不变集</a></strong>。包含其中每个点的全部正向轨道的集合。</p>
+<p><strong><a href="module_01_ZH.html#return">最小周期</a></strong>。使初始状态精确返回的最小正迭代次数。</p>
+<p><strong><a href="module_03_ZH.html#flow">流</a></strong>。在定义域上满足复合律的一族时间演化映射。平衡点是所有时刻都被流固定的状态。</p>
+<p><strong><a href="module_04_ZH.html#classification">相图</a></strong>。在状态空间中描述各轨道及其时间方向的图。</p>
+<span class="section-anchor" id="stability"></span>
+<div class="section-header"><span class="section-num">2</span><h2>稳定性与变化</h2></div>
+<p><strong><a href="module_02_ZH.html#stability">吸引域</a></strong>。所有趋于指定状态或集合的初值构成的集合。</p>
+<p><strong><a href="module_02_ZH.html#cycles">乘子</a></strong>。标量映射在不动点处的导数，或完整回归在周期点处的导数。</p>
+<p><strong><a href="module_05_ZH.html#criterion">李雅普诺夫函数</a></strong>。可以利用其等值集及沿解的导数来证明稳定性的标量函数。</p>
+<p><strong><a href="module_06_ZH.html#branches">分岔</a></strong>。参数改变导致的定性动力学变化，例如一对平衡点的出现。</p>
+<p><strong><a href="module_07_ZH.html#cycle">极限环</a></strong>。与其他周期轨道隔离的周期轨道，既有吸引的例子，也有排斥的例子。</p>
+<p><strong><a href="module_07_ZH.html#return">回归映射</a></strong>。将横截面上一点映到轨道沿指定方向下一次穿越该截面的位置。</p>
+<span class="section-anchor" id="symbols"></span>
+<div class="section-header"><span class="section-num">3</span><h2>符号动力系统</h2></div>
+<p><strong><a href="module_08_ZH.html#coding">共轭</a></strong>。将一种更新规则转化成另一种规则的可逆连续状态变换，且其逆也连续。</p>
+<p><strong><a href="module_08_ZH.html#chaos">拓扑混合</a></strong>。对任意非空开集 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>U</mi><mo separator="true">,</mo><mi>V</mi><mo lspace="0em" rspace="0em"><mtext>，</mtext></mo></mrow><annotation encoding="application/x-tex">U,V\mathclose{\text{，}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8778em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.109em;">U</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.2222em;">V</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">，</span></span></span></span></span></span><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>U</mi></mrow><annotation encoding="application/x-tex">U</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.109em;">U</span></span></span></span> 在所有充分晚时刻的像都与 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>V</mi></mrow><annotation encoding="application/x-tex">V</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.2222em;">V</span></span></span></span> 相交。</p>
+<p><strong><a href="module_08_ZH.html#chaos">敏感依赖性</a></strong>。每个初值的任意邻域内都有另一个初值，使得两条轨道以后会分离至少某个固定的正距离。</p>
+</div><nav class="module-nav"><a class="mnav prev" href="index_ZH.html"><span class="mnav-label">全部模块</span><span class="mnav-title">动力系统</span></a>
+  </nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">教程</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

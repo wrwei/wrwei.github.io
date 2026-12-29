@@ -25,6 +25,7 @@ If you are new to university mathematics, try the [entry diagnostic](../math/dia
 | [Field Extensions and Galois Theory](../galois-theory/index.html) | Galois Theory |
 | [Geometry and Topology](../geometry-topology/index.html) | Geometry and Topology |
 | [Differential Geometry](../differential-geometry/index.html) | Differential Geometry |
+| [Algebraic Topology](../algebraic-topology/index.html) | Algebraic Topology |
 | [Probability and Mathematical Statistics](../probability-statistics/index.html) | Probability and Statistics |
 | [Stochastic Processes](../stochastic-processes/index.html) | Stochastic Processes |
 | [Maths for AI and LLMs](../ai-maths/index.html) | Maths for AI |
@@ -33,6 +34,7 @@ If you are new to university mathematics, try the [entry diagnostic](../math/dia
 | [Partial Differential Equations](../partial-differential-equations/index.html) | PDEs |
 | [Numerical Analysis](../numerical-analysis/index.html) | Numerical Analysis |
 | [Optimisation](../optimisation/index.html) | Optimisation |
+| [Dynamical Systems](../dynamical-systems/index.html) | Dynamical Systems |
 | [Control Theory](../control/index.html) | Control Theory |
 
 | Related series | Short name |
@@ -229,7 +231,7 @@ If you are new to university mathematics, try the [entry diagnostic](../math/dia
 | Metric spaces and topologies | Geometry and Topology [3](../geometry-topology/module_03_EN.html), [4](../geometry-topology/module_04_EN.html) |
 | Continuity and homeomorphisms | Geometry and Topology [5](../geometry-topology/module_05_EN.html) |
 | Compactness and connectedness | Geometry and Topology [6](../geometry-topology/module_06_EN.html), [7](../geometry-topology/module_07_EN.html) |
-| Surfaces and the Euler characteristic | Geometry and Topology [8](../geometry-topology/module_08_EN.html) |
+| Surfaces and the Euler characteristic | Algebraic Topology [6](../algebraic-topology/module_06_EN.html), [8](../algebraic-topology/module_08_EN.html) · Geometry and Topology [8](../geometry-topology/module_08_EN.html) |
 
 ## Differential geometry
 
@@ -243,6 +245,19 @@ If you are new to university mathematics, try the [entry diagnostic](../math/dia
 | Geodesics on surfaces | Differential Geometry [6](../differential-geometry/module_06_EN.html) |
 | Parallel transport | Differential Geometry [7](../differential-geometry/module_07_EN.html) |
 | Curvature and area on the sphere | Differential Geometry [8](../differential-geometry/module_08_EN.html) |
+
+## Algebraic topology
+
+| Topic | Where it is taught |
+|---|---|
+| Homotopies and deformation retracts | Algebraic Topology [1](../algebraic-topology/module_01_EN.html) |
+| The fundamental group | Algebraic Topology [2](../algebraic-topology/module_02_EN.html) |
+| Winding around a circle | Algebraic Topology [3](../algebraic-topology/module_03_EN.html) |
+| Covering spaces and lifting | Algebraic Topology [4](../algebraic-topology/module_04_EN.html) |
+| The torus and its loops | Algebraic Topology [5](../algebraic-topology/module_05_EN.html) |
+| Simplicial complexes and chains | Algebraic Topology [6](../algebraic-topology/module_06_EN.html) |
+| Homology over the two-element field | Algebraic Topology [7](../algebraic-topology/module_07_EN.html) |
+| Triangulated surfaces and Euler characteristic | Algebraic Topology [8](../algebraic-topology/module_08_EN.html) |
 
 ## Probability, statistics and information
 
@@ -342,7 +357,7 @@ If you are new to university mathematics, try the [entry diagnostic](../math/dia
 |---|---|
 | Initial values, uniqueness and forcing | Differential Equations [1](../differential-equations/module_01_EN.html), [2](../differential-equations/module_02_EN.html) |
 | Oscillations and resonance | Differential Equations [3](../differential-equations/module_03_EN.html) |
-| Linear systems, phase lines and bifurcations | Differential Equations [4](../differential-equations/module_04_EN.html), [5](../differential-equations/module_05_EN.html) |
+| Linear systems, phase lines and bifurcations | Dynamical Systems [3](../dynamical-systems/module_03_EN.html), [4](../dynamical-systems/module_04_EN.html), [6](../dynamical-systems/module_06_EN.html) · Differential Equations [4](../differential-equations/module_04_EN.html), [5](../differential-equations/module_05_EN.html) |
 | Boundary values and eigenfunctions | Differential Equations [6](../differential-equations/module_06_EN.html) |
 | Fourier series and the heat equation | PDEs [5](../partial-differential-equations/module_05_EN.html) · Differential Equations [7](../differential-equations/module_07_EN.html) |
 | Transport and the wave equation | PDEs [1](../partial-differential-equations/module_01_EN.html), [3](../partial-differential-equations/module_03_EN.html) · Differential Equations [8](../differential-equations/module_08_EN.html) |
@@ -359,6 +374,19 @@ If you are new to university mathematics, try the [entry diagnostic](../math/dia
 | Harmonic functions and the Dirichlet problem | PDEs [6](../partial-differential-equations/module_06_EN.html) |
 | Weak solutions of Poisson’s equation | PDEs [7](../partial-differential-equations/module_07_EN.html) |
 | Finite differences and stability | PDEs [8](../partial-differential-equations/module_08_EN.html) |
+
+## Dynamical systems
+
+| Topic | Where it is taught |
+|---|---|
+| Iteration and orbits | Dynamical Systems [1](../dynamical-systems/module_01_EN.html) |
+| Fixed points and cycles | Dynamical Systems [2](../dynamical-systems/module_02_EN.html) |
+| Flows and phase lines | Dynamical Systems [3](../dynamical-systems/module_03_EN.html) |
+| Linear systems and phase portraits | Dynamical Systems [4](../dynamical-systems/module_04_EN.html) |
+| Nonlinear stability and Lyapunov functions | Dynamical Systems [5](../dynamical-systems/module_05_EN.html) |
+| Bifurcations | Dynamical Systems [6](../dynamical-systems/module_06_EN.html) |
+| Periodic motion and return maps | Dynamical Systems [7](../dynamical-systems/module_07_EN.html) |
+| Symbolic dynamics and chaos | Dynamical Systems [8](../dynamical-systems/module_08_EN.html) |
 
 ## Dynamics and control
 

@@ -25,6 +25,7 @@
 | [域扩张与伽罗瓦理论](../../galois-theory/index_ZH.html) | 伽罗瓦理论 |
 | [几何与拓扑](../../geometry-topology/index_ZH.html) | 几何与拓扑 |
 | [微分几何](../../differential-geometry/index_ZH.html) | 微分几何 |
+| [代数拓扑](../../algebraic-topology/index_ZH.html) | 代数拓扑 |
 | [概率论与数理统计](../../probability-statistics/index_ZH.html) | 概率与统计 |
 | [随机过程](../../stochastic-processes/index_ZH.html) | 随机过程 |
 | [AI 与大语言模型的数学基础](../../ai-maths/index_ZH.html) | AI 数学 |
@@ -33,6 +34,7 @@
 | [偏微分方程](../../partial-differential-equations/index_ZH.html) | 偏微分方程 |
 | [数值分析](../../numerical-analysis/index_ZH.html) | 数值分析 |
 | [最优化](../../optimisation/index_ZH.html) | 最优化 |
+| [动力系统](../../dynamical-systems/index_ZH.html) | 动力系统 |
 | [控制理论](../../control/index_ZH.html) | 控制理论 |
 
 | 相关系列 | 简称 |
@@ -229,7 +231,7 @@
 | 度量空间与拓扑 | 几何与拓扑 [3](../../geometry-topology/module_03_ZH.html), [4](../../geometry-topology/module_04_ZH.html) |
 | 连续性与同胚 | 几何与拓扑 [5](../../geometry-topology/module_05_ZH.html) |
 | 紧致性与连通性 | 几何与拓扑 [6](../../geometry-topology/module_06_ZH.html), [7](../../geometry-topology/module_07_ZH.html) |
-| 曲面与欧拉示性数 | 几何与拓扑 [8](../../geometry-topology/module_08_ZH.html) |
+| 曲面与欧拉示性数 | 代数拓扑 [6](../../algebraic-topology/module_06_ZH.html), [8](../../algebraic-topology/module_08_ZH.html) · 几何与拓扑 [8](../../geometry-topology/module_08_ZH.html) |
 
 ## 微分几何
 
@@ -243,6 +245,19 @@
 | 曲面上的测地线 | 微分几何 [6](../../differential-geometry/module_06_ZH.html) |
 | 平行移动 | 微分几何 [7](../../differential-geometry/module_07_ZH.html) |
 | 球面上的曲率与面积 | 微分几何 [8](../../differential-geometry/module_08_ZH.html) |
+
+## 代数拓扑
+
+| 主题 | 讲授位置 |
+|---|---|
+| 同伦与形变收缩 | 代数拓扑 [1](../../algebraic-topology/module_01_ZH.html) |
+| 基本群 | 代数拓扑 [2](../../algebraic-topology/module_02_ZH.html) |
+| 绕圆的圈数 | 代数拓扑 [3](../../algebraic-topology/module_03_ZH.html) |
+| 覆叠空间与提升 | 代数拓扑 [4](../../algebraic-topology/module_04_ZH.html) |
+| 环面与环路 | 代数拓扑 [5](../../algebraic-topology/module_05_ZH.html) |
+| 单纯复形与链 | 代数拓扑 [6](../../algebraic-topology/module_06_ZH.html) |
+| 二元域上的同调 | 代数拓扑 [7](../../algebraic-topology/module_07_ZH.html) |
+| 曲面的三角剖分与欧拉示性数 | 代数拓扑 [8](../../algebraic-topology/module_08_ZH.html) |
 
 ## 概率、统计与信息论
 
@@ -342,7 +357,7 @@
 |---|---|
 | 初值、唯一性与外力 | 微分方程 [1](../../differential-equations/module_01_ZH.html), [2](../../differential-equations/module_02_ZH.html) |
 | 振动与共振 | 微分方程 [3](../../differential-equations/module_03_ZH.html) |
-| 线性系统、相线与分岔 | 微分方程 [4](../../differential-equations/module_04_ZH.html), [5](../../differential-equations/module_05_ZH.html) |
+| 线性系统、相线与分岔 | 动力系统 [3](../../dynamical-systems/module_03_ZH.html), [4](../../dynamical-systems/module_04_ZH.html), [6](../../dynamical-systems/module_06_ZH.html) · 微分方程 [4](../../differential-equations/module_04_ZH.html), [5](../../differential-equations/module_05_ZH.html) |
 | 边值与特征函数 | 微分方程 [6](../../differential-equations/module_06_ZH.html) |
 | 傅里叶级数与热方程 | 偏微分方程 [5](../../partial-differential-equations/module_05_ZH.html) · 微分方程 [7](../../differential-equations/module_07_ZH.html) |
 | 输运与波动方程 | 偏微分方程 [1](../../partial-differential-equations/module_01_ZH.html), [3](../../partial-differential-equations/module_03_ZH.html) · 微分方程 [8](../../differential-equations/module_08_ZH.html) |
@@ -359,6 +374,19 @@
 | 调和函数与狄利克雷问题 | 偏微分方程 [6](../../partial-differential-equations/module_06_ZH.html) |
 | 泊松方程的弱解 | 偏微分方程 [7](../../partial-differential-equations/module_07_ZH.html) |
 | 有限差分与稳定性 | 偏微分方程 [8](../../partial-differential-equations/module_08_ZH.html) |
+
+## 动力系统
+
+| 主题 | 讲授位置 |
+|---|---|
+| 迭代与轨道 | 动力系统 [1](../../dynamical-systems/module_01_ZH.html) |
+| 不动点与周期轨道 | 动力系统 [2](../../dynamical-systems/module_02_ZH.html) |
+| 流与相线 | 动力系统 [3](../../dynamical-systems/module_03_ZH.html) |
+| 线性系统与相图 | 动力系统 [4](../../dynamical-systems/module_04_ZH.html) |
+| 非线性稳定性与李雅普诺夫函数 | 动力系统 [5](../../dynamical-systems/module_05_ZH.html) |
+| 分岔 | 动力系统 [6](../../dynamical-systems/module_06_ZH.html) |
+| 周期运动与回归映射 | 动力系统 [7](../../dynamical-systems/module_07_ZH.html) |
+| 符号动力系统与混沌 | 动力系统 [8](../../dynamical-systems/module_08_ZH.html) |
 
 ## 动态系统与控制
 
