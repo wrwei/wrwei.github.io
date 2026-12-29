@@ -5235,7 +5235,7 @@
 <summary>核对思路，选择起点</summary>
 <p>结果是 <code>[7, 2, 5]</code>。每遇到一个新编号，就把它追加到结果列表，并标记为已见。再次遇到时跳过。每一步开始前，结果列表都按顺序记下了已读部分中各编号的首次出现，已见集合恰好由列表中的编号组成。这一性质起初成立，遇到新旧编号时都能保持。</p>
 <ul>
-<li>刚接触编程，可以从<a href="../../../cs/index_ZH.html">计算机科学基础</a>入门。在<a href="../../../cs/module_03_ZH.html">模块 3</a>中写出循环，用 <a href="../../../git/index_ZH.html">Git</a> 保存每个能运行的版本。</li>
+<li>刚接触编程，可以从<a href="../../../cs/index_ZH.html">计算机科学基础</a>入门。如果还不熟悉如何运行脚本，先试试 <a href="../../../math/python_primer_ZH.html#setup">Python 入门指南</a>。在<a href="../../../cs/module_03_ZH.html">模块 3</a>中写出循环，用 <a href="../../../git/index_ZH.html">Git</a> 保存每个能运行的版本。</li>
 <li>如果每一步都搜索结果列表，试算所有编号互不相同时要比较多少次。复习<a href="../../../cs/module_05_ZH.html">算法效率</a>和<a href="../../../cs/module_06_ZH.html">哈希表</a>，想想集合为什么能帮上忙。</li>
 <li>如果想证明上述性质在每一步都成立，可以先学<a href="../../../cs/module_04_ZH.html">证明与归纳法</a>。</li>
 </ul>
@@ -5272,18 +5272,67 @@
 <summary>写出一种可能的调度顺序</summary>
 <p>在任何写入发生前，两个线程都读到了 0。它们分别算出 1，再各自写入 1。只在写入时加锁仍然允许这一顺序。如果两个线程都在读取之前取得同一把锁，写完后再释放，就能避免这种情况。</p>
 </details>
-<p>复习<a href="../../../cs/module_02_ZH.html">二进制表示</a>、<a href="../../../cs/module_09_ZH.html">指令</a>和<a href="../../../cs/module_10_ZH.html">进程</a>。在<a href="../../../computer-architecture/index_ZH.html">计算机体系结构</a>中跟踪一条指令的执行，在<a href="../../../operating-systems/index_ZH.html">操作系统</a>中模拟调度器，再通过<a href="../../../concurrency/index_ZH.html">并发与并行计算</a>学习如何并行筛选视频帧并保持原有顺序。</p>
+<p><a href="../../../cs/module_10_ZH.html#experiment">重放三种调度顺序</a>，跟踪两个线程各自保存的读数。复习<a href="../../../cs/module_02_ZH.html">二进制表示</a>、<a href="../../../cs/module_09_ZH.html">指令</a>和<a href="../../../cs/module_10_ZH.html">进程</a>。在<a href="../../../computer-architecture/index_ZH.html">计算机体系结构</a>中跟踪一条指令的执行，在<a href="../../../operating-systems/index_ZH.html">操作系统</a>中模拟调度器，再通过<a href="../../../concurrency/index_ZH.html">并发与并行计算</a>学习如何并行筛选视频帧并保持原有顺序。</p>
 <h2 id="_6">应答丢失后怎么办？<a class="headerlink" href="#_6" title="Permanent link">&para;</a></h2>
 <p>顾客提交购票请求，屏幕显示超时。换个请求编号，重新提交相同的购票信息，安全吗？</p>
 <details class="rw-path-check">
 <summary>区分两种可能的经过</summary>
 <p>第一次请求可能根本没有送达，也可能已经售票成功，只是应答丢了。换个编号就可能多买一张票。重试时沿用原编号，前提是服务会检查编号是否用过，并在同一原子操作中完成售票、保存编号、请求内容与处理结果。这种保护仅在服务还保留请求记录时有效。</p>
 </details>
-<p>跟随一次请求复习<a href="../../../cs/module_11_ZH.html">网络</a>和<a href="../../../cs/module_12_ZH.html">数据库基础</a>。在<a href="../../../computer-networks/index_ZH.html">计算机网络</a>中还原网页加载过程，在<a href="../../../databases/index_ZH.html">数据库</a>中打断一次借出操作。最后在<a href="../../../distributed-systems/index_ZH.html">分布式系统</a>中结合两方面的知识，设计两个断网后仍能售票的站点。</p>
+<p>在<a href="../../../cs/module_14_ZH.html#experiment">图书目录</a>中比较重试与再次借阅。跟随一次请求复习<a href="../../../cs/module_11_ZH.html">网络</a>和<a href="../../../cs/module_12_ZH.html">数据库基础</a>。在<a href="../../../computer-networks/index_ZH.html">计算机网络</a>中还原网页加载过程，在<a href="../../../databases/index_ZH.html">数据库</a>中打断一次借出操作。最后在<a href="../../../distributed-systems/index_ZH.html">分布式系统</a>中结合两方面的知识，设计两个断网后仍能售票的站点。</p>
 <h2 id="lessons">查找课程模块<a class="headerlink" href="#lessons" title="Permanent link">&para;</a></h2>
-<p>展开每门课程可查看七个模块及预计学习时间。先改动输入，重新运行示例，再将自己的答案与解题过程对照。</p>
+<p>以下 17 个条目涵盖 132 节课和 Isabelle 应用项目的三个页面。想先动手试试，可以在<a href="../../../cs/index_ZH.html#labs">计算机科学基础的实验列表</a>中选择主题，先预测结果，再改动输入并核对。</p>
 <!-- course links -->
 
+<details class="rw-path-check">
+<summary>计算机科学基础</summary>
+<ol>
+<li><a href="../../../cs/module_01_ZH.html">什么是计算？</a></li>
+<li><a href="../../../cs/module_02_ZH.html">信息表示</a></li>
+<li><a href="../../../cs/module_03_ZH.html">程序设计基础</a></li>
+<li><a href="../../../cs/module_04_ZH.html">数学基础</a></li>
+<li><a href="../../../cs/module_05_ZH.html">算法与效率</a></li>
+<li><a href="../../../cs/module_06_ZH.html">核心数据结构</a></li>
+<li><a href="../../../cs/module_07_ZH.html">递归、树与图</a></li>
+<li><a href="../../../cs/module_08_ZH.html">算法设计</a></li>
+<li><a href="../../../cs/module_09_ZH.html">计算机体系结构</a></li>
+<li><a href="../../../cs/module_10_ZH.html">操作系统</a></li>
+<li><a href="../../../cs/module_11_ZH.html">网络与 Web</a></li>
+<li><a href="../../../cs/module_12_ZH.html">数据库</a></li>
+<li><a href="../../../cs/module_13_ZH.html">语言与计算的边界</a></li>
+<li><a href="../../../cs/module_14_ZH.html">软件、安全与综合实践</a></li>
+</ol>
+</details>
+<details class="rw-path-check">
+<summary>一步一步学 Git 与 GitHub</summary>
+<ol>
+<li><a href="../../../git/lesson_01_ZH.html">Git 和 GitHub 是什么？</a></li>
+<li><a href="../../../git/lesson_02_ZH.html">安装与设置</a></li>
+<li><a href="../../../git/lesson_03_ZH.html">你的第一个仓库</a></li>
+<li><a href="../../../git/lesson_04_ZH.html">保存改动，回顾历史</a></li>
+<li><a href="../../../git/lesson_05_ZH.html">分支：放心尝试新想法</a></li>
+<li><a href="../../../git/lesson_06_ZH.html">从容应对合并冲突</a></li>
+<li><a href="../../../git/lesson_07_ZH.html">把项目放到 GitHub 上</a></li>
+<li><a href="../../../git/lesson_08_ZH.html">用 GitHub Pages 发布网页</a></li>
+<li><a href="../../../git/lesson_09_ZH.html">在两个地方工作：拉取、推送、克隆</a></li>
+<li><a href="../../../git/lesson_10_ZH.html">拉取请求</a></li>
+<li><a href="../../../git/lesson_11_ZH.html">撤销与修正错误</a></li>
+</ol>
+</details>
+<details class="rw-path-check">
+<summary>面向对象设计</summary>
+<ol>
+<li><a href="../../../ood/OOD_Module1_Objects_Classes_ZH.html">对象与类</a></li>
+<li><a href="../../../ood/OOD_Module2_Encapsulation_ZH.html">封装</a></li>
+<li><a href="../../../ood/OOD_Module3_Inheritance_ZH.html">继承与层次结构</a></li>
+<li><a href="../../../ood/OOD_Module4_Polymorphism_ZH.html">多态</a></li>
+<li><a href="../../../ood/OOD_Module5_Composition_ZH.html">组合与聚合</a></li>
+<li><a href="../../../ood/OOD_Module6_Interfaces_ZH.html">接口与契约</a></li>
+<li><a href="../../../ood/OOD_Module7_Patterns_ZH.html">设计模式</a></li>
+<li><a href="../../../ood/OOD_Module8_Practice_ZH.html">OOD实践</a></li>
+<li><a href="../../../ood/OOD_Module9_SOLID_ZH.html">SOLID 原则</a></li>
+</ol>
+</details>
 <details class="rw-path-check">
 <summary>软件工程</summary>
 <ol>
@@ -5354,6 +5403,33 @@
 <li><a href="../../../compilers/module_05_ZH.html">在明确的约定下优化</a> · 60 分钟</li>
 <li><a href="../../../compilers/module_06_ZH.html">选择适合寄存器数量的计算顺序</a> · 65 分钟</li>
 <li><a href="../../../compilers/module_07_ZH.html">项目：用两条路径核对编译结果</a> · 90 分钟</li>
+</ol>
+</details>
+<details class="rw-path-check">
+<summary>用 Isabelle 学形式化方法</summary>
+<ol>
+<li><a href="../../../formal-methods/module_01_ZH.html">什么是形式化方法</a></li>
+<li><a href="../../../formal-methods/module_02_ZH.html">命题逻辑</a></li>
+<li><a href="../../../formal-methods/module_03_ZH.html">谓词逻辑</a></li>
+<li><a href="../../../formal-methods/module_04_ZH.html">集合、关系与函数</a></li>
+<li><a href="../../../formal-methods/module_05_ZH.html">归纳与递归</a></li>
+<li><a href="../../../formal-methods/module_06_ZH.html">什么是证明？自然演绎</a></li>
+<li><a href="../../../formal-methods/module_07_ZH.html">在 Isabelle 中使用自然演绎</a></li>
+<li><a href="../../../formal-methods/module_08_ZH.html">HOL 中的函数式编程</a></li>
+<li><a href="../../../formal-methods/module_09_ZH.html">证明自动化</a></li>
+<li><a href="../../../formal-methods/module_10_ZH.html">用 Isar 编写结构化证明</a></li>
+<li><a href="../../../formal-methods/module_11_ZH.html">深入学习归纳法</a></li>
+<li><a href="../../../formal-methods/module_12_ZH.html">验证函数式程序</a></li>
+<li><a href="../../../formal-methods/module_13_ZH.html">系统建模：状态机与不变式</a></li>
+<li><a href="../../../formal-methods/module_14_ZH.html">综合项目：验证编译器</a></li>
+</ol>
+</details>
+<details class="rw-path-check">
+<summary>用 Isabelle 验证模型</summary>
+<ol>
+<li><a href="../../../formal-methods/model-verification/zh/">Isabelle 模型验证</a></li>
+<li><a href="../../../formal-methods/model-verification/zh/exercises/">Isabelle 模型验证练习</a></li>
+<li><a href="../../../formal-methods/model-verification/zh/reference/">Isabelle 模型验证速查表</a></li>
 </ol>
 </details>
 <details class="rw-path-check">

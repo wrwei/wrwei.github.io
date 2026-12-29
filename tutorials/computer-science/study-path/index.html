@@ -5354,7 +5354,7 @@
 <summary>Check your answer and choose a starting point</summary>
 <p>The result is <code>[7, 2, 5]</code>. On seeing a new badge, append it to the result and mark it as seen. Skip later appearances. Before each step, the result lists the first appearances in the part already read. The set of seen badges contains exactly the entries in that result. This claim is true at the start and remains true in both cases.</p>
 <ul>
-<li>New to programming? Start with <a href="../../cs/">Computer Science Fundamentals</a>. Write the loop in <a href="../../cs/module_03_EN.html">Module 3</a> and save each working version with <a href="../../git/">Git</a>.</li>
+<li>New to programming? Start with <a href="../../cs/">Computer Science Fundamentals</a>. Try the <a href="../../math/python_primer_EN.html#setup">Python primer</a> if you need help running a file. Write the loop in <a href="../../cs/module_03_EN.html">Module 3</a> and save each working version with <a href="../../git/">Git</a>.</li>
 <li>If you searched the result list on each step, count the comparisons when every badge differs. Review <a href="../../cs/module_05_EN.html">efficiency</a> and <a href="../../cs/module_06_EN.html">hash tables</a> to see why a set helps.</li>
 <li>To practise justifying the claim about every step, start with <a href="../../cs/module_04_EN.html">proof and induction</a>.</li>
 </ul>
@@ -5391,18 +5391,67 @@
 <summary>Write a possible schedule</summary>
 <p>Both workers read 0 before either writes. Each computes 1 and stores 1. A lock around just the store still allows this sequence. A single shared lock held from before the read until after the write prevents it.</p>
 </details>
-<p>Review <a href="../../cs/module_02_EN.html">binary representation</a>, <a href="../../cs/module_09_EN.html">instructions</a> and <a href="../../cs/module_10_EN.html">processes</a>. Follow an instruction through <a href="../../computer-architecture/">Computer Architecture</a>, simulate a scheduler in <a href="../../operating-systems/">Operating Systems</a>, then use <a href="../../concurrency/">Concurrency and Parallel Computing</a> to filter frames in parallel and preserve their order.</p>
+<p><a href="../../cs/module_10_EN.html#experiment">Replay three schedules</a> and trace the two saved values. Review <a href="../../cs/module_02_EN.html">binary representation</a>, <a href="../../cs/module_09_EN.html">instructions</a> and <a href="../../cs/module_10_EN.html">processes</a>. Follow an instruction through <a href="../../computer-architecture/">Computer Architecture</a>, simulate a scheduler in <a href="../../operating-systems/">Operating Systems</a>, then use <a href="../../concurrency/">Concurrency and Parallel Computing</a> to filter frames in parallel and preserve their order.</p>
 <h2 id="what-happens-when-a-reply-goes-missing">What happens when a reply goes missing?<a class="headerlink" href="#what-happens-when-a-reply-goes-missing" title="Permanent link">&para;</a></h2>
 <p>A customer submits a ticket request. The screen times out. Is it safe to submit the same details under a new request number?</p>
 <details class="rw-path-check">
 <summary>Distinguish two possible histories</summary>
 <p>The first request might never have arrived, or the sale might have committed and the reply been lost. A new number could buy a second ticket. Retry with the same number under a service contract that stores the number, request and outcome atomically with the sale and checks for reuse. This protection lasts only while the service remembers the request.</p>
 </details>
-<p>Follow a request through <a href="../../cs/module_11_EN.html">networks</a> and <a href="../../cs/module_12_EN.html">databases</a>. In <a href="../../computer-networks/">Computer Networks</a> reconstruct a page load. In <a href="../../databases/">Databases</a> interrupt a checkout. Bring the two ideas together in <a href="../../distributed-systems/">Distributed Systems</a> by designing two ticket desks that can keep selling while disconnected.</p>
+<p>In the <a href="../../cs/module_14_EN.html#experiment">library catalogue</a>, compare a retry with a second loan. Follow a request through <a href="../../cs/module_11_EN.html">networks</a> and <a href="../../cs/module_12_EN.html">databases</a>. In <a href="../../computer-networks/">Computer Networks</a> reconstruct a page load. In <a href="../../databases/">Databases</a> interrupt a checkout. Bring the two ideas together in <a href="../../distributed-systems/">Distributed Systems</a> by designing two ticket desks that can keep selling while disconnected.</p>
 <h2 id="lessons">Find a lesson<a class="headerlink" href="#lessons" title="Permanent link">&para;</a></h2>
-<p>Open a course to see its seven modules and estimated study times. Try running the example with a changed input before comparing your answers with the worked solutions.</p>
+<p>The 17 entries below cover 132 lessons and three pages for the applied Isabelle project. For a quick experiment, <a href="../../cs/#labs">choose a topic in Computer Science Fundamentals</a>. Predict what will happen, then change the input and compare.</p>
 <!-- course links -->
 
+<details class="rw-path-check">
+<summary>Computer Science Fundamentals</summary>
+<ol>
+<li><a href="../../cs/module_01_EN.html">What is computation?</a></li>
+<li><a href="../../cs/module_02_EN.html">Representing information</a></li>
+<li><a href="../../cs/module_03_EN.html">Programming foundations</a></li>
+<li><a href="../../cs/module_04_EN.html">Mathematical foundations</a></li>
+<li><a href="../../cs/module_05_EN.html">Algorithms and efficiency</a></li>
+<li><a href="../../cs/module_06_EN.html">Core data structures</a></li>
+<li><a href="../../cs/module_07_EN.html">Recursion, trees and graphs</a></li>
+<li><a href="../../cs/module_08_EN.html">Algorithm design</a></li>
+<li><a href="../../cs/module_09_EN.html">Computer architecture</a></li>
+<li><a href="../../cs/module_10_EN.html">Operating systems</a></li>
+<li><a href="../../cs/module_11_EN.html">Networks and the web</a></li>
+<li><a href="../../cs/module_12_EN.html">Databases</a></li>
+<li><a href="../../cs/module_13_EN.html">Languages and limits of computation</a></li>
+<li><a href="../../cs/module_14_EN.html">Software, security and integration</a></li>
+</ol>
+</details>
+<details class="rw-path-check">
+<summary>Git and GitHub, Step by Step</summary>
+<ol>
+<li><a href="../../git/lesson_01_EN.html">What are Git and GitHub?</a></li>
+<li><a href="../../git/lesson_02_EN.html">Install and set up</a></li>
+<li><a href="../../git/lesson_03_EN.html">Your first repository</a></li>
+<li><a href="../../git/lesson_04_EN.html">Saving changes and looking back</a></li>
+<li><a href="../../git/lesson_05_EN.html">Branches: try ideas safely</a></li>
+<li><a href="../../git/lesson_06_EN.html">Merge conflicts, calmly</a></li>
+<li><a href="../../git/lesson_07_EN.html">Put your project on GitHub</a></li>
+<li><a href="../../git/lesson_08_EN.html">Publish your page with GitHub Pages</a></li>
+<li><a href="../../git/lesson_09_EN.html">Working from two places: pull, push, clone</a></li>
+<li><a href="../../git/lesson_10_EN.html">Pull requests</a></li>
+<li><a href="../../git/lesson_11_EN.html">Undo and fix mistakes</a></li>
+</ol>
+</details>
+<details class="rw-path-check">
+<summary>Object-Oriented Design</summary>
+<ol>
+<li><a href="../../ood/OOD_Module1_Objects_Classes.html">Objects &amp; Classes</a></li>
+<li><a href="../../ood/OOD_Module2_Encapsulation_EN.html">Encapsulation</a></li>
+<li><a href="../../ood/OOD_Module3_Inheritance_EN.html">Inheritance &amp; Hierarchies</a></li>
+<li><a href="../../ood/OOD_Module4_Polymorphism_EN.html">Polymorphism</a></li>
+<li><a href="../../ood/OOD_Module5_Composition_EN.html">Composition &amp; Aggregation</a></li>
+<li><a href="../../ood/OOD_Module6_Interfaces_EN.html">Interfaces &amp; Contracts</a></li>
+<li><a href="../../ood/OOD_Module7_Patterns_EN.html">Design Patterns</a></li>
+<li><a href="../../ood/OOD_Module8_Practice_EN.html">OOD in Practice</a></li>
+<li><a href="../../ood/OOD_Module9_SOLID_EN.html">SOLID Principles</a></li>
+</ol>
+</details>
 <details class="rw-path-check">
 <summary>Software Engineering</summary>
 <ol>
@@ -5473,6 +5522,33 @@
 <li><a href="../../compilers/module_05_EN.html">Optimisation under an explicit contract</a> · 60 min</li>
 <li><a href="../../compilers/module_06_EN.html">Choose an order that fits the registers</a> · 65 min</li>
 <li><a href="../../compilers/module_07_EN.html">Project — a compiler with two paths to the answer</a> · 90 min</li>
+</ol>
+</details>
+<details class="rw-path-check">
+<summary>Formal Methods with Isabelle</summary>
+<ol>
+<li><a href="../../formal-methods/module_01_EN.html">Formal methods, what and why</a></li>
+<li><a href="../../formal-methods/module_02_EN.html">Propositional logic</a></li>
+<li><a href="../../formal-methods/module_03_EN.html">Predicate logic</a></li>
+<li><a href="../../formal-methods/module_04_EN.html">Sets, relations and functions</a></li>
+<li><a href="../../formal-methods/module_05_EN.html">Induction and recursion</a></li>
+<li><a href="../../formal-methods/module_06_EN.html">What is a proof? Natural deduction</a></li>
+<li><a href="../../formal-methods/module_07_EN.html">Natural deduction in Isabelle</a></li>
+<li><a href="../../formal-methods/module_08_EN.html">Functional programming in HOL</a></li>
+<li><a href="../../formal-methods/module_09_EN.html">Proof automation</a></li>
+<li><a href="../../formal-methods/module_10_EN.html">Structured proofs in Isar</a></li>
+<li><a href="../../formal-methods/module_11_EN.html">Induction in depth</a></li>
+<li><a href="../../formal-methods/module_12_EN.html">Verifying functional programs</a></li>
+<li><a href="../../formal-methods/module_13_EN.html">Modelling systems: state machines and invariants</a></li>
+<li><a href="../../formal-methods/module_14_EN.html">Capstone: a verified compiler</a></li>
+</ol>
+</details>
+<details class="rw-path-check">
+<summary>Isabelle for model verification</summary>
+<ol>
+<li><a href="../../formal-methods/model-verification/">Isabelle for model verification</a></li>
+<li><a href="../../formal-methods/model-verification/exercises/">Isabelle exercises</a></li>
+<li><a href="../../formal-methods/model-verification/reference/">Isabelle quick reference</a></li>
 </ol>
 </details>
 <details class="rw-path-check">
