@@ -54,6 +54,12 @@ for n in range(8):
 The exhaustive method inspects $2^n$ strings for each $n$. To generate the next count by the recurrence, one addition suffices. The integers themselves grow, so the cost of an addition eventually grows too.
 :::
 
+::: widget name=tilings
+There is also a direct correspondence. For a strip of length $n\ge1$, inspect the $n-1$ gaps between cells. Write 1 where a domino crosses a gap and 0 otherwise. Adjacent 1s would make two dominoes share a cell. Conversely, place one domino across each gap marked 1, then fill every unused cell with a square. This reconstructs exactly one tiling, proving $T_n=B_{n-1}$.
+
+At length 5, find the tiling with code 0101. Regroup the rows by the number of dominoes and use the counts to check Exercise 3.
+:::
+
 ## Guess a formula and justify it {#closed}
 
 If $r^n$ obeys the recurrence and $r\ne0$, then $r^2=r+1$. The roots are $\phi=(1+\sqrt5)/2$ and $\psi=(1-\sqrt5)/2$. Either sequence of powers obeys the recurrence. By distributing addition, so does any fixed linear combination.

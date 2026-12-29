@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 
 export function checkFoundations(load, lang) {
+  discrete(load, lang)
   const seats=load('mathematical-proof','seats',lang)
   const stations=load('mathematical-proof','stations',lang)
   const yn=value=>value?(lang==='en'?'Yes':'是'):(lang==='en'?'No':'否')
@@ -34,4 +35,31 @@ export function checkFoundations(load, lang) {
     if (tree) trees++
   }
   assert.equal(trees,16)
+}
+
+function discrete(load, lang) {
+  const tilings=load('discrete-mathematics','tilings',lang)
+  for (let n=1;n<=6;n++) {
+    // Enumerate binary words, independently of the tiling recursion.
+    let ones=0, count=0
+    for (let mask=0;mask<2**(n-1);mask++) {
+      if (mask&(mask>>1)) continue
+      count++
+      ones+=mask&1
+    }
+    for (const order of ['last','count']) {
+      assert.deepEqual(Array.from(tilings({order,n}),Number),[count-ones,ones,count])
+    }
+  }
+  const shifts=load('discrete-mathematics','shifts',lang)
+  for (let M=0;M<=4;M++) for (let E=0;E<=4;E++) for (const bo of ['M','ME']) {
+    // Check every assignment including partial ones independently of the cut.
+    let best=0
+    for (const a of '-M') for (const b of '-'+bo) for (const c of '-ME') for (const d of '-E') {
+      const row=[a,b,c,d]
+      const m=row.filter(v=>v==='M').length, e=row.filter(v=>v==='E').length
+      if (m<=M && e<=E) best=Math.max(best,m+e)
+    }
+    assert.deepEqual(Array.from(shifts({M,E,bo}),Number),[best,best,M+E-best])
+  }
 }

@@ -83,6 +83,12 @@ for m, e in [(1, 2), (1, 3), (2, 2)]:
 For an extra evening place take $S=\{s,A,B,M\}$. Only the two source arcs to Chi and Di and the morning arc to the sink leave $S$, so its capacity remains 3. An extra morning place admits all four people. Report both a schedule and a cut for each proposed staffing change. A decision maker can verify either pair without trusting your search program.
 :::
 
+::: widget name=shifts
+Increase the evening capacity to 3. Which part of the cut shows that a fourth person still cannot work? Now change Bo’s availability. The solid lines give an actual assignment and the orange arc list certifies its optimality.
+
+Here is a shortcut for checking the upper bound by hand. Choose which of the two shifts lie in $S$. Include all applicants whose options are entirely in $S$. For any other applicant, leaving them outside costs one source arc, while putting them inside costs at least one outgoing arc. Therefore one of these four choices gives a minimum cut.
+:::
+
 ## Exercises {#exercises}
 
 :::: exercise Unused capacity {#ex-8-1} ★
