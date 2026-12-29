@@ -1,0 +1,54 @@
+<!doctype html>
+  <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Glossary · Numerical Analysis</title>
+  <meta name="description" content="Distinguish errors, properties of problems and properties of numerical methods.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="numerical-analysis" data-lessons="8" class="reference">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index.html">Numerical Analysis</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">Reference</button>
+  <div class="dropdown-menu"><a href="module_01_EN.html"><span class="dd-n">1</span>Rounding and error<span class="dd-done" data-lesson="1"></span></a><a href="module_02_EN.html"><span class="dd-n">2</span>Conditioning and stability<span class="dd-done" data-lesson="2"></span></a><a href="module_03_EN.html"><span class="dd-n">3</span>Nonlinear equations<span class="dd-done" data-lesson="3"></span></a><a href="module_04_EN.html"><span class="dd-n">4</span>Linear systems<span class="dd-done" data-lesson="4"></span></a><a href="module_05_EN.html"><span class="dd-n">5</span>Interpolation and approximation<span class="dd-done" data-lesson="5"></span></a><a href="module_06_EN.html"><span class="dd-n">6</span>Differentiation and quadrature<span class="dd-done" data-lesson="6"></span></a><a href="module_07_EN.html"><span class="dd-n">7</span>Time stepping<span class="dd-done" data-lesson="7"></span></a><a href="module_08_EN.html"><span class="dd-n">8</span>The heat equation on a grid<span class="dd-done" data-lesson="8"></span></a><div class="dd-sep"></div><a href="formulas_EN.html">Formula sheet</a><a href="glossary_EN.html">Glossary</a><a href="mistakes_EN.html">Common mistakes</a></div></div><a class="lang-switch" href="glossary_ZH.html" hreflang="zh-CN">中文</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">On this page</div><nav><a href="#error"><span class="num">1</span><span class="side-t">Error and sensitivity</span></a><a href="#methods"><span class="num">2</span><span class="side-t">Equations and approximation</span></a><a href="#discrete"><span class="num">3</span><span class="side-t">Discretisation</span></a></nav>
+  <div class="sidebar-label">Reference</div><div class="side-links"><a href="formulas_EN.html">Formula sheet</a><a href="glossary_EN.html">Glossary</a><a href="mistakes_EN.html">Common mistakes</a><a href="numerical-analysis-code.zip">All the Python (ZIP)</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">Numerical Analysis · Reference</div>
+  <h1 class="module-title">Glossary</h1>
+  <p class="module-lead">Distinguish errors, properties of problems and properties of numerical methods.</p></div>
+  <div class="content"><span class="section-anchor" id="error"></span>
+<div class="section-header"><span class="section-num">1</span><h2>Error and sensitivity</h2></div>
+<ul>
+<li><strong><a href="module_01_EN.html#errors">Absolute error</a> · 绝对误差.</strong> The magnitude of the difference between a computed result and its reference.</li>
+<li><strong>Relative error · 相对误差.</strong> Absolute error divided by the magnitude of a nonzero reference.</li>
+<li><strong>Unit roundoff · 单位舍入误差.</strong> A bound for relative error in rounding a normal-range number under specified arithmetic assumptions.</li>
+<li><strong>Cancellation · 消去.</strong> The loss of leading digits when subtracting nearby numbers. Earlier input errors may then dominate the result.</li>
+<li><strong><a href="module_02_EN.html#conditioning">Condition number</a> · 条件数.</strong> A measure of how strongly the specified problem can amplify perturbations in its inputs.</li>
+<li><strong>Backward error · 后向误差.</strong> The size of a data perturbation for which the computed answer is exact, often minimised over allowed perturbations.</li>
+</ul>
+<span class="section-anchor" id="methods"></span>
+<div class="section-header"><span class="section-num">2</span><h2>Equations and approximation</h2></div>
+<ul>
+<li><strong><a href="module_03_EN.html#bisection">Bracket</a> · 有根区间.</strong> Here, an interval with opposite endpoint signs for a continuous scalar function.</li>
+<li><strong>Simple root · 单根.</strong> A zero of a differentiable function with nonzero derivative at the zero.</li>
+<li><strong><a href="module_04_EN.html#pivoting">Pivot</a> · 主元.</strong> The coefficient used as divisor to eliminate entries below it in a column.</li>
+<li><strong>Residual · 残差.</strong> The mismatch after substitution into an equation, such as <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>b</mi><mo>−</mo><mi>A</mi><mover accent="true"><mi>x</mi><mo>^</mo></mover></mrow><annotation encoding="application/x-tex">b-A\hat x</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7778em;vertical-align:-0.0833em;"></span><span class="mord mathnormal">b</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal">A</span><span class="mord accent"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.6944em;"><span style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="mord mathnormal">x</span></span><span style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="accent-body" style="left:-0.2222em;"><span class="mord">^</span></span></span></span></span></span></span></span></span></span> in a linear system.</li>
+<li><strong><a href="module_05_EN.html#interpolation">Interpolant</a> · 插值函数.</strong> A function agreeing with the prescribed values at every sample node.</li>
+<li><strong>Monic polynomial · 首一多项式.</strong> A polynomial with leading coefficient one.</li>
+</ul>
+<span class="section-anchor" id="discrete"></span>
+<div class="section-header"><span class="section-num">3</span><h2>Discretisation</h2></div>
+<ul>
+<li><strong><a href="module_06_EN.html#quadrature">Quadrature</a> · 数值求积.</strong> Approximation of an integral by a weighted sum of function evaluations.</li>
+<li><strong>Truncation error · 截断误差.</strong> Error caused by replacing a mathematical operation with a finite approximation, even with exact arithmetic.</li>
+<li><strong><a href="module_07_EN.html#euler">Local error</a> · 局部误差.</strong> Here, the discrepancy after one time step started at the exact value.</li>
+<li><strong>Global error · 全局误差.</strong> The discrepancy between the numerical and exact states after accumulated time steps.</li>
+<li><strong>Stiffness · 刚性.</strong> A situation in which fast modes can force explicit methods to use much smaller time steps than the slow motion alone would require.</li>
+<li><strong><a href="module_08_EN.html#convergence">Consistency</a> · 相容性.</strong> The difference equation approximates the original differential equation increasingly well when applied to a smooth exact solution on finer grids.</li>
+<li><strong>Amplification factor · 放大因子.</strong> The multiplier applied to a given mode by one numerical update.</li>
+</ul>
+</div><nav class="module-nav"><a class="mnav prev" href="index.html"><span class="mnav-label">All modules</span><span class="mnav-title">Numerical Analysis</span></a>
+  </nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">Tutorials</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

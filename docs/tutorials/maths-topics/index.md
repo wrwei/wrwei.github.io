@@ -11,15 +11,19 @@ If you are new to university mathematics, try the [entry diagnostic](../math/dia
 | [Mathematical Foundations for Computer Science and AI](../math/index.html) | Mathematical Foundations |
 | [Mathematical Reasoning and Proof](../mathematical-proof/index.html) | Proof |
 | [Discrete Mathematics and Combinatorics](../discrete-mathematics/index.html) | Discrete Maths |
+| [Number Theory](../number-theory/index.html) | Number Theory |
 | [Calculus](../calculus/index.html) | Calculus |
 | [Real Analysis](../real-analysis/index.html) | Real Analysis |
+| [Complex Analysis](../complex-analysis/index.html) | Complex Analysis |
 | [Measure Theory](../measure-theory/index.html) | Measure Theory |
+| [Functional Analysis](../functional-analysis/index.html) | Functional Analysis |
 | [Linear Algebra](../linear-algebra/index.html) | Linear Algebra |
 | [Abstract Algebra](../abstract-algebra/index.html) | Abstract Algebra |
 | [Geometry and Topology](../geometry-topology/index.html) | Geometry and Topology |
 | [Probability and Mathematical Statistics](../probability-statistics/index.html) | Probability and Statistics |
 | [Maths for AI and LLMs](../ai-maths/index.html) | Maths for AI |
 | [Differential Equations](../differential-equations/index.html) | Differential Equations |
+| [Numerical Analysis](../numerical-analysis/index.html) | Numerical Analysis |
 | [Control Theory](../control/index.html) | Control Theory |
 
 | Related series | Short name |
@@ -54,7 +58,7 @@ If you are new to university mathematics, try the [entry diagnostic](../math/dia
 | Trees, spanning trees and edge counts | Proof [8](../mathematical-proof/module_08_EN.html) |
 | State machines, reachability and invariants | Formal Methods [13](../formal-methods/module_13_EN.html) · Mathematical Foundations [7](../math/module_07_EN.html#s6) |
 | Dynamic programming and value iteration | CS Fundamentals [8](../cs/module_08_EN.html#s4) · Reinforcement Learning [3](../rl/module_03_EN.html#iteration) |
-| Modular arithmetic and algebraic structures | Mathematical Foundations [8](../math/module_08_EN.html) |
+| Modular arithmetic and algebraic structures | Number Theory [5](../number-theory/module_05_EN.html) · Mathematical Foundations [8](../math/module_08_EN.html) |
 | Computability and formal languages | CS Fundamentals [13](../cs/module_13_EN.html) |
 | Machine-checked proof | Formal Methods [7](../formal-methods/module_07_EN.html), [8](../formal-methods/module_08_EN.html), [9](../formal-methods/module_09_EN.html), [10](../formal-methods/module_10_EN.html), [11](../formal-methods/module_11_EN.html), [12](../formal-methods/module_12_EN.html), [13](../formal-methods/module_13_EN.html), [14](../formal-methods/module_14_EN.html) |
 | Bijections and double counting | Discrete Maths [1](../discrete-mathematics/module_01_EN.html) |
@@ -63,6 +67,18 @@ If you are new to university mathematics, try the [entry diagnostic](../math/dia
 | Degrees and Euler tours | Discrete Maths [6](../discrete-mathematics/module_06_EN.html) |
 | Matchings and Hall's theorem | Discrete Maths [7](../discrete-mathematics/module_07_EN.html) |
 | Maximum flows and minimum cuts | Discrete Maths [8](../discrete-mathematics/module_08_EN.html) |
+
+## Number theory
+
+| Topic | Where it is taught |
+|---|---|
+| Euclidean division and Bézout's identity | Number Theory [1](../number-theory/module_01_EN.html) |
+| Prime decomposition, gcd and lcm | Number Theory [2](../number-theory/module_02_EN.html), [3](../number-theory/module_03_EN.html) |
+| Linear Diophantine equations and the coin problem | Number Theory [4](../number-theory/module_04_EN.html) |
+| Congruences and the Chinese remainder theorem | Number Theory [5](../number-theory/module_05_EN.html) |
+| Divisor sums and perfect numbers | Number Theory [6](../number-theory/module_06_EN.html) |
+| Rational approximation and continued fractions | Number Theory [7](../number-theory/module_07_EN.html) |
+| Pythagorean triples | Number Theory [8](../number-theory/module_08_EN.html) |
 
 ## Calculus and analysis
 
@@ -80,11 +96,21 @@ If you are new to university mathematics, try the [entry diagnostic](../math/dia
 | Integrals | Calculus [9](../calculus/module_09_EN.html), [10](../calculus/module_10_EN.html), [11](../calculus/module_11_EN.html), [12](../calculus/module_12_EN.html) · Mathematical Foundations [17](../math/module_17_EN.html) |
 | Ordinary differential equations | Differential Equations [1](../differential-equations/module_01_EN.html), [2](../differential-equations/module_02_EN.html), [3](../differential-equations/module_03_EN.html) · Calculus [13](../calculus/module_13_EN.html) · Control Theory [2](../control/module_02_EN.html) · Mathematical Foundations [17](../math/module_17_EN.html#s6) |
 | Sequences, series and Taylor series | Calculus [14](../calculus/module_14_EN.html), [15](../calculus/module_15_EN.html) · Mathematical Foundations [15](../math/module_15_EN.html), [16](../math/module_16_EN.html) |
-| Complex numbers and Euler's formula | Calculus [15](../calculus/module_15_EN.html#euler) · Control Theory [3](../control/module_03_EN.html#complex) |
-| Fixed points and contraction mappings | Mathematical Foundations [15](../math/module_15_EN.html#s6) · Reinforcement Learning [3](../rl/module_03_EN.html#contraction) |
+| Complex numbers and Euler's formula | Complex Analysis [1](../complex-analysis/module_01_EN.html), [2](../complex-analysis/module_02_EN.html) · Calculus [15](../calculus/module_15_EN.html#euler) · Control Theory [3](../control/module_03_EN.html#complex) |
+| Fixed points and contraction mappings | Functional Analysis [2](../functional-analysis/module_02_EN.html) · Mathematical Foundations [15](../math/module_15_EN.html#s6) · Reinforcement Learning [3](../rl/module_03_EN.html#contraction) |
 | Curves, partial derivatives and multiple integrals | Calculus [16](../calculus/module_16_EN.html), [17](../calculus/module_17_EN.html), [18](../calculus/module_18_EN.html), [19](../calculus/module_19_EN.html) · Mathematical Foundations [18](../math/module_18_EN.html) |
 | Vector calculus | Calculus [20](../calculus/module_20_EN.html) |
 | Matrix calculus and automatic differentiation | Mathematical Foundations [18](../math/module_18_EN.html) |
+
+## Complex analysis
+
+| Topic | Where it is taught |
+|---|---|
+| Complex geometry, exponentials and logarithm branches | Complex Analysis [1](../complex-analysis/module_01_EN.html), [2](../complex-analysis/module_02_EN.html) |
+| Complex differentiation and the Cauchy–Riemann equations | Complex Analysis [3](../complex-analysis/module_03_EN.html) |
+| Contour integrals and Cauchy’s integral formula | Complex Analysis [4](../complex-analysis/module_04_EN.html), [5](../complex-analysis/module_05_EN.html) |
+| Taylor and Laurent series | Complex Analysis [6](../complex-analysis/module_06_EN.html) |
+| Isolated singularities and the residue theorem | Complex Analysis [7](../complex-analysis/module_07_EN.html), [8](../complex-analysis/module_08_EN.html) |
 
 ## Measure theory
 
@@ -96,6 +122,16 @@ If you are new to university mathematics, try the [entry diagnostic](../math/dia
 | Lebesgue integrals, monotone and dominated convergence | Measure Theory [5](../measure-theory/module_05_EN.html), [6](../measure-theory/module_06_EN.html) |
 | Product measures and iterated integrals | Measure Theory [7](../measure-theory/module_07_EN.html) |
 | Densities and changes of measure | Measure Theory [8](../measure-theory/module_08_EN.html) |
+
+## Functional analysis
+
+| Topic | Where it is taught |
+|---|---|
+| Normed spaces, completeness and fixed points | Functional Analysis [1](../functional-analysis/module_01_EN.html), [2](../functional-analysis/module_02_EN.html) |
+| Bounded operators, linear functionals and Hahn–Banach | Functional Analysis [3](../functional-analysis/module_03_EN.html), [4](../functional-analysis/module_04_EN.html) |
+| Hilbert spaces, projection and representation | Functional Analysis [5](../functional-analysis/module_05_EN.html), [6](../functional-analysis/module_06_EN.html) |
+| Uniform boundedness and open mapping | Functional Analysis [7](../functional-analysis/module_07_EN.html) |
+| Compact operators and finite-rank approximation | Functional Analysis [8](../functional-analysis/module_08_EN.html) |
 
 ## Linear algebra
 
@@ -168,10 +204,15 @@ If you are new to university mathematics, try the [entry diagnostic](../math/dia
 | Constraints, Lagrange multipliers and duality | Mathematical Foundations [20](../math/module_20_EN.html) · Calculus [18](../calculus/module_18_EN.html#lagrange) |
 | KKT conditions and quadratic programming | Mathematical Foundations [20](../math/module_20_EN.html#s3) · Control Theory [11](../control/module_11_EN.html#qp) |
 | Stochastic optimisation, Adam and regularisation | Mathematical Foundations [28](../math/module_28_EN.html) · Maths for AI [6](../ai-maths/module_06_EN.html) |
-| Newton's method for finding roots | Calculus [7](../calculus/module_07_EN.html#newton) |
-| Numerical differentiation and integration | Calculus [4](../calculus/module_04_EN.html#numerical), [11](../calculus/module_11_EN.html#numerical) · Mathematical Foundations [16](../math/module_16_EN.html#s6), [17](../math/module_17_EN.html#s5) |
-| Euler and Runge–Kutta methods | Calculus [13](../calculus/module_13_EN.html#euler) · Mathematical Foundations [17](../math/module_17_EN.html#s6) |
-| Floating point, conditioning and stability | Mathematical Foundations [29](../math/module_29_EN.html) · Maths for AI [7](../ai-maths/module_07_EN.html) · Linear Algebra [8](../linear-algebra/module_08_EN.html) |
+| Newton's method for finding roots | Numerical Analysis [3](../numerical-analysis/module_03_EN.html) · Calculus [7](../calculus/module_07_EN.html#newton) |
+| Numerical differentiation and integration | Numerical Analysis [6](../numerical-analysis/module_06_EN.html) · Calculus [4](../calculus/module_04_EN.html#numerical), [11](../calculus/module_11_EN.html#numerical) · Mathematical Foundations [16](../math/module_16_EN.html#s6), [17](../math/module_17_EN.html#s5) |
+| Euler and Runge–Kutta methods | Numerical Analysis [7](../numerical-analysis/module_07_EN.html) · Calculus [13](../calculus/module_13_EN.html#euler) · Mathematical Foundations [17](../math/module_17_EN.html#s6) |
+| Floating point, conditioning and stability | Numerical Analysis [1](../numerical-analysis/module_01_EN.html), [2](../numerical-analysis/module_02_EN.html) · Mathematical Foundations [29](../math/module_29_EN.html) · Maths for AI [7](../ai-maths/module_07_EN.html) · Linear Algebra [8](../linear-algebra/module_08_EN.html) |
+| Bisection and root-finding safeguards | Numerical Analysis [3](../numerical-analysis/module_03_EN.html) |
+| Pivoting, residuals and linear system error | Numerical Analysis [4](../numerical-analysis/module_04_EN.html) |
+| Polynomial interpolation and Chebyshev nodes | Numerical Analysis [5](../numerical-analysis/module_05_EN.html) |
+| Time stepping and stiffness | Numerical Analysis [7](../numerical-analysis/module_07_EN.html) |
+| Finite differences for the heat equation | Numerical Analysis [8](../numerical-analysis/module_08_EN.html) |
 | Number formats, quantisation and mixed precision | Maths for AI [8](../ai-maths/module_08_EN.html), [19](../ai-maths/module_19_EN.html) |
 | Counting FLOPs, bytes and time | Maths for AI [20](../ai-maths/module_20_EN.html) |
 

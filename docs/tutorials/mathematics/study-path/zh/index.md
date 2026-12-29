@@ -15,9 +15,9 @@
 - **微积分。** 从[微积分](../../../calculus/index_ZH.html)中的极限、导数、积分与级数入手，再学习多元函数和向量场。
 - **线性代数。** 学习向量空间、基、线性映射、特征值和内积。学习[线性代数](../../../linear-algebra/index_ZH.html)时，思考同一个线性变换在不同的基下如何用矩阵表示。
 - **离散数学。** 在[离散数学与组合数学](../../../discrete-mathematics/index_ZH.html)中学习计数、求解递推关系并证明图的性质。
-- **数论。** 复习[模运算](../../../math/module_08_ZH.html)，再深入研究整除、素数与同余。
+- **数论。** 在[初等数论](../../../number-theory/index_ZH.html)中学习整除、素数与同余，尝试从基本原理出发对[整数直角三角形](../../../number-theory/module_08_ZH.html)进行分类。
 - **概率论与统计学。** 从[条件概率](../../../probability-statistics/module_01_ZH.html)出发，依次学习随机变量、数学期望、极限定理与[统计推断](../../../probability-statistics/module_06_ZH.html)。
-- **应用数学。** 用[微分方程](../../../differential-equations/index_ZH.html)描述系统的变化，学习[最优化](../../../math/module_19_ZH.html)和[数值误差](../../../math/module_29_ZH.html)的估计方法。
+- **应用数学。** 用[微分方程](../../../differential-equations/index_ZH.html)描述系统的变化，学习[最优化](../../../math/module_19_ZH.html)和[数值误差](../../../numerical-analysis/index_ZH.html)的估计方法。
 
 ## 3. 系统学习以证明为主的课程
 
@@ -26,7 +26,7 @@
 - [**实分析**](../../../real-analysis/index_ZH.html)以微积分为基础。证明有关实数完备性、收敛性、连续性、微分和积分的定理。思考一列连续函数的极限函数在什么条件下仍然连续。
 - [**抽象代数**](../../../abstract-algebra/index_ZH.html)以线性代数和模运算为基础。学习群、环、域、同态和商结构。找出正方形的所有对称变换，并证明它们在复合运算下构成一个群。
 
-接下来，通过变换、曲线、度量空间与曲面学习[几何与拓扑](../../../geometry-topology/index_ZH.html)。实分析之后，可以学习[测度论](../../../measure-theory/index_ZH.html)，了解勒贝格积分，也可以学习**复分析**中的全纯函数、路径积分和留数。
+接下来，通过变换、曲线、度量空间与曲面学习[几何与拓扑](../../../geometry-topology/index_ZH.html)。实分析之后，可以学习[测度论](../../../measure-theory/index_ZH.html)，了解勒贝格积分，也可以学习[复分析](../../../complex-analysis/index_ZH.html)中的全纯函数、路径积分和留数。结合实分析与线性代数，在[泛函分析](../../../functional-analysis/index_ZH.html)中研究无穷维空间。
 
 ## 4. 选择研究方向
 
@@ -37,7 +37,7 @@
 - **分析。** 测度论、勒贝格积分、泛函分析、傅里叶分析和偏微分方程。
 - **概率与统计。** 以测度论为基础的概率论、随机过程、鞅、数理统计和时间序列。
 - **离散数学与数学基础。** 组合数学、图论、数理逻辑、集合论、可计算性理论和证明论。
-- **应用数学与计算数学。** 力学、数学建模、动力系统、数值分析、最优化和科学计算。可以在[控制理论](../../../control/index_ZH.html)和 [AI 与大语言模型的数学基础](../../../ai-maths/index_ZH.html)中探索相关应用。
+- **应用数学与计算数学。** 力学、数学建模、动力系统、[数值分析](../../../numerical-analysis/index_ZH.html)、最优化和科学计算。可以在[控制理论](../../../control/index_ZH.html)和 [AI 与大语言模型的数学基础](../../../ai-maths/index_ZH.html)中探索相关应用。
 
 ## 5. 练习做研究
 

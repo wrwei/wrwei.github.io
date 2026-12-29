@@ -25,12 +25,13 @@ include subjects beyond this collection.
   In [Linear Algebra](../../linear-algebra/index.html), ask how a change of basis affects a matrix.
 - **Discrete mathematics.** Learn to count, solve recurrences and reason about graphs in
   [Discrete Mathematics and Combinatorics](../../discrete-mathematics/index.html).
-- **Number theory.** Review [modular arithmetic](../../math/module_08_EN.html). Continue with divisibility, primes and congruences.
+- **Number theory.** Study divisibility, primes and congruences in [Number Theory](../../number-theory/index.html).
+  Try classifying [integer right triangles](../../number-theory/module_08_EN.html) from first principles.
 - **Probability and statistics.** Work from [conditional probability](../../probability-statistics/module_01_EN.html)
   through random variables, expectation and limit theorems to [statistical inference](../../probability-statistics/module_06_EN.html).
 - **Applied mathematics.** Model change with [Differential Equations](../../differential-equations/index.html).
   Study [optimisation](../../math/module_19_EN.html) and learn how to estimate
-  [numerical error](../../math/module_29_EN.html).
+  [numerical error](../../numerical-analysis/index.html).
 
 ## 3. Move into proof-based courses
 
@@ -44,8 +45,9 @@ hypotheses matter and work out which step breaks if one is dropped.
 
 Next, explore [Geometry and Topology](../../geometry-topology/index.html) through transformations,
 curves, metric spaces and surfaces. After Real Analysis, study [Measure Theory](../../measure-theory/index.html)
-to understand the Lebesgue integral, or explore **complex analysis** through holomorphic functions,
-contour integrals and residues.
+to understand the Lebesgue integral, or explore [Complex Analysis](../../complex-analysis/index.html)
+through holomorphic functions, contour integrals and residues. Combine real analysis with linear
+algebra in [Functional Analysis](../../functional-analysis/index.html) to study infinite-dimensional spaces.
 
 ## 4. Choose a direction
 
@@ -56,7 +58,7 @@ Pick a question you want to answer. You can follow one of these routes or combin
 - **Analysis.** Measure theory, Lebesgue integration, functional analysis, Fourier analysis and partial differential equations.
 - **Probability and statistics.** Measure-theoretic probability, stochastic processes, martingales, mathematical statistics and time series.
 - **Discrete mathematics and foundations.** Combinatorics, graph theory, mathematical logic, set theory, computability and proof theory.
-- **Applied and computational mathematics.** Mechanics, modelling, dynamical systems, numerical analysis, optimisation and scientific computing. Explore applications in [Control Theory](../../control/index.html) and [Maths for AI and LLMs](../../ai-maths/index.html).
+- **Applied and computational mathematics.** Mechanics, modelling, dynamical systems, [numerical analysis](../../numerical-analysis/index.html), optimisation and scientific computing. Explore applications in [Control Theory](../../control/index.html) and [Maths for AI and LLMs](../../ai-maths/index.html).
 
 ## 5. Practise research
 

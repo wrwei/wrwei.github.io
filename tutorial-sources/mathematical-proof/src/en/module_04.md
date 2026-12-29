@@ -91,7 +91,7 @@ Yes. If 4 divides the square, then the square is even, so $n$ is even by the the
 - [ ] $Q\Rightarrow P$
 - [ ] $\neg P\Rightarrow\neg Q$
 - [x] $\neg Q\Rightarrow\neg P$
-> Only the first implication and its contrapositive forbid $P$ true with $Q$ false.
+> Both $P\Rightarrow Q$ and $\neg Q\Rightarrow\neg P$ rule out exactly the case where $P$ is true and $Q$ is false.
 
 ? How do you negate “both factors are odd”?
 - [ ] Both are even

@@ -1,0 +1,54 @@
+<!doctype html>
+  <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>术语表 · 数值分析</title>
+  <meta name="description" content="undefined">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="numerical-analysis" data-lessons="8" class="reference">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index_ZH.html">数值分析</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">参考</button>
+  <div class="dropdown-menu"><a href="module_01_ZH.html"><span class="dd-n">1</span>舍入与误差<span class="dd-done" data-lesson="1"></span></a><a href="module_02_ZH.html"><span class="dd-n">2</span>条件性与稳定性<span class="dd-done" data-lesson="2"></span></a><a href="module_03_ZH.html"><span class="dd-n">3</span>非线性方程<span class="dd-done" data-lesson="3"></span></a><a href="module_04_ZH.html"><span class="dd-n">4</span>线性方程组<span class="dd-done" data-lesson="4"></span></a><a href="module_05_ZH.html"><span class="dd-n">5</span>插值与逼近<span class="dd-done" data-lesson="5"></span></a><a href="module_06_ZH.html"><span class="dd-n">6</span>数值微分与数值积分<span class="dd-done" data-lesson="6"></span></a><a href="module_07_ZH.html"><span class="dd-n">7</span>时间步进<span class="dd-done" data-lesson="7"></span></a><a href="module_08_ZH.html"><span class="dd-n">8</span>网格上的热方程<span class="dd-done" data-lesson="8"></span></a><div class="dd-sep"></div><a href="formulas_ZH.html">公式表</a><a href="glossary_ZH.html">术语表</a><a href="mistakes_ZH.html">常见错误</a></div></div><a class="lang-switch" href="glossary_EN.html" hreflang="en">English</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">本页内容</div><nav><a href="#error"><span class="num">1</span><span class="side-t">误差与敏感性</span></a><a href="#methods"><span class="num">2</span><span class="side-t">方程与逼近</span></a><a href="#discrete"><span class="num">3</span><span class="side-t">离散化</span></a></nav>
+  <div class="sidebar-label">参考</div><div class="side-links"><a href="formulas_ZH.html">公式表</a><a href="glossary_ZH.html">术语表</a><a href="mistakes_ZH.html">常见错误</a><a href="numerical-analysis-code.zip">全部 Python 代码（ZIP）</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">数值分析 · 参考</div>
+  <h1 class="module-title">术语表</h1>
+  <p class="module-lead"></p></div>
+  <div class="content"><span class="section-anchor" id="error"></span>
+<div class="section-header"><span class="section-num">1</span><h2>误差与敏感性</h2></div>
+<ul>
+<li><strong><a href="module_01_ZH.html#errors">绝对误差</a> · absolute error</strong>　计算结果与参考值之差的绝对值。</li>
+<li><strong>相对误差 · relative error</strong>　绝对误差除以非零参考值的绝对值。</li>
+<li><strong>单位舍入误差 · unit roundoff</strong>　在指定运算条件下，对正规数范围内的值进行舍入时的相对误差上界。</li>
+<li><strong>消去 · cancellation</strong>　相近两数相减时高位有效数字被抵消，此前的输入误差可能因此支配结果。</li>
+<li><strong><a href="module_02_ZH.html#conditioning">条件数</a> · condition number</strong>　衡量指定问题可能将输入扰动放大多少的量。</li>
+<li><strong>后向误差 · backward error</strong>　使计算结果成为精确解所需的数据扰动的大小，通常在允许的扰动中取最小值。</li>
+</ul>
+<span class="section-anchor" id="methods"></span>
+<div class="section-header"><span class="section-num">2</span><h2>方程与逼近</h2></div>
+<ul>
+<li><strong><a href="module_03_ZH.html#bisection">有根区间</a> · bracket</strong>　这里指连续标量函数在两端异号的区间。</li>
+<li><strong>单根 · simple root</strong>　可微函数的一个零点，且该点处导数不为零。</li>
+<li><strong><a href="module_04_ZH.html#pivoting">主元</a> · pivot</strong>　消去某列下方元素时用作除数的系数。</li>
+<li><strong>残差 · residual</strong>　将候选值代回方程后的不匹配量，例如线性方程组中的 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>b</mi><mo>−</mo><mi>A</mi><mover accent="true"><mi>x</mi><mo>^</mo></mover><mo lspace="0em" rspace="0em"><mtext>。</mtext></mo></mrow><annotation encoding="application/x-tex">b-A\hat x\mathclose{\text{。}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7778em;vertical-align:-0.0833em;"></span><span class="mord mathnormal">b</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal">A</span><span class="mord accent"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.6944em;"><span style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="mord mathnormal">x</span></span><span style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="accent-body" style="left:-0.2222em;"><span class="mord">^</span></span></span></span></span></span></span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">。</span></span></span></span></span></span></li>
+<li><strong><a href="module_05_ZH.html#interpolation">插值函数</a> · interpolant</strong>　在每个采样节点都与指定数据相符的函数。</li>
+<li><strong>首一多项式 · monic polynomial</strong>　首项系数为 1 的多项式。</li>
+</ul>
+<span class="section-anchor" id="discrete"></span>
+<div class="section-header"><span class="section-num">3</span><h2>离散化</h2></div>
+<ul>
+<li><strong><a href="module_06_ZH.html#quadrature">数值求积</a> · quadrature</strong>　利用函数值的加权和近似积分。</li>
+<li><strong>截断误差 · truncation error</strong>　用有限近似代替数学运算所产生的误差，即使运算精确也存在。</li>
+<li><strong><a href="module_07_ZH.html#euler">局部误差</a> · local error</strong>　这里指从精确值出发走一个时间步产生的偏差。</li>
+<li><strong>全局误差 · global error</strong>　经历多次时间步进后，数值状态与精确状态之间的偏差。</li>
+<li><strong>刚性 · stiffness</strong>　快速模态迫使显式方法使用远小于仅跟踪慢运动所需步长的现象。</li>
+<li><strong><a href="module_08_ZH.html#convergence">相容性</a> · consistency</strong>　对光滑精确解，网格细化时差分方程对原微分方程的逼近越来越准确。</li>
+<li><strong>放大因子 · amplification factor</strong>　一次数值更新作用于给定模态的乘子。</li>
+</ul>
+</div><nav class="module-nav"><a class="mnav prev" href="index_ZH.html"><span class="mnav-label">全部模块</span><span class="mnav-title">数值分析</span></a>
+  </nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">教程</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

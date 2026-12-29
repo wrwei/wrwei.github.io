@@ -40,6 +40,14 @@ Count the same objects in two ways. Derive recurrences and generating functions,
 route can cover every street once. Use matchings and network flows to decide where an extra shift
 would let more people work.
 
+### Number Theory
+
+**8 modules** · [English](../number-theory/index.html) · [中文](../number-theory/index_ZH.html)
+
+Find the largest tile that fits a floor, prove why prime decompositions are unique and decide when
+two timetables coincide. Compare rational approximations and classify right triangles with
+integer sides. The course uses school algebra and a first experience of induction.
+
 ## Calculus and analysis
 
 ### Calculus
@@ -58,6 +66,14 @@ After calculus and a first course in proof, investigate what makes the real numb
 Prove convergence, continuity and integration results, then decide when a sequence of continuous
 functions can have a discontinuous limit.
 
+### Complex Analysis
+
+**8 modules** · [English](../complex-analysis/index.html) · [中文](../complex-analysis/index_ZH.html)
+
+Follow a complex number around the origin and see why logarithms need a choice of branch.
+Use complex differentiation, contour integrals and residues to evaluate a real integral.
+Review complex arithmetic, calculus and convergence of series as needed.
+
 ### Measure Theory
 
 **8 modules** · [English](../measure-theory/index.html) · [中文](../measure-theory/index_ZH.html)
@@ -65,6 +81,14 @@ functions can have a discontinuous limit.
 Start with Real Analysis. Construct Lebesgue measure, integrate using simple functions and learn
 when you can exchange a limit with an integral. Use product measures and densities to compare
 probability laws.
+
+### Functional Analysis
+
+**8 modules** · [English](../functional-analysis/index.html) · [中文](../functional-analysis/index_ZH.html)
+
+After Linear Algebra and Real Analysis, study spaces of functions, fixed points and linear
+operators. Prove the projection theorem and investigate why small errors in measurements
+can have large effects when reconstructing a signal.
 
 ## Algebra and geometry
 
@@ -119,6 +143,14 @@ serving models. Each topic links to applications in the [AI series](../ai/index.
 Model cooling and vibrations, find equilibria and analyse how they change. Compare what happens
 to the same initial shape in a heat equation and a wave equation. Review derivatives and integrals
 before starting, and eigenvectors before studying systems.
+
+### Numerical Analysis
+
+**8 modules** · [English](../numerical-analysis/index.html) · [中文](../numerical-analysis/index_ZH.html)
+
+Estimate error in root finding, linear systems, interpolation and quadrature. Then compare time
+steps and study the stability of a heat simulation. Review Calculus and Linear Algebra, followed by
+Differential Equations for the last two modules.
 
 ### Control Theory
 
