@@ -94,7 +94,7 @@ print(evaluate(pq, 2), evaluate(p, 2) * evaluate(q, 2))
 [2, -6, 1, -1, 0, 1]
 18 18
 ```
-Try a different evaluation point $c$. Which ideal now measures the information lost?
+Try a different integer evaluation point $c$. Which ideal now measures the information lost?
 :::
 
 ## Exercises {#exercises}

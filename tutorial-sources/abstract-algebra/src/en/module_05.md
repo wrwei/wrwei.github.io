@@ -154,7 +154,7 @@ same((sum(counts(6))+sum(refl_counts(6)))//12,13)
 - [ ] All patterns fixed by one chosen move
 > The stabiliser lies inside the acting group. The orbit lies inside the set being acted on.
 
-? For a finite action, when does dividing the number of objects by the group size count the orbits exactly?
+? For a finite group acting on a finite set, when does dividing the number of objects by the group size count the orbits exactly?
 - [ ] Whenever the acting group is abelian
 - [x] When every stabiliser contains only the identity
 - [ ] Whenever one object is fixed by the entire group

@@ -72,6 +72,12 @@ Divisibility alone cannot produce an element of a specified order. The group of 
 
 Return to the triangle in [Module 1](module_01_EN.html#triangle). Take $H=\{e,s\}$, the motions fixing corner $0$. Every element of $rH$ sends $0$ to $1$. Yet $sr$ sends $0$ to $2$, so $sr\in Hr$ and $sr\notin rH$. The calculation below makes the distinction visible.
 
+::: widget name=triangle-cosets
+The numbers move with the corners. A blue $aH$ or green $Ha$ badge records membership. Start with the subgroup fixing $0$ and $a=r$. Both cosets contain $r$, but only one contains $rs$. Why does this overlap agree with our proof about left cosets? Switch to the rotation subgroup and test every representative.
+:::
+
+The partition proof compared **two left cosets of the same subgroup**. It makes no such assertion about one left coset and one right coset. We write the six motions as $e,r,r^2,s,rs,r^2s$, with $r^2s=sr$ by tracing the three corners.
+
 ::: compute Enumerate a partition
 A frozen set ignores the order of its entries and can itself belong to a set. This lets us discard repeated cosets.
 ```python

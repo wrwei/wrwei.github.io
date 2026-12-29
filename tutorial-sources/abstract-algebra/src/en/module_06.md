@@ -51,6 +51,12 @@ Fix $a\ne0$ and consider multiplication by $a$. If $ax=ay$ then $a(x-y)=0$. Sinc
 
 For prime $p$, $\Z/p\Z$ is a field, also written $\mathbb F_p$. If $p$ divides $ab$, it divides $a$ or $b$ by prime factorisation. Hence this finite ring is a domain. For a composite $n=uv$ with $1<u,v<n$, the nonzero classes of $u,v$ multiply to zero, so the ring fails the domain test.
 
+::: widget name=clock-product
+Each column represents an input $x$. The dot is at the output $ax$ modulo twelve. Count the dots in the highlighted row to solve $ax=b$. Keep $a=4$ and move the target from $8$ to $9$, then switch to $a=5$. What changes when $a=0$?
+:::
+
+For a general modulus $n>1$, put $d=\gcd(a,n)$. The [return-time calculation](module_02_EN.html#order) shows that $ax$ runs through $n/d$ values. They are all multiples of $d$, so they exhaust the $n/d$ such residues. If $x_0$ is one solution, the other solutions satisfy $n\mid a(x-x_0)$, equivalently $(n/d)\mid(x-x_0)$. Thus there are $d$ solutions when $d\mid b$ and none otherwise. This also explains why each reachable row in the diagram has the same number of dots.
+
 ::: compute Inspect the multiplication maps
 For each nonzero multiplier, measure how many values are reached. Separately record which multipliers can reach one.
 ```python
@@ -71,7 +77,7 @@ for n in (7, 12):
 12 [1, 5, 7, 11]
 [12, 6, 4, 3, 12, 2, 12, 3, 4, 6, 12]
 ```
-For modulus twelve the fourth map reaches three readings. Its fibres have size four, as our equation predicted. You can also view this map as an additive homomorphism and apply Module 4.
+For modulus twelve the fourth map reaches three readings. Its nonempty fibres have size four, as our equation predicted. You can also view this map as an additive homomorphism and apply Module 4.
 :::
 
 ## Exercises {#exercises}

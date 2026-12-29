@@ -6,7 +6,7 @@ needs: Cosets and the membership test in Module 3
 lead: A clock display keeps only the remainder after division by four. Determine precisely which information it forgets and why the display can still add.
 goals:
   - Check whether a map preserves the group operation
-  - Identify the kernel and explain why its cosets are the fibres
+  - Identify the kernel and explain why its cosets are the nonempty fibres
   - Construct a quotient group and prove the first isomorphism theorem for groups
 ---
 
@@ -58,6 +58,8 @@ $$
 $$
 
 Normality puts $b^{-1}nb$ inside $N$. Hence the product still belongs to $abN$. Associativity descends from $G$, the identity is $N$ and the inverse of $aN$ is $a^{-1}N$.
+
+Conversely, suppose the rule $(aN)(bN)=abN$ is independent of representatives. For $n\in N$ and $g\in G$ we may represent $N$ by $n$ or $e$, so $ngN=gN$. By the coset test $g^{-1}ng\in N$. This holds for all $g$, including their inverses, and gives normality. Thus we have found the precise condition needed to multiply cosets by this rule.
 
 ::: theorem First isomorphism theorem for groups
 For every group homomorphism $f:G\to K$, the map $a\ker f\mapsto f(a)$ gives an isomorphism $G/\ker f\cong\operatorname{im} f$.

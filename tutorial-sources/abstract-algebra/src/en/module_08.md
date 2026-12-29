@@ -46,14 +46,14 @@ For a polynomial $f$ of positive degree over a field $F$, the ring $F[t]/(f)$ is
 ::: proof
 If $f=uv$ with both factors of positive degree, then each factor has degree below $\deg f$. Their classes are nonzero by uniqueness of remainders, yet their product is zero.
 
-Conversely, let $f$ be irreducible. Represent a nonzero class by $r$ of smaller degree. Repeatedly divide $f$ by $r$, then $r$ by the remainder, and continue until the remainder is zero. The last nonzero remainder $d$ divides its predecessor. Reading the division equations backwards shows it divides every earlier term, including $f$ and $r$. As $\deg r<\deg f$, irreducibility forces $d$ to be a nonzero constant.
+Conversely, let $f$ be irreducible. Represent a nonzero class by $r$ of smaller degree. Repeatedly divide $f$ by $r$, then $r$ by the remainder, and continue until the remainder is zero. Take $d$ to be the last nonzero divisor used in a division step. If the first division is exact, then $d=r$. In all cases $d$ divides its predecessor. Reading the division equations backwards shows it divides every earlier term, including $f$ and $r$. As $\deg r<\deg f$, irreducibility forces $d$ to be a nonzero constant.
 
 Each new remainder is the previous dividend minus a polynomial multiple of the divisor. By substitution $d=uf+vr$ for polynomials $u,v$. Divide by $d$ and take classes. Then $[v/d][r]=[1]$. Every nonzero class has an inverse, and $[1]\ne[0]$ since $f$ has positive degree.
 :::
 
 ## A field in two coordinates {#extension}
 
-The constant classes give a copy of $\Q$ inside our field. A larger field containing such a copy is called a **field extension**. Sending $a+b\alpha$ to the real number $a+b\sqrt2$ preserves both operations and is injective by irrationality. We may therefore identify our construction with the subfield $\Q(\sqrt2)$ of the reals.
+The constant classes give a copy of $\Q$ inside our field. A field with a chosen embedding of a base field is called a **field extension** of that base. The embedding may even be the identity. Sending $a+b\alpha$ to the real number $a+b\sqrt2$ preserves both operations and is injective by irrationality. We may therefore identify our construction with the subfield $\Q(\sqrt2)$ of the reals.
 
 Add coordinates componentwise. For multiplication expand and replace $\alpha^2$ by $2$. For inversion multiply by the conjugate $a-b\alpha$.
 
