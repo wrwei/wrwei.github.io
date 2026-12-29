@@ -40,4 +40,4 @@ $$
 - [全称引入](module_07_ZH.html#rules)由 $\Gamma\vdash\phi$ 推出 $\Gamma\vdash\forall x\,\phi$，要求 $x$ 在 $\Gamma$ 的假设中均无自由出现。
 - [可靠性](module_07_ZH.html#soundness)对指定规则保证 $\Gamma\vdash\phi\Rightarrow\Gamma\models\phi$。
 - 对可数多个命题变元，[紧致性](module_08_ZH.html#compactness)指每个有限子集可满足就能推出整个公式集同时可满足。
-- 对可数图与固定正整数 $k$，[图着色](module_08_ZH.html#colouring)可以用 $k$ 种颜色完成，当且仅当每个有限导出子图都可以用同样的 $k$ 种颜色着色。
+- 固定整数 $k\ge1$。可数图能用指定的 $k$ 种颜色[正常着色](module_08_ZH.html#colouring)，当且仅当每个有限导出子图都能用同一套颜色正常着色。

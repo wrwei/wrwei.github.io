@@ -1412,7 +1412,7 @@ Energy is power accumulated over time: one watt for one second is one joule (J),
 
 $$\begin{aligned} L &= 10(120 + 180 + 250 \\ &\qquad + 260 + 240 + 200) \\ &= 10 \cdot 1250 = 12{,}500 \text{ J}, \\ R &= 10(180 + 250 + 260 \\ &\qquad + 240 + 200 + 150) \\ &= 10 \cdot 1280 = 12{,}800 \text{ J}. \end{aligned}$$
 
-**(b)** No. The power rises during the first 30 seconds and falls afterwards. Where it rises, the left reading of an interval is the lower one; where it falls, the left reading is the higher one. So the left sum mixes underestimates with overestimates, and so does the right sum, and neither is guaranteed to be below or above $E$. Worse, ten-second readings say nothing about short spikes between them. Without knowing more about $P$ between the readings (for example, that it rises or falls steadily within each interval), the readings do not bound the energy.
+**(b)** No. The power readings rise during the first 30 seconds and fall afterwards. The left reading is lower on the rising intervals and higher on the falling ones. Even if power varies monotonically within each interval, both sums mix underestimates and overestimates. Neither gives a guaranteed lower or upper bound for $E$. Worse, ten-second readings say nothing about short spikes between them. Without knowing more about $P$ between the readings (for example, that it rises or falls steadily within each interval), the readings do not bound the energy.
 
 **(c)** The average of the two sums is $12{,}650$ J. The average power is $\tfrac{1}{60}\int_0^{60} P(t)\,dt \approx \tfrac{12{,}650}{60} \approx 210.8$ W, and the energy is about $\tfrac{12{,}650}{3600} \approx 3.51$ Wh.
 

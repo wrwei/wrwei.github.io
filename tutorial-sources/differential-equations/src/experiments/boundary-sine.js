@@ -26,10 +26,10 @@ experiment('boundary-sine',{
     art+=label(w/2,255,t('Position x','位置 x'),'middle',muted)
     const status=singular?(target===0?t('Any B','B 任意'):t('No solution','无解')):t('Unique','唯一解')
     const summary=singular?(target===0?
-      t('At integer k all multipliers hit zero. Change B to see different solutions.',
-        '波数为整数时，无论 B 取何值，右端点的函数值都为零。改变 B，观察不同的解。'):
-      t('At integer k the right endpoint is always zero. The chosen target is impossible.',
-        '整数波数下右端值总为零，无法满足所选目标。')):
+      t('At positive integer k every value of B gives zero at the right endpoint. Change B to see different solutions.',
+        '波数为正整数时，无论 B 取何值，右端点的函数值都为零。改变 B，观察不同的解。'):
+      t('At positive integer k the right endpoint value is always zero. The chosen target is impossible.',
+        '正整数波数下右端值总为零，无法满足所选目标。')):
       t('The solid blue curve uses the unique multiplier. A small endpoint change scales by '+
         Math.abs(1/s).toFixed(3)+' in the multiplier.',
         '蓝色实线对应唯一解。系数 B 的变化幅度是右端边界值变化幅度的 '+Math.abs(1/s).toFixed(3)+' 倍。')

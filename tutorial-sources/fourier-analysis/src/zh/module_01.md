@@ -111,7 +111,7 @@ same(integrate(sin(3*x)**2,(x,-pi,pi))/(2*pi),S.Half)
 :::: exercise 宽度可变的脉冲 {#ex-1-2} ★★
 设 $0<a<\pi$，取 $(-a,a)$ 的示性函数并周期延拓。求包括 $k=0$ 在内的 $c_k$。中心移到 $\pi/2$ 后 $c_1$ 怎样改变？
 ::: solution
-均值为 $a/\pi$。对 $k\ne0$，对余弦部分利用偶性积分，得 $c_k=\sin(ka)/(\pi k)$。平移使 $c_1$ 乘上 $e^{-i\pi/2}=-i$。
+均值为 $a/\pi$。当 $k\ne0$ 时，利用余弦部分的偶性积分，得 $c_k=\sin(ka)/(\pi k)$。平移使 $c_1$ 乘上 $e^{-i\pi/2}=-i$。
 ```check
 j = symbols('j', integer=True, nonzero=True)
 same(integrate(cos(j*x),(x,0,a))/pi,sin(j*a)/(pi*j))

@@ -131,7 +131,7 @@ for j in (2,3):
 - [ ] Always $C^{-1}$
 > Principal factors have trivial class and inversion reverses the class.
 
-? Why start with a disk of half the target radius?
+? Why start with an open disk of half the target radius?
 - [ ] Its area equals the original area
 - [ ] Each tile is a disk
 - [x] Two points in it differ by a vector shorter than the target radius

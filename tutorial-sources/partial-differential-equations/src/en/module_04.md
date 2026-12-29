@@ -88,7 +88,7 @@ The columns coincide because both expressions reduce to $(8/\pi^2)\sum_{k\le N,\
 :::: exercise An initial velocity mode {#ex-4-1} ★
 With $L=\pi$, $c=2$, take $f=0$ and $g(x)=6\sin(3x)$. Find the solution and its maximum absolute displacement.
 ::: solution
-The frequency is $\omega_3=6$, so the solution is $\sin(6t)\sin(3x)$. The maximum absolute displacement is one, attained for example at $x=\pi/6$, $t=\pi/12$.
+The angular frequency is $\omega_3=6$, so the solution is $\sin(6t)\sin(3x)$. The maximum absolute displacement is one, attained for example at $x=\pi/6$, $t=\pi/12$.
 ```check
 ans = sin(6*t)*sin(3*x)
 same(diff(ans,t,2),4*diff(ans,x,2))
@@ -125,7 +125,7 @@ The mean $M(t)=L^{-1}\int_0^L u\,\dd x$ satisfies $M''=c^2[u_x(L,t)-u_x(0,t)]/L=
 - [ ] To change the spatial period
 - [ ] To make every mode have equal energy
 - [x] Differentiation in time restores the factor $\omega_n$.
-> The initial velocity must equal the prescribed projection.
+> The coefficient of this mode in the initial velocity must equal $g_n$.
 
 ? Which frequencies are missing when the symmetric triangular profile above is released from rest?
 - [ ] All odd modes

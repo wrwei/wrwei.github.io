@@ -67,7 +67,7 @@ $$
 $$
 E_L=\tfrac12mR^2\dot\theta^2-\tfrac12mR^2\Omega^2\sin^2\theta-mgR\cos\theta .
 $$
-小珠的实际 $K+U$ 比 $E_L$ 多出 $mR^2\Omega^2\sin^2\theta$，该项可变。保持圆环转速的驱动装置可以向小珠传递能量。
+小珠的机械能 $K+U$ 与 $E_L$ 之差为 $mR^2\Omega^2\sin^2\theta$，该项可变。保持圆环转速的驱动装置可以向小珠传递能量。
 
 ::: compute 追踪稳定位置
 取 $g/R=1$。依次输出圆环的角速度、一个稳定平衡位置对应的角度（度）和线性化得到的小振动角频率。

@@ -20,7 +20,7 @@ $$
 $$
 K(t_2)-K(t_1)=\int_{t_1}^{t_2}\mathbf F\cdot\dot{\mathbf r}\,\dd t=W.
 $$
-若力场只依赖位置，这个功就是沿有向路径的线积分 $\int_C\mathbf F\cdot\dd\mathbf r$。它可能依赖于端点之间所取的路径。对 $\mathbf F=(-y,x)$，沿单位圆逆时针一周的功为 $2\pi$，因为力场与单位速率切向量均为 $(-\sin t,\cos t)$。
+若力场只依赖位置，这个功就是沿有向路径的线积分 $\int_C\mathbf F\cdot\dd\mathbf r$。它可能依赖于端点之间所取的路径。对 $\mathbf F=(-y,x)$，沿单位圆 $\mathbf r(t)=(\cos t,\sin t)$ 逆时针运动一周，其中 $0\le t\le2\pi$。力场与单位切向量均为 $(-\sin t,\cos t)$，故所做的功为 $2\pi$。
 
 ## 用势能记录储存的能量 {#potential}
 
@@ -112,8 +112,8 @@ for q in (S.Half,Rational(3,2)):
 :::
 ::::
 
-:::: exercise 振幅的一阶修正 {#ex-2-3} ★★★
-当用弧度表示的 $\theta_0\to0$ 时，推导 $T/T_0=1+\theta_0^2/16+O(\theta_0^4)$。
+:::: exercise 振幅对周期的首个修正项 {#ex-2-3} ★★★
+用弧度表示振幅 $\theta_0$。当 $\theta_0\to0$ 时，推导 $T/T_0=1+\theta_0^2/16+O(\theta_0^4)$。
 ::: solution
 当 $k$ 很小时，泰勒定理给出 $(1-k^2\sin^2\phi)^{-1/2}=1+k^2\sin^2\phi/2+O(k^4)$，且关于 $\phi$ 一致，因为 $(1-z)^{-1/2}$ 的二阶导数在 $[0,1/2]$ 上有界。$\sin^2\phi$ 在四分之一圆上的平均值为 $1/2$。因此 $T/T_0=1+k^2/4+O(k^4)$。再利用 $k^2=\theta_0^2/4+O(\theta_0^4)$ 即可。
 ```check

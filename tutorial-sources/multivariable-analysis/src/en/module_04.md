@@ -42,7 +42,7 @@ Under the hypotheses above there are open neighbourhoods $U_0$ of $a$ and $V_0$ 
 ::: proof
 Use $V_0=\{y\colon\norm{A^{-1}(y-F(a))}<(1-q)r\}$ and $U_0=B_r(a)\cap F^{-1}(V_0)$. The construction gives bijectivity. The lower bound on $G$ gives $\norm{H(y')-H(y)}\le\norm{A^{-1}}\norm{y'-y}/(1-q)$. Also $\norm{DG(h)v}\ge(1-q)\norm v$, so $DG(h)$ is injective and hence invertible in equal dimensions. Therefore $DF(x)=A DG(x-a)$ is invertible for $x\in U_0$.
 
-Let $k=H(y+v)-H(y)$. Then $v=DF(x)k+o(\norm k)$ and $\norm k=O(\norm v)$ by the inverse Lipschitz bound. Multiplying by $DF(x)^{-1}$ gives $k=DF(x)^{-1}v+o(\norm v)$. This proves differentiability. The formula for the derivative is continuous by continuity of $H$, $DF$ and matrix inversion on invertible matrices. The last fact follows from the adjugate formula with nonzero determinant.
+Let $k=H(y+v)-H(y)$. Differentiability of $F$ at $x$ gives $v=DF(x)k+o(\norm k)$. The inverse Lipschitz bound gives $\norm k=O(\norm v)$. Multiplying by $DF(x)^{-1}$ gives $k=DF(x)^{-1}v+o(\norm v)$. This proves differentiability. The formula for the derivative is continuous by continuity of $H$, $DF$ and matrix inversion on invertible matrices. The last fact follows from the adjugate formula with nonzero determinant.
 :::
 
 If $F\in C^r$, $r\ge2$, the derivative formula improves $H$ from $C^1$ to $C^2$ since $DF$ is $C^1$ and matrix inversion is smooth. Repeat up to $C^r$. This proves the smooth Euclidean result used in [Smooth Manifolds](../smooth-manifolds/module_03_EN.html#inverse).

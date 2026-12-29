@@ -10,7 +10,7 @@ for(const lang of ['en','zh']){
   let body='';
   const steps=zh?['任意允许输入','展开假设','应用定义与规则','确立结论']:['Arbitrary allowed inputs','Unpack hypotheses','Definitions and rules','Establish conclusion'];
   steps.forEach((label,i)=>{const x=25+i*187;body+=box(x,85,158,90)+text(x+79,138,label,zh?18:12,'middle');if(i<3)body+=arrow(x+160,130,x+184,130);});
-  body+=text(380,235,zh?'每个步骤都需要理由；输入的任意性决定覆盖范围':'Start with arbitrary admissible inputs and justify every step',18,'middle');
+  body+=text(380,235,zh?'从任意符合条件的输入出发，说明每一步的理由':'Start with arbitrary admissible inputs and justify every step',18,'middle');
   write(1,zh?'证明的结构':'Structure of a direct proof',zh?'任选一个满足假设的输入，依据定义和有效的推理规则逐步推出结论。':'Arbitrary allowed inputs, hypotheses, definitions and rules, then conclusion.',body);
   body=text(380,42,zh?'归纳基础和归纳步骤缺一不可':'Both base and successor step are needed',20,'middle');
   ['P(0)','P(1)','P(2)','P(3)','…'].forEach((label,i)=>{const x=30+i*145;body+=box(x,95,115,70,i===0?'#f0fdf4':'#f0f9ff',i===0?'#15803d':'#0ea5e9')+text(x+57,138,label,24,'middle');if(i<4)body+=arrow(x+117,130,x+139,130);});

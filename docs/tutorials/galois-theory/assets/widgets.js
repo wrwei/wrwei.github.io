@@ -138,7 +138,7 @@ experiment('cubic-subfields', {
       :meet?t('The two subgroups generate S₃. Exactly the rational numbers are fixed by both.',
               '两个子群共同生成 S₃。恰好只有有理数同时被二者固定。')
       :t('Only the identity fixes both fields pointwise, so together they generate L.',
-         '只有幺元同时逐点固定这两个域，因此两域共同生成 L。')
+         '只有恒等映射同时逐点固定这两个域，因此两域共同生成 L。')
     return {art,height:249,
       alt:'A = '+fields[A]+', B = '+fields[B]+'. '+formula+result+'. '+names[output],
       results:[['K = '+(meet?'A ∩ B':'AB'),result,teal],[t('Fixing group','不动子群'),names[output]],

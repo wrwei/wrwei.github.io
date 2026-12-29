@@ -10,7 +10,7 @@ $$
 s=\sup A\quad\Longleftrightarrow\quad\forall\varepsilon>0\ \exists a\in A:\ a>s-\varepsilon.
 $$
 
-For real sequences the [Cauchy criterion](module_02_EN.html#cauchy) avoids naming the limit. Require $\abs{a_m-a_n}<\varepsilon$ for all $m,n\ge N(\varepsilon)$ for every $\varepsilon>0$. For a nondecreasing sequence bounded above the limit is $\sup_n a_n$.
+For real sequences the [Cauchy criterion](module_02_EN.html#cauchy) avoids naming the limit. For every $\varepsilon>0$ there must be an index $N(\varepsilon)$ such that $\abs{a_m-a_n}<\varepsilon$ whenever $m,n\ge N(\varepsilon)$. For a nondecreasing sequence bounded above the limit is $\sup_n a_n$.
 
 ## Series remainders {#series}
 

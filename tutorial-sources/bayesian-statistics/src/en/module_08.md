@@ -137,7 +137,7 @@ The first inequality applies $-\log u\ge1-u$ and the second uses total mass one.
 
 ## A decision record that can be revisited {#report}
 
-A concise report would recommend screening under the primary hierarchical model and stated losses, with a predicted high-defect probability near 18 percent. It would state that strong prior concentration, weaker intervention effectiveness or a higher screening cost can reverse this choice. Report the ninth-batch score as well as the original discrepancy. The former favoured the pooled model and the latter motivated allowing heterogeneity.
+A concise report would recommend screening under the primary hierarchical model and stated losses, with a predicted probability near 18 percent of finding at least five defective items among twenty. It would state that strong prior concentration, weaker intervention effectiveness or a higher screening cost can reverse this choice. Report the ninth-batch score as well as the original discrepancy. The former favoured the pooled model and the latter motivated allowing heterogeneity.
 
 For continuing evaluation, record each forecast and decision before revealing the next batch. Update both models after scoring, compare accumulated losses over many batches and investigate shifts in the inspection process. If screening hides the unscreened outcome, redesign the evaluation so that decisions do not silently select which labels can be observed.
 

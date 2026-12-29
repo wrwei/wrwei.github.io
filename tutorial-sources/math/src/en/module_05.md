@@ -359,7 +359,7 @@ Choose five for the first group, then three of the remaining five, leaving two: 
 The quiz checks nine multiple-choice questions automatically. Compare your written explanation with the model answer for the final point. Use the feedback to check the assumptions behind each count.
 
 ```quiz
-? When may sizes of alternative sets be added directly?
+? When can you find the size of the union of two finite sets by adding their sizes?
 - [x] When the alternatives are disjoint.
 - [ ] Whenever the sets are finite.
 - [ ] Only when they have equal sizes.

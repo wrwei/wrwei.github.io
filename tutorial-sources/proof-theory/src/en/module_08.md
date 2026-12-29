@@ -12,7 +12,7 @@ goals:
 
 ## Two claims about a switch {#brief}
 
-A device has passed a test in at least one of two modes. Two implications state that passing the test in either mode suffices to establish readiness $R$. A reviewer asks whether one implication alone would do. Formalise the two sequents as
+A device has passed a test in at least one of two modes. Let $P$ and $Q$ denote passing in the first and second modes respectively. Two implications state that passing the test in either mode suffices to establish readiness $R$. A reviewer asks whether one implication alone would do. Formalise the two sequents as
 
 $$
 \begin{aligned}
@@ -146,7 +146,7 @@ The first proof starts with a branching rule. Removing the last branch must fail
 
 ## What to submit {#report}
 
-Give a hand derivation of the first claim and a truth assignment for the second. Include a trace of one rejected certificate. Add tests that replace a rule name, add an extra child and falsely identify an open leaf as a closed one. Finally write down which functions are shared between generation and checking. Explain how a faulty rule table could fool both, and what the independent Boolean tests establish for their finite test domain.
+Give a hand derivation of the first claim and a truth assignment refuting the second. Include a trace of one rejected certificate. Add tests that replace a rule name, add an extra child and falsely identify an open leaf as a closed one. Finally write down which functions are shared between generation and checking. Explain how a faulty rule table could fool both, and what the independent Boolean tests establish for their finite test domain.
 
 ## Exercises {#exercises}
 

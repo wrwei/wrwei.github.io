@@ -24,7 +24,7 @@ lead: 每个公式都要连同旁边的条件一起看。
 | 一对复极点 | $s=-\zeta\omega_n\pm j\,\omega_n\sqrt{1-\zeta^2}$；超调量 $e^{-\pi\lvert\operatorname{Re}s\rvert/\operatorname{Im}s}$ | $\omega_n^2/(s^2+2\zeta\omega_ns+\omega_n^2)$，没有零点，$0<\zeta<1$，计算时取 $\operatorname{Im}s>0$ 的极点；$\lvert s\rvert=\omega_n$，峰值出现在 $\pi/\operatorname{Im}s$。 |
 | 终值定理 | $\lim_{t\to\infty}y(t)=\lim_{s\to0}sY(s)$；单位阶跃之后为 $G(0)$ | 对严格真有理函数 $Y$，当且仅当 $sY(s)$ 的每个极点都有负实部时成立。 |
 | 反馈回路 | $\dfrac{Y}{R}=\dfrac{G}{1+GH}$；闭环极点：$d(s)+n(s)$ 的根 | 负反馈；后者适用于最简分式 $L=n/d$ 的单位反馈。 |
-| 三次多项式的劳斯条件 | $a_0,a_1,a_2,a_3>0$ 且 $a_1a_2>a_0a_3$ | $a_0s^3+a_1s^2+a_2s+a_3$；若第一列无零项，劳斯表第一列自上而下的符号变化次数等于右半平面根的个数。 |
+| 三次多项式的劳斯条件 | $a_0,a_1,a_2,a_3>0$ 且 $a_1a_2>a_0a_3$ | 对 $a_0s^3+a_1s^2+a_2s+a_3$，先将首项系数化为 $a_0>0$。若第一列无零项，劳斯表第一列自上而下的符号变化次数等于右半平面根的个数。 |
 | PID 控制器 | $C(s)=k_p+\dfrac{k_i}{s}+k_ds=K\Big(1+\dfrac1{T_is}+T_ds\Big)$ | $k_p=K$，$k_i=K/T_i$，$k_d=KT_d$；实践中微分项要滤波：$k_ds/(T_fs+1)$。 |
 | 稳态误差 | 单位阶跃：0 型为 $1/(1+L(0))$，1 型及以上为 0；单位斜坡：1 型为 $1/\lim_{s\to0}sL(s)$ | 回路稳定；型别是 $L$ 在 $s=0$ 处的极点个数。 |
 | 一阶被控对象上的 PI | $k_p=2\zeta\omega_nm-b$，$k_i=\omega_n^2m$ | $P=1/(ms+b)$；若 $k_p>0$，分子在 $-k_i/k_p$ 有零点，可能增大超调。 |
@@ -36,7 +36,7 @@ lead: 每个公式都要连同旁边的条件一起看。
 
 | 量 | 公式 | 条件 |
 |---|---|---|
-| 频率响应 | $G(j\omega)=C(j\omega I-A)^{-1}B+D$；$\sin\omega t\mapsto\lvert G(j\omega)\rvert\sin(\omega t+\arg G(j\omega))$ | 稳定、线性、时不变；指暂态 $e^{At}(x(0)-X)$ 消失之后的稳态响应。 |
+| 频率响应 | $G(j\omega)=C(j\omega I-A)^{-1}B+D$；$\sin\omega t\mapsto\lvert G(j\omega)\rvert\sin(\omega t+\arg G(j\omega))$ | 稳定、线性、时不变；指暂态消失之后的稳态响应。 |
 | 相位折算为时间滞后 | 滞后 $=-\arg G(j\omega)/\omega$ 秒 | $\arg G$ 以弧度计；对 CPU 封装，在 $2\pi/60$ rad/s 处，$57.52°$ 相当于 9.59 s。 |
 | 伯德图上的实极点 | 角频率低于 $p$ 时，幅频渐近线为 0 dB，高于 $p$ 时斜率为每十倍频程 $-20$ dB；$\omega=p$ 处为 $-3.01$ dB 和 $-45°$ | $1/(1+s/p)$，$p>0$；$p/10$ 处相位为 $-5.71°$，$10p$ 处为 $-84.29°$；零点是它的镜像。 |
 | 二阶系统的峰值与带宽 | $\omega_r=\omega_n\sqrt{1-2\zeta^2}$，$M_r=\dfrac1{2\zeta\sqrt{1-\zeta^2}}$；$\omega_{bw}=\omega_n\sqrt{1-2\zeta^2+\sqrt{(1-2\zeta^2)^2+1}}$ | $\omega_n^2/(s^2+2\zeta\omega_ns+\omega_n^2)$；$\omega_n>0$，$\zeta>0$，只有 $\zeta<1/\sqrt2$ 时才有峰值。 |
@@ -58,7 +58,7 @@ lead: 每个公式都要连同旁边的条件一起看。
 | 可控性格拉姆矩阵 | $AW+WA^{\mathsf T}=-BB^{\mathsf T}$；从静止到 $x$ 的最小输入能量的极限为 $x^{\mathsf T}W^{-1}x$ | $A$ 稳定，系统可控，时域趋于无穷；$W=\int_0^\infty e^{At}BB^{\mathsf T}e^{A^{\mathsf T}t}dt$。 |
 | 可观测性 | $W_o=\begin{bmatrix}C\\CA\\\vdots\\CA^{n-1}\end{bmatrix}$；可观测当且仅当 $\operatorname{rank}W_o=n$ | $W_o(A,C)=W_c(A^{\mathsf T},C^{\mathsf T})^{\mathsf T}$（对偶性）。 |
 | Ackermann 公式 | $K=\begin{bmatrix}0&\cdots&0&1\end{bmatrix}W_c^{-1}\varphi(A)$ | 单输入，可控；$\varphi$ 是期望的特征多项式，它的根成为 $A-BK$ 的特征值；允许重根。 |
-| 观测器 | $\dot{\hat x}=A\hat x+Bu+L(y-C\hat x)$，误差 $\dot e=(A-LC)e$；$L^{\mathsf T}$ 等于 $(A^{\mathsf T},C^{\mathsf T})$ 的 Ackermann 增益 | 可观测，$y=Cx$。误差与 $u$ 和 $x$ 无关；对偶公式要求单输出。 |
+| 观测器 | $\dot{\hat x}=A\hat x+Bu+L(y-C\hat x)$，误差 $\dot e=(A-LC)e$；$L^{\mathsf T}$ 等于 $(A^{\mathsf T},C^{\mathsf T})$ 的 Ackermann 增益 | 可观测，$y=Cx$。误差动力学与 $u$ 和 $x$ 无关；对偶公式要求单输出。 |
 | 分离原理 | $\begin{bmatrix}A-BK&BK\\0&A-LC\end{bmatrix}$ 的特征值由 $A-BK$ 与 $A-LC$ 的特征值合并而成（计入重数） | 坐标为 $(x,e)$，$u=-K\hat x$；在离散时间中用 $A_d$、$B_d$ 同样成立；它保证的是极点，不是鲁棒性。 |
 | 线性化的 Gymnasium 步进 | $A_E=I+\tau A$，$B_E=\tau B$ | 欧拉步 $x+\tau f(x,u)$（$\tau=0.02$ s）的精确线性化；保持离散化会给出 $e^{A\tau}$，两者最多相差 0.0032。 |
 
@@ -87,5 +87,5 @@ lead: 每个公式都要连同旁边的条件一起看。
 | 由日志得到的已处理请求数 | $s_k=\lambda_k+q_{k-1}-q_k=\mu\,n_{k-d}$ | 队列为正时成立；用最小二乘拟合 $b=\mu$ 和纯时滞 $d$，$b=\sum n_{k-d}s_k/\sum n_{k-d}^2$。 |
 | 采样的队列回路 | $L(z)=\mu C(z)z^{-41}/(1-z^{-1})\approx\mu C(s)e^{-40.5s}/s$ | 从申请副本到开始服务需要 31 个采样周期，指标延迟 10 个采样周期；累加和比积分超前半个采样。 |
 | 带时滞的 PI：相位裕度 | $\text{相位裕度}=\pi/2-\omega_c\tau-\arctan\big(1/(\omega_cT_i)\big)$ | 积分型被控对象 $\mu e^{-s\tau}/s$，$C=k_p(1+1/(T_is))$；并且 $\mu k_p\sqrt{1+1/(\omega_cT_i)^2}=\omega_c$。 |
-| 负载阶跃后的队列误差积分 | $\int e\,dt=\Delta\lambda/(\mu k_i)$ | 作用于队列的 PI，到达率阶跃 $\Delta\lambda$，回路已稳定下来；$\Delta\lambda=30$、$k_i=4.3184\times10^{-6}$ 时为 694,694 请求·秒。 |
+| 负载阶跃后的队列误差积分 | $\int e\,dt=\Delta\lambda/(\mu k_i)$ | 仅采用 PI 控制，且到达率阶跃后回路已达稳态。例中 $\mu=10$、$\Delta\lambda=30$、$k_i\approx4.3184\times10^{-6}$，误差积分为 694,694 请求·秒。 |
 | 随机游走滤波器的增益 | $p=\tfrac12\big(q_w+\sqrt{q_w^2+4q_wr}\big)$，$K=p/(p+r)$ | 速率 $\lambda_{k+1}=\lambda_k+w_k$ 由带噪声的测量值估计；$K$ 只取决于 $q_w/r$。 |

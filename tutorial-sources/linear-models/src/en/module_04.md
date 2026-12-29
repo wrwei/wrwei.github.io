@@ -74,7 +74,7 @@ $$
 L_1=-\mu_A+\tfrac12\mu_B+\tfrac12\mu_C,\qquad L_2=-\mu_B+\mu_C.
 $$
 
-For any group contrast with coefficients $c_j$, its estimate $\hat L_c=\sum_j c_j\bar Y_j$ has variance $\sigma^2\sum_j c_j^2/n_j$. This follows from independence and the variance of each group mean. The covariance with another contrast $d$ is $\sigma^2\sum_j c_jd_j/n_j$. A zero weighted sum gives **orthogonal contrasts**. The estimates are then independent in the Gaussian model, although their studentised statistics use the same estimated noise scale.
+For any group contrast with coefficients $c_j$, its estimate $\hat L_c=\sum_j c_j\bar Y_j$ has variance $\sigma^2\sum_j c_j^2/n_j$. This follows from independence and the variance of each group mean. The covariance with the estimate $\hat L_d$ of another contrast is $\sigma^2\sum_j c_jd_j/n_j$. A zero weighted sum gives **orthogonal contrasts**. The estimates are then independent in the Gaussian model, although their studentised statistics use the same estimated noise scale.
 
 The observation weight vector for $c$ repeats $c_j/n_j$ on group $j$. It lies in the group space and is perpendicular to the all-ones column. Normalise this vector to unit length, take its dot product with $Y$ and square the result. This gives the contrast sum of squares
 

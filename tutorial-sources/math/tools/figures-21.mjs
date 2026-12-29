@@ -18,7 +18,7 @@ for(const lang of ['en','zh']){
  body=text(380,30,zh?'三个事件两两独立，却不相互独立':'Every pair independent, the triple dependent',24,'middle');
  [zh?'结果 (X,Y)':'Outcome (X,Y)','A: X=1','B: Y=1','C: xor=1'].forEach((h,i)=>{body+=text(110+180*i,84,h,i===0?18:20,'middle');});
  [['(0,0)','0','0','0'],['(0,1)','0','1','1'],['(1,0)','1','0','1'],['(1,1)','1','1','0']].forEach((r,j)=>{body+=box(30,100+43*j,700,38);r.forEach((s,i)=>{body+=text(110+180*i,126+43*j,s,21,'middle');});});
- body+=text(380,305,zh?'各事件概率为 1/2，两两相交的概率为 1/4，三者同时发生的概率为 0。':'Each event has probability 1/2, each pair 1/4, all three 0 ≠ 1/8.',19,'middle')+text(380,337,zh?'四种结果的概率各为 1/4。':'Each of the four outcomes has probability 1/4.',18,'middle');
+ body+=text(380,305,zh?'各事件概率为 1/2，两两相交的概率为 1/4，三者同时发生的概率为 0 ≠ 1/8。':'Each event has probability 1/2, each pair 1/4, all three 0 ≠ 1/8.',19,'middle')+text(380,337,zh?'四种结果的概率各为 1/4。':'Each of the four outcomes has probability 1/4.',18,'middle');
  write(3,zh?'异或例子中的两两独立与相互独立':'Pairwise independence without mutual independence',zh?'两个独立的公平比特有四种等可能的结果。每个事件的概率为 1/2，每对事件同时发生的概率为 1/4，但三个事件不可能同时发生。':'Four fair-bit outcomes each have mass one-quarter; three events each have mass one-half and every pair one-quarter, but no row has all three indicators one.',body,365);
  body=text(380,30,zh?'不同的组别权重可能使汇总排名反转':'Different mixtures can reverse a pooled comparison',24,'middle');
  const rows=zh?['简单组','困难组','原始汇总','两组等权']:['Easy','Hard','Original pooled','Equal group weights'],vals=[[.9,.8],[.3,.2],[39/110,82/110],[.6,.5]];

@@ -81,7 +81,7 @@ $2^{53}$ 上方的间距为二。精确和落在中点，而 $2^{53}$ 的有效�
 $$\frac{\|\hat x-x\|_2}{\|x\|_2}\le\kappa_2(A)\frac{\|b-A\hat x\|_2}{\|b\|_2},\qquad \kappa_2(A)=\frac{\sigma_{\max}}{\sigma_{\min}}.$$
 
 ::: worked title="残差极小，解的误差却很大"
-设 $A$ 的两行为 $(1,1)$ 和 $(1,1+\varepsilon)$，其中 $\varepsilon=10^{-8}$。真解 $x=(1,1)^\top$ 对应的右端为 $b=(2,2+\varepsilon)^\top$。候选解 $(0,2)^\top$ 的相对二范数误差为一，残差范数却只有 $\varepsilon$，相对残差约为 $3.54\times10^{-9}$。矩阵 $A$ 的条件数约为 $4/\varepsilon$。把右端第二个分量改变 $\varepsilon$，就足以使解产生与一同量级的变化。
+设 $A$ 的两行为 $(1,1)$ 和 $(1,1+\varepsilon)$，其中 $\varepsilon=10^{-8}$。真解 $x=(1,1)^\top$ 对应的右端为 $b=(2,2+\varepsilon)^\top$。候选解 $(0,2)^\top$ 的相对二范数误差为一，残差范数却只有 $\varepsilon$，相对残差约为 $3.54\times10^{-9}$。由于两奇异值之积为 $\lvert\det A\rvert=\varepsilon$，而较大的奇异值接近 2，较小的奇异值便接近 $\varepsilon/2$，故 $\kappa_2(A)\approx4/\varepsilon$。把右端第二个分量改变 $\varepsilon$，就足以使解产生与一同量级的变化。
 :::
 
 ::: figure #fig-29-2

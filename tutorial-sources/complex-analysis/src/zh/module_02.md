@@ -87,7 +87,7 @@ for h in (0.1, 0.01, 0.001, 0.0001):
 
 ## 练习 {#exercises}
 
-:::: exercise 实数值的指数函数 {#ex-2-1} ★
+:::: exercise 指数函数何时取值为一？ {#ex-2-1} ★
 求 $e^{2z}=1$ 的所有复数解。
 ::: solution
 必须有 $2z=2\pi i k$，其中 $k\in\mathbb Z$，故 $z=\pi i k$。每个候选解都对应整数圈。

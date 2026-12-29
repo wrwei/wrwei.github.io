@@ -3,7 +3,7 @@ title: Localisation and surviving primes
 part: 2
 minutes: 90
 needs: Prime ideals, quotient maps and fractions in a domain
-lead: On the union of the coordinate axes, requiring x to be invertible forces y to vanish. Build fractions that can record this loss of information even when the original ring has zero divisors.
+lead: On the union of the coordinate axes, requiring $x$ to be invertible forces $y$ to vanish. Build fractions that can record this loss of information even when the original ring has zero divisors.
 goals:
   - Define fractions over a ring with zero divisors
   - Prove the universal property of localisation
@@ -143,5 +143,5 @@ If $r/1=a/b$ with $a\in I$, a witness $v$ gives $vbr=va\in I$ and $vb\in S$. Con
 - [x] The images of denominators have unique inverses
 - [ ] All numerators are nonzero
 - [ ] All ideals are prime
-> Every fraction is a product of a numerator image and an inverse.
+> Map the numerator and denominator, then multiply the first image by the inverse of the second.
 ```

@@ -112,7 +112,7 @@ For a project report, give the units, initial data, time horizon, refinement rat
 ## Exercises {#exercises}
 
 :::: exercise Verify the initial data {#ex-8-1} ★
-For $e=1/2$ find the initial specific energy, angular momentum and angular speed.
+For $e=1/2$ find the initial specific energy, specific angular momentum and angular speed.
 ::: solution
 We have $r=1/2$ and $v=\sqrt3$. Thus $E=3/2-2=-1/2$, $h=\sqrt3/2$ and $\dot\theta=h/r^2=2\sqrt3$.
 ```check

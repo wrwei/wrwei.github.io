@@ -131,7 +131,7 @@ At $\theta=0$ its logit is zero, its probability is 0.5 and its loss is $\ln 2$.
 
 $$g_0\approx(-0.003333,-0.172027,0.230107,-0.171787,-0.083415,0.006681).$$
 
-The first update gives $\theta_1=-0.05g_0$, after which the predicted probability for row 623 is about 0.498428.
+With learning rate $\eta=0.05$, the first update gives $\theta_1=-0.05g_0$, after which the predicted probability for row 623 is about 0.498428.
 
 The final logit for row 623 is about $-0.570055$ and the predicted probability is $0.361224$. Its label is zero, so the loss is $-\log(1-0.361224)\approx0.448202$. The decision at threshold $0.5$ is correctly negative. Trace the raw input through the training scaler, dot product, sigmoid and loss. The script prints rounded arrays and more digits for selected scalars. Recompute from the original arrays when checking small residuals.
 

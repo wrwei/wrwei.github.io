@@ -235,7 +235,7 @@ The difference gives 0.01y = 0.01 at first and 0.01y = 0.02 afterwards. The solu
 
 ### Optimisation and machine learning { #learning }
 
-Combine [mathematical foundations for computing](../../math/index.html) with [Optimisation](../../optimisation/index.html). First [certify a transport plan](../../optimisation/module_08_EN.html). Then use [Maths for AI and LLMs](../../ai-maths/index.html) to study [learning rates](../../ai-maths/module_05_EN.html) and [compare models on paired test data](../../ai-maths/module_18_EN.html).
+Combine [Mathematical Foundations for Computer Science and AI](../../math/index.html) with [Optimisation](../../optimisation/index.html). First [certify a transport plan](../../optimisation/module_08_EN.html). Then use [Maths for AI and LLMs](../../ai-maths/index.html) to study [learning rates](../../ai-maths/module_05_EN.html) and [compare models on paired test data](../../ai-maths/module_18_EN.html).
 
 A model must give one number to predict three observations, 0, 0 and 9. Would you choose the same number under squared error and absolute error?
 

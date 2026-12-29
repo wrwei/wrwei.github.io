@@ -111,7 +111,7 @@ Use geometric weights on the positive integers. List $\{1\}$ twice, then $\{2\}$
 ## Check yourself {#quiz}
 
 ```quiz
-? When does the measure axiom directly give equality for a countable union?
+? When does the measure axiom directly identify the measure of a countable union with the sum of the measures?
 - [ ] When the sets have the same size
 - [ ] When the sets are increasing
 - [x] When the sets are pairwise disjoint

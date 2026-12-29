@@ -41,7 +41,7 @@ goals:
 于是得到 $n^{n-2}$ 棵带标号树。另一个从 1 开始标号的讲解见 [MIT 18.212 第 19 讲](https://math.mit.edu/~apost/courses/18.212_2021/lectures/18212_lecture19.pdf)。按顺序改变标号会保留最小叶子的选择。
 
 ::: compute 枚举可能的测量值
-根据边重新计算叶子数，与没有出现的标号数比较。用[两次搜索](../graph-theory/module_02_ZH.html#search)测量直径。保留不同的数对，叶子数写在前面。把七设为上限是对实验规模的明确选择。
+根据边重新计算叶子数，与没有出现的标号数比较。用[两次搜索](../graph-theory/module_02_ZH.html#search)测量直径。保留不同的数对，叶子数写在前面。为控制枚举规模，实验最多只考虑七个顶点。
 ```python
 from itertools import product
 

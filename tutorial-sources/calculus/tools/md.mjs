@@ -41,7 +41,7 @@ export const LABELS = {
     compute: '动手计算', exercise: '练习', solution: '查看解答', figure: '图', interactive: '动手试试',
     trouble: '如果出了问题', copy: '复制', copied: '已复制', quizReset: '重新作答',
     terminal: '终端', python: 'Python', pyFails: '故意出错的例子', pyNorun: '未运行', output: '输出',
-    error: '错误', checked: '已检验', checkedTitle: '本框中的结果已用计算机代数系统 SymPy 检验',
+    error: '错误', checked: '已检验', checkedTitle: '课程测试脚本已验证本框中的一项计算',
     undefined: '无定义',
   },
 }

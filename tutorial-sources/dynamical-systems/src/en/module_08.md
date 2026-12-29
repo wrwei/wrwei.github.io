@@ -158,6 +158,6 @@ Concatenate all words of length one, then all words of length two, and so on, us
 ? What does sensitivity require?
 - [ ] Every pair of orbits eventually separates forever.
 - [ ] A single numerical experiment shows irregular motion.
-- [x] Arbitrarily close alternatives can later separate by a fixed positive distance.
+- [x] Near every start there are arbitrarily close alternatives whose orbits later separate from its orbit by at least a fixed positive distance.
 > The changed symbol can be placed far into the itinerary.
 ```

@@ -10,7 +10,7 @@ goals:
   - Compute the two adjoints of inverse image on subsets
 ---
 
-## One price per letter {#words}
+## Processing time per letter {#words}
 
 An archive labels boxes with finite words in an alphabet $X$. Each letter carries a nonnegative integer processing time. The empty word takes zero time, and concatenating two labels adds their times. Once the times for single letters are fixed, there is no freedom left. Processing $aba$ takes twice the time for $a$ plus the time for $b$.
 

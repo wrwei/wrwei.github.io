@@ -21,7 +21,7 @@ lead: 在使用某条规则前，先用这些例子检验它的适用范围。
 
 ### 漏掉微分因子 {#differential}
 
-在 $z=e^{it}$ 上有 $dz=ie^{it}\,dt$。漏掉此因子就会把 [$1/z$ 的积分](module_04_ZH.html#definition)误算成 $e^{-it}$ 关于 $t$ 的积分，结果就会错误地变成零。
+在 $z=e^{it}$ 上有 $dz=ie^{it}\,dt$。漏掉此因子就会把 [$1/z$ 的积分](module_04_ZH.html#definition)误算成 $\int_0^{2\pi}e^{-it}\,dt$，从而误以为积分为零。
 
 ### 只检验路径上的全纯性 {#interior}
 

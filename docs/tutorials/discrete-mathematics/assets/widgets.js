@@ -91,7 +91,7 @@ experiment('shifts',{
   controls:[
     {key:'M',text:t('Morning places M','早班名额 M'),min:0,max:4,initial:1},
     {key:'E',text:t('Evening places E','晚班名额 E'),min:0,max:4,initial:2},
-    {key:'bo',text:t('Bo can work','Bo 的可选班次'),initial:'M',
+    {key:'bo',text:t('Bo can work','博（B）的可选班次'),initial:'M',
       options:[['M',t('Morning only','只有早班')],['ME',t('Either shift','早晚皆可')]]}
   ],
   draw({M,E,bo},w) {

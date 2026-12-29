@@ -321,7 +321,7 @@ rounds(stored, '1.11'); rounds(exp(stored), '3.035')
 
 ## Derivatives of inverse functions {#inverse-functions}
 
-By Module 1, the graph of an inverse function $f^{-1}$ is the mirror image of the graph of $f$ in the line $y = x$. Reflection carries tangent lines to tangent lines, so it should also tell you the slopes of $f^{-1}$. Reflection in $y = x$ swaps the two coordinates, so it swaps rise and run: a line with slope $\dfrac{\text{rise}}{\text{run}} = m$ becomes a line with slope $\dfrac{\text{run}}{\text{rise}} = \dfrac1m$ (Figure 6.2). So if the graph of $f$ has slope $m$ at $(a, b)$, the graph of $f^{-1}$ should have slope $1/m$ at the mirror point $(b, a)$.
+By Module 1, the graph of an inverse function $f^{-1}$ is the mirror image of the graph of $f$ in the line $y = x$. Reflection carries tangent lines to tangent lines, so it should also tell you the slopes of $f^{-1}$. Reflection in $y = x$ swaps the two coordinates, so it swaps rise and run: a line with slope $\dfrac{\text{rise}}{\text{run}} = m\ne0$ becomes a line with slope $\dfrac{\text{run}}{\text{rise}} = \dfrac1m$ (Figure 6.2). So if the graph of $f$ has slope $m$ at $(a, b)$, the graph of $f^{-1}$ should have slope $1/m$ at the mirror point $(b, a)$.
 
 ::: figure id=fig-06-2
 $y = e^x$ and its inverse $y = \ln x$ are mirror images in the line $y = x$ (dashed). The tangent line to $e^x$ at $\big(\tfrac12, e^{1/2}\big)$ has slope $e^{1/2} \approx 1.65$: run 1, rise 1.65. Its mirror image is the tangent line to $\ln x$ at $\big(e^{1/2}, \tfrac12\big)$, with run 1.65 and rise 1: slope $1/e^{1/2} \approx 0.61$.
@@ -1116,7 +1116,7 @@ same(2**(-Rational(16, 8)), Rational(1, 4)); same(2**(-(8*m)/8), (Rational(1, 2)
 :::
 
 ::: compute Growth and decay with SymPy
-With symbols, SymPy checks that $Ce^{kt}$ solves $y' = ky$, and that $Cte^{kt}$ does not:
+With symbols, SymPy checks that $Ce^{kt}$ solves $y' = ky$, and that $Cte^{kt}$ fails to solve it when $C\ne0$.
 
 ```python
 import sympy as sp
@@ -1154,7 +1154,7 @@ They are $k \approx -0.08664$, the fraction 0.0743 left after 30 days, and 53.15
 
 - Compound interest, $\big(1 + \tfrac1n\big)^n$, and the slope of $a^x$ at 0 lead to the same number, $e \approx 2.71828$. The series defines $e$ by $\lim_{h\to0}(e^h - 1)/h = 1$, taking on trust Module 1's real powers and that $2^x$ has a slope at 0, and proves that $\big(1 + \tfrac{x}{n}\big)^n \to e^x$.
 - For $a > 0$, the derivative of $a^x$ is its slope at 0 times $a^x$, and the slope at 0 is $\ln a$: $(e^x)' = e^x$ and $(a^x)' = a^x\ln a$.
-- If $f$ is continuous and one-to-one on an open interval and $f'(a) \ne 0$, then $(f^{-1})'\big(f(a)\big) = 1/f'(a)$: reflection in $y = x$ turns slope $m$ into slope $1/m$.
+- If $f$ is continuous and one-to-one on an open interval and $f'(a) \ne 0$, then $(f^{-1})'\big(f(a)\big) = 1/f'(a)$: reflection in $y = x$ turns slope $m\ne0$ into slope $1/m$.
 - $(\ln x)' = 1/x$ for $x > 0$, $(\ln\abs{x})' = 1/x$ for $x \ne 0$, $(\ln\abs{u})' = u'/u$ where $u \ne 0$, and $(\log_a x)' = 1/(x\ln a)$ for $x > 0$, $a > 0$, $a \ne 1$.
 - Implicit differentiation: differentiate the equation of a curve with $y = y(x)$, using the chain rule on every term with $y$, then solve for $y'$. For a smooth equation, a non-zero coefficient of $y'$ at a point on the curve guarantees a differentiable function $y(x)$ near that point by the implicit function theorem.
 - ${\arcsin}$, $\arccos$ and $\arctan$ invert $\sin$ on $[-\pi/2, \pi/2]$, $\cos$ on $[0, \pi]$ and $\tan$ on $(-\pi/2, \pi/2)$. Their derivatives are $1/\sqrt{1 - x^2}$, $-1/\sqrt{1 - x^2}$ and $1/(1 + x^2)$ respectively. The first two require $\abs{x} < 1$. $\sin^{-1}x$ means $\arcsin x$, not $1/\sin x$.

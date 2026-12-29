@@ -96,7 +96,7 @@ same(integrate(2*(1+I*t)*I,(t,0,1)),-1+2*I)
 :::: exercise A non-holomorphic integrand {#ex-4-2} ★★
 Integrate $\bar z$ once clockwise on $|z|=2$.
 ::: solution
-On this circle $z\bar z=4$, so $\bar z=4/z$. The positive integral would be $8\pi i$. Reversing the direction gives $-8\pi i$.
+On this circle $z\bar z=4$, so $\bar z=4/z$. The counterclockwise integral would be $8\pi i$. Reversing the direction gives $-8\pi i$.
 ```check
 same(integrate(2*exp(I*t)*(-2*I)*exp(-I*t),(t,0,2*pi)),-8*pi*I)
 ```

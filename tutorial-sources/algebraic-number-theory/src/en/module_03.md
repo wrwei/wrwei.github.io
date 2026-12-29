@@ -133,7 +133,7 @@ The first embedding forces the plus sign in $\pm\epsilon^k$. The conjugate of $\
 - [ ] $-1$
 - [x] $1$
 - [ ] Any positive integer
-> The norm is positive for nonzero elements and is a unit of the integers.
+> Every nonzero element has positive norm. The norm of a unit must also be a unit of $\mathbb Z$, so it must be one.
 
 ? How many units does $\mathbb Z[\sqrt{-5}]$ have?
 - [x] Two

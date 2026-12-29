@@ -26,7 +26,7 @@ export async function run(t) {
   await t.select('select >> nth=1', 'left')
   await t.click(t.label('Double n', 'n 加倍'))
   row = await lastRow(t)
-  t.check(row[0] === '16' && row[2] === '1.96' && (await t.text('.rs-factor')).includes(t.label('the left sum by about 2', '左和的误差约缩小为原来的 1/2')),
+  t.check(row[0] === '16' && row[2] === '1.96' && (await t.text('.rs-factor')).includes(t.label('the left sum by about 2', '左和的误差通常约缩小为原来的 1/2')),
     `left rule, n = 8 to 16: the error ratio is 92/47 ≈ 1.96, about 2, as the note says (row ${row.join(' | ')})`)
 
   // Simpson's rule needs an even n: 5 becomes 6, drawn as 3 parabolic strips.

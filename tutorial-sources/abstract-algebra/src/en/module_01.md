@@ -101,7 +101,7 @@ same(comp(rot,comp(rot,rot)),(0,1,2))
 :::: exercise Solve with the factor on the correct side {#ex-1-2} ★★
 Solve $sx=r$ and $ys=r$ as permutations. Are the answers equal?
 ::: solution
-Since $s^2=e$, multiply the first equation on the left by $s$ to obtain $x=sr=(2,1,0)$. Multiply the second on the right to obtain $y=rs=(1,0,2)$. They already disagree on corner $0$.
+Since $s^2=e$, multiply the first equation on the left by $s$ to obtain $x=sr=(2,1,0)$. Multiply the second on the right by $s$ to obtain $y=rs=(1,0,2)$. They already disagree on corner $0$.
 ```check
 same(comp(ref,(2,1,0)),rot)
 same(comp((1,0,2),ref),rot)

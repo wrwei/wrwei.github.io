@@ -106,7 +106,7 @@ Use $B_0=1$ and $B_1=2$. The same subtraction leaves constant 1 and linear coeff
 - [ ] $[x^2]$
 > Every degree increases by one.
 
-? Which operation combines two ordered choices whose sizes add?
+? Which operation combines two independent choices, taken in order, whose sizes add?
 - [ ] Subtraction
 - [ ] Differentiation
 - [x] Multiplication

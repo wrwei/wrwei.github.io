@@ -27,7 +27,7 @@ For every root $\beta$ of $\sigma m$ in $\mathbb C$ there is exactly one extensi
 :::
 
 ::: proof
-The only possible definition is $\tau(p(\alpha))=(\sigma p)(\beta)$, since $\tau$ must respect the coefficients and operations. Every element has that polynomial form. If $p(\alpha)=q(\alpha)$ then $p-q$ is a multiple of $m$. Applying $\sigma$ coefficientwise preserves polynomial multiplication, so $\sigma p-\sigma q$ is a multiple of $\sigma m$ and vanishes at $\beta$. Thus the definition is well defined.
+The only possible definition is $\tau(p(\alpha))=(\sigma p)(\beta)$, since $\tau$ must respect the coefficients and operations. Every element has that polynomial form. If $p(\alpha)=q(\alpha)$ then $p-q$ is a multiple of $m$. Applying $\sigma$ coefficientwise preserves polynomial multiplication, so $\sigma p-\sigma q$ is a multiple of $\sigma m$ and vanishes at $\beta$. Thus the image is independent of the polynomial representative.
 
 Applying the coefficient map and then evaluating preserves sums, products and one. Constant polynomials show that this extends $\sigma$. The definition therefore gives the required embedding, and its forced values prove uniqueness.
 :::

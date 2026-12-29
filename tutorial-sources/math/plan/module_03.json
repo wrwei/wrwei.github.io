@@ -8,7 +8,7 @@
   "sessions":[
     {"minutes":120,"title":{"en":"Collections and membership proofs","zh":"集合与成员证明"},"activities":[
       {"minutes":50,"anchor":"s1","kind":"read","text":{"en":"Read Sections 2–3 and expand the membership arguments.","zh":"阅读第 2–3 节，写出利用元素归属进行证明的详细步骤。"}},
-      {"minutes":40,"anchor":"lab1","kind":"lab","text":{"en":"Predict how many triples Lab 1 will check, then run the script.","zh":"预测枚举结果，运行程序检验集合恒等式。"}},
+      {"minutes":40,"anchor":"lab1","kind":"lab","text":{"en":"Predict how many triples Lab 1 will check, then run the script.","zh":"预测实验 1 将检查多少组三元组，再运行程序检验集合恒等式。"}},
       {"minutes":20,"anchor":"e1","kind":"exercises","text":{"en":"Complete Exercises 1–4.","zh":"完成练习 1–4。"}},
       {"minutes":10,"anchor":"summary","kind":"review","text":{"en":"Explain membership, inclusion and the choice of a universe from memory.","zh":"回忆属于、包含与全集约定。"}}
     ]},

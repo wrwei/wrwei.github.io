@@ -87,7 +87,7 @@ for phi in (0, pi/2, pi, 3*pi/2):
 (-0.5, 0, 0.866) (0.866, 0, 0.5) True
 (0, -1.0, 0) (0.866, 0, 0.5) True
 ```
-在纸上交换两因子次序。新的视线方向是 $R_z(\phi)(\sin\theta,0,\cos\theta)^\top$。它为什么会依赖于 $\phi$？
+在纸上交换两因子次序。新的视线方向是 $R_z(\phi)(\sin\theta,0,\cos\theta)^\top$。当 $\sin\theta\ne0$ 时，它为什么会依赖于 $\phi$？如果相机仍沿竖直轴取景，又会怎样？
 :::
 
 ## 练习 {#exercises}

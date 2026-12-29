@@ -480,7 +480,7 @@ same(integrate(1/t, (t, xp, 2*xp)), integrate(1/x, (x, 1, 2)))
 :::
 
 ::: pitfall
-**(1)** Part 2 needs $f$ continuous on the whole interval $[a, b]$, with an antiderivative valid on all of it. The "calculation" $\displaystyle\int_{-1}^1 \frac{dx}{x^2} = \Big[-\frac1x\Big]_{-1}^1 = -1 - 1 = -2$ is wrong: a positive function cannot have a negative integral. The function $1/x^2$ is not continuous at 0, not even bounded near it, and $-1/x$ is not an antiderivative on any interval containing 0; Module 12 shows that this area is in fact infinite. **(2)** The same goes for $1/x$. Its antiderivative $\ln\abs{x}$ is valid on $(0, \infty)$ and on $(-\infty, 0)$, so $\int_1^2 \frac{dx}{x} = \ln 2$ and $\int_{-2}^{-1} \frac{dx}{x} = \ln 1 - \ln 2 = -\ln 2$; but $\big[\ln\abs{x}\big]_{-1}^{2} = \ln 2$ is not the value of $\int_{-1}^{2} \frac{dx}{x}$. That integral does not exist: $1/x$ is unbounded near 0. **(3)** Subtract the whole of $F(a)$, inside brackets: $\big[x^2 - 3x\big]_1^2 = (4 - 6) - (1 - 3) = 0$, not $(4 - 6) - 1 - 3 = -6$.
+**(1)** Part 2 needs $f$ continuous on the whole interval $[a, b]$, with an antiderivative valid on all of it. The "calculation" $\displaystyle\int_{-1}^1 \frac{dx}{x^2} = \Big[-\frac1x\Big]_{-1}^1 = -1 - 1 = -2$ is wrong: a positive function cannot have a negative integral. The function $1/x^2$ is not continuous at 0, not even bounded near it, and $-1/x$ is not an antiderivative on any interval containing 0; Module 12 shows that this area is in fact infinite. **(2)** The same goes for $1/x$. Its antiderivative $\ln\abs{x}$ is valid on $(0, \infty)$ and on $(-\infty, 0)$, so $\int_1^2 \frac{dx}{x} = \ln 2$ and $\int_{-2}^{-1} \frac{dx}{x} = \ln 1 - \ln 2 = -\ln 2$; but $\big[\ln\abs{x}\big]_{-1}^{2} = \ln 2$ is not the value of $\int_{-1}^{2} \frac{dx}{x}$. That integral does not exist because the improper integrals on both sides of 0 diverge. **(3)** Subtract the whole of $F(a)$, inside brackets: $\big[x^2 - 3x\big]_1^2 = (4 - 6) - (1 - 3) = 0$, not $(4 - 6) - 1 - 3 = -6$.
 
 ```check
 same((-1/x).subs(x, 1) - (-1/x).subs(x, -1), -2); xnz = symbols('x', real=True, nonzero=True); holds(1/xnz**2 > 0)
@@ -968,7 +968,7 @@ same(integrate(1/x, (x, -2, -1)), -log(2)); same(log(abs(-1)) - log(abs(-2)), -l
 ```
 
 ::: pitfall
-Do not check your antiderivative by subtracting SymPy's: two right answers may differ by a constant, as $\tfrac14(x^2 + 1)^4$ and SymPy's polynomial do, so the difference need not be 0. Differentiate your answer instead and compare it with the integrand, as in the first box: `sp.simplify(sp.diff(F, x) - f)` must give 0. If you compare two antiderivatives directly, a constant difference on the interval means they have the same derivative.
+Do not check your antiderivative by subtracting SymPy's: two right answers may differ by a constant, as $\tfrac14(x^2 + 1)^4$ and SymPy's polynomial do, so the difference need not be 0. Differentiate your answer instead and compare it with the integrand, as in the first box: `sp.simplify(sp.diff(F, x) - f)` should give 0, though SymPy can miss a simplification. If you compare two antiderivatives directly, a constant difference on the interval means they have the same derivative.
 
 ```check
 same(simplify(diff((x**2 + 1)**4/4, x) - 2*x*(x**2 + 1)**3), 0); same(diff((x**2 + 1)**4/4 - (x**8/4 + x**6 + 3*x**4/2 + x**2), x), 0)

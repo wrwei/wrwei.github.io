@@ -80,7 +80,7 @@ same((-6*p**2-2*p)/4,S.One/32)
 ::::
 
 :::: exercise A tangent line in space {#ex-5-2} ★★
-For $x^2+y^2+z^2=1$ and $x+z=1$ find the tangent at $(1,0,0)$.
+For $x^2+y^2+z^2=1$ and $x+z=1$, find the tangent space and the tangent line to their intersection at $(1,0,0)$.
 ::: solution
 The rows $(2,0,0)$ and $(1,0,1)$ are independent. Their common kernel consists of $(0,t,0)$, and regularity guarantees actual curves with those velocities. Translating this tangent space to the point gives the tangent line $(1,t,0)$ for $t\in\R$.
 ```check

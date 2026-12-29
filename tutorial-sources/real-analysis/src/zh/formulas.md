@@ -33,7 +33,7 @@ $$
 
 ## 积分与逼近 {#integrals}
 
-对有界函数 $f$，[黎曼可积](module_07_ZH.html#criterion)等价于 $\inf_P(U(f,P)-L(f,P))=0$。若 $f,G$ 都在 $[a,b]$ 上连续，且在区间内部 $G'=f$，则 $\int_a^b f(x)\,\dd x=G(b)-G(a)$。
+设 $a<b$，$f$ 在 $[a,b]$ 上有界，则 $f$ [黎曼可积](module_07_ZH.html#criterion)等价于 $\inf_P(U(f,P)-L(f,P))=0$。若 $f,G$ 都在 $[a,b]$ 上连续，且在区间内部 $G'=f$，则 $\int_a^b f(x)\,\dd x=G(b)-G(a)$。
 
 若 $f_n$ 在 $[a,b]$ 上连续且[一致收敛](module_08_ZH.html#preservation)于 $f$，则 $f$ 连续且
 $$

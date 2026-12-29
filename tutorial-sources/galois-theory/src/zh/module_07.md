@@ -27,7 +27,7 @@ $$
 例如 $\rho(\omega)=r_2/r_1=\omega$。在指标上，复合 $\tau\rho\tau$ 把 $j$ 送到 $-(-j+1)=j-1$，故 $\tau\rho\tau=\rho^{-1}$。取 $k=0,1,2$，六个映射 $\rho^k$ 与 $\rho^k\tau$ 给出六个不同的置换 $j\mapsto j+k$ 和 $j\mapsto -j+k$，恰好穷尽整个群。
 
 ::: example 计算一对不可交换的映射
-按右边先作用的约定考察 $\alpha$。有 $\rho\tau(\alpha)=\omega\alpha$，而 $\tau\rho(\alpha)=\omega^2\alpha$。它们在 $\omega$ 上的作用相同，因为 $\rho$ 同时固定两个三次单位根 $\omega,\omega^2$。两个复合在根的指标上分别为 $(0\,1)$ 与 $(0\,2)$。
+按右边先作用的约定考察 $\alpha$。有 $\rho\tau(\alpha)=\omega\alpha$，而 $\tau\rho(\alpha)=\omega^2\alpha$。它们在 $\omega$ 上的作用相同，因为 $\rho$ 同时固定两个本原三次单位根 $\omega,\omega^2$。两个复合在根的指标上分别为 $(0\,1)$ 与 $(0\,2)$。
 ```check
 def mul(p,q): return tuple(p[i] for i in q)
 rot=(1,2,0)

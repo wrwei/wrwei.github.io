@@ -86,9 +86,9 @@ same(17%2,1)
 ::::
 
 :::: exercise How many payments? {#ex-4-2} ★★
-List all nonnegative solutions of $4x+7y=56$.
+List all nonnegative integer solutions of $4x+7y=56$.
 ::: solution
-Starting with $(0,8)$ gives $(7t,8-4t)$. We need $0\le t\le2$, giving $(0,8),(7,4),(14,0)$.
+Starting with $(0,8)$ gives $(7t,8-4t)$. We need an integer $t$ with $0\le t\le2$, giving $(0,8),(7,4),(14,0)$.
 ```check
 same([(x,y) for x in range(15) for y in range(9) if 4*x+7*y==56],[(0,8),(7,4),(14,0)])
 ```

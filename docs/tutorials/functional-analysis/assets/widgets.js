@@ -188,7 +188,7 @@ experiment('inverse-cutoff', {
     art+=line(w*.61,row,w*.61+18,row,orange,2,'5 4')+label(w*.61+23,row+4,t('Bound','上界'),'start',orange)
     const fmt=v=>Number(v.toFixed(5))
     const status=n<r
-      ? t('The impulse is still discarded. The error equals the omitted signal tail.',
+      ? t('The impulse is still discarded. The error equals the norm of the omitted signal tail.',
           '脉冲仍在截断范围之外。误差等于被舍弃的信号尾部范数。')
       : n===r
       ? t('The impulse lands on the last retained coordinate. The error reaches the bound.',

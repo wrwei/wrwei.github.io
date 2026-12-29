@@ -141,7 +141,7 @@ Trace the semicircle by $\vb{r}(t) = \langle\cos t, \sin t\rangle$, $0 \le t \le
 
 $$\begin{aligned} M &= \int_C (1 + y)\,ds = \int_0^\pi (1 + \sin t)\,dt \\ &= \big[t - \cos t\big]_0^\pi = \pi + 2 \approx 5.142 \text{ kg}, \end{aligned}$$
 
-the number that the sums approached. By symmetry the centre of mass lies on the $y$-axis. Its height is the first moment in $y$ divided by the mass, as for a rod in [Section 12.7](module_12_EN.html#centre-of-mass), with $y\,\rho\,ds$ in place of $x\,\rho(x)\,dx$. With $\int_0^\pi \sin^2 t\,dt = \pi/2$ ([Exercise 10.12](module_10_EN.html#ex-10-12)),
+the number that the sums approached. By symmetry the centre of mass lies on the $y$-axis. Its height is the first moment about the $x$-axis divided by the mass, as for a rod in [Section 12.7](module_12_EN.html#centre-of-mass), with $y\,\rho\,ds$ in place of $x\,\rho(x)\,dx$. With $\int_0^\pi \sin^2 t\,dt = \pi/2$ ([Exercise 10.12](module_10_EN.html#ex-10-12)),
 
 $$\begin{aligned} \bar y &= \frac{1}{M}\int_C y(1 + y)\,ds \\ &= \frac{1}{M}\int_0^\pi \big(\sin t + \sin^2 t\big)\,dt \\ &= \frac{2 + \pi/2}{\pi + 2} \approx 0.694 \text{ m}. \end{aligned}$$
 

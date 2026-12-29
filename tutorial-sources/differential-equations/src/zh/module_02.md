@@ -142,7 +142,7 @@ same(off_.subs(t,1+log(10)/2),on_.subs(t,1)/10)
 :::: exercise 周期输入 {#ex-2-3} ★★★
 求 $y'+2y=\cos t$ 的周期响应，并说明为什么周期解唯一。
 ::: solution
-设解为 $A\cos t+B\sin t$。代入得 $2A+B=1$，$2B-A=0$，故 $A=2/5,B=1/5$。其余解都要加上 $Ce^{-2t}$，当 $C\ne0$ 时它在 $t\to-\infty$ 时无界，而实轴上的连续周期函数有界。
+设解为 $A\cos t+B\sin t$。代入得 $2A+B=1$，$2B-A=0$，故 $A=2/5,B=1/5$。其余解都要加上 $Ce^{-2t}$，其中 $C\ne0$。当 $t\to-\infty$ 时，这一项无界，而实轴上的连续周期函数有界。
 ```check
 per_=(2*cos(t)+sin(t))/5
 same(diff(per_,t)+2*per_,cos(t))

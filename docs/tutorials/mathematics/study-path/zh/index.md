@@ -112,7 +112,7 @@
 
 ### 代数几何与结构 { #structure }
 
-从[交换代数](../../../commutative-algebra/index_ZH.html)中的理想出发，学[代数几何](../../../algebraic-geometry/index_ZH.html)，再[计算二次曲线上的交数](../../../algebraic-geometry/module_08_ZH.html)。想换个角度比较数学结构，可以学习[范畴论](../../../category-theory/index_ZH.html)，并[检验一次博物馆目录迁移](../../../category-theory/module_08_ZH.html#comparison)。
+从[交换代数](../../../commutative-algebra/index_ZH.html)中的理想出发，学[代数几何](../../../algebraic-geometry/index_ZH.html)，再[计算二次曲线上的交点数](../../../algebraic-geometry/module_08_ZH.html)。想换个角度比较数学结构，可以学习[范畴论](../../../category-theory/index_ZH.html)，并[检验一次博物馆目录迁移](../../../category-theory/module_08_ZH.html#comparison)。
 
 方程 y = 0 和 y² = 0 描述相同的实点集。在第二个方程对应的商环中，什么东西在第一个商环里已经消失了？
 
@@ -171,7 +171,7 @@
 <details class="rw-path-check" markdown="1">
 <summary>记住上一次是否为正面</summary>
 
-用 A 表示从头开始还需抛掷的期望次数，B 表示刚出现一次正面后还需抛掷的期望次数。两者都有限。即使只检查互不重叠的两次一组，每组成功概率也是 1/4，平均只需四组。按下一次的结果分类，得到 A = 1 + (A + B)/2 和 B = 1 + A/2。因此 A = 2 + B，解得 A = 6。相邻两组之间也可能出现连续两次正面。
+用 A 表示从头开始还需抛掷的期望次数，B 表示刚出现一次正面后还需抛掷的期望次数。两者都有限。即使只检查互不重叠的两次一组，每组成功概率也是 1/4，平均只需四组。按下一次的结果分类，得到 A = 1 + (A + B)/2 和 B = 1 + A/2。因此 A = 2 + B，解得 A = 6。只检查互不重叠的组平均需要抛八次，而逐次检查平均只需六次，因为连续两次正面也可能分属相邻的两组。
 
 </details>
 

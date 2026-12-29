@@ -83,7 +83,7 @@ same(30*60, 1800)
 
 **Constant disturbances at steady state.** In this linear model, when the loop settles, feedback divides the open-loop effect of a constant disturbance by $1+L$. Examples include a steady headwind and a sustained rise in room temperature. The loop need never identify the disturbance. A controller with $L=10$ leaves roughly a tenth of its effect, and one with $L=100$ a hundredth. For a short burst, the response also depends on the loop dynamics.
 
-**Errors in the model are divided by $1+L$.** Feedforward alone is only as good as the model behind it. If the plant's gain is $P(1+\varepsilon)$ where the model says $P$, the open loop's output is off by the fraction $\varepsilon$. With feedback, the same substitution as before gives
+**Feedback scales the effect of a small relative error in plant gain by $1/(1+L)$.** Feedforward alone is only as good as the model behind it. If the plant's gain is $P(1+\varepsilon)$ where the model says $P$, the open loop's output is off by the fraction $\varepsilon$. With feedback, the same substitution as before gives
 $$
 \frac{y-r}{r}=\frac{\varepsilon}{1+L_1},
 $$

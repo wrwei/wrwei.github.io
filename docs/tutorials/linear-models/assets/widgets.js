@@ -170,7 +170,7 @@ experiment('partial-slope',{
     const summary=d?t('The adjusted slope uses the four within-temperature deviations. The blue pair is at low temperature.',
       '调整后的斜率使用四个温度组内的偏差。蓝色一对为低温组。'):
       t('The coded dwell and temperature columns coincide. No separate slope can be estimated.',
-        '停留时间列与温度列相同，无法单独估计斜率。')
+        '编码后的停留时间列与温度列相同，无法分别估计两个斜率。')
     return {height:260,art,summary,
       alt:t('Within-temperature coordinates at spread ','温度组内坐标，离散程度 ')+d+t('. ','。')+summary,
       results:[[t('Unadjusted slope','未调整斜率'),((5+2*d)/(1+d*d)).toFixed(5),ink],

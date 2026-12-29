@@ -1,7 +1,7 @@
 ---
 title: 曲线与向量
 part: 5
-lead: 用动点和极坐标描述曲线，求斜率、弧长和面积。接着用平面与空间中的向量描述直线、平面以及沿曲线的运动，为多元微积分打下基础。
+lead: 用参数方程和极坐标描述曲线，求斜率、弧长和面积。接着用平面与空间中的向量描述直线、平面以及沿曲线的运动，为多元微积分打下基础。
 minutes: 270
 needs: 模块 1 到 15，特别是链式法则（模块 5）、反函数的导数（模块 6）、闭区间方法（模块 8）、换元积分法（模块 10）和弧长（模块 12）
 goals:
@@ -702,7 +702,7 @@ steps(sqrt((3 - 1)**2 + (-1 - 2)**2 + (5 - (-1))**2), sqrt(4 + 9 + 36), sqrt(49)
 ### 向量及其分量 {#components}
 
 ::: definition 向量
-一个 **向量** 是一个具有长度和方向的量。它被画作一个箭头；无论从哪里开始，长度和方向相同的箭头表示相同的向量。从 $A(x_1, y_1, z_1)$ 到 $B(x_2, y_2, z_2)$ 的向量是
+**向量**有长度，非零向量还有方向。我们用箭头表示向量；无论从哪里开始，长度和方向相同的箭头表示相同的向量。从 $A(x_1, y_1, z_1)$ 到 $B(x_2, y_2, z_2)$ 的向量是
 
 $$\overrightarrow{AB} = \langle x_2 - x_1,\ y_2 - y_1,\ z_2 - z_1\rangle,$$
 
@@ -1560,13 +1560,13 @@ sqrt(2) 2*sqrt(2)*pi
 
 - 一条参数曲线 $x = f(t)$，$y = g(t)$ 是由一个动点描绘而成的。消去 $t$ 得到一个关于 $x$ 和 $y$ 的方程，但会丢失方向以及描绘的部分。例子：椭圆 $x = a\cos t$，$y = b\sin t$；摆线 $x = r(t - \sin t)$，$y = r(1 - \cos t)$；李萨如曲线。
 - 参数曲线的斜率是 $\dfrac{dy}{dx} = \dfrac{dy/dt}{dx/dt}$，其中 $dx/dt \ne 0$：水平切线出现在 $dy/dt = 0$ 和 $dx/dt \ne 0$ 处，竖直切线出现在 $dx/dt = 0$ 和 $dy/dt \ne 0$ 处。如果两个导数都为零，则需单独分析曲线。路径的长度是 $\int_a^b \sqrt{(dx/dt)^2 + (dy/dt)^2}\,dt$，即速率的积分；一个摆线拱的长度是 $8r$。
-- 极坐标：$x = r\cos\theta$，$y = r\sin\theta$，$r^2 = x^2 + y^2$，其中 $\theta$ 要按点所在的象限选取。极坐标曲线 $r = f(\theta)$（圆、心形线、玫瑰线、螺线）是参数曲线，参数为 $\theta$；它们扫过的面积是 $\tfrac12\int_\alpha^\beta r^2\,d\theta$，其积分限能一次描绘出该区域。
+- 极坐标：$x = r\cos\theta$，$y = r\sin\theta$，$r^2 = x^2 + y^2$。当 $r>0$ 时，应选取使坐标符号与 $x$、$y$ 一致的 $\theta$。若 $r$ 为负，则方向反转。极坐标曲线 $r = f(\theta)$（圆、心形线、玫瑰线、螺线）是参数曲线，参数为 $\theta$；它们扫过的面积是 $\tfrac12\int_\alpha^\beta r^2\,d\theta$，其积分限能一次描绘出该区域。
 - 向量 $\langle a_1, a_2, a_3\rangle = a_1\vb{i} + a_2\vb{j} + a_3\vb{k}$ 有长度，当非零时还有方向。它们按首尾相接的方式相加，按分量分别进行缩放，用于表示位移、速度和力。
 - 点积 $\vb{a}\cdot\vb{b} = a_1b_1 + a_2b_2 + a_3b_3$ 可给出角度、正交性（$\vb{a}\cdot\vb{b} = 0$）、投影和恒力做的功，$W = \vb{F}\cdot\vb{D}$。对于非零向量，$\vb{a}\cdot\vb{b} = \norm{\vb{a}}\,\norm{\vb{b}}\cos\theta$。
 - 在三维空间中，叉乘 $\vb{a}\times\vb{b}$ 与 $\vb{a}$ 和 $\vb{b}$ 垂直。其长度是它们所张成的平行四边形的面积：$\norm{\vb{a}}\,\norm{\vb{b}}\sin\theta$ 对于非零输入。当非零时，它遵循右手定则；$\vb{b}\times\vb{a} = -\vb{a}\times\vb{b}$。关于选定点的力矩是 $\vb{r}\times\vb{F}$，其中 $\vb{r}$ 从该点指向力的作用点。
 - 一条直线是 $\vb{r} = \vb{r}_0 + t\vb{v}$ 与 $\vb{v} \ne \vb{0}$；一个平面是 $\vb{n}\cdot(\vb{r} - \vb{r}_0) = 0$ 与 $\vb{n} \ne \vb{0}$，即 $ax + by + cz = d$。两个非平行方向的叉乘给出一个法向量；点到平面的距离是 $\abs{ax_1 + by_1 + cz_1 - d}/\sqrt{a^2 + b^2 + c^2}$。
 - 向量函数按分量进行求导和积分：速度 $\vb{r}'$，速率 $\norm{\vb{r}'}$，加速度 $\vb{r}''$，单位切向量 $\vb{T}$，长度 $\int_a^b \norm{\vb{r}'(t)}\,dt$。
-- 没有空气阻力的抛射体遵循 $\vb{r}(t) = \big\langle (v_0\cos\alpha)t, (v_0\sin\alpha)t - \tfrac12gt^2\big\rangle$；在水平地面上，其射程 $v_0^2\sin 2\alpha/g$ 在 $45^\circ$ 时最大。
+- 忽略空气阻力时，从原点发射的抛射体遵循 $\vb{r}(t) = \big\langle (v_0\cos\alpha)t, (v_0\sin\alpha)t - \tfrac12gt^2\big\rangle$；在水平地面上，其射程 $v_0^2\sin 2\alpha/g$ 在 $45^\circ$ 时最大。
 
 ## 练习 {#exercises}
 
@@ -1860,7 +1860,7 @@ vq = symbols('v', positive=True); same((wq**2*Rq).subs(wq, vq/Rq), vq**2/Rq); sa
 ::::
 
 :::: exercise 柯西–施瓦茨不等式 {#ex-16-11} ★★★
-对于具有 $n$ 个实数分量的向量 $\vb{a} = \langle a_1, \dots, a_n\rangle$，定义 $\vb{a}\cdot\vb{b} = a_1b_1 + \dots + a_nb_n$ 和 $\norm{\vb{a}} = \sqrt{\vb{a}\cdot\vb{a}}$；第 16.5 节中点积的规则同样成立，证明相同。
+对于具有 $n$ 个实数分量的向量 $\vb{a} = \langle a_1, \dots, a_n\rangle$，定义 $\vb{a}\cdot\vb{b} = a_1b_1 + \dots + a_nb_n$ 和 $\norm{\vb{a}} = \sqrt{\vb{a}\cdot\vb{a}}$；第 16.5 节中点积的代数运算规则同样成立，证明相同。
 
 - (a) 证明 **柯西–施瓦茨不等式** $\abs{\vb{a}\cdot\vb{b}} \le \norm{\vb{a}}\,\norm{\vb{b}}$。（提示：对于 $\vb{a} \ne \vb{0}$，二次式 $q(s) = \norm{s\vb{a} + \vb{b}}^2$ 永远非负。）
 - (b) 推导出三角不等式 $\norm{\vb{a} + \vb{b}} \le \norm{\vb{a}} + \norm{\vb{b}}$。

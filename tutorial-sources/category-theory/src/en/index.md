@@ -11,7 +11,7 @@ You should be comfortable with [functions and set proofs](../mathematical-proof/
 
 * **Modules 1–3.** Write the source and target beside every arrow. Prove an equation by composing and cancelling only where allowed.
 * **Modules 4–5.** For each construction, state the problem an arbitrary test object must solve. Separate existence from uniqueness and work out the dual statement.
-* **Modules 6–8.** Reconstruct natural operations, prove a free construction and audit the join between specimens and inspections. You can try the [catalogue project](module_08_EN.html#project) directly after Module 5.
+* **Modules 6–8.** Reconstruct natural operations, prove the universal property of a free construction and audit the join between specimens and inspections. You can try the [catalogue project](module_08_EN.html#project) directly after Module 5.
 
 <!-- modules -->
 

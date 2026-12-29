@@ -103,7 +103,7 @@ Both equal $3$. They differ from $[2,5)$ only by singletons, which have measure 
 :::
 ::::
 
-:::: exercise Flip the rational set {#ex-3-2} ★★
+:::: exercise Remove the rational points {#ex-3-2} ★★
 Compute $m([0,1]\setminus\Q)$. Why is its complement in $[0,1]$ dense despite having zero measure?
 ::: solution nocheck
 Subtract the zero measure of the countable rationals from $1$. Every open subinterval contains a rational by the Archimedean property. Density asks only for a point in every interval and places no lower bound on the required total length.

@@ -101,7 +101,7 @@ same((-3)**2+1,10)
 ::::
 
 :::: exercise Which points are missing? {#ex-3-3} ★★★
-Consider $h(x)=(x^2-1)/(x-1)$. Give its domain and range. Is the missing point a vertical asymptote?
+Consider $h(x)=(x^2-1)/(x-1)$. Give its domain and range. Is there a vertical asymptote at the excluded input?
 ::: solution nocheck
 For $x\ne1$ the rule is $x+1$. Thus the domain excludes 1 and the range excludes 2. The graph is the line with $(1,2)$ removed. Near 1 the heights stay near 2 since $|h(x)-2|=|x-1|$. This is a hole in the graph with no vertical asymptote.
 :::

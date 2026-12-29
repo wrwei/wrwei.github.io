@@ -658,7 +658,7 @@ rounds(sqrt(K2s_/(2 - K2s_)), "0.4949")
 :::
 ::::
 
-:::: exercise No margin for LQG {#ex-10-3} ★★★
+:::: exercise No guaranteed stability margin for LQG {#ex-10-3} ★★★
 In the two-state LQG example, the regulator's weight $q$ and the noise intensity $\sigma$ may differ, so that $K=f\,(1,1)$ with $f=2+\sqrt{4+q}$ and $L=d\,(1,1)^\top$ with $d=2+\sqrt{4+\sigma}$. (a) Show that the loop is unstable for every input gain $m>1+1/(df)$. (b) Keep the regulator at $q=60$ ($f=10$) and make the filter cautious, $\sigma=0$ ($d=4$). What is the upper limit now? (c) A larger $q$ widens the range of input gains that LQR with the true state tolerates. Why does it narrow the LQG loop's?
 ::: solution
 (a) The constant term of the characteristic polynomial is $1+df(1-m)$, and a monic real polynomial with a negative constant term has a positive real root (the polynomial is negative at $s=0$ and positive for large $s$). So $m>1+1/(df)$ is unstable, and as $q$ and $\sigma$ grow, $df$ grows without bound and the margin above 1 vanishes. That is Doyle's point: no positive margin is guaranteed.

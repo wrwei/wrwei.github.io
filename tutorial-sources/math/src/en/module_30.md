@@ -49,7 +49,7 @@ A radius exceeding one can be truncated to one for the difference between risks 
 
 For loss in $[a,b]$ with $b>a$, apply the unit-range theorem to $(\ell-a)/(b-a)$, then multiply the radius by $b-a$. A constant loss has no sampling error. If the model ensures every candidate assigns probability at least $q_{\min}>0$ to the true label almost surely under $P$, its NLL lies between zero and $-\log q_{\min}$. This requires a population assumption. The smallest observed probability in one sample cannot establish it. Enforcing a floor or clipping changes the evaluated model or loss and must be disclosed. Without a bound, a confident wrong prediction can produce arbitrarily large NLL.
 
-For a countable class, one can assign predeclared positive weights $\pi_h$ summing to one and give each rule failure budget $\delta\pi_h$. Union bounding yields rule-specific radii involving $\log(2/(\delta\pi_h))$. This illustrates how a declared complexity preference affects a simultaneous guarantee. We do not derive general infinite-class results here. Simply replacing $M$ by an informal number of parameters is unjustified, and discretising a continuous class requires an approximation argument connecting grid rules to off-grid risks.
+For a countable class, one can assign predeclared positive weights $\pi_h$ summing to one and give each rule failure budget $\delta\pi_h$. Union bounding yields rule-specific radii $\sqrt{\log(2/(\delta\pi_h))/(2n)}$. This illustrates how a declared complexity preference affects a simultaneous guarantee. We do not derive general infinite-class results here. Simply replacing $M$ by an informal number of parameters is unjustified, and discretising a continuous class requires an approximation argument connecting grid rules to off-grid risks.
 
 ::: check
 Which step needs independent examples? Why may the $M$ model scores still be dependent?
@@ -143,10 +143,10 @@ Compare a finite-class risk radius with a small valid or indefinite Gram matrix.
 :::
 
 ::: check
-Why is $K+n\lambda I$ invertible when a valid Gram matrix $K$ has a zero eigenvalue?
+For $n>0$ and $\lambda>0$, why is $K+n\lambda I$ invertible even when a valid Gram matrix $K$ has a zero eigenvalue?
 :::
 ::: answer
-Its eigenvalues are those of $K$ shifted up by $n\lambda$. All are strictly positive because $K$ is positive semidefinite, $n>0$ and $\lambda>0$.
+Its eigenvalues are those of $K$ shifted upwards by $n\lambda$. All are strictly positive because $K$ is positive semidefinite, $n>0$ and $\lambda>0$.
 :::
 
 ## Margins and a qualified SVM introduction {#s6}
@@ -320,7 +320,7 @@ For $\alpha,\mu\ge0$ the Lagrangian is $L=\|w\|^2/2+C\sum_i\xi_i+\sum_i\alpha_i(
 - [ ] Arbitrarily large NLL without restrictions.
 - [ ] Copied rows counted as independent.
 > Loss range and sampling are essential.
-? ERM excess risk on the good event is bounded by:
+? When the uniform error bound holds for every candidate, what bounds the excess risk of an approximate empirical risk minimiser?
 - [x] Twice the uniform radius plus empirical optimisation error.
 - [ ] Always exactly the radius.
 - [ ] Zero whenever training loss is zero.

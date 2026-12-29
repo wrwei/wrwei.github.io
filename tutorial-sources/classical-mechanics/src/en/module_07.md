@@ -130,10 +130,10 @@ same((-eye(2)+B)**5,-eye(2)+5*B)
 :::
 ::::
 
-:::: exercise A numerical frequency {#ex-7-3} ★★★
-For $0<s<2$ derive the oscillation angle per step from the eigenvalues of the symplectic Euler matrix. Compare the numerical and exact frequencies for small $s$.
+:::: exercise A numerical angular frequency {#ex-7-3} ★★★
+For $0<s<2$ derive the oscillation angle per step from the eigenvalues of the symplectic Euler matrix. Compare the numerical and exact angular frequencies for small $s$.
 ::: solution
-The determinant is one and the trace is $2-s^2$. The eigenvalues are $e^{\pm i\phi}$ with $\cos\phi=1-s^2/2$, so $\phi=2\arcsin(s/2)$ for $0<\phi<\pi$. The numerical frequency $\phi/s=1+s^2/24+O(s^4)$ exceeds the exact value one for small positive $s$. The accumulated phase difference after $n$ steps is $n(\phi-s)$ before reduction modulo $2\pi$. This phase comes from the eigenvalues. The polar angle of a point on the modified ellipse need not change by the same amount at every step.
+The determinant is one and the trace is $2-s^2$. The eigenvalues are $e^{\pm i\phi}$ with $\cos\phi=1-s^2/2$, so $\phi=2\arcsin(s/2)$ for $0<\phi<\pi$. The numerical angular frequency $\phi/s=1+s^2/24+O(s^4)$ exceeds the exact value one for small positive $s$. The accumulated phase difference after $n$ steps is $n(\phi-s)$ before reduction modulo $2\pi$. This phase comes from the eigenvalues. The polar angle of a point on the modified ellipse need not change by the same amount at every step.
 ```check
 same(series(2*asin(s/2)/s,s,0,4).removeO(),1+s**2/24)
 ```

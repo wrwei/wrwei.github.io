@@ -61,7 +61,7 @@ print(scale * sum(map(abs, inputs)) / 2)
 ## 练习 {#exercises}
 
 :::: exercise 重构一个权重 {#ex-8-1} ★
-在尺度 $1/10$ 下，重构整数码 $-7$。
+在尺度 $1/10$ 下，整数码 $-7$ 表示什么值？
 ::: solution
 将码乘以尺度，得到 $-7/10$。
 ```check

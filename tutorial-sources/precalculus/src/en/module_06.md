@@ -103,7 +103,7 @@ same(7**2+24**2,25**2)
 :::
 ::::
 
-:::: exercise A shifted clock {#ex-6-2} ★★
+:::: exercise Starting at the lowest point {#ex-6-2} ★★
 Give the midline, amplitude and period of $h(t)=8-2\cos(\pi t/4)$. When does it first reach a maximum for $t\ge0$?
 ::: solution
 The midline is 8, amplitude 2 and period 8. The minus sign puts the minimum at $t=0$. The first maximum is 10 at $t=4$, when the cosine equals $-1$.

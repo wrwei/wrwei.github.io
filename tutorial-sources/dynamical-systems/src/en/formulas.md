@@ -27,7 +27,7 @@ For the [radial example](module_07_EN.html#hopf) $\dot r=r(\mu-r^2)$, $\dot\thet
 
 ## Exact orbit formulas {#orbits}
 
-A [circle rotation](module_01_EN.html#rotation) satisfies $R_\alpha^n(x)=\{x+n\alpha\}$. A reduced rational $\alpha=p/q$ has period $q$. An irrational angle gives dense orbits while preserving distances.
+A [circle rotation](module_01_EN.html#rotation) satisfies $R_\alpha^n(x)=\{x+n\alpha\}$. A reduced rational $\alpha=p/q$ has period $q$. An irrational fraction of a turn gives dense orbits while preserving distances.
 
 For the [Cantor coding](module_08_EN.html#coding), $\pi(s)=\sum_{j\ge0}2s_j/3^{j+1}$ and $F(\pi(s))=\pi(\sigma s)$. If codes first differ at $j$,
 $$

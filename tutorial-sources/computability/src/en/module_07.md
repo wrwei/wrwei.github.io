@@ -95,7 +95,7 @@ same(max([0,1,2]),2)
 :::: exercise An incorrect translator {#ex-7-2} ★★
 A proposed translator first runs $M$ on $w$, then prints an accept-all machine. What goes wrong?
 ::: solution nocheck
-On a nonhalting run the translator never outputs any instance. Place the simulation inside the machine being described. The translation must finish even on no instances.
+On a nonhalting run the translator never outputs any instance. Place the simulation inside the machine being described. The translation must finish even when the answer to the source problem is no.
 :::
 ::::
 

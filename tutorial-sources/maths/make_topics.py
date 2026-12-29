@@ -210,7 +210,7 @@ TABLE = [
         ("Matrix calculus and automatic differentiation", "矩阵微积分与自动微分", [("SC", [7]), ("F", [18])]),
     ]),
     ("Multivariable analysis", "多元分析", [
-        ("Total and directional derivatives", "适用于所有方向的线性近似", [("MVA", [1])]),
+        ("Total and directional derivatives", "全微分与方向导数", [("MVA", [1])]),
         ("The chain rule and segment estimates", "链式法则与线段估计", [("MVA", [2])]),
         ("Mixed derivatives and Taylor’s theorem", "混合偏导数与泰勒定理", [("MVA", [3])]),
         ("The inverse function theorem", "反函数定理", [("MVA", [4])]),
@@ -229,7 +229,7 @@ TABLE = [
     ("Measure theory", "测度论", [
         ("Sigma-algebras and measures", "σ 代数与测度", [("MT", [1, 2])]),
         ("Outer measure and Lebesgue measure", "外测度与勒贝格测度", [("MT", [3])]),
-        ("Measurable functions and almost-everywhere statements", "可测函数与几乎处处", [("MT", [4])]),
+        ("Measurable functions and almost-everywhere statements", "可测函数与几乎处处成立的命题", [("MT", [4])]),
         ("Lebesgue integrals, monotone and dominated convergence", "勒贝格积分、单调收敛与控制收敛", [("MT", [5, 6])]),
         ("Product measures and iterated integrals", "乘积测度与累次积分", [("MT", [7])]),
         ("Densities and changes of measure", "密度与测度变换", [("MT", [8])]),
@@ -262,7 +262,7 @@ TABLE = [
         ("The vibration of a string with variable density", "变密度弦的振动", [("CV", [8])]),
     ]),
     ("Distributions and Sobolev spaces", "广义函数与索伯列夫空间", [
-        ("Test functions and distributions", "试验函数与广义函数", [("SOB", [1])]),
+        ("Test functions and distributions", "检验函数与广义函数", [("SOB", [1])]),
         ("Differentiating jumps", "跳跃处的求导", [("SOB", [2])]),
         ("Mollifiers and approximation", "磨光核与逼近", [("SOB", [3])]),
         ("Weak derivatives and Sobolev spaces", "弱导数与索伯列夫空间", [("SOB", [4])]),
@@ -308,8 +308,8 @@ TABLE = [
         ("Intertwiners and Schur’s lemma", "交织映射与舒尔引理", [("REP", [3])]),
         ("Characters and orthogonality", "特征标与正交性", [("REP", [4])]),
         ("The regular representation and completeness", "正则表示与特征标的完备性", [("REP", [5])]),
-        ("The character table of the symmetric group on three letters", "三角形对称群的特征标表", [("REP", [6])]),
-        ("Tensor products and squares", "张量积、对称平方与外平方", [("REP", [7])]),
+        ("The character table of the symmetric group on three letters", "三元对称群的特征标表", [("REP", [6])]),
+        ("Tensor products, symmetric squares and exterior squares", "张量积、对称平方与外平方", [("REP", [7])]),
         ("Eight vertices of a rotating cube", "旋转立方体的八个顶点", [("REP", [8])]),
     ]),
     ("Commutative algebra", "交换代数", [
@@ -530,11 +530,11 @@ TABLE = [
     ("Mathematics of machine learning", "机器学习中的数学", [
         ("Generalisation, kernels and learning theory", "泛化、核方法与学习理论", [("F", [30])]),
         ("The ELBO and the reparameterisation trick", "ELBO 与重参数化技巧", [("AIM", [9])]),
-        ("Noise, scores and diffusion", "噪声、得分与扩散", [("AIM", [10])]),
+        ("Noise, score functions and diffusion", "噪声、得分函数与扩散", [("AIM", [10])]),
         ("Convolution and Fourier transforms", "卷积与傅里叶变换", [("AIM", [16]), ("CT", [(5, "bandwidth")])]),
         ("Markov decision processes and Bellman equations", "马尔可夫决策过程与贝尔曼方程", [("RL", [2, 3])]),
         ("Policy gradients", "策略梯度", [("AIM", [12]), ("RL", [9])]),
-        ("PPO, KL divergence estimation and preference optimisation", "PPO、KL 估计与偏好优化", [("AIM", [13, 14]), ("RL", [10])]),
+        ("PPO, KL divergence estimation and preference optimisation", "PPO、KL 散度估计与偏好优化", [("AIM", [13, 14]), ("RL", [10])]),
     ]),
     ("Mathematical modelling", "数学建模", [
         ("Quantities, units and dimensional analysis", "变量、单位与量纲分析", [("MOD", [1])]),
@@ -543,7 +543,7 @@ TABLE = [
         ("Least squares on the log scale", "对数尺度上的最小二乘法", [("MOD", [4])]),
         ("Identifiability and better experiments", "可辨识性与实验设计", [("MOD", [5])]),
         ("Testing predictions on later observations", "用后续观测检验预测", [("MOD", [6])]),
-        ("Sensitivity and worst-case bounds", "灵敏度与最坏情形下的预测上界", [("MOD", [7])]),
+        ("Sensitivity and worst-case bounds", "灵敏度与最坏情形界", [("MOD", [7])]),
         ("Optimising a rinse plan under two constraints", "两个约束下冲洗方案的优化", [("MOD", [8])]),
     ]),
     ("Differential equations", "微分方程", [

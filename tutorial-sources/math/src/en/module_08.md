@@ -362,7 +362,7 @@ Automatic scoring covers Questions 1–9. The last question is written and self-
 - [x] $(a,b)$ and $(b,a-qb)$ have the same common divisors
 > Subtracting an integer multiple preserves common divisors in both directions. Neither equality of inputs nor primality is an invariant.
 
-? When does $a$ have an inverse modulo $m\ge2$?
+? When does $a$ have a multiplicative inverse modulo $m\ge2$?
 - [x] Exactly when $\gcd(a,m)=1$
 - [ ] Whenever its residue is nonzero
 - [ ] Only when $a=1$ as an integer

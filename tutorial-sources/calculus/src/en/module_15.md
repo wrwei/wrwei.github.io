@@ -454,7 +454,7 @@ limit_is(log(1 + x), x, 1, log(2), '-'); limit_is(atan(x), x, -1, -pi/4, '+')
 ```
 
 ::: pitfall
-The interval of convergence of a series for $f$ need not be the whole domain of $f$. $\ln(1 + x)$ is defined for every $x > -1$, but its series converges only on $(-1, 1]$: at $x = 2$ its terms $\pm 2^n/n$ grow without bound in magnitude, although $\ln 3$ exists. Outside its interval of convergence a series tells you nothing about the function.
+The interval of convergence of a series for $f$ need not be the whole domain of $f$. $\ln(1 + x)$ is defined for every $x > -1$, but its series converges only on $(-1, 1]$: at $x = 2$ its terms $\pm 2^n/n$ grow without bound in magnitude, although $\ln 3$ exists. Outside its interval of convergence the series cannot represent the function by its sum.
 
 ```check
 limit_is(2**n/n, n, oo, oo); same(log(1 + 2), log(3))

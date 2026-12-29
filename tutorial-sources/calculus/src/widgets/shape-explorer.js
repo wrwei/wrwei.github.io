@@ -419,7 +419,7 @@ CalcWidgets.register('shape-explorer', function (root, api) {
     lines.push(t('Critical numbers: ', '临界点：') + (cr.length ? cr.join(', ') : t('none', '无')))
     var inf = A.infl.map(function (p) { return 'x ≈ ' + fx(p.x) })
     lines.push(t('Inflection points: ', '拐点：') + (inf.length ? inf.join(', ') : t('none', '无')))
-    if (A.breaks.length) lines.push(t('Not defined or not continuous at: ', '无定义或不连续之处：') + A.breaks.map(function (p) { return 'x ≈ ' + fx(p.x) }).join(', ') + t(' (at a discontinuity, check whether f is defined and has an extremum there)', '（这些点不可能是极值点或拐点）'))
+    if (A.breaks.length) lines.push(t('Not defined or not continuous at: ', '无定义或不连续之处：') + A.breaks.map(function (p) { return 'x ≈ ' + fx(p.x) }).join(', ') + t(' (at a discontinuity, check whether f is defined and has an extremum there)', '（遇到间断点，应检查 f 在该点是否有定义、是否取得极值）'))
     if (A.gaps.length) lines.push(t('Undefined on part of the window.', '在窗口的一部分上无定义。'))
     return lines.join('\n')
   }

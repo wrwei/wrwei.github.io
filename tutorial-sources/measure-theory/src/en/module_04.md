@@ -92,7 +92,7 @@ The constants $f_n=1/n$ are all positive, while their infimum is zero. A uniform
 :::
 ::::
 
-:::: exercise Changing a null set {#ex-4-3} ★★★
+:::: exercise Changing values on a null set {#ex-4-3} ★★★
 On $X=\{a,b,c\}$ take $\mathcal F=\{\varnothing,\{a,b\},\{c\},X\}$ and put unit mass at $c$. Find a function equal to zero almost everywhere that is not measurable.
 ::: solution nocheck
 Use $\mathbf1_{\{a\}}$. It is zero off the measurable null set $\{a,b\}$, but its threshold at $1/2$ selects $\{a\}\notin\mathcal F$. This measure space lacks completeness.
@@ -108,7 +108,7 @@ Use $\mathbf1_{\{a\}}$. It is zero off the measurable null set $\{a,b\}$, but it
 - [ ] Differentiating at every point
 > Inverse images preserve the operations used to generate Borel sets.
 
-? What makes the dyadic approximation simple even for an unbounded function?
+? What makes the dyadic approximation simple even for an unbounded nonnegative measurable function?
 - [x] Both a finite height cap and a discrete grid
 - [ ] Rounding alone
 - [ ] Continuity of the original function

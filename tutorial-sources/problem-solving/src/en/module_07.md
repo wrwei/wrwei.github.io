@@ -87,7 +87,7 @@ At 17 counters, can two choices both win? Set the pile to 1 and reverse the term
 :::: exercise Two good moves {#ex-7-1} ★
 Find all winning moves from 17 counters.
 ::: solution
-Taking 1 leaves 16, with remainder 2. Taking 3 leaves 14, with remainder 0. Taking 4 leaves 13, with remainder 6, so it fails against best play.
+Taking 1 leaves 16, with remainder 2. Taking 3 leaves 14, with remainder 0. Both moves win. Taking 4 leaves 13, with remainder 6, so it fails against best play.
 ```check
 same((17-1)%7,2)
 same((17-3)%7,0)

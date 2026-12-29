@@ -100,7 +100,7 @@ Explain why the last columns agree and why the second coordinate of the product 
 
 ## Exercises {#exercises}
 
-:::: exercise Conjugate in a real field {#ex-1-1} ★
+:::: exercise Conjugation in a real quadratic field {#ex-1-1} ★
 Find the trace, norm and inverse of $3+2\sqrt2$.
 ::: solution
 The conjugate is $3-2\sqrt2$. The sum is six and the product is $9-8=1$, so the inverse is exactly the conjugate.
@@ -137,7 +137,7 @@ If $b\ne0$ then $(a/b)^2=d$, impossible since $d$ is not a rational square. When
 - [x] $9$
 > Both embeddings fix three, so their values multiply to nine.
 
-? Which matrix invariant gives the field norm of $\alpha$?
+? Which invariant of the matrix of multiplication by $\alpha$ gives its field norm?
 - [x] Determinant
 - [ ] Trace
 - [ ] Rank alone

@@ -12,7 +12,7 @@ V(I)=\{\mathfrak p\in\operatorname{Spec}R:I\subseteq\mathfrak p\},\qquad
 \sqrt I=\bigcap_{\mathfrak p\in V(I)}\mathfrak p.
 $$
 
-对 $R$-线性映射 $f:M\to N$，有 $M/\ker f\simeq\operatorname{im} f$。短正合列 $0\to L\xrightarrow{i}M\xrightarrow{p}N\to0$ 给出 $M/i(L)\simeq N$。若截面 $s$ 满足 $ps=\operatorname{id}$，则 $(l,n)\mapsto i(l)+s(n)$ 给出同构 $L\oplus N\to M$。
+对 $R$-线性映射 $f:M\to N$，有 $M/\ker f\simeq\operatorname{im} f$。短正合列 $0\to L\xrightarrow{i}M\xrightarrow{p}N\to0$ 给出 $M/i(L)\simeq N$。若 $R$-线性截面 $s$ 满足 $ps=\operatorname{id}$，则 $(l,n)\mapsto i(l)+s(n)$ 给出同构 $L\oplus N\to M$。
 
 ## 局部判据 {#local}
 

@@ -111,7 +111,7 @@ Forward tangents move with Jacobian products; reverse adjoints move with transpo
 For $F:\mathbb R^2\to\mathbb R^3$ and $G:\mathbb R^3\to\mathbb R^4$, which product gives the derivative of $G\circ F$? If a scalar loss depends on that output, what seed does the reverse pass use and what shape does it return at the input? Why are contributions added at a shared input?
 :::
 ::: answer
-The product $J_GJ_F$ has shape $(4\times3)(3\times2)$, giving a $4\times2$ Jacobian. A scalar output uses seed one and returns a two-component column adjoint through the transposed composition. The input affects every path, so linear differential contributions sum.
+The product $J_GJ_F$ has shape $(4\times3)(3\times2)$, giving a $4\times2$ Jacobian. Start at the scalar loss with seed one, propagate it to the four output components, then multiply their adjoints by $(J_GJ_F)^\top$ to obtain a two-component column adjoint at the input. Each path that depends on the shared input contributes a term to the differential, so these terms add.
 :::
 
 ## Hessians, mixed partial derivatives and second-order models {#s4}

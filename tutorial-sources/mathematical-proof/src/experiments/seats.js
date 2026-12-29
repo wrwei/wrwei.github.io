@@ -39,7 +39,7 @@ experiment('seats',{
         t('Every row has a yes, yet no column has three.','每行都有“是”，却没有一列全是“是”。')
     if (matching) note+=t(' One assignment with distinct seats is ',' 一种互不重复的分配是 ')+
       matching.map((v,i)=>names[i]+' → '+v).join(', ')+t('.','。')
-    else if (!empty.length) note+=t(' There is no way to seat all three in different seats.',' 无法让三人坐在互不相同的可接受座位上。')
+    else if (!empty.length) note+=t(' There is no way to give all three distinct seats they each accept.',' 无法让三人坐在互不相同的可接受座位上。')
     const alt=lists.map((row,i)=>names[i]+' → '+(row.join(', ')||t('none','无'))).join('. ')
     return {height:204,art,alt:alt+'. '+note,summary:note,results:[
       [t('Each has a choice','人人有座可选'),empty.length?no:yes,empty.length?orange:blue],

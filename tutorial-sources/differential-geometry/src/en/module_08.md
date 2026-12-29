@@ -44,7 +44,7 @@ $$
 2R^2(A+B+C)=2\pi R^2+2\Delta.
 $$
 
-Division gives the formula.
+Divide both sides by $2R^2$ and subtract $\pi$ to obtain the formula.
 :::
 
 ## What a returning arrow records {#return}

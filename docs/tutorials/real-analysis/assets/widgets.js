@@ -206,7 +206,7 @@ experiment('spike-grid', {
           '一个网格点恰好落在峰顶。连接采样点所得的折线与尖峰的两条斜边完全重合。')
       : t('There are positive samples, but none reaches the true peak.',
           '有正的采样值，但没有一个到达真正的峰顶。')
-    const story = t('The spike ends at 1/'+n+' and has area '+fmt(integral)+'. ',
+    const story = t('The spike ends at 1/'+n+' and has area about '+fmt(integral)+'. ',
                     '尖峰底边的右端为 1/'+n+'，面积约为 '+fmt(integral)+'。')
     return {height:332,art,alt:story+seen,
       results:[

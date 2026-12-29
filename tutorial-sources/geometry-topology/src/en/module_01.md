@@ -134,7 +134,7 @@ Write the maps as $Ap+b$ and $Cp+d$. Subtract the equation at the first point fr
 - [ ] A half turn
 - [ ] A translation
 - [x] A single reflection in a line
-> A reflection fixes a vector parallel to the mirror line and negates a perpendicular vector.
+> The linear part of a reflection fixes a vector parallel to the mirror line and negates a perpendicular vector.
 
 ? What is the inverse of $p\mapsto Ap+b$ for orthogonal $A$?
 - [x] $q\mapsto A^\mathsf T(q-b)$

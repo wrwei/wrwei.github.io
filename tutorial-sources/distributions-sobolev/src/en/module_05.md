@@ -128,7 +128,7 @@ The heights are bounded by $1/(n\pi)\to0$. The derivatives $\cos(n\pi x)$ are pa
 - [ ] Its maximum value everywhere
 > The correction makes the primitive vanish near both ends.
 
-? Why can point evaluation fail on the disk?
+? Why can point evaluation fail to be continuous on the disk?
 - [ ] The disk has infinite area.
 - [x] Smooth tests can retain a unit peak while their Sobolev norms tend to zero.
 - [ ] No test can equal one at the centre.

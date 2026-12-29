@@ -34,7 +34,7 @@ $$
 $$
 H_1^*\omega-H_0^*\omega=dK\omega+Kd\omega.
 $$
-直线收缩为星形区域上的正次数闭形式给出原形式。在[去心平面](module_05_ZH.html#classification)上，每个闭一形式都可写为 $df+\Gamma\tau$，其中
+直线收缩为星形区域上的正次数闭形式给出原形式。在[去心平面](module_05_ZH.html#classification)上，每个闭一形式 $\omega$ 都可写为 $df+\Gamma\tau$，其中
 $$
 \tau=\frac{x\,dy-y\,dx}{2\pi(x^2+y^2)},\qquad
 \Gamma=\int_{\gamma}\omega,\quad

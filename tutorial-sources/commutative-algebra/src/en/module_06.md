@@ -96,7 +96,7 @@ A vector space of dimension $d$ over this field has $5^d$ elements. The cusp and
 :::: exercise Count generators {#ex-6-1} ★
 How many generators does $\mathfrak m^2$ need for $R=k[x,y]_{(x,y)}$ and $\mathfrak m=(x,y)R$?
 ::: solution
-Compute $\mathfrak m^2/\mathfrak m^3$ before localising, since it is killed by $(x,y)$ already in the polynomial quotient of these ideals. Exactly the degree-two terms survive, with basis $x^2,xy,y^2$. The lemma gives three as the minimum.
+To find $\mathfrak m^2/\mathfrak m^3$, compute $(x,y)^2/(x,y)^3$ before localising. The latter quotient is already annihilated by $(x,y)$. Exactly the degree-two terms survive, with basis $x^2,xy,y^2$. The lemma gives three as the minimum.
 ```check
 same([i for i in range(3) for j in range(3) if i+j==2],[0,1,2])
 ```

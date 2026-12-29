@@ -76,7 +76,7 @@ for a in (Fraction(k, 2) for k in range(-3, 4)):
 
 ## 分离点与子空间 {#separation}
 
-设 $M$ 是闭子空间，$z\notin M$。距离 $d=\inf_{m\in M}\norm{z-m}$ 为正，否则会有 $M$ 中的数列收敛于 $z$。在 $M+\R z$ 上定义 $f(m+tz)=td$。若 $t\ne0$，则
+设 $M$ 是 $X$ 的闭线性子空间，$z\notin M$。距离 $d=\inf_{m\in M}\norm{z-m}$ 为正，否则会有 $M$ 中的向量序列收敛于 $z$。在 $M+\R z$ 上定义 $f(m+tz)=td$。若 $t\ne0$，则
 
 $$
 \norm{m+tz}=\abs t\norm{z+m/t}\ge\abs t d=\abs{f(m+tz)}.

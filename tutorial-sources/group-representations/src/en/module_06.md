@@ -106,7 +106,7 @@ same(rows.T*Matrix([2,0,1]),Matrix([4,2,1]))
 :::
 ::::
 
-:::: exercise Project two directions {#ex-6-2} ★★
+:::: exercise Find all three projections {#ex-6-2} ★★
 For the three-corner representation compute $P_{\mathbf1},P_\varepsilon,P_U$ on $v=(1,2,6)^\mathsf T$.
 ::: solution
 The average is three, giving $(3,3,3)^\mathsf T$ for the constant component. There is no sign component, so its projection is zero. The standard component is the remainder $(-2,-1,3)^\mathsf T$.
@@ -143,7 +143,7 @@ Take $e_r-e_{r^2}$. Conjugation by $r$ fixes both terms. Conjugation by $s$ inte
 
 ? If $U_i$ occurs three times, what does $P_i$ select?
 - [ ] One preferred copy
-- [x] All three copies together
+- [x] The direct sum of all three copies
 - [ ] Only the zero vector
 > The operator is the identity on each copy of that type.
 ```

@@ -17,7 +17,7 @@ for(const lang of ['en','zh']){
     ['AB','AC','CD',...(side?[]:['CE'])].forEach(([u,v])=>{const p=positions[u],q=positions[v];body+='<path d="M'+p.join(',')+'L'+q.join(',')+'" stroke="#2563eb" stroke-width="3"/>';});
     ['A','B','C','D',...(side?[]:['E'])].forEach(v=>{const p=positions[v];body+='<circle cx="'+p[0]+'" cy="'+p[1]+'" r="17" fill="'+(v==='E'?'#fff7ed':'#f0f9ff')+'" stroke="#2563eb"/>'+text(p[0],p[1]+6,v,18,'middle');});
   }
-  body+=text(380,309,zh?'其余顶点之间仍有路径。归纳基础是只有一个顶点、没有边的树。':'Paths between remaining vertices never use the deleted leaf.',17,'middle');
+  body+=text(380,309,zh?'其余顶点之间的简单路径都不经过被删除的叶节点。':'Paths between remaining vertices never use the deleted leaf.',17,'middle');
   write(2,zh?'删叶归纳':'Induction by leaf deletion',zh?'树有四条边 AB、AC、CD、CE。删去叶节点 E 及边 CE，剩下四个顶点和三条边，仍然连通且无环。':'A tree with edges AB, AC, CD, CE loses leaf E and edge CE, leaving four vertices and three edges, still connected and acyclic.',body,340);
   body=text(380,30,zh?'按距离分层，沿父节点回溯得到边数最少的路径':'BFS parent paths use the fewest edges from the start',19,'middle');
   const p={A:[80,160],B:[255,100],C:[255,220],D:[430,160],E:[605,160],F:[670,290]};

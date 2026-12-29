@@ -10,7 +10,7 @@ goals:
   - Compare trial functions and use weighted orthogonality
 ---
 
-## The eigenvalue is a squared frequency {#mode}
+## The eigenvalue is the squared angular frequency {#mode}
 
 Take a flexible string of length one under constant tension $T>0$ with a continuous mass density satisfying $0<\rho_0\le\rho(x)\le\rho_1$. For small transverse displacements $w(x,t)$ the linear model with fixed ends is
 $$
@@ -43,7 +43,7 @@ Set $g=\lambda_1\rho u_*$, a continuous function, and $G(x)=\int_0^x g(s)\,\dd s
 $$
 \eta(x)=\int_0^x(v(s)-\bar v)\,\dd s .
 $$
-This function has zero endpoint values and square integrable derivative. It gives $\int(v-\bar v)^2=0$. Thus $Tu_*'=\bar v-G$ almost everywhere. Integrating shows $u_*$ has a continuously differentiable representative with this derivative, and differentiating once more yields $-Tu_*''=g$ everywhere in the interior.
+This function has zero endpoint values and square integrable derivative. It gives $\int(v-\bar v)^2=0$. Thus $Tu_*'=\bar v-G$ almost everywhere. Integrating shows $u_*$ has a continuously differentiable representative with derivative $(\bar v-G)/T$, and differentiating once more yields $-Tu_*''=g$ everywhere in the interior.
 :::
 
 Every classical mode has eigenvalue equal to its quotient, and the minimiser supplies a classical mode. Therefore $\lambda_1$ is the lowest eigenvalue and every nonzero admissible trial function gives the upper bound $\lambda_1\le R[u]$. The first angular frequency is $\sqrt{\lambda_1}$.

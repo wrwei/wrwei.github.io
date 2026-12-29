@@ -21,7 +21,7 @@ $$
 \norm{(I-A)^{-1}}\le(1-q)^{-1}.
 $$
 
-[哈恩–巴拿赫定理](module_04_ZH.html#extension)保证可以从子空间延拓有界实线性泛函并保持范数。由此得到对 $F\in X^*$，有 $\norm x=\sup_{\norm F\le1}\abs{F(x)}$。
+[哈恩–巴拿赫定理](module_04_ZH.html#extension)保证可以从子空间延拓有界实线性泛函并保持范数。由此得到 $\norm x=\sup_{\norm F\le1}\abs{F(x)}$，其中上确界取遍 $X^*$ 中范数不超过一的泛函 $F$。
 
 ## 希尔伯特空间几何 {#geometry}
 

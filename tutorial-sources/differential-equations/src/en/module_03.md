@@ -18,7 +18,7 @@ $$
 mx''+cx'+kx=F(t).
 $$
 
-Set $2\gamma=c/m$, $\omega_0^2=k/m$ and $f=F/m$. Two initial data, displacement $x(0)$ and velocity $x'(0)$, determine the motion for continuous forcing. Multiplying the original equation by $x'$ produces an independent check on any calculation.
+Set $2\gamma=c/m$, $\omega_0^2=k/m$ and $f=F/m$. We use angular frequencies throughout this module, with $\omega_0>0$ the natural angular frequency. Two initial data, displacement $x(0)$ and velocity $x'(0)$, determine the motion for continuous forcing. Multiplying the original equation by $x'$ produces an independent check on any calculation.
 
 $$
 \frac{d}{dt}\left(\frac{m(x')^2}{2}+\frac{kx^2}{2}\right)

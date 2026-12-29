@@ -13,7 +13,7 @@ for(const lang of ['en','zh']){
   write(1,zh?'商与余数的唯一性':'Unique quotient and remainder',zh?'17 除以 7，商为 2，余 3。−17 除以 7，商为 −3，余 4。两个余数均在规定范围内。':'Seventeen dots form two groups of seven and three left over. Negative seventeen has quotient negative three and remainder four under the same range.',body);
   body=text(380,35,zh?'公因数不变，第二个数严格递减':'Same common divisors; strictly decreasing second component',19,'middle');
   [[252,105,2,42],[105,42,2,21],[42,21,2,0]].forEach(([a,b,q,r],i)=>{const y=75+i*65;body+=box(60,y,640,47)+text(380,y+31,a+' = '+q+' × '+b+' + '+r,23,'middle');});
-  body+=text(380,301,'21 = −2 × 252 + 5 × 105',24,'middle')+text(380,336,zh?'通过回代得到贝祖等式，验证最大公约数。':'Back-substitution expresses the gcd as an integer combination.',17,'middle');
+  body+=text(380,301,'21 = −2 × 252 + 5 × 105',24,'middle')+text(380,336,zh?'通过回代，把最大公约数写成两个输入的整数线性组合。':'Back-substitution expresses the gcd as an integer combination.',17,'middle');
   write(2,zh?'欧几里得算法与贝祖等式':'Euclid and Bézout trace',zh?'对 252 和 105 辗转相除，余数依次为 42、21、0。最大公约数为 21，贝祖系数为 −2 和 5。':'252 and 105 produce remainders 42, 21, 0; the gcd is 21 with Bézout coefficients negative two and five.',body,365);
   body=text(380,30,zh?'乘法是否能反转，由 gcd 决定':'The gcd determines whether multiplication can be reversed',20,'middle');
   [[3,7,70],[2,6,225]].forEach(([a,m,y])=>{body+=text(30,y,a+' × r mod '+m,19);for(let r=0;r<m;r++){const x=65+r*99;body+=text(x,y+32,r,20,'middle')+arrow(x,y+42,x,y+76)+box(x-21,y+85,42,35,(a*r%m===1)?'#f0fdf4':'#f0f9ff',(a*r%m===1)?'#15803d':'#2563eb')+text(x,y+109,a*r%m,21,'middle');}});

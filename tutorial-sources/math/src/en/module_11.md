@@ -273,7 +273,7 @@ Let $k_1,\ldots,k_q$ span the kernel independently and extend them with $u_1,\ld
 For the matrix $A$ from Lab A, classify targets $(2,3,5)$ and $(2,3,6)$; give every solution for the compatible target and an inconsistency certificate for the other.
 :::
 ::: solution
-The column plane requires $b_3=b_1+b_2$. For the first target, all solutions are $(2-t,3-t,t),t\in R$, by the first two equations and the redundant third. For the second, $z=(-1,-1,1)$ satisfies $A^{\top}z=0$ but $z^{\top}b=1$, so any putative $Ax=b$ would imply $0=z^{\top}Ax=z^{\top}b=1$. It is inconsistent.
+The column plane requires $b_3=b_1+b_2$. For the first target, all solutions are $(2-t,3-t,t),t\in\mathbb R$, by the first two equations and the redundant third. For the second, $z=(-1,-1,1)$ satisfies $A^{\top}z=0$ but $z^{\top}b=1$, so any putative $Ax=b$ would imply $0=z^{\top}Ax=z^{\top}b=1$. It is inconsistent.
 :::
 
 ::: exercise #e9 level=2 kind=application minutes=13

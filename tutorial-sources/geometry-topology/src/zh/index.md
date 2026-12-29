@@ -15,4 +15,4 @@ lead: 一个图形变成什么样，我们才会认为它和原来不同？先�
 
 ## 学习资料 {#resources}
 
-每讲都有一个实验、三道带解答的练习和自测题。[Python 脚本](geometry-topology-code.zip)只使用标准库。用[公式表](formulas_ZH.html)核对条件，在[术语表](glossary_ZH.html)查找定义，到[常见错误](mistakes_ZH.html)查看反例。
+每讲都有一个 Python 实验、三道带解答的练习和自测题。[Python 脚本](geometry-topology-code.zip)只使用标准库。用[公式表](formulas_ZH.html)核对条件，在[术语表](glossary_ZH.html)查找定义，到[常见错误](mistakes_ZH.html)查看反例。

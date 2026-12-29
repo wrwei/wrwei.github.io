@@ -31,7 +31,7 @@ same(U_.subs({x:6,t:3}),exp(-3))
 
 ## Two directions from one equation {#dalembert}
 
-For small transverse displacements of an ideal string, tension pulls in proportion to curvature. The resulting **wave equation** $u_{tt}=c^2u_{xx}$ is second order in time. Specify both $u(x,0)=f(x)$ and $u_t(x,0)=g(x)$. First take $x$ on the entire real line and assume $f$ is twice continuously differentiable and $g$ once continuously differentiable.
+For small transverse displacements of an ideal string, the net transverse force per unit length is approximately proportional to curvature. The resulting **wave equation** $u_{tt}=c^2u_{xx}$ is second order in time. Specify both $u(x,0)=f(x)$ and $u_t(x,0)=g(x)$. First take $x$ on the entire real line and assume $f$ is twice continuously differentiable and $g$ once continuously differentiable.
 
 Use coordinates $r=x-ct$, $s=x+ct$ and write $u(x,t)=V(r,s)$. Then $\partial_x=\partial_r+\partial_s$ and $\partial_t=-c\partial_r+c\partial_s$. Subtracting the second derivatives gives $u_{tt}-c^2u_{xx}=-4c^2V_{rs}$. Thus $V_{rs}=0$. The derivative $V_r$ is independent of $s$, so integration gives $V=F(r)+G(s)$.
 

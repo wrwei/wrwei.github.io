@@ -124,7 +124,7 @@ for (kind, fixed), number in sorted(counts.items()):
 (3, 1) 2 8
 (4,) 0 6
 ```
-The last two columns record fixed vertices and class size. Weighting the fixed counts by class sizes gives $8+8\cdot2=24$, confirming a single orbit.
+The last two columns record fixed vertices and class size. Weighting the fixed counts by class sizes gives $8+8\cdot2=24$. Dividing by the group order confirms a single orbit.
 :::
 
 ## Exercises {#exercises}

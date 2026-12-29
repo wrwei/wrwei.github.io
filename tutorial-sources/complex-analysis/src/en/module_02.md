@@ -87,7 +87,7 @@ The inputs approach one another but the last column approaches $2\pi$. Moving th
 
 ## Exercises {#exercises}
 
-:::: exercise Real exponential output {#ex-2-1} ★
+:::: exercise When is an exponential equal to one? {#ex-2-1} ★
 Solve $e^{2z}=1$ for all complex $z$.
 ::: solution
 We need $2z=2\pi i k$ for some $k\in\mathbb Z$, so $z=\pi i k$. Each candidate gives an integer number of full turns.

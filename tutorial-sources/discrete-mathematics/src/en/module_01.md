@@ -78,7 +78,7 @@ same(1*10**2*5,500)
 :::
 ::::
 
-:::: exercise Opposite committees {#ex-1-2} ★★
+:::: exercise Complementary committees {#ex-1-2} ★★
 Give a bijection proving $\binom nk=\binom n{n-k}$.
 ::: solution nocheck
 Map each committee to the set of people it leaves out. Taking the complement twice recovers the original set, so the map is reversible.

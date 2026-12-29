@@ -30,7 +30,7 @@ Allow a potential $U(\mathbf r,t)$ and a remaining force $\mathbf F_{\mathrm{oth
 $$
 \frac{\dd}{\dd t}(K+U)=\frac{\partial U}{\partial t}+\mathbf F_{\mathrm{other}}\cdot\mathbf v .
 $$
-With a time-independent potential and no other power input, $E=K+U$ is constant. With linear drag $-b\mathbf v$ as the sole extra force it decreases at rate $b\norm{\mathbf v}^2$. The mechanical energy lost can appear in the surroundings as heat.
+With a time-independent potential and zero net power from all other forces, $E=K+U$ is constant. With linear drag $-b\mathbf v$ as the sole extra force it decreases at rate $b\norm{\mathbf v}^2$. The mechanical energy lost can appear in the surroundings as heat.
 
 ## Read the potential in one dimension {#turning}
 

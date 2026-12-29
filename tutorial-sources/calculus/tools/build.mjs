@@ -44,7 +44,7 @@ export const UI = {
     doneQ: '学完这个模块了吗？', doneBtn: '标记为已完成', doneYes: '已完成', doneUndo: '标记为未完成',
     progress: (d, n) => `已完成 ${d} / ${n} 个模块`, start: '从模块 1 开始', resume: '继续学习',
     helpLinks: '参考', parts: ['第一部分 · 函数、极限与连续', '第二部分 · 导数', '第三部分 · 积分', '第四部分 · 数列与级数', '第五部分 · 多元微积分'],
-    modules: '个模块', tagline: '系列教程', checked: '所有结果均经 SymPy 检验',
+    modules: '个模块', tagline: '系列教程', checked: '计算已用 SymPy 检验',
   },
 }
 const REFS = ['formulas', 'mistakes', 'glossary']

@@ -225,7 +225,7 @@ same(diff(2**x,x),log(2)*2**x); same((2**x).subs(x,0),1); rounds(log(2),'0.693')
 
 在 $x=y=1$，$\ln(x+y)=\ln2$，而 $\ln x+\ln y=0$。
 
-加法法则为 $\ln(xy)=\ln x+\ln y$，其中 $x$ 和 $y$ 均为正数。这条法则适用于乘积的对数。[第 6.3 节](module_06_ZH.html#logarithms)
+对数的乘积法则为 $\ln(xy)=\ln x+\ln y$，其中 $x$ 和 $y$ 均为正数。这条法则适用于乘积的对数。[第 6.3 节](module_06_ZH.html#logarithms)
 
 ```check
 same(log(1+1),log(2)); same(log(1)+log(1),0); holds(log(2)>0)
@@ -271,7 +271,7 @@ same(3**2+4**2,25); same(solve(2*3*2+2*4*v,v),[-Rational(3,2)])
 same(2**2+diff(x**2,x).subs(x,2)*(3-2),8); same(3**2,9)
 ```
 
-### 在牛顿法中除以零斜率 {#dividing-by-a-zero-newton-slope}
+### 在斜率为零的点做牛顿迭代 {#dividing-by-a-zero-newton-slope}
 
 从 $x_0=0$ 开始进行 $f(x)=x^2-2$ 会需要将 $-2$ 除以 $f'(0)=0$。这一步是未定义的。
 
@@ -321,11 +321,11 @@ same(Abs(-1),Abs(1)); same([diff(Abs(Symbol('w',real=True)),Symbol('w',real=True
 same(diff(x**4,x,2),12*x**2); same(diff(x**4,x,2).subs(x,0),0); holds(12*Symbol('w',nonzero=True)**2>0)
 ```
 
-### 在寻找绝对极值时排除端点 {#leaving-endpoints-out-of-an-absolute-extrema-search}
+### 在寻找绝对极值时忽略端点 {#leaving-endpoints-out-of-an-absolute-extrema-search}
 
 在 $[0,3]$ 上，$x^2$ 在端点处的值为 $0$ 和 $9$，并且没有内部驻点。两个极值都出现在端点。
 
-对闭区间上的连续函数，比较两端点与所有内部临界点处的函数值。见[第 8.6 节](module_08_ZH.html#optimisation)。
+对闭区间上的连续函数，比较两端点与所有内部临界点处的函数值。见[第 8.1 节](module_08_ZH.html#closed-interval)。
 
 ```check
 same([0**2,3**2],[0,9]); same(solve(diff(x**2,x),x),[0])
@@ -387,7 +387,7 @@ antideriv(x**2,2*x,x); antideriv(x**2+3,2*x,x); same([(x**2).subs(x,0),(x**2+3).
 
 对于 $A(x)=\int_0^{x^2}t\,dt$，积分是 $x^4/2$。其在 $x=2$ 处的导数是 $16$，而仅将上限代入被积函数得到 $4$。
 
-当下限固定且被积函数连续时，计算被积函数在上限处的值并乘以上限的导数。[第 10.4 节](module_10_ZH.html#ftc1)
+当下限固定、上限可导且被积函数连续时，计算被积函数在上限处的值并乘以上限的导数。[第 10.4 节](module_10_ZH.html#ftc1)
 
 ```check
 A_m=integrate(t,(t,0,x**2)); same(A_m,x**4/2); same(diff(A_m,x).subs(x,2),16); same((x**2).subs(x,2),4)
@@ -525,7 +525,7 @@ same([diff(p,t)-p*(1-p) for p in (0,1)],[0,0])
 
 ### 仅将一个项乘以积分因子 {#multiplying-only-one-term-by-the-integrating-factor}
 
-对于 $y'+2y=3$，因子是 $e^{2t}$。如果右边保持 $3$，变换后的方程给出错误的解。例如，常数解 $y=3/2$ 给出变换后的导数 $3e^{2t}$。
+对于 $y'+2y=3$，因子是 $e^{2t}$。如果右边保持 $3$，变换后的方程给出错误的解。例如，常数解 $y=3/2$ 满足 $(e^{2t}y)^\prime=3e^{2t}$。
 
 将整个方程乘以积分因子，并在左边识别乘积导数。[第 13.7 节](module_13_ZH.html#linear)
 
@@ -549,7 +549,7 @@ same(factor(r**2-2*r+1),(r-1)**2); same([diff(F,t,2)-2*diff(F,t)+F for F in (exp
 
 $(-1)^n$ 的各项始终介于 $-1$ 和 $1$ 之间，但偶数项和奇数项给出不同的值。
 
-有界性与单调性共同保证收敛。否则，检查其各项的行为。[第 14.1 节](module_14_ZH.html#sequences)
+有界单调数列必收敛。若数列振荡，可尝试比较偶数项与奇数项两个子数列的极限。[第 14.2 节](module_14_ZH.html#mct)
 
 ```check
 same([(-1)**i for i in (2,3,4,5)],[1,-1,1,-1])
@@ -609,7 +609,7 @@ limit_is(x/(x+1),x,oo,1); limit_is((x/(x+1))**2,x,oo,1); holds(summation(1/n,(n,
 
 对于 $\sum_{n=1}^\infty x^n/n$，半径是 $1$。在 $x=1$ 处级数是调和级数。在 $x=-1$ 处它通过交错级数判别法收敛。
 
-用半径确定中心附近的开区间。单独测试每个有限端点。[第 15.1 节](module_15_ZH.html#power-series)
+当收敛半径为有限正数时，级数在相应的开区间内收敛。两个端点要分别检验。[第 15.1 节](module_15_ZH.html#power-series)
 
 ```check
 limit_is(x/(x+1),x,oo,1); holds(summation(1/n,(n,1,oo))==oo); same(summation((-1)**n/n,(n,1,oo)),-log(2))
@@ -679,7 +679,7 @@ same([diff(t**2,t).subs(t,0),diff(t,t)],[0,1])
 
 ### 使用反正切函数而不检查象限 {#using-arctangent-without-checking-the-quadrant}
 
-在 $(-1,1)$，$\arctan(y/x)=-\pi/4$。对于半径 $\sqrt2$，该角度给出 $(1,-1)$。正确的角度是 $3\pi/4$。
+在 $(-1,1)$，$\arctan(y/x)=-\pi/4$。对于半径 $\sqrt2$，该角度给出 $(1,-1)$。一个正确的角度是 $3\pi/4$。
 
 取正半径时，根据两个坐标确定极角，例如使用双参数反正切函数。[第 16.3 节](module_16_ZH.html#polar)
 
@@ -711,7 +711,7 @@ i_m,j_m,k_m=(Matrix(v_m) for v_m in ([1,0,0],[0,1,0],[0,0,1])); same(i_m.cross(j
 
 对于 $f(x,y)=x^2y/(x^4+y^2)$，通过原点的每条直线上的极限是 $0$。沿 $y=x^2$，值在原点附近为 $1/2$。
 
-两条趋于不同极限的路径可以反驳一个极限的存在。要证明一个极限，找到一个对于所有足够接近的点都成立的界。[第 17.2 节](module_17_ZH.html#paths)
+若沿两条路径趋近时极限不同，则极限不存在。要证明某个值是极限，可给出一个沿任何路径趋近时都趋于零的绝对误差上界。[第 17.2 节](module_17_ZH.html#paths)
 
 ```check
 F_m=x**2*y/(x**4+y**2); q_m=Symbol('q_m',real=True,nonzero=True); limit_is(F_m.subs(y,q_m*x),x,0,0); same(F_m.subs(y,0),0); same(F_m.subs(x,0),0); same(F_m.subs(y,x**2),Rational(1,2))
@@ -729,7 +729,7 @@ same(diff(x*y**2,x),y**2); same(diff(x*y**2,y),2*x*y); same([diff(x*y**2,v_m).su
 
 ### 把微分当作实际的改变量 {#equating-the-differential-with-the-actual-change}
 
-在 $(1,1)$ 处对于 $z=x^2+y^2$，让 $x$ 增加 $1$ 时，得到微分 $dz=2$，实际变化为 $\Delta z=3$。
+在 $(1,1)$ 处对于 $z=x^2+y^2$，保持 $y$ 不变，让 $x$ 增加 $1$ 时，得到微分 $dz=2$，实际变化为 $\Delta z=3$。
 
 对于可微函数，使用微分作为小变化的线性近似。[第 17.4 节](module_17_ZH.html#tangent-planes)
 
@@ -749,7 +749,7 @@ v_m=Matrix([3,4]); g_m=Matrix([1,0]); same([v_m.norm(),g_m.dot(v_m/v_m.norm()),g
 
 ### 只用一个二阶偏导数判定极值 {#classifying-by-one-second-partial-alone}
 
-在原点对于 $x^2-y^2$，$f_{xx}=2$，但海森行列式是 $-4$。沿坐标轴在原点附近函数取相反符号。
+对于 $f(x,y)=x^2-y^2$，在原点处，$f_{xx}=2$，但海森行列式是 $-4$。沿坐标轴在原点附近函数取相反符号。
 
 在具有连续二阶偏导数的驻点，负的行列式给出鞍点，无论 $f_{xx}$ 的符号如何。[第 18.2 节](module_18_ZH.html#second-derivative-test)
 
@@ -759,9 +759,9 @@ F_m=x**2-y**2; same(hessian(F_m,(x,y)).det(),-4); same(diff(F_m,x,2),2); same([F
 
 ### 以为海森行列式为零也能判定极值 {#taking-a-zero-hessian-determinant-as-a-classification}
 
-$x^4+y^2$ 和 $x^4-y^2$ 在原点处的行列式都是 $0$。第一个在那里有一个极小值，第二个在任意接近的点上都有正负两种符号。
+$x^4+y^2$ 和 $x^4-y^2$ 在原点处的行列式都是 $0$。第一个在那里有一个极小值，第二个在原点的任意邻域内既取正值又取负值。
 
-行列式为零时，此判别法不能给出结论。检查邻近点的函数值或使用其他论证。[第 18.2 节](module_18_ZH.html#second-derivative-test)
+行列式为零时，此判别法不能给出结论。比较整个邻域内的函数值，或找出能够证明该点是鞍点的路径。[第 18.2 节](module_18_ZH.html#second-derivative-test)
 
 ```check
 F_m,G_m=x**4+y**2,x**4-y**2; same([hessian(X,(x,y)).det().subs({x:0,y:0}) for X in (F_m,G_m)],[0,0]); p_m=Symbol('p_m',positive=True); holds(F_m.subs({x:p_m,y:p_m})>0); holds(G_m.subs({x:p_m,y:0})>0); holds(G_m.subs({x:0,y:p_m})<0)
@@ -893,7 +893,7 @@ F_m=Matrix([1,0]); same([integrate(F_m.dot(Matrix([X,0]).diff(t)),(t,0,1)) for X
 
 场 $\langle-y,x\rangle/(x^2+y^2)$ 在原点以外满足 $P_y=Q_x$。它在单位圆上的逆时针环量是 $2\pi$，因此在穿孔平面上没有势函数。
 
-用偏导数判别平面保守场时，要检查一阶偏导数是否连续、定义域是否单连通。当定义域有空洞时，测试路径独立性或直接构造势函数。[第 20.3 节](module_20_ZH.html#test)
+用偏导数判别平面保守场时，要检查一阶偏导数是否连续、定义域是否为单连通开区域。当定义域有空洞时，测试路径独立性或直接构造势函数。[第 20.3 节](module_20_ZH.html#test)
 
 ```check
 P_m,Q_m=-y/(x*x+y*y),x/(x*x+y*y); same(diff(P_m,y),diff(Q_m,x)); circ_m=Matrix([P_m,Q_m]).subs({x:cos(t),y:sin(t)},simultaneous=True).dot(Matrix([cos(t),sin(t)]).diff(t)); same(integrate(simplify(circ_m),(t,0,2*pi)),2*pi)

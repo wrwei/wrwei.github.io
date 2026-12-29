@@ -120,7 +120,7 @@ for pick in (0, 1):
 :::: exercise 复合转换 {#ex-3-3} ★★★
 设 $\eta:F\Rightarrow G$、$\theta:G\Rightarrow H$。证明分量 $\theta_A\circ\eta_A$ 满足自然性。恒等变换的分量是什么？
 ::: solution nocheck
-对 $f:A\to B$，省略复合符号可得 $H(f)\theta_A\eta_A=\theta_BG(f)\eta_A=\theta_B\eta_BF(f)$。$F$ 的恒等变换的分量为 $1_{F(A)}$。以从小范畴到 $\mathcal D$ 的函子为对象、以自然变换为态射，利用这些运算就得到一个范畴。
+对 $f:A\to B$，省略复合符号可得 $H(f)\theta_A\eta_A=\theta_BG(f)\eta_A=\theta_B\eta_BF(f)$。$F$ 的恒等变换的分量为 $1_{F(A)}$。设 $\mathcal C$ 是小范畴。以函子 $\mathcal C\to\mathcal D$ 为对象、以自然变换为态射，利用这些运算就得到一个范畴。各条范畴公理都可在 $\mathcal D$ 中逐个分量验证。
 :::
 ::::
 

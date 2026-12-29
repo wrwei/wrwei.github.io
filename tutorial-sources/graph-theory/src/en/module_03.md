@@ -89,7 +89,7 @@ same([2**(10-5+1),2**(5-1)],[64,16])
 :::
 ::::
 
-:::: exercise An edge in both descriptions {#ex-3-2} ★★
+:::: exercise An edge set in both spaces {#ex-3-2} ★★
 Find a nonempty set that is both even and a cut in the square with diagonal $AC$. Give the vertex set defining the cut.
 ::: solution nocheck
 Take $S=\{A,C\}$. The diagonal is internal. All four outer edges cross to $\{B,D\}$ and together form a cycle. Their indicator is a nonzero vector in both spaces.

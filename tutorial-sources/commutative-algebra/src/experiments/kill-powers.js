@@ -21,7 +21,7 @@ experiment('kill-powers',{
     }
     art+=label(w/2,136,t('Green = kernel','绿色代表核'),'middle',teal)
     const summary=k<0?t('The orbit repeats without hitting zero. The chosen residue survives.',
-      '轨道在到达零之前开始重复，所选剩余类仍非零。'):
+      '轨道进入循环，永远不会到达零，所选剩余类仍非零。'):
       count===12?t('All residues become zero. Inverting a nilpotent forces the zero ring.',
         '所有元素都变为零。使幂零元可逆就得到零环。'):
         t('A power kills the residue. After localisation that power is a unit, so the residue vanishes.',

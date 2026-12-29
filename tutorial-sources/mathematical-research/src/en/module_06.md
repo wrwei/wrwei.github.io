@@ -143,7 +143,7 @@ same(4+3,7)
 > The two bounds coincide and the tree is a path.
 
 ? What proves there are no gaps in the interval?
-- [x] The construction works for every integer surplus up to capacity.
+- [x] The construction works for every nonnegative integer surplus up to capacity.
 - [ ] The two endpoint examples alone.
 - [ ] The reported enumeration through seven vertices.
 > The remaining demand reaches zero for every permitted input.

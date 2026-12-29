@@ -118,7 +118,7 @@ The failed test implies $A>B$, so the slip speed $(A-B)gt$ is indeed positive fo
 ## Exercises {#exercises}
 
 :::: exercise A thin rod {#ex-6-1} ★
-Find the inertia of a uniform thin rod of length $\ell$ and mass $M$ about perpendicular axes through the centre and one end.
+A uniform thin rod has length $\ell$ and mass $M$. Find its moments of inertia about two axes perpendicular to the rod, one through its centre and the other through one end.
 ::: solution
 Integrate $(M/\ell)x^2$ from $-\ell/2$ to $\ell/2$ to get $I_C=M\ell^2/12$. Adding $M(\ell/2)^2$ gives $I_{\rm end}=M\ell^2/3$.
 ```check

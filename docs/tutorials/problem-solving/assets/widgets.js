@@ -350,7 +350,7 @@ experiment('untangle',{
     const greedy=8<Math.min(top+base,Math.hypot(x,base),Math.hypot(8-x,top))
     const summary=greedy?t('AC is the unique shortest red–blue segment. Taking it forces BD, so the greedy choice costs more.',
       'AC 是唯一最短的红蓝连线。选它就必须选 BD，因此贪心选择花费更大。'):
-      t('AD and BC together are shorter than AC and BD. Each cuts across a right triangle.',
+      t('AD and BC together are shorter than AC and BD. Each is a hypotenuse, shorter than the sum of the two legs.',
         'AD 与 BC 的总长小于 AC 与 BD 的总长。两条新线段各是一条斜边，都比对应的两条直角边之和短。')
     return {art,height:y+base*scale+27,
       alt:t('A and C are eight units apart. BD crosses AC at distance ','A、C 相距八个单位。BD 与 AC 的交点距 A 为 ')+x+t(' from A.','。'),

@@ -3,7 +3,7 @@ title: The nonnegative integral and monotone convergence
 part: 2
 minutes: 90
 needs: Modules 2–4
-lead: Multiply each height by the size of its level set, then pass from finitely many heights to a measurable function.
+lead: Multiply each height by the size of its level set, then pass from finitely many heights to a general nonnegative measurable function.
 goals:
   - Define the Lebesgue integral of a nonnegative measurable function
   - Prove monotone convergence and Fatou’s lemma

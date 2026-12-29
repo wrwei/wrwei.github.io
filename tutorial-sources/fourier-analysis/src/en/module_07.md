@@ -80,7 +80,7 @@ If a trigonometric polynomial $p$ is sampled at $2\pi j/N$, substitute its finit
 $$
 X_r/N=\sum_{k\equiv r\pmod N}c_k(p).
 $$
-Thus $N\ge2K+1$ suffices for unique recovery of every polynomial of degree at most $K$. Its allowed indices $-K,\ldots,K$ have distinct residues. If $N=2K$, then $K$ and $-K$ collide.
+Thus $N\ge2K+1$ suffices for unique recovery of every trigonometric polynomial of degree at most $K$. Its allowed indices $-K,\ldots,K$ have distinct residues. If $N=2K$, then $K$ and $-K$ collide.
 
 For a different effect take $x_j=e^{2\pi i\alpha j/N}$ with noninteger $\alpha$. The record contains a noninteger number of turns over $N$ sample spacings. Then
 $$

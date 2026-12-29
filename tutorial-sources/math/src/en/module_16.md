@@ -2,7 +2,7 @@
 
 A training objective changes when a parameter changes. A derivative describes that change to first order at a specified point; it is neither a finite difference at one chosen step nor a guarantee about a large parameter move. This module connects the difference-quotient definition to local linear approximation, derives differentiation rules, and states the hypotheses behind stationary-point and Taylor arguments. Its final section checks when numerical derivative evidence is misleading.
 
-**Retrieval check:** state the limit and continuity definitions from [Module 15](module_15_EN.html#s3), explain the extreme value theorem, and derive a geometric tail. Recall function composition, absolute-value inequalities and radians from Module 01. The three labs use only standard-library Python.
+**Retrieval check:** state the limit and continuity definitions from [Module 15](module_15_EN.html#s3), explain the extreme value theorem, and derive a geometric tail. Recall function composition and absolute-value inequalities. Review radians in [Module 00](module_00_EN.html#s5) if necessary. The three labs use only standard-library Python.
 
 ## Difference quotients, local linearity and sensitivity {#s1}
 

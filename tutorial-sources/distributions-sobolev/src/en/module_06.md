@@ -10,7 +10,7 @@ goals:
   - Find the exact dual norm of a point source on an interval
 ---
 
-## Which forces can do finite work? {#dual}
+## When does the displacement norm bound the work done? {#dual}
 
 Write $V=H_0^1(0,1)$ with inner product $(u,v)_V=\int_0^1u'v'$ and norm $\norm v_V=\norm{v'}_2$. Completeness follows from Module 5. The continuous dual of $H_0^1(\Omega)$ is denoted $H^{-1}(\Omega)$. Its set of elements is unchanged under an equivalent norm on the original space, but exact dual norm values depend on the choice. Here
 $$

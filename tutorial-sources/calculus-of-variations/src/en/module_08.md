@@ -38,7 +38,7 @@ The minimum $\lambda_h$ of their quotient exists on the compact ellipsoid $q^\ma
 
 ## Why refinement improves the bound {#convergence}
 
-Because the quotient is integrated exactly on a subspace, $\lambda_h\ge\lambda_1$, where $\lambda_1$ is the continuous minimum. Bisecting each element gives $V_h\subset V_{h/2}$, hence
+Because we integrate both numerator and denominator exactly and minimise over a subspace, $\lambda_h\ge\lambda_1$, where $\lambda_1$ is the continuous minimum. Bisecting each element gives $V_h\subset V_{h/2}$, hence
 $$
 \lambda_1\le\lambda_{h/2}\le\lambda_h .
 $$

@@ -25,7 +25,7 @@ The missing points $[X:Y:0]$ form a projective line. They record directions in t
 
 ## Which equations survive a change of scale? {#homogeneous}
 
-A polynomial $F$ homogeneous of degree $d$ has $F(\lambda X)=\lambda^d F(X)$. Its zero condition therefore makes sense on projective points. Although the value can change with the representative, its vanishing is independent of the choice. An expression like $X-1=0$ would accept $[1:1]$ using one representative and reject it using $(2,2)$.
+A polynomial $F$ homogeneous of degree $d$ has $F(\lambda X)=\lambda^d F(X)$. Its zero condition therefore makes sense on projective points. Although the value can change with the representative, its vanishing is independent of the choice. An expression like $X-1=0$ would accept $[1:1]$ using $(1,1)$ and reject it using $(2,2)$.
 
 A **projective algebraic set** $V_+(S)$ is the common zero set of homogeneous polynomials $S$. Their individual degrees may differ. These sets define the projective Zariski topology. Intersections combine all equations, and the union of two zero sets is cut out by all products of one equation from each family, as in [affine space](module_01_EN.html#topology). The constant one and zero give the empty and whole sets. A nonempty irreducible closed set is a **projective variety**.
 

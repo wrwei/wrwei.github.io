@@ -63,7 +63,7 @@ The boundary matters exactly at multiples of 5. For such a value, decreasing the
 
 ## Exercises {#exercises}
 
-:::: exercise Before midnight {#ex-6-1} ★
+:::: exercise A negative dividend {#ex-6-1} ★
 Find and verify the quotient and remainder for $a=-31,d=7$.
 ::: solution
 $-31=7(-5)+4$, with $0\le4<7$. The uniqueness proof shows no other pair qualifies.
@@ -82,7 +82,7 @@ The first equation has solutions $2,-2$, so existence holds and uniqueness fails
 ::::
 
 :::: exercise Shift the labels {#ex-6-3} ★★★
-For $d>0$ an integer and any integer $h$, show there is exactly one representation $a=dq+r$ with $h\le r<h+d$.
+For integers $a$, $d>0$ and $h$, prove that there is a unique pair of integers $q,r$ satisfying $a=dq+r$ and $h\le r<h+d$.
 ::: solution nocheck
 Divide $a-h$ by $d$ to get $a-h=dq+s$ with $0\le s<d$. Set $r=s+h$. Any competing representation yields another representation of $a-h$ by subtracting $h$, so the original uniqueness result applies.
 :::

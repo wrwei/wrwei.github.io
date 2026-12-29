@@ -485,7 +485,7 @@ same(solve_univariate_inequality(Abs(1 - 20*hpos) < 1, hpos, relational=False), 
 :::
 
 ::: widget name=slope-field
-Choose an equation, then click the plot, or use the $t_0$ and $y_0$ sliders, to choose a starting point. The blue curve is the solution through it, computed accurately with RK4; the orange dots are Euler's method with step $h$, up to the end time $T$ (dashed line), and the readout compares the two at $T$. With $y' = t - y$ from $(0, 1)$ and $h = 0.5$ you see Example 13.6. Move the $h$ slider one notch at a time: each notch halves $h$, the error roughly halves too, and the error divided by $h$ settles down. Start on the line $y = t - 1$: why is Euler's method exact there? Then try $y' = y$ from $(0, 1)$, which gives the table above, the logistic equation $y' = y(1 - y)$ from several heights, and $y' = t - y^2$ from points below the $t$-axis.
+Choose an equation, then click the plot, or use the $t_0$ and $y_0$ sliders, to choose a starting point. The blue curve is an approximation to the solution through it, computed with small RK4 steps; the orange dots are Euler's method with step $h$, up to the end time $T$ (dashed line), and the readout compares the two at $T$. With $y' = t - y$ from $(0, 1)$ and $h = 0.5$ you see Example 13.6. Move the $h$ slider to the left one notch at a time. In this example, each notch halves $h$, the error roughly halves too, and the error divided by $h$ settles down. Start on the line $y = t - 1$: why is Euler's method exact there? Then try $y' = y$ from $(0, 1)$, which gives the table above, the logistic equation $y' = y(1 - y)$ from several heights, and $y' = t - y^2$ from points below the $t$-axis.
 :::
 
 ## Separable equations {#separable}

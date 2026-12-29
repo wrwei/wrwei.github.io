@@ -92,7 +92,7 @@ difference 0.050, 95% interval [0.010, 0.095]
 :::: exercise A larger benchmark {#ex-18-1} ★
 Assuming a population accuracy of 70%, compute the standard error over 14,042 independent questions, and the half-width of the 95% interval in points.
 ::: solution
-$\sqrt{0.7\times0.3/14042}\approx0.0039$, so the interval is about $\pm0.76$ points.
+$\sqrt{0.7\times0.3/14042}\approx0.0039$, so the approximate 95% confidence interval has a half-width of $0.76$ percentage points.
 ```check
 se = sqrt(Rational(7,10)*Rational(3,10)/14042)
 rounds(se, "0.0039")

@@ -82,7 +82,7 @@ assert concentration(n-1) > 0.8 >= concentration(n)
 62 0.81236
 63 0.79343
 ```
-The four evaluations give candidates. Monotonicity rules out a worse interior point. The failing 62-minute case also proves minimality among fixed whole-minute policies.
+The four evaluations give candidates. Monotonicity rules out a worse interior point. The failure at 62 minutes also proves that 63 minutes is the shortest guaranteed fixed duration in whole minutes.
 :::
 
 ## Local sensitivity has a different job {#local}

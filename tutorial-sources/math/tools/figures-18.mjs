@@ -6,7 +6,7 @@ const ROOT=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 for(const lang of ['en','zh']){
  const zh=lang==='zh',directory=path.join(ROOT,'src/figures',lang);fs.mkdirSync(directory,{recursive:true});
  const write=(n,title,description,body,height=350)=>fs.writeFileSync(path.join(directory,`fig-18-${n}.svg`),svg(title,description,body,height));
- let body=text(380,30,zh?'沿坐标轴求偏导，可能看不到对角线上的不同表现':'Partial derivatives can miss discontinuity along a diagonal',24,'middle')+box(35,65,325,215)+box(400,65,325,215);
+ let body=text(380,30,zh?'沿坐标轴求偏导，可能看不到沿对角线的不连续性':'Partial derivatives can miss discontinuity along a diagonal',24,'middle')+box(35,65,325,215)+box(400,65,325,215);
  body+=text(195,100,zh?'坐标轴 x=0 或 y=0':'Axes x=0 or y=0',21,'middle')+text(195,150,'f=0',27,'middle')+text(195,220,'∂ₓf(0)=∂ᵧf(0)=0',22,'middle')+text(562,100,zh?'对角 x=y=t≠0':'Diagonal x=y=t≠0',21,'middle')+text(562,150,'f=1/2',27,'middle')+text(562,220,zh?'不连续，更非全可导':'Not continuous or differentiable',20,'middle')+text(380,325,'f(x,y)=xy/(x²+y²); f(0,0)=0',21,'middle');
  write(1,zh?'偏导与全可导反例':'Partial derivatives without continuity',zh?'函数沿两条坐标轴都取零，在原点的两个偏导数都为零。沿对角线趋近原点时，函数值却始终为 1/2，所以函数在原点不连续。':'Both axis restrictions vanish and partials at the origin are zero, while diagonal values remain one-half, proving discontinuity there.',body);
  body=text(380,30,zh?'同一局部线性映射的前向与反向传播':'Two propagation directions through one local linear map',24,'middle')+box(45,70,260,85)+box(455,70,260,85);

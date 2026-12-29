@@ -82,7 +82,7 @@ Convex chord inequalities, supporting tangents and a uniform strong-convexity ma
 :::
 
 ::: check
-Is every convex function smooth? Is a positive Hessian at one point a global convexity proof? What extra condition makes the squared loss $\|Xw-y\|^2$ strictly convex in $w$?
+Is every convex function smooth? Is a positive-definite Hessian at one point a global convexity proof? What extra condition makes the squared loss $\|Xw-y\|^2$ strictly convex in $w$?
 :::
 ::: answer
 Absolute value is a nonsmooth convex counterexample. The $C^2$ criterion requires a positive semidefinite Hessian throughout the open convex domain. For squared loss, the Hessian $2X^\top X$ is positive definite if $X$ has full column rank. Otherwise a nonzero vector in its kernel gives a flat line, ruling out strict convexity.

@@ -93,7 +93,7 @@ The finite initial segments $\{0,\ldots,n\}$ form a chain. An upper bound must c
 ::::
 
 :::: exercise A direct construction for a listed graph {#ex-5-3} ★★★
-Suppose the vertices of a graph without loops are listed as $v_0,v_1,\ldots$. Construct a maximal independent set without appealing to Zorn’s lemma.
+Suppose the vertices of an undirected graph without loops are listed as $v_0,v_1,\ldots$. Construct a maximal independent set without appealing to Zorn’s lemma.
 ::: solution nocheck
 Start empty. At stage $n$ include $v_n$ exactly when it has no selected neighbour. Take the union of all stages. Any two selected vertices occur together at some finite stage, so cannot be adjacent. Every omitted vertex was rejected at its visit because of an earlier selected neighbour, which remains in the union. Hence none can be added.
 :::

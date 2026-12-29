@@ -3,7 +3,7 @@ title: 公式表
 lead: 从极限到向量微积分，集中查阅本系列的公式、适用条件和讲解这些公式的模块。
 ---
 
-与各模块的例题一样，本页的每个公式都用计算机代数系统 SymPy 检验。
+本页和各模块例题中的计算用计算机代数系统 SymPy 做了检验。
 角度以弧度为单位，$\ln$ 表示自然对数，$C$ 是任意
 常数。公式旁列出的条件是公式的一部分，条件不成立时公式可能失效。
 
@@ -231,7 +231,7 @@ limit_is(x**pp/(1 + qq)**x, x, oo, 0); limit_is((1 + qq)**n/factorial(n), n, oo,
 
 对于有限差分，约定误差为精确值减去估计值，此处具体为
 $f'(a)$ 减去差分。当 $h > 0$ 很小时，两个误差估计在 $f''$ （前向）或
-$f'''$ （中心）在 $a$ 附近连续时成立。在浮点运算中，舍入误差的大小约为
+$f'''$ （中心）在 $a$ 附近连续时成立。在浮点运算中，舍入误差的量级可能达到
 $\varepsilon/h$，对于数量级为 1 的函数值，其中 $\varepsilon$ 是浮点舍入的量级。
 在双精度下，步长约为 $10^{-8}$ （前向）和 $10^{-5}$ （中心）在该
 量级下通常效果不错。选择取决于函数值和导数。
@@ -254,7 +254,8 @@ for F_ in (sin(x), exp(2*x), log(1 + x**2)):                   # the leading ter
 
 ### 规则 {#derivative-rules}
 
-对于和、积、商的规则，$f$ 和 $g$ 在 $x$ 处可导。
+常数倍法则和对数求导法则要求 $f$ 在 $x$ 处可导。
+和、差、积、商的求导法则要求 $f$ 和 $g$ 都在该点可导。
 对于链式法则，$g$ 在 $x$ 处可导，$f$ 在 $g(x)$ 处可导。字母 $c$ 是常数。
 
 | 规则 | 公式 | 模块 |
@@ -350,7 +351,7 @@ same(diff(sin(pi*x/180), x), pi/180*cos(pi*x/180))           # sin of x degrees
 
 **反三角函数** （[模块 6](module_06_ZH.html)）：
 
-| ${f(x)}$ | ${f'(x)}$ | 适用条件 | 反函数的值域 |
+| ${f(x)}$ | ${f'(x)}$ | 导数公式适用条件 | $f$ 的值域 |
 |---|---|---|---|
 | ${\arcsin x}$ | ${\dfrac{1}{\sqrt{1 - x^2}}}$ | ${-1 < x < 1}$ | ${[-\pi/2, \pi/2]}$ |
 | ${\arccos x}$ | ${-\dfrac{1}{\sqrt{1 - x^2}}}$ | ${-1 < x < 1}$ | ${[0, \pi]}$ |
@@ -627,7 +628,7 @@ $$S_n = \frac{\Delta x}{3}\big[f(x_0) + 4f(x_1) + 2f(x_2) + 4f(x_3) + \cdots + 2
 | 梯形法则 ${T_n}$ | ${\abs{E_T} \le \dfrac{K(b - a)^3}{12n^2},}$，其中在 ${[a, b]}$ 上有 ${\abs{f''(x)} \le K}$ | 次数为 ${\le 1}$ 的多项式 |
 | 辛普森法则 ${S_n}$ | ${\abs{E_S} \le \dfrac{K(b - a)^5}{180n^4},}$，其中在 ${[a, b]}$ 上有 ${\abs{f^{(4)}(x)} \le K}$ | 次数为 ${\le 3}$ 的多项式 |
 
-这些界限无法改进：对于 $f(x) = x^2$，中点法和梯形法则的误差在绝对值上达到其界限。
+这些界限无法改进：取满足条件的最小常数 $K$ 时，对于 $f(x) = x^2$，中点法和梯形法则的误差在绝对值上达到其界限。
 辛普森法则用于 $f(x)=x^4$ 时，误差的绝对值也达到相应上界。
 
 ```check
@@ -722,7 +723,7 @@ same(integrate(1/sqrt(x), (x, 1, oo)), oo)
 | 弧长 | ${L = \displaystyle\int_a^b \sqrt{1 + f'(x)^2}\,dx}$ | 一条曲线 ${y = f(x)}$，其上 ${f'}$ 在 ${[a, b]}$ 上连续 |
 | 参数形式的弧长 | ${L = \displaystyle\int_\alpha^\beta \sqrt{x'(t)^2 + y'(t)^2}\,dt}$ | ${\alpha \le t \le \beta,}$ 取遍指定区间时曲线 ${\big(x(t), y(t)\big)}$ 恰好描绘一次，且 ${x',}$、${y'}$ 连续 |
 | 平均值 | ${f_{\text{avg}} = \dfrac{1}{b - a}\displaystyle\int_a^b f(x)\,dx}$ | ${f}$ 在 ${[a,b]}$ 上可积，且满足 ${a<b}$ |
-| 功 | ${W = \displaystyle\int_a^b F(x)\,dx}$ | ${F(x)}$ 是沿直线的力的有符号分量。缓慢拉伸理想弹簧所需的力是 ${kx}$，方向与弹簧本身的力相反。对于抽水情况，将每一层的重量乘以其被提升的距离进行积分 |
+| 功 | ${W = \displaystyle\int_a^b F(x)\,dx}$ | ${F(x)}$ 是力沿直线方向的有符号分量，且随位置连续变化。缓慢拉伸理想弹簧所需的力是 ${kx}$，方向与弹簧本身的力相反。对于抽水情况，将每一层的重量乘以其被提升的距离进行积分 |
 | 细杆的质心 | ${\bar{x} = \dfrac{\int_a^b x\,\rho(x)\,dx}{\int_a^b \rho(x)\,dx}}$ | 一根位于 ${[a,b]}$ 上的杆，具有可积的非负密度 ${\rho(x)}$ 且总质量为正 |
 | 薄板的形心 | ${\bar{x} = \dfrac{1}{A}\displaystyle\int_a^b x\big(f(x) - g(x)\big)\,dx}$ | 一个均匀板 ${g(x) \le y \le f(x),}$ ${a \le x \le b,}$，面积为正数 ${A}$ |
 |  | ${\bar{y} = \dfrac{1}{A}\displaystyle\int_a^b \tfrac12\big(f(x)^2 - g(x)^2\big)\,dx}$ | 同一平板 |
@@ -942,13 +943,13 @@ limit_is(n/(2*n + 1), n, oo, Rational(1, 2)); same(Rational(1, 2) - nn/(2*nn + 1
 
 ### 泰勒公式 {#taylor}
 
-若 $f$ 在含 $a$ 和 $x$ 的开区间内具有 $n + 1$ 阶导数
+若 $n$ 是非负整数，$x\ne a$，且 $f$ 在包含 $a$ 和 $x$ 的开区间内具有 $n+1$ 阶导数
 （见[模块 15](module_15_ZH.html)），则
 $$f(x) = \sum_{k=0}^{n} \frac{f^{(k)}(a)}{k!}(x - a)^k + R_n(x), \qquad R_n(x) = \frac{f^{(n+1)}(c)}{(n + 1)!}(x - a)^{n+1}$$
-其中 $c$ 介于 $a$ 与 $x$ 之间（拉格朗日型余项）。求和部分为泰勒
+其中 $c$ 严格介于 $a$ 与 $x$ 之间（拉格朗日型余项）。当 $x=a$ 时余项为零。求和部分为泰勒
 多项式 $T_n(x)$，其次数不超过 $n$，展开中心为 $a$。当 $a=0$ 时称为麦克劳林多项式。
 
-**泰勒不等式。** 若对 $a$ 与 $x$ 之间每个 $t$ 都有 $\abs{f^{(n+1)}(t)} \le M$，则
+**泰勒不等式。** 在相同的可导性假设下，若对 $a$ 与 $x$ 之间每个 $t$ 都有 $\abs{f^{(n+1)}(t)} \le M$，则
 $$\abs{R_n(x)} \le \frac{M}{(n + 1)!}\,\abs{x - a}^{n+1}.$$
 **泰勒级数。** 若 $f$ 在 $a$ 附近各阶可导，系数满足 $c_k = f^{(k)}(a)/k!$ 的级数 $\sum_{k=0}^{\infty} c_k(x - a)^k$
 等于 $f(x)$ 的充要条件是当 $n \to \infty$ 时有 $R_n(x) \to 0$。
@@ -1147,7 +1148,7 @@ same_set(solve(nP.dot(Matrix([x - 1, y - 2, z - 3])), z), [3 + diff(zg, x).subs(
 
 ### 优化 {#optimisation}
 
-这些内容见[模块 18](module_18_ZH.html)。函数 $f(x, y)$ 的**临界点**是指满足下列条件的点：
+这些内容见[模块 18](module_18_ZH.html)。函数 $f(x, y)$ 的**临界点**是指定义域内满足下列条件的点：
 $\nabla f = \vb{0}$，或有一个偏导数不存在。定义域内部的
 局部极大值和极小值只能出现在临界点。设 $(a,b)$ 是一个内部临界点，两个一阶偏导数都为零，二阶偏导数
 在其邻域内连续。记
@@ -1214,7 +1215,7 @@ same(solve(diff(2*s**2 + (1 - 2*s)**2, s), s), [Rational(1, 3)])   # along the l
   $$\iint_R f(x, y)\,dA = \iint_S f\big(g(u, v), h(u, v)\big)\,\abs{\frac{\partial(x, y)}{\partial(u, v)}}\,du\,dv, \qquad \frac{\partial(x, y)}{\partial(u, v)} = \det\begin{pmatrix} x_u & x_v\\ y_u & y_v\end{pmatrix}.$$
 - **质量与质心。** 设有界薄板 $D$ 的密度 $\rho(x,y)\ge0$ 连续，总质量 $m$ 为正：
   $$m = \iint_D \rho\,dA, \qquad \bar{x} = \frac{1}{m}\iint_D x\rho\,dA, \qquad \bar{y} = \frac{1}{m}\iint_D y\rho\,dA.$$
-- **高斯积分** 在半径为 $R$ 的圆盘上，二重积分 $e^{-(x^2+y^2)}$ 为
+- **高斯积分** 在以原点为圆心、半径为 $R$ 的圆盘上，$e^{-(x^2+y^2)}$ 的二重积分为
   $\pi(1-e^{-R^2})$，这是用极坐标计算得到的。当 $R\to\infty$ 时，比较圆盘和正方形，可得
   $\int_{-\infty}^{\infty}e^{-x^2}\,dx=\sqrt{\pi}$ （[模块 19](module_19_ZH.html#gaussian)）。
 
@@ -1263,8 +1264,8 @@ $C$ 是参数 $a\le t\le b$ 下由 $\vb{r}(t)$ 描绘的有向光滑路径。对
 | 曲面积分 | ${\displaystyle\iint_S f\,dS = \iint_D f\big(\vb{r}(u, v)\big)\,\norm{\vb{r}_u\times\vb{r}_v}\,du\,dv}$ | ${f}$ 在 ${S}$ 上连续，具有一个光滑参数化，覆盖 ${S}$ 一次，除了可能的边界重复 |
 | 通量 | ${\displaystyle\iint_S \vb{F}\cdot d\vb{S} = \iint_D \vb{F}\big(\vb{r}(u, v)\big)\cdot(\vb{r}_u\times\vb{r}_v)\,du\,dv}$ | 相同的参数化，其中 ${\vb{F}}$ 连续且 ${\vb{r}_u\times\vb{r}_v}$ 指向 ${S}$ 所选的一侧 |
 
-单连通性使这个导数判别法成为充分条件。即使在有孔的区域上，
-只要存在势函数，向量场仍为保守场。作为该判别法无法推出势函数存在的例子，向量场 $\vb{F} = \dfrac{\langle -y, x\rangle}{x^2 + y^2}$
+单连通性使这个导数判别法成为充分条件。在有孔的区域上，
+它仍是必要条件，但单凭它不能断定势函数存在。例如，向量场 $\vb{F} = \dfrac{\langle -y, x\rangle}{x^2 + y^2}$
 在原点之外满足 $\partial P/\partial y = \partial Q/\partial x$，但它沿单位圆逆时针一周的
 曲线积分为 $2\pi$，故在挖去原点的平面上并非保守场。
 
@@ -1347,7 +1348,7 @@ same(flux_d, vol_d); same(vol_d, Rational(12, 5)*pi)
 | `sp.N(f, 10)` | `f` 在 10 位有效数字精度下的数值近似 | [1](module_01_ZH.html) |
 | `sp.lambdify(x, f)` | 将 `f` 转换为可调用的函数以进行数值评估 | [1](module_01_ZH.html) |
 | `sp.log(x)` | ${\ln x,}$ 与 `math.log(x)` 相同；`sp.log(x, 10)` 是 ${\log_{10} x}$ | [1](module_01_ZH.html) |
-| `sp.limit(f, x, a, '+-')` | 当 ${x \to a;}$ 时的极限。省略 `'+-'` 时，SymPy 默认取右极限（`'+'`）；`'-'` 表示取左极限 | [2](module_02_ZH.html) |
+| `sp.limit(f, x, a, '+-')` | 对有限的 ${a}$，求 ${x \to a}$ 时的双侧极限。省略 `'+-'` 时，SymPy 默认取右极限（`'+'`）；`'-'` 表示取左极限 | [2](module_02_ZH.html) |
 | `sp.oo` | ${\infty,}$ 如 `sp.limit(f, x, sp.oo)` 所示 | [2](module_02_ZH.html)，[3](module_03_ZH.html) |
 | `sp.diff(f, x)` | 导数；`sp.diff(f, x, 2)` 是二阶导数 | [4](module_04_ZH.html) |
 | `sp.solve(f, x)` | 尝试解方程 ${f=0}$，求出 `x`。解单个方程、求一个未知量时，返回解的列表 | [8](module_08_ZH.html) |

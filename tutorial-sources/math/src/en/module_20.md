@@ -201,7 +201,7 @@ For functions with restricted convex domains, a corresponding condition uses a p
 Strong duality concerns values. For example, minimising $e^x$ on $\mathbb R$ without constraints gives the same primal and dual value 0, yet no finite $x$ attains it. If both optima are attained and their finite values agree, $q\le L\le f$ must be an equality throughout at the optimal pair. This gives complementarity and global minimisation of the Lagrangian. At an interior point of the common domain, differentiability then gives stationarity. None of this requires the multipliers to be unique.
 
 ::: worked title="Slater’s condition for the simplex projection"
-For the three-coordinate simplex, $\bar x=(1/3,1/3,1/3)$ satisfies the affine sum equality and all strict inequalities $-x_i<0$. The squared-distance objective and inequalities are convex and finite on $\mathbb R^3$. Compactness supplies primal attainment, Slater supplies zero optimal gap and dual attainment, and strict convexity supplies a unique primal minimiser. None of these statements forces every active multiplier to be strictly positive or ensures every numerical iterate is already feasible.
+For the three-coordinate simplex, $\bar x=(1/3,1/3,1/3)$ satisfies the affine sum equality and all strict inequalities $-\bar x_i<0$. The squared-distance objective and inequalities are convex and finite on $\mathbb R^3$. Compactness supplies primal attainment, Slater supplies zero optimal gap and dual attainment, and strict convexity supplies a unique primal minimiser. None of these statements forces every active multiplier to be strictly positive or ensures every numerical iterate is already feasible.
 :::
 
 Slater's condition is sufficient. To see that it can fail while strong duality holds, minimise $x^2$ subject to $x=0$ and $x\le0$. The equality prevents strict feasibility, yet the feasible point zero and the zero multipliers both give value zero. The redundant inequality is enough to make the strict condition above fail.
@@ -418,7 +418,7 @@ Write $g=\nabla f(x)$ and $d=x^+-x$. Applying the projection inequality with $z=
 :::
 
 ::: exercise #e14 level=3 kind=extension minutes=20
-For the problem of minimising $(x-2)^2/2$ subject to $x=0$, compare the squared penalty $\rho x^2/2$ with the absolute penalty $\rho|x|$.
+For $\rho\ge0$, compare the squared penalty $\rho x^2/2$ and the absolute penalty $\rho|x|$ when minimising $(x-2)^2/2$ subject to $x=0$.
 :::
 ::: solution
 The squared penalty gives the stationarity equation $(x-2)+\rho x=0$. Its solution $x=2/(1+\rho)$ violates the constraint for every finite $\rho\ge0$. With the absolute penalty, the left and right derivatives at zero are $-2-\rho$ and $-2+\rho$. For $\rho\ge2$ these bracket zero, so convexity makes zero the minimiser. This example shows that a nonsmooth penalty can enforce exact feasibility at a finite weight.
@@ -439,7 +439,7 @@ The squared penalty gives the stationarity equation $(x-2)+\rho x=0$. Its soluti
 - [ ] Project each coordinate independently onto $[0,1]$ and stop
 > The threshold must make the positive coordinates sum to one; box clipping solves a different set.
 
-? At an active inequality, which signs are permitted for a KKT multiplier?
+? For an active constraint written as $g\le0$, which signs are permitted for its KKT multiplier?
 - [ ] Strictly positive
 - [ ] Negative for every lower bound written $g\le0$
 - [x] Nonnegative, possibly zero
@@ -475,11 +475,11 @@ The squared penalty gives the stationarity equation $(x-2)+\rho x=0$. Its soluti
 - [ ] Both the projected mapping and the raw gradient must be nonzero
 > Projection encodes the one-sided feasible geometry; ordinary zero-gradient stationarity is unsuitable at a boundary.
 
-? What does adding a finite squared penalty for an equality constraint guarantee?
+? What does adding a squared penalty with a finite positive weight for an equality constraint guarantee?
 - [ ] Exact feasibility for every positive weight
 - [ ] The original objective and problem stay identical
 - [x] A modified objective that can retain constraint violations
-> The scalar penalised minimiser $2/(1+\rho)$ remains nonzero for every finite $\rho\ge0$.
+> The scalar penalised minimiser $2/(1+\rho)$ remains nonzero for every finite $\rho>0$.
 ```
 
 <div class="free-response" data-free-response data-key="math-series:m20:q10">

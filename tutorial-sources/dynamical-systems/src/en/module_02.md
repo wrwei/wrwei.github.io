@@ -135,7 +135,7 @@ We know $x_n\downarrow0$. Set $y_n=1/x_n^2$. Then $y_{n+1}-y_n=(2-x_n^2)/(1-x_n^
 
 ```quiz
 ? What does multiplier $-0.8$ imply near an interior fixed point?
-- [x] Small errors alternate and shrink.
+- [x] Sufficiently small nonzero errors alternate in sign and shrink.
 - [ ] Every orbit diverges.
 - [ ] The point has least period two.
 > The sign reverses orientation while the magnitude gives local contraction.

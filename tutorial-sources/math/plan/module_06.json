@@ -20,13 +20,13 @@
     ]},
     {"minutes":150,"title":{"en":"Recursive cost derivations","zh":"递归成本推导"},"activities":[
       {"minutes":50,"anchor":"s5","kind":"read","text":{"en":"Read Section 6 and derive the cost of each level of the recursion tree.","zh":"阅读第 6 节，推导递归树每一层的成本。"}},
-      {"minutes":50,"anchor":"lab2","kind":"lab","text":{"en":"Run Lab 2 and compare the counts with the exact solutions.","zh":"运行递推计数并比较精确解。"}},
+      {"minutes":50,"anchor":"lab2","kind":"lab","text":{"en":"Run Lab 2 and compare the counts with the exact solutions.","zh":"运行实验 2，将计数结果与递推式的精确解比较。"}},
       {"minutes":39,"anchor":"e8","kind":"exercises","text":{"en":"Apply the cost models in Exercises 8–10.","zh":"完成应用练习 8–10。"}},
       {"minutes":11,"anchor":"reading","kind":"papers","text":{"en":"Read about expanding recurrences and check the base condition.","zh":"阅读递推展开并检查基础条件。"}}
     ]},
     {"minutes":150,"title":{"en":"Theorem limits and aggregate cost","zh":"定理限制与总成本"},"activities":[
       {"minutes":40,"anchor":"s6","kind":"read","text":{"en":"Read Section 7 and use the recurrence explorer.","zh":"阅读第 7 节并使用递推探索器。"}},
-      {"minutes":50,"anchor":"lab3","kind":"lab","text":{"en":"Check what the timer includes, where the master theorem applies and what an append costs.","zh":"分析计时范围、临界情形的递推式与追加元素的成本。"}},
+      {"minutes":50,"anchor":"lab3","kind":"lab","text":{"en":"Check what the timer includes, where the master theorem applies and what an append costs.","zh":"检查计时范围，判断主定理的适用条件，分析追加元素的成本。"}},
       {"minutes":32,"anchor":"e11","kind":"exercises","text":{"en":"Explain and correct the mistakes in Exercises 11–12.","zh":"找出练习 11–12 中的问题。"}},
       {"minutes":15,"anchor":"quiz","kind":"quiz","text":{"en":"Answer the multiple-choice questions and justify your bounds in writing.","zh":"完成选择题，并写出关于渐近界的论证。"}},
       {"minutes":9,"anchor":"reading","kind":"papers","text":{"en":"Read about amortised analysis and identify which operations count towards the cost.","zh":"阅读摊还分析，指出哪些操作需要计入成本。"}},

@@ -37,7 +37,7 @@ $$
 
 **[部分汇聚](module_06_ZH.html#shrink)。** 固定 $h=(\mu,\kappa)$，若 $p_i\mid h\sim\operatorname{Beta}(\mu\kappa,(1-\mu)\kappa)$，在批次 $i$ 内做条件独立二项检查，后验均值为 $(\kappa\mu+y_i)/(\kappa+n_i)$。全新批次的条件均值为 $\mu$。两式都需对超参数后验取平均。
 
-**[梅特罗波利斯–黑斯廷斯](module_07_ZH.html#mh)。** 对正目标权重 $w$ 与满足 $Q(i,j)>0$ 的提议移动，接受概率为 $\min(1,w(j)Q(j,i)/(w(i)Q(i,j)))$。也要记录停留。对自协方差为 $\gamma_k$ 的平稳运行，
+**[梅特罗波利斯–黑斯廷斯](module_07_ZH.html#mh)。** 对正目标权重 $w$ 与满足 $Q(i,j)>0$ 的提议移动，接受概率为 $\min(1,w(j)Q(j,i)/(w(i)Q(i,j)))$。每一步都要记录当前状态，提议被拒绝后也要记录。对自协方差为 $\gamma_k$ 的平稳运行，
 
 $$
 \operatorname{Var}(\bar f_N)=\frac1N\left(\gamma_0+2\sum_{k=1}^{N-1}(1-k/N)\gamma_k\right).

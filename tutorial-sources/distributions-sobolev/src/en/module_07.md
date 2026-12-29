@@ -108,7 +108,7 @@ same(-B-A,-1)
 :::: exercise Hotter right end {#ex-7-2} ★★
 If the right temperature is changed to $T$ and the left stays zero, what should be added to the zero-endpoint solution?
 ::: solution nocheck
-Add $T R(x)/R(1)$. Its traces are correct and its weighted slope is the constant $T/R(1)$, so the added term integrates against $v'$ to zero for every zero-trace test. An affine function of $x$ would generally disturb the flux at a seam.
+Add $T R(x)/R(1)$. Its traces are correct and its weighted slope is the constant $T/R(1)$, so the added weighted slope integrates against $v'$ to zero for every zero-trace test. An affine function of $x$ would generally disturb the flux at a seam.
 :::
 ::::
 

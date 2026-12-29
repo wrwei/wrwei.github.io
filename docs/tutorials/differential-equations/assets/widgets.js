@@ -114,10 +114,10 @@ experiment('boundary-sine',{
     art+=label(w/2,255,t('Position x','位置 x'),'middle',muted)
     const status=singular?(target===0?t('Any B','B 任意'):t('No solution','无解')):t('Unique','唯一解')
     const summary=singular?(target===0?
-      t('At integer k all multipliers hit zero. Change B to see different solutions.',
-        '波数为整数时，无论 B 取何值，右端点的函数值都为零。改变 B，观察不同的解。'):
-      t('At integer k the right endpoint is always zero. The chosen target is impossible.',
-        '整数波数下右端值总为零，无法满足所选目标。')):
+      t('At positive integer k every value of B gives zero at the right endpoint. Change B to see different solutions.',
+        '波数为正整数时，无论 B 取何值，右端点的函数值都为零。改变 B，观察不同的解。'):
+      t('At positive integer k the right endpoint value is always zero. The chosen target is impossible.',
+        '正整数波数下右端值总为零，无法满足所选目标。')):
       t('The solid blue curve uses the unique multiplier. A small endpoint change scales by '+
         Math.abs(1/s).toFixed(3)+' in the multiplier.',
         '蓝色实线对应唯一解。系数 B 的变化幅度是右端边界值变化幅度的 '+Math.abs(1/s).toFixed(3)+' 倍。')
@@ -175,7 +175,7 @@ experiment('drive-response',{
   title:t('Find the strongest steady response','寻找最大的稳态响应'),
   controls:[
     {key:'gamma',text:t('Damping γ','阻尼 γ'),min:.1,max:2.5,step:.1,initial:.5,format:x=>x.toFixed(1)},
-    {key:'omega',text:t('Driving frequency ω','驱动角频率 ω'),min:0,max:4,step:.05,initial:2,format:x=>x.toFixed(2)}
+    {key:'omega',text:t('Driving angular frequency ω','驱动角频率 ω'),min:0,max:4,step:.05,initial:2,format:x=>x.toFixed(2)}
   ],
   draw({gamma,omega},w) {
     const {ink,blue,teal,orange,muted}=palette
@@ -197,7 +197,7 @@ experiment('drive-response',{
     art+=label((X(0)+X(4))/2,239,t('Angular frequency ω','角频率 ω'),'middle',muted)
     art+=dot(14,260,4,teal)+label(26,264,t('Peak','峰值'),'start',teal)
     art+=dot(w/2,260,4,orange)+label(w/2+12,264,t('Selected drive','选定驱动'),'start',orange)
-    const summary=(peak>0?t('The peak occurs below the natural frequency 2. ',
+    const summary=(peak>0?t('The peak occurs below the natural angular frequency 2. ',
       '峰值出现在低于固有角频率 2 的位置。'):gamma<2?
       t('Free motion still oscillates, yet the largest response is to a constant force. ',
         '自由运动仍振荡，但恒定力给出最大响应。'):

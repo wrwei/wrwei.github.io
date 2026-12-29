@@ -101,7 +101,7 @@ The **best low-rank approximation theorem** says no matrix $B$ of rank at most $
 
 The weighted strength sum is at most $\sum_{i\le k}\sigma_i^2$. To see this when $k>0$, bound every squared singular value in the tail by $\sigma_k^2$ and use the remaining weight budget $k-\sum_{i\le k}w_i$. Then the sum is at most $\sum_{i\le k}[\sigma_i^2 w_i+\sigma_k^2(1-w_i)]$, no greater than $\sum_{i\le k}\sigma_i^2$. For $k=0$ the projection is zero. Thus every candidate has squared Frobenius error at least as large as the sum of the discarded squares, which $A_k$ attains. The argument handles arbitrary candidate images rather than assuming their directions already align with $A$.
 
-For the operator norm error with $k<r$, restrict $B$ to the span of the first $k+1$ right singular vectors. Its rank is at most $k$, so rank–nullity gives a unit vector $z$ in this subspace with $Bz=0$. Then $\|(A-B)z\|=\|Az\|\ge\sigma_{k+1}$, since all its included strengths are at least that large. The truncated matrix attains equality. This proves the second norm claim. With repeated values at the truncation boundary, several retained subspaces can be optimal; best error need not identify a unique approximation.
+For the operator norm error with $k<r$, restrict $B$ to the span of the first $k+1$ right singular vectors. Its rank is at most $k$, so rank–nullity gives a unit vector $z$ in this subspace with $Bz=0$. Then $\|A-B\|_2\ge\|(A-B)z\|=\|Az\|\ge\sigma_{k+1}$, since all its included strengths are at least that large. The truncated matrix attains equality. For $k=r$ we have $A_k=A$, so the error is zero. With repeated values at the truncation boundary, several retained subspaces can be optimal; best error need not identify a unique approximation.
 
 ::: figure #fig-14-2
 Discarding strengths has a calculable squared-error budget. Optimality concerns the specified matrix norm, rather than future prediction quality or every alternative task loss.
@@ -321,7 +321,7 @@ For $k<r$, any matrix $B$ of rank at most $k$ restricted to the $(k+1)$-dimensio
 For full-column-rank $X$, derive $\kappa_2(X^\top X)=(\sigma_1/\sigma_d)^2$, then explain why this is a warning about forming a Gram matrix rather than proof every normal-equation computation fails.
 :::
 ::: solution
-$X^\top X=V\operatorname{diag}(\sigma_i^2)V^\top$ is positive definite. Its norm is $\sigma_1^2$ and the inverse norm is $1/\sigma_d^2$, so the condition number is the square ratio. Weak differences therefore enter squared strengths and can lose resolution. But actual numerical errors depend on conditioning, arithmetic and data; a well-conditioned small system can be solved accurately through normal equations. Using QR or SVD avoids an extra source of rounding error without removing sensitivity already present in $X$ or its measurements.
+$X^\top X=V\operatorname{diag}(\sigma_i^2)V^\top$ is positive definite. Its norm is $\sigma_1^2$ and the inverse norm is $1/\sigma_d^2$, so the condition number is $(\sigma_1/\sigma_d)^2$. Weak differences therefore enter squared strengths and can lose resolution. But actual numerical errors depend on conditioning, arithmetic and data; a well-conditioned small system can be solved accurately through normal equations. Using QR or SVD avoids an extra source of rounding error without removing sensitivity already present in $X$ or its measurements.
 :::
 
 ## Ten-question self-check {#quiz}
@@ -389,7 +389,7 @@ $X^\top X=V\operatorname{diag}(\sigma_i^2)V^\top$ is positive definite. Its norm
 </div>
 
 ::: answer
-For training $X$ of shape $m\times d$, estimate the mean $\mu$ of length $d$ and compute the SVD of $Z=X-\mathbf1\mu^\top$. Retain $V_k$ of shape $d\times k$; scores $ZV_k$ are $m\times k$ and reconstruction $ZV_kV_k^\top+\mathbf1\mu^\top$ is $m\times d$. Training squared Frobenius error is $\sum_{i>k}\sigma_i^2$. Apply the saved mean and directions to new rows without refitting; fit any scales on training data too. Explained ratios divide by the sum of squared singular values and are undefined at zero spread. The four $(\pm100,\pm1)$ records show that the largest-spread first direction can discard every second-coordinate label distinction. Reconstruction and evaluation claims are separate.
+For training $X$ of shape $m\times d$, estimate the mean $\mu$ of length $d$ and compute the SVD of $Z=X-\mathbf1\mu^\top$. Retain $V_k$ of shape $d\times k$; scores $ZV_k$ are $m\times k$ and reconstruction $ZV_kV_k^\top+\mathbf1\mu^\top$ is $m\times d$. Training squared Frobenius error is $\sum_{i>k}\sigma_i^2$. Apply the saved mean and directions to new rows without refitting; fit any scales on training data too. Explained variance ratios are $\sigma_i^2/\sum_j\sigma_j^2$ and are undefined at zero spread. The four $(\pm100,\pm1)$ records show that the largest-spread first direction can discard every second-coordinate label distinction. Reconstruction and evaluation claims are separate.
 :::
 
 ## Guided reading {#reading}
@@ -419,6 +419,6 @@ Without notes, derive positive singular directions from $A^{\top}A$, state full,
 | $A_k$ / $\lVert\cdot\rVert_F$ | Rank-$k$ truncation / square root of the sum of squared entries | 低秩截断、弗罗贝尼乌斯范数 |
 | $\mu$ / $Z$ | Training feature mean / centred data | 均值、中心化 |
 | $V_k$ / $T$ | Principal feature directions / score matrix | 主方向、得分 |
-| Scatter / covariance | $Z^{\top}Z$ / conventionally divided by $m-1$ | 散布矩阵、协方差 |
+| Scatter / sample covariance | $Z^{\top}Z$ / $Z^\top Z/(m-1)$ for $m>1$ | 散布矩阵、样本协方差矩阵 |
 | Explained ratio | Retained fraction of centred squared spread | 解释方差比例 |
 | Leakage / cutoff | Evaluation information in fitting / retained-direction policy | 数据泄漏、阈值 |

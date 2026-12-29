@@ -53,7 +53,7 @@ J_\lambda[u]=\tfrac12\int_0^1(u'^2-\lambda u^2)\,\dd x .
 $$
 The zero curve is stationary and $F_{pp}=1$ for every $\lambda$. For $\lambda>0$ the integrand fails joint convexity. We need a sharper comparison.
 
-## The threshold is a vibration frequency squared {#poincare}
+## The threshold is the square of an angular frequency {#poincare}
 
 ::: proof A sharp Poincaré inequality
 On $(0,1)$ set $w(x)=\pi\cot(\pi x)$. Then $w'+w^2=-\pi^2$. On $[\epsilon,1-\epsilon]$, expanding a square and integrating the mixed term by parts gives

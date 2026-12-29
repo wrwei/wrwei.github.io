@@ -168,7 +168,7 @@ same(diff((t-a)**2,t).subs(t,a),0)
 - [ ] The elapsed time
 > The temperature difference decays exponentially.
 
-? What does a local uniqueness theorem guarantee under its assumptions?
+? What does the local existence and uniqueness theorem guarantee under its assumptions?
 - [ ] Existence for all future time
 - [ ] A constant solution
 - [x] A unique solution near the initial time

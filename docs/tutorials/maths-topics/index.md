@@ -305,7 +305,7 @@ Select a module number to open the lesson. If you’re unsure where to start, tr
 
 | Topic | Where it is taught |
 |---|---|
-| <span data-alias="适用于所有方向的线性近似">Total and directional derivatives</span> | Multivariable Analysis [1](../multivariable-analysis/module_01_EN.html) |
+| <span data-alias="全微分与方向导数">Total and directional derivatives</span> | Multivariable Analysis [1](../multivariable-analysis/module_01_EN.html) |
 | <span data-alias="链式法则与线段估计">The chain rule and segment estimates</span> | Multivariable Analysis [2](../multivariable-analysis/module_02_EN.html) |
 | <span data-alias="混合偏导数与泰勒定理">Mixed derivatives and Taylor’s theorem</span> | Multivariable Analysis [3](../multivariable-analysis/module_03_EN.html) |
 | <span data-alias="反函数定理">The inverse function theorem</span> | Multivariable Analysis [4](../multivariable-analysis/module_04_EN.html) |
@@ -338,7 +338,7 @@ Select a module number to open the lesson. If you’re unsure where to start, tr
 |---|---|
 | <span data-alias="σ 代数与测度">Sigma-algebras and measures</span> | Measure Theory [1](../measure-theory/module_01_EN.html), [2](../measure-theory/module_02_EN.html) |
 | <span data-alias="外测度与勒贝格测度">Outer measure and Lebesgue measure</span> | Measure Theory [3](../measure-theory/module_03_EN.html) |
-| <span data-alias="可测函数与几乎处处">Measurable functions and almost-everywhere statements</span> | Measure Theory [4](../measure-theory/module_04_EN.html) |
+| <span data-alias="可测函数与几乎处处成立的命题">Measurable functions and almost-everywhere statements</span> | Measure Theory [4](../measure-theory/module_04_EN.html) |
 | <span data-alias="勒贝格积分、单调收敛与控制收敛">Lebesgue integrals, monotone and dominated convergence</span> | Measure Theory [5](../measure-theory/module_05_EN.html), [6](../measure-theory/module_06_EN.html) |
 | <span data-alias="乘积测度与累次积分">Product measures and iterated integrals</span> | Measure Theory [7](../measure-theory/module_07_EN.html) |
 | <span data-alias="密度与测度变换">Densities and changes of measure</span> | Measure Theory [8](../measure-theory/module_08_EN.html) |
@@ -399,7 +399,7 @@ Select a module number to open the lesson. If you’re unsure where to start, tr
 
 | Topic | Where it is taught |
 |---|---|
-| <span data-alias="试验函数与广义函数">Test functions and distributions</span> | Distributions and Sobolev Spaces [1](../distributions-sobolev/module_01_EN.html) |
+| <span data-alias="检验函数与广义函数">Test functions and distributions</span> | Distributions and Sobolev Spaces [1](../distributions-sobolev/module_01_EN.html) |
 | <span data-alias="跳跃处的求导">Differentiating jumps</span> | Distributions and Sobolev Spaces [2](../distributions-sobolev/module_02_EN.html) |
 | <span data-alias="磨光核与逼近">Mollifiers and approximation</span> | Distributions and Sobolev Spaces [3](../distributions-sobolev/module_03_EN.html) |
 | <span data-alias="弱导数与索伯列夫空间">Weak derivatives and Sobolev spaces</span> | Distributions and Sobolev Spaces [4](../distributions-sobolev/module_04_EN.html) |
@@ -473,8 +473,8 @@ Select a module number to open the lesson. If you’re unsure where to start, tr
 | <span data-alias="交织映射与舒尔引理">Intertwiners and Schur’s lemma</span> | Group Representations [3](../group-representations/module_03_EN.html) |
 | <span data-alias="特征标与正交性">Characters and orthogonality</span> | Group Representations [4](../group-representations/module_04_EN.html) |
 | <span data-alias="正则表示与特征标的完备性">The regular representation and completeness</span> | Group Representations [5](../group-representations/module_05_EN.html) |
-| <span data-alias="三角形对称群的特征标表">The character table of the symmetric group on three letters</span> | Group Representations [6](../group-representations/module_06_EN.html) |
-| <span data-alias="张量积、对称平方与外平方">Tensor products and squares</span> | Group Representations [7](../group-representations/module_07_EN.html) |
+| <span data-alias="三元对称群的特征标表">The character table of the symmetric group on three letters</span> | Group Representations [6](../group-representations/module_06_EN.html) |
+| <span data-alias="张量积、对称平方与外平方">Tensor products, symmetric squares and exterior squares</span> | Group Representations [7](../group-representations/module_07_EN.html) |
 | <span data-alias="旋转立方体的八个顶点">Eight vertices of a rotating cube</span> | Group Representations [8](../group-representations/module_08_EN.html) |
 
 </section>
@@ -835,11 +835,11 @@ Select a module number to open the lesson. If you’re unsure where to start, tr
 |---|---|
 | <span data-alias="泛化、核方法与学习理论">Generalisation, kernels and learning theory</span> | Mathematical Foundations [30](../math/module_30_EN.html) |
 | <span data-alias="ELBO 与重参数化技巧">The ELBO and the reparameterisation trick</span> | Maths for AI [9](../ai-maths/module_09_EN.html) |
-| <span data-alias="噪声、得分与扩散">Noise, scores and diffusion</span> | Maths for AI [10](../ai-maths/module_10_EN.html) |
+| <span data-alias="噪声、得分函数与扩散">Noise, score functions and diffusion</span> | Maths for AI [10](../ai-maths/module_10_EN.html) |
 | <span data-alias="卷积与傅里叶变换">Convolution and Fourier transforms</span> | Maths for AI [16](../ai-maths/module_16_EN.html) · Control Theory [5](../control/module_05_EN.html#bandwidth) |
 | <span data-alias="马尔可夫决策过程与贝尔曼方程">Markov decision processes and Bellman equations</span> | Reinforcement Learning [2](../rl/module_02_EN.html), [3](../rl/module_03_EN.html) |
 | <span data-alias="策略梯度">Policy gradients</span> | Maths for AI [12](../ai-maths/module_12_EN.html) · Reinforcement Learning [9](../rl/module_09_EN.html) |
-| <span data-alias="PPO、KL 估计与偏好优化">PPO, KL divergence estimation and preference optimisation</span> | Maths for AI [13](../ai-maths/module_13_EN.html), [14](../ai-maths/module_14_EN.html) · Reinforcement Learning [10](../rl/module_10_EN.html) |
+| <span data-alias="PPO、KL 散度估计与偏好优化">PPO, KL divergence estimation and preference optimisation</span> | Maths for AI [13](../ai-maths/module_13_EN.html), [14](../ai-maths/module_14_EN.html) · Reinforcement Learning [10](../rl/module_10_EN.html) |
 
 </section>
 
@@ -855,7 +855,7 @@ Select a module number to open the lesson. If you’re unsure where to start, tr
 | <span data-alias="对数尺度上的最小二乘法">Least squares on the log scale</span> | Modelling [4](../mathematical-modelling/module_04_EN.html) |
 | <span data-alias="可辨识性与实验设计">Identifiability and better experiments</span> | Modelling [5](../mathematical-modelling/module_05_EN.html) |
 | <span data-alias="用后续观测检验预测">Testing predictions on later observations</span> | Modelling [6](../mathematical-modelling/module_06_EN.html) |
-| <span data-alias="灵敏度与最坏情形下的预测上界">Sensitivity and worst-case bounds</span> | Modelling [7](../mathematical-modelling/module_07_EN.html) |
+| <span data-alias="灵敏度与最坏情形界">Sensitivity and worst-case bounds</span> | Modelling [7](../mathematical-modelling/module_07_EN.html) |
 | <span data-alias="两个约束下冲洗方案的优化">Optimising a rinse plan under two constraints</span> | Modelling [8](../mathematical-modelling/module_08_EN.html) |
 
 </section>

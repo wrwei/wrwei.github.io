@@ -2,7 +2,7 @@ experiment('compass',{
   title:t('Construct the perpendicular bisector','作垂直平分线'),
   controls:[
     {key:'r',text:t('Common radius','公共半径'),min:3,max:6,step:0.25,initial:5},
-    {key:'y',text:t('Signed height of P above AB','水井相对 AB 的高度'),min:-5,max:5,step:0.5,initial:1}
+    {key:'y',text:t('Signed height of P above AB','点 P 相对 AB 的有向高度'),min:-5,max:5,step:0.5,initial:1}
   ],
   draw({r,y},w) {
     const {ink,teal,blue,orange,muted}=palette

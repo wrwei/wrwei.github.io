@@ -22,7 +22,7 @@ A different task would be to predict when the **outlet reading** drops below 10%
 
 ## Give each quantity a job {#roles}
 
-The **state** should contain enough information, together with future inputs and fixed parameters, to predict how the system evolves under the model. In a perfectly mixed tank one mass $M$ suffices. In two poorly connected compartments the same total mass can be distributed differently, giving different outlet concentrations. We might then track two masses.
+The **state** should contain enough information, together with future inputs and fixed parameters, to predict how the system evolves under the model. In a perfectly mixed tank of fixed volume one mass $M$ suffices. In two poorly connected compartments the same total mass can be distributed differently, giving different outlet concentrations. We might then track two masses.
 
 Here the pump setting $q$ is an **input** we can change. Tank volume $V$ is a fixed **parameter** for a run. A reading $Y$ is an **observation**. The distinction depends on the experiment. If the pump setting is unknown, we might treat its constant flow as a parameter to estimate.
 

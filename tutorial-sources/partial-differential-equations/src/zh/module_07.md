@@ -135,7 +135,7 @@ same(Rational(1,3)*(1-S.Half),Rational(1,6))
 ::::
 
 :::: exercise 含尖角单元上的误差 {#ex-7-3} ★★★
-设 $a$ 位于长度为 $h$ 的某单元内，距左端占该单元长度的比例为 $\theta$，其中 $0\le\theta\le1$。证明点载荷的能量误差平方为 $h\theta(1-\theta)$。
+设 $a$ 位于长度为 $h$ 的某单元内，距左端占该单元长度的比例为 $\theta$，其中 $0\le\theta\le1$。证明在该点载荷作用下，误差的能量范数平方为 $h\theta(1-\theta)$。
 ::: solution
 插值斜率为加权平均 $\theta(1-a)+(1-\theta)(-a)=\theta-a$。两个精确斜率与它之差分别为 $1-\theta$ 和 $-\theta$。因此误差平方为 $h[\theta(1-\theta)^2+(1-\theta)\theta^2]=h\theta(1-\theta)$。其他单元都精确。
 ```check

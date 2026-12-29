@@ -101,7 +101,7 @@ The support can become negative although the loss is a square. It remains a corr
 :::: exercise Reverse the inequality {#ex-5-1} ★
 Minimise $(x-1)^2/2$ subject to $x\ge4$. Give the multiplier for $4-x\le0$ and the derivative of the optimal value with respect to the lower bound at 4.
 ::: solution
-The optimum is 4 and stationarity reads $4-1-\lambda=0$, so $\lambda=3$. For a nearby bound $a$, $V(a)=(a-1)^2/2$ and $V'(4)=3$. Raising a lower bound tightens it, accounting for the positive sign.
+The minimiser is 4 and stationarity reads $4-1-\lambda=0$, so $\lambda=3$. For a nearby bound $a$, $V(a)=(a-1)^2/2$ and $V'(4)=3$. Raising a lower bound tightens it, accounting for the positive sign.
 ```check
 a = Symbol("a")
 same(diff((a-1)**2/2,a).subs(a,4),3)

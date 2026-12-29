@@ -58,7 +58,7 @@ $$
 :::
 
 ::: proof
-将积分为零的检验函数 $\eta$ 作零延拓，则 $\Phi(x)=\int_{-\infty}^x\eta(t)\,\dd t$ 是它的一个原函数，而且仍是检验函数。在支撑左侧它为零，关键是在右侧也为零。它的支撑落在 $\eta$ 支撑的最左点和最右点之间。因此 $\langle T,\eta\rangle=-\langle DT,\Phi\rangle=0$。
+将积分为零的检验函数 $\eta$ 作零延拓，则 $\Phi(x)=\int_{-\infty}^x\eta(t)\,\dd t$ 是它的一个原函数，而且仍是检验函数。在支撑左侧它为零，关键是在右侧也为零。若 $\eta$ 非零，则 $\Phi$ 的支撑包含在由 $\eta$ 的支撑的最左点和最右点确定的闭区间中。因此 $\langle T,\eta\rangle=-\langle DT,\Phi\rangle=0$。
 
 在 $I$ 内固定积分为一的检验函数 $\theta$。对任意 $\phi$ 取 $\eta=\phi-(\int_I\phi)\theta$，得到 $\langle T,\phi\rangle=\langle T,\theta\rangle\int_I\phi$，恰为常数的作用。
 :::

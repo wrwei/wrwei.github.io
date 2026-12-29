@@ -3,7 +3,7 @@
     "slug": "diagnostic", "hours": 0.5,
     "title": {"en": "Entry diagnostic", "zh": "入门诊断"},
     "lead": {"en": "Try these twelve ungraded tasks before revealing the solutions. Use any mistakes to decide which algebra or Python topics to review.", "zh": "这十二道不计分的题目可以帮你判断需要补习哪些代数和 Python 知识。先独立作答，再展开解答。做错的题目能指明值得复习的内容。"},
-    "prerequisites": {"en": "No prior modules are required. Use pencil and paper for Tasks 1–9 and a Python interpreter for the final three.", "zh": "无需先修模块。准备纸笔；最后三项需要 Python 解释器。"},
+    "prerequisites": {"en": "No prior modules are required. Use pencil and paper for Tasks 1–9 and a Python interpreter for the final three.", "zh": "无需先修模块。第 1–9 题只需纸笔，最后三题需要 Python 解释器。"},
     "outcomes": {"en": ["Identify which algebra topics need review.", "Distinguish unfamiliar notation from a calculation error.", "Check that you can execute a short Python script."], "zh": ["确定需要复习的代数主题。", "区分记法不熟悉与计算错误。", "确认能够执行简短 Python 脚本。"]}
   },
   {
@@ -18,7 +18,7 @@
     "slug":"numpy_primer","labDirectory":"numpy_primer","hours":0.5,
     "title":{"en":"Introduction to NumPy arrays","zh":"NumPy 数组入门"},
     "lead":{"en":"Explore array shapes, axes, operators and broadcasting before you begin numerical linear algebra. Run the introductory script and compare your results with the sample output.","zh":"学习数值线性代数之前，先了解数组的形状、轴、运算符和广播规则。在经过测试的 Python 与 NumPy 环境中运行入门脚本，对照实际输出。"},
-    "prerequisites":{"en":"You need the basics from the Python primer. The setup instructions use Python 3.11 and NumPy 1.26.4.","zh":"掌握 Python 实验入门中的基础语法，准备好 Python 3.11 解释器和测试环境所需的数值计算依赖。"},
+    "prerequisites":{"en":"You need the basics from the Python primer. The setup instructions use Python 3.11 and NumPy 1.26.4.","zh":"需掌握 Python 实验入门中的基础语法。环境配置示例使用 Python 3.11 和 NumPy 1.26.4。"},
     "outcomes":{"en":["Describe how the shapes of flat arrays, rows and columns differ.", "Identify which axis a reduction removes and predict the shape of a broadcast result.", "Run the script and distinguish elementwise multiplication from a dot product."],"zh":["解释一维数组、行向量和列向量的形状。","判断求和等归约运算会消去哪一个轴，并预测广播后的形状。","运行入门脚本，区分逐元素相乘和点积。"]},
     "labs":[{"id":"lab1","file":"orientation.py"}]
   }

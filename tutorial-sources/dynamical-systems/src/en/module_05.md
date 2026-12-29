@@ -151,7 +151,7 @@ The set now contains $(\pi,0)$ and $(-\pi,0)$, stationary inverted pendulums of 
 
 ? At a turning point of the damped pendulum with $0<\theta<\pi$, what happens when $v=0$?
 - [ ] Motion stops permanently.
-- [x] Energy loss is momentarily zero while acceleration is nonzero.
+- [x] The rate of energy loss is momentarily zero while acceleration is nonzero.
 - [ ] The energy immediately increases.
 > The restoring force is $-\sin\theta$.
 ```

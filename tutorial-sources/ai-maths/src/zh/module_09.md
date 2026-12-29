@@ -48,7 +48,7 @@ same(log(px), elbo + gap)
 $$
 D_{\rm KL}\big(\mathcal N(\mu_1,\sigma_1^2)\,\|\,\mathcal N(\mu_2,\sigma_2^2)\big)=\ln\frac{\sigma_2}{\sigma_1}+\frac{\sigma_1^2+(\mu_1-\mu_2)^2}{2\sigma_2^2}-\frac12,
 $$
-其中 $\sigma_1,\sigma_2>0$。当两个分布都能按坐标分解时，各坐标的 KL 散度相加。对数项惩罚比先验更窄的 $q$；第二项惩罚比先验更宽的分布，以及远离先验的均值。
+其中 $\sigma_1,\sigma_2>0$。当两个分布都能按坐标分解时，各坐标的 KL 散度相加。推导这个公式时，在第一个高斯分布下对密度比的对数取期望。到 $\mu_1$ 和 $\mu_2$ 的距离平方的期望分别为 $\sigma_1^2$ 和 $\sigma_1^2+(\mu_1-\mu_2)^2$。两个密度的归一化常数之比给出了对数项。
 
 ::: example 平移且变窄的分布
 对 $q=\mathcal N(1,0.5^2)$ 与 $\mathcal N(0,1)$，公式给出 $\ln2+(0.25+1)/2-1/2\approx0.818$ 纳特。直接积分 $q\ln(q/p)$ 得到同样的值。

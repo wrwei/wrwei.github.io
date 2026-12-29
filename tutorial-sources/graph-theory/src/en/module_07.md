@@ -6,7 +6,7 @@ needs: Module 3 and the multilinearity of the determinant
 lead: A square with a diagonal has five edges. Exactly eight ways of keeping three edges connect all four vertices. Recover that count from a matrix and prove why the method works for any connected graph.
 goals:
   - Derive the graph Laplacian from an incidence matrix
-  - Prove a determinant expansion for a rectangular matrix
+  - Prove a determinant expansion for a product of rectangular matrices
   - Use the expansion to prove the matrix-tree theorem
 ---
 

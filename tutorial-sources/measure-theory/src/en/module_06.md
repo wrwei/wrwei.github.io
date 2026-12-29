@@ -96,7 +96,7 @@ The converse fails. The indicator of $\Q\cap[0,1]$ has Lebesgue integral zero an
 :::: exercise A limit with a single exception {#ex-6-1} ★
 Without evaluating any primitive, find $\lim_n\int_{[0,1]}x^n\,\dd m$.
 ::: solution nocheck
-The functions tend to zero except at $1$, a null set. They are dominated by the integrable constant $1$. Dominated convergence gives the limit zero.
+The functions tend to zero outside the null set $\{1\}$. They are dominated by the integrable constant $1$. Dominated convergence gives the limit zero.
 :::
 ::::
 

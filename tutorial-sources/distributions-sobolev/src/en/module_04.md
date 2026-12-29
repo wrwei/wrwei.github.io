@@ -10,7 +10,7 @@ goals:
   - Recover an absolutely continuous representative on an interval
 ---
 
-## Which derivatives can be squared? {#weak}
+## Which derivatives are square integrable? {#weak}
 
 Consider $u(x)=\abs x$ and $v(x)=H_0(x)$ on $(-1,1)$. Both are bounded and classically differentiable almost everywhere. The first has distributional derivative $\operatorname{sgn}x$, a bounded function. The second has derivative $\delta_0$, which no locally integrable function represents. Using just the classical derivative wherever it exists would assign zero slope energy to the jump.
 

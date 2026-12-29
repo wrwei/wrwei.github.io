@@ -62,7 +62,7 @@ The **real symmetric spectral theorem** states that $A=A^{\top}$ has an orthonor
 
 Eigenvectors with distinct eigenvalues of a symmetric matrix are perpendicular. If $Au=\lambda u$ and $Av=\mu v$, then $\lambda u^\top v=(Au)^\top v=u^\top Av=\mu u^\top v$. Thus $(\lambda-\mu )u^{\top}v=0$, and $\lambda \ne \mu$ forces $u^{\top}v=0$. Inside a repeated eigenspace, every nonzero linear combination remains an eigenvector, so Gram–Schmidt can create an orthonormal basis without changing its eigenvalue. These arguments explain orthogonality once eigenvectors exist; existence of enough real directions needs an additional argument.
 
-The following finite-dimensional proof uses one fact from analysis. A continuous real function on the compact unit sphere attains a maximum; this standard compactness result is used here, rather than proved before the limits and continuity block. Apply it to $q(x)=x^\top Ax$ to obtain a unit maximiser $v$ with value $\lambda$. For any $u$ perpendicular to $v$ and any real $t$, the normalised candidate $(v+tu)/\sqrt{1+t^2\|u\|^2}$ has quadratic value no larger than $\lambda$. Expanding and cancelling yields $2t u^\top Av+t^2(u^\top Au-\lambda\|u\|^2)\le0$ for every $t$. If $u^{\top}Av$ were nonzero, a sufficiently small $t$ of the same sign would make the linear term dominate the quadratic term and violate this inequality. Hence $u^{\top}Av=0$ for every $u$ perpendicular to $v$.
+The following finite-dimensional proof uses one fact from analysis. A continuous real function on the compact unit sphere attains a maximum; Module 15 explains why. Apply it to $q(x)=x^\top Ax$ to obtain a unit maximiser $v$ with value $\lambda$. For any $u$ perpendicular to $v$ and any real $t$, the normalised candidate $(v+tu)/\sqrt{1+t^2\|u\|^2}$ has quadratic value no larger than $\lambda$. Expanding and cancelling yields $2t u^\top Av+t^2(u^\top Au-\lambda\|u\|^2)\le0$ for every $t$. If $u^{\top}Av$ were nonzero, a sufficiently small $t$ of the same sign would make the linear term dominate the quadratic term and violate this inequality. Hence $u^{\top}Av=0$ for every $u$ perpendicular to $v$.
 
 It follows that $Av$ is parallel to $v$, and dotting with $v$ gives $Av=\lambda v$. The perpendicular complement of $v$ is invariant: for $w\perp v$, $v^{\top}Aw=(Av)^{\top}w=\lambda v^{\top}w=0$. The restriction of $A$ to this $(d-1)$-dimensional complement is still symmetric in any orthonormal basis of it. By induction on dimension, starting from a one-dimensional real scalar map, the restriction has an orthonormal real eigenbasis. Joining $v$ gives one for the entire space. This proves the spectral theorem from the declared compactness fact and previously established orthonormal-basis construction, with no differentiation.
 
@@ -307,7 +307,7 @@ Check $Av=\lambda v$, unit norm if requested, and the line projector $vv^{\top}$
 A report uses `eigh` on a nonsymmetric matrix, calls $\rho \le 1$ a boundedness guarantee, and uses eigenvalue max/min as every matrix's Euclidean condition number. Give the missing hypotheses or counterexamples.
 :::
 ::: solution
-Check real symmetry before using the symmetric solver and verify the returned eigenpairs on the intended full array. A routine using only one triangle can solve a different problem. $J=\begin{bmatrix}1&1\\0&1\end{bmatrix}$ has $\rho=1$ but $J^k(0,1)=(k,1)$, unbounded. Its eigenvalue ratio is one while it distorts Euclidean lengths and has condition number greater than one. The positive eigenvalue ratio formula applies to symmetric positive-definite matrices; nonsymmetric conditioning needs singular values.
+Check real symmetry before using the symmetric solver and verify the returned eigenpairs on the intended full array. A routine using only one triangle can solve a different problem. $J=\begin{bmatrix}1&1\\0&1\end{bmatrix}$ has $\rho=1$ but $J^k(0,1)=(k,1)$, unbounded. Its eigenvalue ratio is one, yet $\|J(0,1)\|_2=\sqrt2$ and $\|J^{-1}(1,0)\|_2=1$. Hence $\kappa_2(J)=\|J\|_2\|J^{-1}\|_2\ge\sqrt2>1$. The positive eigenvalue ratio formula applies to symmetric positive-definite matrices; nonsymmetric conditioning needs singular values.
 :::
 
 ::: exercise #e13 level=3 kind=extension minutes=15
@@ -333,7 +333,7 @@ Expand $e_0=\sum_i c_iq_i$ and divide $A^k e_0$ by $c_{\rm dom}\lambda_{\rm dom}
 - [ ] Every unit vector of a general matrix
 > Nonzero is part of the definition. Normalisation alone does not give the invariant-direction equation.
 
-? What exactly permits diagonalisation over a specified field?
+? When is a $d\times d$ matrix diagonalisable over a given field?
 - [ ] Counting $d$ roots with multiplicity
 - [x] A full independent eigenbasis
 - [ ] A square array printed by a solver
@@ -389,7 +389,7 @@ Expand $e_0=\sum_i c_iq_i$ and divide $A^k e_0$ by $c_{\rm dom}\lambda_{\rm dom}
 </div>
 
 ::: answer
-For finite fixed $B$, $\rho<1$ makes $B^k e_0$ tend to zero for every initial state, with the general proof using Jordan blocks. $B=\begin{bmatrix}0.5&3\\0&0.5\end{bmatrix}$ has powers $0.5^k I+k\cdot 0.5^{k-1}N$ and eventually decays, but $(0,1)$ first maps to $(3,0.5)$, increasing its norm. $J=\begin{bmatrix}1&1\\0&1\end{bmatrix}$ has $\rho=1$ and $J^k(0,1)=(k,1)$, so the nonstrict spectral bound does not ensure boundedness. Symmetry supplies the stronger Euclidean contraction estimate when $\rho<1$. A single trajectory can miss an unstable mode and is insufficient to prove a global property.
+For finite fixed $B$, $\rho<1$ makes $B^k e_0$ tend to zero for every initial state, with the general proof using Jordan blocks. $B=\begin{bmatrix}0.5&3\\0&0.5\end{bmatrix}$ can be written as $0.5I+N$ with $N^2=0$. For $k\ge1$, $B^k=0.5^k I+k\cdot 0.5^{k-1}N$ tends to zero as $k$ increases, yet $(0,1)$ first maps to $(3,0.5)$, increasing its norm. $J=\begin{bmatrix}1&1\\0&1\end{bmatrix}$ has $\rho=1$ and $J^k(0,1)=(k,1)$, so the nonstrict spectral bound does not ensure boundedness. Symmetry supplies the stronger Euclidean contraction estimate $\|Be\|_2\le\rho(B)\|e\|_2$ when $\rho(B)<1$. A single trajectory can miss an unstable mode and is insufficient to prove a global property.
 :::
 
 ## Guided reading {#reading}

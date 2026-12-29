@@ -72,7 +72,7 @@ A=\frac{\pi^2}8+\frac A4,\qquad A=\frac{\pi^2}6.
 $$
 
 ::: compute 估计均方根误差的衰减速度
-保留 $m$ 个正奇次谐波时，残差范数平方等于遗漏的能量。对递减函数 $g(t)=(2t+1)^{-2}$，尾和介于 $\int_m^\infty g$ 与 $g(m)+\int_m^\infty g$ 之间。因此 $m\norm{q-S_{2m-1}q}_2^2\to2/\pi^2$。
+保留前 $m$ 个正奇次谐波及相应的负频率分量时，残差范数平方等于遗漏的能量。对递减函数 $g(t)=(2t+1)^{-2}$，尾和介于 $\int_m^\infty g$ 与 $g(m)+\int_m^\infty g$ 之间。因此 $m\norm{q-S_{2m-1}q}_2^2\to2/\pi^2$。
 ```python
 from math import pi, fsum, sqrt
 

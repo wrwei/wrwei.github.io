@@ -76,7 +76,7 @@ Compare the count for norm one with the units in Module 3. Which absent values w
 
 ## Exercises {#exercises}
 
-:::: exercise Same norm, different associates {#ex-4-1} ★
+:::: exercise Equal norms without association {#ex-4-1} ★
 In $\mathbb Z[\sqrt{-5}]$, are $1+s$ and $1-s$ associates?
 ::: solution nocheck
 The only units are $\pm1$. The numbers differ both from each other and from each other's negatives by uniqueness of coordinates. They are not associates despite equal norms.

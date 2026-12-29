@@ -22,7 +22,7 @@ u_3&0&-u_1\\
 \end{pmatrix}.
 $$
 
-于是 $\widehat u\,v=u\times v$。每个斜对称矩阵都由这三个独立元素确定，所以这是从 $\mathbb R^3$ 到 $\mathfrak{so}(3)$ 的线性双射。其逆称为 vee 映射。特别地 $\widehat{e_3}e_1=e_2$，从而确定了绕竖直轴正向旋转的符号。
+于是 $\widehat u\,v=u\times v$。每个三阶斜对称矩阵都由这三个独立元素确定，所以这是从 $\mathbb R^3$ 到 $\mathfrak{so}(3)$ 的线性双射。其逆称为 vee 映射。特别地 $\widehat{e_3}e_1=e_2$，从而确定了绕竖直轴正向旋转的符号。
 
 向量三重积公式 $u\times(v\times w)=v(u\cdot w)-w(u\cdot v)$ 可按分量展开验证。减去交换 $u,v$ 后的表达式，剩下 $(u\times v)\times w$。由于对任意 $w$ 都成立，得到
 

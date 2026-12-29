@@ -24,7 +24,7 @@ says that the proof expression $t$ derives formula $A$ using only names availabl
 
 ## Build a small calculus {#rules}
 
-Each row below specifies a rule. A derivation is a finite tree whose nodes are applications of these rules. The premises are the immediate subtrees of the conclusion. Write $\Gamma,x:A$ for adding a fresh name $x$.
+Each row below specifies a rule. A derivation is a finite tree whose nodes are applications of these rules. Each immediate subtree of a conclusion node is a derivation of one premise. Write $\Gamma,x:A$ for adding a fresh name $x$.
 
 | Rule | Premises or condition | Conclusion |
 | --- | --- | --- |

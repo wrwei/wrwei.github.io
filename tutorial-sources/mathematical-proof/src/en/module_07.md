@@ -21,7 +21,7 @@ $$
 ::: proof Induction
 **Base case.** For $n=1$, both sides equal 1.
 
-**Step.** Fix any integer $k\ge1$. Suppose $P(k)$ holds. Split the sum for $k+1$ after its first $k$ terms. The induction hypothesis gives the underbraced sum.
+**Step.** Fix any integer $k\ge1$. Suppose $P(k)$ holds. Split the sum for $k+1$ after its first $k$ terms. By the induction hypothesis, the sum under the brace equals $k^2$.
 
 $$
 \underbrace{1+3+\cdots+(2k-1)}_{k^2}+(2k+1)

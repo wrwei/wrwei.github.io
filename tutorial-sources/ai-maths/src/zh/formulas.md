@@ -39,7 +39,7 @@ lead: 按主题查找公式、适用条件与单位。
 |量|公式|条件|
 |---|---|---|
 |证据下界|$\mathrm{ELBO}(q)=\mathbb E_q[\ln p(x\mid z)]-D_{\rm KL}(q\Vert p(z))$|如模块 9，假设 $0<p(x)<\infty$，$q$ 与 $p(z\mid x)$ 的支撑集相同，各对数期望有限。对数证据减去下界为 $D_{\rm KL}(q\Vert p(z\mid x))$。|
-|高斯分布的 KL 散度|$\ln\frac{\sigma_2}{\sigma_1}+\frac{\sigma_1^2+(\mu_1-\mu_2)^2}{2\sigma_2^2}-\frac12$|从 $\mathcal N(\mu_1,\sigma_1^2)$ 到 $\mathcal N(\mu_2,\sigma_2^2)$，其中 $\sigma_1,\sigma_2>0$。各坐标独立时可相加。|
+|高斯分布的 KL 散度|$\ln\frac{\sigma_2}{\sigma_1}+\frac{\sigma_1^2+(\mu_1-\mu_2)^2}{2\sigma_2^2}-\frac12$|从 $\mathcal N(\mu_1,\sigma_1^2)$ 到 $\mathcal N(\mu_2,\sigma_2^2)$，其中 $\sigma_1,\sigma_2>0$。若两个分布都能按坐标分解为乘积，则总散度是各坐标散度之和。|
 |重参数化样本|$z=\mu+\sigma\varepsilon$|$\varepsilon\sim\mathcal N(0,1)$，与参数无关。|
 |扩散前向过程|$x_t=\sqrt{\bar\alpha_t}\,x_0+\sqrt{1-\bar\alpha_t}\,\varepsilon$|$0<\beta_s<1$，$\bar\alpha_t=\prod_{s\le t}(1-\beta_s)$，$\varepsilon\sim\mathcal N(0,1)$ 且与 $x_0$ 独立。|
 |前向过程的得分函数|$\nabla_{x_t}\ln q(x_t\mid x_0)=-\varepsilon/\sqrt{1-\bar\alpha_t}$|这里用到的是生成 $x_t$ 时所用的噪声 $\varepsilon$。|

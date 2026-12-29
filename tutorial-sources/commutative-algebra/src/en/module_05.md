@@ -119,7 +119,7 @@ Every multiple of $X$ has zero constant coefficient, so it cannot equal 2. With 
 - [ ] All polynomials are monic
 > There are finitely many coefficient positions below the degree bound.
 
-? What does Hilbert’s theorem give for $k[X,Y]$ over a field?
+? What does Hilbert’s basis theorem give for $k[X,Y]$ over a field?
 - [ ] Every ideal is principal
 - [ ] The ring is a finite-dimensional vector space
 - [x] Every ideal has a finite generating list

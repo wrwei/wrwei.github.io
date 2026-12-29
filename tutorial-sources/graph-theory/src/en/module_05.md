@@ -130,5 +130,5 @@ same(3*6-6,12)
 - [ ] A bipartite graph is always a tree
 - [x] Every closed walk has even length, excluding triangular faces
 - [ ] The outer face is omitted
-> For a connected simple graph with at least three vertices, the shortest possible boundary length rises from three to four.
+> For a connected simple plane graph with at least three vertices, the shortest possible boundary length rises from three to four.
 ```

@@ -52,7 +52,7 @@ Lift a loop based at $q(0)$ to a path starting at zero and ending at $w\in\mathb
 The torus map $f_A$ is a homeomorphism exactly when $\det A=\pm1$.
 :::
 ::: proof
-If the determinant is a unit, the inverse matrix has integer entries by the two-by-two inverse formula. Then $f_{A^{-1}}$ is a continuous two-sided inverse. Conversely a homeomorphism induces an isomorphism on the fundamental group. Its inverse homomorphism on $\mathbb Z^2$ has an integer matrix $B$, whose columns are the images of the two standard generators. Hence $BA=I$ and the two integer determinants have product one.
+If the determinant is a unit ($1$ or $-1$), the inverse matrix has integer entries by the two-by-two inverse formula. Then $f_{A^{-1}}$ is a continuous two-sided inverse. Conversely a homeomorphism induces an isomorphism on the fundamental group. Its inverse homomorphism on $\mathbb Z^2$ has an integer matrix $B$, whose columns are the images of the two standard generators. Hence $BA=I$ and the two integer determinants have product one.
 :::
 
 ::: compute Detect points that collapse

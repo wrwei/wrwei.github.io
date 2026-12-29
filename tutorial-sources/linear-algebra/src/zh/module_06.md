@@ -38,7 +38,7 @@ $$
 A=LU,\qquad L=\begin{pmatrix}1&0\\2&1\end{pmatrix},\quad U=\begin{pmatrix}2&1\\0&1\end{pmatrix}.
 $$
 
-$L$ 中的元素 $2$ 记录了消元时使用的乘数。为了解 $A\mathbf x=\mathbf b$，从上到下解 $L\mathbf z=\mathbf b$，然后从下到上解 $U\mathbf x=\mathbf z$。需要换行时，常采用分解 $PA=LU$，此时第一个三角方程组的右端向量为 $P\mathbf b$。
+$L$ 中的元素 $2$ 记录了消元时使用的乘数。为了解 $A\mathbf x=\mathbf b$，从上到下解 $L\mathbf z=\mathbf b$，然后从下到上解 $U\mathbf x=\mathbf z$。需要换行时，常采用分解 $PA=LU$，其中置换矩阵 $P$ 按相同顺序执行这些行交换。此时第一个三角方程组的右端向量为 $P\mathbf b$。
 
 ::: compute 验证分解并求解
 ```python

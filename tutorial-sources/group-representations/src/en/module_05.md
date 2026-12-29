@@ -127,7 +127,7 @@ Let $d$ be its value at the identity. The multiplicity of the trivial representa
 - [ ] Once
 - [x] Three times
 - [ ] Nine times
-> Each copy takes three dimensions and there are three copies.
+> Only the identity contributes to the character inner product, so the multiplicity equals the dimension, three.
 
 ? What turns $A_{U_i}$ in the proof into a scalar?
 - [x] Conjugation invariance of the coefficients and Schur’s lemma

@@ -5,7 +5,7 @@ minutes: 70
 needs: Modules 6 and 7, sums and inequalities
 lead: Build a feasible schedule and a matching upper bound. Learn how sending flow backwards can repair an early decision.
 goals:
-  - Check capacity and conservation at each vertex
+  - Check capacity on each arc and flow conservation at each internal vertex
   - Reroute flow with a residual path
   - Prove optimality by exhibiting a cut
 ---

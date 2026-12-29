@@ -126,7 +126,7 @@ For any convergent graph sequence $(x_n,Ax_n)\to(x,z)$ we have $x_n-x\to0$ and $
 - [ ] Throwing away all error terms
 - [x] Summing successively smaller input corrections
 - [ ] Assuming every image is closed
-> The corrections converge in the complete domain and continuity gives the exact output.
+> The series of corrections converges in the complete domain and continuity gives the exact output.
 
 ? Which additional condition makes a bounded linear surjection between Banach spaces invertible?
 - [ ] It has a nonzero kernel.

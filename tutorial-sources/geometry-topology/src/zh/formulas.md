@@ -32,7 +32,7 @@ $$
 |---|---|
 | [开球](module_03_ZH.html#metric) | $B(x,r)=\{y:d(x,y)<r\}$，其中 $r>0$。 |
 | [极限](module_03_ZH.html#limit) | 若以 $p$ 为中心的每个球都包含从某项起的全部项，则 $x_n\to p$。 |
-| [开性](module_04_ZH.html#open) | 在度量空间中，集合的每个点都有一个以之为中心且落在集合内的球。 |
+| [开性](module_04_ZH.html#open) | 在度量空间中，集合的每个点都有一个以之为中心且完全包含在集合内的开球。 |
 | [边界](module_04_ZH.html#relative) | 在选定的空间中，$\partial A=\overline A\setminus\operatorname{int}A$。 |
 | [连续性](module_05_ZH.html#preimage) | 目标空间中每个开集的原像都是开集。 |
 

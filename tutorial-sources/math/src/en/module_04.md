@@ -59,7 +59,7 @@ Assume a largest integer $M$ exists. The integer $M+1$ is greater than $M$, cont
 
 Contradiction and contraposition can look similar. To prove $P\Rightarrow Q$ by contraposition, assume $\neg Q$ and prove $\neg P$. For a proof by contradiction, assume both $P$ and $\neg Q$, then derive an impossibility. The choice depends on which assumptions give you the clearest route through the argument.
 
-To disprove a claim, use a counterexample rather than constructing an argument for its opposite by wishful algebra. “All functions preserve addition” fails for the square function at two and three; the valid counterexample settles the unrestricted claim. The opposite “no function preserves addition” is also false, since the identity function does. Negating a universal gives some failure, not failure of every possible object.
+A single counterexample can disprove a universal claim. “All functions preserve addition” fails for the square function at two and three; the valid counterexample settles the unrestricted claim. The opposite “no function preserves addition” is also false, since the identity function does. Negating a universal gives some failure, not failure of every possible object.
 
 Proofs by cases need complete coverage in software contexts too. A search may return a successful position or an absence sentinel. Verifying only the successful branch leaves the absence branch unproved. A recurrence may have two base constructors. Handling one does not cover objects constructed from the other. Before reviewing algebra, list the cases required by the object's definition.
 
@@ -92,7 +92,7 @@ Definitions can supply constructive procedures. For a nonempty finite list of in
 
 To show that two representations are reversibly related, construct maps in both directions and verify that their compositions recover the inputs. This proves a bijection. Any claim that the maps also preserve operations or other structure requires a separate check. A bijection between records and identifiers would give unique reversibility, but a many-to-one class-label map does not. A constructive inverse requires both coverage of the intended inverse domain and uniqueness of the recovered output, as the previous module showed.
 
-A counterexample can also be constructive: choose an object and verify exactly why it violates the claim. For “every relation that is symmetric is transitive,” the three-object closeness relation provides two present pairs and a missing closing pair. The witness need not be large or realistic to refute the statement; it needs to satisfy its declared assumptions. In application review, a small witness is often easier to understand and preserve.
+A counterexample can also be constructive: choose an object and verify exactly why it violates the claim. For “every relation that is symmetric is transitive,” consider $xRy$ if $|x-y|\le1$ on $\{0,1,2\}$. This relation is symmetric, yet $0R1$ and $1R2$ hold while $0R2$ fails. The witness need not be large or realistic to refute the statement; it needs to satisfy its declared assumptions. In application review, a small witness is often easier to understand and preserve.
 
 ::: check
 An argument proves any two objects satisfying $P$ are equal. Why may $\exists!x,P(x)$ still be unproved? Give an elementary property with no real witness and one with two witnesses.

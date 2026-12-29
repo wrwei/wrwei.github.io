@@ -61,7 +61,7 @@ $$
 L=\tfrac12mR^2(\dot\theta^2+\Omega^2\sin^2\theta)+mgR\cos\theta,\qquad
 \ddot\theta=\sin\theta(\Omega^2\cos\theta-g/R).
 $$
-The bottom is linearly oscillatory for $\Omega^2<g/R$ and unstable for $\Omega^2>g/R$. To see the instability directly, fix a small $\delta>0$ with $\Omega^2\cos\delta>g/R$. Release the bead from any $0<\theta_0<\delta$. Until $\theta$ reaches $\delta$ the acceleration is at least $\sin\theta_0(\Omega^2\cos\delta-g/R)>0$ if $\delta<\pi/2$. So it exits that neighbourhood in finite time, however close to the bottom it starts. Here two further equilibria appear with $\cos\theta_*=g/(R\Omega^2)$. Differentiating the right side at either gives $-\Omega^2\sin^2\theta_*<0$, so both have oscillatory linearisation.
+The bottom is linearly oscillatory for $\Omega^2<g/R$ and unstable for $\Omega^2>g/R$. To see the instability directly, fix a small $\delta>0$ with $\Omega^2\cos\delta>g/R$. Release the bead from rest at any $0<\theta_0<\delta$. Until $\theta$ reaches $\delta$ the acceleration is at least $\sin\theta_0(\Omega^2\cos\delta-g/R)>0$ if $\delta<\pi/2$. So it exits that neighbourhood in finite time, however close to the bottom it starts. Here two further equilibria appear with $\cos\theta_*=g/(R\Omega^2)$. Differentiating the right side at either gives $-\Omega^2\sin^2\theta_*<0$, so both have oscillatory linearisation.
 
 Multiplying the equation by $mR^2\dot\theta$ and integrating gives the constant
 $$
@@ -70,7 +70,7 @@ $$
 The difference between the bead's mechanical energy $K+U$ and $E_L$ is $mR^2\Omega^2\sin^2\theta$, which can change. The drive maintaining the hoop speed can transfer energy to the bead.
 
 ::: compute Follow the stable positions
-Use $g/R=1$. Print the angular speed, one stable angle in degrees and its small-oscillation frequency from the linearisation.
+Use $g/R=1$. Print the angular speed, one stable angle in degrees and the angular frequency of small oscillations obtained by linearising there.
 ```python
 from math import acos, degrees, sqrt, sin
 
@@ -104,7 +104,7 @@ The equation becomes $\ddot\theta=-(g/R)\sin\theta$. To first order $\ddot\theta
 ::::
 
 :::: exercise The threshold {#ex-5-2} ★★
-At $\Omega^2=g/R$, show that the bottom is stable despite the vanishing linear frequency.
+At $\Omega^2=g/R$, show that the bottom is stable despite the vanishing angular frequency in the linearised model.
 ::: solution
 The effective potential in $E_L$ differs from its bottom value by $mgR(1-\cos\theta)^2/2$. It has a strict local minimum of order four. For any sufficiently small ball centred at the equilibrium, the conserved excess energy has a positive minimum on its boundary. Data sufficiently close to rest have smaller excess energy and cannot cross that boundary.
 ```check

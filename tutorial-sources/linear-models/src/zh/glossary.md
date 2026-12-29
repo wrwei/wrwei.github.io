@@ -9,7 +9,7 @@ lead: 点击术语查看应用实例。
 - **[可估目标](module_01_ZH.html#estimable) · Estimable target**　存在无偏线性估计量的系数线性函数。
 - **[混杂](module_01_ZH.html#confounding) · Confounding**　设计使多个因素的贡献在拟合模型中无法分开。
 - **[帽子矩阵](module_01_ZH.html#projection) · Hat matrix**　将响应映为最小二乘拟合值的正交投影。
-- **[偏回归系数](module_02_ZH.html#partial) · Partial slope**　从响应与预测变量中剔除其他设计列后得到的斜率。
+- **[偏回归系数](module_02_ZH.html#partial) · Partial slope**　从响应和预测变量中分别减去它们在其余设计列所张成空间上的投影，再用所得残差计算的斜率。
 - **[残差自由度](module_03_ZH.html#noise) · Residual degrees of freedom**　设计矩阵列空间的正交补的维数。
 - **[预测区间](module_03_ZH.html#prediction) · Prediction interval**　在重复抽样中按给定概率覆盖新响应的区间。
 - **[方差分析](module_04_ZH.html#anova) · Analysis of variance**　比较不同拟合方向解释的变异与残差变异。

@@ -28,7 +28,7 @@ The first two rows cannot distinguish the controls. The later differences for A 
 For a positive integer $n$, the expression $a^n$ means $n$ copies of $a$ multiplied together. Concatenating two such products gives $a^m a^n=a^{m+n}$. Let $a>0$. If this rule is to survive new exponents, the following choices are forced.
 
 * $a^0=1$ because multiplying $a^n$ by $a^0$ must leave it unchanged.
-* $a^{-n}=1/a^n$ because their product must be $a^0$.
+* $a^{-n}=1/a^n$ because $a^{-n}$ times $a^n$ must equal $a^0$.
 * $a^{1/n}$ is the positive $n$th root of $a$ because taking its $n$th power must give $a$. We choose positive values throughout.
 
 For an integer $m$ and positive integer $n$, use $a^{m/n}=(\sqrt[n]{a})^m$. For example $8^{-2/3}=2^{-2}=1/4$. Equivalent fractions agree. If $m/n=p/q$ with $n,q>0$, raising both proposed answers to the positive integer power $nq$ gives $a^{mq}=a^{pn}$. Two positive numbers with equal $nq$th powers are equal.

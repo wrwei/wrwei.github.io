@@ -53,7 +53,7 @@ $$
 \ell_c(c,\phi,\sigma^2)=-\tfrac N2\log(2\pi\sigma^2)-\frac{S(c,\phi)}{2\sigma^2}.
 $$
 
-固定方差时，最大化该似然就得到最小二乘。若残差平方和为正，无额外约束的方差估计为 $\widehat\sigma^2=S(\widehat c,\widehat\phi)/N$。这是似然估计。要给出有限样本无偏修正，需要针对依赖的回归变量另行推导。若要求平稳而 $\lvert\widehat\phi\rvert\ge1$，无约束拟合就违反了参数约束。
+固定方差时，最大化该似然就得到最小二乘。若残差平方和为正，无额外约束的方差估计为 $\widehat\sigma^2=S(\widehat c,\widehat\phi)/N$。这是似然估计。要给出有限样本无偏修正，需要针对依赖的回归变量另行推导。若要求因果平稳而 $\lvert\widehat\phi\rvert\ge1$，无约束拟合就违反了参数约束。
 
 若使用**平稳高斯似然**，还要计入首项的密度。当 $\lvert\phi\rvert<1$ 时，其均值为 $\mu=c/(1-\phi)$，方差为 $\sigma^2/(1-\phi^2)$。对数似然的附加项为
 

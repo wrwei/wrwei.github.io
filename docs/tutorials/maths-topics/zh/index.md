@@ -305,7 +305,7 @@ lang: zh-CN
 
 | 主题 | 讲授位置 |
 |---|---|
-| <span data-alias="Total and directional derivatives">适用于所有方向的线性近似</span> | 多元分析 [1](../../multivariable-analysis/module_01_ZH.html) |
+| <span data-alias="Total and directional derivatives">全微分与方向导数</span> | 多元分析 [1](../../multivariable-analysis/module_01_ZH.html) |
 | <span data-alias="The chain rule and segment estimates">链式法则与线段估计</span> | 多元分析 [2](../../multivariable-analysis/module_02_ZH.html) |
 | <span data-alias="Mixed derivatives and Taylor’s theorem">混合偏导数与泰勒定理</span> | 多元分析 [3](../../multivariable-analysis/module_03_ZH.html) |
 | <span data-alias="The inverse function theorem">反函数定理</span> | 多元分析 [4](../../multivariable-analysis/module_04_ZH.html) |
@@ -338,7 +338,7 @@ lang: zh-CN
 |---|---|
 | <span data-alias="Sigma-algebras and measures">σ 代数与测度</span> | 测度论 [1](../../measure-theory/module_01_ZH.html), [2](../../measure-theory/module_02_ZH.html) |
 | <span data-alias="Outer measure and Lebesgue measure">外测度与勒贝格测度</span> | 测度论 [3](../../measure-theory/module_03_ZH.html) |
-| <span data-alias="Measurable functions and almost-everywhere statements">可测函数与几乎处处</span> | 测度论 [4](../../measure-theory/module_04_ZH.html) |
+| <span data-alias="Measurable functions and almost-everywhere statements">可测函数与几乎处处成立的命题</span> | 测度论 [4](../../measure-theory/module_04_ZH.html) |
 | <span data-alias="Lebesgue integrals, monotone and dominated convergence">勒贝格积分、单调收敛与控制收敛</span> | 测度论 [5](../../measure-theory/module_05_ZH.html), [6](../../measure-theory/module_06_ZH.html) |
 | <span data-alias="Product measures and iterated integrals">乘积测度与累次积分</span> | 测度论 [7](../../measure-theory/module_07_ZH.html) |
 | <span data-alias="Densities and changes of measure">密度与测度变换</span> | 测度论 [8](../../measure-theory/module_08_ZH.html) |
@@ -399,7 +399,7 @@ lang: zh-CN
 
 | 主题 | 讲授位置 |
 |---|---|
-| <span data-alias="Test functions and distributions">试验函数与广义函数</span> | 广义函数与索伯列夫空间 [1](../../distributions-sobolev/module_01_ZH.html) |
+| <span data-alias="Test functions and distributions">检验函数与广义函数</span> | 广义函数与索伯列夫空间 [1](../../distributions-sobolev/module_01_ZH.html) |
 | <span data-alias="Differentiating jumps">跳跃处的求导</span> | 广义函数与索伯列夫空间 [2](../../distributions-sobolev/module_02_ZH.html) |
 | <span data-alias="Mollifiers and approximation">磨光核与逼近</span> | 广义函数与索伯列夫空间 [3](../../distributions-sobolev/module_03_ZH.html) |
 | <span data-alias="Weak derivatives and Sobolev spaces">弱导数与索伯列夫空间</span> | 广义函数与索伯列夫空间 [4](../../distributions-sobolev/module_04_ZH.html) |
@@ -473,8 +473,8 @@ lang: zh-CN
 | <span data-alias="Intertwiners and Schur’s lemma">交织映射与舒尔引理</span> | 群表示 [3](../../group-representations/module_03_ZH.html) |
 | <span data-alias="Characters and orthogonality">特征标与正交性</span> | 群表示 [4](../../group-representations/module_04_ZH.html) |
 | <span data-alias="The regular representation and completeness">正则表示与特征标的完备性</span> | 群表示 [5](../../group-representations/module_05_ZH.html) |
-| <span data-alias="The character table of the symmetric group on three letters">三角形对称群的特征标表</span> | 群表示 [6](../../group-representations/module_06_ZH.html) |
-| <span data-alias="Tensor products and squares">张量积、对称平方与外平方</span> | 群表示 [7](../../group-representations/module_07_ZH.html) |
+| <span data-alias="The character table of the symmetric group on three letters">三元对称群的特征标表</span> | 群表示 [6](../../group-representations/module_06_ZH.html) |
+| <span data-alias="Tensor products, symmetric squares and exterior squares">张量积、对称平方与外平方</span> | 群表示 [7](../../group-representations/module_07_ZH.html) |
 | <span data-alias="Eight vertices of a rotating cube">旋转立方体的八个顶点</span> | 群表示 [8](../../group-representations/module_08_ZH.html) |
 
 </section>
@@ -835,11 +835,11 @@ lang: zh-CN
 |---|---|
 | <span data-alias="Generalisation, kernels and learning theory">泛化、核方法与学习理论</span> | 数学基础 [30](../../math/module_30_ZH.html) |
 | <span data-alias="The ELBO and the reparameterisation trick">ELBO 与重参数化技巧</span> | AI 数学 [9](../../ai-maths/module_09_ZH.html) |
-| <span data-alias="Noise, scores and diffusion">噪声、得分与扩散</span> | AI 数学 [10](../../ai-maths/module_10_ZH.html) |
+| <span data-alias="Noise, score functions and diffusion">噪声、得分函数与扩散</span> | AI 数学 [10](../../ai-maths/module_10_ZH.html) |
 | <span data-alias="Convolution and Fourier transforms">卷积与傅里叶变换</span> | AI 数学 [16](../../ai-maths/module_16_ZH.html) · 控制理论 [5](../../control/module_05_ZH.html#bandwidth) |
 | <span data-alias="Markov decision processes and Bellman equations">马尔可夫决策过程与贝尔曼方程</span> | 强化学习 [2](../../rl/module_02_ZH.html), [3](../../rl/module_03_ZH.html) |
 | <span data-alias="Policy gradients">策略梯度</span> | AI 数学 [12](../../ai-maths/module_12_ZH.html) · 强化学习 [9](../../rl/module_09_ZH.html) |
-| <span data-alias="PPO, KL divergence estimation and preference optimisation">PPO、KL 估计与偏好优化</span> | AI 数学 [13](../../ai-maths/module_13_ZH.html), [14](../../ai-maths/module_14_ZH.html) · 强化学习 [10](../../rl/module_10_ZH.html) |
+| <span data-alias="PPO, KL divergence estimation and preference optimisation">PPO、KL 散度估计与偏好优化</span> | AI 数学 [13](../../ai-maths/module_13_ZH.html), [14](../../ai-maths/module_14_ZH.html) · 强化学习 [10](../../rl/module_10_ZH.html) |
 
 </section>
 
@@ -855,7 +855,7 @@ lang: zh-CN
 | <span data-alias="Least squares on the log scale">对数尺度上的最小二乘法</span> | 数学建模 [4](../../mathematical-modelling/module_04_ZH.html) |
 | <span data-alias="Identifiability and better experiments">可辨识性与实验设计</span> | 数学建模 [5](../../mathematical-modelling/module_05_ZH.html) |
 | <span data-alias="Testing predictions on later observations">用后续观测检验预测</span> | 数学建模 [6](../../mathematical-modelling/module_06_ZH.html) |
-| <span data-alias="Sensitivity and worst-case bounds">灵敏度与最坏情形下的预测上界</span> | 数学建模 [7](../../mathematical-modelling/module_07_ZH.html) |
+| <span data-alias="Sensitivity and worst-case bounds">灵敏度与最坏情形界</span> | 数学建模 [7](../../mathematical-modelling/module_07_ZH.html) |
 | <span data-alias="Optimising a rinse plan under two constraints">两个约束下冲洗方案的优化</span> | 数学建模 [8](../../mathematical-modelling/module_08_ZH.html) |
 
 </section>

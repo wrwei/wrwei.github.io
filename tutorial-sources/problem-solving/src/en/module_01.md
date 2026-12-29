@@ -118,7 +118,7 @@ same(b, 4)
 ::::
 
 :::: exercise A different starting point {#ex-1-2} ★★
-Which positive pairs can be reached from $(6,6)$? Does divisibility of both entries by 6 suffice?
+Which pairs of positive integers can be reached from $(6,6)$? Does divisibility of both entries by 6 suffice?
 ::: solution
 Exactly those with greatest common divisor 6. The reverse walk ends at that common divisor repeated twice. Divisibility alone also allows $(12,12)$, which is impossible.
 ```check

@@ -125,7 +125,7 @@ same(((x-8)**2+(x-12)**2)/2,(x-10)**2+4)
 :::: exercise A fixed calibration sample {#ex-1-3} ★★★
 For the two detector parameter pairs, prove that holding the number of calibration attempts fixed at $m$ prevents consistent estimation of the physical rate at both pairs, even with arbitrarily many independent one-hour records.
 ::: solution nocheck
-Consider $C=0$. Under each pair this has a fixed positive probability. Conditional on it the recorded data have the same law by independence. If the unconditional error probability at tolerance one tended to zero under each pair, the conditional error probabilities would also tend to zero, since we divide by a fixed positive event probability. That contradicts the disjoint interval argument above.
+Consider $C=0$. Under each pair this has a fixed positive probability. Conditional on it the recorded data have the same law by independence. If the unconditional error probability at tolerance one tended to zero under each pair, the conditional error probabilities would also tend to zero, since each is bounded above by its unconditional error probability divided by the fixed positive probability of $C=0$. That contradicts the disjoint interval argument above.
 :::
 ::::
 

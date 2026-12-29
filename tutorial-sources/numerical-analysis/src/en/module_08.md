@@ -221,7 +221,7 @@ same(1+2*r-2*r*cos(x),1+4*r*sin(x/2)**2)
 - [ ] $\kappa h/\tau$
 - [x] $\kappa\tau/h^2$
 - [ ] $\kappa h^2/\tau$
-> One time step multiplies a difference divided by the spatial step squared.
+> Multiply the diffusivity by the time step and divide by the square of the spatial step.
 
 ? How should the interior values be updated?
 - [x] Build a fresh row from the old row.

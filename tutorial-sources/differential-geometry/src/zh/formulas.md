@@ -5,7 +5,7 @@ lead: 先检查正则性、速率以及法向量的选取。下列公式用点�
 
 ## 曲线 {#curves}
 
-对[正则曲线](module_01_ZH.html#speed)，有 $v=\|\dot\gamma\|>0$、$T=\dot\gamma/v$。使用 $d/ds=(1/v)d/dt$。在定向平面中，$J(x,y)=(-y,x)$，并且
+对[正则曲线](module_01_ZH.html#speed)，有 $v=\|\dot\gamma\|>0$、$T=\dot\gamma/v$。使用 $d/ds=(1/v)d/dt$。对定向平面中的 $C^2$ 正则曲线，令$J(x,y)=(-y,x)$，并且
 
 $$
 T_s=kJT,\qquad

@@ -11,7 +11,7 @@ $$
 \langle\delta_c,\phi\rangle=\phi(c),\quad
 \langle D^\alpha T,\phi\rangle=(-1)^{\abs\alpha}\langle T,D^\alpha\phi\rangle.
 $$
-对只有有限个分点、可从两侧作 $C^1$ 延拓的分段 $C^1$ 函数，[每处跳跃](module_02_ZH.html#jump)贡献一个带符号点质量。
+对区间上只有有限个分点、在各分点处可从两侧分别作 $C^1$ 延拓的分段 $C^1$ 函数，[每处跳跃](module_02_ZH.html#jump)贡献一个带符号点质量。
 $$
 Df=f'_{\rm pw}+\sum_c(f(c+)-f(c-))\delta_c .
 $$
@@ -33,7 +33,7 @@ $$
 
 ## 弱形式与能量 {#energy}
 
-若几乎处处有 $0<\lambda\le k\le\Lambda$，且 $L\in V^*$，其中 $V=H_0^1(0,1)$ 使用斜率范数，则由[拉克斯–米尔格拉姆定理](module_06_ZH.html#lax)可得唯一的 $u\in V$ 满足
+若 $k$ 可测，几乎处处有 $0<\lambda\le k\le\Lambda<\infty$，且 $L\in V^*$，其中 $V=H_0^1(0,1)$ 使用斜率范数，则由[拉克斯–米尔格拉姆定理](module_06_ZH.html#lax)可得唯一的 $u\in V$ 满足
 $$
 a(u,v)=\int_0^1ku'v'=L(v)\quad(v\in V),\qquad
 \norm{u'}_2\le\norm L_{V^*}/\lambda .

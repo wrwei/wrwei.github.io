@@ -93,7 +93,7 @@ $K=\{0\}\cup\{1/n:n\in\N\}$ 是紧集吗？删去零会怎样？
 :::: exercise 无界区间上的一致连续性 {#ex-5-2} ★★
 假定非负数都有非负平方根。证明 $\sqrt x$ 在 $[0,\infty)$ 上一致连续，避免除以接近零的量。
 ::: solution nocheck
-当 $x\ge y\ge0$ 时，$(\sqrt x-\sqrt y)^2\le(\sqrt x-\sqrt y)(\sqrt x+\sqrt y)=x-y$。由对称性，$\abs{\sqrt x-\sqrt y}\le\sqrt{\abs{x-y}}$，故处处可用 $\delta=\varepsilon^2$。紧性是充分条件，这个例子说明对具体函数未必需要它。
+当 $x\ge y\ge0$ 时，$(\sqrt x-\sqrt y)^2\le(\sqrt x-\sqrt y)(\sqrt x+\sqrt y)=x-y$。由对称性，$\abs{\sqrt x-\sqrt y}\le\sqrt{\abs{x-y}}$，故处处可用 $\delta=\varepsilon^2$。这个例子说明，即使定义域不是紧集，连续函数也可能一致连续。
 :::
 ::::
 

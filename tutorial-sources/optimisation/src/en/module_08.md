@@ -127,7 +127,7 @@ Every route sum is unchanged. The bound changes by $t(\sum_i r_i-\sum_j d_j)=0$ 
 ::::
 
 :::: exercise A new demand pattern {#ex-8-3} ★★★
-At the original prices shift $\delta\ge0$ tonnes of demand from C to A. For how long do the original potentials remain optimal?
+At the original prices shift $\delta\ge0$ tonnes of demand from C to A. For which values of $\delta$ do the original potentials remain optimal?
 ::: solution nocheck
 The new orders are $(3+\delta,4,5-\delta)$ for $0\le\delta\le5$. To reach the same potential bound 25, the two routes with strictly positive slack must remain unused. This forces northern shipments $(3+\delta,2-\delta,0)$ and southern shipments $(0,2+\delta,5-\delta)$. These are feasible precisely for $0\le\delta\le2$. Beyond 2 the old bound cannot be attained because the north alone cannot serve A. A feasible plan exists, for instance by supplying the first five tonnes of A from the north and all remaining demand from the south. The feasible potentials $u=(0,3)$ and $v=(2,0,-2)$ match that plan's cost of $17+4\delta>25$, proving the previous potentials are no longer optimal.
 :::

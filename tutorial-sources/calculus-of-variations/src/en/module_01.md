@@ -141,5 +141,5 @@ same(integrate(x*(1-x),(x,0,1)),Rational(1,6))
 - [ ] A finite number of numerical tests
 - [ ] A vanishing derivative along a single direction
 - [x] A nonnegative difference for every admissible competitor
-> The exact remainder is a squared derivative difference integrated over the interval.
+> The energy difference is half the integral of the squared difference between the derivatives.
 ```

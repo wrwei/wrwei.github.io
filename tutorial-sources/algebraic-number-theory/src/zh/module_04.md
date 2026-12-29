@@ -21,7 +21,7 @@ goals:
 
 每个素元都不可约。若 $\pi=\alpha\beta$ 且 $\pi\mid\alpha$，写 $\alpha=\pi\gamma$，约去 $\pi$ 即得 $1=\gamma\beta$。另一种情形交换两因子即可。下面将看到逆命题可能不成立。
 
-## 先讨论存在性 {#existence}
+## 先讨论存在性，再讨论唯一性 {#existence}
 
 对 $R$ 中非零元令 $m(\alpha)=|N(\alpha)|$。这是一个正整数，且恰在元素为[单位](module_03_ZH.html#criterion)时等于一。若 $\alpha=\beta\gamma$ 且两个因子均非单位，则 $m(\alpha)=m(\beta)m(\gamma)$，右边两个因子都至少为二。因此它们都小于 $m(\alpha)$。
 

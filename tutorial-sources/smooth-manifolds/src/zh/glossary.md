@@ -13,7 +13,7 @@ lead: 阅读定义时先看定义域。切向量属于一点，向量场随点�
 | Smooth structure | 光滑结构 | 一个极大光滑图册。 |
 | Diffeomorphism | 微分同胚 | 逆映射也光滑的光滑双射。 |
 | Differential | 微分 | 光滑映射在一点诱导的切空间之间的线性映射。 |
-| Regular value | 正则值 | 在其所有原像点处微分均满射的值。 |
+| Regular value | 正则值 | 目标流形上的点 $q$，映射在 $q$ 的每个原像点处的微分都是满射。 |
 | Embedded submanifold | 嵌入子流形 | 局部能写成坐标切片的子空间。 |
 
 ## 向量与形式 {#tangent}

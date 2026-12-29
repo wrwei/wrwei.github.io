@@ -12,7 +12,7 @@ goals:
 
 ## 多步中的增长与衰减 {#products}
 
-循环网络在每一步使用相同的权重。因此随时间的反向传播会让梯度每一步乘以一个雅可比矩阵 $J_s=\partial h_s/\partial h_{s-1}$。对最后一步的损失，有
+循环网络在每一步使用相同的权重。因此随时间的反向传播会让梯度每一步乘以一个雅可比矩阵 $J_s=\partial h_s/\partial h_{s-1}$。设损失 $L_T$ 仅通过 $h_T$ 依赖于先前的状态。把梯度写成列向量，就有
 $$
 \frac{\partial\mathcal L_T}{\partial h_t}=J_{t+1}^{\mathsf T}J_{t+2}^{\mathsf T}\cdots J_T^{\mathsf T}\,\frac{\partial\mathcal L_T}{\partial h_T}.
 $$
@@ -166,7 +166,7 @@ same(P**3*ones6, Q**3*ones6)
 - [x] $W$ 的最大 $|\lambda_i|$，即谱半径
 - [ ] $W$ 的最小特征值
 - [ ] $W$ 的迹
-> 每个特征方向按 $\lambda_i^k$ 缩放；长期看最大的 $|\lambda_i|$ 占主导。
+> 对几乎所有初始向量，谱半径决定长期的指数增长率。若初始向量落在增长较慢的不变子空间中，增长率可能不同。
 
 ? 按范数裁剪梯度改变了什么？
 - [ ] 它的方向

@@ -76,7 +76,7 @@ for k in (0.5, 0.9, 0.99, 0.999):
 选 $k=1$，调节 $B$，比较目标值 0 和 1。再把目标值固定为 1，让波数从 $k=0.99$ 变为 $k=1.01$。为什么拟合的曲线在中点附近变号？
 :::
 
-当 $k$ 为整数时，任意初始斜率都能命中零目标，非零目标则无法命中。设 $k=1+\varepsilon$，其中 $\varepsilon$ 很小且非零，则 $\sin(k\pi)=-\sin(\pi\varepsilon)\approx-\pi\varepsilon$。因此 $B\approx-r/(\pi\varepsilon)$，而 $\sin(k\pi/2)$ 仍接近 1。在 1 两侧，端点值都唯一确定解，但微小的绝对误差 $\Delta r$ 会产生系数误差 $\Delta B=\Delta r/\sin(k\pi)$，它可能比原误差大得多。
+当 $k$ 为正整数时，任意初始斜率都能命中零目标，非零目标则无法命中。设 $k=1+\varepsilon$，其中 $\varepsilon$ 很小且非零，则 $\sin(k\pi)=-\sin(\pi\varepsilon)\approx-\pi\varepsilon$。因此 $B\approx-r/(\pi\varepsilon)$，而 $\sin(k\pi/2)$ 仍接近 1。在 1 两侧，端点值都唯一确定解，但微小的绝对误差 $\Delta r$ 会产生系数误差 $\Delta B=\Delta r/\sin(k\pi)$，它可能比原误差大得多。
 ```check
 e_=symbols("e_",real=True)
 same(limit(e_/sin(pi*(1+e_)), e_, 0),-1/pi)
@@ -106,7 +106,7 @@ same(-diff(part_,x,2)-part_,sin(2*x))
 ## 练习 {#exercises}
 
 :::: exercise 改变长度 {#ex-6-1} ★
-当 $L=2\pi$ 时，求前两个特征值和相应的一组特征函数。
+当 $L=2\pi$ 时，求前两个特征值，并对每个特征值给出一个相应的特征函数。
 ::: solution
 波数为 $1/2$ 和 $1$，平方后得到 $1/4$ 与 1。相应特征函数为 $\sin(x/2)$ 和 $\sin x$。
 ```check

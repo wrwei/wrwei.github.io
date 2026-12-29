@@ -67,7 +67,7 @@ $$
 u^2+u-1=0,\qquad \cos(2\pi/5)=\frac{\sqrt5-1}{4}.
 $$
 
-The angle is acute, selecting the positive root. Construct this horizontal coordinate on the unit circle by erecting a vertical line there. Choose its upper intersection. The chord from $U$ to this point is one side. Step that chord around the circle, choosing the next point distinct from the preceding one each time. Five equal central angles close the pentagon.
+The angle is acute, selecting the positive root. Construct this coordinate on the horizontal axis and erect a vertical line there. Choose its upper intersection with the unit circle. The chord from $U$ to this point is one side. Step that chord around the circle, choosing the next point distinct from the preceding one each time. Five equal central angles close the pentagon.
 ```check
 cos5=(sqrt(5)-1)/4
 same((2*cos5)**2+2*cos5-1,0)

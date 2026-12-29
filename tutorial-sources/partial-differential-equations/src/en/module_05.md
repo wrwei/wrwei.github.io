@@ -61,7 +61,7 @@ Apply the principle to the difference of two heat solutions and to its negative.
 
 ## How fast does the rod settle? {#decay}
 
-For the homogeneous problem the squared norm decreases by integration by parts.
+For the homogeneous problem, integration by parts shows that the squared norm cannot increase.
 $$
 \frac12\frac{\dd}{\dd t}\int_0^L v^2\,\dd x
 =-\kappa\int_0^L v_x^2\,\dd x.

@@ -50,7 +50,7 @@ $$
 $$
 The denominator stays positive for $t\ge0$. Sampling every $h>0$ gives the exact update $\Phi_h$. Its derivative at $K$ is $e^{-ah}$, always positive and below one. A positive trajectory cannot jump from one side of $K$ to the other.
 
-The forward Euler approximation is $E_h(x)=x+hax(1-x/K)$. It has derivative $1-ha$ at $K$. For $1<ha<2$ sufficiently close initial states converge to $K$ with alternating error signs, while for $ha>2$ that equilibrium is unstable for the numerical map. Discretisation alone can change the qualitative behaviour.
+The forward Euler approximation is $E_h(x)=x+hax(1-x/K)$. It has derivative $1-ha$ at $K$. For $1<ha<2$ initial states sufficiently close to but distinct from $K$ converge to $K$ with alternating error signs, while for $ha>2$ that equilibrium is unstable for the numerical map. Discretisation alone can change the qualitative behaviour.
 
 ::: compute Sample the flow and step the approximation
 With $K=a=1$, start just below the capacity and compare the exact flow with Euler at two step sizes. Each row prints the signed errors relative to $K$.

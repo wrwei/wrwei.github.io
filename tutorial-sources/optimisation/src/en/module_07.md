@@ -20,7 +20,7 @@ f(x)=\tfrac12\|Ax-b\|_2^2,\quad
 g(x)=\lambda\|x\|_1=\lambda\sum_j |x_j|.
 $$
 
-The loss $f$ is half the sum of squared residuals. A mean loss would give a different trade-off at the same $\lambda$. The function is continuous and tends to infinity as $\|x\|_2$ grows, since $\|x\|_1\ge\|x\|_2$. A minimiser therefore exists by restricting the search to a sufficiently large ball. Identical columns can still make the minimiser nonunique.
+The loss $f$ is half the sum of squared residuals. A mean loss would give a different trade-off at the same $\lambda$. The objective $F$ is continuous and tends to infinity as $\|x\|_2$ grows, since $\|x\|_1\ge\|x\|_2$. A minimiser therefore exists by restricting the search to a sufficiently large ball. Identical columns can still make the minimiser nonunique.
 
 For the smooth part, $\nabla f(x)=A^\top(Ax-b)$. The second term has corners wherever a coefficient is zero. A method that simply differentiates absolute value away from zero still needs a rule at precisely the points we most want to reach.
 

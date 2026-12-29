@@ -132,7 +132,7 @@ experiment('binary-grid',{
 
 ;
 experiment('bracket-steps',{
-  title:t('Keep a root inside the bracket', '求根时应保留区间的哪一段？'),
+  title:t('Keep a root inside the bracket', '更新区间时始终将根留在区间内'),
   controls:[
     {key:'start',text:t('Initial interval','初始区间'),initial:'wide',
       options:[['narrow','[−2, −1]'],['wide','[−2, 0]'],['long','[−3, 0]']]},

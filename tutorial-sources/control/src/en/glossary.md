@@ -160,7 +160,7 @@ lead: Look up the terms used in the lessons.
 | Box constraint | A lower and an upper bound on each variable separately, such as $\lvert u\rvert\le1$ or $1\le n\le30$ replicas. |
 | Active constraint | A constraint that holds with equality at the solution, such as an input at its limit. |
 | KKT conditions | The optimality conditions of a constrained problem; for distinct box bounds a gradient component is zero inside, nonnegative at the lower bound and nonpositive at the upper bound. |
-| Terminal cost | A weight $Q_f$ on the last predicted state that stands for the cost after the horizon; with $Q_f=P$ it is exact for LQR. |
+| Terminal cost | The cost $x_N^\top Q_f x_N$ assigned to the last predicted state to approximate the cost beyond the horizon. For unconstrained LQR, choosing $Q_f=P$ gives the exact remaining cost. |
 | Clipped LQR | $u=\operatorname{clip}(-Kx)$: an LQR whose output is saturated afterwards, without planning for the limit. |
 | Soft constraint | A constraint that may be violated at a penalty in the cost. The remaining hard constraints must still be feasible. |
 | Projected gradient | A gradient step followed by projection back onto the feasible set; for a box, clipping each variable. |

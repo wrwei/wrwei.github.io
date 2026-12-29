@@ -22,7 +22,7 @@ lead: 从观测时刻出发，逐步了解拟合模型与预测评估中的术�
 - **[后移算子](module_03_ZH.html#polynomials) · Backshift operator**　将每个观测替换为上一观测的算子。
 - **[脉冲响应](module_03_ZH.html#covariance) · Impulse response**　固定其余冲击后，某一单位冲击对当期及随后各期取值的贡献。
 - **[新息](module_04_ZH.html#innovations) · Innovation**　当前观测减去由已有历史作出的最佳一步线性预测后所剩的部分。
-- **[条件似然](module_05_ZH.html#likelihood) · Conditional likelihood**　本课中，给定首个观测后用链式法则得到的一步条件密度之积。
+- **[条件似然](module_05_ZH.html#likelihood) · Conditional likelihood**　本课中，给定首个观测后，其余所有观测的联合条件密度。由链式法则，它等于各步条件密度的乘积。
 - **[参数自助法](module_05_ZH.html#calibration) · Parametric bootstrap**　从拟合模型模拟数据，再重复估计过程以近似抽样分布。
 
 ## 频率与变化 {#frequencies}

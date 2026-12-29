@@ -131,7 +131,7 @@ same(sum((j*j+j+1)%2==0 for j in range(2)),0)
 - [x] Ramification
 > The two norm-$p$ factors coincide.
 
-? In $\mathbb Z[\sqrt{-5}]$ which ideal above three contains $1+\sqrt{-5}$?
+? In $\mathbb Z[\sqrt{-5}]$ which prime ideal above three contains $1+\sqrt{-5}$?
 - [x] $Q=(3,1+s)$
 - [ ] $\bar Q=(3,1-s)$
 - [ ] Both

@@ -127,7 +127,7 @@ The other two triangle vertices both have distance $r+1$, and the edge between t
 ? Which object certifies failure of every two-colouring?
 - [x] An odd cycle
 - [ ] A vertex of odd degree
-- [ ] A disconnected component
+- [ ] A component with no edges to the rest of the graph
 > Alternating colours around an odd cycle returns the wrong colour at the start.
 
 ? A component has a single isolated vertex. How should the parity method treat it?

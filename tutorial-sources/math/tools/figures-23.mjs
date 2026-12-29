@@ -22,6 +22,6 @@ for(const lang of ['en','zh']){
  const px=x=>245+70*x,py=y=>205-70*y;
  body+='<path d="M70,205H420M245,60V300" stroke="#94a3b8"/>'+`<path d="M${px(-2.3)},${py(-1.15)}L${px(2.3)},${py(1.15)}" stroke="#15803d" stroke-width="3"/>`;
  [[-2,-1],[-1,-.5],[1,.5],[2,1]].forEach(([x,y])=>{body+=`<circle cx="${px(x)}" cy="${py(y)}" r="6" fill="#15803d"/>`;});
- body+=arrow(px(0),py(0),px(-1),py(2))+text(472,100,zh?'经验协方差，分母为 N':'Empirical Cov, denominator N',18)+text(472,145,'[[2.5,1.25],',21)+text(472,176,' [1.25,.625]]',21)+text(472,225,zh?'沿直线的方差为 3.125':'Line direction Var=3.125',19)+text(472,267,zh?'垂直方向的方差为 0':'Perpendicular Var=0',19)+text(380,327,zh?'各方向方差非负，矩阵仍可能奇异。方差大小不能保证预测效果。':'A covariance matrix can be singular even when both variables vary.',17,'middle');
+ body+=arrow(px(0),py(0),px(-1),py(2))+text(472,100,zh?'经验协方差，分母为 N':'Empirical Cov, denominator N',18)+text(472,145,'[[2.5,1.25],',21)+text(472,176,' [1.25,.625]]',21)+text(472,225,zh?'沿直线的方差为 3.125':'Line direction Var=3.125',19)+text(472,267,zh?'垂直方向的方差为 0':'Perpendicular Var=0',19)+text(380,327,zh?'即使两个变量的方差都为正，协方差矩阵仍可能奇异。':'A covariance matrix can be singular even when both variables vary.',17,'middle');
  write(4,zh?'奇异协方差矩阵的几何意义':'Singular covariance geometry',zh?'四点落在直线 y=x/2 上，主方向上的方差为 3.125，垂直方向上的方差为零。协方差矩阵半正定但奇异。':'Four points lie on y=x/2, with principal variance3.125 and perpendicular variance zero; covariance is positive semidefinite and singular.',body);
 }

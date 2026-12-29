@@ -33,7 +33,7 @@ $$
 
 **[强大数定律](module_06_ZH.html#truncate)。** 对独立同分布 $X_i$，均值几乎必然收敛到有限值等价于 $E[\lvert X_1\rvert]<\infty$。此时极限为 $E[X_1]$。对独立、平方可积而分布可能不同的观测，$\sum_i\operatorname{Var}(X_i)/i^2<\infty$ 足以使中心化均值几乎必然收敛到零。
 
-**[特征函数](module_07_ZH.html#clt)。** 定义 $\varphi_X(t)=E[e^{itX}]$。若 $X,Y$ 独立，则 $\varphi_{X+Y}=\varphi_X\varphi_Y$。将均值为 $\mu$、方差 $\sigma^2$ 有限且为正的独立同分布观测标准化，得到
+**[特征函数](module_07_ZH.html#clt)。** 定义 $\varphi_X(t)=E[e^{itX}]$。若 $X,Y$ 独立，则 $\varphi_{X+Y}=\varphi_X\varphi_Y$。将均值为 $\mu$、方差 $\sigma^2$ 有限且为正的独立同分布观测之和标准化，得到
 
 $$
 \frac{\sum_{i=1}^n(X_i-\mu)}{\sigma\sqrt n}\Rightarrow N(0,1),\qquad\varphi_{N(0,1)}(t)=e^{-t^2/2}.

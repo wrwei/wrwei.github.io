@@ -51,7 +51,7 @@ The determinant at $a$ is the corresponding leading minor by block triangularity
 Use a countable cover by open balls $W_i$ inside such neighbourhoods. Balls with rational centres and positive rational radii suffice because each point inside an open set lies in one of these balls contained in it. Make disjoint Borel pieces $E_i=W_i\setminus\bigcup_{j<i}W_j$. Apply the local identity on $W_i$ with $g\,\mathbf1_{F(E_i)}$, interpreted as zero outside $F(E_i)$. By injectivity its pullback restricts the integral to $E_i$. The images partition $V$, so countable addition proves the global identity.
 
 ::: compute Two inverse branches
-For $F(x,y)=(x,y^2)$ on $0<x<1$, $-1<y<1$, remove $y=0$ and treat each half separately. Each covers the unit square once. Integrate $g(u,v)=1+v$ against $\abs{2y}$ by midpoints on each half and print both the single and double counts.
+For $F(x,y)=(x,y^2)$ on $0<x<1$, $-1<y<1$, remove $y=0$ and treat each half separately. Each covers the open unit square once. Integrate $g(u,v)=1+v$ against $\abs{2y}$ by midpoints on each half and print both the single and double counts.
 ```python
 from math import fsum
 

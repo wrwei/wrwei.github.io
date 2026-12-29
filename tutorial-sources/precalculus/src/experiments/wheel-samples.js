@@ -45,7 +45,7 @@ experiment('wheel-samples', {
     const missed = 9-peak
     const summary = missed<1e-10?t('A sample at 3 seconds records the full 9 m peak.',
       '第 3 秒的采样记录到了 9 米的最高点。'):
-      t('The wheel reaches 9 m at 3 seconds. This sampling schedule misses the peak by '+missed.toFixed(3)+' m.',
+      t('The point on the wheel reaches 9 m at 3 seconds. This sampling schedule misses the peak by '+missed.toFixed(3)+' m.',
         '轮子上的标记点在第 3 秒达到 9 米。本次采样记录的最大值比峰值低 '+missed.toFixed(3)+' 米。')
     return {art,height:footer+40,alt:t('Wheel and height in metres against time. ','轮子与高度随时间变化的曲线。')+
       time+' s, '+h(time).toFixed(3)+' m. '+summary,results:[

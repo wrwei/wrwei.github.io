@@ -57,7 +57,7 @@ $$
 :::
 
 ::: compute 不用两个相近的数相减也能比较误差
-平方差只用整数计算。借助分数模块，可以在没有舍入误差的情况下比较严格的误差界。
+带符号的平方差只需用整数计算。借助 Python 的 Fraction 类，可以在没有舍入误差的情况下比较严格的误差界。
 ```python
 from fractions import Fraction
 

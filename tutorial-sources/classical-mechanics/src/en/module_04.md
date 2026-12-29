@@ -104,9 +104,9 @@ same((1+S.Half)/(1-S.Half),3)
 ::::
 
 :::: exercise A radial perturbation {#ex-4-2} ★★
-At fixed nonzero $h$, linearise the radial equation about the circle of radius $p$. Compare the resulting frequency with the angular speed on the circle.
+At fixed nonzero $h$, linearise the radial equation about the circle of radius $p$. Compare the resulting angular frequency with the angular speed on the circle.
 ::: solution
-At $h^2=\gamma p$, $U_{\rm eff}''(p)=3h^2/p^4-2\gamma/p^3=\gamma/p^3$. Thus $\delta=r-p$ satisfies $\ddot\delta+(\gamma/p^3)\delta=0$ to first order. Its frequency $\sqrt{\gamma/p^3}$ equals $h/p^2$ with the chosen orientation.
+At $h^2=\gamma p$, $U_{\rm eff}''(p)=3h^2/p^4-2\gamma/p^3=\gamma/p^3$. Thus $\delta=r-p$ satisfies $\ddot\delta+(\gamma/p^3)\delta=0$ to first order. Its angular frequency $\sqrt{\gamma/p^3}$ equals $h/p^2$ with the chosen orientation.
 ```check
 p,gamma = symbols('p gamma',positive=True)
 U = gamma*p/(2*r**2)-gamma/r

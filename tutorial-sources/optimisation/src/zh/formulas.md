@@ -19,7 +19,7 @@ $$
 
 对[等式约束二次函数](module_04_ZH.html#nullspace)，将目标写为 $x^\top Qx/2+c^\top x$（$Q$ 对称），约束写为 $Ax=b$。取可行点 $x_0$ 与 $\ker A$ 的基矩阵 $Z$。若 $Z^\top QZ$ 正定，求解 $Z^\top QZt=-Z^\top(Qx_0+c)$，再取 $x_*=x_0+Zt$。
 
-对具有可微凸函数 $f,g_i$ 及仿射等式的[凸最小化问题](module_05_ZH.html#kkt)，检验可行性、$\lambda_i\ge0$、$\lambda_i g_i(x)=0$ 和 $\nabla f+\sum_i\lambda_i\nabla g_i+A^\top\nu=0$。这些条件足以保证最优性。
+对具有可微凸函数 $f,g_i$、不等式约束 $g_i(x)\le0$ 和仿射等式约束 $Ax=b$ 的[凸最小化问题](module_05_ZH.html#kkt)，检验可行性、$\lambda_i\ge0$、$\lambda_i g_i(x)=0$ 和 $\nabla f+\sum_i\lambda_i\nabla g_i+A^\top\nu=0$。这些条件足以保证最优性。
 
 ## 应用 {#applications}
 

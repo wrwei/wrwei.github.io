@@ -114,7 +114,7 @@ The left atom has free $x,y$. The right contributes free $z$ only. Rename the ri
 :::: exercise Write uniqueness {#ex-6-3} ★★★
 Express “each vertex has exactly one outgoing neighbour” using $E$ and equality. Explain why a sentence asserting existence alone is insufficient.
 ::: solution nocheck
-Use $\forall x\,\exists y\,(E(x,y)\land\forall z\,(E(x,z)\to z=y))$. The first conjunct supplies a neighbour, and the second rules out a different one. Add $(0,2)$ to the cycle. Every vertex retains a neighbour but zero now has two.
+Use $\forall x\,\exists y\,(E(x,y)\land\forall z\,(E(x,z)\to z=y))$. The first conjunct supplies a successor, and the second rules out a different one. Add $(0,2)$ to the cycle. Every vertex retains a successor but zero now has two.
 :::
 ::::
 

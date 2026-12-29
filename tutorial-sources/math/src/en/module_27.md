@@ -361,7 +361,7 @@ For the computer science option, let $P(Y=0)=0.9$ and $P(Y=1)=0.1$. Set $X=0$ wh
 - [ ] Only changing log base makes it symmetric
 > Positive rescaling does not repair missing metric properties.
 
-? When is finite mutual information zero?
+? When is the mutual information between two finite discrete variables zero?
 - [ ] Whenever covariance is zero
 - [ ] Whenever marginals look similar
 - [x] Exactly when the joint law equals the product of its marginals

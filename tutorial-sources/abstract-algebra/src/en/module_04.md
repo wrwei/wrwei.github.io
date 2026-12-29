@@ -49,7 +49,7 @@ The display's kernel is $\{0,4,8\}$. Its fibres are exactly the four rows in [Mo
 
 ## Multiplying whole cosets {#quotient}
 
-A subgroup $N$ is **normal**, written $N\trianglelefteq G$, if $gNg^{-1}=N$ for every $g\in G$. Equivalently $gN=Ng$. Kernels are normal because $f(gng^{-1})=f(g)e_Kf(g)^{-1}=e_K$ for $n\in N$. This gives inclusion in $N$, and applying the same argument to $g^{-1}$ gives the reverse inclusion.
+A subgroup $N$ is **normal**, written $N\trianglelefteq G$, if $gNg^{-1}=N$ for every $g\in G$. Equivalently $gN=Ng$. Suppose $N$ is the kernel of $f$. It is normal because $f(gng^{-1})=f(g)e_Kf(g)^{-1}=e_K$ for $n\in N$. This gives inclusion in $N$, and applying the same argument to $g^{-1}$ gives the reverse inclusion.
 
 For normal $N$, the **quotient group** $G/N$ consists of the cosets with product $(aN)(bN)=abN$. To justify the rule, choose alternative representatives $an$ and $bm$ with $n,m\in N$. Their product is
 

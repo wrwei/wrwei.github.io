@@ -12,7 +12,7 @@ goals:
 
 ## 矩阵如何作用于向量 {#maps}
 
-线性映射保持加法和数乘。这两个性质结合起来得到 $T(a\mathbf u+b\mathbf v)=aT(\mathbf u)+bT(\mathbf v)$。特别是，它将零向量映射到零向量。一个具有 $m$ 行和 $n$ 列的矩阵将 $\mathbb R^n$ 中的向量映射到 $\mathbb R^m$ 中的向量。各列依次是标准基向量的像。
+线性映射保持加法和数乘。这两个性质结合起来得到 $T(a\mathbf u+b\mathbf v)=aT(\mathbf u)+bT(\mathbf v)$。特别是，它将零向量映射到零向量。一个具有 $m$ 行和 $n$ 列的矩阵将 $\mathbb R^n$ 中的向量映射到 $\mathbb R^m$ 中的向量。各列依次是标准基向量的像。若 $A$ 的各列为 $\mathbf a_1,\ldots,\mathbf a_n$，则 $A\mathbf x=x_1\mathbf a_1+\cdots+x_n\mathbf a_n$。
 
 ::: example 构建剪切变换的矩阵
 设 $T(x,y)=(x+2y,y)$。第一个标准基向量映射到 $(1,0)$，第二个映射到 $(2,1)$。因此该矩阵的列是 $(1,0)^\mathsf T$ 和 $(2,1)^\mathsf T$。在 $(0,3)$ 处其输出为 $(6,3)$，即第二列的三倍。
@@ -28,7 +28,7 @@ same(A3*Matrix([0,3]),Matrix([6,3]))
 
 ## 复合与转置 {#composition}
 
-先应用 $B$，再应用 $A$，就得到复合映射 $AB$。它的第 $j$ 列是将 $A$ 作用于 $B$ 的第 $j$ 列所得的向量。左矩阵的列数必须等于右矩阵的行数。如果 $A$ 是 $m\times n$ 且 $B$ 是 $n\times p$，则 $AB$ 是 $m\times p$。
+先应用 $B$，再应用 $A$，就得到复合映射 $AB$。它的第 $j$ 列是将 $A$ 作用于 $B$ 的第 $j$ 列所得的向量。左矩阵的列数必须等于右矩阵的行数。如果 $A$ 是 $m\times n$ 且 $B$ 是 $n\times p$，则 $AB$ 是 $m\times p$。元素 $(AB)_{ij}=\sum_{k=1}^n A_{ik}B_{kj}$ 是 $A$ 的第 $i$ 行与 $B$ 的第 $j$ 列的点积。
 
 **转置**交换行与列。对转置后矩阵的第 $i$ 行、第 $j$ 列，有
 
@@ -50,7 +50,7 @@ same((S3*H3).T,H3.T*S3.T)
 
 ## 仿射映射 {#affine}
 
-形如 $A\mathbf x+\mathbf b$ 的映射称为**仿射映射**。平移项使每个输出都发生相同的位移。该映射是线性映射，当且仅当 $\mathbf b=\mathbf 0$。如果坐标表示地图上的点，平移会改变点的位置，但两点之间的位移如何变换只取决于 $A$。
+形如 $A\mathbf x+\mathbf b$ 的映射称为**仿射映射**。平移项使每个输出都发生相同的位移。该映射是线性映射，当且仅当 $\mathbf b=\mathbf 0$。对于 $F(\mathbf x)=A\mathbf x+\mathbf b$，将两个输出相减时平移项抵消，所以位移 $\mathbf h$ 变为 $F(\mathbf x+\mathbf h)-F(\mathbf x)=A\mathbf h$。
 
 ::: compute 比较两个乘积
 ```python

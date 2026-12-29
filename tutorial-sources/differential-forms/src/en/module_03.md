@@ -40,7 +40,7 @@ A cubical $k$-chain $C$ is a finite formal real linear combination of the parame
 $$
 \partial\sigma=\sum_{i=1}^k(-1)^{i-1}(\sigma_{i,1}-\sigma_{i,0}),
 $$
-extend linearly and set the boundary of a point to zero. The sign comes from moving the outward coordinate direction into first place. On a square with coordinates $(s,t)$ we get the right edge minus the left edge, then the bottom minus the top. With each remaining coordinate increasing, this gives counterclockwise traversal.
+extend linearly and set the boundary of a point to zero. The sign comes from moving the outward coordinate direction into first place. On a lower face the outward vector points against the coordinate direction, contributing an extra factor of $-1$. On a square with coordinates $(s,t)$ we get the right edge minus the left edge, then the bottom minus the top. With each remaining coordinate increasing, this gives counterclockwise traversal.
 
 Each choice of two distinct fixed coordinates and their endpoint values occurs twice in $\partial^2\sigma$. If $i<j$, fixing $i$ first moves index $j$ to position $j-1$. Fixing $j$ first leaves $i$ unchanged. The endpoint signs are identical in the two orders, while the position signs differ by $-1$. Thus $\partial^2=0$. To cancel shared faces directly as formal chains, choose matching face parametrisations. Different orientation-preserving parametrisations still give equal integrals by Module 2.
 

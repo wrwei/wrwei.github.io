@@ -24,7 +24,7 @@ lead: 把每个术语和它测量的量对照起来。部分术语依赖平面�
 | Orientation | 定向 | 三维空间中正则曲面上单位法向量的连续选取。 |
 | First fundamental form | 第一基本形式 | 在曲面坐标中表示的切向量点积。 |
 | Shape operator | 形算子 | 单位法向量沿切向方向的导数取负。 |
-| Second fundamental form | 第二基本形式 | 将一个切向量经形算子映射后，与另一个切向量取点积。 |
+| Second fundamental form | 第二基本形式 | 对切向量 $w,z$，取 $S(w)$ 与 $z$ 的点积所定义的双线性型。 |
 | Principal curvatures | 主曲率 | 形算子的特征值。 |
 | Gaussian curvature | 高斯曲率 | 两个主曲率之积。 |
 | Mean curvature | 平均曲率 | 两个有向主曲率的算术平均值。 |

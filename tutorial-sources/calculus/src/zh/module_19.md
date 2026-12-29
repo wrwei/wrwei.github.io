@@ -127,7 +127,7 @@ $$\begin{aligned} \iint_R (f + g)\,dA &= \iint_R f\,dA + \iint_R g\,dA, \\ \iint
 并且如果 $f(x, y) \le g(x, y)$ 在 $R$ 的每个点上成立，则 $\iint_R f\,dA \le \iint_R g\,dA$。
 
 ::: pitfall
-每个二重黎曼和的项都是一个体积，即高度 $f(x_{ij}^*, y_{ij}^*)$ 乘以小矩形的面积 $\Delta A = \Delta x\,\Delta y$，而不是仅仅高度。在例题 19.1 中，当 $n = 4$ 时，十六个远角处的高度之和为 68，仅乘以 $\Delta A = 0.25$ 才能得到下和 $L_4 = 17$。
+每个二重黎曼和的项都是一个有向体积，即高度 $f(x_{ij}^*, y_{ij}^*)$ 乘以小矩形的面积 $\Delta A = \Delta x\,\Delta y$，而不是仅仅高度。在例题 19.1 中，当 $n = 4$ 时，十六个远角处的高度之和为 68，仅乘以 $\Delta A = 0.25$ 才能得到下和 $L_4 = 17$。
 
 ```check
 same(sum(f191.subs({x: Rational(p, 2), y: Rational(q, 2)}) for p in range(1, 5) for q in range(1, 5)), 68); same(68*Rational(1, 4), 17)
@@ -897,7 +897,7 @@ $$x = r\cos\theta, \qquad y = r\sin\theta, \qquad z = z.$$
 圆柱 $x^2 + y^2 = 4$ 变为 $r = 2$，抛物面 $z = x^2 + y^2$ 变为 $z = r^2$。对于一个其投影用极坐标描述的 1 型立体，定理 19.6 与定理 19.4 对于二重积分给出 $dV = dz\,dA = r\,dz\,dr\,d\theta$：
 
 ::: theorem 柱坐标系中的三重积分
-设 $E$ 为区域 $D$ 上方的立体 $u_1(x, y) \le z \le u_2(x, y)$，由 $\alpha \le \theta \le \beta$、$h_1(\theta) \le r \le h_2(\theta)$ 给出，其中 $h_1$ 和 $h_2$ 如定理 19.4 所述，且 $u_1 \le u_2$ 连续。若 $f$ 在 $E$ 上连续，则
+设平面区域 $D$ 由 $\alpha\le\theta\le\beta$、$h_1(\theta)\le r\le h_2(\theta)$ 给出，其中 $0<\beta-\alpha\le2\pi$，$h_1$ 和 $h_2$ 满足定理 19.4 的条件。设 $u_1$ 和 $u_2$ 在 $D$ 上连续且 $u_1\le u_2$。令 $E$ 为 $D$ 上方满足 $u_1(x,y)\le z\le u_2(x,y)$ 的立体。若 $f$ 在 $E$ 上连续，则
 
 $$\iiint_E f\,dV = \int_\alpha^\beta\int_{h_1(\theta)}^{h_2(\theta)}\int_{u_1}^{u_2} f\,r\,dz\,dr\,d\theta,$$
 
@@ -1209,10 +1209,10 @@ same(3/Rational(1, 3), 9)
 ## 你所学到的内容 {#summary}
 
 - 一个 **二重积分** $\iint_R f\,dA$ 是二重黎曼和 $\sum_i\sum_j f(x_{ij}^*, y_{ij}^*)\,\Delta A$ 的极限：小矩形上的盒子。对于 $f \ge 0$，它是曲面下的体积；一般情况下是一个有符号的体积。在矩形上，连续函数是可积的，有界函数只要除有限条由闭区间上的连续函数给出的曲线外处处连续，也是可积的。
-- **富比尼定理**：对于在矩形上连续的 $f$，按由内而外的顺序计算 $\iint_R f\,dA = \int_a^b\int_c^d f\,dy\,dx = \int_c^d\int_a^b f\,dx\,dy$。若缺乏适当的可积性假设，两种反常积分次序可能不一致。对于在其区间上连续的 $g$ 和 $h$，有 $\iint_R g(x)h(y)\,dA = \int g\,dx\int h\,dy$。在正面积区域上，可积函数 $f$ 的平均值为 $\tfrac{1}{\text{面积}}\iint f\,dA$。
+- **富比尼定理**：对于在矩形上连续的 $f$，按由内而外的顺序计算 $\iint_R f\,dA = \int_a^b\int_c^d f\,dy\,dx = \int_c^d\int_a^b f\,dx\,dy$。若缺乏适当的可积性假设，两种反常积分次序可能不一致。对于在其区间上连续的 $g$ 和 $h$，有 $\iint_R g(x)h(y)\,dA = \big(\int_a^b g(x)\,dx\big)\big(\int_c^d h(y)\,dy\big)$。在正面积区域上，可积函数 $f$ 的平均值为 $\tfrac{1}{\text{面积}}\iint f\,dA$。
 - 对定义在**I 型**区域 $a \le x \le b$、$g_1(x) \le y \le g_2(x)$ 上的连续函数 $f$，若边界函数连续，则积分为 $\int_a^b\int_{g_1(x)}^{g_2(x)} f\,dy\,dx$。在**II 型**区域上，积分为 $\int_c^d\int_{h_1(y)}^{h_2(y)} f\,dx\,dy$。内层积分限由草图上的切片确定，外层积分限是常数。**变换积分次序**有时能简化计算，例如 $\int_0^1\int_x^1 e^{y^2}\,dy\,dx = \tfrac{e - 1}{2}$。
 - 在**极坐标**下，使用 $r \ge 0$ 并覆盖该区域一次（除边界外）：$dA = r\,dr\,d\theta$。将高斯积分平方，将正方形上的积分夹在两个圆盘之间并令其尺寸增大，可证明 $\int_{-\infty}^{\infty} e^{-x^2}\,dx = \sqrt\pi$，且对于 $c > 0$，有 $\int_{-\infty}^{\infty} e^{-ct^2}\,dt = \sqrt{\pi/c}$。
-- 若一块有界薄板的密度 $\rho \ge 0$ 可积、质量 $m = \iint_D \rho\,dA$ 为正，则其质心为 $\big(\tfrac{M_y}{m}, \tfrac{M_x}{m}\big)$，其中 $M_y = \iint x\rho\,dA$、$M_x = \iint y\rho\,dA$，转动惯量为 $I_x = \iint y^2\rho\,dA$、$I_y = \iint x^2\rho\,dA$、$I_0 = I_x + I_y$。均匀圆盘的半径为 $a > 0$ 时，有 $I_0 = \tfrac12 Ma^2$。**联合密度**非负，总积分为 1，并给出 $P\big((X, Y) \in D\big) = \iint_D f\,dA$。密度分别为 $f_1$ 和 $f_2$ 的独立随机变量具有联合密度 $f_1(x)f_2(y)$。
+- 若一块有界薄板的密度 $\rho \ge 0$ 可积、质量 $m = \iint_D \rho\,dA$ 为正，则其质心为 $\big(\tfrac{M_y}{m}, \tfrac{M_x}{m}\big)$，其中 $M_y = \iint x\rho\,dA$、$M_x = \iint y\rho\,dA$，转动惯量为 $I_x = \iint y^2\rho\,dA$、$I_y = \iint x^2\rho\,dA$、$I_0 = I_x + I_y$。质量为 $m$、半径为 $a>0$ 的均匀圆盘绕过圆心且垂直于盘面的轴的转动惯量为 $I_0 = \tfrac12 ma^2$。**联合密度**非负，总积分为 1，并给出 $P\big((X, Y) \in D\big) = \iint_D f\,dA$。密度分别为 $f_1$ 和 $f_2$ 的独立随机变量具有联合密度 $f_1(x)f_2(y)$。
 - 长方体上的连续函数 $f$ 按任意一种积分次序都得到同一个**三重积分**$\iiint_E f\,dV$，共六种次序。对于其他立体，选择适当的积分限，必要时拆成几部分。若连续函数 $f$ 定义在 I 型或 II 型区域上方的两张连续曲面之间，则先对 $z$ 积分。若径向坐标非负，且积分限除边界重合外恰好覆盖立体一次，使用**柱坐标**得到 $dV = r\,dz\,dr\,d\theta$。使用**球坐标**得到 $dV = \rho^2\sin\varphi\,d\rho\,d\theta\,d\varphi$，其中 $\varphi$ 从 $z$ 轴正向量起，且 $0 \le \varphi \le \pi$。半径为 $a > 0$ 的球的体积为 $\tfrac43\pi a^3$。
 - **变量替换**：对于一个连续可微、单射的坐标映射，其内部雅可比行列式不为零，在边界上的例外情况如第 19.8 节所述，$dA = \abs{\partial(x, y)/\partial(u, v)}\,du\,dv$。雅可比行列式为 $x_uy_v - x_vy_u$，其绝对值是局部面积比例因子。极坐标下的雅可比行列式为 $r$；对于 $a, b > 0$，$x = au$，$y = bv$ 映射单位圆盘到一个面积为 $\pi ab$ 的椭圆。合适的线性替换可将平行四边形转化为矩形。
 
@@ -1667,21 +1667,21 @@ same(integrate(r*exp(-r**2/2)*r/(2*pi), (r, 0, oo), (theta, 0, 2*pi)), sqrt(pi/2
 - [ ] 1
 - [x] 3
 - [ ] 2
-> 雅可比行列式是 $x_uy_v - x_vy_u = 2 \cdot (-1) - 1 \cdot 1 = -3$，面积按其绝对值缩放：$3 \cdot 1 = 3$。$-3$ 忽略了绝对值（面积永远不会为负）；1 将两个乘积 $-2 + 1 = -1$ 相加，而不是相减。
+> 雅可比行列式是 $x_uy_v - x_vy_u = 2 \cdot (-1) - 1 \cdot 1 = -3$，面积按其绝对值缩放：$3 \cdot 1 = 3$。$-3$ 忽略了绝对值（面积永远不会为负）。若误将两个乘积相加，则得到 $-2+1=-1$，其绝对值为 1。
 
 ? 在球坐标中，设 $\rho \ge 0$ 是到原点的距离，$0 \le \varphi \le \pi$ 是从正 $z$ 轴量起的夹角。体积元 $dV$ 为
 - [ ] $\rho\sin\varphi\,d\rho\,d\theta\,d\varphi$
 - [x] $\rho^2\sin\varphi\,d\rho\,d\theta\,d\varphi$
 - [ ] $\rho^2\cos\varphi\,d\rho\,d\theta\,d\varphi$
 - [ ] $\rho^2\,d\rho\,d\theta\,d\varphi$
-> 一个细小的楔形区域有边 $\Delta\rho$，$\rho\,\Delta\varphi$ 和 $\rho\sin\varphi\,\Delta\theta$，所以 $dV = \rho^2\sin\varphi\,d\rho\,d\theta\,d\varphi$。$\rho\sin\varphi$ 缺少一个因子 $\rho$；$\cos\varphi$ 只有在 $\varphi$ 从 $xy$ 平面测量（如同纬度）时才正确；没有 $\sin\varphi$ 的情况下，半径为 $a$ 的球体体积会是 $\tfrac23\pi^2a^3$ 而不是 $\tfrac43\pi a^3$。
+> 一个细小的楔形区域的三条边长近似为 $\Delta\rho$，$\rho\,\Delta\varphi$ 和 $\rho\sin\varphi\,\Delta\theta$，所以 $dV = \rho^2\sin\varphi\,d\rho\,d\theta\,d\varphi$。$\rho\sin\varphi$ 缺少一个因子 $\rho$；$\cos\varphi$ 只有在 $\varphi$ 从 $xy$ 平面测量（如同纬度）时才正确；没有 $\sin\varphi$ 的情况下，半径为 $a$ 的球体体积会是 $\tfrac23\pi^2a^3$ 而不是 $\tfrac43\pi a^3$。
 
 ? $X$ 和 $Y$ 是相互独立的，且各自在 $[0, 1]$ 上均匀分布。$P\big(X + Y \le \tfrac12\big)$ 是
 - [ ] $\tfrac14$
 - [ ] $\tfrac12$
 - [ ] $\tfrac{1}{16}$
 - [x] $\tfrac18$
-> 联合密度在单位正方形上为 1，因此概率是三角形 $x \ge 0$，$y \ge 0$，$x + y \le \tfrac12$ 的面积，其直角边为 $\tfrac12$：$\tfrac12 \cdot \tfrac12 \cdot \tfrac12 = \tfrac18$。$\tfrac14$ 是正方形 $\big[0, \tfrac12\big] \times \big[0, \tfrac12\big]$；$\tfrac12$ 是 $P(X + Y \le 1)$；$\tfrac{1}{16}$ 是 $P\big(X \le \tfrac14 \text{ 且 } Y \le \tfrac14\big)$，即三角形内正方形的面积，如同 $\tfrac12$ 必须平均分配给 $X$ 和 $Y$。
+> 联合密度在单位正方形上为 1，因此概率是三角形 $x \ge 0$，$y \ge 0$，$x + y \le \tfrac12$ 的面积，其直角边为 $\tfrac12$：$\tfrac12 \cdot \tfrac12 \cdot \tfrac12 = \tfrac18$。$\tfrac14$ 是以下正方形的面积： $\big[0, \tfrac12\big] \times \big[0, \tfrac12\big]$；$\tfrac12$ 是 $P(X + Y \le 1)$；$\tfrac{1}{16}$ 是 $P\big(X \le \tfrac14 \text{ 且 } Y \le \tfrac14\big)$，即三角形内正方形的面积，如同 $\tfrac12$ 必须平均分配给 $X$ 和 $Y$。
 
 ? $\displaystyle\int_0^\infty e^{-x^2}\,dx$ 等于
 - [x] $\dfrac{\sqrt\pi}{2}$

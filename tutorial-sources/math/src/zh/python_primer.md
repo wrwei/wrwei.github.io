@@ -2,7 +2,7 @@
 
 准备文本编辑器、终端与 Python 3.11 或更新版本。终端运行命令，`.py` 文件包含 Python 代码。不要把 `python orientation.py` 等终端命令粘贴到 `>>>` 提示符；若已进入 Python，可输入 `exit()` 回到终端。
 
-**Windows PowerShell** 可尝试：
+从下方实验下载 `orientation.py`，在保存文件的目录打开终端。在 **Windows PowerShell** 中运行以下命令。
 
 ```powershell
 py --version
@@ -16,7 +16,7 @@ python3 --version
 python3 orientation.py
 ```
 
-把下方脚本下载到指定文件夹，并在那里打开终端。PowerShell 的 `Get-Location`、macOS/Linux 的 `pwd` 显示当前文件夹。打不开脚本时先检查名称与位置；Windows 还要确认编辑器没有保存为 `orientation.py.txt`。
+PowerShell 的 `Get-Location`、macOS/Linux 的 `pwd` 显示当前文件夹。打不开脚本时先检查名称与位置；Windows 还要确认编辑器没有保存为 `orientation.py.txt`。
 
 若未安装 Python，使用操作系统对应的官方 [下载与安装信息](https://www.python.org/downloads/)。这里列出的最低版本与实验的测试环境相符，无需替换现有能正常运行的解释器。本入门脚本及模块 01–08 仅使用标准库。从模块 09 起，请先按 [NumPy 入门](numpy_primer_ZH.html#setup) 安装数值计算依赖。
 
@@ -26,9 +26,9 @@ python3 orientation.py
 
 `[0,1,2]` 等列表保存有序值，`values[0]` 读第一项。数学例子中的下标可能从一开始，Python 列表的下标从零开始。使用前要看清约定。
 
-`if` 选择分支，`for` 依次取值，对每个值执行一次缩进的代码块。`range(4)` 给出 `0,1,2,3`；`range(1,5)` 给出 `1,2,3,4`。终点被排除。官方 [控制流教程](https://docs.python.org/3/tutorial/controlflow.html#the-range-function) 提供更多例子。
+`if` 选择分支，`for` 依次取值，对每个值执行一次缩进的代码块。本实验用 `enumerate(values)` 在每轮循环中同时取得下标和对应的值。`range(4)` 给出 `0,1,2,3`；`range(1,5)` 给出 `1,2,3,4`。终点被排除。官方 [控制流教程](https://docs.python.org/3/tutorial/controlflow.html#the-range-function) 提供更多例子。
 
-缩进属于 Python 结构，统一用四个空格。在下方的脚本中，循环内的打印语句执行三次，循环后的打印语句只执行一次。即使算术表达式正确，缩进错误也可能改变计算。
+缩进属于 Python 结构，统一用四个空格。在下方的脚本中，循环内的打印语句执行三次，紧随循环的两条打印语句各执行一次。即使算术表达式正确，缩进错误也可能改变计算。
 
 ## 函数、返回值与导入 {#functions}
 
@@ -40,7 +40,7 @@ python3 orientation.py
 
 ## 运行入门脚本 {#lab1}
 
-先预测循环输出的三行内容、有限和的值以及 `**` 与 `^` 的运算结果，再下载并运行脚本。下方是实际运行该文件时记录的输出。
+先预测循环输出的三行内容、有限和的值以及 `3**2` 与 `3^2` 的运算结果，再下载并运行脚本。下方是实际运行该文件时记录的输出。
 
 {{LAB:lab1}}
 
