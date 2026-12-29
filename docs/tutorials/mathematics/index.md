@@ -89,19 +89,7 @@ Find the largest tile that fits a floor, prove why prime decompositions are uniq
 two timetables coincide. Compare rational approximations and classify right triangles with
 integer sides. The course uses school algebra and a first experience of induction.
 
-#### Calculus of Variations
-
-**8 modules** · [English](../calculus-of-variations/index.html) · [中文](../calculus-of-variations/index_ZH.html)
-
-Find a stationary path, test whether it minimises energy and [estimate the fundamental frequency of a string](../calculus-of-variations/module_08_EN.html#target). Start with [Differential Equations](../differential-equations/index.html). Review weak convergence in [Functional Analysis](../functional-analysis/index.html) before the existence proof.
-
-### Distributions and Sobolev Spaces
-
-**8 modules** · [English](../distributions-sobolev/index.html) · [中文](../distributions-sobolev/index_ZH.html)
-
-Represent a point heat source, define weak derivatives and [explain how exact temperatures at the nodes can hide an error between them](../distributions-sobolev/module_08_EN.html#exact). Review [Measure Theory](../measure-theory/index.html) and [Functional Analysis](../functional-analysis/index.html) first.
-
-## Algebraic Number Theory
+### Algebraic Number Theory
 
 **8 modules** · [English](../algebraic-number-theory/index.html) · [中文](../algebraic-number-theory/index_ZH.html)
 
@@ -155,6 +143,18 @@ can have large effects when reconstructing a signal.
 
 Approximate a periodic function by waves, analyse what happens near a jump and solve the heat equation on a ring. Review complex exponentials and [Real Analysis](../real-analysis/index.html) first.
 Modules 4–8 also draw on [Measure Theory](../measure-theory/index.html).
+
+### Calculus of Variations
+
+**8 modules** · [English](../calculus-of-variations/index.html) · [中文](../calculus-of-variations/index_ZH.html)
+
+Find a stationary path, test whether it minimises energy and [estimate the fundamental frequency of a string](../calculus-of-variations/module_08_EN.html#target). Start with [Differential Equations](../differential-equations/index.html). Review weak convergence in [Functional Analysis](../functional-analysis/index.html) before the existence proof.
+
+### Distributions and Sobolev Spaces
+
+**8 modules** · [English](../distributions-sobolev/index.html) · [中文](../distributions-sobolev/index_ZH.html)
+
+Represent a point heat source, define weak derivatives and [explain how exact temperatures at the nodes can hide an error between them](../distributions-sobolev/module_08_EN.html#exact). Review [Measure Theory](../measure-theory/index.html) and [Functional Analysis](../functional-analysis/index.html) first.
 
 <span id="algebra-and-geometry"></span>
 
@@ -222,8 +222,6 @@ and faces. You can start the topology sequence at Module 3.
 
 Reconstruct a curve from its curvature, find geodesics and carry a vector around a spherical triangle. Review vector calculus and [Geometry and Topology](../geometry-topology/index.html) before starting.
 
-<span id="probability-and-ai"></span>
-
 ### Algebraic Topology
 
 **8 modules** · [English](../algebraic-topology/index.html) · [中文](../algebraic-topology/index_ZH.html)
@@ -241,6 +239,8 @@ Follow a velocity between coordinate charts, integrate differential forms and pr
 **8 modules** · [English](../lie-groups/index.html) · [中文](../lie-groups/index_ZH.html)
 
 Describe rotations by matrices and unit quaternions, then recover a screw axis from a rigid motion. Review [group actions](../abstract-algebra/module_05_EN.html#actions) and [Smooth Manifolds](../smooth-manifolds/index.html).
+
+<span id="probability-and-ai"></span>
 
 ## Probability, statistics and AI
 

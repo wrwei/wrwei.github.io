@@ -5,10 +5,48 @@ Run after mkdocs build: python3 tutorial-sources/maths/check_site.py site
 from collections import Counter
 from functools import lru_cache
 from html.parser import HTMLParser
+from itertools import zip_longest
 from pathlib import Path
 import sys
 from urllib.parse import unquote, urlsplit
 from zipfile import ZipFile
+
+
+class Outline(HTMLParser):
+    """Read catalogue headings or the equivalent labels in the tutorial menu."""
+
+    def __init__(self, path, menu=False):
+        super().__init__()
+        self.items = []
+        self.menu = menu
+        self.in_branch = False
+        self.pending = None
+        self.feed(path.read_text(encoding="utf-8"))
+        self.close()
+
+    def handle_starttag(self, tag, attrs):
+        if not self.menu:
+            if tag in ("h2", "h3", "h4", "h5", "h6"):
+                self.pending = tag
+            return
+        attributes = dict(attrs)
+        if tag == "details":
+            self.in_branch = "rw-branch" in attributes.get("class", "").split()
+        if self.in_branch:
+            if tag == "summary":
+                self.pending = "h2"
+            elif tag == "a" and "hreflang" not in attributes:
+                self.pending = "h3"
+
+    def handle_endtag(self, tag):
+        if tag == "details":
+            self.in_branch = False
+
+    def handle_data(self, data):
+        # Only the first text node is the title. Omit counts and permalinks.
+        if self.pending and data.strip():
+            self.items.append((self.pending, data.strip()))
+            self.pending = None
 
 
 class Page(HTMLParser):
@@ -83,6 +121,14 @@ def check_catalogue(site):
         "maths-topics", "maths-topics/zh")]
     for guide in guides:
         verify(guide)
+    expected = Outline(guides[0], menu=True).items
+    actual = Outline(guides[1]).items
+    require(sum(tag == "h3" for tag, _ in expected) == len(MATHS),
+            guides[0], "unexpected number of courses in the maths menu")
+    for position, (want, got) in enumerate(zip_longest(expected, actual), 1):
+        if want != got:
+            require(False, guides[1], f"heading {position} expected {want}, got {got}")
+            break
     refs = {key: set() for key in MATHS}
     for _, _, rows in TABLE:
         for _, _, items in rows:
