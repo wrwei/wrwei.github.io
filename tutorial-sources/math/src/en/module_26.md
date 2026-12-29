@@ -8,24 +8,26 @@ A fitted coefficient or benchmark score does not by itself establish uncertainty
 
 $$P_\theta\{\theta\in C(X)\}\geq1-\alpha.$$
 
-A confidence interval is a data-dependent set C(X) for a fixed parameter θ. A level 1−α guarantee means P_θ(θ∈C(X))≥1−α for every θ covered by the claimed model, or an explicitly qualified asymptotic version. The interval is random before sampling. After data are observed its endpoints are fixed, and the statement does not assign posterior probability to θ without a prior. A realised interval either contains the fixed truth or does not; the probability guarantee belongs to repeated use of the construction.
+A confidence interval is a data-dependent set C(X) for a fixed parameter θ. A level 1−α guarantee means $P_\theta\{\theta\in C(X)\}\ge1-\alpha$ for every θ covered by the claimed model, or an explicitly qualified asymptotic version. The interval is random before sampling. After data are observed its endpoints are fixed, and the statement does not assign posterior probability to θ without a prior. A realised interval either contains the fixed truth or does not; the probability guarantee belongs to repeated use of the construction.
 
-For IID Gaussian observations with known variance σ²>0, x_bar has exactly Gaussian distribution with mean μ and variance σ²/n. Let z be a standard-Gaussian quantile satisfying P(|Z|≤z)=1−α. Then P_μ(|x_bar−μ|≤zσ/√n)=1−α, so C=[x_bar−zσ/√n,x_bar+zσ/√n] has exact coverage. Algebraically invert the sampling event into a parameter set; this is a proof of the construction. At α=.05, z≈1.959964. Using this constant with an estimated variance for arbitrary observations is a different, generally approximate, procedure.
+For $n\ge1$ IID Gaussian observations with known variance $\sigma^2>0$, $\bar X\sim\mathcal N(\mu,\sigma^2/n)$. Choose $z$ so that $P(|Z|\le z)=1-\alpha$ for a standard Gaussian $Z$ and $0<\alpha<1$. Inverting the event $|\bar X-\mu|\le z\sigma/\sqrt n$ gives the interval
+$$C(X)=[\bar X-z\sigma/\sqrt n,\ \bar X+z\sigma/\sqrt n].$$
+Its coverage is exactly $1-\alpha$. For $\alpha=0.05$ use $z\approx1.959964$. Substituting an estimated standard deviation while keeping this quantile generally gives an approximate interval.
 
 ::: worked title="An exact known-noise interval is a sampling construction"
 For n=100, known σ=2 and observed mean 5, the Gaussian 95% interval is approximately [4.608007,5.391993]. Its half-width is 1.959964·2/10. The model guarantees repeated-sampling coverage .95, not probability .95 for an unknown fixed μ after this particular interval has been realised. A Bayesian credible interval uses a different conditioning statement from Module 25.
 :::
 
-For IID [0,1] observations with common mean μ, Hoeffding from Module 24 gives P(|x_bar−μ|≥r)≤α for r=√[log(2/α)/(2n)]. Thus the closed interval [x_bar−r,x_bar+r], intersected with [0,1], has coverage at least 1−α. The strict/non-strict distinction only strengthens this conservative guarantee for the closed interval. Clipping to the known parameter space does not remove the true μ. The radius is distribution-free within the bounded-independent model, not a claim about dependent rows or unbounded regression residuals.
+For IID observations in $[0,1]$ with mean $\mu$, Hoeffding's inequality from Module 24 gives $P(|\bar X-\mu|\ge r)\le\alpha$ for $r=\sqrt{\log(2/\alpha)/(2n)}$. The closed interval $[\bar X-r,\bar X+r]\cap[0,1]$ has coverage at least $1-\alpha$. It misses only when the absolute deviation strictly exceeds $r$, because intersecting with $[0,1]$ cannot remove a possible true mean. This argument relies on independence and bounded observations.
 
-The usual Bernoulli Wald interval instead uses p_hat±z√[p_hat(1−p_hat)/n]. It can have poor finite coverage, especially near zero or one; clipping cannot repair missed coverage caused by a zero radius. If no success is observed, this interval collapses to zero although a positive rare rate can produce that sample with high probability. Alternative binomial constructions exist, but this module compares the transparent approximate Wald formula with a valid conservative bounded construction rather than silently calling every displayed interval exact.
+The usual Bernoulli Wald interval instead uses $\hat p\pm z\sqrt{\hat p(1-\hat p)/n}$. It can have poor finite coverage, especially near zero or one; clipping cannot repair missed coverage caused by a zero radius. If no success is observed, this interval collapses to zero although a positive rare rate can produce that sample with high probability. Alternative binomial constructions exist, but this module compares the transparent approximate Wald formula with a valid conservative bounded construction rather than silently calling every displayed interval exact.
 
 ::: widget name=inference
 :::
 
 The coverage explorer enumerates every possible success count for a synthetic Bernoulli model, constructs the chosen interval for each count, and adds the probabilities of intervals containing the specified true p. This probability-weighted coverage is different from counting equally spaced counts as equally likely. A vertical line marks the synthetic truth; coloured horizontal intervals indicate inclusion. The true rate is known only because this is a model experiment. An application with unknown p cannot compute its actual coverage from the realised data alone.
 
-When Gaussian σ is unknown, an exact interval can use the Student t pivot under IID Gaussian assumptions and n−1 degrees of freedom. This is a named distributional result requiring the mean/sample-variance relationship, not an automatic consequence of replacing σ by any empirical spread. Under general finite-variance sampling, CLT-based intervals are asymptotic and may fail at small n. Report which version is used, the independent unit, the standard-error calculation and the width in meaningful units. Wider or conservative intervals reflect a procedure's guarantee, not an assurance that every realised interval is useful.
+For $n\ge2$ IID Gaussian observations with unknown positive variance, the sample standard deviation $S$ with denominator $n-1$ gives the pivot $\sqrt n(\bar X-\mu)/S\sim t_{n-1}$. This distributional result uses independence of the Gaussian sample mean and sample variance. Replacing $z$ above by the $1-\alpha/2$ quantile of $t_{n-1}$ and $\sigma$ by $S$ yields exact coverage. For general IID observations with positive finite variance, intervals based on the central limit theorem are asymptotic and may fail at small $n$. Report the sampling unit, standard error and width in meaningful units.
 
 ::: figure #fig-26-1
 Repeated intervals may or may not cover one fixed truth. Coverage weights each possible dataset by its sampling probability; it is not a posterior distribution over the truth.
@@ -42,19 +44,21 @@ The data and resulting endpoints are random before observation. Clipping preserv
 
 A null hypothesis H₀ specifies a set of data laws or parameter values. A test statistic T summarises evidence according to a direction chosen in advance. A rejection rule has size at most α if its probability of rejection under every null law is at most α. Type I error is rejection when the null is true; Type II error is failure to reject under a specified alternative. Power is rejection probability under that alternative. These probabilities describe a procedure, not an observed outcome's probability of being an error.
 
-Under a fully specified simple null, a p-value is a null-tail probability for results at least as extreme as the observed statistic, with the extremeness rule stated. A valid p-value satisfies P₀(p_value≤u)≤u for 0≤u≤1. In a continuous null with the right CDF transformation it is uniform; discrete tests are often conservative because atoms cannot be divided without randomisation. A composite null needs a construction that is valid over its whole set, such as an appropriate worst-case tail, not an arbitrary convenient parameter value.
+Under a fully specified simple null, a p-value is a null-tail probability for results at least as extreme as the observed statistic, with the extremeness rule stated. A valid p-value satisfies $P_0(p_{\rm value}\le u)\le u$ for $0\le u\le1$. For a statistic with a continuous null distribution and its corresponding tail probability it is uniform; discrete tests are often conservative because atoms cannot be divided without randomisation. A composite null needs a construction that is valid over its whole set, such as an appropriate worst-case tail, not an arbitrary convenient parameter value.
 
-For IID Bernoulli trials testing p₀=.5 with fixed n, choose T=|K−n/2|. The exact two-sided p-value sums binomial masses for all counts whose T is at least its observed value, including ties. This definition avoids ambiguity about two-sided conventions: other conventions can produce different discrete values and should be named. If the alternative direction is prespecified, a one-sided tail may be appropriate. Choosing one-sided direction only after seeing which way the effect points changes the rejection procedure and its error control.
+For IID Bernoulli trials testing p₀=.5 with fixed n, choose $T=|K-n/2|$. The exact two-sided p-value sums binomial masses for all counts whose T is at least its observed value, including ties. This definition avoids ambiguity about two-sided conventions: other conventions can produce different discrete values and should be named. If the alternative direction is prespecified, a one-sided tail may be appropriate. Choosing one-sided direction only after seeing which way the effect points changes the rejection procedure and its error control.
 
-::: worked title="Small statistical significance can accompany a small practical effect"
-In an IID Gaussian mean test with known σ=1, n=1000000 and observed difference from the null .01, z=.01√n=10. The two-sided null tail is erfc(10/√2)≈1.524×10⁻²³. The effect is still .01 in its original units. A tiny p-value does not make that effect practically large, assign a probability to H₀, or establish a causal mechanism.
+::: worked title="A small p-value can accompany a small practical effect"
+In an IID Gaussian mean test with known σ=1, n=1000000 and observed difference from the null .01, z=.01√n=10. The two-sided null tail is $\operatorname{erfc}(10/\sqrt2)\approx1.524\times10^{-23}$. The effect is still .01 in its original units. A tiny p-value does not make that effect practically large, assign a probability to H₀, or establish a causal mechanism.
 :::
 
 The p-value is not P(H₀|data), not the probability that results were “due to chance,” and not the probability of an exact observed dataset. Computing posterior odds needs a prior and alternative likelihood as in Module 25. Rejecting an oversimplified null also does not identify which modelling assumption failed. Dependence, confounding, selection or a wrong variance model can invalidate the quoted tail even when the arithmetic is correct. State the tested null and the scientific target separately.
 
 Failure to reject is not proof of equality. A noisy or small experiment may have low power to detect a material effect. Equivalence questions require a prespecified meaningful tolerance and a procedure designed to establish that effects fall inside it. Report an estimate, uncertainty interval and practical scale alongside the test result. Do not replace an effect-size comparison with whether one p-value falls just below .05 and another just above it; the difference between those labels is not itself a tested difference.
 
-Power planning illustrates why sample size belongs in the protocol. For a one-sided known-σ Gaussian test rejecting x_bar>μ₀+z_(1−α)σ/√n, an alternative μ=μ₀+Δ gives power 1−Φ(z_(1−α)−Δ√n/σ). At Δ=0 the size is α; positive Δ increases power, and multiplying n by four doubles the signal-to-SE ratio. This derivation assumes the stated Gaussian sampling model. An effect selected after looking at results is not a prospective power specification, and estimated retrospective power adds little to the observed test itself.
+For a one-sided Gaussian mean test with known $\sigma>0$, write $\Phi$ for the standard normal CDF and $z_{1-\alpha}=\Phi^{-1}(1-\alpha)$. Reject $H_0:\mu\le\mu_0$ when $\bar X>\mu_0+z_{1-\alpha}\sigma/\sqrt n$. At $\mu=\mu_0+\Delta$, the rejection probability is
+$$1-\Phi\!\left(z_{1-\alpha}-\frac{\Delta\sqrt n}{\sigma}\right).$$
+At $\Delta=0$ this gives the size $\alpha$. For positive $\Delta$ it gives power. Quadrupling $n$ doubles the signal-to-standard-error ratio. Choose the effect of interest before inspecting the results.
 
 ::: check
 What tail defines the stated binomial p-value? Is a p-value a posterior probability of H₀? Does nonrejection establish no practically relevant effect?
@@ -63,7 +67,7 @@ What tail defines the stated binomial p-value? Is a p-value a posterior probabil
 Sum null count masses with absolute deviation at least as large as observed, including ties. It is a sampling tail, not posterior null probability. Nonrejection may reflect low power; equivalence needs its own tolerance and analysis.
 :::
 
-The finite simple-null p-value validity can be proved without a simulation. Order the distinct possible statistic values from most extreme to least extreme, and accumulate their null masses in that order. Each statistic's p-value is its accumulated mass, including all ties at its value. For any u, the event that this p-value is at most u consists of an initial collection of these ordered values, whose total null mass is at most u by construction. If no accumulated mass is small enough the event is empty. This proves P₀(p_value≤u)≤u and explains conservative discrete sizes: a tied mass can jump across the chosen threshold. Selecting the extremeness order after observing the data would change this construction and needs a new validity argument.
+The finite simple-null p-value validity can be proved without a simulation. Order the distinct possible statistic values from most extreme to least extreme, and accumulate their null masses in that order. Each statistic's p-value is its accumulated mass, including all ties at its value. For any u, the event that this p-value is at most u consists of an initial collection of these ordered values, whose total null mass is at most u by construction. If no accumulated mass is small enough the event is empty. This proves $P_0(p_{\rm value}\le u)\le u$ and explains conservative discrete sizes: a tied mass can jump across the chosen threshold. Selecting the extremeness order after observing the data would change this construction and needs a new validity argument.
 
 The outcome's measurement scale belongs in the question too. A difference of .01 seconds, .01 probability units or .01 standard deviations has different practical meaning. Prespecify a material effect or tolerance using the application's scale, then plan uncertainty and power around it. A statistical test can detect a tiny departure from an idealised null while leaving the application decision almost unchanged.
 
@@ -73,14 +77,14 @@ $$\operatorname{Var}(\overline D)=\frac{\operatorname{Var}(A)+\operatorname{Var}
 
 Specify the unit that is sampled or assigned. A person with ten copied records is one independent subject in the copy model, not ten independent subjects. A model evaluated on several variants of the same prompt may share difficulty effects across variants. Splitting or bootstrapping such rows individually can put nearly identical information in multiple groups and underestimate uncertainty. Groups, time blocks or subjects must remain intact when that structure defines the inference target and independence model.
 
-Random assignment supports a comparison by making treatment labels independent of preassignment characteristics according to a known design. It differs from random sampling, which supports representation of a population. A randomised experiment can be internally informative yet poorly representative; a representative observational sample can still have confounding. Randomisation does not automatically fix attrition, interference between units, noncompliance or measurement errors. The estimand might be an assignment effect, a treatment effect under further assumptions, or a prediction difference; say which one is intended.
+In a completely randomised design, assignment is independent of preassignment characteristics. In a stratified design, compare assignments under the actual randomisation rule within each stratum. It differs from random sampling, which supports representation of a population. A randomised experiment can be internally informative yet poorly representative; a representative observational sample can still have confounding. Randomisation does not automatically fix attrition, interference between units, noncompliance or measurement errors. The estimand might be an assignment effect, a treatment effect under further assumptions, or a prediction difference; say which one is intended.
 
-For causal language, a simple potential-outcome notation uses Y_i(1),Y_i(0) for a unit's outcomes under two assignments. Only the assigned outcome is observed, so the individual difference is unavailable directly. Randomisation can justify average comparisons when assignment probabilities and the no-interference/stable-treatment interpretation are appropriate. An observational regression coefficient does not acquire that interpretation solely because its p-value is small. Adjustment for measured variables needs its own causal assumptions and cannot guarantee removal of unmeasured confounding.
+For causal language, a simple potential-outcome notation uses $Y_i(1),Y_i(0)$ for a unit's outcomes under two assignments. Only the assigned outcome is observed, so the individual difference is unavailable directly. Randomisation can justify average comparisons when assignment probabilities and the no-interference/stable-treatment interpretation are appropriate. An observational regression coefficient does not acquire that interpretation solely because its p-value is small. Adjustment for measured variables needs its own causal assumptions and cannot guarantee removal of unmeasured confounding.
 
-Pairing compares two results on the same sampled unit. Let D_i=A_i−B_i for independent units i. The paired estimate is D_bar and its variance is Var(D_i)/n under IID pairs. Since Var(D)=Var(A)+Var(B)−2Cov(A,B), positive shared difficulty covariance can substantially improve precision. An unpaired formula discards that covariance. Pairing by arbitrary row order is not a valid design; the pair must represent a meaningful matched unit, and independence concerns different pairs.
+Pairing compares two results on the same sampled unit. For IID pairs with finite second moments, let $D_i=A_i-B_i$. The estimate $\bar D$ has variance $\operatorname{Var}(D_i)/n$. Expanding the square gives the covariance formula above. Shared difficulty can induce positive covariance and improve precision. Negative covariance has the opposite effect. Pairing should reflect the design, such as testing both models on the same person.
 
 ::: worked title="Shared difficulty cancels in a paired model comparison"
-Suppose A_i=μ_A+S_i+ε_Ai and B_i=μ_B+S_i+ε_Bi, where all subjects are independent and S, ε_A, ε_B are mutually independent within each subject. Let Var(S)=9 and each noise variance be 1. Each marginal variance is 10, covariance is 9, so paired difference variance is 2 rather than the unpaired reference 20. At n=100 the paired SE is √.02≈.141421, versus √.2≈.447214. This gain follows from the specified common-effect model, not from the word pairing alone.
+Suppose $A_i=\mu_A+S_i+\varepsilon_{Ai}$ and $B_i=\mu_B+S_i+\varepsilon_{Bi}$, where all subjects are independent and S, ε_A, ε_B are mutually independent within each subject. Let Var(S)=9 and each noise variance be 1. Each marginal variance is 10, covariance is 9, so paired difference variance is 2 rather than the unpaired reference 20. At n=100 the paired SE is √.02≈.141421, versus √.2≈.447214. This gain follows from the specified common-effect model, not from the word pairing alone.
 :::
 
 Report experimental assignment, exclusions, missing-data handling, primary outcomes, effect direction, sample count and planned analysis before viewing outcomes. Multiple random seeds can describe optimiser variation conditional on a fixed dataset; they do not replace independently sampled subjects for population evaluation. Conversely many held-out examples under one training seed do not measure training variability across seeds. A benchmark may need both levels, with claims and units separated rather than treating every seed–example pair as jointly independent.
@@ -105,12 +109,12 @@ A percentile interval takes empirical bootstrap quantiles, for example .025 and 
 Permutation testing instead builds a null reference distribution by transformations that leave the data law invariant under the null or by assignments allowed by a randomised design. In the two-group IID setting, equal full distributions give label exchangeability conditional on pooled observations. Equal means alone do not guarantee this when the groups have different variances or shapes. In a randomised experiment, a sharp null of no unit-level effect permits testing using the known assignment design. Preserve group sizes, pairing and any assignment restrictions during transformations.
 
 ::: worked title="Exact small-group enumeration needs exchangeability"
-Group A=(2,3,4,5), B=(0,1,2,3) has observed mean difference 2. There are binom(8,4)=70 labelled-index allocations of four observations to A. Ten have absolute difference at least 2, so the exact inclusive two-sided permutation p-value is 10/70=1/7. Repeated equal numerical values remain distinct sampled indices. The result needs label exchangeability or an appropriate sharp-null randomisation design; a mere equal-means assertion is insufficient.
+Group A=(2,3,4,5), B=(0,1,2,3) has observed mean difference 2. There are $\binom84=70$ labelled-index allocations of four observations to A. Ten have absolute difference at least 2, so the exact inclusive two-sided permutation p-value is 10/70=1/7. Repeated equal numerical values remain distinct sampled indices. The result needs label exchangeability or a sharp no-effect null under uniform random assignment to two groups of four; a mere equal-means assertion is insufficient.
 :::
 
 Lab 1 also bootstraps these groups independently and reports a finite percentile interval. It uses the same observed data for a different purpose: approximate estimator variation rather than the exchangeable null tail. A bootstrap distribution centred near the observed effect is not interchangeable with the permutation null distribution. Explain which distribution answers the intended question before reading a histogram, and do not decide which method to quote solely because it yields a preferred significance label.
 
-With Monte Carlo permutations, a common valid construction includes the original statistic and uses (b+1)/(B+1), where b is the number of sampled null transformations at least as extreme and B is the number sampled, under a justified exchangeable randomisation scheme. The plus-one construction avoids an unsupported zero p-value from finite sampling. Its exact validity depends on how transformations are sampled and whether the observed assignment joins the exchangeable set. Full enumeration, as here, instead uses exact extreme count divided by total allowed transformations.
+With Monte Carlo permutations, a common valid construction includes the original statistic and uses (b+1)/(B+1), where b is the number of sampled null transformations at least as extreme and B is the number sampled, under a justified exchangeable randomisation scheme. The plus-one construction avoids an unsupported zero p-value from finite sampling. Its exact validity depends on how transformations are sampled and whether the observed assignment joins the exchangeable set. With equally likely assignments, as here, full enumeration divides the extreme count by the total number of assignments. Unequal assignment probabilities require summing the corresponding probability weights.
 
 All preprocessing that forms the estimator should be rerun within each bootstrap replicate when it is part of the resampled procedure. If a fitted transformation is held fixed instead, the interval targets a conditional procedure and omits its fitting variation. For a final trained model evaluated on independent subjects, resampling evaluation subjects can quantify evaluation sampling uncertainty conditional on that model; it does not automatically include variability from retraining or hyperparameter selection. State what is held fixed, mirroring the estimator/posterior distinctions in Module 25.
 
@@ -125,15 +129,17 @@ Replication improves numerical approximation only. Labels need a null-invariant 
 
 $$\mathcal L(\beta)=\sum_{i=1}^n\left[\log(1+e^{x_i^\top\beta})-y_i x_i^\top\beta\right],\qquad \nabla\mathcal L=X^\top\left(s(X\beta)-y\right).$$
 
-For fixed design matrix X with n rows and d columns, linear regression writes y=Xβ+ε. Under independent homoscedastic Gaussian errors of known variance σ², negative log-likelihood is a constant plus ||y−Xβ||²/(2σ²). Thus least squares is an MLE. If X has full column rank, the normal equation is XᵀX β_hat=Xᵀy and the coefficient is unique; practical computation should use a suitable solve or QR/SVD method, rather than explicitly invert the Gram matrix. Module 12 supplies the projection interpretation.
+Take a fixed $n\times d$ design matrix $X$ and write $y=X\beta+\varepsilon$. For independent errors distributed as $\mathcal N(0,\sigma^2)$ with known $\sigma^2>0$, the negative log-likelihood is a constant plus $\lVert y-X\beta\rVert^2/(2\sigma^2)$. Differentiating gives the normal equations $X^\top X\hat\beta=X^\top y$. Any least-squares solution is an MLE. Full column rank makes it unique. Use a suitable solve, QR or SVD in computation. Module 12 explains the projection interpretation.
 
-Conditional on fixed X, independent zero-mean errors with covariance σ²I give E[β_hat|X]=β and Cov(β_hat|X)=σ²(XᵀX)⁻¹. Derive it by substituting y=Xβ+ε into the coefficient rule and applying the linear covariance transformation. If n>d and rank is full, residual variance estimate ||y−Xβ_hat||²/(n−d) is unbiased under this model; the projection leaves n−d independent residual directions in expectation. Gaussianity additionally supports exact t-based coefficient intervals. Different error covariance requires an adjusted variance analysis, even when a least-squares coefficient still fits numerically.
+Suppose $X$ has full column rank and the errors have mean zero and covariance $\sigma^2I$. Substituting $y=X\beta+\varepsilon$ gives $\hat\beta=\beta+(X^\top X)^{-1}X^\top\varepsilon$. Applying the linear covariance rule gives
+$$\mathbb E[\hat\beta\mid X]=\beta,\qquad \operatorname{Cov}(\hat\beta\mid X)=\sigma^2(X^\top X)^{-1}.$$
+For $n>d$, let $P$ project orthogonally onto the columns of $X$. The residual $r=(I-P)\varepsilon$ has covariance $\sigma^2(I-P)$ and mean zero. Hence $\mathbb E[\lVert r\rVert^2\mid X]=\sigma^2\operatorname{tr}(I-P)=(n-d)\sigma^2$, proving that $\lVert r\rVert^2/(n-d)$ is unbiased. Orthogonal residual directions are uncorrelated. Independence requires additional assumptions such as joint Gaussianity, which also gives exact $t$ intervals.
 
 An intercept column ensures residuals sum to zero in an exact unconstrained least-squares fit, while Xᵀr=0 checks its normal equations. Residuals themselves are generally correlated after fitting, so the observation-error independence assumption should not be incorrectly imposed on every fitted residual. Inspect residuals against fitted value, features, groups and time for mean-pattern, scale or dependence mismatches. Small training residuals alone do not establish correct noise assumptions, calibrated intervals or future prediction accuracy.
 
-For a new fixed feature vector x₀, uncertainty of the fitted conditional mean is σ²x₀ᵀ(XᵀX)⁻¹x₀. Predicting a new independent noisy outcome adds σ², giving σ²[1+x₀ᵀ(XᵀX)⁻¹x₀]. A mean-response interval and an outcome-prediction interval therefore differ even at the same input. Extrapolation outside the observed feature range can magnify uncertainty and model misspecification; a linear formula is not evidence that the true response stays linear there. An association coefficient remains a prediction-model quantity unless causal assumptions separately justify intervention language.
+For a new fixed feature vector x₀, the fitted conditional mean has variance $\sigma^2x_0^\top(X^\top X)^{-1}x_0$. A new independent error adds $\sigma^2$, giving prediction-error variance $\sigma^2[1+x_0^\top(X^\top X)^{-1}x_0]$. A mean-response interval and an outcome-prediction interval therefore differ even at the same input. Extrapolation outside the observed feature range can magnify uncertainty and model misspecification; a linear formula is not evidence that the true response stays linear there. An association coefficient remains a prediction-model quantity unless causal assumptions separately justify intervention language.
 
-For binary responses, logistic regression specifies P(Y_i=1|x_i)=s(z_i), z_i=x_iᵀβ, with s(z)=1/(1+exp(−z)). Conditional-independent Bernoulli likelihood gives negative log-likelihood Σ[log(1+exp z_i)−y_i z_i]. Differentiating yields Xᵀ(s(Xβ)−y), and Hessian XᵀWX with W_ii=s_i(1−s_i)≥0, so the objective is convex. Perfect separation can prevent a finite unpenalised maximum; convexity alone does not guarantee attainment. Stable softplus/log-domain arithmetic avoids overflowing large logits.
+For binary responses, logistic regression specifies $P(Y_i=1\mid x_i)=s(z_i)$, where $z_i=x_i^\top\beta$ and $s(z)=1/(1+e^{-z})$. Conditionally independent Bernoulli labels give the displayed loss and gradient at the start of this section. Its Hessian is $X^\top WX$, with $W$ diagonal and $W_{ii}=s(z_i)(1-s(z_i))\ge0$. Thus the objective is convex. Perfect separation can prevent a finite unpenalised maximum of the likelihood. Use stable softplus arithmetic for large logits.
 
 ::: worked title="A probability fit uses Bernoulli log loss rather than squared residual assumptions"
 For one positive label with logit z=log 3, s(z)=3/4. Its negative log-likelihood is −log(3/4)=log(4/3), and derivative with respect to z is −1/4. A negative label at the same logit has loss log 4 and derivative 3/4. Summing these independent contributions yields the logistic objective; changing labels, conditioning or independence changes the model.
@@ -158,7 +164,7 @@ Training data fit parameters. Validation data guide model, penalty and stopping 
 
 Preprocessing belongs inside this separation. Estimate standardisation, imputation, feature selection and learned transformations from the training portion of each split, then apply them to validation/test. Using test outcomes in feature selection leaks the answer directly; using its features in fitted preprocessing can also change the claimed inductive protocol. Some transductive settings intentionally use unlabelled target inputs, but that is a different specified task. Cross-validation must keep group or temporal structure intact and refit preprocessing in each training fold.
 
-Cross-validation averages held-out fold results to support a model-selection estimate, but folds share training data, so fold scores are generally dependent. Their empirical standard deviation divided by √number_of_folds is not automatically a valid independent-replicate standard error. Nested cross-validation separates inner tuning from outer evaluation when that whole selected pipeline is the target. Its interpretation still depends on the population, unit and split mechanism; more folds do not remove distribution shift or leaked subject identity.
+Cross-validation averages held-out fold results to support a model-selection estimate, but folds share training data, so fold scores are generally dependent. Their empirical standard deviation divided by the square root of the number of folds is not automatically a valid independent-replicate standard error. Nested cross-validation separates inner tuning from outer evaluation when that whole selected pipeline is the target. Its interpretation still depends on the population, unit and split mechanism; more folds do not remove distribution shift or leaked subject identity.
 
 ::: worked title="Choosing the best noisy validation score creates optimism"
 Fifty synthetic candidates each have true accuracy .5. With 100 independent validation outcomes per candidate, Lab 3 chooses one whose observed validation accuracy is .63; a fresh 2000-outcome test gives .4935. The selected high value partly reflects selection noise. This particular trace is illustrative, while the mathematical issue is that maximising noisy estimates changes the sampling distribution of the reported score.
@@ -192,7 +198,7 @@ The selected pipeline becomes dependent on the test outcomes. Shared training da
 | More bootstrap samples create more subjects. | They reduce simulation noise only. |
 | Equal means justify all label permutations. | Full exchangeability or an assignment null is needed. |
 | A regression coefficient automatically shows a cause. | Causal interpretation requires design and assumptions. |
-| Cross-validation fold scores are independent observations. | Their training sets overlap. |
+| Cross-validation fold scores are independent observations. | Training sets typically overlap. Scores can be dependent. |
 | A final test can guide stopping and remain untouched. | Using outcomes for selection changes its role. |
 
 ## Three reproducible labs {#labs}
@@ -251,7 +257,7 @@ s=3/4. Positive loss log(4/3), derivative s−1=−1/4; negative loss log4, deri
 Prove confidence coverage by inverting the known-σ Gaussian mean event; derive the bounded Hoeffding alternative.
 :::
 ::: solution
-The pivot √n(x_bar−μ)/σ is standard Gaussian, so its absolute quantile event has probability 1−α. Rearrangement puts μ in the stated interval. Hoeffding gives failure outside radius √[log(2/α)/(2n)] at most α. Intersecting with [0,1] preserves any admissible true mean. Conditions differ: exact Gaussian known σ versus independent bounded observations.
+The pivot $\sqrt n(\bar X-\mu)/\sigma$ is standard Gaussian, so its absolute quantile event has probability 1−α. Rearrangement puts μ in the stated interval. Hoeffding gives failure outside radius $\sqrt{\log(2/\alpha)/(2n)}$ at most α. Intersecting with [0,1] preserves any admissible true mean. Conditions differ: exact Gaussian known σ versus independent bounded observations.
 :::
 
 ::: exercise #e6 level=2 kind=proof minutes=15
@@ -265,14 +271,14 @@ Expand Var(A−B)=VarA+VarB−2Cov(A,B). Each marginal variance is 10, Cov=9, gi
 Derive logistic negative log-likelihood, gradient and PSD Hessian under conditional-independent labels.
 :::
 ::: solution
-Bernoulli logL=Σ[y log s+(1−y)log(1−s)]; sigmoid identities give loss Σ[log(1+exp z)−yz]. Chain rule gives Xᵀ(s−y). Second derivative is XᵀWX with nonnegative weights, so vᵀHv=Σw_i(x_iᵀv)²≥0. Convexity does not guarantee a finite optimum under separation.
+Write $s_i=s(z_i)$. The negative log-likelihood is $-\sum_i[y_i\log s_i+(1-y_i)\log(1-s_i)]=\sum_i[\log(1+e^{z_i})-y_i z_i]$. Its derivative in $z_i$ is $s_i-y_i$, so the gradient is $X^\top(s-y)$. Since $s'(z_i)=s_i(1-s_i)=w_i\ge0$, the Hessian $H=X^\top\operatorname{diag}(w_i)X$ satisfies $v^\top Hv=\sum_i w_i(x_i^\top v)^2\ge0$. Under separation the infimum need not be attained.
 :::
 
 ::: exercise #e8 level=2 kind=application minutes=12
 Enumerate the two-group four/four example's permutation p-value, stating the null and tie rule.
 :::
 ::: solution
-There are 70 allowed labelled-index splits. Ten have |meanA−meanB|≥2, including ties, giving 1/7. It needs equal full group distributions with exchangeability, or the appropriate random-assignment sharp null. Equal means with arbitrary unequal variances do not justify this enumeration.
+Of the $\binom84=70$ index splits, let $S$ be the sum of A's four values. The difference is $(2S-20)/4$, so include $S\le6$ or $S\ge14$. The low sets are $(0,1,2,2)$ once and $(0,1,2,3)$ four times, since both 2 and 3 occur twice. Their complements give five high sets. Thus $p=10/70=1/7$ under exchangeable labels or uniform balanced assignment with a sharp no-effect null. Equal means alone do not suffice.
 :::
 
 ::: exercise #e9 level=2 kind=application minutes=12
@@ -283,10 +289,10 @@ Fix the two models and primary subject-level aggregate before evaluation, keep e
 :::
 
 ::: exercise #e10 level=2 kind=application minutes=12
-Derive fitted-mean versus new-outcome variance at fixed x₀ under the full-rank homoscedastic linear model.
+Derive fitted-mean versus prediction-error variance for an independent new outcome at fixed x₀ under the full-rank homoscedastic linear model.
 :::
 ::: solution
-Cov β_hat=σ²(XᵀX)⁻¹ gives mean variance σ²x₀ᵀ(XᵀX)⁻¹x₀. An independent new error adds σ², yielding σ²[1+x₀ᵀ(XᵀX)⁻¹x₀]. A mean interval cannot be relabelled as an outcome prediction interval.
+From $\operatorname{Cov}(\hat\beta\mid X)=\sigma^2(X^\top X)^{-1}$ the variance of $x_0^\top\hat\beta$ is $\sigma^2x_0^\top(X^\top X)^{-1}x_0$. The prediction error is $x_0^\top(\beta-\hat\beta)+\varepsilon_0$. Independence adds $\sigma^2$ to the variance, giving $\sigma^2[1+x_0^\top(X^\top X)^{-1}x_0]$.
 :::
 
 ::: exercise #e11 level=2 kind=diagnosis minutes=12
@@ -300,21 +306,21 @@ Fit standardisation within each training fold and apply it unchanged to its held
 A bootstrap resamples each copied row, a p-value is called P(H₀|data), and nonrejection is called proof of equality. Repair all three.
 :::
 ::: solution
-Resample the actual independent subjects or clusters and define their estimator. A p-value is an appropriately qualified null-tail probability; posterior null probability needs prior/alternative modelling. Nonrejection can mean low power; equality or equivalence needs a meaningful margin and a designed procedure.
+Resample the actual independent subjects or clusters and define their estimator. A p-value is an appropriately qualified null-tail probability; posterior null probability needs prior/alternative modelling. Nonrejection can mean low power; demonstrating practical equivalence needs a meaningful margin and a designed procedure.
 :::
 
 ::: exercise #e13 level=3 kind=extension minutes=15
 Derive the stated known-σ one-sided Gaussian power function and explain how quadrupling n changes its signal term.
 :::
 ::: solution
-Reject above μ₀+z_(1−α)σ/√n. Under μ=μ₀+Δ, standardise relative to this alternative mean to obtain power 1−Φ(z_(1−α)−Δ√n/σ). The signal term doubles when n quadruples. Prospective Δ and the sampling model must be specified; post-hoc observed effects do not replace planning.
+Reject above $\mu_0+z_{1-\alpha}\sigma/\sqrt n$. Under μ=μ₀+Δ, standardise relative to this alternative mean to obtain power $1-\Phi(z_{1-\alpha}-\Delta\sqrt n/\sigma)$. The signal term doubles when n quadruples. Prospective Δ and the sampling model must be specified; post-hoc observed effects do not replace planning.
 :::
 
 ::: exercise #e14 level=3 kind=extension minutes=20
-Construct simultaneous confidence intervals for m bounded means using a union allocation, and explain why unrecorded adaptive model searches need more analysis.
+Construct simultaneous confidence intervals for $m$ prespecified means, each based on $n$ IID observations in $[0,1]$, using a union allocation, and explain why unrecorded adaptive model searches need more analysis.
 :::
 ::: solution
-Give each interval failure≤α/m. Hoeffding radius √[log(2m/α)/(2n)] and the union bound yield simultaneous coverage≥1−α. Cross-interval independence is unnecessary. The family must be specified or otherwise validly covered; unlimited data-dependent searches introduce additional events outside this fixed-list guarantee.
+With $r=\sqrt{\log(2m/\alpha)/(2n)}$, use $[\bar X_j-r,\bar X_j+r]\cap[0,1]$ for each mean. Hoeffding bounds each failure by $\alpha/m$, so the union bound gives simultaneous coverage at least $1-\alpha$. Cross-interval independence is unnecessary. The family must be specified or otherwise validly covered; unlimited data-dependent searches introduce additional events outside this fixed-list guarantee.
 :::
 
 ## Ten-question self-check {#quiz}
@@ -357,7 +363,7 @@ Give each interval failure≤α/m. Hoeffding radius √[log(2m/α)/(2n)] and the
 > Equal means alone do not imply null-invariant relabelling.
 
 ? Which regression quantity adds new observation noise?
-- [x] New-outcome prediction variance
+- [x] New-outcome prediction-error variance
 - [ ] Fitted-mean variance alone
 - [ ] The optimiser's iteration count
 > Predicting an independent outcome includes its own σ² in addition to mean-fit uncertainty.

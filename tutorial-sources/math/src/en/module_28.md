@@ -6,19 +6,19 @@ Stochastic optimisation replaces an expensive full gradient with a sampled estim
 
 ## Population risk empirical risk and sampled gradients {#s1}
 
-For a probability law P of examples Z and a loss ℓ(w;Z), population risk is R(w)=E_P[ℓ(w;Z)] when this expectation is defined. For a fixed dataset z₁,…,z_N, empirical risk is F(w)=(1/N)Σℓ(w;z_i). The first averages over a population, the second over recorded data. Once the dataset is fixed, F is a deterministic function even when an algorithm samples indices to estimate its gradient. Distinguish data randomness, batch randomness conditional on data, and any other algorithmic randomness before making an unbiasedness statement.
+For a probability law P of examples Z and a loss ℓ(w;Z), population risk is $R(w)=\mathbb E_P[\ell(w;Z)]$ when this expectation is defined. For a fixed dataset $z_1,\ldots,z_N$ with $N>0$, empirical risk is $F(w)=\frac1N\sum_i\ell(w;z_i)$. The first averages over a population, the second over recorded data. Once the dataset is fixed, F is a deterministic function even when an algorithm samples indices to estimate its gradient. Distinguish data randomness, batch randomness conditional on data, and any other algorithmic randomness before making an unbiasedness statement.
 
-For differentiable finite losses, G(w)=∇F(w)=(1/N)Σg_i(w), with g_i=∇ℓ_i. No interchange theorem is needed for this finite sum. For population risk, writing ∇Eℓ=E∇ℓ needs additional conditions, for example differentiability in a neighbourhood with an integrable envelope controlling the derivative components. A finite-data minibatch derivation cannot silently establish that exchange for every unbounded population model. The course's explicit quadratic examples keep gradient and moment existence transparent.
+For differentiable finite losses, $G(w)=\nabla F(w)=\frac1N\sum_i g_i(w)$, with $g_i=\nabla\ell_i$. No interchange theorem is needed for this finite sum. For population risk, writing $\nabla\mathbb E\ell=\mathbb E\nabla\ell$ needs additional conditions, for example differentiability in a neighbourhood with an integrable envelope controlling the derivative components. A finite-data minibatch derivation cannot silently establish that exchange for every unbounded population model. The course's explicit quadratic examples keep gradient and moment existence transparent.
 
-Let I be uniform on {1,…,N}, sampled freshly conditional on current w and the fixed data. Then E[g_I(w)|w,data]=(1/N)Σg_i(w)=G(w). A batch average of b independent uniform indices has the same conditional expectation. The current iterate can depend on previous batches; conditioning on it still leaves a fresh uniform draw valid. A deterministic batch selected because its gradient looks favourable is a different estimator and need not have that expectation. Uniform sampling is the essential finite-index calculation, not an informal slogan that every small batch is representative.
+Let I be uniform on {1,…,N}, sampled freshly conditional on current w and the fixed data. Then $\mathbb E[g_I(w)\mid w,\text{data}]=\frac1N\sum_i g_i(w)=G(w)$. A batch average of b independent uniform indices has the same conditional expectation. The current iterate can depend on previous batches; conditioning on it still leaves a fresh uniform draw valid. A deterministic batch selected because its gradient looks favourable is a different estimator and need not have that expectation. Uniform sampling is the essential finite-index calculation, not an informal slogan that every small batch is representative.
 
 ::: worked title="Exact enumeration proves a finite gradient mean"
-Take losses ℓ_i(w)=.5||w−a_i||² with four records a=(-2,0),(0,2),(2,0),(0,-2). Their mean is zero, so G(w)=w and the empirical minimiser is (0,0). At w=(3,-2), the four gradients average exactly to (3,-2). Sampling one uniform record therefore gives a conditionally unbiased full-gradient estimate, although each individual update can point away from the minimiser in a coordinate.
+Take $\ell_i(w)=\tfrac12\lVert w-a_i\rVert^2$ with four records $(-2,0),(0,2),(2,0),(0,-2)$. Their mean is zero, so $G(w)=w$ and the empirical minimiser is $(0,0)$. At $w=(3,-2)$ the gradients are $(5,-2),(3,-4),(1,-2),(3,0)$, averaging exactly to $(3,-2)$. An individual sampled step can still move away from the minimiser. For example, at $w=(1,0)$ the record $(2,0)$ gives gradient $(-1,0)$ and a positive step increases the first coordinate.
 :::
 
-If indices are sampled nonuniformly with fixed positive probabilities p_i, unweighted g_I has expectation Σp_i g_i, the gradient of a differently weighted objective. Importance weighting g_I/(Np_I) restores the uniform-objective mean: summing p_i times that vector gives (1/N)Σg_i. Very small p_i can make the weighted gradients large and increase variance; unbiasedness alone says nothing about efficiency. State whether weights are fixed or data/history-dependent, and use the corresponding conditional probabilities if claiming the conditional identity.
+For fixed nonuniform sampling probabilities $p_i>0$ the unweighted gradient has expectation $\sum_i p_i g_i$. Importance weighting restores the uniform objective because $\mathbb E[g_I/(Np_I)]=\sum_i p_i g_i/(Np_i)=G$. Small $p_i$ may amplify the variance. If sampling depends on data or history, use the actual positive conditional probabilities in this calculation.
 
-For a regularised objective F(w)+λ||w||²/2, its exact penalty gradient is λw. A sampled data gradient plus this deterministic term is unbiased for that regularised objective conditional on w. Adding λw to each individual data gradient before averaging also gives the same term; multiplying it by the number of batch entries changes the objective. Sum versus mean data losses require the matching coefficients derived in Module 25. Every gradient should carry shape and normalisation checks before optimiser comparison.
+For a regularised objective $F(w)+\lambda\lVert w\rVert^2/2$, its exact penalty gradient is λw. An unbiased sampled data gradient plus this deterministic term is unbiased for the gradient of that regularised objective conditional on w. Adding λw to each individual data gradient before averaging also gives the same term; multiplying it by the number of batch entries changes the objective. Sum versus mean data losses require the matching coefficients derived in Module 25. Every gradient should carry shape and normalisation checks before optimiser comparison.
 
 Sampling an index from a fixed dataset does not create a new population example. A method can optimise F very accurately while R remains larger, especially after selection or distribution shift. Conversely a noisy estimate of G can still be useful computationally even though its current loss occasionally rises. The optimisation target, estimator expectation and generalisation target are different obligations. Module 30 will connect them through explicit statistical assumptions rather than claiming that lower training loss proves future accuracy.
 
@@ -30,14 +30,14 @@ Population examples generate a dataset; fixed-data index sampling estimates its 
 What is random after the dataset is fixed? Which conditioning supports a fresh uniform gradient estimate? What weights restore a uniform objective under nonuniform index sampling?
 :::
 ::: answer
-The algorithm's batch draws can remain random while F is deterministic. Condition on data and current iterate, then sample fresh indices uniformly. Use g_I/(Np_I) with the actual positive index probabilities; this repairs the mean but can increase variance.
+The algorithm's batch draws can remain random while F is deterministic. Condition on data and current iterate, then sample fresh indices uniformly. Use $g_I/(Np_I)$ with the actual positive index probabilities; this repairs the mean but can increase variance.
 :::
 
 ## Batch covariance replacement and shared draws {#s2}
 
-At fixed w and data, define centred gradients d_i=g_i−G and finite-population covariance C=(1/N)Σd_i d_iᵀ. This denominator N describes a complete finite list, not an unbiased sample covariance estimator of an unknown population. For one uniform index, Cov(g_I)=C. For b independent uniform indices with replacement, the average covariance is C/b by the sum-covariance identity. Its expected squared deviation norm is tr(C)/b. Identical marginal index distributions alone do not justify removing cross terms.
+At fixed w and data, define centred gradients $d_i=g_i-G$ and finite-population covariance $C=\frac1N\sum_i d_i d_i^\top$. This denominator N describes a complete finite list, not an unbiased sample covariance estimator of an unknown population. For one uniform index, $\operatorname{Cov}(g_I)=C$. For b independent uniform indices with replacement, the average covariance is C/b by the sum-covariance identity. Its expected squared deviation norm is tr(C)/b. Identical marginal index distributions alone do not justify removing cross terms.
 
-For a uniformly selected size-b subset without replacement, 1≤b≤N and N>1, the average covariance is (C/b)(N−b)/(N−1). To prove it, two different sampled positions have cross-covariance −C/(N−1): Σ_i d_i=0 implies Σ_{i≠j}d_i d_jᵀ=−Σ_i d_i d_iᵀ. Divide by N(N−1). In the batch sum, b diagonal terms contribute C each and b(b−1) ordered cross terms contribute −C/(N−1); division by b² gives the formula. At b=N it becomes zero, matching the exact full gradient.
+Select $b$ distinct indices uniformly without replacement from $N>1$ records, $1\le b\le N$. Give the subset a uniformly random order for this proof. Since $\sum_i d_i=0$, $\sum_{i\ne j}d_i d_j^\top=-\sum_i d_i d_i^\top$. Dividing by $N(N-1)$ gives cross-covariance $-C/(N-1)$ for any two distinct draw positions. Add the $b$ diagonal terms and $b(b-1)$ ordered cross terms, then divide by $b^2$. For $b=N$, the resulting covariance is zero.
 
 $$\operatorname{Cov}(\widehat G_b)=\frac{C}{b}\quad\text{with replacement},\qquad
 \operatorname{Cov}(\widehat G_b)=\frac{N-b}{N-1}\frac{C}{b}\quad\text{for a uniform subset}. $$
@@ -46,13 +46,13 @@ $$\operatorname{Cov}(\widehat G_b)=\frac{C}{b}\quad\text{with replacement},\qqua
 The four-record example has C=2I. A two-index independent batch has coordinate variance 1. A uniform two-distinct-record subset has coordinate variance 2/3. Drawing one record and copying its gradient twice keeps coordinate variance 2, although the batch still has two rows and the same unbiased mean. Lab 1 enumerates all 16 ordered replacement pairs and all six subsets to verify the stated moments.
 :::
 
-A general batch average has covariance [ΣCov(g_j)+Σ_{j≠k}Cov(g_j,g_k)]/b². Positive correlation can limit the benefit of larger nominal batches; negative correlation can reduce variation. These terms depend on sampling design and current parameter, not merely on a dataset column called “batch ID.” Duplicating examples or sharing a random augmentation across rows can alter them. Avoid an automatic standard-deviation/√b claim without the cross-term contract, just as copied observations required care in Module 24.
+For arbitrary sampled gradients $U_1,\ldots,U_b$, their average has covariance $b^{-2}\sum_{j,k}\operatorname{Cov}(U_j,U_k)$. Positive correlation can limit the benefit of larger nominal batches; negative correlation can reduce variation. These terms depend on sampling design and current parameter, not merely on a dataset column called “batch ID.” Duplicating examples or sharing a random augmentation across rows can alter them. Avoid an automatic standard-deviation/√b claim without the cross-term contract, just as copied observations required care in Module 24.
 
 Random reshuffling visits a random permutation without replacement during an epoch. The whole permutation is uniform, but conditional on batches already observed, the next batch is drawn from remaining records rather than the entire original list. Its conditional gradient mean need not equal G(w) at that current iterate. Shuffle-based methods can work well, but this fact means the fresh-IID conditional proof is not their complete convergence analysis. Likewise choosing a hard-example batch based on the current model changes its selection probabilities and potentially its target weighting.
 
 Increasing b reduces replacement variance at a fixed w, but changes update count at a fixed number of per-example gradient evaluations. Hardware parallelism can also make a larger batch faster per evaluated example, while memory and data-loading costs can reverse another comparison. Report both updates and evaluations, and wall-clock conditions if measured. Lab 1 fixes 2400 gradient evaluations, uses fewer full-batch updates and explicitly states that its learning-rate schedule is indexed by update count. Its finite result is not a universal batch-size ranking.
 
-Covariance C itself changes with w for many nonlinear models, so one measured variance at the start cannot describe every training step. For the quadratic records, each gradient is w−a_i, and its centred component is −a_i, making C constant; this special construction enables exact analysis. In a real model, monitor an appropriate estimator only if its extra sampling cost and conditional interpretation are stated. A variance diagnostic is evidence about the supplied batch mechanism, not a proof that population gradients or every future batch behave the same way.
+Covariance C itself changes with w for many nonlinear models, so one measured variance at the start cannot describe every training step. For the quadratic records, each gradient is $w-a_i$, and its centred component is $-a_i$, making C constant; this special construction enables exact analysis. In a real model, monitor an appropriate estimator only if its extra sampling cost and conditional interpretation are stated. A variance diagnostic is evidence about the supplied batch mechanism, not a proof that population gradients or every future batch behave the same way.
 
 ::: check
 Why is the covariance denominator N here? What gives the finite-population correction? Does a random shuffle prove each later conditional batch is uniform over the full dataset?
@@ -63,23 +63,30 @@ It averages the entire fixed gradient list. Negative cross-covariance from disti
 
 ## SGD noise schedules momentum and explicit Adam updates {#s3}
 
-Stochastic gradient descent is w_(t+1)=w_t−η_t g_hat_t, with positive step η_t and a declared gradient estimator. If F has L-Lipschitz gradient and g_hat is conditionally unbiased with finite covariance C_t, the smooth descent inequality gives E[F(w−ηg_hat)|w]≤F(w)−η(1−Lη/2)||G(w)||²+(Lη²/2)tr(C_t). Derive it by substituting the update into Module 19's quadratic upper bound, averaging the linear term, and using E||g_hat||²=||G||²+tr(C_t). The noise term can offset expected descent near a minimiser.
+Stochastic gradient descent uses $w_{t+1}=w_t-\eta_t\hat g_t$. Condition on the current history, so $w=w_t$ and the positive step $\eta=\eta_t$ are fixed. Suppose $\hat g_t$ has conditional mean $G=\nabla F(w)$ and finite covariance $C_t$. If $\nabla F$ is $L$-Lipschitz, Module 19's quadratic upper bound gives
+$$\mathbb E_t[F(w-\eta\hat g_t)]\le F(w)-\eta(1-L\eta/2)\lVert G\rVert^2+\frac{L\eta^2}2\operatorname{tr}(C_t).$$
+The linear term averages to $-\eta\lVert G\rVert^2$. The squared term uses $\mathbb E_t\lVert\hat g_t\rVert^2=\lVert G\rVert^2+\operatorname{tr}(C_t)$. Near a minimiser the noise term can offset expected descent.
 
-For a scalar quadratic F(w)=aw²/2 and estimate aw+ξ_t, with fresh mean-zero independent noise variance v and a>0, the update is w_(t+1)=(1−ηa)w_t−ηξ_t. Mean contracts if |1−ηa|<1, equivalently 0<ηa<2. Variance obeys V_(t+1)=(1−ηa)²V_t+η²v. With constant η in that interval, its limiting variance is ηv/[a(2−ηa)]. A constant-rate iterate therefore need not converge to a noiseless point, even though its mean converges to zero.
+For $F(w)=aw^2/2$, $a>0$, take $\hat g_t=aw_t+\xi_t$, where the noises are IID with mean zero and variance $v$, independent of a fixed or finite-variance start. The update is $w_{t+1}=(1-\eta a)w_t-\eta\xi_t$. Its mean contracts for $0<\eta a<2$. Independence gives the recurrence for $V_t=\operatorname{Var}(w_t)$,
+$$V_{t+1}=(1-\eta a)^2V_t+\eta^2v,\qquad V_\infty=\frac{\eta^2v}{1-(1-\eta a)^2}=\frac{\eta v}{a(2-\eta a)}.$$
+The limit uses a constant step in that stability interval. With $v>0$ the mean tends to zero while the variance remains positive in the limit.
 
 ::: worked title="A stable constant step retains a noise floor"
 For a=1, η=.1 and gradient-noise variance v=2, the mean multiplier is .9 and limiting iterate variance is .2/1.9≈.105263. Expected excess loss at zero-mean stationarity is half that variance, about .052632. Replacing the gradient by its exact full mean removes ξ and this floor. A particular noisy path can still move upward or cross zero many times within the stable regime.
 :::
 
-Decaying steps can reduce later noise contributions, but no arbitrary decreasing schedule guarantees success for every objective. In the noiseless scalar recurrence, if Ση_t is finite and steps are sufficiently small, the product Π(1−aη_t) can stay positive, leaving a nonzero initial component. Schedules commonly examined in stochastic approximation balance continued motion with square-summable noise effects under additional conditions. Here the exact quadratic recurrence and conditional descent bound are proved; broad convergence claims require their own smoothness, curvature, noise, boundedness and sampling assumptions.
+Decaying steps can reduce later noise contributions, but no arbitrary decreasing schedule guarantees success for every objective. In the noiseless scalar recurrence, if $\sum_t\eta_t$ is finite and steps are sufficiently small, the product $\prod_t(1-a\eta_t)$ can stay positive, leaving a nonzero initial component. Schedules commonly examined in stochastic approximation balance continued motion with square-summable noise effects under additional conditions. Here the exact quadratic recurrence and conditional descent bound are proved; broad convergence claims require their own smoothness, curvature, noise, boundedness and sampling assumptions.
 
-The finite-total-step caution has a direct proof. Suppose every positive step satisfies aη_t≤c<1 and their sum is finite. The mean-value theorem applied to −log(1−u) on [0,aη_t] gives −log(1−aη_t)≤aη_t/(1−c). Summing these bounds keeps the negative log of the contraction product finite, so the infinite product is bounded below by a positive number. A nonzero noiseless initial iterate therefore retains a nonzero limiting component. This example does not prove which schedules succeed with random noise; it establishes why merely shrinking steps, even while every individual step is stable, can stop motion before reaching the target. Rate conditions and noise conditions need to be analysed together.
+The finite-total-step caution has a direct proof. Suppose every positive step satisfies $a\eta_t\le c<1$ and their sum is finite. The mean-value theorem applied to −log(1−u) on [0,aη_t] gives $-\log(1-a\eta_t)\le a\eta_t/(1-c)$. Summing these bounds keeps the negative log of the contraction product finite, so the infinite product is bounded below by a positive number. A nonzero noiseless initial iterate therefore retains a nonzero limiting component. This example does not prove which schedules succeed with random noise; it establishes why merely shrinking steps, even while every individual step is stable, can stop motion before reaching the target. Rate conditions and noise conditions need to be analysed together.
 
-Define one momentum convention explicitly: v_(t+1)=βv_t+g_hat_t, w_(t+1)=w_t−ηv_(t+1), with v₀=0 and 0≤β<1. This buffer uses an unnormalised weighted sum. Under a constant gradient g it approaches g/(1−β), so holding η fixed while changing β changes effective update scale. An exponential-average convention multiplies the new gradient by 1−β and is numerically different unless step scales are adjusted. Momentum can damp or amplify oscillations depending on curvature and step choice; its history-dependent update is not simply a fresh unbiased gradient multiplied by a fixed scalar.
+One momentum convention uses $v_{t+1}=\beta v_t+\hat g_t$ and $w_{t+1}=w_t-\eta v_{t+1}$, starting from $v_0=0$ with $0\le\beta<1$. This buffer uses an unnormalised weighted sum. Under a constant gradient g it approaches g/(1−β), so holding η fixed while changing β changes effective update scale. An exponential-average convention multiplies the new gradient by 1−β and is numerically different unless step scales are adjusted. Momentum can damp or amplify oscillations depending on curvature and step choice; its history-dependent update is not simply a fresh unbiased gradient multiplied by a fixed scalar.
 
-The named Adam method uses m_t=β₁m_(t−1)+(1−β₁)g_t and v_t=β₂v_(t−1)+(1−β₂)g_t², componentwise, with zero initial moments. Define m_hat_t=m_t/(1−β₁^t), v_hat_t=v_t/(1−β₂^t), and w_t=w_(t−1)−η_t m_hat_t/(√v_hat_t+ε), ε>0. These are the update equations in the [original Adam paper](https://arxiv.org/abs/1412.6980), Algorithm 1. The v buffer estimates a raw second moment, not a centred variance; the square root and ε are componentwise and ε is outside the root in this convention.
+For Adam take $m_0=v_0=0$, $0\le\beta_1,\beta_2<1$ and $\epsilon>0$. At $t\ge1$ compute the sampled gradient $g_t$ at $w_{t-1}$. Following [Algorithm 1](https://arxiv.org/abs/1412.6980), update componentwise.
+$$m_t=\beta_1m_{t-1}+(1-\beta_1)g_t,\qquad v_t=\beta_2v_{t-1}+(1-\beta_2)g_t^2.$$
+$$\hat m_t=\frac{m_t}{1-\beta_1^t},\qquad \hat v_t=\frac{v_t}{1-\beta_2^t},\qquad w_t=w_{t-1}-\eta_t\frac{\hat m_t}{\sqrt{\hat v_t}+\epsilon}.$$
+The second buffer averages squared gradients without subtracting the squared mean. The stabiliser $\epsilon$ is outside the square root.
 
-For a stationary gradient distribution, expanding the exponential average shows E[m_t]=(1−β₁^t)E[g] and similarly for its squared-gradient raw moment, explaining zero-initialisation correction. During optimisation, gradient distributions change with iterates, so the corrected buffer is not automatically an unbiased current full gradient. Dividing by a random adaptive denominator also changes expectation. The algorithm definition does not establish unconditional convergence, a universal best optimiser or better generalisation. Preserve the precise formula and state what the finite experiment actually measures.
+For a stationary gradient distribution, expanding the exponential average shows $\mathbb E[m_t]=(1-\beta_1^t)\mathbb E[g]$ and similarly for its squared-gradient raw moment, explaining zero-initialisation correction. During optimisation, gradient distributions change with iterates, so the corrected buffer is not automatically an unbiased current full gradient. Dividing by a random adaptive denominator also changes expectation. The algorithm definition does not establish unconditional convergence, a universal best optimiser or better generalisation. Preserve the precise formula and state what the finite experiment actually measures.
 
 ::: figure #fig-28-2
 At a stable constant step, the noiseless quadratic path contracts to zero while sampled gradients retain repeated-run variation. Adaptive moment buffers additionally transform the update direction and scale.
@@ -89,22 +96,25 @@ At a stable constant step, the noiseless quadratic path contracts to zero while 
 Where does the expected-descent noise term come from? What is the constant-rate scalar variance floor? Does Adam's second buffer equal a centred gradient variance or prove a current unbiased update?
 :::
 ::: answer
-It comes from E||g_hat||²=||G||²+trCov in the smooth upper bound. The floor is ηv/[a(2−ηa)] under the explicit fresh-noise model and stable step. Adam uses a raw second moment and a nonlinear denominator, so neither claim follows.
+It comes from $\mathbb E_t\lVert\hat g_t\rVert^2=\lVert G\rVert^2+\operatorname{tr}(C_t)$ in the smooth upper bound. The floor is $\eta v/[a(2-\eta a)]$ under the explicit fresh-noise model and stable step. Adam uses a raw second moment and a nonlinear denominator, so neither claim follows.
 :::
 
 ## Ridge lasso and feature-coordinate geometry {#s4}
 
-An explicit penalty changes the objective, while a different optimiser changes how the objective is traversed. Ridge adds λ||w||²/2, λ≥0, whose gradient is λw and Hessian λI. In a quadratic loss it can improve positive curvature and shift the minimiser toward the stated zero centre. It does not merely make numerical updates smaller while retaining the unpenalised target. Gaussian priors and noise scales in Module 25 supply one probabilistic interpretation, with sum/average conventions kept consistent.
+An explicit penalty changes the objective, while a different optimiser changes how the objective is traversed. Ridge adds $\lambda\lVert w\rVert^2/2$, λ≥0, whose gradient is λw and Hessian λI. In a quadratic loss it can improve positive curvature and shift the minimiser toward the stated zero centre. It does not merely make numerical updates smaller while retaining the unpenalised target. Gaussian priors and noise scales in Module 25 supply one probabilistic interpretation, with sum/average conventions kept consistent.
 
-For a scalar data loss .5(w−a)², ridge stationarity gives (w−a)+λw=0, so w=a/(1+λ). The coefficient generally stays nonzero. Lasso instead adds λ|w|. Away from zero its derivative is λsign(w), and at zero its convex subgradient set is [−λ,λ]. Optimality means zero belongs to w−a+λ∂|w|. If |a|≤λ, zero is optimal; otherwise w=a−λsign(a). This soft-threshold rule creates exact zeros through nonsmooth geometry, not by an arbitrary floating-point small-value cutoff.
+For $\tfrac12(w-a)^2$, ridge stationarity gives $w-a+\lambda w=0$, hence $w=a/(1+\lambda)$. Lasso adds $\lambda|w|$. This penalty has derivative $\lambda\operatorname{sign}(w)$ away from zero and subgradient interval $[-\lambda,\lambda]$ at zero. Thus $0\in w-a+\lambda\partial|w|$ holds at zero if $|a|\le\lambda$. Solving on both sides of the kink gives the soft-threshold rule
+$$w=\operatorname{sign}(a)\max(|a|-\lambda,0).$$
 
 ::: worked title="Two penalties pull the same scalar target differently"
 For a=.8 and λ=1, ridge gives .4. Lasso gives zero because .8 lies within the threshold. At a=2 with λ=1, ridge gives 1 and lasso also gives 1, but that single agreement does not make their objectives identical. At a=3 they give 1.5 and 2. The derivation must specify whether λ multiplies half a square or an absolute value.
 :::
 
-For a differentiable F, a proximal-gradient step for F+λ||w||₁ first forms z=w−η∇F(w), then applies componentwise soft-thresholding with threshold ηλ. Its scalar subproblem minimises .5(u−z)²+ηλ|u|, so the threshold formula above directly derives the operation. Choosing a subgradient sign convention at zero and taking ordinary gradient steps is a different algorithm and may chatter around the kink. No smooth-gradient theorem applies to the whole absolute-value objective without handling its nonsmooth term.
+For a differentiable F, a proximal-gradient step for $F+\lambda\lVert w\rVert_1$ first forms z=w−η∇F(w), then applies componentwise soft-thresholding with threshold ηλ. Its scalar subproblem minimises $\tfrac12(u-z)^2+\eta\lambda|u|$, so the threshold formula above directly derives the operation. Choosing a subgradient sign convention at zero and taking ordinary gradient steps is a different algorithm and may chatter around the kink. No smooth-gradient theorem applies to the whole absolute-value objective without handling its nonsmooth term.
 
-With mean half-SSE, ridge coefficients satisfy (XᵀX/N+λI)w=Xᵀy/N, if penalising those columns and treating any intercept separately. At λ>0 the coefficient matrix is positive definite for finite X, even when X is rank deficient, because vᵀ(XᵀX/N+λI)v=||Xv||²/N+λ||v||²>0 for v≠0. At λ=0, uniqueness requires the usual full-rank condition. A linear solve is the appropriate computation; regularisation can improve conditioning while simultaneously introducing statistical bias.
+For mean half-squared error with all slopes penalised, the ridge equation is $(X^\top X/N+\lambda I)w=X^\top y/N$. If an intercept is fitted without penalty, centre both the feature columns and response on the training set first. For $\lambda>0$, even rank-deficient $X$ gives a positive definite system because
+$$v^\top(X^\top X/N+\lambda I)v=\lVert Xv\rVert^2/N+\lambda\lVert v\rVert^2>0\qquad(v\ne0).$$
+At $\lambda=0$ uniqueness requires full column rank. Use a linear solve. Regularisation can improve conditioning while introducing estimation bias.
 
 Feature units change penalty meaning. Rescaling one coordinate of X and inversely rescaling its coefficient preserves predictions, but an isotropic coefficient norm is not invariant under that transformation. A penalty on standardised coefficients corresponds to a differently weighted penalty in raw coordinates. Training-only standardisation can improve numerical curvature, but does not preserve every prior interpretation under an unchanged λ. State whether the intercept is penalised, which coordinate system defines the prior, and how mean versus sum residual conventions are handled.
 
@@ -118,24 +128,26 @@ Ridge shrinks smoothly; lasso soft-thresholds to zero. Feature scaling changes t
 Derive ridge and lasso scalar optima. Why is positive ridge curvature invertible even with rank-deficient data? Does standardising features leave an isotropic raw-coordinate prior unchanged?
 :::
 ::: answer
-Solve the smooth score for ridge and the zero-containing subgradient condition for lasso. λ||v||² makes every nonzero direction positive. Standardising changes coefficient coordinates, so a new isotropic norm generally represents a different raw-coordinate prior.
+Solve the smooth score for ridge and the zero-containing subgradient condition for lasso. $\lambda\lVert v\rVert^2$ makes every nonzero direction positive. Standardising changes coefficient coordinates, so a new isotropic norm generally represents a different raw-coordinate prior.
 :::
 
 ## Early stopping weight decay and distinct trajectories {#s5}
 
 Early stopping selects an iterate before full optimisation. It can limit fit to noisy directions, but is a selection rule rather than automatically a fixed explicit penalty. A validation stopping protocol belongs to the training procedure; a final test used to choose the stop becomes selection data. Record how often validation is inspected, the candidate epochs, tie rule and whether the best observed iterate is restored. A random stopping time based on a noisy training gradient does not inherit a fixed-time statistical or optimisation guarantee without further analysis.
 
-For a quadratic F(w)=.5wᵀHw−bᵀw with positive-definite H, full gradient descent from zero has eigenmode coefficient [1−(1−ηh_j)^t]b_j/h_j. This follows by solving the scalar affine recurrence in each eigenbasis direction. Under 0<η≤1/h_max, the filter grows monotonically between zero and one, so small-curvature directions develop more slowly. Ridge with coefficient λ instead has coefficient b_j/(h_j+λ), corresponding to filter h_j/(h_j+λ) relative to the unpenalised optimum. One stopping time generally does not match one λ across all eigenmodes.
+Let $F(w)=\tfrac12w^\top Hw-b^\top w$ with $H$ symmetric positive definite. In an orthonormal eigenbasis, let $h_j$ be the eigenvalues and $b_j$ the coordinates of $b$. Starting from zero, solve the scalar affine recurrence of full gradient descent in each direction. The coefficient after $t$ steps and the ridge optimum are
+$$w_{t,j}=[1-(1-\eta h_j)^t]\frac{b_j}{h_j},\qquad w_{\lambda,j}=\frac{h_j}{h_j+\lambda}\frac{b_j}{h_j}.$$
+When $0<\eta\le1/h_{\max}$, the first multiplier increases monotonically towards one. Small-curvature modes develop more slowly. A single stopping time generally cannot reproduce one common ridge coefficient in all directions.
 
-This spectral comparison is a qualified mechanism explaining why early stopping can act like shrinkage in simple linear models. It is not an equivalence theorem for every neural network, stochastic path or learning-rate schedule. If ηh_j>1, modes may oscillate and the monotone-filter description no longer applies. If the data objective is singular, null directions and compatible b require separate treatment. State the finite quadratic assumptions before generalising from an attractive training curve.
+This spectral comparison is a qualified mechanism explaining why early stopping can act like shrinkage in simple linear models. It is not an equivalence theorem for every neural network, stochastic path or learning-rate schedule. If $\eta h_j>1$, modes may oscillate and the monotone-filter description no longer applies. If the data objective is singular, null directions and compatible b require separate treatment. State the finite quadratic assumptions before generalising from an attractive training curve.
 
-Plain SGD on F+λ||w||²/2 updates w_new=w−η(g+λw)=(1−ηλ)w−ηg. Thus a multiplicative shrink factor and an L2 penalty gradient coincide under this specific plain-SGD convention. Some libraries parameterise a decay factor independently of learning rate; matching such a convention requires converting the coefficient, not assuming the same numerical hyperparameter. Momentum buffers or adaptive scaling can break this elementary algebra because the penalty gradient enters their history or preconditioner.
+Plain SGD on $F+\lambda\lVert w\rVert^2/2$ updates $w_{\rm new}=w-\eta(g+\lambda w)=(1-\eta\lambda)w-\eta g$. Thus a multiplicative shrink factor and an L2 penalty gradient coincide under this specific plain-SGD convention. Some libraries parameterise a decay factor independently of learning rate; matching such a convention requires converting the coefficient, not assuming the same numerical hyperparameter. Momentum buffers or adaptive scaling can break this elementary algebra because the penalty gradient enters their history or preconditioner.
 
 ::: worked title="The same L2 label can produce different adaptive updates"
-Let w=2, data gradient g=.1, λ=.5, η=.01 and ε=10⁻⁸. Plain SGD gives 1.989 whether adding λw to g or shrinking by 1−ηλ separately. At Adam's first zero-initialised, bias-corrected step, coupled L2 uses gradient 1.1 and gives about 1.99. A decoupled step uses the data gradient in moments and then shrinkage, giving about 1.98. The nonlinear denominator makes the two adaptive paths different.
+Let w=2, data gradient g=.1, λ=.5, η=.01 and ε=10⁻⁸. Plain SGD gives 1.989 whether adding λw to g or shrinking by 1−ηλ separately. At Adam's first zero-initialised, bias-corrected step, coupled L2 uses gradient 1.1 and gives about 1.99. A decoupled step uses only the data gradient in the moments and applies shrinkage to the old weight, giving about 1.98. The nonlinear denominator makes the two adaptive paths different.
 :::
 
-In the decoupled Adam-style convention here, compute m_hat and v_hat using the data gradient, then set w_new=(1−ηλ)w−η m_hat/(√v_hat+ε). Coupled L2 instead supplies g+λw to both moment buffers. These distinctions follow the [decoupled weight-decay paper](https://arxiv.org/abs/1711.05101); they are update definitions, not a claim that one has universally lower test risk. The decay coefficient and learning-rate schedule jointly determine shrinkage along the trajectory. Label an experiment with its exact recurrence rather than a loose optimiser name.
+In the decoupled Adam-style convention here, compute $\hat m$ and $\hat v$ using the data gradient, then set $w_{\rm new}=(1-\eta\lambda)w-\eta\hat m/(\sqrt{\hat v}+\epsilon)$. Coupled L2 instead supplies g+λw to both moment buffers. These distinctions follow the [decoupled weight-decay paper](https://arxiv.org/abs/1711.05101); they are update definitions, not a claim that one has universally lower test risk. The decay coefficient and learning-rate schedule jointly determine shrinkage along the trajectory. Label an experiment with its exact recurrence rather than a loose optimiser name.
 
 Loss regularisation, data augmentation, dropout and early stopping may all affect training or generalisation, but they are not interchangeable objectives. Augmentation changes the examples/loss distribution, dropout adds a declared masking mechanism, a penalty changes F directly, and stopping chooses a point on a path. Understanding their mathematics begins by locating where the rule enters the expectation or update. This lesson derives explicit penalty and stopping mechanisms; specialised dropout or augmentation generalisation results require further modelling assumptions.
 
@@ -150,9 +162,9 @@ With shrink factor 1−ηλ and an unchanged plain data gradient, the algebra ma
 
 An ill-conditioned quadratic has curvature ratios that force a common stable step to be small for flat directions while avoiding explosive steep-direction updates. Module 19's full-gradient eigenmode condition still informs a stochastic experiment, although sampled gradients add noise and different per-example curvature. A step stable for one average Hessian is not an unconditional guarantee for arbitrary random component updates. Inspect feature scale, objective normalisation, gradient norms and the actual sampling mechanism before treating erratic traces as unavoidable optimiser randomness.
 
-For F(w)=10w²/2, the deterministic multiplier is 1−10η. Step .1 sends any w directly to zero; step .25 has multiplier −1.5 and grows in magnitude while alternating sign. This is a mathematical instability independent of the seed. A noisy method can also oscillate in a stable interval, so both magnitude trend and the model's curvature must be assessed. Changing λ increases curvature and can change the stable step requirement, even while a penalty improves the condition ratio of a multi-dimensional problem.
+For F(w)=10w²/2, the deterministic multiplier is 1−10η. Step .1 sends any w directly to zero; with step $0.25$ the multiplier is $-1.5$, so nonzero iterates grow in magnitude while alternating sign. This is a mathematical instability independent of the seed. A noisy method can also oscillate in a stable interval, so both magnitude trend and the model's curvature must be assessed. Increasing the ridge coefficient $\lambda$ increases curvature and can change the stable step requirement, even while a penalty improves the condition ratio of a multi-dimensional problem.
 
-Gradient clipping maps g to g min(1,c/||g||) for threshold c>0, with zero left zero. It bounds individual update inputs and preserves each nonzero vector's direction, but usually changes the expectation and can bias an originally unbiased gradient estimator. Componentwise clipping is another rule with different geometry. Clipping can help control numerical excursions, yet cannot be cited as proof that the transformed updates optimise the original expectation without additional analysis.
+Gradient clipping maps g to $g\min(1,c/\lVert g\rVert)$ for threshold c>0, with zero left zero. It bounds individual update inputs and preserves each nonzero vector's direction, but usually changes the expectation and can bias an originally unbiased gradient estimator. Componentwise clipping is another rule with different geometry. Clipping can help control numerical excursions, yet cannot be cited as proof that the transformed updates optimise the original expectation without additional analysis.
 
 ::: worked title="Clipping can destroy gradient unbiasedness"
 A scalar estimator takes −2 and 1 with equal probabilities, so its mean is −.5. Norm clipping at c=1 gives −1 and 1 with mean zero. The expected update no longer follows the original nonzero gradient. Lab 3 computes both means; finite clipping arithmetic cannot be presented as preserving unbiasedness merely because every draw was bounded.
@@ -162,7 +174,7 @@ A small noisy gradient is not a reliable certificate that the full gradient is s
 
 Compare methods at a specified cost budget and fixed data protocol. Equal epochs, equal updates, equal example evaluations and equal wall time are different budgets. Record the schedule's indexing, batch replacement rule, regularisation convention and precision. Seed-to-seed variation estimates algorithmic randomness conditional on a fixed dataset; additional independent datasets or test units are needed for population claims. Paired seeds or minibatch streams can make comparisons less noisy if they preserve intended marginal algorithms, but cross-run copying does not add independent replications.
 
-Report training objective separately from unpenalised data loss and held-out metrics. A stronger penalty can raise training data error while lowering total regularised objective at its own optimum; comparing those totals across different λ also compares different functions. Validation chooses the protocol, and a final independent test evaluates the frozen choice. Lab 3 uses explicitly illustrative score arrays to demonstrate correct versus test-guided stopping; those inputs are not measured model benchmark results. Lab 2 supplies actual fitted-model outputs under the declared split.
+Report the training objective, unpenalised data loss and held-out metrics separately. For a nonnegative penalty $P$ and $\lambda_2>\lambda_1\ge0$, every $w$ satisfies $F(w)+\lambda_2P(w)\ge F(w)+\lambda_1P(w)$. Taking minima shows that the optimal total objective cannot decrease as the penalty strengthens. The fitted penalty value can fall while the data loss rises. For example, at $a=2$ in the scalar ridge problem, increasing $\lambda$ from 0 to 1 moves $w$ from 2 to 1 and increases the minimum objective from 0 to 1. Validation can still favour a stronger penalty. Lab 2 fits the models and Lab 3 uses illustrative scores to compare validation and test-based stopping.
 
 The explorer shows multiple seeded scalar SGD paths and the analytical expected path for its explicit additive-noise quadratic. It labels the local recurrence stability condition and regularisation curvature. A reproducible random trace illustrates variation, while the proved variance and descent formulas supply the mathematical statements. Neither a low final loss nor one smooth-looking curve establishes universal convergence or generalisation. Carry the objective, dependence, numerical scale and evaluation contract together into the numerical-computation lesson next.
 
@@ -222,7 +234,7 @@ Exercises 1–12 are required. Optional Exercises 13–14 add 35 minutes beyond 
 For the four-record quadratic at w=(3,-2), compute full gradient, covariance C and replacement batch-two covariance.
 :::
 ::: solution
-Record mean zero gives G=w. Centred gradients are −a_i, giving C=diag(2,2). Independent replacement average covariance is C/2=I, not the copied-record C.
+Record mean zero gives G=w. Centred gradients are $-a_i$, giving $C=\operatorname{diag}(2,2)$. Independent replacement average covariance is C/2=I, not the copied-record C.
 :::
 
 ::: exercise #e2 level=1 kind=calculation minutes=7
@@ -250,21 +262,21 @@ Multiplier .9, variance ηv/[a(2−ηa)]=.2/1.9=2/19, expected loss half that=1/
 Prove uniform gradient unbiasedness, importance correction and both batch covariance formulas.
 :::
 ::: solution
-Uniform finite expectation is Σg_i/N; nonuniform weighted expectation is Σp_i g_i/(Np_i)=G. Replacement cross-covariances vanish, giving C/b. Distinct draws have cross-covariance −C/(N−1) because centred sums are zero; the b diagonal and b(b−1) ordered cross terms give C(N−b)/[b(N−1)]. Conditions are fixed gradients and the stated draw mechanisms.
+With fixed gradients the uniform expectation is $G=\sum_i g_i/N$. If all $p_i>0$, the reweighted expectation is $\sum_i p_i g_i/(Np_i)=G$. Independent draws have zero cross-covariance, giving $C/b$. Distinct positions of a uniform permutation have cross-covariance $-C/(N-1)$ since $\sum_i(g_i-G)=0$. Thus $\operatorname{Cov}(\hat G_b)=[bC-b(b-1)C/(N-1)]/b^2=C(N-b)/[b(N-1)]$.
 :::
 
 ::: exercise #e6 level=2 kind=proof minutes=15
 Derive the conditional expected smooth-descent inequality and scalar variance recurrence.
 :::
 ::: solution
-Substitute −ηg_hat into the L-smooth upper bound; unbiased linear term is −η||G||², squared term has mean ||G||²+trCov. Rearrange to the stated noise bound. For independent additive scalar noise, centred recurrence variance is (1−ηa)²V+η²v. Stable geometric summation gives ηv/[a(2−ηa)].
+Substitute $-\eta\hat g_t$ into the smooth upper bound. The conditional mean of the linear term is $-\eta\lVert G\rVert^2$. Adding $(L\eta^2/2)(\lVert G\rVert^2+\operatorname{tr}C_t)$ gives the stated bound. For independent scalar noise, the cross-covariance is zero, giving $V_{t+1}=(1-\eta a)^2V_t+\eta^2v$. When $0<\eta a<2$ the geometric sum tends to $\eta^2v/[1-(1-\eta a)^2]=\eta v/[a(2-\eta a)]$.
 :::
 
 ::: exercise #e7 level=2 kind=proof minutes=15
-Derive scalar soft-thresholding and prove plain-SGD decay equivalence for λ||w||²/2.
+Derive scalar soft-thresholding and prove plain-SGD decay equivalence for $\lambda\lVert w\rVert^2/2$.
 :::
 ::: solution
-Away from zero solve w−a+λsignw=0; at zero optimality is −a∈[−λ,λ], giving zero for |a|≤λ and a−λsigna otherwise. Plain update w−η(g+λw) expands to (1−ηλ)w−ηg. Momentum/adaptive transformations are absent from this identity.
+Away from zero solve $w-a+\lambda\operatorname{sign}(w)=0$; at zero optimality is $0\in-a+[-\lambda,\lambda]$, giving zero for |a|≤λ and $a-\lambda\operatorname{sign}(a)$ otherwise. Plain update w−η(g+λw) expands to (1−ηλ)w−ηg. Momentum/adaptive transformations are absent from this identity.
 :::
 
 ::: exercise #e8 level=2 kind=application minutes=12
@@ -278,14 +290,14 @@ Batch 1 has 2400 updates, batch 2 has 1200, full batch 4 has 600. Their schedule
 Derive ridge normal equations for mean half-SSE and show positive λ gives uniqueness even if X is rank deficient.
 :::
 ::: solution
-Gradient Xᵀ(Xw−y)/N+λw=0 gives (XᵀX/N+λI)w=Xᵀy/N. Nonzero v has quadratic form ||Xv||²/N+λ||v||²>0, so the matrix is invertible. Intercept treatment and feature coordinates must be stated separately.
+Setting $X^\top(Xw-y)/N+\lambda w=0$ gives $(X^\top X/N+\lambda I)w=X^\top y/N$. For $\lambda>0$ and $v\ne0$ the quadratic form is $\lVert Xv\rVert^2/N+\lambda\lVert v\rVert^2>0$, so the matrix is invertible. For an unpenalised intercept use centred features and response.
 :::
 
 ::: exercise #e10 level=2 kind=application minutes=12
 Compute the stated w=2,g=.1,λ=.5,η=.01 first SGD and Adam-style coupled/decoupled steps.
 :::
 ::: solution
-Plain SGD both give 1.989. Adam zero-start bias correction makes first m_hat=g_used,v_hat=g_used². Coupled gradient 1.1 gives about 1.99. Decoupled data gradient .1 plus shrinkage gives about 1.98. ε=10⁻⁸ is outside the root, matching the defined recurrence.
+Plain SGD both give 1.989. Adam zero-start bias correction makes first $\hat m=g_{\rm used}$ and $\hat v=g_{\rm used}^2$. Coupled gradient 1.1 gives about 1.99. Decoupled data gradient .1 plus shrinkage gives about 1.98. ε=10⁻⁸ is outside the root, matching the defined recurrence.
 :::
 
 ::: exercise #e11 level=2 kind=diagnosis minutes=12
@@ -306,14 +318,14 @@ Fit transforms on training only. State the coefficient coordinate system: standa
 Derive early-stop and ridge filters for a positive-definite quadratic and explain why one t is not generally one λ across modes.
 :::
 ::: solution
-From zero, mode recurrence u_(t+1)=(1−ηh)u_t+ηb gives u_t=[1−(1−ηh)^t]b/h. Ridge gives b/(h+λ), filter h/(h+λ). These functions of h generally differ; monotone early filtering additionally needs 0<η≤1/h_max. A single-mode agreement is not a whole-objective equivalence.
+Starting at zero, $u_{t+1}=(1-\eta h)u_t+\eta b$ gives $u_t=[1-(1-\eta h)^t]b/h$. Ridge gives $b/(h+\lambda)$. At $t=1$, matching these on any active mode requires $\lambda=1/\eta-h$. For two distinct active curvatures that demands two different coefficients. For monotone early filtering take $0<\eta\le1/h_{\max}$.
 :::
 
 ::: exercise #e14 level=3 kind=extension minutes=20
 Prove the exponential-average zero-initialisation correction under stationary gradient moments, and explain why it does not make an adaptive current update unbiased during training.
 :::
 ::: solution
-Expand m_t=(1−β)Σ_{j=1}^t β^(t−j)g_j. A common E[g_j]=μ gives E[m_t]=(1−β^t)μ; division removes initialisation bias for that stationary mean. Apply the same argument to squared gradients for a stationary raw second moment. Changing iterate-dependent laws and a random nonlinear denominator prevent an automatic current unbiased-gradient conclusion.
+Expand $m_t=(1-\beta)\sum_{j=1}^t\beta^{t-j}g_j$. A common $\mathbb E[g_j]=\mu$ gives $\mathbb E[m_t]=(1-\beta^t)\mu$; division removes initialisation bias for that stationary mean. Apply the same argument to squared gradients for a stationary raw second moment. Changing iterate-dependent laws and a random nonlinear denominator prevent an automatic current unbiased-gradient conclusion.
 :::
 
 ## Ten-question self-check {#quiz}
@@ -325,13 +337,13 @@ Expand m_t=(1−β)Σ_{j=1}^t β^(t−j)g_j. A common E[g_j]=μ gives E[m_t]=(1�
 - [ ] The final test loss automatically
 > Finite-index expectation averages the recorded gradients, not new population examples.
 
-? With replacement and independent indices, batch covariance is what?
+? For independent uniform draws with replacement, what is the covariance of the batch mean?
 - [ ] C regardless of b
 - [x] C/b
 - [ ] Always zero
 > Cross-covariances vanish under the stated conditional sampling mechanism.
 
-? One gradient copied twice has which covariance?
+? What is the covariance of the average of two copies of one uniform gradient draw?
 - [ ] C/2
 - [ ] Zero
 - [x] C
@@ -345,7 +357,7 @@ Expand m_t=(1−β)Σ_{j=1}^t β^(t−j)g_j. A common E[g_j]=μ gives E[m_t]=(1�
 
 ? Adam's v buffer represents what?
 - [ ] Centred covariance automatically
-- [x] An exponential raw squared-gradient moment
+- [x] An exponential moving average of componentwise squared gradients
 - [ ] A posterior probability
 > It is not the second moment minus the squared mean.
 
@@ -365,7 +377,7 @@ Expand m_t=(1−β)Σ_{j=1}^t β^(t−j)g_j. A common E[g_j]=μ gives E[m_t]=(1�
 - [ ] Always
 - [x] No, nonlinear clipping can change expectation
 - [ ] If it is called stabilisation
-> The −2/1 example changes mean −.5 to zero.
+> For equally likely draws of $-2$ and $1$, clipping at 1 changes the mean from $-0.5$ to zero.
 
 ? Which final evaluation protocol supports the claimed test result?
 - [ ] Choose stopping from test loss
@@ -406,7 +418,7 @@ Derive unbiased sampling, batch covariance, expected descent, a quadratic noise 
 | Term or notation | Meaning | 中文 |
 |---|---|---|
 | R / F | Population / empirical risk | 总体风险、经验风险 |
-| G / g_hat / C | Full / sampled gradient / finite gradient covariance | 全梯度、抽样梯度、梯度协方差 |
+| G / $\hat g$ / C | Full / sampled gradient / finite gradient covariance | 全梯度、抽样梯度、梯度协方差 |
 | η / β / ε | Step / momentum decay / denominator stabiliser | 步长、动量衰减、稳定项 |
 | Ridge / lasso | Squared / absolute coefficient penalty | 岭、套索 |
 | Subgradient / proximal | Convex supporting slope / penalty subproblem step | 次梯度、近端 |

@@ -1,6 +1,6 @@
 ## 1. Learning targets, hypothesis classes, and splits {#s1}
 
-A learning algorithm receives observations and produces a predictor. To evaluate the predictor mathematically, specify an input space, an output space, a loss, and a distribution P over examples Z=(X,Y). A hypothesis class H is a set of allowed prediction rules. Population risk R_P(h)=E_P ℓ(h;Z) measures expected loss on a new draw from P. Empirical risk R_hat_S(h) averages loss on the observed sample S of size n. These are different quantities even when the same loss formula appears in both.
+A learning algorithm receives observations and produces a predictor. To evaluate it mathematically specify an input space, an output space, a loss and a distribution $P$ over examples $Z=(X,Y)$. A hypothesis class $H$ is a set of allowed prediction rules. Population risk $R_P(h)=\mathbb E_P[\ell(h,Z)]$ measures expected loss on a new draw from $P$. Empirical risk $\hat R_S(h)=n^{-1}\sum_{i=1}^n\ell(h,Z_i)$ averages loss on the observed sample $S$ of size $n$. These are different quantities even when the same loss formula appears in both.
 
 The sample model matters as much as the algorithm. In this chapter's finite-class concentration argument, the n observations are independent draws from the same P, the candidate rules are fixed before those observations, and each loss lies in [0,1]. Zero-one classification error satisfies that range. Squared error and negative log-likelihood do not generally satisfy it. One cannot substitute an unbounded loss into the same Hoeffding formula without additional assumptions or a declared transformation of the evaluated quantity.
 
@@ -11,7 +11,7 @@ Training fits parameters and transformations. Validation selects such choices as
 Empirical risk minimisation chooses an element whose sample risk is smallest in H. It does not say that training risk equals population risk or that the class contains the best possible predictor. A finite class can impose useful inductive structure, while an excessively flexible class can match accidental training patterns. Distinguish approximation limitations of the class, sample variation of its estimates, and optimisation error when the algorithm does not find the empirical minimum. These limitations require different mathematical and experimental evidence.
 
 ::: worked title="A selected validation winner at chance"
-Let X have M independent fair-bit coordinates and Y be an independent fair bit. Define fixed h_j(X)=X_j. Every candidate has population accuracy .5. Validation accuracies fluctuate, so their maximum rises as M grows. Lab 1 samples the exact count law: for M=200, the mean selected validation accuracy is about .637, while an independent test average stays near .5. Selection discovers favourable noise here, rather than a predictive relation.
+Let $X$ have $M$ independent fair-bit coordinates and let $Y$ be an independent fair bit. Set $h_j(X)=X_j$. Every rule has population accuracy $0.5$. Conditional on the validation labels, each rule's number of correct predictions has the same $\operatorname{Binomial}(n,1/2)$ distribution. The counts are conditionally independent because the feature columns are independent. Their joint law does not depend on the labels, so they are independent unconditionally too. This explains why Lab A can draw the counts directly without constructing the data matrix. The expected validation maximum grows as we add candidates. With $M=200$, the mean selected validation accuracy is about $0.637$, while an independent test average stays near $0.5$.
 :::
 
 The candidate rules in this example are predeclared, and their random validation scores are not new independently trained models with unspecified populations. If a collection of trained candidates was produced using separate training data, condition on that training data and apply validation bounds to its fixed candidate set. If candidates were constructed after seeing the very sample being bounded, merely counting the final shortlist is not enough. One must control the larger search or its data dependence; a printed M does not resolve that obligation.
@@ -19,10 +19,10 @@ The candidate rules in this example are predeclared, and their random validation
 Conditioning on a training history is useful because it makes a precise independence claim. The pool can depend arbitrarily on training labels while the fresh validation rows retain their IID distribution. The conditional failure probability is then bounded for every eligible training history; averaging over those histories preserves the bound. Conversely, if a candidate uses validation labels in preprocessing or target encoding, the pool is no longer fixed under this conditioning. A technical split name cannot override the information actually used by the algorithm. Trace dependencies in the full fitting procedure, including transformations and human selection decisions.
 
 ::: check
-Can the finite-class [0,1] bound below be applied unchanged to log-loss selected on its own evaluation sample?
+Can the finite-class $[0,1]$ bound below be applied unchanged to unrestricted log-loss? Does selecting a rule from a fixed finite list create a second obstacle to a uniform bound?
 :::
 ::: answer
-No. Log-loss is unbounded without further restrictions, and data-dependent candidate construction needs justification. State a suitable loss range/model and an independent selection or uniform-control argument.
+Unrestricted log-loss is unbounded, so the stated range assumption fails. A simultaneous bound does allow selection within a predeclared list. Constructing new candidates from the same evaluation data requires a separate argument.
 :::
 
 ::: figure #fig-30-1
@@ -31,28 +31,28 @@ Selection and estimation have different roles; the final frozen predictor needs 
 
 ## 2. From a fixed-model bound to uniform convergence {#s2}
 
-For a fixed h and IID bounded losses, the two-sided Hoeffding bound gives P(|R_hat(h)−R(h)|≥ε)≤2 exp(−2nε²). This named concentration result was introduced with its assumptions in Module 24. It controls one predeclared predictor, not an arbitrarily chosen winner after examining the sample. A union bound can turn it into a simultaneous statement over a finite predeclared class without assuming different models' loss estimates are independent of one another.
+For a fixed $h$ with IID losses in $[0,1]$, the two-sided Hoeffding bound gives $\Pr(|\hat R_S(h)-R_P(h)|\ge\epsilon)\le 2e^{-2n\epsilon^2}$ for every $\epsilon>0$. Module 24 introduced this concentration result with its assumptions. It controls one predeclared predictor. Choosing the winner after examining the sample requires a further step. A union bound turns this result into a simultaneous statement over a finite predeclared class without assuming different models' loss estimates are independent of one another.
 
-Let H contain M rules. For each rule define the bad event that its empirical risk differs from population risk by at least ε. If any rule is bad, the union of these M events occurs. Subadditivity bounds its probability by the sum of their probabilities, at most 2M exp(−2nε²). Set this expression to δ and solve for ε. With probability at least 1−δ, every rule satisfies |R_hat(h)−R(h)|≤sqrt(log(2M/δ)/(2n)). Natural logarithms appear because the exponential bound uses e.
+Let $H$ contain $M\ge1$ rules. For each rule define the bad event that its empirical risk differs from population risk by at least $\epsilon$. If any rule is bad, the union of these $M$ events occurs. Subadditivity bounds its probability by the sum of their probabilities, at most $2M e^{-2n\epsilon^2}$. Set this expression to $\delta\in(0,1)$ and solve for $\epsilon$. With probability at least $1-\delta$, every rule then satisfies $|\hat R_S(h)-R_P(h)|\le\epsilon_\delta$. Natural logarithms appear because the exponential bound uses base $e$.
 
 $$\Pr\!\left(\sup_{h\in H}|\hat R_S(h)-R_P(h)|\ge\epsilon\right)\le 2M e^{-2n\epsilon^2},\qquad \epsilon_\delta=\sqrt{\frac{\log(2M/\delta)}{2n}}.$$
 
-Now let h_hat minimise empirical risk and h_star minimise population risk in the finite class. On the simultaneous good event, R(h_hat)≤R_hat(h_hat)+ε≤R_hat(h_star)+ε≤R(h_star)+2ε. The middle step is exactly the ERM property. If optimisation is within τ of the empirical minimum, add τ to this upper bound. The guarantee compares with the best member of H, rather than with an arbitrary population-optimal rule outside it. A bound on estimation error does not remove approximation error.
+Now let $\hat h$ minimise empirical risk and $h_*$ minimise population risk in the finite class. Suppress the subscripts $S,P$ and put $\epsilon=\epsilon_\delta$. On the simultaneous good event we have $R(\hat h)\le\hat R(\hat h)+\epsilon\le\hat R(h_*)+\epsilon\le R(h_*)+2\epsilon$. The middle step is exactly the ERM property. If optimisation is within $\tau$ of the empirical minimum, add $\tau$ to this upper bound. The comparison is with the best member of $H$. A bound on estimation error leaves approximation error unresolved.
 
-The simultaneity is what permits the selected h_hat to depend on S: all members were controlled before the algorithm chose among them. It does not permit changing H after observing S without another argument. The sample size n must count independent examples from the declared population, and M must count the controlled class or independently constructed candidate pool. Correlation between model scores causes no difficulty for the union step; correlation between sample rows violates the fixed-model Hoeffding premise.
+The simultaneity is what permits the selected $\hat h$ to depend on S: all members were controlled before the algorithm chose among them. It does not permit changing H after observing S without another argument. The sample size n must count independent examples from the declared population, and M must count the controlled class or independently constructed candidate pool. Correlation between model scores causes no difficulty for the union step; correlation between sample rows violates the fixed-model Hoeffding premise.
 
 ::: worked title="A sufficient radius and sample count"
-For M=20, n=1000 and δ=.05, log(2M/δ)=log800, giving radius approximately .057813. To make this radius at most .05, n must be at least ceil(log800/(2×.05²))=1337. This is a sufficient worst-case bound. It does not claim that exactly 1337 rows are necessary or that actual error equals .05. ERM's excess-risk conclusion uses twice the radius, so an excess target requires a different calculation.
+For $M=20$, $n=1000$ and $\delta=0.05$, we have $\log(2M/\delta)=\log 800$, giving a radius of approximately $0.057813$. For a radius of at most $0.05$ this formula requires $n\ge\lceil\log(800)/(2\cdot 0.05^2)\rceil=1337$. This is a sufficient worst-case bound. It does not claim that exactly 1337 rows are necessary or that actual error equals $0.05$. ERM's excess-risk conclusion uses twice the radius. To certify excess at most $0.05$ for an exact empirical minimiser, ask for radius $0.025$ and use $n\ge5348$.
 :::
 
 A radius exceeding one can be truncated to one for the difference of [0,1] risks, but this supplies no useful discrimination between models. A large loose bound is neither proof that learning fails nor evidence of a precise required practical dataset size. Report the theorem's target event, loss range and confidence alongside its number. Confidence refers to repeated sample probability; it is not posterior probability assigned to a realised fixed unknown risk unless a Bayesian model is separately specified.
 
-For bounded loss in [a,b], divide by its range to apply the unit-range theorem, then multiply the radius by b−a. A constant loss with b=a has no sampling error. If a probability model is restricted so every realised true-label probability is at least q_min>0, its NLL lies between zero and −log q_min, giving a different range factor. Enforcing that restriction or clipping scores changes the evaluated model or loss and must be disclosed. Without it, a confident wrong prediction can produce arbitrarily large NLL, so a classification-error guarantee cannot be reused as a log-loss guarantee.
+For loss in $[a,b]$ with $b>a$, apply the unit-range theorem to $(\ell-a)/(b-a)$, then multiply the radius by $b-a$. A constant loss has no sampling error. If the model ensures every candidate assigns probability at least $q_{\min}>0$ to the true label almost surely under $P$, its NLL lies between zero and $-\log q_{\min}$. This requires a population assumption. The smallest observed probability in one sample cannot establish it. Enforcing a floor or clipping changes the evaluated model or loss and must be disclosed. Without a bound, a confident wrong prediction can produce arbitrarily large NLL.
 
-For a countable class, one can assign predeclared positive weights π_h summing to one and give each rule failure budget δπ_h. Union bounding yields rule-specific radii involving log(2/(δπ_h)). This illustrates how a declared complexity preference affects a simultaneous guarantee. We do not derive general infinite-class results here. Simply replacing M by an informal number of parameters is unjustified, and discretising a continuous class requires an approximation argument connecting grid rules to off-grid risks.
+For a countable class, one can assign predeclared positive weights $\pi_h$ summing to one and give each rule failure budget $\delta\pi_h$. Union bounding yields rule-specific radii involving $\log(2/(\delta\pi_h))$. This illustrates how a declared complexity preference affects a simultaneous guarantee. We do not derive general infinite-class results here. Simply replacing M by an informal number of parameters is unjustified, and discretising a continuous class requires an approximation argument connecting grid rules to off-grid risks.
 
 ::: check
-Why does the union bound not need independence between the M model scores, and why does it still need IID examples?
+Which step needs independent examples? Why may the $M$ model scores still be dependent?
 :::
 ::: answer
 Event subadditivity is valid for dependent model events. IID examples enter each model's Hoeffding bound; the union step cannot repair a false premise for those individual bounds.
@@ -60,25 +60,25 @@ Event subadditivity is valid for dependent model events. IID examples enter each
 
 ## 3. Squared-loss bias, variance, and irreducible noise {#s3}
 
-Bias–variance decomposition is a different statement from a concentration bound. Fix an input x and let the fitted prediction f_hat_D(x) vary over random training data D, including optimiser randomness if specified. Let a fresh label satisfy Y=f_star(x)+ε, with conditional mean-zero noise and variance σ²(x), independent of the fitting history at this x. Define m(x)=E_D f_hat_D(x), bias m(x)−f_star(x), and variance E_D(f_hat_D(x)−m(x))². These expectations must exist.
+Bias–variance decomposition makes a different statement from a concentration bound. Fix an input $x$ and let $\hat f_D(x)$ vary over random training data $D$, including optimiser randomness if specified. Write a fresh label as $Y=f_*(x)+\varepsilon$ with $f_*(x)=\mathbb E[Y\mid X=x]$. At this $x$ suppose the noise has conditional mean zero, variance $\sigma^2(x)$ and is independent of the fitting history. Put $m(x)=\mathbb E_D\hat f_D(x)$. The bias is $m(x)-f_*(x)$ and the prediction variance is $\mathbb E_D[(\hat f_D(x)-m(x))^2]$. Assume finite second moments.
 
-Expand f_hat_D−Y=(f_hat_D−m)+(m−f_star)−ε. Taking the expectation of its square leaves the three squared terms. The cross term between f_hat_D−m and the fixed bias vanishes by centring. Noise cross terms vanish through conditional mean zero and independence from D. Therefore expected fresh squared error equals prediction variance plus squared bias plus σ²(x). Integrating over a specified input distribution gives a population decomposition if the required moments are integrable.
+Expand $\hat f_D-Y=(\hat f_D-m)+(m-f_*)-\varepsilon$. Taking the expectation of its square leaves the three squared terms. The cross term between $\hat f_D-m$ and the fixed bias vanishes by centring. Noise cross terms vanish through conditional mean zero and independence from D. Therefore expected fresh squared error equals prediction variance plus squared bias plus σ²(x). Integrating over a specified input distribution gives a population decomposition if the required moments are integrable.
 
 $$\mathbb E_{D,Y|x}(\hat f_D(x)-Y)^2=\operatorname{Var}_D(\hat f_D(x))+(\mathbb E_D\hat f_D(x)-f_*(x))^2+\sigma^2(x).$$
 
 This is an exact identity under the stated model, not a theorem that model size monotonically increases variance or that a particular regulariser always improves total risk. A penalty changes the fitted prediction's distribution and can reduce variance while increasing bias. Different sample sizes, noise levels, algorithms and classes can change both. A flexible interpolating model can behave well or badly depending on structure. Training error alone does not identify these population components, and one split cannot directly measure a training-distribution expectation.
 
-Optimiser seed variation conditional on a fixed training dataset measures only the variability due to that algorithmic randomness. Across new training datasets, additional sampling variation appears. The law of total variance separates E_D Var_seed(f_hat|D) from Var_D E_seed(f_hat|D). Repeating seeds on one dataset cannot establish the second term, and repeating dependent splits does not create independent future observations. Distinguish uncertainty about the evaluation sample from variability of the fitting procedure.
+Optimiser seed variation conditional on a fixed training dataset measures only the variability due to that algorithmic randomness. Across new training datasets, additional sampling variation appears. The law of total variance separates $\mathbb E_D\operatorname{Var}_{\mathrm{seed}}(\hat f\mid D)$ from $\operatorname{Var}_D\mathbb E_{\mathrm{seed}}(\hat f\mid D)$. Repeating seeds on one dataset cannot establish the second term, and repeating dependent splits does not create independent future observations. Distinguish uncertainty about the evaluation sample from variability of the fitting procedure.
 
 ::: worked title="A scalar shrinkage trade-off"
-Suppose an unbiased training estimate T has mean θ and variance v. Use prediction aT with fixed a. Its bias is (a−1)θ and variance a²v. A fresh label has noise variance σ², so risk is (a−1)²θ²+a²v+σ². For θ=1,v=.25, shrinkage a=.8 gives .04+.16=.20 before fresh noise, versus .25 at a=1. At θ=4 the same shrinkage contributes .64+.16=.80 and is worse. The penalty's benefit depends on the problem.
+Suppose an unbiased training estimate T has mean θ and variance v. Use prediction aT with fixed a. Its bias is (a−1)θ and variance a²v. A fresh label has noise variance σ², so risk is $(a-1)^2\theta^2+a^2v+\sigma^2$. For θ=1,v=.25, shrinkage a=.8 gives .04+.16=.20 before fresh noise, versus .25 at a=1. At θ=4 the same shrinkage contributes .64+.16=.80 and is worse. The penalty's benefit depends on the problem.
 :::
 
 The identity is specific to squared error and a squared-distance target. Classification error and log-loss have different geometry; do not relabel their observed errors as the same bias and variance components. For Bernoulli log-loss, Module 27 instead relates expected NLL to entropy plus a KL mismatch, where support and the conditional prediction distribution matter. Distinguish an identity of risk from a confidence statement about estimating it and from an optimisation statement about reducing training loss.
 
 A polynomial interpolation example is a useful diagnostic. Nine equally spaced observations can determine a degree-eight polynomial with essentially zero training residual, while between those points the fit oscillates. Lab 3 compares it with degree two against a known smooth function on a dense deterministic grid. The higher degree has lower training error but larger grid error in this example. The grid calculation is approximation evidence for that function and domain, rather than an IID confidence estimate or a universal verdict on high-degree models.
 
-The target conditional mean f_star minimises expected squared error pointwise: for any fixed prediction a, E[(a−Y)²|x]=(a−f_star(x))²+σ²(x). This follows by the same centred-noise expansion without training randomness. A hypothesis class may be unable to represent that mean, creating approximation error even with infinite data and perfect optimisation. Choosing a model is therefore not solely a contest between empirical fit and an estimation radius. State which target the class approximates and whether the loss expresses the application's cost before interpreting a capacity trade-off.
+The target conditional mean $f_*$ minimises expected squared error pointwise: for any fixed prediction a, $\mathbb E[(a-Y)^2\mid X=x]=(a-f_*(x))^2+\sigma^2(x)$. This follows by the same centred-noise expansion without training randomness. A hypothesis class may be unable to represent that mean, creating approximation error even with infinite data and perfect optimisation. Choosing a model is therefore not solely a contest between empirical fit and an estimation radius. State which target the class approximates and whether the loss expresses the application's cost before interpreting a capacity trade-off.
 
 ::: check
 Does running ten optimiser seeds on one dataset measure the full training-data variance in the decomposition?
@@ -91,13 +91,13 @@ No. It probes conditional algorithmic variation. Random training datasets contri
 
 Cardinality is a convenient capacity measure for finite H, but many useful classes have infinitely many parameter values. For binary predictions, a class shatters a finite input set if it can realise every possible binary labelling of those points. Its VC dimension is the largest size of a shattered set, or infinite if no finite maximum exists. This definition concerns representable patterns, not successful optimisation, observed training accuracy, or the raw number of numerical parameters.
 
-Consider thresholds h_t(x)=1 if x≥t and zero otherwise, with fixed orientation. Any single real point can receive either label by placing t below or above it, so one point is shattered. For any two ordered points x1<x2, the labels (1,0) are impossible: assigning one to x1 requires t≤x1, which also assigns one to x2. Thus no two-point set is shattered and this class has VC dimension one, despite its infinitely many possible thresholds. This complete example explains why infinite cardinality need not prevent learnability.
+Consider thresholds $h_t(x)=\mathbf 1\{x\ge t\}$, with fixed orientation. Any single real point can receive either label by placing t below or above it, so one point is shattered. For any two ordered points $x_1<x_2$, the labels (1,0) are impossible: assigning one to $x_1$ requires $t\le x_1$, which also assigns one to $x_2$. Thus no two-point set is shattered and this class has VC dimension one, despite its infinitely many possible thresholds. This complete example explains why infinite cardinality need not prevent learnability.
 
 VC-based uniform convergence results require more machinery and are named here rather than proved. Their statements include a sample model, a loss setting, and confidence/complexity terms. For modern large networks, a crude parameter-count bound can be extremely loose; useful analysis may involve norm constraints, margins, stability, compression or data-dependent complexity. This introductory module does not establish a universal explanation for neural-network generalisation. Do not convert a suggestive capacity narrative into a theorem outside the conditions actually proved.
 
-Distribution shift changes the population being evaluated. Under source P and target Q, risks are R_P(h) and R_Q(h), which can differ even for a perfectly measured fixed predictor. Covariate shift refers to a changed input distribution with the label-given-input law preserved; label or concept changes alter other parts of the joint law. Such distinctions are modelling assumptions to investigate, not something a successful source test automatically confirms. Source confidence intervals quantify sampling variability under P, rather than bound every future Q.
+Distribution shift changes the population being evaluated. Under source $P$ and target $Q$, risks $R_P(h)$ and $R_Q(h)$ can differ even for a perfectly measured fixed predictor. **Covariate shift** changes the input distribution and preserves the conditional law of $Y$ given $X$. **Label shift** changes class proportions while preserving the conditional law of $X$ given $Y$. A change in the conditional law of $Y$ given $X$ is often called **concept shift**. These descriptions can overlap. Source confidence intervals quantify sampling variability under $P$. They do not constrain every future $Q$.
 
-If Q is absolutely continuous relative to P, importance weighting can express target risk as E_P[w(Z)ℓ(h;Z)] with density ratio w=dQ/dP. Missing source support prevents this direct representation. Even where it is possible, weights may be large, unknown or estimated; their range and variance change the concentration problem. Under covariate shift with a preserved conditional law, an input-density ratio suffices, but an incorrect shift assumption invalidates the correction. A formula is not evidence that weights can be estimated accurately from limited data.
+If Q is absolutely continuous relative to P, importance weighting can express target risk as $\mathbb E_P[w(Z)\ell(h,Z)]$ with density ratio $w=dQ/dP$. Missing source support prevents this direct representation. Even where it is possible, weights may be large, unknown or estimated; their range and variance change the concentration problem. Under covariate shift with a preserved conditional law, an input-density ratio suffices, but an incorrect shift assumption invalidates the correction. A formula is not evidence that weights can be estimated accurately from limited data.
 
 ::: worked title="Perfect source performance, failed target performance"
 Take X equally likely −1 and 1. In source data Y=1 exactly when X=1, so h(X)=1[X>0] has accuracy one. In target data retain the same X law but reverse the labels, giving accuracy zero. No number of source IID examples bounds that new mechanism using the source Hoeffding statement. The failure is a changed mathematical target, rather than a contradiction of concentration.
@@ -106,33 +106,33 @@ Take X equally likely −1 and 1. In source data Y=1 exactly when X=1, so h(X)=1
 Class prevalence can change the meaning of accuracy even without a dramatic feature example. An always-zero predictor has accuracy .95 when class-one prevalence is .05 and .05 when it is .95. Conditional sensitivity and specificity, probability calibration, log-loss, and the chosen decision cost answer different questions. Report the population and metric needed by the application. A metric can be calculated exactly on a finite dataset while still being a misleading summary of the intended deployment task.
 
 ::: check
-Why is an infinite threshold class compatible with a finite capacity example, and why does this not guarantee success after label shift?
+Why does the infinite class of real thresholds have finite VC dimension? In the example with reversed labels, which distribution changes, and why does the source guarantee fail to transfer?
 :::
 ::: answer
-Its representable binary patterns have VC dimension one despite continuous thresholds. Capacity statements under a source law do not preserve the source label mechanism in a changed target law.
+The fixed orientation rules out the labelling $(1,0)$ on any ordered pair. In the reversal example both marginal distributions are unchanged, but the conditional law of $Y$ given $X$ is reversed. This is concept shift. The source guarantee concerns risk under the original joint law.
 :::
 
 ## 5. Feature maps, PSD kernels, and kernel ridge {#s5}
 
-A feature map φ sends an input to a vector in an inner-product space. Define k(x,z)=φ(x)ᵀφ(z). For any finite inputs x_i, their Gram matrix K_ij=k(x_i,x_j) is symmetric. For any coefficient vector c, cᵀKc=||Σ c_iφ(x_i)||²≥0, so it is positive semidefinite. A valid real kernel must have this property for every finite input set. A numerically PSD matrix on one dataset checks that set, not all possible inputs of an arbitrary proposed similarity function.
+A feature map $\phi$ sends an input to a vector in a real inner-product space. Define $k(x,z)=\langle\phi(x),\phi(z)\rangle$. For finite inputs $x_i$, their Gram matrix $K_{ij}=k(x_i,x_j)$ is symmetric. For any coefficient vector $c$, $c^\top Kc=\|\sum_i c_i\phi(x_i)\|^2\ge0$, so it is positive semidefinite (PSD). A valid real inner-product kernel must have this property for every finite input set. A numerical PSD check on one dataset gives evidence about that set alone.
 
-Take the two-dimensional map φ(t)=(1,t). Its kernel is 1+st. At inputs 0,1,−1 the Gram matrix has rows (1,1,1), (1,2,0), (1,0,2), with eigenvalues 0,2,3. A zero mode is allowed: PSD does not require positive definiteness. Symmetry and positive diagonal entries alone are insufficient. The matrix with diagonal one and off-diagonal two has eigenvalues three and minus one; c=(1,−1) gives cᵀKc=−2, an exact certificate of failure.
+Take the two-dimensional map $\phi(t)=(1,t)$. Its kernel is 1+st. At inputs 0,1,−1 the Gram matrix has rows (1,1,1), (1,2,0), (1,0,2), with eigenvalues 0,2,3. A zero mode is allowed: PSD does not require positive definiteness. Symmetry and positive diagonal entries alone are insufficient. The matrix with diagonal one and off-diagonal two has eigenvalues three and minus one; c=(1,−1) gives $c^\top Kc=-2$, an exact certificate of failure.
 
-The one-dimensional RBF kernel exp(−(s−t)²/(2ℓ²)), ℓ>0, is also PSD. Factor it into exp(−s²/(2ℓ²))exp(−t²/(2ℓ²))exp(st/ℓ²), and expand the last exponential. Each term is a positive coefficient times a product of an s-only and a t-only feature. For finitely many inputs, the quadratic form is a convergent sum of squares, hence nonnegative. This proves the scalar kernel used in Lab 2; vector versions use analogous feature arguments. The length parameter declares an input scale and must be selected without test leakage.
+The one-dimensional RBF kernel $k(s,t)=e^{-(s-t)^2/(2\ell^2)}$ is PSD for $\ell>0$. Factor it as $e^{-s^2/(2\ell^2)}e^{-t^2/(2\ell^2)}e^{st/\ell^2}$. Expand the final exponential. Its term of degree $r$ in $st$ yields the feature $\phi_r(t)=e^{-t^2/(2\ell^2)}(t/\ell)^r/\sqrt{r!}$. Thus $k(s,t)=\sum_{r\ge0}\phi_r(s)\phi_r(t)$. For finitely many inputs we can exchange the absolutely convergent exponential series with finite sums, obtaining $c^\top Kc=\sum_{r\ge0}(\sum_i c_i\phi_r(x_i))^2\ge0$. This proves validity of the scalar kernel in Lab B. Its length parameter declares an input scale and must be selected without test leakage.
 
-For a finite-dimensional feature ridge problem, minimise mean half-squared error plus λ||w||²/2 with λ>0. Decompose w into the span of training feature vectors and its orthogonal complement. The complement cannot change training predictions and only adds squared penalty, so an optimum lies in the span: w=Σα_iφ(x_i). Substitution gives the coefficient objective ||Kα−y||²/(2n)+λαᵀKα/2. This span argument motivates kernel computation; general infinite-space representer results require an appropriate Hilbert-space setting.
+Consider ridge regression in feature space, minimising mean half-squared error plus $\lambda\|w\|^2/2$ with $\lambda>0$. Decompose $w$ into the span of training feature vectors and its orthogonal complement. The complement cannot change training predictions and only adds squared penalty. Every optimum lies in the span, so write $w=\sum_i\alpha_i\phi(x_i)$. Substitution gives $\|K\alpha-y\|^2/(2n)+\lambda\alpha^\top K\alpha/2$. The same projection argument works in a Hilbert space because a finite-dimensional span is closed.
 
-Differentiate to obtain K(Kα−y)/n+λKα=0. A sufficient solution is (K+nλI)α=y. Since K is PSD and λ>0, this shifted matrix is positive definite and invertible, even when K is singular. Coefficients minimising the original coefficient objective can differ in K's nullspace, but their represented feature vector and predictions coincide. Use a solve rather than explicit inverse. New prediction is k_xᵀα, where k_x contains similarities to the training inputs; all preprocessing and scale choices belong to the fitted model.
+Set the gradient to zero to get $K(K\alpha-y)/n+\lambda K\alpha=0$. Since the objective is convex, one minimiser is given by solving $(K+n\lambda I)\alpha=y$. We have not cancelled $K$, which could be singular. Rather, the shifted matrix is positive definite because $K$ is PSD and $\lambda>0$. Other minimisers can differ by vectors in the nullspace of $K$, but their represented feature vector and predictions coincide. Use a linear solve. New predictions are $k_x^\top\alpha$, where $k_x$ contains similarities to the training inputs.
 
 $$\alpha=(K+n\lambda I)^{-1}y,\qquad \hat f(x)=k_x^\top\alpha,\qquad K\succeq0,\ \lambda>0.$$
 
 ::: worked title="Two kernel-ridge observations"
-Use φ(t)=(1,t) at t=−1,1, giving K=2I, n=2, and y=(−1,1). With λ=.5, K+nλI=3I, so α=(−1/3,1/3). At x=2, k_x=(−1,3) and prediction is 4/3. The unregularised linear fit predicts two; the penalised feature norm shrinks this solution. Here the constant feature is penalised too, an explicit model convention.
+Use $\phi(t)=(1,t)$ at t=−1,1, giving K=2I, n=2, and y=(−1,1). With λ=.5, $K+n\lambda I=3I$, so $\alpha=(-1/3,1/3)$. At x=2, $k_x=(-1,3)$ and prediction is 4/3. The unregularised linear fit predicts two; the penalised feature norm shrinks this solution. Here the constant feature is penalised too, an explicit model convention.
 :::
 
 The displayed inverse is a mathematical formula, not an instruction to form it in code. Dense kernel methods store n² entries and a generic dense solve costs order n³; an explicit small feature map can be cheaper. Kernel centring and an unpenalised intercept require their own training-fitted transformation. Lab 2 instead declares a fixed training-mean offset and fits centred residual targets, without claiming this is joint optimisation of a free intercept. A kernel's validity, numerical conditioning and population performance are three separate questions.
 
-Kernel scaling also interacts with the penalty convention. If K is replaced by cK with c>0 and λ by cλ, the shifted system gives new coefficients α/c and predictions remain unchanged, since the new similarity vector is ck_x. Changing kernel amplitude without changing λ generally changes the fit. Likewise, changing input units without the corresponding RBF length changes similarities. Record amplitude, length, preprocessing and mean-versus-sum reduction as parts of the model. Comparing only a printed penalty number across different kernel scales does not compare equal regularisation strength.
+Kernel scaling also interacts with the penalty convention. Replace $k$ by $ck$ for $c>0$ and $\lambda$ by $c\lambda$. The shifted system gives new coefficients $\alpha/c$ and predictions remain unchanged, since the new similarity vector is $ck_x$. Changing kernel amplitude without changing λ generally changes the fit. Likewise, changing input units without the corresponding RBF length changes similarities. Record amplitude, length, preprocessing and mean-versus-sum reduction as parts of the model. Comparing only a printed penalty number across different kernel scales does not compare equal regularisation strength.
 
 ::: figure #fig-30-2
 A feature-map Gram matrix is PSD by a sum-of-squares identity; symmetry alone is weaker.
@@ -143,7 +143,7 @@ Compare a finite-class risk radius with a small valid or indefinite Gram matrix.
 :::
 
 ::: check
-Why is K+nλI invertible when a valid Gram matrix K has a zero eigenvalue?
+Why is $K+n\lambda I$ invertible when a valid Gram matrix K has a zero eigenvalue?
 :::
 ::: answer
 Its eigenvalues are those of K plus nλ, which are strictly positive for λ>0. This repairs invertibility while implementing a declared regularised objective.
@@ -151,22 +151,22 @@ Its eigenvalues are those of K plus nλ, which are strictly positive for λ>0. T
 
 ## 6. Margins and a qualified SVM introduction {#s6}
 
-For labels y_i∈{−1,1}, a linear score f(x)=wᵀφ(x)+b predicts by its sign with a declared tie convention. The signed geometric distance to its hyperplane is y_i f(x_i)/||w|| when w≠0. Multiplying w and b by a positive constant leaves the decision rule unchanged, so functional score scale alone is not a geometric margin. A hard-margin formulation chooses the scale y_i f(x_i)≥1 and minimises ||w||²/2; it requires separability in the chosen feature space.
+For labels $y_i\in\{-1,1\}$, a linear score $f(x)=w^\top\phi(x)+b$ predicts by its sign with a declared tie convention. For $w\ne0$ the signed distance to the hyperplane in feature space is $f(x_i)/\|w\|$, and the **labelled geometric margin** is $y_i f(x_i)/\|w\|$. A positive margin indicates a correct classification. Scaling $w,b$ by the same positive constant leaves the decision rule and geometric margin unchanged. The hard-margin problem requires $y_i f(x_i)\ge1$ for all $i$ and minimises $\|w\|^2/2$. Assume both classes occur and the data are separable in feature space.
 
-To justify the distance, move a feature vector by a displacement d until its score becomes zero. Then wᵀd=−f(x). Cauchy–Schwarz requires ||d||≥|f(x)|/||w||, and equality is achieved by displacement −f(x)w/||w||². The margin is this perpendicular feature-space distance with the label sign. It is not necessarily a distance in the raw input domain after a nonlinear feature map. At w=0 the formula is undefined; feasibility and slack can still be discussed through scores without inventing a geometric distance.
+To justify the distance, displace a feature vector by $d$ until its score becomes zero. Then $w^\top d=-f(x)$. Cauchy–Schwarz requires $\|d\|\ge|f(x)|/\|w\|$, with equality for $d=-f(x)w/\|w\|^2$. The shortest displacement lies in feature space and need not correspond to a possible displacement in the raw input domain after a nonlinear feature map. At $w=0$ the distance formula is undefined. Feasibility and slack can still be discussed through scores.
 
-Nonseparable observations, including opposite labels at the same feature vector, make hard-margin constraints infeasible. Soft margin introduces ξ_i≥0 and requires y_i f(x_i)≥1−ξ_i, minimising ||w||²/2+CΣξ_i for C>0. Fix w,b and minimise over ξ: each equals max(0,1−y_i f(x_i)), the hinge loss. This gives an unconstrained convex objective with a norm penalty and a loss convention. Multiplying by 1/(nC) connects it to mean hinge loss plus λ||w||²/2 with λ=1/(nC).
+Nonseparable data, including opposite labels at the same feature vector, make hard-margin constraints infeasible. Soft margin introduces $\xi_i\ge0$ and requires $y_i f(x_i)\ge1-\xi_i$, minimising $\|w\|^2/2+C\sum_i\xi_i$ for $C>0$. Fix $w,b$ and minimise over the slacks. Each equals $\max(0,1-y_i f(x_i))$, the hinge loss. This gives an unconstrained convex objective. Multiplying by $1/(nC)$ connects it to mean hinge loss plus $\lambda\|w\|^2/2$ with $\lambda=1/(nC)$.
 
-This constrained introduction is self-contained for the AI route without Module 20. The full duality extension uses Lagrange multipliers α_i≥0 for margin constraints and μ_i≥0 for ξ_i≥0. Stationarity gives w=Σα_i y_iφ(x_i), Σα_i y_i=0 from the free intercept, and C−α_i−μ_i=0, hence 0≤α_i≤C. Substitution yields the dual maximisation Σα_i−(1/2)Σ_i,j α_iα_j y_i y_j K_ij with that box constraint and intercept equality.
+This introduction to the primal problem is self-contained for the AI route. The dual extension uses Module 20. Use Lagrange multipliers $\alpha_i\ge0$ for the margin constraints and $\mu_i\ge0$ for slack nonnegativity. Stationarity gives $w=\sum_i\alpha_i y_i\phi(x_i)$, $\sum_i\alpha_i y_i=0$ from the free intercept, and $C-\alpha_i-\mu_i=0$, hence $0\le\alpha_i\le C$. Subject to that box constraint and intercept equality, maximise $\sum_i\alpha_i-\tfrac12\sum_{i,j}\alpha_i\alpha_j y_i y_j K_{ij}$.
 
-Convexity and a strictly feasible soft-margin point, such as w=0,b=0,ξ_i=2, support strong duality under the standard Slater result from Module 20. The PSD kernel makes the dual quadratic concave. Complementary slackness explains support vectors and margin activity, but this paragraph is not a derivation of an implemented SVM solver. Lab 2 implements kernel ridge. Kernelising the SVM dual changes the feature representation, while its training margin still does not by itself prove a finite-class guarantee for an unrestricted infinite model class.
+Convexity and a strictly feasible soft-margin point, such as w=0,b=0,$\xi_i=2$, support strong duality under the standard Slater result from Module 20. The PSD kernel makes the dual quadratic concave. Complementary slackness says $\alpha_i(1-\xi_i-y_i f(x_i))=0$ and $\mu_i\xi_i=0$. A point strictly outside the margin on the correct side has $\alpha_i=0$. A support vector with $0<\alpha_i<C$ has $\mu_i>0$, hence zero slack and $y_i f(x_i)=1$. Lab 2 implements kernel ridge. Kernelising the SVM dual changes the feature representation, while its training margin still does not by itself prove a finite-class guarantee for an unrestricted infinite model class.
 
 A useful final report connects the predictor's mathematical class, objective, optimisation, numerical implementation and evaluation. State whether a theorem is proved here, a named result used under assumptions, an exact finite calculation, or a diagnostic experiment. When a bound is loose, explain its sufficient nature. When a model overfits, identify the selection or approximation mechanism rather than infer a universal rule from one plot. The capstones next ask you to defend these distinctions in complete executable projects.
 
 Comparative evaluation should preserve paired observations: two frozen predictors scored on the same independent test examples produce a per-example loss difference, whose variance depends on their covariance. Reporting two separate standard errors and assuming independence can misdescribe their difference. For bounded differences, rescale the actual difference range before concentration; for a bootstrap, resample independent example pairs together. This uses Module 26's experimental-unit discipline. The same principle applies when comparing a kernel model with a baseline: the shared test inputs support a paired comparison, while repeated tuning on those outcomes would turn the comparison into another selection stage.
 
 ::: worked title="Soft margin on two separable points"
-Take raw one-dimensional features −1 and 1 with matching labels −1 and 1. Hard-margin constraints give w−b≥1 and w+b≥1, hence w≥1+|b|; minimum norm occurs at w=1,b=0. For the symmetric soft problem a minimiser has b=0: averaging symmetric feasible solutions cannot increase the convex objective. For w≥0, minimise .5w²+2C max(0,1−w), giving w=min(1,2C). At C=.1, w=.2 and both slacks are .8, with objective .18. The functional margin changes, while the geometric distances to the zero boundary remain one for w>0.
+Take features $-1,1$ with labels $-1,1$ respectively. Hard-margin constraints give $w-b\ge1$ and $w+b\ge1$, hence $w\ge1+|b|$. The minimum norm occurs at $w=1,b=0$. For the soft problem a minimiser has $b=0$ because replacing $b$ by $-b$ swaps the two hinge losses, and averaging cannot increase a convex objective. Now minimise $w^2/2+2C\max(0,1-w)$. On $w<1$ the derivative is $w-2C$, and on $w>1$ it is $w$. Thus $w=\min(1,2C)$. At $C=0.1$ this gives $w=0.2$. With $b=0$ both slacks are $0.8$, and the objective is $0.18$. The functional margins change while distances to the zero boundary stay one for this symmetric solution.
 :::
 
 ::: figure #fig-30-3
@@ -221,7 +221,7 @@ Provide an exact indefinite quadratic witness, inspect a feature Gram's tiny rou
 Calculate the finite-class radius for M=20,n=1000,δ=.05 and the sufficient n for radius .05.
 :::
 ::: solution
-Radius sqrt(log800/2000)≈.057813. Required n≥log800/(2×.05²), hence ceil=1337. It controls simultaneous deviations, not equality of realised error or the necessity of this many examples.
+The radius is $\sqrt{\log(800)/2000}\approx0.057813$. To certify radius $0.05$, take $n\ge\lceil\log(800)/(2\cdot0.05^2)\rceil=1337$. This is sufficient for simultaneous deviation control. Actual deviations can be much smaller.
 :::
 ::: exercise #e2 level=1 kind=calculation minutes=7
 For T with mean one and variance .25, compare a=1 and .8 in the scalar squared-loss decomposition before fresh noise.
@@ -233,7 +233,7 @@ a=1 gives variance .25 and zero bias. a=.8 gives squared bias .04 and variance .
 Compute the φ(t)=(1,t) kernel at t=−1,1, then ridge prediction at x=2 for y=(−1,1),λ=.5.
 :::
 ::: solution
-K=2I, nλ=1, α=(−1/3,1/3). k_x=(−1,3), so prediction=4/3. The feature norm penalty includes the constant coordinate in this example.
+K=2I, nλ=1, α=(−1/3,1/3). $k_x=(-1,3)$, so prediction=4/3. The feature norm penalty includes the constant coordinate in this example.
 :::
 ::: exercise #e4 level=1 kind=calculation minutes=7
 For K with rows (1,2),(2,1), compute cᵀKc for c=(1,−1).
@@ -245,13 +245,13 @@ Kc=(−1,1); dotting with c gives −2. K is symmetric with positive diagonal bu
 Derive the uniform finite-class risk bound and the ERM excess bound, including an empirical optimisation error τ.
 :::
 ::: solution
-Each fixed rule has failure probability≤2exp(−2nε²) for IID [0,1] loss. Union bound gives≤2Mexp(−2nε²). Solving for δ yields the stated radius. On the good event R(h_hat)≤R_hat(h_hat)+ε≤R_hat(h_star)+τ+ε≤R(h_star)+τ+2ε. Class and sampling premises must hold before using simultaneity.
+With IID losses in $[0,1]$, a fixed rule fails with probability at most $2e^{-2n\epsilon^2}$. The union over $M$ predeclared rules has probability at most $2Me^{-2n\epsilon^2}$. Set this equal to $\delta$ to obtain $\epsilon=\sqrt{\log(2M/\delta)/(2n)}$. On the good event, $R(\hat h)\le\hat R(\hat h)+\epsilon\le\hat R(h_*)+\tau+\epsilon\le R(h_*)+\tau+2\epsilon$.
 :::
 ::: exercise #e6 level=2 kind=proof minutes=15
 Prove the feature-map PSD identity and invertibility of K+nλI for λ>0.
 :::
 ::: solution
-cᵀKc=Σ_i,j c_i c_j φ_iᵀφ_j=||Σ_i c_i φ_i||²≥0. For nonzero c, cᵀ(K+nλI)c≥nλ||c||²>0, so the shifted matrix is positive definite and invertible.
+By bilinearity $c^\top Kc=\sum_{i,j} c_i c_j\langle\phi_i,\phi_j\rangle=\|\sum_i c_i\phi_i\|^2\ge0$. For nonzero $c$, $c^\top(K+n\lambda I)c\ge n\lambda\|c\|^2>0$. Thus the shifted matrix is positive definite and invertible.
 :::
 ::: exercise #e7 level=2 kind=proof minutes=15
 Prove fixed-orientation thresholds on the real line have VC dimension one.
@@ -269,13 +269,13 @@ Condition on the training history; the twenty fitted predictors form a fixed val
 State a squared-loss bias–variance decomposition with both dataset and optimiser randomness and explain a seed-only study.
 :::
 ::: solution
-Treat f_hat_(D,seed) as the random predictor and take its mean/variance over the specified joint law. Conditional independent fresh Y with mean f_star(x) gives squared bias+prediction variance+noise variance. Total prediction variance=E_D Var_seed(f_hat|D)+Var_D E_seed(f_hat|D). Seed repetition on one D examines the first conditional component, not the second.
+Fix $x$ and write $F=\hat f_{D,U}(x)$ for dataset $D$ and random seed $U$. If fresh $Y$ is independent of fitting at $x$ with mean $f_*(x)$, finite second moments give $\mathbb E(F-Y)^2=(\mathbb EF-f_*(x))^2+\operatorname{Var}(F)+\sigma^2(x)$. Total variance is $\operatorname{Var}(F)=\mathbb E_D\operatorname{Var}(F\mid D)+\operatorname{Var}_D\mathbb E(F\mid D)$. Repeating seeds at one $D$ estimates only a single conditional variance, before averaging over datasets.
 :::
 ::: exercise #e10 level=2 kind=application minutes=12
 Explain kernel-ridge normalisation, storage and prediction for n training rows.
 :::
 ::: solution
-For mean half-SSE plus λ feature norm squared/2, solve (K+nλI)α=y and predict k_xᵀα. K stores n² entries, dense generic factorisation costs order n³, and new kernel evaluation uses all training inputs. An explicit small feature representation can be cheaper; transformations and offset conventions are training-fitted.
+For mean half-SSE plus λ feature norm squared/2, solve $(K+n\lambda I)\alpha=y$ and predict $k_x^\top\alpha$. K stores n² entries, dense generic factorisation costs order n³, and new kernel evaluation uses all training inputs. An explicit small feature representation can be cheaper; transformations and offset conventions are training-fitted.
 :::
 ::: exercise #e11 level=2 kind=diagnosis minutes=12
 A report uses M=5 after trying 500 candidates on the same sample, applies Hoeffding to unbounded NLL, and calls its radius exact error. Repair it.
@@ -287,19 +287,19 @@ The final shortlist does not represent the controlled search; account for all pr
 A source classifier is perfect, but target labels reverse and the report retains its source guarantee. Its similarity matrix is symmetric with a negative quadratic witness. Identify both faults.
 :::
 ::: solution
-The source risk statement concerns P, not the changed target Q; evaluate the new mechanism or justify a shift model. The negative witness proves the similarity is indefinite and cannot be a real feature Gram. A source test score does not repair an invalid kernel, and a valid kernel would not repair the shifted labels.
+The source risk statement concerns $P$. Evaluate the changed target law $Q$ or justify an appropriate shift model. A vector $c$ with $c^\top Kc<0$ rules out a PSD feature Gram. To call the matrix indefinite we would also need a positive quadratic value. Even a valid kernel cannot restore the source guarantee after this label reversal.
 :::
 ::: exercise #e13 level=3 kind=extension minutes=15
 Show why nullspace differences between coefficient minimisers in kernel ridge do not change represented predictions.
 :::
 ::: solution
-If Kv=0, vᵀKv=||Σv_iφ_i||²=0, so Σv_iφ_i=0. Its inner product with every φ(x) is zero, hence k_xᵀv=0. Therefore α and α+v represent the same function although coefficient vectors differ. This uses an actual valid feature representation, not merely symmetry.
+If $Kv=0$, then $v^\top Kv=\|\sum_i v_i\phi_i\|^2=0$, so $\sum_i v_i\phi_i=0$. Its inner product with every $\phi(x)$ vanishes, hence $k_x^\top v=0$. Therefore $\alpha$ and $\alpha+v$ represent the same function. This uses a valid feature representation.
 :::
 ::: exercise #e14 level=3 kind=extension minutes=20
 After Module 20, derive the soft-margin SVM dual with an unpenalised intercept and state a strong-duality condition.
 :::
 ::: solution
-L=||w||²/2+CΣξ+Σα_i(1−ξ_i−y_i(wᵀφ_i+b))−Σμ_iξ_i. Stationarity gives w=Σα_i y_iφ_i, Σα_i y_i=0 and C−α_i−μ_i=0; nonnegative μ means 0≤α_i≤C. Eliminating w,b,ξ gives maximise Σα−(α⊙y)ᵀK(α⊙y)/2 with these constraints. Convex primal and strict feasible w=b=0,ξ_i=2 satisfy Slater. The free intercept is what creates the equality constraint.
+For $\alpha,\mu\ge0$ the Lagrangian is $L=\|w\|^2/2+C\sum_i\xi_i+\sum_i\alpha_i(1-\xi_i-y_i(w^\top\phi_i+b))-\sum_i\mu_i\xi_i$. Stationarity gives $w=\sum_i\alpha_i y_i\phi_i$, $\sum_i\alpha_i y_i=0$ and $C-\alpha_i-\mu_i=0$. Thus $0\le\alpha_i\le C$. Eliminate $w,b,\xi$ and maximise $\sum_i\alpha_i-(\alpha\odot y)^\top K(\alpha\odot y)/2$ subject to the box and equality constraints. The primal problem is convex, and $w=0,b=0,\xi_i=2$ gives strict feasibility for Slater's condition. The free intercept creates the equality constraint.
 :::
 
 ## Ten-question self-check {#quiz}
@@ -316,7 +316,7 @@ L=||w||²/2+CΣξ+Σα_i(1−ξ_i−y_i(wᵀφ_i+b))−Σμ_iξ_i. Stationarity 
 - [ ] A final shortlist count after arbitrary search.
 > Simultaneity controls a predeclared or independently constructed pool.
 ? The [0,1] Hoeffding radius directly applies to:
-- [x] IID bounded classification losses under its stated class assumptions.
+- [x] IID zero-one classification losses under its stated class assumptions.
 - [ ] Arbitrarily large NLL without restrictions.
 - [ ] Copied rows counted as independent.
 > Loss range and sampling are essential.
@@ -326,7 +326,7 @@ L=||w||²/2+CΣξ+Σα_i(1−ξ_i−y_i(wᵀφ_i+b))−Σμ_iξ_i. Stationarity 
 - [ ] Zero whenever training loss is zero.
 > Compare with the best member of the controlled class.
 ? Squared-loss prediction bias–variance requires:
-- [x] A specified target and predictor/noise randomness with finite moments.
+- [x] A specified target, finite second moments and vanishing cross terms.
 - [ ] Only one observed training score.
 - [ ] The same formula for every possible loss.
 > Conditional centring and noise independence remove cross terms.
@@ -336,13 +336,13 @@ L=||w||²/2+CΣξ+Σα_i(1−ξ_i−y_i(wᵀφ_i+b))−Σμ_iξ_i. Stationarity 
 - [ ] Capacity equal to the sample row count.
 > Shattering counts representable label patterns.
 ? A real feature Gram must satisfy:
-- [x] cᵀKc≥0 for every c on every finite input set.
+- [x] $c^\top Kc\ge0$ for every c on every finite input set.
 - [ ] Only symmetry and positive diagonal.
 - [ ] Strictly positive eigenvalues in all datasets.
 > Zero modes are allowed; negative witnesses disprove PSD.
 ? Mean-loss kernel ridge with λ>0 solves:
-- [x] (K+nλI)α=y.
-- [ ] (K+λI)α=y irrespective of normalisation.
+- [x] $(K+n\lambda I)\alpha=y$.
+- [ ] $(K+\lambda I)\alpha=y$ irrespective of normalisation.
 - [ ] Kα=y with no penalty.
 > The factor n follows the declared objective.
 ? A perfect source test guarantees:
@@ -358,7 +358,7 @@ L=||w||²/2+CΣξ+Σα_i(1−ξ_i−y_i(wᵀφ_i+b))−Σμ_iξ_i. Stationarity 
 <label class="self-check" id="q10-review"><input type="checkbox"> I stated assumptions and separated proved identities from diagnostic experiments.</label>
 </div>
 ::: answer
-IID [0,1] losses for a controlled finite class yield union failure≤2Mexp(−2nε²); ERM excess≤2ε+τ on the good event. Feature Gram quadratic forms are squared norms, and λ>0 makes K+nλI SPD under the mean-loss convention. Neither result controls an unbounded loss, arbitrary adapted search, an unrestricted network class, or changed target labels. Freeze selection before independent final evaluation and state the population.
+For each of $M$ fixed rules apply Hoeffding to IID $[0,1]$ losses and add the failure probabilities to get at most $2Me^{-2n\epsilon^2}$. Compare the selected rule's risk to the class optimum via their empirical risks to obtain excess at most $2\epsilon+\tau$. The identity $c^\top Kc=\|\sum_i c_i\phi_i\|^2$ gives PSD, so $K+n\lambda I$ is positive definite for mean-loss ridge with $\lambda>0$. This risk bound leaves unbounded losses, arbitrary adaptive searches, unrestricted networks and changed target labels unresolved. Freeze selection before independent evaluation and state the population.
 :::
 
 ## Reading with a purpose {#reading}
@@ -380,7 +380,7 @@ Read the authors' [Understanding Machine Learning](https://www.cs.huji.ac.il/~sh
 
 | Term | Meaning | 中文 |
 |---|---|---|
-| R / R_hat | Population / empirical risk | 总体、经验风险 |
+| $R$ / $\hat R$ | Population / empirical risk | 总体、经验风险 |
 | H / M | Hypothesis class / finite size | 假设类、大小 |
 | Uniform convergence | Simultaneous risk-error control | 一致收敛 |
 | Bias / variance | Mean prediction offset / fitting variability | 偏差、方差 |

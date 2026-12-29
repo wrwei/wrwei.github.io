@@ -4,15 +4,16 @@ import numpy as np
 a = np.array([1.2, .4, -.2])
 
 
-def report(label, x, lam, nu):
+def report(label, x, theta, lam):
+    # Equality: sum(x)-1=0 with multiplier theta. Inequalities: -x<=0 with lam>=0.
     gradient = x-a
-    stationarity = gradient + lam - nu
+    stationarity = gradient + theta - lam
     equality = abs(x.sum()-1)
     inequality = max(0.0, -float(x.min()))
-    dual_feasibility = max(0.0, -float(nu.min()))
-    complementarity = np.max(np.abs(nu*x))
+    dual_feasibility = max(0.0, -float(lam.min()))
+    complementarity = np.max(np.abs(lam*x))
     f = .5*np.sum((x-a)**2)
-    q = lam*(a.sum()-1)-nu@a-.5*np.sum((lam-nu)**2)
+    q = theta*(a.sum()-1)-lam@a-.5*np.sum((theta-lam)**2)
     print(label)
     print("  residuals: equality=%.3e inequality=%.3e dual=%.3e stationarity=%.3e complementarity=%.3e" % (
         equality, inequality, dual_feasibility, np.linalg.norm(stationarity), complementarity))
@@ -28,9 +29,9 @@ if __name__ == "__main__":
     assert report("correct certificate", np.array([.9, .1, 0]), .3, np.array([0., 0., .5]))
     assert not report("infeasible despite matching stationarity", np.array([1., .2, 0]), .2, np.array([0., 0., .4]))
     assert not report("negative lower-bound multiplier", np.array([.9, .1, 0]), .3, np.array([0., 0., -.5]))
-    print("qualification failure: minimise x subject to x^2=0")
+    print("qualification failure: minimise x subject to x^2<=0")
     print("  only feasible x=0; constraint gradient=0; stationarity 1+lambda*0 cannot vanish")
-    print("  q(lambda)=-1/(4*lambda) for lambda>0; supremum 0, never attained")
+    print("  q(0)=-infinity; q(lambda)=-1/(4*lambda) for lambda>0; supremum 0, never attained")
     for lam in (1., 10., 100.):
         print("  lambda=%.0f dual bound=%.8f" % (lam, -1/(4*lam)))
     print("nonconvex KKT false certificate: minimise -x^2 subject to -1<=x<=1")

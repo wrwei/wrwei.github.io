@@ -17,7 +17,15 @@ python -m venv .venv-math
 .\.venv-math\Scripts\python.exe tutorial-sources/math/labs/numpy_primer/orientation.py
 ```
 
-For the tutorial builder, set its lab interpreter explicitly if needed:
+On macOS or Linux with Python 3.11 installed, run these commands from the repository root.
+
+```bash
+python3.11 -m venv .venv-math
+.venv-math/bin/python -m pip install -r tutorial-sources/math/requirements.txt
+.venv-math/bin/python tutorial-sources/math/labs/numpy_primer/orientation.py
+```
+
+The following PowerShell commands are for authors rebuilding the tutorial.
 
 ```powershell
 $env:MATH_PYTHON = (Resolve-Path .\.venv-math\Scripts\python.exe).Path
@@ -55,7 +63,7 @@ Zero-based `table[1,:]` selects the second row, and `table[:,0]` selects the fir
 A column [1,2,3] of shape `(3,1)` plus flat [1,2,3] of shape `(3,)` yields rows [2,3,4], [3,4,5], [4,5,6]. Paired addition instead yields a `(3,1)` column [2,4,6]. The wrong result is numerically plausible because every displayed sum is a valid arithmetic sum; its axes implement a different question.
 :::
 
-Floating-point arrays approximate many real calculations. `np.allclose` can compare values with declared tolerances, but first verify shapes explicitly because comparison operations may themselves broadcast. Exact small-integer mathematical identities and approximate numerical agreement are different evidence. Module 28 develops floating-point error in detail; earlier labs state local tolerances where needed.
+Floating-point arrays approximate many real calculations. `np.allclose` can compare values with declared tolerances, but first verify shapes explicitly because comparison operations may themselves broadcast. Exact small-integer mathematical identities and approximate numerical agreement are different evidence. [Module 29](module_29_EN.html#s1) develops floating-point error in detail; earlier labs state local tolerances where needed.
 
 ## Execute the orientation {#lab1}
 

@@ -102,6 +102,8 @@ analytic = gradient(small,small_y,probe,penalty)
 numeric = np.array([(objective(small,small_y,probe+step*np.eye(6)[j],penalty)-objective(small,small_y,probe-step*np.eye(6)[j],penalty))/(2*step) for j in range(6)])
 error = np.linalg.norm(numeric-analytic)
 assert error<1e-8
+np.testing.assert_allclose(analytic - gradient(small,small_y,probe,0),
+                           np.r_[0.,penalty*probe[1:]], rtol=0, atol=1e-14)
 print(f'mean NLL + unpenalised-intercept ridge gradient-check error={error:.6e}; h={step:g}')
 # Deliberately unsafe raw-coordinate rate, diagnosed using training only.
 raw = design(X[train])
@@ -143,6 +145,14 @@ def model_design(r,indices):
     features = Z[indices] if r['basis'] is None else Z[indices]@r['basis']
     return design(features)
 
+# A full orthogonal change of coordinates with the same step and ridge weight
+# preserves logits. Check this on training and validation before test scoring.
+matching = next(r for r in records if r['kind']=='full' and r['rate']==.2 and r['penalty']==.01)
+rotated = next(r for r in records if r['kind']=='PCA' and r['k']==5)
+for indices in (train,val):
+    np.testing.assert_allclose(model_design(matching,indices) @ matching['w'],
+                               model_design(rotated,indices) @ rotated['w'], rtol=0, atol=1e-10)
+
 test_A = model_design(chosen,test)
 test_loss = losses(test_A,y[test],chosen['w'])
 test_probability = sigmoid(test_A@chosen['w'])
@@ -158,6 +168,9 @@ TP = int(np.sum(predicted&(y[test]==1)))
 FP = int(np.sum(predicted&(y[test]==0)))
 FN = int(np.sum(~predicted&(y[test]==1)))
 TN = int(np.sum(~predicted&(y[test]==0)))
+assert TP+FP+FN+TN == len(test) and TP+TN == int(test_correct.sum())
+np.testing.assert_allclose(test_loss, np.logaddexp(0,(1-2*y[test])*(test_A@chosen['w'])),
+                           rtol=1e-13, atol=1e-15)
 print('test TP/FP/FN/TN:',TP,FP,FN,TN)
 calibration = []
 for j in range(5):
@@ -170,6 +183,7 @@ for j in range(5):
     else:
         print(f'calibration bin {j}: empty; no fraction estimate')
 
+assert sum(item[1] for item in calibration) == len(test)
 rng = np.random.default_rng(32032)
 strata = [np.flatnonzero(y[test]==label) for label in (0,1)]
 bootstrap = []

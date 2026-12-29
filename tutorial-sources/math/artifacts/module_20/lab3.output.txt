@@ -10,9 +10,9 @@ negative lower-bound multiplier
   residuals: equality=0.000e+00 inequality=0.000e+00 dual=5.000e-01 stationarity=1.000e+00 complementarity=0.000e+00
   objective=0.11000000 dual=-0.39000000 candidate difference=0.50000000
   dual bound valid: False candidate feasible: True
-qualification failure: minimise x subject to x^2=0
+qualification failure: minimise x subject to x^2<=0
   only feasible x=0; constraint gradient=0; stationarity 1+lambda*0 cannot vanish
-  q(lambda)=-1/(4*lambda) for lambda>0; supremum 0, never attained
+  q(0)=-infinity; q(lambda)=-1/(4*lambda) for lambda>0; supremum 0, never attained
   lambda=1 dual bound=-0.25000000
   lambda=10 dual bound=-0.02500000
   lambda=100 dual bound=-0.00250000

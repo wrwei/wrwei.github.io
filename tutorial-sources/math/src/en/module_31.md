@@ -1,6 +1,6 @@
 ## Project contract and required artefacts {#contract}
 
-Build a dependency planner that returns a precedence certificate, earliest completion times and a critical path, or rejects invalid data and supplies a cycle witness. Use eight tasks with a diamond dependency and an isolated task. The model has unlimited parallel workers, no transfer delays and no worker contention. A dependency edge u→v means u must finish before v starts; the input lists immediate prerequisites, not a precomputed transitive closure. All tasks are available at time zero subject to those edges.
+Build a dependency planner. For well-formed acyclic inputs it returns a topological order, earliest completion times and a critical path. For a cycle it reports a closed directed walk witnessing the cycle. Malformed records instead cause a validation error. Use eight tasks with a diamond dependency and an isolated task. Assume unlimited parallel workers and no transfer delays. An edge $u\to v$ means that $v$ may start as soon as $u$ and all its other prerequisites have finished. The input lists immediate prerequisites. Tasks without prerequisites are available at time zero.
 
 The fourteen-hour core has four stages: two hours specifying, four proving, four implementing, and four quantifying/reporting. This is a project rather than another fourteen-exercise chapter. Produce these seven artefacts; each should be inspectable independently:
 
@@ -31,17 +31,17 @@ For this CPU reference, values accepted as finite inputs must pass math.isfinite
 | G | 5 | none | Isolated task |
 | H | 3 | F | Final task |
 
-Choose deterministic ties by input order, using a FIFO ready queue and the first maximum prerequisite for critical-path reconstruction. This gives reproducibility without a heap or lexicographic sort. It does not make the returned order unique mathematically. Your contract may choose another rule if you state it and revise the complexity claim.
+The initial ready queue follows record order. Newly ready tasks join the back as their last incoming edge is removed, with siblings considered in record order. If several predecessors tie for latest finish, choose the first in that task's `requires` list. For an overall finish tie choose the first in the computed order. These rules make one result reproducible while allowing other valid topological orders.
 
 ::: figure #fig-31-1
 The eight-task graph marks one longest path A→C→D→E→F→H; isolated G remains part of the makespan calculation.
 :::
 
 ::: check
-If all prerequisites of D are finished but only one worker is free, does this model delay D because another task uses that worker?
+If both branches are ready at time 2, may B and C start together even if another task is running?
 :::
 ::: answer
-No. Workers are unlimited here. A finite-worker requirement is a different scheduling problem and needs additional state and constraints.
+Yes. G runs until time 5, while B and C start at time 2. A worker limit would require additional scheduling decisions.
 :::
 
 **Stage gate:** reconstruct all seven edges from the table, state the empty result, and write the cycle fixture X→Y→Z→X before implementing anything.
@@ -50,15 +50,15 @@ No. Workers are unlimited here. A finite-worker requirement is a different sched
 
 Maintain an indegree count equal to the number of incoming edges from vertices not yet removed. Initialise it from prerequisite lists. Place every zero-indegree vertex in the ready queue. Removing v appends it to the order and decrements each outgoing child's count once. A child enters the queue exactly when that count reaches zero. This is Kahn's algorithm with a simple-graph input contract; allowing duplicate prerequisites silently would change the counting obligation.
 
-When v is removed, none of its predecessors remain. Thus every predecessor is already earlier in the output. Induction over removals proves every emitted edge u→v respects position(u)<position(v). Each vertex can enter the queue once, each iteration removes a new vertex, and the finite graph ensures termination. On a DAG the algorithm removes everything: any nonempty remaining acyclic graph has a zero-indegree vertex, as proved in Module 06 by tracing predecessors and ruling out a repeat.
+When $v$ leaves the queue, all its predecessors have already appeared. Induction on the number of removals gives $\operatorname{pos}(u)<\operatorname{pos}(v)$ for every edge $u\to v$ ending at an emitted vertex. Each vertex enters the queue at most once and each iteration removes a new vertex. The procedure terminates on a finite graph. On a DAG it removes every vertex because [every nonempty finite DAG has a source](module_07_EN.html#s5).
 
 If removal stops early, every remaining vertex has a remaining predecessor. Following such predecessors eventually repeats a vertex in the finite graph, proving a directed cycle exists. A remaining vertex may merely be downstream of that cycle, so returning the entire leftover list is not a cycle witness. The reference performs an iterative colour DFS, keeping an active path and positions. An edge to an active vertex closes the path segment into a genuine directed cycle. The returned witness repeats its start at the end and every adjacent pair is checked against the graph.
 
 ### Proof obligations and timing recurrence {#proofs}
 
-For a valid order, define earliest finish F(v)=d(v)+max_(u→v) F(u), with empty maximum zero. Start time is that maximum. This recurrence is not the sum of all predecessor durations: independent branches can overlap. For the fixture, F(A)=2, F(B)=5, F(C)=6, F(D)=8, F(E)=9, F(F)=11, F(G)=5 and F(H)=14. A valid order is A,G,B,C,D,E,F,H, but the finish values do not depend on the chosen valid order.
+In a topological order, the earliest start of $v$ is the latest finish of its predecessors, or zero for a source. The branches can overlap. For the fixture the finish times in alphabetical order are $(2,5,6,8,9,11,5,14)$. One valid processing order is A, G, B, C, D, E, F, H. Every valid order gives the same finish times. With $d(v)$ the duration, use the following recurrence and set both empty maxima to zero by convention.
 
-$$F(v)=d(v)+\max_{u\in\operatorname{pred}(v)}F(u),\qquad \max\varnothing=0,\qquad T=\max_vF(v).$$
+$$F(v)=d(v)+\max_{u\in\operatorname{pred}(v)}F(u),\qquad T=\max_{v\in V}F(v).$$
 
 Prove the recurrence by induction over the order. Base vertices have no prerequisites and can start at zero. For an inductive vertex, no feasible schedule can start it before its latest predecessor finishes. The previously computed predecessor times attain their lower bounds, and unlimited workers allow v to start at their maximum without delaying another task. Therefore the recurrence both lower-bounds and attains the earliest finish. The maximum finish is the earliest overall makespan under this model.
 
@@ -74,19 +74,19 @@ The indegree invariant proves the order; finish-time induction and a longest-pat
 
 ### Reference planner and contract cases {#lab1}
 
-Run with Python 3.11+; no numerical package is required. Inspect the returned dictionary and the CycleError witness. The six invalid cases exercise duplicate IDs, missing prerequisites, zero duration, NaN, Boolean duration and repeated prerequisite entries. Empty input, exact finish values, every edge's output position and every cycle edge are asserted. Extend the challenges with a self-loop, a cycle plus a downstream tail, an invalid ID and a long chain that would expose a recursive DFS depth limit.
+Run the downloaded file with `python lab1_verified_dependency_planner.py` using Python 3.11 or later. The script checks every finish time, the critical path and the empty case. Nine tests cover invalid records or arithmetic overflow. To check the graph logic independently, it tries all $2^9=512$ directed graphs on three labelled vertices, allowing loops. It enumerates all six permutations and all simple paths to check the planner's answers. This small test includes self-loops and cycles with downstream tails. A 2,000-edge cycle checks the iterative search at greater depth. Explain why testing a long acyclic chain alone would never run that search.
 
 {{LAB:lab1}}
 
 ### Operation counts and memory {#complexity}
 
-Building maps and adjacency lists requires O(V+E) expected dictionary/set operations under the usual unit-cost hashing model. Kahn removes V vertices and examines E outgoing edges. The finish pass considers every predecessor edge once, and critical-path reconstruction uses at most V parents. A cycle DFS uses at most V vertices and E edges. Thus these relevant graph passes are O(V+E), with O(V+E) stored graph plus O(V) traversal state. The iterative stack avoids a dependency on Python's recursion limit.
+Under unit-cost arithmetic and expected constant-time map operations, building the adjacency lists takes $O(V+E)$ time for $V$ vertices and $E$ edges. On a DAG, Kahn's pass removes $V$ vertices and visits $E$ edges. The finish pass inspects every prerequisite once. Tracing a critical path uses at most $V$ vertices. For a cyclic input the search also takes at most $O(V+E)$ time, including the edge membership checks because each source vertex on the simple cycle occurs once. Storage is $O(V+E)$ for the graph plus $O(V)$ traversal state. The exhaustive test harness is separate from this cost per call to `plan`.
 
 ID parsing, numeric bit lengths, hashing pathological cases and input serialisation are not automatically unit-cost. For bounded IDs and ordinary small durations the model is useful; arbitrary large integer arithmetic requires bit-cost analysis. Canonical checksum sorting is additional work and must not be hidden inside a blanket linear claim. Lab 3 counts removals and inspected edges exactly on chains; it does not mistake one measured runtime for an asymptotic proof.
 
 ### Educational checksum and required fault diagnoses {#lab3}
 
-Canonicalise records by sorted IDs and sorted prerequisite lists, serialise keys deterministically, then sum ASCII payload bytes modulo 257. This is a small consistency exercise connecting Module 07 modular arithmetic to a data representation. Equivalent record ordering intentionally has the same checksum; the checksum does not certify a particular queue tie order. One changed digit can change the sum, but compensating digit changes can preserve it. A matching checksum therefore does not guarantee integrity, authenticity or valid scheduling data.
+Sort records by ID and sort each prerequisite list before serialising with a fixed key order. Sum the ASCII bytes modulo 257, using the [modular arithmetic from Module 8](module_08_EN.html#s6). Reordering the input records can change the queue order even though this educational checksum stays the same. Verify input validity and the returned scheduling certificates independently.
 
 The reference changes A's duration 1→2, detecting a checksum change, then changes B's duration 2→1, restoring the original checksum despite different records. Both changes are valid durations. This is a concrete collision, not merely an abstract warning. Check input validity and mathematical output certificates independently. With a finite residue range and more possible inputs, collisions must also exist by the pigeonhole principle.
 
@@ -102,13 +102,13 @@ Canonical bytes connect to the modular sum; a compensating change leaves the res
 
 ### Exact and simulated duration models {#lab2}
 
-Use a four-task diamond A→B,C→D with d(A)=d(D)=1. B and C each take 1 or 3 with marginal probability one-half. In the independent model their joint outcomes have probabilities one-quarter. Overall duration is T=2+max(B,C), so P(T=3)=1/4 and P(T=5)=3/4. Exact expectation is 9/2 and variance 3/4. Use Fraction weights for exact enumeration, rather than claim a floating sum is symbolic exact arithmetic.
+Use a four-task diamond with edges $A\to B$, $A\to C$, $B\to D$ and $C\to D$. Set $d(A)=d(D)=1$ and let $B,C$ also denote the two random branch durations. Each is 1 or 3 with equal probability. If they are independent, the four pairs are equally likely. Since $T=2+\max(B,C)$, only $(1,1)$ finishes at time 3. Thus $P(T=3)=1/4$ and $P(T=5)=3/4$. We get $\mathbb E[T]=9/2$ and $\operatorname{Var}(T)=(3^2+3\cdot5^2)/4-(9/2)^2=3/4$. Use `Fraction` for exact enumeration.
 
 In the shared-delay model, draw one fair duration and set B=C to it. Their marginal distributions are unchanged, but joint outcomes become (1,1) and (3,3), each one-half. Now T has equal mass at 3 and 5, mean four and variance one. This example demonstrates why dependence must be modelled, without asserting that every possible dependence changes a maximum in the same direction.
 
-The recurrence evaluated at marginal means gives 1+max(2,2)+1=4. Independent expected completion is 4.5. In general E[max(B,C)]≥max(E B,E C), because max(B,C)≥each argument; this example gives strict inequality. A deterministic average-duration plan therefore is not generally the expected random makespan. Enumerate the joint duration law or simulate the same joint model before making an expectation claim.
+Evaluating the recurrence at the two marginal means gives $1+\max(2,2)+1=4$. Under independence the expected makespan is $4.5$. In general $\mathbb E[\max(B,C)]\ge\max(\mathbb E[B],\mathbb E[C])$ for integrable durations, since the maximum dominates each argument. Here the inequality is strict under independence and becomes equality under a shared delay.
 
-The script uses 20,000 independent simulation replicates for each model and records random.Random seeds 31031/31032. Known-law Monte Carlo SE is sqrt(Var(T)/N); it quantifies simulation error of the mean, not spread of individual project completion times. Since T∈[3,5], a per-model 95% Hoeffding radius is 2sqrt(log40/(2N)), about .019206. This is a separate guarantee for each model, not a claimed simultaneous 95% statement. Pseudorandom code illustrates the ideal sampling model; the exact enumeration remains the reference.
+Simulate $N=20{,}000$ independent projects per model with seeds 31031 and 31032. The known-law standard error $\sqrt{\operatorname{Var}(T)/N}$ measures the sampling variability of the estimated mean. Since $3\le T\le5$, Hoeffding's inequality gives the per-model 95% radius $2\sqrt{\log(40)/(2N)}\approx0.019206$. The script reports whether each realised interval covers the exact mean. A miss is possible even with a correct simulator. For simultaneous coverage of at least 95%, allocate a failure probability of $0.025$ to each model and replace 40 by 80. The probability statements assume independent replicates within each model. The seeded runs reproduce two particular samples.
 
 {{LAB:lab2}}
 
@@ -152,4 +152,4 @@ The optional extension adds a worker limit and a feasible scheduling policy, the
 
 ## Reading and next step {#reading}
 
-Revisit Modules [04](module_04_EN.html), [06](module_06_EN.html), [07](module_07_EN.html), [08](module_08_EN.html), [21](module_21_EN.html) and [24](module_24_EN.html) for induction, graph structure, modular arithmetic, complexity, finite probability and Monte Carlo bounds. The capstone derives its recurrence and certificates here. Return to the [course overview](index.html); the AI capstone integrates the numerical learning route.
+Review [induction](module_04_EN.html), [complexity](module_06_EN.html), [graphs](module_07_EN.html), [modular arithmetic](module_08_EN.html), [probability](module_21_EN.html) and [Monte Carlo bounds](module_24_EN.html). Return to the [course overview](index.html) or see the [AI project](module_32_EN.html).

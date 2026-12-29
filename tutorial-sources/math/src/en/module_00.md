@@ -29,7 +29,7 @@ A percentage is a ratio per hundred. Twenty-five percent is $25/100=1/4$. A perc
 
 Ratios need units and a reference. Three milliseconds per request multiplied by ten requests gives thirty milliseconds under a simple additive timing model. The same arithmetic does not establish a concurrent system's elapsed time; the model tells us when adding durations is appropriate.
 
-Scientific notation writes a nonzero value as $a\times10^k$, normally with $1\le|a|<10$. Thus $0.00032=3.2\times10^{-4}$ and $45000=4.5\times10^4$. When multiplying, multiply the leading factors and add the powers: $(2\times10^3)(3\times10^{-2})=6\times10^1=60$. This keeps small and large scales readable.
+Scientific notation writes a nonzero value as $a\times10^k$ with integer $k$ and $1\le|a|<10$. Thus $0.00032=3.2\times10^{-4}$ and $45000=4.5\times10^4$. When multiplying, multiply the leading factors and add the powers: $(2\times10^3)(3\times10^{-2})=6\times10^1=60$. This keeps small and large scales readable.
 
 ::: check
 Convert $0.0045$ to scientific notation. A value rises from fifty to sixty; what is the percentage increase?
@@ -74,7 +74,7 @@ Expansion gives $x^2+2x+1$. At one the original expression is four while $x^2+1$
 
 ## Powers logarithms and a trigonometry preview {#s5}
 
-For nonzero $a$, $a^0=1$ and $a^{-k}=1/a^k$. With positive bases, $a^r a^s=a^{r+s}$ and $(a^r)^s=a^{rs}$. Distinguish $x^2$ from $2^x$: the variable occupies a different role. Real square roots require nonnegative inputs; a root symbol gives the nonnegative square root, so $\sqrt9=3$, while solving $x^2=9$ gives two answers.
+For nonzero $a$, $a^0=1$ and $a^{-k}=1/a^k$ for every positive integer $k$. With positive bases, $a^r a^s=a^{r+s}$ and $(a^r)^s=a^{rs}$. Distinguish $x^2$ from $2^x$: the variable occupies a different role. Real square roots require nonnegative inputs; a root symbol gives the nonnegative square root, so $\sqrt9=3$, while solving $x^2=9$ gives two answers.
 
 For $a>0$, $a\ne1$, and $x>0$, $\log_a x$ is the exponent that makes $a$ produce $x$. Thus $\log_2 8=3$ because $2^3=8$. Solving $2^x=8$ gives $x=3$. Logarithms turn positive products into sums; they do not generally distribute over addition. Module 01 explains these domains and identities in detail.
 
@@ -93,13 +93,13 @@ An ordered pair $(x,y)$ names a point: horizontal coordinate first, vertical sec
 
 The slope through points $(x_1,y_1)$ and $(x_2,y_2)$ with distinct horizontal coordinates is $(y_2-y_1)/(x_2-x_1)$. Through $(1,2)$ and $(3,6)$ it is $(6-2)/(3-1)=2$. A corresponding line is $y=2x$. For $y=2x+1$, the slope is still two, but the vertical intercept is one.
 
-Draw a line by calculating two or three points. For $y=2x+1$, use $(0,1),(1,3),(2,5)$. Draw the square using $(-2,4),(-1,1),(0,0),(1,1),(2,4)$; it is curved, so joining just two points with a straight line would misrepresent it. A vertical line has no finite slope under this formula because its horizontal difference is zero.
+Draw a line by calculating two or three points. For $y=2x+1$, use $(0,1),(1,3),(2,5)$. Sketch the parabola $y=x^2$ through $(-2,4),(-1,1),(0,0),(1,1),(2,4)$; it is curved, so joining just two points with a straight line would misrepresent it. A vertical line has no finite slope under this formula because its horizontal difference is zero.
 
 ::: check
 Find the slope through $(0,1)$ and $(2,5)$. Does changing metres to centimetres on one axis change the numerical slope?
 :::
 ::: answer
-The slope is $(5-1)/(2-0)=2$. Changing units on one axis changes the numerical ratio; state the units before interpreting it physically.
+The slope is $(5-1)/(2-0)=2$. Measuring just the vertical coordinate in centimetres multiplies the slope by $100$, giving $200$. Changing only the horizontal coordinate divides it by $100$, giving $0.02$.
 :::
 
 ## Ten practice tasks {#practice}
@@ -134,7 +134,7 @@ $x^2-x-6=(x+2)(x-3)$. The cross terms are $-3x+2x=-x$.
 Solve $2^x=8$ and express $0.00032$ in scientific notation.
 :::
 ::: solution
-$x=3$; $3.2\times10^{-4}$. Moving the decimal four places left corresponds to a negative power of ten.
+$x=3$; $3.2\times10^{-4}$. Move the decimal point in $0.00032$ four places right to get $3.2$. The factor $10^{-4}$ compensates for that shift.
 :::
 ::: exercise #e6 level=1 kind=calculation
 Solve $-2x<6$ and find the percentage increase from eighty to one hundred.

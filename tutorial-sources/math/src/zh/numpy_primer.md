@@ -17,7 +17,15 @@ python -m venv .venv-math
 .\.venv-math\Scripts\python.exe tutorial-sources/math/labs/numpy_primer/orientation.py
 ```
 
-需要时为教程构建器明确实验解释器：
+在 macOS 或 Linux 上，若已安装 Python 3.11，可从仓库根目录运行以下命令。
+
+```bash
+python3.11 -m venv .venv-math
+.venv-math/bin/python -m pip install -r tutorial-sources/math/requirements.txt
+.venv-math/bin/python tutorial-sources/math/labs/numpy_primer/orientation.py
+```
+
+以下 PowerShell 命令只面向需要重新构建整个教程的作者。
 
 ```powershell
 $env:MATH_PYTHON = (Resolve-Path .\.venv-math\Scripts\python.exe).Path
@@ -55,7 +63,7 @@ node tutorial-sources/math/build.mjs
 形状 `(3,1)` 列 [1,2,3] 加平坦 `(3,)` [1,2,3]，行结果 [2,3,4]、[3,4,5]、[4,5,6]。配对相加则 `(3,1)` 列 [2,4,6]。错误结果看似合理，每和算术都对，但轴实现另一个问题。
 :::
 
-浮点数组近似许多实数计算，`np.allclose` 可按声明容差比较，但先查形状，比较也可能广播。精确小整数恒等式与近似数值一致是不同证据。模块 28 深入浮点误差，之前实验在需要处声明局部容差。
+浮点数组近似许多实数计算，`np.allclose` 可按声明容差比较，但先查形状，比较也可能广播。精确小整数恒等式与近似数值一致是不同证据。[模块 29](module_29_ZH.html#s1) 深入讨论浮点误差，之前实验在需要处声明局部容差。
 
 ## 运行入门实验 {#lab1}
 

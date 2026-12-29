@@ -90,7 +90,7 @@ Uniqueness arguments often compare arbitrary hypothetical solutions. Suppose a a
 
 Definitions can supply constructive procedures. For a nonempty finite list of integers, a minimum exists: start from its first member, then update the candidate when a smaller member appears. A full correctness argument needs an invariant saying the candidate is a minimum of the processed prefix, while termination follows from the finite number of elements. The construction suggests the proof, but saying “the algorithm obviously finds it” skips those obligations.
 
-To show two representations define the same object, you may construct maps in both directions and verify their compositions recover the inputs. A bijection between records and identifiers would give unique reversibility, but a many-to-one class-label map does not. A constructive inverse requires both coverage of the intended inverse domain and uniqueness of the recovered output, as the previous module showed.
+To show that two representations are reversibly related, construct maps in both directions and verify that their compositions recover the inputs. This proves a bijection. Any claim that the maps also preserve operations or other structure requires a separate check. A bijection between records and identifiers would give unique reversibility, but a many-to-one class-label map does not. A constructive inverse requires both coverage of the intended inverse domain and uniqueness of the recovered output, as the previous module showed.
 
 A counterexample can also be constructive: choose an object and verify exactly why it violates the claim. For “every relation that is symmetric is transitive,” the three-object closeness relation provides two present pairs and a missing closing pair. The witness need not be large or realistic to refute the statement; it needs to satisfy its declared assumptions. In application review, a small witness is often easier to understand and preserve.
 
@@ -154,7 +154,7 @@ A tree proof may need two hypotheses. Let L(T) count leaves and I(T) count inter
 
 A recursive computation also needs termination. Calling a function on the tail of a finite nonempty list decreases length by one until empty. Calling it on the same list again does not. A useful **termination measure** takes values in naturals and decreases strictly on every recursive call. Finite list length is such a measure. A decrease in an arbitrary real number is insufficient: the sequence 1,1/2,1/4,… decreases forever without reaching zero.
 
-Recursion on integers needs a declared allowed domain and a reachable base. A countdown on nonnegative n with base zero and call n−1 when n>0 terminates because n decreases in naturals. Allowing negative inputs without another base can make repeated subtraction move away from zero. A syntactically present base case is not enough; every allowed call path must eventually reach a handled case.
+Recursion on integers needs a declared allowed domain and a reachable base. A countdown on nonnegative n with base zero and call n−1 when n>0 terminates because n decreases in naturals. If the recursive rule is changed to subtract one whenever $n\ne0$ and negative inputs are allowed, starting at $-1$ produces $-2,-3,\ldots$ and never reaches zero. A syntactically present base case is not enough; every allowed call path must eventually reach a handled case.
 
 Structural induction is closely related to induction on size, but its shape can make assumptions clearer. For two-child trees, assuming facts about both smaller children is more direct than inventing an arbitrary traversal order. For a recursive expression language with several constructors, each constructor becomes a proof case. Leaving one out leaves that part of the domain unproved, even if all examples use the handled constructors.
 
@@ -180,7 +180,7 @@ $$0\le i\le n\quad\land\quad\forall k\in\{0,\ldots,i-1\},\ a_k\ne t.$$
 It states a valid boundary and absence of matches in the processed prefix. Initially i=0 and the prefix is empty, so both clauses hold. For preservation, assume the invariant and guard i<n. If the current entry is not the target, increment to i+1. The old prefix has no match and the newly included old position i also has no match; the new prefix therefore has none. The new boundary remains at most n.
 
 ::: worked title="From the invariant to the search postcondition"
-If the match branch returns i, the guard ensures $0\le i<n$, the branch ensures $a_i=t$, and the invariant ensures no earlier match, proving first occurrence. If the loop exits normally, the false guard gives $i\ge n$, while the invariant gives $i\le n$, hence i=n. Its prefix clause then covers the entire list, so −1 correctly reports absence. Empty lists satisfy the same initial and exit reasoning.
+If the match branch returns i, the invariant gives $i\ge0$ and the guard gives $i<n$, the branch ensures $a_i=t$, and the invariant ensures no earlier match, proving first occurrence. If the loop exits normally, the false guard gives $i\ge n$, while the invariant gives $i\le n$, hence i=n. Its prefix clause then covers the entire list, so −1 correctly reports absence. Empty lists satisfy the same initial and exit reasoning.
 :::
 
 ::: figure #fig-04-4

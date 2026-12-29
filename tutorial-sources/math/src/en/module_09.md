@@ -41,7 +41,7 @@ The displacement is (3,−4). A zero vector contains known zeros; missingness is
 
 Vector addition and scalar multiplication act coordinatewise: $(u+v)_i=u_i+v_i$ and $(\alpha u)_i=\alpha u_i$. The result stays in the same coordinate dimension. Adding displacement arrows corresponds to placing the second arrow's tail at the first arrow's head; the combined displacement joins the starting point to the final endpoint. Negative scaling reverses direction, positive scaling preserves it, and scaling by zero gives the zero vector.
 
-Coordinatewise real arithmetic implies commutativity and associativity of vector addition, additive identity zero, additive inverse −u, and distributive scaling rules. For example α(u+v)=αu+αv because the equality holds in every coordinate. These laws explain why finite sums of vectors can be rearranged or grouped under the stated real-number model. In floating-point software, different grouping can change small rounding errors, which Module 28 studies separately.
+Coordinatewise real arithmetic implies commutativity and associativity of vector addition, additive identity zero, additive inverse −u, and distributive scaling rules. For example $\alpha(u+v)=\alpha u+\alpha v$ because the equality holds in every coordinate. These laws explain why finite sums of vectors can be rearranged or grouped under the stated real-number model. In floating-point software, different grouping can change small rounding errors, which [Module 29](module_29_EN.html) studies separately.
 
 A **linear combination** has the form $\sum_{j=1}^k\alpha_jv_j$ with real coefficients and equal-dimensional vectors. Coefficients need not be positive or sum to one. The vector 2(3,4)+3(4,−3)=(18,−1) is a valid combination. Its coordinates may lie beyond either original vector's endpoints. A linear combination is an algebraic construction, not necessarily an interpolation or a probability-weighted average.
 
@@ -70,13 +70,13 @@ The first coefficient sum is five, so it is not affine. A genuine line requires 
 
 ## Dot products orthogonality angles and Cauchy–Schwarz {#s3}
 
-The ordinary real **dot product** is $u\cdot v=\sum_{i=1}^d u_iv_i$. It is a scalar, unlike entrywise multiplication, which retains a vector of products. It is symmetric and linear in each argument: u·(αv+βw)=α(u·v)+β(u·w). Its self-product u·u is a sum of squares, nonnegative and zero exactly when every coordinate is zero. Define Euclidean length as $\|u\|_2=\sqrt{u\cdot u}$.
+The ordinary real **dot product** is $u\cdot v=\sum_{i=1}^d u_iv_i$. It is a scalar, unlike entrywise multiplication, which retains a vector of products. It is symmetric and linear in each argument: $u\cdot(\alpha v+\beta w)=\alpha(u\cdot v)+\beta(u\cdot w)$. Its self-product u·u is a sum of squares, nonnegative and zero exactly when every coordinate is zero. Define Euclidean length as $\|u\|_2=\sqrt{u\cdot u}$.
 
 Vectors are **orthogonal** when u·v=0. For nonzero vectors in ordinary geometry this means perpendicular directions. The zero vector is algebraically orthogonal to every vector but has no direction or ordinary angle. That boundary shows why the dot-product predicate and a geometric angle statement have different domain conditions. In the plane, (3,4) and (4,−3) are orthogonal because twelve minus twelve is zero.
 
 To introduce angles, an acute right-triangle cosine is the adjacent side divided by the hypotenuse. Extend it to signed directional alignment: cosine is one for the same direction, zero at a right angle, and minus one for opposite directions. Angles between nonzero vectors run from zero to 180 degrees, equivalently zero to π radians; π radians denotes a half-turn. The inverse cosine selects the angle in that range for an alignment value between minus one and one.
 
-For two nonzero coordinate vectors, their geometric relation is $u\cdot v=\|u\|_2\|v\|_2\cos\theta$. In the plane, choose unit direction û=u/||u||₂ and its perpendicular (−u₂,u₁)/||u||₂. The signed component of v along û is v·û; dividing it by ||v||₂ is the cosine by the right-triangle interpretation. Multiplying back gives the formula. This is not a claim that every tuple of unrelated feature measurements already has a useful physical angle.
+For two nonzero coordinate vectors, their geometric relation is $u\cdot v=\|u\|_2\|v\|_2\cos\theta$. For nonparallel vectors work in the plane they span. The signed component of $v$ along the unit direction $\hat u=u/\|u\|_2$ is $v\cdot\hat u$. Dividing by $\|v\|_2$ gives the cosine, with the sign distinguishing acute and obtuse angles. Parallel or opposite vectors give cosine $1$ or $-1$ directly. Multiplying back gives the formula. This is not a claim that every tuple of unrelated feature measurements already has a useful physical angle.
 
 ::: worked title="A unit-axis component and a perpendicular direction"
 For w=(2,3) and e₁=(1,0), w·e₁=2, so its component along that unit axis is 2e₁=(2,0). The remainder (0,3) is orthogonal to e₁. For u=(3,4),v=(4,−3), both lengths are five and the dot product is zero, so their angle is 90 degrees. Projection onto a general subspace is developed in Module 12; this example needs only a coordinate unit direction.
@@ -86,7 +86,7 @@ For w=(2,3) and e₁=(1,0), w·e₁=2, so its component along that unit axis is 
 The coordinate component and perpendicular remainder form a right triangle. A dot product selects the signed component along a unit direction.
 :::
 
-The **Cauchy–Schwarz inequality** states $|u\cdot v|\leq\|u\|_2\|v\|_2$. Give a proof before dividing by lengths to form a cosine. If v=0, both sides are zero. Otherwise let t=(u·v)/(v·v). Expanding the nonnegative square length ||u−tv||₂² gives ||u||₂²−(u·v)²/||v||₂²≥0. Multiply by the positive denominator and take nonnegative square roots to get the claimed inequality.
+The **Cauchy–Schwarz inequality** states $|u\cdot v|\leq\|u\|_2\|v\|_2$. Give a proof before dividing by lengths to form a cosine. If v=0, both sides are zero. Otherwise let $t=(u\cdot v)/(v\cdot v)$. Expanding the nonnegative square length $\|u-tv\|_2^2$ gives $\|u\|_2^2-(u\cdot v)^2/\|v\|_2^2\ge0$. Multiply by the positive denominator and take nonnegative square roots to get the claimed inequality.
 
 With both vectors nonzero, equality holds exactly when u−tv=0 in that proof, meaning one is a scalar multiple of the other. Positive multiples give cosine one and negative multiples give minus one. If either vector is zero, equality also holds in the inequality, while a cosine remains undefined. Consequently a zero self-product should never be used as a divisor simply because the inequality itself includes zero vectors.
 
@@ -103,11 +103,11 @@ The product is 3·4+4·(−3)=0. Both vectors must be nonzero for division by th
 
 ## Norms metrics and the effect of feature units {#s4}
 
-A **norm** assigns a nonnegative length to each vector, zero only at zero, satisfies ||αu||=|α| ||u||, and obeys the triangle inequality ||u+v||≤||u||+||v||. Nonnegativity alone is insufficient: a proposed length must satisfy every law. These properties ensure that scaling, cancellation, and path-length arguments behave consistently. The Euclidean formula just introduced is one norm among several useful coordinate choices.
+A **norm** assigns a nonnegative length to each vector, zero only at zero, satisfies $\|\alpha u\|=|\alpha|\|u\|$, and obeys the triangle inequality $\|u+v\|\le\|u\|+\|v\|$. Nonnegativity alone is insufficient: a proposed length must satisfy every law. These properties ensure that scaling, cancellation, and path-length arguments behave consistently. The Euclidean formula just introduced is one norm among several useful coordinate choices.
 
-The **Manhattan norm** is $\|u\|_1=\sum_i|u_i|$. The **maximum norm** is $\|u\|_\infty=\max_i|u_i|$. Both have positivity and scaling directly from absolute values. For Manhattan's triangle law, apply |uᵢ+vᵢ|≤|uᵢ|+|vᵢ| and sum. For the maximum norm, every coordinate sum is at most ||u||∞+||v||∞ in absolute value, so taking the maximum proves its triangle law.
+The **Manhattan norm** is $\|u\|_1=\sum_i|u_i|$. The **maximum norm** is $\|u\|_\infty=\max_i|u_i|$. Both have positivity and scaling directly from absolute values. For Manhattan's triangle law, apply $|u_i+v_i|\le|u_i|+|v_i|$ and sum. For the maximum norm, every coordinate sum is at most $\|u\|_\infty+\|v\|_\infty$ in absolute value, so taking the maximum proves its triangle law.
 
-For Euclidean length, expand ||u+v||₂²=||u||₂²+2u·v+||v||₂². Cauchy–Schwarz bounds the middle term by 2||u||₂||v||₂, making the result at most (||u||₂+||v||₂)². Both sides are nonnegative, so taking square roots proves the triangle inequality. This links a dot-product theorem to a norm axiom rather than assuming the ordinary diagram proves the law in every coordinate dimension.
+For Euclidean length, expand $\|u+v\|_2^2=\|u\|_2^2+2u\cdot v+\|v\|_2^2$. Cauchy–Schwarz bounds the middle term by $2\|u\|_2\|v\|_2$, making the result at most $(\|u\|_2+\|v\|_2)^2$. Both sides are nonnegative, so taking square roots proves the triangle inequality. This links a dot-product theorem to a norm axiom rather than assuming the ordinary diagram proves the law in every coordinate dimension.
 
 The **squared** Euclidean length is useful in objectives but is not itself a norm. Scaling a vector by α scales its squared length by α², rather than |α|. For u=v=(1,0), the squared length of u+v is four, greater than the sum one plus one, so the norm triangle inequality fails. Calling an optimisation penalty a squared norm describes how it was constructed; it does not transfer all norm laws to that new function.
 
@@ -118,16 +118,16 @@ For u=(3,4), the Manhattan length is seven, Euclidean length five, and maximum l
 :::
 
 ::: figure #fig-09-3
-In two coordinates the unit balls are a diamond, a circle, and a square for the Manhattan, Euclidean, and maximum norms. They contain different directions at different displayed radii.
+In two coordinates the unit spheres have the outlines of a diamond, a circle, and a square for the Manhattan, Euclidean, and maximum norms. They contain different directions at different displayed radii.
 :::
 
-A **metric** d(p,q) is nonnegative, zero exactly when p=q, symmetric, and satisfies d(p,r)≤d(p,q)+d(q,r). A norm induces a metric d(p,q)=||q−p||. Norm positivity gives the first two conditions, homogeneity at −1 gives symmetry, and the norm triangle law applied to (q−p)+(r−q) gives the metric triangle law. The mathematical object is now a distance between points, rather than a length of one displacement vector.
+A **metric** d(p,q) is nonnegative, zero exactly when p=q, symmetric, and satisfies $d(p,r)\le d(p,q)+d(q,r)$. A norm induces a metric $d(p,q)=\|q-p\|$. Norm positivity gives the first two conditions, homogeneity at −1 gives symmetry, and the norm triangle law applied to (q−p)+(r−q) gives the metric triangle law. The mathematical object is now a distance between points, rather than a length of one displacement vector.
 
 Consider a query (0,0) and candidates P=(1,100),Q=(3,0), with coordinates measured in hours and centimetres. An unweighted Euclidean formula gives distances approximately 100.005 and three, selecting Q. Converting centimetres to metres changes P to (1,1), giving √2 while Q remains three, selecting P. The physical measurements have not changed; leaving the numeric metric weights fixed changed the chosen geometry.
 
-An explicit scale vector s with positive entries defines dₛ(p,q)=sqrt(∑ᵢsᵢ²(qᵢ−pᵢ)²). This is a metric because it applies an invertible coordinate scaling then Euclidean distance. If you convert units and want to preserve an existing metric, change its scales inversely to the coordinate conversion. If a scale is zero, differences on that coordinate can be ignored even for distinct points, so the identity-of-indiscernibles metric condition can fail.
+An explicit scale vector s with positive entries defines $d_s(p,q)=\sqrt{\sum_i s_i^2(q_i-p_i)^2}$. This is a metric because it applies an invertible coordinate scaling then Euclidean distance. If you convert units and want to preserve an existing metric, change its scales inversely to the coordinate conversion. If a scale is zero, differences on that coordinate can be ignored even for distinct points, so the identity-of-indiscernibles metric condition can fail.
 
-For fixed finite dimension d, the standard norms satisfy ||u||∞≤||u||₂≤||u||₁≤√d ||u||₂. The first inequalities compare a largest squared entry, the sum of squares, and the square of the absolute-entry sum. The final inequality is Cauchy–Schwarz applied to (|uᵢ|) and the all-ones vector. These bounds compare lengths, but do not make neighbour rankings identical, and their constants depend on dimension.
+For fixed finite dimension d, the standard norms satisfy $\|u\|_\infty\le\|u\|_2\le\|u\|_1\le\sqrt d\,\|u\|_2$. The first inequalities compare a largest squared entry, the sum of squares, and the square of the absolute-entry sum. The final inequality is Cauchy–Schwarz applied to (|uᵢ|) and the all-ones vector. These bounds compare lengths, but do not make neighbour rankings identical, and their constants depend on dimension.
 
 Choosing a norm or feature scale therefore requires a modelling reason. Similar record lengths, local paths in a grid, and maximum permitted component error can favour different measures. A numerical result is meaningful only relative to that choice and the feature semantics. Later statistical preprocessing will introduce learned scale estimates and training-only fitting; this module uses declared unit conversions so that no unlearned statistics is required.
 
@@ -150,7 +150,7 @@ For two nonzero vectors, **cosine similarity** is $\operatorname{cosim}(u,v)=(u\
 Vectors (1,0) and (100,0) have cosine one and Euclidean distance ninety-nine. Vectors (1,0) and (−1,0) have cosine minus one, which cannot be an ordinary probability. Orthogonal nonzero vectors have cosine zero; that does not mean a missing vector or statistical independence. The result is a geometrical score under the chosen coordinates, not a calibrated confidence in a label.
 :::
 
-For unit vectors u,v, squared Euclidean distance is ||u−v||₂²=2−2u·v=2−2cosim(u,v). Therefore among unit candidates compared with a unit query, maximising cosine and minimising Euclidean distance give the same ranking, including ties. The derivation uses both unit lengths. On raw vectors, varying magnitudes add other terms and the ranking equivalence need not hold.
+For unit vectors u,v, squared Euclidean distance is $\|u-v\|_2^2=2-2u\cdot v=2-2\operatorname{cosim}(u,v)$. Therefore among unit candidates compared with a unit query, maximising cosine and minimising Euclidean distance give the same ranking, including ties. The derivation uses both unit lengths. On raw vectors, varying magnitudes add other terms and the ranking equivalence need not hold.
 
 Normalisation can discard information an application needs. If magnitude encodes the amount of activity or a physical displacement length, replacing each vector with its direction loses that quantity. If only direction is intended, the change may be appropriate. The important decision is which variation should count as similar; neither cosine nor Euclidean distance is universally the right choice for every embedding or measurement system.
 
@@ -225,7 +225,7 @@ Complete the [NumPy preparation](numpy_primer_EN.html) and install the pinned nu
 
 ### Lab C Wrong pairing and undefined cosine {#lab3}
 
-**Predict:** the wrong `(3,3)` difference grid, the repaired `(3,1)` discrepancies, and the zero-vector result. **Run:** compare the two mean squared differences and rejected cases. **Explain:** why NumPy can produce nan for unchecked zero division and why the guarded function reports undefined instead. **Change:** compare unit nonzero vectors and verify distance²=2−2cosim. The code is scoped to small finite coordinates; extreme floating magnitudes require further numerical handling.
+**Predict:** the wrong `(3,3)` difference grid, the repaired `(3,1)` discrepancies, and the zero-vector result. **Run:** compare the two mean squared differences and rejected cases. **Explain:** why NumPy can produce nan for unchecked zero division and why the guarded function reports undefined instead. **Change:** compare unit nonzero vectors and verify $\|u-v\|_2^2=2-2\operatorname{cosim}(u,v)$. The code is scoped to small finite coordinates; extreme floating magnitudes require further numerical handling.
 
 {{LAB:lab3}}
 
@@ -262,24 +262,24 @@ A common offset b changes 2p+3q by 5b, not b, because coefficients sum to five. 
 :::
 
 ::: exercise #e5 level=2 kind=proof minutes=14
-Prove u·(αv+βw)=α(u·v)+β(u·w) for equal-dimensional real vectors, and prove u·u=0 implies u=0.
+Prove $u\cdot(\alpha v+\beta w)=\alpha(u\cdot v)+\beta(u\cdot w)$ for equal-dimensional real vectors, and prove u·u=0 implies u=0.
 :::
 ::: solution
-Expand the finite sum ∑uᵢ(αvᵢ+βwᵢ), distribute in each coordinate, and split into α∑uᵢvᵢ+β∑uᵢwᵢ. A self-product is ∑uᵢ²; all terms are nonnegative, so a zero sum forces each term zero and each coordinate zero. The result uses matching dimensions and real coordinates.
+Expand the finite sum $\sum_i u_i(\alpha v_i+\beta w_i)$, distribute in each coordinate, and split into $\alpha\sum_i u_iv_i+\beta\sum_i u_iw_i$. A self-product is $\sum_i u_i^2$; all terms are nonnegative, so a zero sum forces each term zero and each coordinate zero. The result uses matching dimensions and real coordinates.
 :::
 
 ::: exercise #e6 level=2 kind=proof minutes=14
-Prove Cauchy–Schwarz using ||u−tv||₂². Include v=0 and the equality condition for both nonzero vectors.
+Prove Cauchy–Schwarz using $\|u-tv\|_2^2$. Include v=0 and the equality condition for both nonzero vectors.
 :::
 ::: solution
-If v=0 both sides vanish. Otherwise choose t=(u·v)/||v||₂². Expansion gives 0≤||u||₂²−(u·v)²/||v||₂², hence (u·v)²≤||u||₂²||v||₂². Nonnegative square roots give the absolute-value inequality. With nonzero vectors equality requires ||u−tv||₂²=0, so u=tv; scalar dependence also directly gives equality.
+If v=0 both sides vanish. Otherwise choose $t=(u\cdot v)/\|v\|_2^2$. Expansion gives $0\le\|u\|_2^2-(u\cdot v)^2/\|v\|_2^2$, hence $(u\cdot v)^2\le\|u\|_2^2\|v\|_2^2$. Nonnegative square roots give the absolute-value inequality. With nonzero vectors equality requires $\|u-tv\|_2^2=0$, so u=tv; scalar dependence also directly gives equality.
 :::
 
 ::: exercise #e7 level=2 kind=proof minutes=14
-Derive the Euclidean norm's triangle inequality from Cauchy–Schwarz, then explain why d(p,q)=||q−p||₂ is symmetric and satisfies a metric triangle law.
+Derive the Euclidean norm's triangle inequality from Cauchy–Schwarz, then explain why $d(p,q)=\|q-p\|_2$ is symmetric and satisfies a metric triangle law.
 :::
 ::: solution
-Expand ||u+v||₂² and bound 2u·v by 2||u||₂||v||₂. This gives at most (||u||₂+||v||₂)², and nonnegative square roots give the norm law. Symmetry follows because ||−x||₂=||x||₂. Apply the norm triangle to r−p=(q−p)+(r−q) to obtain the metric law. Positivity and equality only at zero complete the metric conditions.
+Expand $\|u+v\|_2^2$ and bound 2u·v by $2\|u\|_2\|v\|_2$. This gives at most $(\|u\|_2+\|v\|_2)^2$, and nonnegative square roots give the norm law. Symmetry follows because $\|-x\|_2=\|x\|_2$. Apply the norm triangle to r−p=(q−p)+(r−q) to obtain the metric law. Positivity and equality only at zero complete the metric conditions.
 :::
 
 ::: exercise #e8 level=2 kind=application minutes=10
@@ -297,10 +297,10 @@ Scaling broadcasts to `(4,2)`, applying each of the two scale values to its feat
 :::
 
 ::: exercise #e10 level=2 kind=application minutes=10
-Prove for unit u,v that ||u−v||₂²=2−2cosim(u,v). Explain the ranking equivalence and why cosine one is not a raw-vector equality test.
+Prove for unit u,v that $\|u-v\|_2^2=2-2\operatorname{cosim}(u,v)$. Explain the ranking equivalence and why cosine one is not a raw-vector equality test.
 :::
 ::: solution
-Expand to ||u||₂²+||v||₂²−2u·v=2−2u·v. Unit lengths make u·v=cosim. Minimising the distance or its square therefore maximises cosine among unit candidates. Raw (1,0),(100,0) have cosine one but differ greatly; the equality test needs matching coordinates, not only alignment.
+Expand to $\|u\|_2^2+\|v\|_2^2-2u\cdot v=2-2u\cdot v$. Unit lengths make u·v=cosim. Minimising the distance or its square therefore maximises cosine among unit candidates. Raw (1,0),(100,0) have cosine one but differ greatly; the equality test needs matching coordinates, not only alignment.
 :::
 
 ::: exercise #e11 level=2 kind=diagnosis minutes=10
@@ -318,14 +318,14 @@ Zero has zero norm and cannot be normalised by division, so specify an undefined
 :::
 
 ::: exercise #e13 level=3 kind=proof minutes=15
-Extension: prove ||u||∞≤||u||₂≤||u||₁≤√d ||u||₂ for real d-coordinate vectors. State why this does not imply equal nearest-neighbour rankings.
+Extension: prove $\|u\|_\infty\le\|u\|_2\le\|u\|_1\le\sqrt d\,\|u\|_2$ for real d-coordinate vectors. State why this does not imply equal nearest-neighbour rankings.
 :::
 ::: solution
-A largest squared entry is at most the sum of squares, giving the first bound after square roots. The square of ∑|uᵢ| equals ∑uᵢ² plus nonnegative cross terms, giving the second. Cauchy–Schwarz between (|uᵢ|) and d ones gives the final bound. Bounds compare magnitudes but do not preserve every ordering: from the origin in two dimensions, (3,0) and (2,2) have Manhattan distances three,four but Euclidean distances three,√8, reversing their order.
+A largest squared entry is at most the sum of squares, giving the first bound after square roots. The square of $\sum_i|u_i|$ equals $\sum_i u_i^2$ plus nonnegative cross terms, giving the second. Cauchy–Schwarz between (|uᵢ|) and d ones gives the final bound. Bounds compare magnitudes but do not preserve every ordering: from the origin in two dimensions, (3,0) and (2,2) have Manhattan distances three,four but Euclidean distances three,√8, reversing their order.
 :::
 
 ::: exercise #e14 level=3 kind=application minutes=20
-Extension: a scale vector s=(1,0) defines dₛ(p,q)=||s*(q−p)||₂. Show the failed metric condition, and explain why positive coordinate scales avoid that failure.
+Extension. For $s=(1,0)$ let $d_s(p,q)=\|s\odot(q-p)\|_2$, where $\odot$ denotes coordinatewise multiplication. Which metric axiom fails? Why do strictly positive coordinate scales avoid this failure?
 :::
 ::: solution
 Points p=(0,0),q=(0,5) differ, but their scaled displacement is zero and the proposed distance is zero. Identity of indiscernibles fails. With every scale positive, the diagonal scaling is injective, so a zero scaled displacement implies every original difference is zero. The Euclidean positivity, symmetry, and triangle laws then transfer, yielding a genuine metric.

@@ -18,7 +18,7 @@ python3 orientation.py
 
 把下方脚本下载到已知文件夹，并在那里打开终端。PowerShell 的 `Get-Location`、macOS/Linux 的 `pwd` 显示当前文件夹。打不开脚本时先检查名称与位置；Windows 还要确认编辑器没有保存为 `orientation.py.txt`。
 
-若未安装 Python，使用操作系统对应的官方 [下载与安装信息](https://www.python.org/downloads/)。这里的最低版本与已测试实验相符，不要求替换正常工作的解释器。首次发布仅使用标准库，学习者不需要 `pip install`。
+若未安装 Python，使用操作系统对应的官方 [下载与安装信息](https://www.python.org/downloads/)。这里的最低版本与已测试实验相符，不要求替换正常工作的解释器。本入门脚本及模块 01–08 仅使用标准库。从模块 09 起，请先按 [NumPy 入门](numpy_primer_ZH.html#setup) 安装数值计算依赖。
 
 ## 理解赋值 表达式与比较 {#notation}
 

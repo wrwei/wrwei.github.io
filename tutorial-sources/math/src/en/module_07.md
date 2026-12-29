@@ -10,13 +10,13 @@ This module starts with finite graphs and declared conventions. You will count i
 
 A **finite simple undirected graph** consists of a finite vertex set V and an edge set E whose elements are two-element subsets of V. The edge {u,v} has two distinct endpoints and no orientation. Simple means there are no self-loops and no parallel copies of an edge. Edges AB and BA denote the same unordered pair under this convention, so storing both as separate edges would double-count.
 
-A **directed graph** uses ordered pairs (u,v), often written u→v. The edge u→v does not imply v→u. We exclude loops and repeated pairs in our examples, although other graph conventions allow them. A loop, a repeated edge, and a weighted edge can each be useful in a different model. State those choices before applying a theorem whose proof counts endpoints or distinct neighbours.
+A **directed graph** uses ordered pairs (u,v), often written u→v. The edge u→v does not imply v→u. Our traversal and dependency examples exclude loops and repeated pairs. The state machine in Section 6 explicitly permits a timeout self-loop. A loop, a repeated edge, and a weighted edge can each be useful in a different model. State those choices before applying a theorem whose proof counts endpoints or distinct neighbours.
 
 Vertices are labels, not necessarily numbers or positions. A graph drawing assigns coordinates only to make the structure visible; crossing lines do not create a vertex unless one is declared. Moving a dot preserves the graph when the vertex and edge sets are unchanged. By contrast, deleting an isolated vertex changes V even though none of the visible edges change. This distinction matters when counting states or reporting unreachable objects.
 
 An undirected vertex's **degree** is its number of incident edges. In a simple graph this equals the number of neighbours. In a directed graph, indegree counts incoming edges and outdegree counts outgoing edges. A vertex can have high outdegree and zero indegree; treating those numbers as interchangeable could reverse a dependency interpretation. A directed loop, if allowed, contributes one to each directed degree.
 
-A **walk** is a sequence of vertices with an appropriate edge between consecutive vertices. Its length is the number of edges traversed, one less than its vertex count. A **path** here is a walk with no repeated vertex. A **cycle** closes a walk without repeating other vertices; a simple undirected cycle has at least three edges under our conventions. A zero-length path consists of one vertex and establishes its reachability from itself.
+A **walk** is a sequence of vertices with an appropriate edge between consecutive vertices. Its length is the number of edges traversed, one less than its vertex count. A **path** here is a walk with no repeated vertex. A **cycle** is a positive-length closed walk without repeated vertices except for its endpoints; a simple undirected cycle has at least three edges under our conventions. A zero-length path consists of one vertex and establishes its reachability from itself.
 
 ::: worked title="Declare a graph before counting it"
 Use V={A,B,C,D,E,F} and E={AB,AC,BD,CD,DE}, with all edges undirected. The walk A,B,D,C,A has length four and is a cycle. A,B,D,E is a path of length three. F has degree zero and belongs to V despite being absent from every edge. Degrees in vertex order are 2,2,2,3,1,0.
@@ -92,7 +92,7 @@ A **rooted tree** chooses one vertex as the root. The root-to-vertex path determ
 
 A rooted leaf is a node with no children. For a tree with at least two vertices, a degree-one root has a child and is not a rooted leaf, although it is an unrooted leaf. This small distinction explains many confused endpoint counts. The single-node root has no children and is a rooted leaf despite having unrooted degree zero. Definitions should resolve these cases before using a formula such as the full-binary-tree identity from Module 04.
 
-A **spanning tree** uses every vertex of a connected graph and only some of its edges. A traversal's discovery-parent edges form one: every reachable nonroot vertex gets exactly one parent leading back toward the source, so the parent structure connects the component without a cycle. If the original graph is disconnected, traversing all components yields a spanning forest. A search from A in our graph cannot produce a spanning tree containing F because there is no connecting edge.
+A **spanning tree** of a connected undirected graph is a tree containing all its vertices and using a subset of its edges. If the graph is a tree already, that subset is the entire edge set. A traversal's discovery-parent edges form one: every reachable nonroot vertex gets exactly one parent leading back toward the source, so the parent structure connects the component without a cycle. If the original graph is disconnected, traversing all components yields a spanning forest. A search from A in our graph cannot produce a spanning tree containing F because there is no connecting edge.
 
 The edge theorem helps justify minimality. A tree loses connectedness when any edge is removed; its unique endpoint path used that edge. A connected graph with a cycle can lose a cycle edge without losing connectedness, so repeated deletions eventually leave a spanning tree. Finiteness ensures the deletion process ends. Therefore a connected graph needs at least v−1 edges, and a connected simple graph with exactly v−1 edges is a tree.
 
@@ -107,13 +107,13 @@ The forest has 9−3=6 edges by summing its component trees. A degree-one root h
 
 **Breadth-first search (BFS)** maintains a first-in-first-out queue. Mark the source discovered, assign it distance zero, and enqueue it. Repeatedly remove the queue front and examine outgoing neighbours. For each undiscovered neighbour, mark it immediately, assign a parent and distance one greater than the current vertex's, then enqueue it. Marking at discovery ensures a vertex enters the queue only once, even when several predecessors point to it.
 
-The queue processes discovered vertices in nondecreasing assigned distance. New neighbours get distance d+1 when a distance-d vertex is processed; they join behind all already waiting vertices. The queue's frontier therefore advances one edge layer at a time. An invariant states that every discovered label is the length of a concrete parent path from the source and that every processed vertex's outgoing edges have been examined. The parent path supplies an upper bound on the shortest distance.
+The queue processes discovered vertices in nondecreasing assigned distance. Initially the queue contains only the source. While the front label is d, the queue consists of a block of d labels followed by zero or more d+1 labels. Removing the front and appending only labels d+1 preserves this form. When the last d is removed, any remaining front has label d+1. The queue's frontier therefore advances one edge layer at a time. An invariant states that every discovered label is the length of a concrete parent path from the source and that every processed vertex's outgoing edges have been examined. The parent path supplies an upper bound on the shortest distance.
 
 ::: worked title="Explain the BFS labels rather than only printing them"
 Starting at A and using alphabetic neighbours, processing order is A,B,C,D,E. Distances are A:0, B:1, C:1, D:2, E:3, with parents B←A, C←A, D←B, E←D. A,B,D,E is a three-edge path. No path to E can use fewer edges: E's only neighbour is D, which first becomes reachable in layer two. F receives no finite label because it is outside A's component.
 :::
 
-For a general shortest-path proof, suppose a reachable vertex had a shorter path than its BFS label. Along a shortest path choose the first vertex with a label larger than its path-prefix length. Its predecessor has the correct smaller label and is processed before larger-distance vertices. Examining their connecting edge would discover the next vertex with a label no larger than that prefix length, or it would already have such a label. Either case contradicts the choice. Thus the discovered parent path has minimum edge count.
+Every discovered vertex is eventually processed because the graph is finite and each vertex is enqueued at most once. For an edge $u\to v$ from a discovered vertex, processing $u$ either discovers $v$ with $d(v)=d(u)+1$ or finds it already labelled. In the latter case its discoverer was processed no later than $u$, so $d(v)\le d(u)+1$ by queue order. The source itself already has label zero. Induction along any source path now shows that its endpoint is discovered with label at most the path length. The parent path has exactly that labelled length, proving optimality.
 
 ::: figure #fig-07-3
 BFS layers have distances zero, one, two, and three. Discovery edges certify paths; the separate isolated vertex remains unreachable.
@@ -127,7 +127,7 @@ DFS's conceptual recursion maintains an active path on the call stack. In a dire
 
 With adjacency lists, each discovered vertex is processed once and each outgoing neighbour entry is scanned once. A full traversal across every component costs O(v+e) in the declared operation model; searching from one source only scans its reachable part, plus any separately initialised bookkeeping. A matrix scan takes O(v²) for a full traversal. Python's deque implements queue removal without shifting all remaining elements; repeatedly using list.pop(0) would add work not covered by the simple queue-operation model.
 
-BFS minimises edge count, which is also total cost when every edge has the same positive weight. For unequal weights, a one-edge route costing ten can be worse than a two-edge route costing one plus one. Running ordinary BFS unchanged does not minimise that total. A weighted shortest-path algorithm requires additional assumptions and a different invariant; do not import the unweighted proof merely because both methods use a frontier.
+BFS minimises edge count. When every edge has the same positive weight $w$, a path of $k$ edges costs $wk$, so minimising edge count also minimises total cost. For unequal weights, a one-edge route costing ten can be worse than a two-edge route costing one plus one. Running ordinary BFS unchanged does not minimise that total. A weighted shortest-path algorithm requires additional assumptions and a different invariant; do not import the unweighted proof merely because both methods use a frontier.
 
 ::: widget name=traversal
 Step through BFS from A or the isolated F. Read the queue, discovered distances, parent links, and processed set. The worked trace above remains usable without scripting.
@@ -298,7 +298,7 @@ The order contains all five vertices once and every source precedes its target. 
 :::
 
 ::: exercise #e9 level=2 kind=application minutes=10
-A source-distance certificate has valid parent paths, source label zero, and d(v)≤d(u)+1 for each edge from a labelled u, with all its successors labelled. Explain why it proves minimum edge counts.
+A source-distance certificate has parent paths whose lengths equal the reported distances, source label zero, and d(v)≤d(u)+1 for each edge from a labelled u, with all its successors labelled. Explain why it proves minimum edge counts.
 :::
 ::: solution
 Following parents gives a source path of length d(v), hence shortest distance≤d(v). Along any source path of length k, repeated edge inequalities give d(v)≤k. Applying this to a shortest path gives d(v)≤shortest distance. The two inequalities establish equality. Successor closure ensures no reachable vertex is silently omitted.
@@ -406,7 +406,7 @@ The automatic score covers Questions 1–9. Question 10 is written and self-revi
 </div>
 
 ::: answer
-For a finite unweighted graph, source label zero and valid parent edges produce a source path of length d(v), so the minimum is at most d(v). Successor closure and d(v)≤d(u)+1 on every outgoing edge imply d(v) is at most every source-path length, hence at most the minimum. Together they give equality. Ordinary BFS supplies this certificate by processing FIFO layers. Unequal edge weights make edge count and total weight different objectives; this proof does not optimise their sum. A response needs both inequalities, not merely a claim that the queue “looks shortest.”
+For a finite unweighted graph, source label zero and valid parent edges that increase the label by exactly one per step produce a source path of length d(v), so the minimum is at most d(v). Successor closure and d(v)≤d(u)+1 on every outgoing edge imply d(v) is at most every source-path length, hence at most the minimum. Together they give equality. Ordinary BFS supplies this certificate by processing FIFO layers. Unequal edge weights make edge count and total weight different objectives; this proof does not optimise their sum. A response needs both inequalities, not merely a claim that the queue “looks shortest.”
 :::
 
 ## Reading with a purpose {#reading}

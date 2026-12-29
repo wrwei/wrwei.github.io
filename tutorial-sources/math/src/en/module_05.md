@@ -53,7 +53,7 @@ When repeated labels are indistinguishable, different named-object permutations 
 
 More generally, a multiset of N objects with label multiplicities $n_1,\ldots,n_k$ and $\sum n_i=N$ has $N!/(n_1!\cdots n_k!)$ distinct full arrangements. The numerator counts temporarily named objects; permutations within each equal-label group leave the final label string unchanged. Every label string has the same product of internal permutations, which justifies division. The fixed multiplicities and full-arrangement setting are assumptions of this formula.
 
-Do not divide by an arbitrary symmetry factor without checking that every outcome has that many representations. Some problems have stabilised or exceptional cases: for example, repeated-label partial selections may have unequal numbers of named-position constructions. The pair AA can have one construction while AB has two in the three-position A,A,B model. Dividing three constructions by a guessed factor two would not produce the correct two distinct outcomes.
+Do not divide by an arbitrary symmetry factor without checking that every outcome has that many representations. Some problems have stabilised or exceptional cases: for example, repeated-label partial selections may have unequal numbers of named-position constructions. Choose an unordered pair of distinct positions from three labelled A,A,B. One pair produces AA and two produce AB. Dividing three constructions by a guessed factor two would not produce the correct two distinct outcomes.
 
 What counts as distinct depends on the problem. Two records with the same category label are normally still different records. Swapping them between named roles changes the record-level outcome even if the printed label sequence is unchanged. If only categories are recorded, the observed label outcomes may collapse multiple record choices. Keep the underlying outcome set and its representation separate when moving towards probability.
 
@@ -187,7 +187,7 @@ At least one box has at least three items. If all had at most two, the total wou
 
 ## Finite probability requires a sampling model {#s6}
 
-A finite **sample space** $\Omega$ contains all outcomes of the model. An **event** E is a subset of it. Under a **uniform** model assigning equal probability $1/|\Omega|$ to each outcome, $\Pr(E)=|E|/|\Omega|$. This familiar ratio is conditional on equal likelihood. Merely knowing an outcome set is finite does not assign probabilities to its members.
+A nonempty finite **sample space** $\Omega$ contains all outcomes of the model. An **event** E is a subset of it. Under a **uniform** model assigning equal probability $1/|\Omega|$ to each outcome, $\Pr(E)=|E|/|\Omega|$. Uniformity guarantees this ratio for every event. Under unequal weights it may still hold by coincidence for a particular event. Merely knowing an outcome set is finite does not assign probabilities to its members.
 
 For unequal probabilities, give nonnegative weights $p_\omega$ summing to one and calculate $\Pr(E)=\sum_{\omega\in E}p_\omega$. A deterministic rule is an extreme example assigning probability one to one outcome and zero to the rest. Counting how many possible outcomes exist cannot distinguish that rule from a uniform random choice; the sampling mechanism must be part of the model.
 
@@ -199,7 +199,7 @@ Three named items choose independently and uniformly among four buckets. Outcome
 The uniform ordered-triple model has 64 outcomes: 24 all-distinct and 40 with a collision. These counts become probabilities only because the model assigns every triple the same weight.
 :::
 
-For k named items independently choosing uniformly among m buckets, with $0\le k\le m$, no-collision probability is $\prod_{i=0}^{k-1}(m-i)/m$. Its complement gives collision probability. At k=0 the empty product is one, so collision probability is zero. For k>m collision is guaranteed by pigeonhole, independent of uniformity. A real hash function applied to a particular fixed dataset may not behave like independent uniform choices, so the formula is a model calculation, not an automatic description of every implementation.
+For k named items independently choosing uniformly among $m\ge1$ buckets, with $0\le k\le m$, the probability of no collision is $\prod_{i=0}^{k-1}\frac{m-i}{m}$. After $i$ distinct choices, $m-i$ of the $m$ buckets are still unused. Its complement gives collision probability. At k=0 the empty product is one, so collision probability is zero. For k>m collision is guaranteed by pigeonhole, independent of uniformity. A real hash function applied to a particular fixed dataset may not behave like independent uniform choices, so the formula is a model calculation, not an automatic description of every implementation.
 
 Independence matters in making all ordered triples equally likely: each complete tuple receives the product of its stage probabilities, here $(1/4)^3$. If all items are forced to use the same randomly chosen bucket, each individual choice is uniform but the choices are dependent and collision is certain for three items. Uniform marginals alone do not supply the independent-tuple model.
 
@@ -299,7 +299,7 @@ Include/exclude each of three members gives eight bit patterns. By subset size, 
 :::
 
 ::: exercise #e7 level=2 kind=proof minutes=10
-Prove seven objects placed in three boxes force at least one occupancy of three. Distinguish this from a claim about a named box.
+Prove seven objects placed in three boxes force at least one box to contain three or more objects. Distinguish this from a claim about a named box.
 :::
 ::: solution
 If all three boxes had at most two, total occupancy would be at most six, contradicting seven. Therefore some box has at least three. The argument does not identify which box or assign probabilities to the possibilities.
@@ -395,7 +395,7 @@ Nine choices are automatic; the written model explanation supplies the remaining
 - [ ] Collision probability is one half.
 > Pigeonhole gives a guaranteed existence statement, not occupancy of every box or an arbitrary probability.
 
-? When is event probability equal to its count divided by total outcome count?
+? Which assumption guarantees the counting ratio for every event in a finite sample space?
 - [ ] For every finite space.
 - [x] Under an equally likely outcome model.
 - [ ] Whenever a simulation has a fixed seed.
@@ -444,7 +444,7 @@ Module 06 studies sums, growth, and recurrences. Before it, explain why counting
 
 | Term or symbol | Meaning | 中文 |
 |---|---|---|
-| $|A|$ | Finite cardinality | 基数 |
+| $\lvert A\rvert$ | Finite cardinality | 基数 |
 | Sum / product rule | Disjoint alternatives / successive choices | 加法 / 乘法规则 |
 | $n!$, $P(n,r)$ | Factorial, ordered selection without replacement | 阶乘、排列数 |
 | $\binom nr$ | Unordered distinct r-subsets | 二项式系数、组合数 |

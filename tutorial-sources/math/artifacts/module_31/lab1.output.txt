@@ -3,4 +3,6 @@ finish: {'A': 2, 'G': 5, 'B': 5, 'C': 6, 'D': 8, 'E': 9, 'F': 11, 'H': 14}
 critical path: ['A', 'C', 'D', 'E', 'F', 'H'] ; makespan: 14
 empty input: valid empty plan, makespan zero
 cycle witness: ['X', 'Y', 'Z', 'X']
-six contract fault cases rejected; edge/order and closed-cycle witnesses checked
+nine invalid inputs or arithmetic overflows rejected
+512 graphs checked by enumeration: 25 acyclic and 487 cyclic
+long cycle: 2000 edges witnessed without recursion

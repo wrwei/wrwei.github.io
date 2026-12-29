@@ -67,7 +67,7 @@ An implication and its **converse** need not agree. Being divisible by four impl
 On integers, let $p(n)$ mean “four divides $n$” and $q(n)$ mean “two divides $n$.” The original statement holds because $n=4k$ implies $n=2(2k)$. Its contrapositive says that an integer which is not even is not divisible by four. Its converse fails at $n=6$. The inverse also fails there: six is not divisible by four, yet it is even.
 :::
 
-The phrase “$p$ is sufficient for $q$” means $p\Rightarrow q$: knowing $p$ holds is enough to establish $q$ under the rule. “$q$ is necessary for $p$” means the same implication: $p$ cannot hold without $q$. A necessary condition may fail to be sufficient. A reviewer may be required for approval while a reviewer alone does not guarantee approval. Reversing the direction would introduce a stronger and possibly false policy.
+The phrase “$p$ is sufficient for $q$” means $p\Rightarrow q$: knowing $p$ holds is enough to establish $q$ under the rule. “$q$ is necessary for $p$” means the same implication: $p$ cannot hold without $q$. A necessary condition may fail to be sufficient. A reviewer may be required for approval while a reviewer alone does not guarantee approval. Replacing $p\Rightarrow q$ by its converse changes which row is forbidden. Neither implication alone entails the other. Requiring both strengthens the policy to an equivalence.
 
 “$p$ only if $q$” translates to $p\Rightarrow q$, because it makes $q$ necessary for $p$. “$p$ if $q$” translates to $q\Rightarrow p$, because it makes $q$ sufficient for $p$. “$p$ if and only if $q$” requires both directions and is written $p\Leftrightarrow q$. Its truth value is true exactly when the two inputs agree. A specification defining acceptance often needs equivalence, while a rule giving just one guarantee may need implication.
 
@@ -92,10 +92,10 @@ A **predicate** is a statement template whose truth value depends on its inputs.
 
 A variable appearing outside a binding operation is **free**. Substituting $x=6$ in $P(x)$ creates a definite statement. Another way to close the formula is to quantify it. The universal statement $\forall x\in D,\ P(x)$ means that every element of the declared domain satisfies the predicate. The existential statement $\exists x\in D,\ P(x)$ means that at least one element does. These symbols describe obligations, not loops whose execution proves every possible domain.
 
-To establish an existential statement constructively, exhibit a **witness** and show that it lies in the domain and satisfies the predicate. To refute a universal statement, exhibit a **counterexample** with the same two obligations. Domain membership matters in both cases. A negative integer cannot refute a claim restricted to nonnegative integers, and a fractional solution cannot witness existence in the integers.
+To establish an existential statement constructively, exhibit a **witness** and show that it lies in the domain and satisfies the predicate. To refute a universal statement, exhibit a **counterexample** that lies in the domain and makes the predicate false. Domain membership matters in both cases. A negative integer cannot refute a claim restricted to nonnegative integers, and a fractional solution cannot witness existence in the integers.
 
 ::: worked title="A witness belongs to its domain"
-The statement $\exists x\in\mathbb{Z},\ x^2=9$ is true: $x=3$ is an integer and its square is nine. The statement $\exists x\in\mathbb{Z},\ x^2=2$ is false. The real value $\sqrt2$ does not witness it, because that value is outside the declared domain. The corresponding statement over $\mathbb{R}$ is true. Domain changes are changes in the mathematical claim.
+The statement $\exists x\in\mathbb{Z},\ x^2=9$ is true: $x=3$ is an integer and its square is nine. The statement $\exists x\in\mathbb{Z},\ x^2=2$ is false. Indeed, $|x|\le1$ gives $x^2\le1$ and $|x|\ge2$ gives $x^2\ge4$, exhausting the integers. The real value $\sqrt2$ lies outside the declared domain. The corresponding statement over $\mathbb{R}$ is true. Domain changes are changes in the mathematical claim.
 :::
 
 For a finite domain, universality can be checked by inspecting every member and existence by searching until a witness appears. Over an infinite domain, a finite successful search cannot settle universality. An existential statement can still be settled by one valid witness even when the domain is infinite. This asymmetry is useful: finding an integer solution establishes existence, while not finding one in a particular range does not establish nonexistence over all integers.
@@ -138,11 +138,11 @@ Negation of a universal is existential negation, and negation of an existential 
 $$\neg\bigl(\forall x\in D,\ P(x)\bigr)\equiv\exists x\in D,\neg P(x),$$
 $$\neg\bigl(\exists x\in D,\ P(x)\bigr)\equiv\forall x\in D,\neg P(x).$$
 
-The first says a universal rule fails because some member violates it. The second says existence fails because every candidate fails. Apply these rules from the outside in, preserving order. Negating $\forall r\exists v\ R(r,v)$ gives $\exists r\forall v\ \neg R(r,v)$: there is a request with no suitable reviewer. It does not say all requests lack all reviewers, which would be a much stronger statement.
+The first says a universal rule fails because some member violates it. The second says existence fails because every candidate fails. Apply these rules from the outside in, preserving order. Negating $\forall r\exists v\ R(r,v)$ gives $\exists r\forall v\ \neg R(r,v)$: there is a request with no suitable reviewer. Saying every request lacks a reviewer is different. In an empty catalogue that universal claim is true, while the negation requiring a request is false.
 
 Quantified implications also need connective negation. Since $\neg(p\Rightarrow q)\equiv p\land\neg q$, negating “every approved request has a reviewer” gives “there exists an approved request without a reviewer.” The approval condition remains positive. Simply putting “not” into the conclusion while leaving the universal quantifier unchanged fails to describe all ways the original rule could be false.
 
-Scope can be made visible by parentheses and by speaking the formula aloud. In $\forall x\in D,\ (P(x)\Rightarrow Q(x))$, both uses of $x$ are bound. Writing an existential inside an implication changes what depends on the antecedent, so do not remove parentheses as cosmetic punctuation. Renaming a bound variable consistently does not change meaning; changing its domain or moving a quantifier does.
+Scope can be made visible by parentheses and by speaking the formula aloud. In $\forall x\in D,\ (P(x)\Rightarrow Q(x))$, both uses of $x$ are bound. Writing an existential inside an implication changes what depends on the antecedent, so do not remove parentheses as cosmetic punctuation. Consistently renaming a bound variable to a fresh name preserves meaning. Changing its domain or moving a quantifier can change the claim.
 
 ::: widget name=quantifiers
 Toggle the four request–reviewer cells. Compare “every request has some reviewer” with “one reviewer covers every request.” Start with the diagonal cells true: local witnesses exist and no common reviewer does. The same example is fully explained above without scripting.
@@ -161,9 +161,9 @@ A program contract connects an allowed starting state to a promised finishing st
 
 The precondition should describe real assumptions rather than hide troublesome valid cases. For an integer division operation, a nonzero divisor is appropriate. For a search returning the first occurrence of a target in a finite list, it would be misleading to require that the first element is already the target just to avoid analysing the loop. A narrower domain can be legitimate, but its restriction should match the operation the caller needs.
 
-Suppose a search returns an integer $j$ on list $a$ of length $n$ with target $t$. A precise postcondition is:
+Suppose a search returns an integer $j$ on list $a$ of length $n$ with target $t$. Let $M=\{k\in\{0,\ldots,n-1\}:a_k=t\}$ contain exactly the matching indices. For an empty list the index set is empty. Require the following postcondition.
 
-$$\bigl(j=-1\land\forall k\in\{0,\ldots,n-1\},\ a_k\ne t\bigr)\ \lor\ \bigl(0\le j<n\land a_j=t\land\forall k\in\{0,\ldots,j-1\},\ a_k\ne t\bigr).$$
+$$\bigl(M=\varnothing\land j=-1\bigr)\lor\bigl(j\in M\land\forall k\in M,\ j\le k\bigr).$$
 
 The first branch means absence; the second means the returned position is valid, matches, and has no earlier match. Requiring $a_j=t$ alone would not establish first occurrence and would not describe absence. Domain restrictions also prevent out-of-range indexing from being treated as a meaningful mathematical test. In executable code, use short-circuit guards before indexing.
 
@@ -197,7 +197,7 @@ These words describe different quantifiers over the valuations. For a fixed form
 This is stronger than checking a few integer inputs for an unrestricted arithmetic identity. The distinction concerns whether the entire declared domain has been exhausted, not whether a computer was used. An infinite integer domain cannot be exhausted by checking a finite interval. A finite catalogue can be exhausted, but its conclusion concerns that catalogue unless a separate argument connects it to a larger setting.
 
 ::: worked title="An exhaustive finite conclusion"
-The formula $(p\land(p\Rightarrow q))\Rightarrow q$ is valid. If $p$ is false, its antecedent is false. If $p$ is true and $p\Rightarrow q$ is true, $q$ must be true. Every possible valuation is therefore covered. A four-row truth table verifies the same argument completely; testing one request would not cover all four possibilities.
+The formula $(p\land(p\Rightarrow q))\Rightarrow q$ is valid. If either $p$ or $p\Rightarrow q$ is false, the outer antecedent is false and the formula is true. If $p$ is true and $p\Rightarrow q$ is true, $q$ must be true. Every possible valuation is therefore covered. A four-row truth table verifies the same argument completely; testing one request would not cover all four possibilities.
 :::
 
 ::: figure #fig-02-4
@@ -384,7 +384,7 @@ The nine choices are checked automatically; the written explanation earns the re
 - [ ] $\forall x\in D,\neg P(x)$
 - [x] $\exists x\in D,\neg P(x)$
 - [ ] $\exists x\in D,\ P(x)$
-> One violating member suffices to refute universality. Requiring every member to fail is stronger; requiring one successful member is unrelated to the negation.
+> One violating member suffices to refute universality. An empty domain makes “every member fails” true without supplying a counterexample. A single success is compatible with other members failing.
 
 ? What does $\forall r\exists v\ R(r,v)$ permit?
 - [ ] Only a single common reviewer.

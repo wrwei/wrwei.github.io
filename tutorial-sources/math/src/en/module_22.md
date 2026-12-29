@@ -1,190 +1,266 @@
-## A random variable is a function before it is an observation {#start}
+## A random variable is a function {#start}
 
-Probability models assign masses to events; random variables map their outcomes to values. This lesson derives discrete distributions, separates density from probability, constructs distribution functions and quantiles, and transforms variables without losing preimages or Jacobian factors. Each model is attached to a generating story and explicit support, rather than selected because a curve looks familiar.
+Two coins land heads and tails. You record only the number of heads. Someone who sees your record can recover whether there was a head, but cannot recover which coin showed it. What probabilities survive this loss of information? We will follow the outcomes through the recording rule, then run the process backwards to sample from a desired distribution. The same reasoning explains what happens when a sensor rounds a reading, a program squares an error, or a queue records the wait for its first arrival.
 
-**Retrieval check:** [Module 21](module_21_EN.html#s1) supplies event models, conditioning and independence. **Continuous AI branch:** [Module 17](module_17_EN.html#s1) is required for densities, continuous sampling derivations and changes of variables. The CS route follows all discrete material, uses the discrete bridge in Section 3, and omits the labelled continuous portions of labs and exercises. Those minutes can be spent on discrete CDF and transformation practice within the same schedule.
+**Before you start**
 
-## Outcome maps distributions and cumulative probabilities {#s1}
+Recall events, conditioning and independence from [Module 21](module_21_EN.html#s1). The CS route develops probability mass functions, distribution functions, quantiles and discrete transformations without calculus. On that route use the discrete exercise alternatives. The continuous AI route also uses integration and differentiation from [Module 17](module_17_EN.html#s1) for densities and changes of variable. Both routes use the same endpoint conventions.
 
-A real random variable X maps Ω to R. In a finite model any such map is valid; in general measurability requires {ω:X(ω)≤t} to be an event for every real t. The random variable is the whole function before the experiment occurs. A realised value x=X(ω) is an observation, and an outcome ω can contain more information than x. For two coin outcomes, mapping to the number of heads merges HT and TH into the same numerical value one. Outcomes, variables and observations are therefore distinct objects.
+## Outcomes, observations and cumulative probabilities {#s1}
 
-The distribution of X assigns probability to its value sets through preimages: P(X∈S)=P({ω:X(ω)∈S}). Distinct maps or experiments can have the same distribution. Conversely the same displayed values can have different masses in different models. For a discrete variable, its PMF p_X(x)=P(X=x) is nonnegative and sums to one over its countable support. The support in this discrete sense consists of positive-mass values; values outside it have mass zero. For a continuous distribution we will describe supported intervals or neighbourhoods, since individual point masses are zero.
+A real **random variable** is a function $X:\Omega\to\mathbb R$. It is defined before the experiment runs. Once an outcome $\omega$ occurs, we observe the number $x=X(\omega)$. Several outcomes may share that number. For two coin flips, the words $\mathrm{HT}$ and $\mathrm{TH}$ give the same head count. To assign probabilities, we need $\{\omega:X(\omega)\le t\}$ to be an event for every real $t$. This condition is called **measurability**. It holds automatically in a finite model **when every subset is an event**.
 
-The cumulative distribution function F_X(t)=P(X≤t) exists for discrete, continuous and mixed variables. It is nondecreasing because the events increase with t; limits at −∞ and +∞ are zero and one by probability continuity on nested events. It is right-continuous: if t_k↓t, then {X≤t_k} decreases to {X≤t}, and Module 21's continuity property gives F(t_k)→F(t). Its left limit F(t−)=P(X<t) follows from increasing thresholds approaching t from below. Therefore its jump at t is exactly P(X=t).
+To find the **distribution** of $X$, ask which original outcomes give values in a specified set $S$. These outcomes form the **preimage**. For any Borel set $S$ (in particular, any interval),
 
-::: worked title="A many-to-one observation map creates a nonuniform count"
-For two independent fair coin flips, the four ordered outcomes each have mass 1/4. Let X count heads. Then p_X(0)=1/4, p_X(1)=1/2 and p_X(2)=1/4. Its CDF is zero below0, 1/4 on[0,1), 3/4 on[1,2), and one on[2,∞). The three count values are not uniformly distributed. F(1)=3/4 includes the mass at one; F(1−)=1/4 excludes it.
+$$P(X\in S)=P(\{\omega:X(\omega)\in S\}).$$
+
+For discrete $X$, the **probability mass function** (PMF) is $p_X(x)=P(X=x)$. Each mass is nonnegative and their sum over the countably many possible values is one. Here we call the positive-mass values the discrete support. Later, for continuous variables, we describe where the density is positive and include boundary points when we discuss the closed support.
+
+Every real random variable has a **cumulative distribution function** (CDF), $F_X(t)=P(X\le t)$. Raising the threshold can only add outcomes, so the function is nondecreasing. The events $\{X\le n\}$ expand to $\Omega$ and $\{X\le -n\}$ shrink to the empty set. By continuity of probability on nested events, the limits of the CDF at $+\infty$ and $-\infty$ are one and zero respectively.
+
+If $t_k\downarrow t$, the events $\{X\le t_k\}$ decrease to $\{X\le t\}$. Thus $F_X(t_k)\to F_X(t)$, proving right continuity. Approaching strictly from below instead gives $F_X(t^-)=P(X<t)$. The jump is precisely the mass at the threshold.
+
+::: worked title="Two coin flips give three counts with unequal masses"
+Flip two fair coins independently. The four ordered outcomes each have mass $1/4$. Let $X$ count heads. No heads corresponds only to TT, one head to HT or TH, and two heads only to HH. Thus the three masses are $1/4,1/2,1/4$. Adding them in increasing order of the count gives
+
+$$F_X(t)=\begin{cases}0&t<0,\\1/4&0\le t<1,\\3/4&1\le t<2,\\1&t\ge2.\end{cases}$$
+
+In particular $F_X(1)=3/4$ includes the mass at one and $F_X(1^-)=1/4$ excludes it. A count of one is twice as likely as a count of zero because its preimage contains twice as many equally likely outcomes.
 :::
 
-For any real a<b, P(a<X≤b)=F(b)−F(a). Both left strictness and right inclusion matter at atoms. P(a≤X≤b)=F(b)−F(a−), while P(X>b)=1−F(b) and P(X≥b)=1−F(b−). These identities follow by disjoint event decompositions, not by assuming a density. In a continuous distribution with no endpoint masses some distinctions coincide numerically; a discrete model cannot silently discard them. An empirical CDF is also a step function with jumps at observations, even when the generating distribution is continuous.
+For $a<b$, split $\{X\le b\}$ into the disjoint parts $\{X\le a\}$ and $\{a<X\le b\}$. Subtracting the mass of the first part gives the interval formula below. If the interval should include the left endpoint, subtract only the outcomes strictly below it, giving $P(a\le X\le b)=F_X(b)-F_X(a^-)$. For upper tails the corresponding choices are $P(X>b)=1-F_X(b)$ and $P(X\ge b)=1-F_X(b^-)$. These identities also apply to mixed distributions.
 
 $$P(a<X\leq b)=F_X(b)-F_X(a),\qquad P(X=t)=F_X(t)-F_X(t^-).$$
 
-For a finite table, calculate F by cumulative masses in sorted value order and retain the convention ≤. If a graph connects CDF jump endpoints by sloping lines, it falsely suggests intermediate probability changes where the discrete CDF is constant. PMF bars and CDF steps communicate different quantities: one is probability at a value, the other probability up to a threshold. Axes should label which object is being shown, and transformed values must be sorted again after their masses have been combined.
+When drawing a discrete CDF, sort the possible values and add the masses in that order. Draw horizontal segments between consecutive values, with a filled point at each step's left edge and an open point at its right edge. A sloping line would put probability between neighbouring counts, where no outcomes exist. To read a PMF from a CDF, measure each vertical jump, rather than the height of its top. To read the CDF from a PMF, add the bars up to and including the threshold.
 
-The distribution alone does not specify joint dependence with another variable. Two variables can both be fair Bernoulli while being equal, opposite or independent. Their marginal PMFs match in all three cases, yet joint events differ. The next module builds joint distributions and expectations. For now, avoid multiplying marginal masses without the independence assumptions from Module 21. A function of an existing variable also retains dependence on that variable, even if its resulting distribution has a familiar name.
+The marginal distribution of one variable tells you little about how it moves with another. For example, let $X$ be a fair bit. Setting $Y=X$, setting $Y=1-X$ or drawing $Y$ independently as another fair bit all give the same distribution for $Y$. Yet the three probabilities of $X=Y$ are respectively $1,0,1/2$. To answer such a question we need a joint distribution. Module 23 will build one explicitly.
 
-A distribution is also different from its representation precision. Rounding a continuous measurement into bins creates a discrete reported variable whose mass in each bin is the original interval probability. If a sensor rounds to tenths, an observed label .3 can represent a whole interval of underlying inputs rather than the single real value .3. State the measurement and tie convention before comparing exact point observations with density models. This explains why repeated rounded labels do not, by themselves, prove the underlying physical quantity has atoms.
+A rounding rule is also a random variable when its input is random. Suppose a sensor reports the nearest tenth, rounding halfway cases upwards. A reported $0.3$ means the underlying value lies in $[0.25,0.35)$. The appropriate probability is $F_X(0.35^-)-F_X(0.25^-)$. Repeated readings of exactly the same displayed value can therefore be common even when an exact repeat at full precision has probability zero. Ask whether the data record the quantity itself or the result of a measurement rule.
 
 ::: figure #fig-22-1
-Four outcomes map to three head-count values; the middle value collects two preimages. PMF masses and right-continuous CDF steps encode the same distribution differently.
+Four outcomes give three head counts. The middle value has two preimages, so its CDF jump is twice as high as the other two.
 :::
 
 ::: check
-Is a realised number the random variable itself? Why can three possible counts be nonuniform? What is the CDF jump at t?
+Is a realised number the whole random variable? Why do the three coin counts have unequal probabilities? What is the CDF jump at $t$?
 :::
 ::: answer
-The variable is a map; the number is its realised output. The count-one value collects two equiprobable outcomes while the others collect one. The jump F(t)−F(t−) equals P(X=t).
+The variable is a function. The observation is its realised value. Only the middle count collects two outcomes. The jump $F_X(t)-F_X(t^-)$ equals $P(X=t)$.
 :::
 
-## Discrete families and the experiments that derive them {#s2}
+## Discrete families and their generating experiments {#s2}
 
-A Bernoulli variable takes values0,1 with probabilities1−p,p, where0≤p≤1. It often indicates whether an event occurred. The endpoint models p=0 and p=1 are valid degenerate distributions. A categorical variable takes one of k labels with masses p_i≥0 summing to one; coding labels as integers does not make their numerical distances meaningful. A sampled class index is categorical, whereas a vector of predicted class probabilities describes a distribution rather than a realised class.
+A **Bernoulli** variable records a single event. It takes value $1$ on success and $0$ otherwise, with probabilities $p$ and $1-p$ for $0\le p\le1$. Both endpoints give valid constant variables. A **categorical** variable picks one of $k$ labels with probabilities $p_i\ge0$ summing to one. Labelling classes 1, 2 and 3 does not imply that the third class is twice as far from the first as the second. A predicted vector of class probabilities describes the distribution from which a class can be sampled.
 
-A binomial variable counts successes in a fixed number n of independent Bernoulli trials with the same success probability p. For k=0,…,n, choose which k trials succeed in comb(n,k) ways; every such pattern has mass p^k(1−p)^{n−k}, so p_X(k)=comb(n,k)p^k(1−p)^{n−k}. The disjoint success-count events partition all trial patterns, or the binomial theorem normalises the sum. Handle p=0,1 directly rather than rely on an ambiguous numerical 0^0. Independence, equal p and fixed n are part of the model, not consequences of observing a count.
+A **binomial** variable counts successes in a fixed number $n$ of independent Bernoulli trials with the same probability $0<p<1$. To obtain exactly $k$ successes we must choose their positions, with $\binom nk$ possibilities. Each pattern has probability $p^k(1-p)^{n-k}$ by independence. Different patterns are disjoint, so
 
-::: worked title="A binomial tail is a sum of event masses"
-For n=5,p=2/5, P(X≥3)=Σ_{k=3}^5 comb(5,k)(2/5)^k(3/5)^{5−k}=992/3125=.31744. The ≥ includes the mass at3; using 1−F(3) would instead exclude it. The correct complement is1−F(2), since X is integer-valued. Lab 1 computes all masses and their cumulative sums exactly, so the finite tail is checked without simulation or a normal approximation.
+$$P(X=k)=\binom nk p^k(1-p)^{n-k},\qquad k=0,\ldots,n.$$
+
+All possible patterns occur in exactly one group. Their total probability is $(p+(1-p))^n=1$. For $p=0$ or $p=1$ all mass is at zero or $n$ respectively. Treating these cases directly avoids an ambiguous power of zero.
+
+::: worked title="A binomial upper tail, one count at a time"
+Take $n=5$ and $p=2/5$. In order to get at least three successes, there must be three, four or five. Put all three terms over $5^5=3125$.
+
+$$\begin{aligned}P(X\ge3)&=\frac{10\cdot2^3\cdot3^2+5\cdot2^4\cdot3+2^5}{3125}\\&=\frac{720+240+32}{3125}=\frac{992}{3125}=0.31744.\end{aligned}$$
+
+The complement is $X\le2$, so the same result follows from $1-F_X(2)$. Using $1-F_X(3)$ would lose the largest of the three terms. Lab 1 checks the exact fractions against the cumulative sums.
 :::
 
-The geometric trial count T is the index of the first success in independent repeated Bernoulli trials with a fixed0<p≤1. Its support starts at1 and P(T=k)=(1−p)^{k−1}p. A failures-before-success convention uses G=T−1 with support starting at0 and P(G=k)=(1−p)^k p. Always state which one is used. For0<p<1, the first K trial masses sum to1−(1−p)^K and the remaining tail is(1−p)^K. When p=1, T=1; when p=0 there is no finite first success, so this finite-valued geometric PMF is not normalised.
+In a **geometric** experiment we fix the stopping rule instead of fixing the number of trials. Repeat independent trials with constant success probability $0<p<1$ and let $T$ be the trial on which the first success occurs. To have $T=k$ we need $k-1$ failures followed by a success. Thus $P(T=k)=(1-p)^{k-1}p$ for $k=1,2,\ldots$. The number of failures $G=T-1$ instead has $P(G=k)=(1-p)^kp$ for $k=0,1,\ldots$. With $p=1$ the first trial succeeds surely. With $p=0$ there is no finite first success.
 
-The geometric tail P(T>m)=(1−p)^m for integers m≥0 gives memorylessness: P(T>m+n|T>m)=(1−p)^n when the conditioning mass is positive. Surviving m failures does not alter the waiting mechanism under independent identical trials. A system whose success rate changes after failures does not satisfy this geometric story. Repeated attempts can be dependent or have changing hazards, so an observed waiting count does not alone establish memorylessness or constant p.
+For integers $m\ge0$, the event $T>m$ means the first $m$ trials failed. Its probability is $(1-p)^m$. This tends to zero, so the finite trial masses sum to one. For any integer $n\ge0$ the tail ratio gives **memorylessness**.
 
-The Poisson distribution models a nonnegative integer count with parameter λ≥0: p_X(k)=exp(−λ)λ^k/k!, k=0,1,…, with λ=0 interpreted as a point mass at0. Its normalisation uses the exponential-series identity Σλ^k/k!=exp(λ); the discrete route can use this stated identity without the calculus proof in Module16. A common generating story is a count in a fixed interval from a homogeneous process with independent increments and constant event rate, so λ is rate times interval length. This distribution is not automatically a model for every count, clustered process or varying-rate interval.
+$$P(T>m+n\mid T>m)=\frac{(1-p)^{m+n}}{(1-p)^m}=(1-p)^n.$$
 
-At λ=2, P(X=0)=exp(−2)≈.135335 and P(X=1)=2exp(−2)≈.270671. A truncated numerical table from0 through K has total less than one because it omits a positive tail, not because the model is invalid. Renormalising that truncated table changes the distribution to the conditional model X≤K. Lab 1 reports its missing mass explicitly. In very large-parameter computations direct powers and factorials can overflow; later stable log computations address arithmetic, while the support and generating assumptions remain unchanged.
+Knowing that the first attempts all failed leaves the future success mechanism unchanged. If retries become easier or harder after a failure, the calculation no longer follows.
 
-Sampling without replacement from a fixed finite collection generally gives a hypergeometric count rather than a binomial one. The dependence from removing a token changes later success probabilities. A binomial approximation may be useful when the sampled fraction is small, but it must be identified as an approximation with an adequate error criterion. Named families are compact descriptions of mechanisms; matching a mean count or fitting a histogram shape is insufficient to establish their whole assumptions.
+A **Poisson** variable with parameter $\lambda>0$ has mass
+
+$$P(X=k)=e^{-\lambda}\frac{\lambda^k}{k!},\qquad k=0,1,\ldots.$$
+
+The exponential series $\sum_{k=0}^\infty\lambda^k/k!=e^\lambda$ gives a total of one. The CS route may take this identity as given. At $\lambda=0$, set $X=0$ with probability one. In a homogeneous Poisson process the count in an interval follows this law with parameter equal to the rate times the interval length. The model requires more than a constant average rate. Events must arrive independently in disjoint intervals and simultaneous batches must be negligible on short time scales.
+
+At $\lambda=2$, the first two masses are $e^{-2}\approx0.135335$ and $2e^{-2}\approx0.270671$. Dividing one term by its predecessor gives the recursion $p(k+1)=\lambda p(k)/(k+1)$. This lets you build a short table without calculating factorials. Any finite prefix through $K$ misses a positive tail when $\lambda>0$. Dividing every entry by the partial sum changes the model to the conditional distribution given $X\le K$. At very large rates even the initial mass may underflow in floating point, so a stable implementation may need log probabilities.
+
+**Sampling without replacement.** Choose $n$ objects uniformly without replacement from $N$ objects of which $M$ are marked. A sample containing $k$ marked objects must also contain $n-k$ unmarked objects. Counting the two choices separately gives the **hypergeometric** law
+
+$$P(X=k)=\frac{\binom Mk\binom{N-M}{n-k}}{\binom Nn}.$$
+
+The count must satisfy $0\le k\le M$ and $0\le n-k\le N-M$. In a box with three red and two blue tokens, the chance of two reds is $\binom32/\binom52=3/10$. A binomial model with $p=3/5$ gives $9/25$ instead because it keeps the second success probability unchanged.
 
 ::: check
-Which assumptions define a binomial count? Where does geometric trial support start? Does a finite Poisson table have to sum exactly to one?
+Which assumptions define a binomial count? Where does a geometric trial count start? When does a finite Poisson table omit positive mass?
 :::
 ::: answer
-Fixed n, independent trials and common p. Trials start at1, while failures start at0. A finite Poisson prefix omits an infinite tail; renormalising it changes the target to a conditional truncation.
+The number of trials must be fixed, with independent outcomes and a common success probability. Trials start at one and failures at zero. For positive Poisson rates every finite prefix omits some mass. At rate zero, the single entry for zero already carries all the mass.
 :::
 
-## Continuous densities and an explicit discrete-route bridge {#s3}
+## Probability density and interval probability {#s3}
 
-**CS bridge:** a PMF assigns probabilities directly to discrete values, while its CDF cumulates those masses with ≤. Practise endpoint identities and the categorical, binomial and geometric examples above. The rest of this section and all labelled continuous calculations require Module17; the CS route can omit them and continue with discrete quantiles and discrete transformations. A description of a continuous branch is not an extra hidden prerequisite for the discrete route.
+**Discrete route.** Return to the head-count distribution and compare $P(1<X\le2)$ with $P(1\le X\le2)$. The first interval contains only the count two, so its probability is $1/4$. The second contains both one and two, so its probability is $3/4$. The difference is exactly the jump at one. Practise drawing the steps by hand, then continue to the discrete quantiles in Section 4. The rest of this section uses the integration rules in Module 17.
 
-**Continuous AI branch:** an absolutely continuous distribution has density f_X(x)≥0 with integral over R equal to one and probabilities P(a<X≤b)=∫_a^b f_X(x)dx. A PDF value is a height, not an event probability. It may exceed one, has units reciprocal to x, and its value at a single point can be changed without altering any probability. Continuous point probabilities are zero even at a positive density. Not every distribution has a PDF: a discrete atom or mixed model needs its point masses retained.
+**Continuous route.** A distribution is **absolutely continuous** when it can be described by a nonnegative probability density function (PDF) $f_X$ satisfying
 
-Uniform(a,b), a<b, has density1/(b−a) on(a,b), zero outside, and linear CDF inside. Whether density endpoint values are included does not alter its integrals. Exponential rate λ>0 has density λexp(−λx) for x≥0 and zero for x<0; its CDF on x≥0 is1−exp(−λx). Integrating the density gives one. Rate λ and scale1/λ are different conventions with different units: rate has inverse-time units, scale has time units. Memorylessness follows from the exponential tail product, with positive conditioning tail, and describes a constant-rate model rather than an inevitable property of all waiting times.
+$$\int_{-\infty}^{\infty} f_X(x)\,dx=1,\qquad P(a<X\le b)=\int_a^b f_X(x)\,dx.$$
 
-::: worked title="A density above one can coexist with a zero point probability"
-For exponential rate2, f_X(0)=2 under the chosen version, P(X=0)=0, and P(0<X≤.1)=1−exp(−.2)≈.181269. The integral over a short interval gives probability; multiplying a height by a width only approximates it when the density is sufficiently stable on that interval. The number2 itself is neither a probability nor a violation of normalisation.
+A density is probability per unit of the variable. Its height can exceed one. Even where the density is positive, $P(X=x)=0$ because a point has zero length. Changing the value of a density at a single point leaves every interval probability unchanged. The unit of a density for a duration measured in seconds is inverse seconds. Integrating over seconds cancels that unit.
+
+For $X$ uniform on $(a,b)$ with $a<b$, the constant density is $1/(b-a)$ inside and zero outside. Its CDF increases linearly from zero to one. For an **exponential** waiting time of rate $\lambda>0$, the density is $\lambda e^{-\lambda x}$ on $x\ge0$ and zero below. Integrating from zero to $t\ge0$ gives $F_X(t)=1-e^{-\lambda t}$. The limit at infinity is one.
+
+The survival probability is $P(X>t)=e^{-\lambda t}$. For $s,t\ge0$, dividing the probability of surviving $s+t$ by that of surviving $s$ yields $e^{-\lambda t}$ again. This is the continuous analogue of geometric memorylessness. The rate has units of inverse time, while the scale parameter $1/\lambda$ has units of time.
+
+::: worked title="A height of two and a point probability of zero"
+With exponential rate 2 per second, the chosen density gives $f_X(0)=2$ per second and $P(X=0)=0$. Over the first tenth of a second the probability is
+
+$$P(0<X\le0.1)=\int_0^{0.1}2e^{-2x}\,dx=1-e^{-0.2}\approx0.181269.$$
+
+Multiplying the starting height by the width gives $2(0.1)=0.2$. This rectangle overestimates the area because the density decreases throughout the interval. That rectangle would be exact for a constant density of two on the same interval.
 :::
 
-Gaussian N(μ,σ²), σ>0, has density exp(−(x−μ)²/(2σ²))/(σ√(2π)) on all R. Normalisation uses the standard Gaussian integral ∫exp(−z²/2)dz=√(2π), stated as a classical fact here rather than proved by the elementary antiderivative rules. Standardising z=(x−μ)/σ then supplies the scale factor. Its CDF generally has no elementary closed form and is computed numerically or via a special function. σ=0 is a degenerate atom at μ, not the formula obtained by dividing by zero.
+The **Gaussian** or normal law $N(\mu,\sigma^2)$ with $\sigma>0$ has density
 
-Laplace(μ,b), b>0, has density exp(−|x−μ|/b)/(2b). Split its integral at μ: each exponential half contributes1/2. Its CDF is(1/2)exp((x−μ)/b) below μ and1−(1/2)exp(−(x−μ)/b) above. The density has a peak with a kink and heavier exponential tails than a Gaussian; selecting it as a noise model is an assumption about the error mechanism. Neither symmetric shape nor a few central observations uniquely determines which family applies.
+$$f_X(x)=\frac{1}{\sigma\sqrt{2\pi}}\exp\left(-\frac{(x-\mu)^2}{2\sigma^2}\right),\qquad x\in\mathbb R.$$
 
-A mixed distribution can place mass .3 at zero and distribute .7 uniformly on(0,1). Its CDF is0 below0, jumps to.3 at0, then is.3+.7t for0<t<1, and reaches1 at1. A density .7 on(0,1) represents only the continuous component and integrates to.7, so it cannot represent the entire probability model by itself. A dataset with a real point mass and continuous measurements requires a mixed representation; forcing either a pure PMF over all real observations or an ordinary PDF to include the atom loses information.
+Set $z=(x-\mu)/\sigma$. Then $dx=\sigma\,dz$ cancels the reciprocal scale and the standard integral $\int_{\mathbb R}e^{-z^2/2}\,dz=\sqrt{2\pi}$ supplies the rest of the normalisation. We use this integral without proof here. There is no elementary antiderivative for the Gaussian density. Lab 2 evaluates the CDF through the error function. At zero scale the limiting distribution is a point mass at $\mu$.
 
-For absolutely continuous X, F is an integral of its density and F′=f where the appropriate regularity holds; a derivative at every point is unnecessary for representing the probabilities. For arbitrary distributions the CDF remains valid even when no ordinary density exists. This is why interval calculations through F are often safer than inferring a density from a smooth-looking plot. Keep the mathematical type of the distribution explicit before asking a numerical library for PMF or PDF values.
+A **Laplace** distribution with location $\mu$ and scale $b>0$ has density $e^{-\lvert x-\mu\rvert/b}/(2b)$. Splitting the integral at $\mu$ gives two exponential halves of area $1/2$ each. For $t<\mu$, its CDF is $\tfrac12 e^{(t-\mu)/b}$. For $t\ge\mu$ it is $1-\tfrac12 e^{-(t-\mu)/b}$. Both pieces meet at one half. The density has a sharp peak and decays more slowly in the far tails than a Gaussian of fixed scale. A symmetric histogram alone cannot decide between these models.
+
+Some sensors return exactly zero when no signal arrives and otherwise return a positive reading. Imagine a probability $0.3$ of zero and a uniform reading in $(0,1)$ on the remaining occasions. Its **mixed distribution** has CDF
+
+$$F_X(t)=\begin{cases}0&t<0,\\0.3+0.7t&0\le t<1,\\1&t\ge1.\end{cases}$$
+
+The jump at zero accounts for $0.3$ of the mass. The density of the continuous part is $0.7$ on $(0,1)$ and integrates to only $0.7$. Dropping the jump would lose three tenths of the observations in the long run.
+
+For an absolutely continuous law, $F_X$ is the integral of a density and $F_X'=f_X$ wherever that density is continuous. More generally equality holds almost everywhere. A continuous CDF alone does not guarantee the existence of a density. A jump, on the other hand, immediately proves there is a point mass. When in doubt, calculate interval probabilities from the CDF, which works for all these cases.
 
 ::: figure #fig-22-2
-A discrete CDF jumps at positive-mass values; a continuous density accumulates by area; a mixed CDF retains both a jump and continuous growth.
+A discrete CDF jumps where a value has positive mass. A mixed CDF can have both jumps and sloping segments.
 :::
 
 ::: check
-Can a PDF exceed one? Does a positive density give positive point probability? Can a mixed model's continuous component alone integrate to one?
+Can a density exceed one? Does a positive density at a point imply a positive point mass? What fraction of the sensor distribution comes from its continuous part?
 :::
 ::: answer
-Yes, only its total integral must be one. Absolutely continuous points have probability zero. In the .3-atom/.7-uniform example the continuous component integrates to.7; the atom supplies the remaining mass.
+A density can exceed one because an integral, not a height, gives probability. Absolutely continuous laws have zero point masses. The sensor's continuous part integrates to $0.7$. The atom at zero supplies the remaining $0.3$.
 :::
 
-## Quantiles inverse sampling and empirical distribution functions {#s4}
+## Quantiles, inverse sampling and empirical distributions {#s4}
 
-For0<u<1 define the generalised quantile Q(u)=inf{x:F(x)≥u}. The limit properties ensure its threshold is finite for these interior u values; right-continuity ensures the infimum has F(Q(u))≥u. The key equivalence Q(u)≤t exactly when u≤F(t) follows by monotonicity and right-continuity. A continuous strictly increasing CDF has an ordinary inverse, but a discrete step CDF needs this generalised definition. A quantile level is a probability, while its output is in the variable's units.
+Suppose you want the smallest threshold that covers a specified fraction of the population. For $0<u<1$ define the **generalised quantile**
 
-The equivalence proves inverse-CDF sampling: if U is ideal uniform on(0,1), then P(Q(U)≤t)=P(U≤F(t))=F(t). On the discrete route, regard the construction as choosing a value by the lengths of its cumulative probability intervals; no density integration is required to implement the finite weighted sampler. Its correctness is the interval-mass identity. In a continuous branch the same argument uses the uniform interval model and yields the desired continuous distribution.
+$$Q(u)=\inf\{x:F_X(x)\ge u\}.$$
 
-For a discrete table with sorted values x₁<…<x_m and cumulative masses c_j, choose the first j with c_j≥u and return x_j. The intervals(c_{j−1},c_j] have lengths p_j; zero masses contribute empty intervals and can be removed. With head-count masses1/4,1/2,1/4, Q(.2)=0, Q(.5)=1 and Q(.9)=2. Q(.25)=0 under this infimum convention. Quantile ties and endpoint conventions should be stated instead of relying on an implementation's undocumented interpolation choice.
+The set is nonempty and bounded below by the limits of the CDF at the two ends of the line. Its infimum $q$ is finite. For each positive integer $n$ there is a qualifying value below $q+1/n$, so monotonicity gives $F_X(q+1/n)\ge u$. Right continuity yields $F_X(q)\ge u$. Thus $Q(u)\le t$ exactly when $u\le F_X(t)$. The input is a probability level and the output has the units of $X$.
 
-::: worked title="A geometric quantile encodes a waiting experiment"
-For trial-count p=1/4, F(k)=1−(3/4)^k. The first integer k≥1 with this at least u is the geometric quantile; for u=.5, F(2)=7/16<.5 and F(3)=37/64>.5, so Q(.5)=3. For0<p<1, a numerical formula is ceil(log(1−u)/log(1−p)), clipped to at least1. With p=1 return1 directly. Lab2 treats a practical generator's zero endpoint as the first trial; the mathematical definition above uses interior u.
+This equivalence proves **inverse sampling**. If $U$ is uniform on $(0,1)$, then for every threshold $t$,
+
+$$P(Q(U)\le t)=P(U\le F_X(t))=F_X(t).$$
+
+The last equality is the probability that a uniform number falls in an interval of length $F_X(t)$. Consequently $Q(U)$ has the distribution we wanted. For a strictly increasing continuous CDF on its support this is ordinary inversion. With jumps, the generalised inverse works even for a level that the CDF skips.
+
+For sorted discrete values $x_1<\cdots<x_m$, put $c_0=0$ and $c_j=\sum_{i=1}^jp_X(x_i)$. Return the first $x_j$ for which $c_j\ge u$. The interval $(c_{j-1},c_j]$ has length $p_X(x_j)$. Zero masses give empty intervals and may be removed. The head-count model therefore gives $Q(0.2)=0$, $Q(0.5)=1$ and $Q(0.9)=2$. At the exact boundary $Q(0.25)=0$. This convention matters if the random generator can hit a boundary exactly.
+
+::: worked title="The median number of trials until success"
+Take $p=1/4$. Since $F_T(k)=1-(3/4)^k$, we have $F_T(2)=7/16<0.5$ and $F_T(3)=37/64>0.5$. Three trials are enough to achieve at least a half chance of success, while two fall short. Thus $Q(0.5)=3$.
+
+For $0<p<1$, solving $(1-p)^k\le1-u$ reverses the inequality when we divide by the negative logarithm $\log(1-p)$. Taking the least integer gives
+
+$$Q(u)=\left\lceil\frac{\log(1-u)}{\log(1-p)}\right\rceil.$$
+
+If $p=1$, return one directly. Lab 2 treats the possible generator value zero separately by clipping the trial count to at least one. The mathematical definition above uses only interior probability levels.
 :::
 
-In the continuous branch, exponential inverse sampling solves u=1−exp(−λx), giving x=−log(1−u)/λ. Use log1p(−u) to compute log(1−u) accurately for small u, and exclude u=1 because the result is infinite. Affine uniform sampling uses a+(b−a)u. These formulas assume the input uniform model; a finite-precision pseudorandom generator actually samples from a finite representable grid. It approximates the ideal continuous mechanism, with repeatability and numerical details separate from the exact distribution theorem.
+**Continuous route.** Solve $u=1-e^{-\lambda x}$ for the exponential quantile to get $x=-\log(1-u)/\lambda$. Use `log1p(-u)` to evaluate the logarithm accurately for small $u$. Exclude $u=1$, since the quantile would be infinite. For a uniform draw on $(a,b)$ the corresponding transformation is $a+(b-a)u$. A pseudorandom generator chooses from a finite grid. The calculations approximate the ideal continuous mechanism and can be reproduced with a suitable local seed.
 
-Given observations x₁,…,x_N, the empirical CDF is F_N(t)=(1/N)Σ_i 1{x_i≤t}. It is a discrete distribution assigning mass1/N per observation, with duplicate values collecting larger jumps. Counting sorted values using a right insertion index implements ≤; a left insertion index instead counts strictly smaller observations. An empirical CDF from continuous data is still stepwise, because a finite sample contains only finitely many observed values. Smoothing it produces another estimator, not the definition of the ECDF.
+Given observations $x_1,\ldots,x_N$, their **empirical CDF** is
 
-Compare empirical and theoretical CDFs at stated thresholds, rather than require finite samples to match exact masses. A seeded trace can illustrate sampling but not establish a universal discrepancy guarantee; Module24 adds relevant concentration and limit statements. Quantile interpolation in data software may differ from the distribution's generalised inverse, especially with small samples and ties. Report the convention when a median, percentile or tail threshold feeds an algorithm or benchmark. The distribution definition and a numerical summary must agree on inclusions.
+$$F_N(t)=\frac1N\sum_{i=1}^N\mathbf1\{x_i\le t\}.$$
+
+The indicator contributes one when the condition is true and zero otherwise. Each observation contributes mass $1/N$, so ties make a larger jump. For the sorted list $1,1,3,4$, a right insertion index at one counts two observations, giving $F_N(1)=2/4$. A left insertion index would count zero because it excludes both ties. An empirical CDF remains a step function even for a sample drawn from a continuous distribution.
+
+The same list illustrates a subtle choice of median. Its generalised empirical quantile at one half is 1, the first value whose cumulative fraction reaches one half. A convention that averages the two central observations instead gives $(1+3)/2=2$. Both values have at least half the observations on each side when equality counts on both sides. A percentile used in a benchmark should state exactly how it handles ties and interpolation.
 
 ::: widget name=distributions
 :::
 
-The explorer compares a binomial PMF with its step CDF, and, in the continuous branch, a uniform PDF with its CDF. It reports P(X=t), P(X≤t) and the appropriate mass or density separately. Switching modes changes the meaning of the plotted height. A PDF value of2 for uniform(0,.5) is compatible with total mass1 and zero point probability.
+The explorer compares a binomial PMF with its CDF. Move the threshold across an integer and predict the jump. On the continuous route, change to a uniform distribution on $(0,0.5)$. Its density is $2$ in the interval, while every point has probability zero. Check the three readings for mass at the threshold, cumulative probability and density separately.
 
 ::: check
-Why use a generalised inverse for discrete CDFs? What does an ECDF count at a tied threshold? Does finite-precision inverse sampling exactly reproduce an ideal continuum?
+Why do discrete distributions need a generalised inverse? Which observations does the ECDF count at a tied threshold? Can finite-precision draws reproduce every point of an ideal continuum?
 :::
 ::: answer
-Step CDFs have jumps and flat intervals rather than an ordinary inverse. The ECDF uses ≤ and includes all tied observations. A finite generator approximates the ideal continuum using a finite grid; its numerical mechanism should be labelled.
+Steps have jumps and flat stretches, so they lack ordinary inverses. The ECDF includes all observations tied at the threshold. A finite grid can only approximate a continuum.
 :::
 
-## Transformations sum preimages or use an absolute Jacobian {#s5}
+## Transforming a variable by following its preimages {#s5}
 
-For Y=g(X), the event identity P(Y∈S)=P(X∈g⁻¹(S)) is the starting point. For discrete X, p_Y(y)=Σ_{x:g(x)=y}p_X(x). An injective transformation simply relabels masses, while a many-to-one transformation adds every preimage. Output support is the image of the original positive-mass support, not every number at which a formula can be evaluated. A transformed variable can have fewer possible values and remains dependent on the original variable.
+Suppose $Y=g(X)$. To find a probability for the output, trace the event backwards to the input. For a measurable function and a Borel set $S$, we have $P(Y\in S)=P(X\in g^{-1}(S))$. Here the preimage is the **set** of all inputs that produce outputs in $S$. A function need not have an inverse function to have such sets. For discrete $X$, group together all inputs producing the same value $y$. Their individual events are disjoint, so we can simply add their probabilities.
 
 $$p_Y(y)=\sum_{x:g(x)=y}p_X(x).$$
 
-::: worked title="Squaring discrete values combines both signs"
-Let X take −2,−1,1,2, each with mass1/4. For Y=X², both ±1 map to1 and both ±2 map to4, giving p_Y(1)=p_Y(4)=1/2. Keeping just the positive preimages yields total mass1/2 and is wrong. The CDF is0 below1,1/2 on[1,4), and1 from4 onward. This discrete transformation is the CS alternative to the continuous Jacobian calculation.
+::: worked title="Squaring combines the two signs"
+Let $X$ take the values $-2,-1,1,2$ with probability $1/4$ each, and put $Y=X^2$. The values $-1$ and $1$ both contribute to $Y=1$. Similarly both signs of two contribute to $Y=4$. Thus $p_Y(1)=p_Y(4)=1/2$. Keeping only positive inputs would account for half the mass. The new CDF is zero below 1, one half on $[1,4)$ and one from 4 onwards.
+
+To check dependence, knowing $X=2$ makes $Y=4$ certain even though its marginal probability is one half. A deterministic transformation of a real variable is independent of that variable only if the output is almost surely constant. To see why in this discrete example, any event determined by the output is also determined by the input. If the two were independent, such an event with probability $q$ would be independent of itself, forcing $q=q^2$.
 :::
 
-**Continuous AI branch:** if g is a differentiable strictly monotone transformation with differentiable inverse on the relevant interval, then f_Y(y)=f_X(g⁻¹(y)) |(g⁻¹)′(y)| on the transformed support. Derive it from the CDF: for increasing g, F_Y(y)=F_X(g⁻¹(y)), so chain differentiation gives the inverse derivative. For decreasing g, the event becomes X≥g⁻¹(y); with no point mass, the complementary CDF gives the negative derivative. The absolute value unifies both cases and ensures nonnegative density.
+**Continuous route.** Suppose $X$ has a continuous density on an interval and $g$ is continuously differentiable there, strictly monotone and has nonzero derivative in the interior. Write $h=g^{-1}$. If $g$ increases, then $F_Y(y)=F_X(h(y))$ in the interior of the image. The chain rule gives $f_Y(y)=f_X(h(y))h'(y)$. If $g$ decreases, the event becomes $X\ge h(y)$. There is no point mass at the boundary, so $F_Y(y)=1-F_X(h(y))$ and differentiation introduces a minus sign. The two cases combine in the absolute inverse derivative, or **Jacobian**, below.
 
 $$f_Y(y)=f_X\!\left(g^{-1}(y)\right)\left|\frac{d}{dy}g^{-1}(y)\right|.$$
 
-For Y=cX+d with c≠0, f_Y(y)=f_X((y−d)/c)/|c|. The reciprocal factor balances the expansion or compression of interval lengths. X uniform(0,1) and Y=2X therefore has density1/2 on(0,2). Omitting1/2 yields total mass2. If c=0, Y is a point mass at d and this density formula does not apply; dividing by zero cannot represent a degenerate distribution. A Jacobian is about coordinate volume, not a change in total probability.
+For $Y=cX+d$ with $c\ne0$, the formula reads $f_Y(y)=f_X((y-d)/c)/\lvert c\rvert$. For instance, if $X$ is uniform on $(0,1)$ and $Y=2X$, the original interval doubles in length, so the density halves. Its new value $1/2$ on $(0,2)$ gives total probability one. Omitting the Jacobian would give a total of two. If $c=0$, the output is constant at $d$ and is represented by a point mass.
 
-When g is not one-to-one, split its monotone branches and sum their inverse contributions, taking care with support and exceptional critical points. For X uniform(−1,1), Y=X² has F_Y(y)=P(−√y≤X≤√y)=√y for0≤y≤1. Differentiating on0<y<1 gives f_Y(y)=1/(2√y). The two branches ±√y each contribute1/(4√y); omitting one loses half the mass. The singular density near0 is integrable: ∫_0^1 1/(2√y)dy=1, and P(Y=0)=0.
+If a function has several monotone branches, add the contributions of all relevant branches. For $X$ uniform on $(-1,1)$ and $Y=X^2$, start with the CDF. For $0\le y\le1$,
 
-This CDF-first derivation is often safer than memorising a single inverse formula. Outside the transformed support, probability and density are zero; at exceptional points one may need a separate atom or special treatment. A transformation that collapses a positive-probability interval to one value produces an atom, so not every transformation of an absolutely continuous variable stays absolutely continuous. For example max(X,0) for uniform(−1,1) has an atom of1/2 at0 and density1/2 on(0,1).
+$$F_Y(y)=P(-\sqrt y\le X\le\sqrt y)=\frac{2\sqrt y}{2}=\sqrt y.$$
 
-Check units as well as normalisation. If X measures seconds and Y=1000X milliseconds, the numeric density height shrinks by1000 because its units become inverse milliseconds; interval probabilities remain identical after unit conversion. Density values used as continuous likelihoods therefore depend on the observation unit. Likelihood ratios for two models transformed consistently share and cancel that coordinate factor, while comparing raw heights across inconsistent units is meaningless. Later estimation separates these density-based likelihoods from actual point probabilities.
+Differentiation gives $f_Y(y)=1/(2\sqrt y)$ for $0<y<1$. Each inverse branch $\pm\sqrt y$ gives $1/(4\sqrt y)$ because the input density is one half. The singularity at zero is integrable, since $\int_0^1(2\sqrt y)^{-1}\,dy=1$. Also $P(Y=0)=P(X=0)=0$.
+
+A transformation that collapses an interval can produce a different sort of behaviour. With the same uniform input, take $Y=\max(X,0)$. All inputs at or below zero become exactly zero. The output has an atom of mass $1/2$ there and a density of $1/2$ on $(0,1)$. The CDF is zero below zero, $(1+y)/2$ on $[0,1]$, then one. Tracing the event $Y\le y$ back to $X$ finds the atom automatically, whereas applying an inverse derivative to only the rising branch loses it.
+
+If $X$ measures seconds and $Y=1000X$ measures milliseconds, the numerical density height in milliseconds is divided by 1,000. A corresponding interval becomes 1,000 times wider, leaving its probability unchanged. Comparing density heights in different units can therefore be misleading. A likelihood ratio comparing two models for the same observation is invariant under this unit conversion because both densities pick up the same factor.
 
 ::: figure #fig-22-3
-An affine stretch needs a reciprocal density factor. A squared variable needs both inverse branches; a high integrable density near zero is not a point mass.
+Stretching the interval lowers the density. Squaring gives two inverse branches, both contributing near zero. High density there can coexist with zero point mass.
 :::
 
 ::: check
-What combines a discrete many-to-one transform? Why is the continuous inverse derivative absolute? Does a continuous input always produce a continuous output distribution?
+What combines in a discrete many-to-one transformation? Why is the inverse derivative taken in absolute value? Is every transformation of a continuous variable still continuously distributed?
 :::
 ::: answer
-Sum every original mass mapping to the same output. Decreasing transforms reverse derivative signs but densities must stay nonnegative. Collapsing an interval of positive probability produces an atom, so the output can be mixed.
+Add the masses of all inputs producing the same output. A decreasing transformation reverses the sign in the CDF calculation, which the absolute value handles. Collapsing an interval with positive probability creates an atom.
 :::
 
-## Model choice support conventions and implementation contracts {#s6}
+## Choosing and checking a distribution {#s6}
 
-Choose a family from a plausible data-generating story and check its support. A Bernoulli represents one binary event, a categorical variable one label, a binomial count fixed independent trials, a geometric count first success under stable repeated trials, and a Poisson count a specified rate mechanism. Continuous waiting times can use an exponential model under its memorylessness assumption; Gaussian or Laplace errors need an appropriate location, scale and tail story. Matching a plotted curve or knowing that a quantity is “random” does not supply these assumptions.
+Consider a program that sends a job to a server and tries again after a failure. Recording whether the first attempt succeeds suggests a Bernoulli model. Counting successes in ten independent attempts at a common rate suggests a binomial law. Counting attempts up to the first success suggests a geometric law if the mechanism stays independent with the same rate. Counting arrivals in a fixed time window could suggest a Poisson model, but only after checking the arrival assumptions. These four recording rules can be applied to the same service while answering different questions.
 
-Support errors are often easier to detect than fitting errors. A trials-to-success variable cannot be0 under the stated convention; a failures-to-success variable can. An exact Poisson count is nonnegative and integer-valued, whereas a Gaussian permits negative and noninteger values. A Gaussian can sometimes be a useful count approximation in an appropriate regime, but then approximation error and boundary handling need separate justification. A uniform interval requires its endpoints in increasing order; an exponential rate and Gaussian standard deviation must be positive.
+Check possible values before adjusting parameters. A trial count cannot be zero under our first-success convention, while a failure count can. An exact Poisson count never takes a negative or noninteger value. A Gaussian approximation to a count can put probability in impossible regions. Before using one, decide how much error you can tolerate and check the boundary probabilities. On the continuous route, confirm that a uniform interval has positive length, a waiting rate is positive and a nondegenerate Gaussian has a positive standard deviation.
 
-::: worked title="The normalising factor can depend on an unknown parameter"
-For Uniform(0,θ), θ>0, density at an observed x is (1/θ)1{0<x<θ}, ignoring irrelevant point-version choices at endpoints. Both support and height depend on θ. Dropping1/θ does not preserve the distribution or its likelihood as θ varies, and assigning positive density to x>θ contradicts the model. This example previews why a factor constant in x may still matter when a later calculation changes the parameter rather than the observation.
+::: worked title="A normalising factor can depend on the unknown parameter"
+Imagine choosing one integer uniformly from $1,\ldots,m$ and observing 3. A candidate $m=2$ cannot produce the observation. For $m=4$ the probability of seeing 3 is $1/4$, and for $m=8$ it is $1/8$. A rule that kept only the test $m\ge3$ would treat the last two possibilities identically. The factor $1/m$ is essential when we compare parameters.
+
+**Continuous analogue.** For a uniform law on $(0,\theta)$ with $\theta>0$, take the density version $f_\theta(x)=\theta^{-1}\mathbf1\{0<x<\theta\}$. At the observation $x=3$, the same comparison between $\theta=4$ and $\theta=8$ gives density values $1/4$ and $1/8$. This time the numbers describe densities. The probability of one exact point is zero under both laws. At a moving endpoint, specify the density version before discussing maximisation over the parameter.
 :::
 
-A probability implementation should state parameter units and names: rate versus scale, variance versus standard deviation, and geometric trials versus failures. Validate nonnegative categorical weights and a positive total before normalising; reject empty tables and invalid parameters. Verify finite distribution sums exactly when possible, and report tails for infinite prefixes. A small numerical normalisation error is different from a large missing branch, negative mass or wrong support. Explain the intended mathematical quantity before applying a numerical repair.
+A numerical implementation should name units and conventions. Does a parameter mean a rate or a scale? Does a normal routine accept variance or standard deviation? Do geometric counts include the final attempt? For a categorical model reject negative weights, an empty list and a zero total before normalising. For a finite table check the sum, using exact fractions when practical. For an infinite table also account for the tail. A missing inverse branch can halve the total, a problem that rounding the entries cannot repair.
 
-When probability is reported through a numerical CDF difference, cancellation can reduce accuracy for extremely short intervals or far tails. A dedicated survival-function calculation can represent a tail more accurately than subtracting a rounded near-one CDF from one. This arithmetic issue changes how a formula is evaluated, while the event identity remains the same. Record the threshold, inclusion convention and numerical method so a reported zero tail is not mistaken for a mathematically impossible event.
+Numerical cancellation can hide a positive tail. Suppose $T$ is geometric with $p=1/2$. Then $P(T>60)=2^{-60}$, about $8.7\times10^{-19}$. Rounding $1-2^{-60}$ to ordinary double precision gives 1. Subtracting this rounded CDF from 1 would report zero, even though the tail is representable directly. A dedicated survival function or an exact formula for the tail can avoid this loss. The same issue occurs in continuous models when subtracting two nearly equal CDF values.
 
-Labs use standard-library exact fractions for finite masses and local seeds for samples. Their outputs clearly label CS and continuous AI sections. CS learners inspect the discrete portions only and replace continuous practice with their preimage/CDF alternatives; AI learners use Module17 to derive and verify the displayed integrals. The simulations compare empirical CDFs at a few thresholds and make no unproved all-threshold accuracy promise. Generated Gaussian and exponential samples are numerical draws, not an exact continuum representation.
+The labs use exact fractions for finite masses and local random generators for samples. On the CS route follow the discrete calculations and use the preimage examples in place of the continuous integrals. On the AI route verify those integrals using Module 17. Compare the empirical CDF with the theoretical curve at each printed threshold. One run at a few thresholds cannot establish an error guarantee simultaneously over all thresholds. Module 24 will distinguish sampling error from the ideal probability calculation.
 
 ::: figure #fig-22-4
-Model selection follows mechanism, support and parameter convention. A familiar family name does not replace an independence or constant-rate assumption.
+A recording rule determines what can be observed. Mechanism, possible values and units then narrow the choice of a distribution.
 :::
 
-For learning objectives, discrete observation likelihoods use PMF values, while absolutely continuous observation likelihoods use PDF values under a chosen coordinate reference. A continuous density at a specific x is not the event probability P(X=x). Products over records also need their sampling factorisation assumptions. Module25 derives estimators and losses from these distinctions. Before then, your complete result is a derived distribution, a correctly included event probability, and a transformation whose total mass and support survive scrutiny.
+A final distinction matters when we later fit a model. For a discrete observation, the likelihood uses the appropriate PMF value. With continuous observations, it can use density values relative to the same choice of units and reference measure. Products of individual likelihoods require the corresponding joint factorisation, often supplied by independent sampling. Module 25 uses these facts to derive estimators and loss functions.
 
 ::: check
-Does a count automatically imply Poisson? Which parameters must be positive in exponential and nondegenerate Gaussian models? Can a factor constant in x be ignored when θ varies?
+Does a count automatically follow a Poisson law? Which parameters must be positive in the continuous models above? May we discard a factor constant in $x$ when the parameter changes?
 :::
 ::: answer
-No, a count still needs a generating assumption. Exponential rate and Gaussian standard deviation must be positive. The uniform1/θ factor is constant in x but changes with θ, so it matters for parameter-dependent likelihoods.
+Counts need a generating mechanism. Uniform width, exponential rate, Laplace scale and nondegenerate Gaussian standard deviation must be positive. A factor such as $1/\theta$ changes as we vary $\theta$, so it still matters when comparing parameter values.
 :::
 
 ## Common misconceptions {#misconceptions}
@@ -195,215 +271,245 @@ No, a count still needs a generating assumption. Exponential rate and Gaussian s
 | Possible numerical values are automatically uniform. | Combine the masses of their preimages. |
 | A PDF value is a point probability. | Integrate densities; continuous points have zero mass. |
 | Every distribution has an ordinary PDF. | Discrete and mixed distributions retain atoms. |
-| A CDF excludes its endpoint. | F(t)=P(X≤t) includes every atom at t. |
+| A CDF excludes its threshold. | $F_X(t)=P(X\le t)$ includes the full mass at $t$. |
 | Geometric support always starts at zero. | Specify failures versus trials. |
 | One inverse branch is enough for squaring. | Both signs can contribute. |
 | Familiar shape proves a distributional mechanism. | State support, independence, rates and parameter conventions. |
 
 ## Three reproducible labs {#labs}
 
-### Lab 1 · Discrete PMFs CDFs and infinite tails {#lab1}
+### Lab 1 · Discrete masses, distribution functions and infinite tails {#lab1}
 
 {{LAB:lab1}}
 
-Predict the exact binomial tail, geometric omitted mass and Poisson prefix behaviour. Explain why finite binomial normalisation and an infinite Poisson prefix need different checks.
+Predict the binomial tail and the remaining geometric mass after ten trials. For the Poisson table, compare both the omitted tail and the change when the cutoff increases. Why can the last printed remainder lose significant digits?
 
 ### Lab 2 · Samples and empirical CDFs {#lab2}
 
 {{LAB:lab2}}
 
-CS learners inspect the geometric section and its quantile; AI learners also derive exponential and Gaussian CDF references with Module17. Explain the ≤ convention, local seed and finite-trace limitation. Derive a discrete inverse sampler rather than spend CS study time on continuous formulas.
+Use `bisect_right` to include ties. On the CS route derive the geometric quantile and verify the four theoretical probabilities. On the AI route also derive the two continuous CDFs using Module 17. Repeat with a different seed and identify which quantities change.
 
 ### Lab 3 · Transformation and support faults {#lab3}
 
 {{LAB:lab3}}
 
-The discrete branch sums square-map preimages and checks waiting/count supports. The continuous branch, requiring Module17, repairs the missing affine factor and omitted inverse branch, then distinguishes density2 from probability. Every output is captured from the displayed downloadable code.
+The discrete part sums over all preimages of the square map and checks the waiting-time convention. The continuous part uses Module 17 to restore the missing scale factor and the missing inverse branch. Explain why a density of $2$ can coexist with a point mass of zero.
 
 ## Fourteen exercises with full solutions {#exercises}
 
-Exercises 1–12 are required; branch alternatives occupy the same time. Optional Exercises 13–14 add35 minutes beyond the ten-hour core schedule.
+Complete Exercises 1–12, choosing the version for your route. Optional Exercises 13–14 add 35 minutes to the ten-hour core schedule.
 
 ::: exercise #e1 level=1 kind=calculation minutes=6
-For fair two-coin head count, give p(1), F(1), F(1−) and P(0<X≤1).
+For the head count $X$ from two independent fair flips, find $p_X(1)$, $F_X(1)$, $F_X(1^-)$ and $P(0<X\le1)$.
 :::
 ::: solution
-p(1)=1/2, F(1)=3/4, F(1−)=1/4 and interval mass F(1)−F(0)=1/2. The endpoint atom explains the different CDF limits.
+HT and TH give $p_X(1)=1/2$. Adding the mass of TT gives $F_X(1)=3/4$. Only TT lies below one, so $F_X(1^-)=1/4$. The interval has probability $F_X(1)-F_X(0)=1/2$.
 :::
 
 ::: exercise #e2 level=1 kind=calculation minutes=6
-For binomial n=5,p=.4, give P(X≥3) and its CDF complement.
+For $X\sim\operatorname{Bin}(5,0.4)$, compute $P(X\ge3)$ and write it as a CDF complement.
 :::
 ::: solution
-The tail is992/3125=.31744, equivalently1−F(2). Using1−F(3) would omit the mass at3. The formula assumes independent equal-rate trials.
+The masses at 3, 4 and 5 have numerators $720,240,32$ over the common denominator $3125$. Thus $P(X\ge3)=992/3125=0.31744=1-F_X(2)$. Subtracting $F_X(3)$ would also remove the mass at 3.
 :::
 
 ::: exercise #e3 level=1 kind=calculation minutes=6
-For geometric trial count p=1/4, give P(T=1), P(T>3) and P(T≤3). What changes for failures G?
+For geometric trial count $T$ with $p=1/4$, find $P(T=1)$, $P(T>3)$ and $P(T\le3)$. How do the thresholds change for the failure count $G$?
 :::
 ::: solution
-Values are1/4,27/64 and37/64. Failures G=T−1 start at0, so P(G=0)=1/4 and thresholds shift by one. The convention must accompany every probability.
+A success on the first trial has probability $1/4$. Three failures have probability $(3/4)^3=27/64$, so $P(T\le3)=37/64$. Since $G=T-1$, the same three events become $G=0$, $G>2$ and $G\le2$.
 :::
 
 ::: exercise #e4 level=1 kind=calculation minutes=6
-CS: transform equally likely values−2,−1,1,2 by squaring. AI alternative: X uniform(0,.5); give density and probability at .25.
+**CS.** Square the four equally likely inputs $-2,-1,1,2$. Find the resulting PMF.
+
+**AI.** For $X$ uniform on $(0,0.5)$, find the density and point probability at $0.25$.
 :::
 ::: solution
-CS: Y has values1,4 each mass1/2 because both signs contribute. AI: density2 on the interval but P(X=.25)=0. Both answers separate representation from probability at an output.
+**CS.** Both signs of one give output 1, both signs of two give 4. Thus $p_Y(1)=p_Y(4)=2/4=1/2$.
+
+**AI.** The interval has width $0.5$, so the constant height is $1/0.5=2$. A single point has zero length, hence $P(X=0.25)=0$.
 :::
 
 ::: exercise #e5 level=2 kind=proof minutes=14
-Prove the CDF jump equals the point mass and derive P(a<X≤b).
+Prove that a CDF jump equals a point mass. Then derive the probability of $a<X\le b$ when $a<b$.
 :::
 ::: solution
-Increasing events approaching{X<t} give F(t−)=P(X<t). Disjoint{X≤t}={X<t}∪{X=t} gives the jump. Disjoint{X≤b}={X≤a}∪{a<X≤b} gives the interval difference. These hold for mixed models too.
+The events $\{X\le t-1/n\}$ increase to $\{X<t\}$, so $F_X(t^-)=P(X<t)$. The extra part of $\{X\le t\}$ is exactly $\{X=t\}$, of probability $F_X(t)-F_X(t^-)$. Similarly, removing $\{X\le a\}$ from $\{X\le b\}$ leaves $\{a<X\le b\}$ with probability $F_X(b)-F_X(a)$.
 :::
 
 ::: exercise #e6 level=2 kind=proof minutes=14
-Derive binomial masses from trial patterns and justify their normalisation.
+Derive the binomial mass formula by counting trial patterns and prove normalisation.
 :::
 ::: solution
-Independence and common p give each pattern with k successes mass p^k(1−p)^{n−k}. There are comb(n,k) disjoint patterns. Summing all count events covers every trial pattern, total1, equivalently the binomial theorem. Handle degenerate endpoints directly.
+For $0<p<1$, each pattern with $k$ successes has probability $p^k(1-p)^{n-k}$ by independence. Choose the successful positions in $\binom nk$ ways. The groups indexed by $k=0,\ldots,n$ partition the patterns, and the sum of their masses is $(p+1-p)^n=1$. At either endpoint all mass lies on one count.
 :::
 
 ::: exercise #e7 level=2 kind=proof minutes=14
-CS: prove the discrete transformation preimage formula and its normalisation. AI alternative: derive the density factor for an increasing invertible transform.
+**CS.** Prove the discrete preimage formula and its normalisation.
+
+**AI.** Suppose $X$ has a continuous density on an interval and $g$ has a continuous, strictly positive derivative there. Derive the density for $Y=g(X)$.
 :::
 ::: solution
-CS: disjoint events{X=x} mapping to y sum to P(Y=y); grouping every input once preserves total1. AI: F_Y(y)=F_X(g⁻¹(y)), then chain differentiation gives f_X(g⁻¹(y))(g⁻¹)′(y). A decreasing transform requires the opposite sign, giving the absolute derivative.
+**CS.** The events $\{X=x\}$ for $g(x)=y$ are disjoint and cover the possible inputs producing $Y=y$. Thus $p_Y(y)=\sum_{x:g(x)=y}p_X(x)$. Summing over outputs counts each input mass once, giving one.
+
+**AI.** With $h=g^{-1}$, we have $F_Y(y)=F_X(h(y))$ on the image. Differentiating gives $f_Y(y)=f_X(h(y))h'(y)$ in its interior. The derivative is positive because $h'(y)=1/g'(h(y))$.
 :::
 
 ::: exercise #e8 level=2 kind=application minutes=10
-For the head-count distribution, compute Q(.2), Q(.25), Q(.5), Q(.9) under the generalised inverse and give sampling intervals.
+For the head-count distribution compute $Q(0.2)$, $Q(0.25)$, $Q(0.5)$ and $Q(0.9)$ and give the inverse sampling intervals.
 :::
 ::: solution
-Values0,0,1,2 respectively. Uniform inputs in(0,.25] return0, (.25,.75] return1, (.75,1) return2. Their lengths match the PMF; mathematical quantiles here use0<u<1.
+The cumulative levels are $1/4,3/4,1$. Uniform inputs in $(0,1/4]$ give 0, those in $(1/4,3/4]$ give 1, and those in $(3/4,1)$ give 2. The four quantiles are $0,0,1,2$. At a boundary we take the first value that reaches the level.
 :::
 
 ::: exercise #e9 level=2 kind=application minutes=10
-CS: for observations1,1,3,4, compute ECDF at1 and2. AI alternative: if X uniform(0,1), derive Y=2X's support, density and CDF.
+**CS.** Compute the empirical CDF of $1,1,3,4$ at 1 and 2.
+
+**AI.** For $X$ uniform on $(0,1)$, find the support, density and CDF of $Y=2X$.
 :::
 ::: solution
-CS: both ECDF values are2/4=.5; the tie at1 is included. AI: support(0,2), density1/2 there; CDF0 for y≤0, y/2 for0<y<2,1 for y≥2. Integrating gives1, while a density1 would give2.
+**CS.** Both thresholds include both ones and neither higher value. Thus $F_N(1)=F_N(2)=2/4$.
+
+**AI.** The closed support is $[0,2]$. For $0<y<2$, $P(2X\le y)=P(X\le y/2)=y/2$. The CDF is zero up to 0 and one from 2 onwards. Its interior derivative is $1/2$, giving an integral of one across the interval.
 :::
 
 ::: exercise #e10 level=2 kind=application minutes=10
-Choose and justify a model for success count in ten independent fixed-p attempts, and for trials to first success with the same mechanism. State supports.
+Consider independent attempts with fixed $0<p<1$. Compare the number of successes in ten attempts with the number of attempts to the first success. Give both distributions and their supports.
 :::
 ::: solution
-The fixed count is Binomial(10,p) on0,…,10. First-success trials are Geometric(p) on1,2,… for0<p≤1. A changing success rate or dependent attempts breaks these assumptions; the observation being a count does not choose the model by itself.
+In ten attempts, the count is $\operatorname{Bin}(10,p)$ on $\{0,\ldots,10\}$. When attempts continue until success, trial $k$ is first with probability $(1-p)^{k-1}p$, a geometric law on $\{1,2,\ldots\}$. The first experiment fixes the length, the second fixes the stopping event.
 :::
 
 ::: exercise #e11 level=2 kind=diagnosis minutes=10
-An implementation renormalises a Poisson prefix and treats a trials-to-success zero as valid. Repair both.
+An implementation normalises a finite Poisson table with positive rate and permits zero as a first-success trial number. Repair both choices.
 :::
 ::: solution
-The prefix omits tail probability; renormalising gives the conditional truncated distribution, not the original Poisson. Trials support starts at1, while failures can start at0. State the target, missing mass and waiting convention.
+A table ending at $K$ omits $1-F_X(K)$. Report the remainder separately or explicitly label the renormalised law as conditional on $X\le K$. Start trial numbers at one. Use zero only for the count of failures before a first-trial success.
 :::
 
 ::: exercise #e12 level=2 kind=diagnosis minutes=10
-CS: a square transform retains only positive preimages. AI alternative: Uniform(−1,1) squared uses only the positive inverse branch. Diagnose normalisation.
+**CS.** Revisit Exercise 4 keeping only positive preimages. How much mass is missing?
+
+**AI.** Square a uniform draw on $(-1,1)$ using only the positive inverse branch. Check the total and correct the density.
 :::
 ::: solution
-CS: the stated fault keeps only+1,+2, so total is1/2; add the negative preimages to obtain masses1/2 at1 and4. AI: each branch contributes1/(4√y) on(0,1); both give1/(2√y), integral1. Omitting a branch integrates to1/2. There is no atom at0.
+**CS.** Keeping only 1 and 2 retains $1/4+1/4=1/2$. Restoring both negative inputs gives mass $1/2$ at each output.
+
+**AI.** The positive branch contributes $(1/2)/(2\sqrt y)=1/(4\sqrt y)$ on $0<y<1$, integrating to $1/2$. The negative branch adds the same amount, giving $f_Y(y)=1/(2\sqrt y)$ and total mass one.
 :::
 
 ::: exercise #e13 level=3 kind=extension minutes=15
-CS: derive geometric memorylessness from its tail. AI alternative: derive exponential memorylessness and identify the conditioning requirement.
+**CS.** Derive geometric memorylessness for trial counts.
+
+**AI.** Derive exponential memorylessness. In each case state the condition on the denominator.
 :::
 ::: solution
-CS: P(T>m+n|T>m)=(1−p)^{m+n}/(1−p)^m=(1−p)^n for positive denominator. AI: exp(−λ(s+t))/exp(−λs)=exp(−λt) for s,t≥0,λ>0. These are specific model identities, not universal waiting-time properties.
+**CS.** For integers $m,n\ge0$ with $P(T>m)>0$, the conditional probability $P(T>m+n\mid T>m)$ equals $(1-p)^{m+n}/(1-p)^m=(1-p)^n$ when $0<p<1$. For certain success, only conditioning at time zero is available.
+
+**AI.** For $s,t\ge0$ and $\lambda>0$, the tail $e^{-\lambda s}$ is positive. The ratio $e^{-\lambda(s+t)}/e^{-\lambda s}=e^{-\lambda t}$ is the original survival probability at $t$.
 :::
 
 ::: exercise #e14 level=3 kind=extension minutes=20
-CS: X has masses−1:1/4,0:1/4,1:1/2. Derive Y=max(X,0). AI alternative: derive the mixed law for max(X,0) with X uniform(−1,1).
+Find the distribution of $Y=\max(X,0)$.
+
+**CS.** Take $X=-1,0,1$ with probabilities $1/4,1/4,1/2$.
+
+**AI.** Take $X$ uniform on $(-1,1)$.
 :::
 ::: solution
-CS: Y=0 collects two masses, total1/2; Y=1 has1/2. AI: negative half interval maps to an atom1/2 at0; positive interval retains density1/2 on(0,1). CDF0 below0,1/2 at0, then(1+y)/2 inside,1 above. The continuous density alone integrates to1/2, so retaining the atom is essential.
+**CS.** The two nonpositive inputs give $P(Y=0)=1/4+1/4=1/2$. The remaining mass is $P(Y=1)=1/2$.
+
+**AI.** The negative half maps to zero, so $P(Y=0)=1/2$. For $0<y<1$ we have $F_Y(y)=P(X\le y)=(1+y)/2$. The CDF is zero below zero and one from 1 onwards. The continuous part has density $1/2$ on the positive interval and accounts for only half the total mass.
 :::
 
 ## Ten-question self-check {#quiz}
 
 ```quiz
-? What is a random variable before the experiment is realised?
-- [x] A function from outcomes to values
-- [ ] Only a number already observed
-- [ ] Automatically a uniform numerical value
-> The map defines events through preimages; a realised value is an observation.
+? What is a random variable before the experiment runs?
+- [x] A measurable function from outcomes to values
+- [ ] A single observation already recorded
+- [ ] A uniform draw from the possible values
+> The function specifies how every outcome will be recorded. An observation is one realised output.
 
-? Which endpoint does a CDF include?
-- [ ] It always excludes t
-- [x] F(t)=P(X≤t)
-- [ ] It includes only continuous values
-> At an atom the distinction changes the probability; the CDF is right-continuous.
+? Which definition of the CDF also works at a point with positive mass?
+- [ ] $F_X(t)=P(X<t)$
+- [x] $F_X(t)=P(X\le t)$
+- [ ] $F_X(t)=P(X=t)$
+> Including the whole atom makes the CDF right-continuous. The strict inequality gives its left limit.
 
-? What defines a binomial generating story?
-- [ ] Every integer count
-- [ ] Any sample without replacement
-- [x] Fixed n independent equal-p Bernoulli trials
-> Support and count labels alone do not supply independence or equal rates.
+? Which experiment justifies the binomial count model?
+- [ ] Any experiment whose result is a nonnegative integer
+- [ ] Any sample drawn without replacement
+- [x] A fixed number of independent Bernoulli trials with common success probability
+> The pattern calculation uses independence, a common probability and a fixed trial count.
 
-? Where does geometric trials-to-success support start?
+? What is the smallest possible geometric trial count when $p>0$?
 - [x] One
-- [ ] Zero under every convention
-- [ ] A negative value
-> Failures-to-success starts at zero; it is a shifted convention.
+- [ ] Zero
+- [ ] Two
+> First-trial success means one attempt and zero previous failures.
 
-? How is a discrete many-to-one transformation computed?
-- [ ] Keep one preimage
-- [x] Sum masses from all preimages
-- [ ] Give every output equal mass
-> Grouping preserves total probability only when every original outcome mass is included.
+? How do we calculate the mass at a discrete output with several preimages?
+- [ ] Keep the smallest preimage only.
+- [x] Add the masses of all its preimages.
+- [ ] Average the masses of its preimages.
+> The contributing events are disjoint, so their probabilities add.
 
-? What describes a distribution even if it is mixed?
-- [ ] Always one ordinary PDF
-- [ ] Always a finite PMF
-- [x] Its CDF
-> The CDF retains both atom jumps and continuous growth; a partial density can omit mass.
+? Which object describes the entire law even when it contains both atoms and a continuous part?
+- [ ] An ordinary density alone
+- [ ] A finite PMF alone
+- [x] The CDF
+> The jumps record atoms while the continuous increase records the other part.
 
-? Which CDF complement gives binomial P(X≥3)?
-- [x] 1−F(2)
-- [ ] 1−F(3)
-- [ ] F(3) always
-> Integer support makes the strict-lower complement stop at2;1−F(3) excludes3.
+? For $X\sim\operatorname{Bin}(5,0.4)$, which expression gives $P(X\ge3)$?
+- [x] $1-F_X(2)$
+- [ ] $1-F_X(3)$
+- [ ] $F_X(3)$
+> The complementary counts end at 2. Using $1-F_X(3)$ would exclude 3.
 
-? What does the empirical CDF at a tied observation count?
-- [ ] Only observations strictly smaller
-- [x] All observations less than or equal to the threshold
-- [ ] A continuous smooth curve necessarily
-> Finite ECDFs have steps and combine duplicate observations into larger jumps.
+? What does the empirical CDF count at a threshold shared by several observations?
+- [ ] Only observations strictly below the threshold
+- [x] All observations at or below it
+- [ ] All smaller observations and one of the ties
+> The ECDF divides that count by the sample size. Ties combine into a larger jump.
 
-? What does a named distribution still require?
-- [ ] Only a visually similar histogram
-- [ ] No support or parameter convention
-- [x] A defensible mechanism, support and parameter assumptions
-> Exact models and approximations must state the assumptions connecting them to the experiment.
+? What should justify using a named distribution for data?
+- [ ] A similar-looking histogram alone
+- [ ] The name of the software routine
+- [x] A plausible mechanism, compatible support and explicit parameter assumptions
+> State how the experiment relates to the proposed exact model or approximation.
 ```
 
 <div class="free-response" data-free-response data-key="math-series:m22:q10">
-<label for="q10-response">10. CS: derive the square-transformed PMF for equally likely−2,−1,1,2 and its CDF, then specify inverse-sampling intervals. AI alternative: derive Uniform(−1,1) squared through its CDF and both inverse branches, checking support, normalisation and point mass at zero.</label>
-<textarea id="q10-response" aria-describedby="q10-review" rows="6" placeholder="State the route, preimages or absolute inverse derivatives, endpoint convention and total mass."></textarea>
-<label class="self-check" id="q10-review"><input type="checkbox"> I preserved all preimages, total probability and the correct mass or density interpretation.</label>
+<label for="q10-response">10. Square a random input. On the CS route choose equally among −2, −1, 1 and 2. Derive the resulting masses, CDF and inverse sampling intervals. On the AI route take a uniform input between −1 and 1. Derive the CDF and both inverse contributions. Check the mass at zero.</label>
+<textarea id="q10-response" aria-describedby="q10-review" rows="6" placeholder="Explain the preimages, endpoints and total probability."></textarea>
+<label class="self-check" id="q10-review"><input type="checkbox"> I accounted for all preimages and verified that the probabilities sum or integrate to one.</label>
 </div>
 
 ::: answer
-CS: values1,4 each mass1/2, CDF0 below1,1/2 on[1,4),1 at4 and above; uniforms in(0,.5] map to1 and(.5,1) to4. AI: F_Y(y)=√y on[0,1], with0 below and1 above. Each branch contributes1/(4√y), sum1/(2√y) on(0,1), integral1. P(Y=0)=0 despite the singular density; endpoints and support are retained.
+**CS.** Each output 1 or 4 has two preimages, so both masses are $1/2$. The CDF is zero below 1, one half on $[1,4)$ and one from 4 onwards. The intervals $(0,1/2]$ and $(1/2,1)$ return 1 and 4 respectively.
+
+**AI.** For $0\le y\le1$, $F_Y(y)=P(-\sqrt y\le X\le\sqrt y)=\sqrt y$, with zero below and one above. Each branch contributes $1/(4\sqrt y)$ inside the interval. Together they integrate to $\int_0^1(2\sqrt y)^{-1}\,dy=1$. The singleton preimage of zero has mass zero.
 :::
 
 ## Reading with a purpose {#reading}
 
-Use random-variable and distribution materials in [MIT 6.041SC](https://ocw.mit.edu/courses/6-041sc-probabilistic-systems-analysis-and-applied-probability-fall-2013/) and probability selections in the authors' [Mathematics for Machine Learning companion](https://mml-book.com/). The continuous branch uses Module17; CS readers select discrete PMFs, CDFs and transforms.
+Use the random-variable material in [MIT 6.041SC](https://ocw.mit.edu/courses/6-041sc-probabilistic-systems-analysis-and-applied-probability-fall-2013/) and the probability selections in the [Mathematics for Machine Learning companion](https://mml-book.com/). The continuous route uses Module 17. CS readers can focus on discrete masses, distribution functions and transformations.
 
 | When | Selection and question |
 |---|---|
-| Session1 · 15 minutes | Random variables and discrete families: which preimages and assumptions create each mass? |
-| Session4 · 15 minutes | CDFs and transformations: what support, endpoint and coordinate factor must survive? |
+| Session 1 · 15 minutes | Which preimages and assumptions determine each mass? |
+| Session 4 · 15 minutes | How do the endpoints and density factors change under transformation? |
 
-## Retrieval exit task and next step {#summary}
+## Exit task and next step {#summary}
 
-Distinguish outcome, map and realisation; derive one PMF; compute events with CDF endpoint conventions; specify a quantile sampler and a many-to-one transformation. AI learners additionally check density integrals and absolute inverse factors.
+Distinguish an outcome, a random variable and a realised observation. Derive one PMF, compute interval probabilities, specify a quantile sampler and check a many-to-one transformation. On the AI route also verify the density integrals.
 
-**Exit task:** derive the binomial tail992/3125, geometric trial quantile at .5 equal3, and a square-map distribution with both signs included. Explain which mathematical type each reported height represents.
+**Exit task**
+
+Recover the binomial tail $992/3125$, the geometric median $3$ and a square-map distribution that accounts for both signs. Explain what each height on your graphs measures.
 
 **Ready to move on:** you can choose and transform distributions with stated assumptions. Expectation and joint models next connect these probabilities to average costs, variation and dependence. See the [course overview](index.html).
 
@@ -411,10 +517,10 @@ Distinguish outcome, map and realisation; derive one PMF; compute events with CD
 
 | Term or notation | Meaning | 中文 |
 |---|---|---|
-| X / x / preimage | Outcome map / realisation / inputs giving an output event | 随机变量、实现、原像 |
+| $X$, $x$, preimage | Recording rule, observed value, inputs giving an event | 随机变量、观测值、原像 |
 | PMF / PDF / CDF | Point mass / continuous density / cumulative probability | 质量、密度、分布函数 |
 | Support / atom | Supported values / positive point mass | 支持、原子 |
-| Rate / scale / σ² | Inverse-time parameter / reciprocal rate / variance parameter | 率、尺度、方差参数 |
-| Q(u) / ECDF | Generalised quantile / empirical cumulative distribution | 广义分位数、经验分布函数 |
+| Rate, scale, $\sigma^2$ | Inverse-time parameter, reciprocal rate, variance | 发生率、尺度、方差 |
+| $Q(u)$, ECDF | Generalised quantile, empirical CDF | 广义分位数、经验分布函数 |
 | Jacobian / branch | Coordinate volume factor / separate inverse piece | Jacobian、逆分支 |
 | Mixed distribution | Point masses and a continuous component | 混合分布 |

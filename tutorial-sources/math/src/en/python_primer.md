@@ -18,7 +18,7 @@ python3 orientation.py
 
 Download the script below into a known folder and open your terminal there. `Get-Location` in PowerShell or `pwd` on macOS/Linux shows the current folder. If the script cannot be opened, check its name and location before changing the code. On Windows, make sure the editor has not saved it as `orientation.py.txt`.
 
-If Python is absent, use the official [Python downloads and installation information](https://www.python.org/downloads/) for your operating system. The minimum stated here matches the tested labs; it is not a request to replace a working interpreter. This first release uses only the standard library, so there is no `pip install` step for learners.
+If Python is absent, use the official [Python downloads and installation information](https://www.python.org/downloads/) for your operating system. The minimum stated here matches the tested labs; it is not a request to replace a working interpreter. This orientation and Modules 01–08 use only the standard library. Before the numerical labs in Module 09, follow the [NumPy setup guide](numpy_primer_EN.html#setup).
 
 ## Read assignment expressions and comparisons {#notation}
 

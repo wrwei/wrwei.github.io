@@ -5,6 +5,7 @@ silently repairing duplicates. Critical-path proofs use exact real durations;
 the reference fixture uses integers so its calculations are exact in Python.
 """
 from collections import deque
+from itertools import permutations, product
 import math
 import re
 
@@ -113,6 +114,7 @@ TASKS = [
 result = plan(TASKS)
 positions = {v:i for i,v in enumerate(result['order'])}
 assert all(positions[u]<positions[t['id']] for t in TASKS for u in t['requires'])
+assert result['finish'] == dict(A=2, B=5, C=6, D=8, E=9, F=11, G=5, H=14)
 assert result['makespan'] == 14 and result['critical_path'] == ['A','C','D','E','F','H']
 print('order:', result['order'])
 print('finish:', result['finish'])
@@ -132,6 +134,9 @@ invalid = [
     [{'id':'A','duration':float('nan'),'requires':[]}],
     [{'id':'A','duration':True,'requires':[]}],
     [{'id':'A','duration':1,'requires':[]},{'id':'B','duration':1,'requires':['A','A']}],
+    [{'id':'1bad','duration':1,'requires':[]}],
+    [{'id':'A','duration':10**400,'requires':[]}],
+    [{'id':'A','duration':1e308,'requires':[]},{'id':'B','duration':1e308,'requires':['A']}],
 ]
 for case in invalid:
     try:
@@ -139,4 +144,41 @@ for case in invalid:
         raise AssertionError('invalid input accepted')
     except ValueError:
         pass
-print('six contract fault cases rejected; edge/order and closed-cycle witnesses checked')
+print('nine invalid inputs or arithmetic overflows rejected')
+
+# Compare with a different algorithm on every labelled three-vertex graph.
+# Each of the nine possible directed edges (including loops) is present or absent.
+vertices = 'ABC'
+possible = list(product(vertices, repeat=2))
+acyclic = 0
+for mask in range(1 << len(possible)):
+    edges = {edge for i,edge in enumerate(possible) if mask & (1 << i)}
+    valid = [p for p in permutations(vertices) if all(p.index(u) < p.index(v) for u,v in edges)]
+    graph = [{'id':v,'duration':1,'requires':[u for u in vertices if (u,v) in edges]} for v in vertices]
+    try:
+        answer = plan(graph)
+    except CycleError as error:
+        walk = error.witness
+        assert not valid and len(walk) >= 2 and walk[0] == walk[-1]
+        assert all(edge in edges for edge in zip(walk,walk[1:]))
+    else:
+        assert tuple(answer['order']) in valid
+        # With unit durations, the longest path length in vertices is the makespan.
+        paths = [p for k in range(1,4) for p in permutations(vertices,k)
+                 if all(edge in edges for edge in zip(p,p[1:]))]
+        assert tuple(answer['critical_path']) in paths
+        assert len(answer['critical_path']) == answer['makespan'] == max(map(len,paths))
+        assert all(answer['finish'][v] == max(len(p) for p in paths if p[-1] == v)
+                   for v in vertices)
+        acyclic += 1
+assert acyclic == 25
+print('512 graphs checked by enumeration:', acyclic, 'acyclic and', 512-acyclic, 'cyclic')
+
+# A 2,000-vertex cycle exercises the iterative depth-first search.
+ring = [{'id':f'T{i}','duration':1,'requires':[f'T{(i-1)%2000}']} for i in range(2000)]
+try:
+    plan(ring)
+    raise AssertionError('cycle accepted')
+except CycleError as error:
+    assert len(error.witness) == 2001
+    print('long cycle: 2000 edges witnessed without recursion')

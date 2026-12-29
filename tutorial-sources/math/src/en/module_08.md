@@ -55,13 +55,13 @@ The quotient–remainder trace preserves the common-divisor set and ends at rema
 
 **Bézout's identity** says there are integers x,y with ax+by=gcd(a,b). Extended Euclid computes them by tracking two coefficient pairs. Initially a=1·a+0·b and b=0·a+1·b. Subtracting q times the second tracked equation from the first updates the remainder and its coefficients together. Swapping the two rows preserves the representation invariant. The final nonzero remainder therefore carries a concrete integer certificate.
 
-The coefficients are not generally unique. If ax+by=d, then replacing x by x+(b/d)t and y by y−(a/d)t preserves the identity for any integer t. A lab returning different coefficients can still be correct; check the actual equation and gcd value rather than demanding a particular pair. Zero inputs have valid identities too, while the both-zero software convention returns a representation of zero rather than a greatest positive divisor.
+The coefficients are not generally unique. For $d=\gcd(a,b)>0$ and $ax+by=d$, the replacements $x\mapsto x+(b/d)t$ and $y\mapsto y-(a/d)t$ preserve the identity for any integer $t$. A lab returning different coefficients can still be correct; check the actual equation and gcd value rather than demanding a particular pair. Zero inputs have valid identities too, while the both-zero software convention returns a representation of zero rather than a greatest positive divisor.
 
 If p is prime and p does not divide a, then gcd(p,a)=1, so Bézout gives px+ay=1. If p divides ab, multiply that equation by b: pxb+aby=b. Both terms on the left are divisible by p, hence p divides b. Thus p|ab implies p|a or p|b. This proves the prime-product lemma used for factorisation uniqueness without assuming that an arbitrary composite divisor has the same property.
 
 For example 6 divides 2·3 but divides neither 2 nor 3, so substituting “any integer” for “prime” would make the lemma false. The precise hypotheses matter again in modular cancellation. A nonzero factor and a factor coprime to the modulus have different powers. Bézout will turn coprimality into an inverse and allow a valid cancellation proof.
 
-Euclid's division count grows logarithmically in the smaller positive input. One elementary reason is that the second component falls by at least a factor two within two iterations: if the first remainder r≤b/2 the reduction is immediate; if r>b/2, the next remainder of b by r is b−r<b/2. This bounds the number of remainder steps. It is a step-count argument, not a proof that each division of long integers costs constant time.
+For positive inputs the division count in Euclid’s algorithm is at most $O(1+\log\min(a,b))$. If needed, one initial division puts the smaller input second. One elementary reason is that the second component falls by at least a factor two within two iterations: if the first remainder r≤b/2 the reduction is immediate; if r>b/2, the next remainder of b by r is b−r<b/2. This bounds the number of remainder steps. It is a step-count argument, not a proof that each division of long integers costs constant time.
 
 ::: check
 Which two arguments prove Euclid correct and terminating? What do the coefficients −2,5 certify for 252,105?
@@ -76,19 +76,19 @@ For integers a,b and fixed m≥2, **a is congruent to b modulo m**, written $a\e
 
 The class of a can be written [a]ₘ. It contains a+km for every integer k, including negative k. The division theorem gives each class a unique representative from 0 through m−1; call that representative a mod m. Thus [−17]₇=[4]₇, whereas −17 and 4 remain different integers. Writing an equation between classes is appropriate, but replacing it with equality between the original integers loses the distinction.
 
-Define class addition and multiplication by [a]+[b]=[a+b] and [a][b]=[ab]. To be **well defined**, the result must be independent of representative choices. If a′=a+km and b′=b+ℓm, their sum differs from a+b by (k+ℓ)m, and their product differs from ab by m(kb+ℓa+kℓm). Both differences are divisible by m. This proof permits reducing operands before an operation without changing the final residue.
+Define class addition and multiplication by [a]+[b]=[a+b] and [a][b]=[ab]. To be **well defined**, the result must be independent of representative choices. If $a'=a+km$ and $b'=b+\ell m$, then $(a'+b')-(a+b)=(k+\ell)m$ and $a'b'-ab=m(kb+\ell a+k\ell m)$. Both differences are divisible by m. This proof permits reducing operands before an operation without changing the final residue.
 
 ::: worked title="Reduce operands and keep the same residue"
 Modulo seven, 17 has representative three and −10 has representative four. Their sum 7 is congruent to zero, matching 3+4. Their product −170 is congruent to five, matching 3·4=12≡5. Intermediate integers differ, but their classes agree. Reduction keeps stored numbers small without changing these exact modular results.
 :::
 
-Subtraction is addition of the additive inverse: [a] has inverse [−a]. For example −3 mod7 is four, because 3+4≡0. This inverse always exists for addition. It should not be confused with a **multiplicative inverse**, which would solve ab≡1 rather than a+b≡0. The same word inverse refers to the chosen operation, so name the operation when it is ambiguous.
+Subtraction is addition of the additive inverse: [a] has inverse [−a]. For example −3 mod 7 is four, because 3+4≡0. This inverse always exists for addition. It should not be confused with a **multiplicative inverse**, which would solve ab≡1 rather than a+b≡0. The same word inverse refers to the chosen operation, so name the operation when it is ambiguous.
 
 Modular powers with nonnegative exponent are repeated class multiplication, with exponent zero interpreted as the empty product [1]. This algebraic convention also makes the exponent-zero algorithm return one for base zero. It does not settle every analytic use of the expression 0⁰; the earlier discussion of domains still applies. Negative exponents require a multiplicative inverse and cannot be defined for every residue.
 
 A residue clock displays addition as rotation by a fixed number of steps. Adding a is always a permutation of the m residue positions, since subtracting a reverses it. Multiplication by a is different: it can send distinct positions to the same result. Modulo six, multiplying one and four by two gives two in both cases. The next section explains exactly when this multiplication map is a permutation.
 
-Comparing or ordering canonical representatives is a display convention. From a≡b mod m it does not follow that they have the same ordinary magnitude or sign. Similarly, reducing an inequality modulo m is not a valid order-preserving operation: 6<8 but 6 mod7=6 exceeds 8 mod7=1. Congruence supports algebraic operations with a proof, not every operation that happens to work on integers.
+Comparing or ordering canonical representatives is a display convention. From a≡b mod m it does not follow that they have the same ordinary magnitude or sign. Similarly, reducing an inequality modulo m is not a valid order-preserving operation: 6<8 but 6 mod 7=6 exceeds 8 mod 7=1. Congruence supports algebraic operations with a proof, not every operation that happens to work on integers.
 
 The representative set {0,…,m−1} is often used as shorthand for the classes themselves. Keep the interpretation visible when crossing into software. A Python integer such as three does not carry a modulus in its type; the programme must apply the intended modulus consistently. Combining residues from different moduli without a stated map is not a single modular calculation, even if their numeric representatives happen to match.
 
@@ -111,13 +111,13 @@ Modulo seven, 3·5=15≡1, so five is the inverse of three. Modulo six, two is n
 An invertible multiplier permutes residue positions. A noninvertible multiplier repeats outputs and never reaches one.
 :::
 
-If an inverse exists, it is unique as a class. Given ab≡1 and ac≡1, multiply by b to obtain b≡c. Equivalently use a's established inverse to cancel a. An inverse representative may be negative before canonical reduction: extended Euclid gives −2 as an inverse of three modulo seven, and −2 mod7 is five. Uniqueness concerns classes, not all integer representatives of one class.
+If an inverse exists, it is unique as a class. Given $ab\equiv1$ and $ac\equiv1$ modulo $m$, combine the identities to get $b\equiv b(ac)=(ba)c\equiv c$. Equivalently use a's established inverse to cancel a. An inverse representative may be negative before canonical reduction: extended Euclid gives −2 as an inverse of three modulo seven, and −2 mod 7 is five. Uniqueness concerns classes, not all integer representatives of one class.
 
 Cancellation from ax≡ay mod m to x≡y mod m is valid when gcd(a,m)=1: multiply both sides by the inverse. Without that condition it can fail. Modulo six, 2·1≡2·4, yet one is not congruent to four. Dividing both representatives by ordinary integer two does not preserve the original modulus. In this example the remaining condition is x≡y modulo three, a different and weaker statement.
 
 More generally let d=gcd(a,m). From m|a(x−y), divide the integer divisibility equation by d. The integers a/d and m/d are coprime, so Bézout cancellation gives (m/d)|(x−y). Thus the appropriate reduced modulus is m/d. Integer division of an exact equation and inversion of a class are different operations; writing the intermediate divisibility equation prevents a misleading cancellation symbol from hiding that distinction.
 
-The linear congruence ax≡b mod m has a solution exactly when d=gcd(a,m) divides b. Necessity follows because d divides ax and m, hence also b. For sufficiency, divide a,b,m by d; now a/d is invertible modulo m/d, giving one reduced solution x₀. In the original residue range the solutions are x₀+k(m/d), k=0,…,d−1. They are distinct modulo m and exhaust the solutions because any solution differs from x₀ by a multiple of m/d.
+The linear congruence ax≡b mod m has a solution exactly when d=gcd(a,m) divides b. Necessity follows because d divides ax and m, hence also b. For sufficiency when $d<m$ and $d\mid b$, divide $a,b,m$ by $d$. Now $a/d$ is invertible modulo $m/d$, giving a unique reduced representative $0\le x_0<m/d$. In the original residue range the solutions are x₀+k(m/d), k=0,…,d−1. They are distinct modulo m and exhaust the solutions because any solution differs from x₀ by a multiple of m/d.
 
 For 4x≡2 mod6, d=2 and the reduced equation is 2x≡1 mod3. Two has inverse two modulo three, so x≡2 mod3; representatives modulo six are two and five. For 2x≡1 mod6, d=2 does not divide one, so there is no solution. An equation can have zero, one, or several solutions depending on its gcd condition; treating every nonzero coefficient as a unique divider loses all three distinctions.
 
@@ -138,7 +138,7 @@ Solutions are x=2,5. Cancellation by two only yields equality modulo three, not 
 
 ## Fast powers Fermat's conditions and coprime reconstruction {#s5}
 
-**Repeated squaring** evaluates aᴱ mod m for a nonnegative integer E without performing E consecutive multiplications. Maintain result r, current base b, and remaining exponent e, initially 1,a mod m,E. The invariant is rbᵉ≡aᴱ mod m. If e is odd, multiply r by b; square b; replace e by floor(e/2). For even e=2k, the new product is r(b²)ᵏ. For odd e=2k+1, it is (rb)(b²)ᵏ. Both equal the old product as classes.
+**Repeated squaring** evaluates aᴱ mod m for a nonnegative integer E without performing E consecutive multiplications. Maintain result r, current base b, and remaining exponent e, initially 1,a mod m,E. The invariant is $rb^e\equiv a^E\pmod m$. Only the update $r\leftarrow rb$ depends on $e$ being odd. In every iteration square $b$ and replace $e$ by $\lfloor e/2\rfloor$. For even $e=2k$ the new product is $r(b^2)^k$. For odd $e=2k+1$ it is $(rb)(b^2)^k$. Both equal the old product as classes.
 
 The nonnegative exponent strictly decreases when positive, so the loop terminates at e=0. The invariant then gives r≡aᴱ. Zero exponent takes no iterations and returns one under the empty-product convention. Reducing after every multiplication preserves the invariant and bounds stored residues by m−1. It avoids constructing the enormous unreduced power, although multiplication itself still has a bit cost depending on the modulus size.
 
@@ -152,9 +152,9 @@ For E>0 the iteration count is floor(log₂E)+1, its binary length. Each iterati
 
 For a divisible by p, the nonzero-base conclusion is false; instead the common all-integer form is aᵖ≡a mod p, proved by handling zero and nonzero classes separately. A composite modulus does not satisfy the prime theorem in general: 2⁵ mod6 is two, not one, and even the coprime base five gives 5⁵ mod6 equal to five. Some composite numbers pass particular power checks, so one successful check is not automatically a proof of primality.
 
-When p is prime and a is nonzero modulo p, the inverse can be computed as aᵖ⁻² modulo p. This follows by multiplying a by that power and using Fermat. The hypotheses remain necessary; extended Euclid works for any coprime modulus without needing primality. Our labs use both the gcd condition and Python's exact modular power contract rather than applying the prime formula indiscriminately.
+When p is prime and a is nonzero modulo p, the inverse can be computed as aᵖ⁻² modulo p. This follows by multiplying a by that power and using Fermat. Primality justifies this specific argument. In general invertibility requires only $\gcd(a,m)=1$, and extended Euclid applies to every such pair. Our labs use both the gcd condition and Python's exact modular power contract rather than applying the prime formula indiscriminately.
 
-The **Chinese remainder theorem (CRT)** for coprime positive moduli m,n states that specified residues modulo m and modulo n determine a unique class modulo mn. Construct a solution using inverses: if u is an inverse of n modulo m and v an inverse of m modulo n, then x=anu+bmv has residues a modulo m and b modulo n. Each term vanishes in one modulus and supplies the requested residue in the other.
+The **Chinese remainder theorem (CRT)** for coprime moduli $m,n\ge2$ states that specified residues modulo m and modulo n determine a unique class modulo mn. Construct a solution using inverses: if u is an inverse of n modulo m and v an inverse of m modulo n, then x=anu+bmv has residues a modulo m and b modulo n. Each term vanishes in one modulus and supplies the requested residue in the other.
 
 ::: worked title="Reconstruct a class from two coprime clocks"
 Solve x≡2 mod3 and x≡3 mod5. Write x=2+3k; then 3k≡1 mod5. Three's inverse modulo five is two, so k≡2 mod5 and x≡8 mod15. Check eight directly: its remainders are two and three. If two solutions differ, their difference is divisible by three and five, hence by fifteen because those moduli are coprime. This proves uniqueness of the combined class, not uniqueness of the integer eight among all integers.
@@ -164,7 +164,7 @@ Solve x≡2 mod3 and x≡3 mod5. Write x=2+3k; then 3k≡1 mod5. Three's inverse
 Within zero through fourteen, the two residue conditions intersect at eight. Integers eight plus any multiple of fifteen represent the same combined class.
 :::
 
-For the uniqueness proof in general, if m and n both divide a difference Δ, write Δ=mk. Coprimality lets n be cancelled from n|mk, giving n|k, hence mn|Δ. Without coprimality the compatibility condition changes and the combined period need not be mn. For example x≡0 mod2 and x≡1 mod4 is impossible because every second condition's representative is odd. We do not claim the coprime construction handles this conflicting pair.
+For the uniqueness proof in general, if m and n both divide a difference Δ, write Δ=mk. Since $\gcd(m,n)=1$, we can cancel $m$ from $n\mid mk$ to obtain $n\mid k$. Hence $mn\mid\Delta$. Without coprimality the compatibility condition changes and the combined period need not be mn. For example x≡0 mod2 and x≡1 mod4 is impossible because every second condition's representative is odd. We do not claim the coprime construction handles this conflicting pair.
 
 ::: check
 State the missing hypotheses in “aᵐ⁻¹≡1 mod m” and “any two residues combine uniquely modulo mn.” What exactly does the CRT example uniquely determine?
@@ -177,7 +177,7 @@ The Fermat form requires prime m and a nonzero residue. The displayed CRT statem
 
 An algebraic structure specifies a set together with operations and laws. A **group** has one closed associative operation, an identity, and an inverse for every element. A group is **abelian** if its operation is commutative. Integers with addition form an abelian group: zero is identity and −a is the inverse of a. Integers with multiplication do not form a group, because zero and most other integers have no integer multiplicative inverse.
 
-Residue classes modulo m form an abelian group under addition. Under multiplication, the **units**, exactly the classes coprime to m, form a group: one is identity, products of units have inverses obtained by multiplying their inverses, and each unit's inverse is another unit. All nonzero classes modulo a composite number need not form such a group, because zero divisors may multiply to zero and may lack inverses. Here a unit means an invertible element; it is distinct from the operation's identity.
+Residue classes modulo m form an abelian group under addition. Under multiplication, the **units**, exactly the classes coprime to m, form a group: one is identity, products of units have inverses obtained by multiplying their inverses, and each unit's inverse is another unit. For a composite modulus, the set of all nonzero classes fails closure because two nonzero classes can multiply to zero. The multiplicative identity $[1]$ is itself a unit, and other units may exist too.
 
 A **commutative ring with identity** has an abelian additive group and a closed associative commutative multiplication with identity, distributing over addition. We use nontrivial rings with 1≠0 here. The integers and the modulo-m classes are examples. Addition, multiplication, and distributivity survive reduction because the class operations are well defined. A ring does not promise division by every nonzero element; that extra promise distinguishes a field.
 
@@ -189,7 +189,7 @@ The field with two elements has 1+1=0 and 1·1=1. On individual bits, field addi
 
 Many fixed-width unsigned operations wrap modulo 2ʷ, but the representation and language still determine behaviour. A modulo-256 ring has zero divisors, for example 16·16≡0, and is not a field. Python integers do not automatically wrap at a fixed width; an explicit reduction is required in our scripts. These observations describe the model used in an example, not every language's signed-overflow rule or every hardware instruction.
 
-A **checksum** can be a function c(values)=sum(values) mod7 for byte values from zero through 255. Its output is one of seven residues. Equal inputs necessarily give equal checksums; different checksums therefore prove inputs differ. Equal checksums do not prove equality. The distinct lists [1,2] and [0,3] both give three; reversing [1,2] also preserves the sum, and adding seven to an allowed byte preserves its residue.
+A **checksum** can be a function c(values)=sum(values) mod 7 for byte values from zero through 255. Its output is one of seven residues. Equal inputs necessarily give equal checksums; different checksums therefore prove inputs differ. Equal checksums do not prove equality. The distinct lists [1,2] and [0,3] both give three; reversing [1,2] also preserves the sum, and adding seven to an allowed byte preserves its residue.
 
 Compression to a small output set inevitably permits collisions over a larger input set: an injective assignment would need a different output for each distinct input. More specifically this checksum has easily constructed collisions and ignores order. It may detect some accidental changes, such as increasing one byte by one while staying in range, but it fails on compensating changes, transpositions, and changes by a multiple of seven. A report should state the particular detection property rather than advertising universal error detection.
 
@@ -227,7 +227,7 @@ Use Python 3.11+ and the standard library. Predict the identities and counterexa
 
 ### Lab B Repeated squaring and operation counts {#lab2}
 
-**Predict:** 3¹³ mod7 and its four loop-head triples. **Run:** compare results with Python's three-argument pow, including zero exponent and negative base. **Explain:** why one million as an exponent takes twenty iterations and why this does not make all long-integer multiplications constant-cost. **Change:** skip the final unused square, keep the invariant and outputs, and compare exact multiplication counts. The script's zero-base zero-exponent case uses the stated empty-product convention; its nonnegative exponent restriction is narrower than Python's full pow interface.
+**Predict:** 3¹³ mod 7 and its four loop-head triples. **Run:** compare results with Python's three-argument pow, including zero exponent and negative base. **Explain:** why one million as an exponent takes twenty iterations and why this does not make all long-integer multiplications constant-cost. **Change:** skip the final unused square, keep the invariant and outputs, and compare exact multiplication counts. The script's zero-base zero-exponent case uses the stated empty-product convention; its nonnegative exponent restriction is narrower than Python's full pow interface.
 
 {{LAB:lab2}}
 
@@ -242,7 +242,7 @@ Use Python 3.11+ and the standard library. Predict the identities and counterexa
 Exercises 1–12 are required; 13–14 are optional extensions. Give domains, inverse conditions, and exact modular checks rather than an unexplained division sign.
 
 ::: exercise #e1 level=1 kind=calculation minutes=5
-Find q,r for −17=7q+r with 0≤r<7. Compute 17·(−10) mod7 after reducing operands.
+Find q,r for −17=7q+r with 0≤r<7. Compute 17·(−10) mod 7 after reducing operands.
 :::
 ::: solution
 q=−3,r=4. Reduced operands are three and four, so the product is twelve with representative five. Direct −170 also differs from five by −175, a multiple of seven.
@@ -287,7 +287,7 @@ If ab≡1, write ab−km=1; any common divisor of a,m divides one, so the gcd is
 Prove repeated squaring's invariant through even and odd exponent steps, and explain termination and the zero-exponent result.
 :::
 ::: solution
-Initially rbᵉ≡aᴱ with r=1,b=a modm,e=E. If e=2k, replacing b with b² and e with k keeps rbᵉ. If e=2k+1, also replacing r with rb keeps (rb)(b²)ᵏ=rb²ᵏ⁺¹. Reduction preserves classes. Positive e strictly decreases under floor-halving; when zero the invariant identifies r. Initial E=0 takes no step and returns one by the empty-product convention.
+Initially rbᵉ≡aᴱ with r=1,b=a mod m,e=E. If e=2k, replacing b with b² and e with k keeps rbᵉ. If e=2k+1, also replacing r with rb keeps (rb)(b²)ᵏ=rb²ᵏ⁺¹. Reduction preserves classes. Positive e strictly decreases under floor-halving; when zero the invariant identifies r. Initial E=0 takes no step and returns one by the empty-product convention.
 :::
 
 ::: exercise #e8 level=2 kind=application minutes=10
@@ -326,7 +326,7 @@ One XOR one is zero, whereas eight-bit integer one plus one is two. XOR is coord
 :::
 
 ::: exercise #e13 level=3 kind=proof minutes=15
-Extension: for d=gcd(a,m), prove ax≡b modm has exactly d residue solutions when d|b, including a≡0.
+Extension: for d=gcd(a,m), prove ax≡b mod m has exactly d residue solutions when d|b, including a≡0.
 :::
 ::: solution
 For d<m, divide by d to obtain an invertible coefficient modulo m/d and a unique class x₀ there. Its d representatives modulo m are x₀+k(m/d), k=0,…,d−1. They are distinct; any original solution reduces to that class and is one of them. If d=m, a≡0 and d|b means b≡0, so all m=d residues solve the equation. If d does not divide b there is no solution by necessity.
@@ -350,7 +350,7 @@ Automatic scoring covers Questions 1–9. The last question is written and self-
 - [ ] a must be positive and smaller than b
 > The witness is an integer multiplier for b. The fraction is reversed, and signs or relative magnitudes are not required by divisibility.
 
-? What is −17 mod7 under our convention?
+? What is −17 mod 7 under our convention?
 - [ ] −3
 - [x] 4
 - [ ] 3
@@ -406,7 +406,7 @@ Automatic scoring covers Questions 1–9. The last question is written and self-
 </div>
 
 ::: answer
-If ab≡1 modm, then ab−km=1 for an integer k; every common divisor of a,m divides one, so gcd=1. Conversely gcd=1 supplies ax+my=1 by Bézout, making x an inverse. For two modulo six the gcd is two, so no inverse exists. Indeed 2·1 and 2·4 are congruent, but one and four are not congruent modulo six. A complete response supplies both identities and the specific failed conclusion, not just a memorised phrase “check the gcd.”
+If ab≡1 mod m, then ab−km=1 for an integer k; every common divisor of a,m divides one, so gcd=1. Conversely gcd=1 supplies ax+my=1 by Bézout, making x an inverse. For two modulo six the gcd is two, so no inverse exists. Indeed 2·1 and 2·4 are congruent, but one and four are not congruent modulo six. A complete response supplies both identities and the specific failed conclusion, not just a memorised phrase “check the gcd.”
 :::
 
 ## Reading with a purpose {#reading}
@@ -432,10 +432,10 @@ Without notes, state quotient–remainder uniqueness, prove Euclid's preservatio
 
 | Term or notation | Meaning | 中文 |
 |---|---|---|
-| a|b | b is an integer multiple of a | 整除 |
+| $a\mid b$ | b is an integer multiple of a | 整除 |
 | Prime / composite | Positive integer >1 with only trivial divisors / not prime | 素数、合数 |
 | gcd / Bézout coefficients | Greatest common divisor / integer identity witnesses | 最大公因数、贝祖系数 |
-| a≡b modm / [a]ₘ | Difference divisible by m / congruence class | 同余、剩余类 |
+| a≡b mod m / [a]ₘ | Difference divisible by m / congruence class | 同余、剩余类 |
 | Unit / zero divisor | Multiplicatively invertible class / nonzero factor of a zero product | 可逆元、零因子 |
 | Repeated squaring | Binary-exponent modular power method | 重复平方 |
 | Fermat / CRT | Prime power congruence / coprime residue reconstruction | 费马小定理、中国剩余定理 |

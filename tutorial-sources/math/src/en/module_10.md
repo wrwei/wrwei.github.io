@@ -12,7 +12,7 @@ An m×n **matrix** A is a rectangular array of entries aᵢⱼ, indexed by row i
 
 For a column vector x∈Rⁿ, define y=Ax∈Rᵐ by $y_i=\sum_{j=1}^n a_{ij}x_j$. Every output entry is the dot product of a row of A with x. Matching n input entries to n row entries is necessary; m may differ from n. A two-by-three matrix maps three coordinates to two, while a three-by-two matrix has the opposite input/output sizes. Neither is interchangeable with the other merely because both store six numbers.
 
-Alternatively Ax is a linear combination of A's columns: $Ax=\sum_jx_jA_{:j}$. In particular Aeⱼ is column j, because the coordinate unit vector selects that column. Thus choosing the images of all coordinate unit vectors determines the map on every coordinate vector. This gives a geometric meaning to the stored columns without requiring a separate example for every possible input.
+Alternatively Ax is a linear combination of A's columns: $Ax=\sum_jx_jA_{:j}$. In particular $Ae_j$ is column j, because the coordinate unit vector selects that column. Thus choosing the images of all coordinate unit vectors determines the map on every coordinate vector. This gives a geometric meaning to the stored columns without requiring a separate example for every possible input.
 
 ::: worked title="Columns determine a two-coordinate map"
 Let A have rows (2,1) and (0,1). Its first column is (2,0), its second (1,1). Therefore A(3,4)=3(2,0)+4(1,1)=(10,4). Row dot products give the same result: 2·3+1·4=10 and 0·3+1·4=4. The coordinate directions are stretched and tilted, while each arbitrary input follows by linear combination.
@@ -26,12 +26,12 @@ A map L is **linear** when L(u+v)=L(u)+L(v) and L(αu)=αL(u) for all inputs and
 
 Conversely, any linear map from Rⁿ to Rᵐ has a matrix in these coordinate conventions. Write x=∑xⱼeⱼ and use linearity to obtain L(x)=∑xⱼL(eⱼ); choose those images as columns. Coordinate choice matters: a different basis can give a different array for the same abstract map, a topic developed in Module 11. The matrix's relationship to its coordinates should remain explicit.
 
-An **affine map** x↦Ax+b adds a fixed output offset. It preserves line and affine-combination structure but is linear only when b=0. For example x↦2x+1 on the real line fails the zero-to-zero requirement. In an AI layer the bias supplies this offset; calling every layer linear is common shorthand, but the mathematical distinction affects proofs about addition, origins, and fixed points.
+An **affine map** $f(x)=Ax+b$ adds a fixed offset and preserves affine combinations. A line $p+tu$ maps to $Ap+b+tAu$. This is a line if $Au\ne0$ and a single point otherwise. The map is linear exactly when $b=0$. For example x↦2x+1 on the real line fails the zero-to-zero requirement. In an AI layer the bias supplies this offset; calling every layer linear is common shorthand, but the mathematical distinction affects proofs about addition, origins, and fixed points.
 
-Matrix addition and scalar multiplication are entrywise and require equal shapes. A+B represents the sum of two compatible linear maps with the same domain and codomain; αA represents output scaling. Addition of a two-by-three matrix and a three-by-two matrix is not defined by this rule. Array broadcasting can define a different numerical operation, so distinguish matrix algebra's shape rules from every operation allowed by a general array library.
+Matrix addition combines corresponding entries of two matrices of equal shape. Scalar multiplication applies one number to all entries of a matrix of any shape. A+B represents the sum of two compatible linear maps with the same domain and codomain; αA represents output scaling. Addition of a two-by-three matrix and a three-by-two matrix is not defined by this rule. Array broadcasting can define a different numerical operation, so distinguish matrix algebra's shape rules from every operation allowed by a general array library.
 
 ::: check
-What is the input dimension of a 2×3 map? Why is column j equal to Aeⱼ? Does Ax+b send zero to zero when b≠0?
+What is the input dimension of a 2×3 map? Why is column j equal to $Ae_j$? Does Ax+b send zero to zero when b≠0?
 :::
 ::: answer
 It accepts three-coordinate columns and produces two-coordinate columns. The unit vector has only entry j nonzero, so the column combination selects A's jth column. The affine map sends zero to b, so a nonzero offset prevents linearity.
@@ -51,11 +51,11 @@ Let S=diag(2,1) and H have rows (1,1),(0,1). SH has rows (2,2),(0,1); HS has row
 The same starting point follows two composition paths. Both operations are linear, but their order changes the final horizontal coordinate.
 :::
 
-Compatible matrix multiplication is **associative**: (AB)C=A(BC). Expanding either entry gives the same finite double sum ∑ⱼ∑ₖaᵢⱼbⱼₖcₖℓ. This allows grouping a fixed ordered composition in different ways. It does not allow swapping the order. Grouping can change intermediate array sizes and numerical rounding or work, even though the real-number algebraic result is the same.
+Compatible matrix multiplication is **associative**: (AB)C=A(BC). Expanding either entry gives the same finite double sum $\sum_j\sum_k a_{ij} b_{jk} c_{k\ell}$. This allows grouping a fixed ordered composition in different ways. It does not allow swapping the order. Grouping can change intermediate array sizes and numerical rounding or work, even though the real-number algebraic result is the same.
 
 The **identity matrix** Iₙ has diagonal ones and all other entries zero. It maps each n-coordinate input to itself. For A of shape m×n, IₘA=A and AIₙ=A, using differently sized identities on the two sides. A **diagonal matrix** scales each coordinate separately. Zero diagonal entries collapse directions, whereas negative diagonal entries reverse them. Neither identity nor diagonal terminology implies a general matrix is invertible.
 
-The **transpose** Aᵀ interchanges rows and columns, with (Aᵀ)ⱼᵢ=aᵢⱼ. Its shape is n×m. The product law is (AB)ᵀ=BᵀAᵀ: entry (k,i) on the left is ∑ⱼaᵢⱼbⱼₖ, while the right gives ∑ⱼbⱼₖaᵢⱼ, equal by scalar commutativity. The reversed order also makes the dimensions fit. Transposing each factor without reversing them may be undefined or represent a different map.
+The **transpose** Aᵀ interchanges rows and columns, with $(A^\mathsf{T})_{ji}=a_{ij}$. Its shape is n×m. The product law is $(AB)^\mathsf{T}=B^\mathsf{T}A^\mathsf{T}$: entry (k,i) on the left is ∑ⱼaᵢⱼbⱼₖ, while the right gives ∑ⱼbⱼₖaᵢⱼ, equal by scalar commutativity. The reversed order also makes the dimensions fit. Transposing each factor without reversing them may be undefined or represent a different map.
 
 A symmetric square matrix satisfies A=Aᵀ. This describes entry symmetry, not automatically positivity, invertibility, or a particular data interpretation. The identity is symmetric and invertible; the all-zero square matrix is symmetric and singular. Later modules use symmetry for inner products, spectral geometry, and covariance. Here it is one checkable matrix property, with its own definition and scope.
 
@@ -119,7 +119,7 @@ Counting equations alone is inadequate. A square system can be inconsistent or h
 
 The classification also gives a completeness argument for the parametrisation. Every assignment satisfying the echelon equations has some free-coordinate values; upward pivot equations then force exactly the reported dependent coordinates. Conversely, any allowed free-coordinate choice satisfies all pivot equations after back substitution and all remaining zero rows when no contradiction exists. Row equivalence transfers both directions to the original system, so the displayed family neither misses nor adds solutions.
 
-Exact zero and near-zero are different in numerical computation. The rational lab can decide a coefficient is exactly zero; floating calculations need a tolerance and scale-aware interpretation. A tiny residual or a tiny computed determinant is not, by itself, an exact symbolic classification. Module 11 introduces numerical rank and Module 28 treats floating-point reliability. Here the exact small examples establish the algebraic categories before those numerical questions are added.
+Exact zero and near-zero are different in numerical computation. The rational lab can decide a coefficient is exactly zero; floating calculations need a tolerance and scale-aware interpretation. A tiny residual or a tiny computed determinant is not, by itself, an exact symbolic classification. Module 11 introduces numerical rank and [Module 29](module_29_EN.html) treats floating-point reliability. Here the exact small examples establish the algebraic categories before those numerical questions are added.
 
 ::: check
 How do [0,0|0] and [0,0|1] differ? Does a free column imply infinitely many solutions before checking contradictions?
@@ -132,7 +132,7 @@ The first row imposes no additional constraint; the second is impossible. A free
 
 A square n×n matrix A is **invertible** when there is an n×n matrix A⁻¹ satisfying both A⁻¹A=Iₙ and AA⁻¹=Iₙ. The inverse undoes the map and gives x=A⁻¹b for each target b. If B and C are both inverses, B=B(AC)=(BA)C=C, so the inverse is unique. Square shape is a necessary part of this definition; rectangular maps can have one-sided inverses under other conditions, but those are different claims.
 
-For a square matrix, elimination has a pivot in every column exactly when it is invertible. Full pivots make every target system consistent and uniquely solvable. Solving Aeⱼ for each coordinate unit target builds the inverse's columns. Conversely, an invertible map cannot have a nonzero vector z with Az=0, because applying A⁻¹ would force z=0. A missing coefficient pivot gives a nonzero homogeneous solution by choosing a free variable, so it contradicts invertibility. This connects the map, equation, and pivot interpretations.
+For a square matrix, elimination has a pivot in every column exactly when it is invertible. Full pivots make every target system consistent and uniquely solvable. Solve $Ax_j=e_j$ for each coordinate unit target $e_j$. Put the solutions $x_j$ in the columns of a matrix $B$. Conversely, an invertible map cannot have a nonzero vector z with Az=0, because applying A⁻¹ would force z=0. A missing coefficient pivot gives a nonzero homogeneous solution by choosing a free variable, so it contradicts invertibility. This connects the map, equation, and pivot interpretations.
 
 For the constructed matrix B, the column equations give AB=I. Also BAx and x both solve Ay=Ax; uniqueness for that target gives BAx=x for every x, hence BA=I. This verifies both inverse obligations rather than quietly treating a one-sided identity as the full definition.
 
@@ -167,7 +167,7 @@ A nonzero determinant establishes algebraic invertibility, not insensitivity or 
 
 ## Batched affine maps and shape-safe implementation {#s6}
 
-For an input column x with d coordinates and output column y with o coordinates, write y=Mx+b with M of shape o×d and b of shape o×1. Every row of M selects one output's weighted feature sum. For a batch of B input records stored as rows, use X of shape B×d and W=Mᵀ of shape d×o. Then Y=XW+bᵀ has shape B×o, with the same affine transformation applied to each row.
+For a column input $x\in\mathbb R^d$ and column output $y\in\mathbb R^o$, write $y=Mx+b$. The matrix $M$ has shape $o\times d$ and $b$ is an $o\times1$ column. To process $B$ input records stored as rows of a $B\times d$ matrix $X$, set $W=M^\mathsf{T}$. Let $\mathbf1_B$ be a column of $B$ ones. Then $Y=XW+\mathbf1_B b^\mathsf{T}$ has shape $B\times o$. The outer product repeats the bias row once for each record. NumPy broadcasting can implement this repetition without explicitly storing the repeated rows.
 
 The transpose relationship reconciles conventions; it does not make multiplication commutative. Row-oriented XW and column-oriented Mx use the same coefficients under explicitly different storage orientations. A library's weight layout may choose either convention. Read its definition and annotate the axes before copying a formula. The numbers B,d,o stand for observation, feature, and output counts, not interchangeable generic sizes.
 
@@ -204,7 +204,7 @@ Shapes are (5,3),(3,2),(5,2), with bias (2,). When B=o, the column can broadcast
 |---|---|---|
 | Matrix entries have one automatic interpretation | The same array can be a map or data table | State domains and axis meanings |
 | Matrix products commute | Shear and scale give a counterexample | Follow the ordered composition |
-| Transpose keeps product order | (AB)ᵀ=BᵀAᵀ | Check the entry formula and dimensions |
+| Transpose keeps product order | $(AB)^\mathsf{T}=B^\mathsf{T}A^\mathsf{T}$ | Check the entry formula and dimensions |
 | Only coefficients need row updates | The row represents a complete equation | Operate on the entire augmented row |
 | A zero first entry means singular | A row swap can supply a pivot | Search the remaining column |
 | Every square system has one solution | Dependent rows can contradict or be redundant | Inspect pivots and constants |
@@ -260,21 +260,21 @@ AB is 4×3 and its transpose 3×4. BᵀAᵀ has shapes (3×2)(2×4), so yields t
 :::
 
 ::: exercise #e4 level=1 kind=conceptual minutes=6
-Test whether x↦Ax+b with b≠0 is linear, and explain the matrix interpretation of Aeⱼ.
+Test whether x↦Ax+b with b≠0 is linear, and explain the matrix interpretation of $Ae_j$.
 :::
 ::: solution
-At zero the affine map gives b≠0, violating a necessary linear-map condition. Aeⱼ selects column j, the image of that coordinate direction. The matrix part is linear while the offset makes the full map affine.
+At zero the affine map gives b≠0, violating a necessary linear-map condition. $Ae_j$ selects column j, the image of that coordinate direction. The matrix part is linear while the offset makes the full map affine.
 :::
 
 ::: exercise #e5 level=2 kind=proof minutes=15
 Derive A(Bx)=(AB)x from finite sums, including the three shapes.
 :::
 ::: solution
-Let B be n×p,A m×n,x a p-coordinate column. Coordinate i expands to ∑ⱼaᵢⱼ∑ₖbⱼₖxₖ=∑ₖ(∑ⱼaᵢⱼbⱼₖ)xₖ. The inner coefficient is (AB)ᵢₖ, and AB is m×p. Reordering finite sums is valid and gives every coordinate equality.
+Let B be n×p,A m×n,x a p-coordinate column. Coordinate i expands to $\sum_j a_{ij}\sum_k b_{jk}x_k=\sum_k(\sum_j a_{ij}b_{jk})x_k$. The inner coefficient is $(AB)_{ik}$, and AB is m×p. Reordering finite sums is valid and gives every coordinate equality.
 :::
 
 ::: exercise #e6 level=2 kind=proof minutes=15
-Prove the row replacement Rᵢ←Rᵢ+cRⱼ, i≠j, preserves a system's solution set. Explain the RHS and invertibility conditions for other row operations.
+Prove the row replacement $R_i\leftarrow R_i+cR_j$, i≠j, preserves a system's solution set. Explain the RHS and invertibility conditions for other row operations.
 :::
 ::: solution
 An old solution satisfies the indicated linear combination as well as the unchanged source row. Conversely subtract c times that source row from the new target equation to recover the old one. Thus the sets agree in both directions. Constants are part of each equation, so the full augmented row changes. Row swaps invert themselves, and nonzero scaling inverts by its reciprocal; scaling by zero erases a constraint and is invalid for equivalence.
@@ -295,10 +295,10 @@ Subtract twice the first row in the first system: −3y=−6, giving (x,y)=(1,2)
 :::
 
 ::: exercise #e9 level=2 kind=application minutes=13
-Compute XW+b for X rows (1,0),(0,1),(2,−1), W rows (1,2),(−1,3), b=(0.5,−0.5). State all storage shapes and the corresponding column-map matrix M.
+Compute $XW$ and add the bias to each output row. Use X rows (1,0),(0,1),(2,−1), W rows (1,2),(−1,3), b=(0.5,−0.5). State all storage shapes and the corresponding column-map matrix M.
 :::
 ::: solution
-XW rows are (1,2),(−1,3),(3,1); bias gives (1.5,1.5),(−0.5,2.5),(3.5,0.5). Shapes X (3,2),W (2,2),b (2,),Y (3,2). The column matrix is M=Wᵀ=[[1,−1],[2,3]], so y=Mx+b_col for each record.
+XW rows are (1,2),(−1,3),(3,1); bias gives (1.5,1.5),(−0.5,2.5),(3.5,0.5). Shapes X (3,2),W (2,2),b (2,),Y (3,2). The column matrix is $M=W^\mathsf{T}=\begin{bmatrix}1&-1\\2&3\end{bmatrix}$, so $y=Mx+b_{\mathrm{col}}$ for each record.
 :::
 
 ::: exercise #e10 level=2 kind=application minutes=13
@@ -323,14 +323,14 @@ Linear rows (1,2),(−1,3) and flat bias (0.5,−0.5) should yield (1.5,1.5),(�
 :::
 
 ::: exercise #e13 level=3 kind=proof minutes=15
-Extension: prove (AB)ᵀ=BᵀAᵀ and (AB)⁻¹=B⁻¹A⁻¹ for compatible invertible square matrices. Why must order reverse?
+Extension: prove $(AB)^\mathsf{T}=B^\mathsf{T}A^\mathsf{T}$ and $(AB)^{-1}=B^{-1}A^{-1}$ for compatible invertible square matrices. Why must order reverse?
 :::
 ::: solution
-Transpose entries give ∑ⱼaᵢⱼbⱼₖ=∑ⱼbⱼₖaᵢⱼ, the (k,i) entry of BᵀAᵀ. For the inverse, (AB)(B⁻¹A⁻¹)=AIA⁻¹=I and (B⁻¹A⁻¹)(AB)=B⁻¹IB=I. Associativity allows cancellation of adjacent inverse factors; preserving order would not generally put the cancelling pairs adjacent. The shear/scale example confirms order matters.
+Transpose entries give $\sum_j a_{ij}b_{jk}=\sum_j b_{jk}a_{ij}$, the (k,i) entry of BᵀAᵀ. For the inverse, $(AB)(B^{-1}A^{-1})=AIA^{-1}=I$ and $(B^{-1}A^{-1})(AB)=B^{-1}IB=I$. Associativity allows cancellation of adjacent inverse factors; preserving order would not generally put the cancelling pairs adjacent. The shear/scale example confirms order matters.
 :::
 
 ::: exercise #e14 level=3 kind=application minutes=20
-Extension: suppose both X and W are 2×2. Give an explicit case where entrywise X*W has the expected output shape but differs from XW, and state a hand-check test that catches it.
+Extension: suppose both X and W are 2×2. Give an explicit case where entrywise $X\odot W$ has the expected output shape but differs from XW, and state a hand-check test that catches it.
 :::
 ::: solution
 Take X=[[1,1],[0,1]],W=[[2,0],[0,1]]. The matrix product is [[2,1],[0,1]], while entrywise multiplication is [[2,0],[0,1]], both 2×2. Applying the first row's record (1,1) to the column map predicts (2,1), so the missing second output one reveals the wrong operator. A shape assertion alone cannot detect it; a known nonuniform input checks the intended sums.
@@ -342,7 +342,7 @@ Automatic scoring covers Questions 1–9; Question 10 is written and self-review
 
 ```quiz
 ? What is column j of a column-vector map A?
-- [x] The image Aeⱼ
+- [x] The image $Ae_j$
 - [ ] The jth input for every calculation
 - [ ] The sum of every row
 > A coordinate unit vector selects one column. Input values vary, and row sums correspond to a different particular input.
@@ -375,7 +375,7 @@ Automatic scoring covers Questions 1–9; Question 10 is written and self-review
 - [ ] A redundant equation
 - [ ] A unique zero vector solution
 - [x] Inconsistency
-> It asserts zero equals one. A redundant row has zero RHS; no assignment can satisfy this contradiction.
+> This row asserts $0=1$, which no assignment satisfies. A row with all coefficients zero is redundant only if its right-hand side is also zero.
 
 ? When does a free unknown produce infinitely many real solutions?
 - [x] When the echelon system is consistent
@@ -433,7 +433,7 @@ Without notes, explain columns as coordinate-direction images, derive a product 
 | m×n / aᵢⱼ | Rows×columns / indexed entry | 矩阵形状、元素 |
 | Linear / affine map | Addition-and-scaling preserving / linear map plus offset | 线性映射、仿射映射 |
 | AB / Aᵀ / I | Ordered composite / transpose / identity | 矩阵积、转置、单位矩阵 |
-| [A|b] / row operation | Coefficients with constants / equivalent equation update | 增广矩阵、行操作 |
+| $[A\mid b]$ / row operation | Coefficients with constants / equivalent equation update | 增广矩阵、行操作 |
 | Pivot / echelon / free variable | Nonzero elimination coefficient / structured rows / selectable coordinate | 主元、阶梯形、自由变量 |
 | Consistent / underdetermined | At least one solution / consistent with free unknowns | 相容、欠定 |
 | Inverse / determinant | Two-sided undoing map / signed volume scaling | 逆矩阵、行列式 |

@@ -12,7 +12,7 @@ A **set** is a collection determined by its members. In the elementary sets used
 
 Write $x\in A$ for membership and $x\notin A$ for nonmembership. The statement $A\subseteq B$ means $\forall x,\ x\in A\Rightarrow x\in B$; it permits equality. A **proper subset**, written here $A\subsetneq B$, additionally requires $A\ne B$. Membership compares an object with a collection of objects, while inclusion compares two sets by their members. When the members are themselves sets, both questions are possible and should be asked separately.
 
-The **empty set** $\varnothing$ has no members. It is a subset of every set: no element violates the inclusion implication. It is not automatically an element of every set. For $A=\{a,b\}$, $\varnothing\subseteq A$ is true and $\varnothing\in A$ is false. For $B=\{\varnothing,a\}$, both statements are true. This distinction often prevents errors when using collections of possible subsets.
+The **empty set** $\varnothing$ has no members. It is a subset of every set: no element violates the inclusion implication. It is not automatically an element of every set. Take $a,b,c$ to be distinct labels, none of them the empty set. For $A=\{a,b\}$, $\varnothing\subseteq A$ is true and $\varnothing\in A$ is false. For $B=\{\varnothing,a\}$, both statements are true. This distinction often prevents errors when using collections of possible subsets.
 
 Union $A\cup B$ contains members of either set; intersection $A\cap B$ contains members of both; difference $A\setminus B$ contains members of $A$ outside $B$. A complement is always relative to a declared **universe** $U$: $A^c=U\setminus A$, assuming $A\subseteq U$. Without $U$, the word “everything else” is incomplete. A catalogue complement means other catalogue items, not every conceivable object.
 
@@ -152,7 +152,7 @@ A **least element** is below every domain element. A **minimal element** has no 
 
 Consider the domain containing only $\{a\},\{b\},\{a,b\}$, ordered by inclusion. Both singletons are minimal; neither is least because each fails to be below the other. The full set is greatest. This example shows why a rule demanding “the smallest eligible item” needs a tie or incomparability policy. A partial order may not supply a unique choice without extra information.
 
-Strict order notation removes equality: $x\prec y$ means $x\preceq y$ and $x\ne y$. For a partial order this strict relation is irreflexive and transitive. It is not itself reflexive, so do not classify $<$ as a non-strict partial order using the three earlier axioms. Conversely, a suitable strict order can be converted to a non-strict one by adding equality. State which convention is being used before checking its properties.
+Strict order notation removes equality: $x\prec y$ means $x\preceq y$ and $x\ne y$. For a partial order this strict relation is irreflexive and transitive. On a nonempty domain it fails reflexivity, so do not classify $<$ as a non-strict partial order using the three earlier axioms. On the empty domain, reflexivity and irreflexivity both hold vacuously. Conversely, any transitive irreflexive order can be converted to a non-strict one by adding equality. State which convention is being used before checking its properties.
 
 Dependencies often lead to partial orders through reachability: an object precedes another if it is the same object or has a directed path to it. To get antisymmetry for distinct objects, directed cycles must be excluded. Module 07 will develop graphs and topological ordering. For now, distinguish a direct dependency pair from its transitive reachability relation. A direct-edge list need not itself be transitive even when the overall dependency structure has a meaningful order.
 
@@ -177,13 +177,13 @@ Let $A=\{0,1,2\}$ and $f(x)=2x+1$. With $B=\{1,3,5,9\}$, the function is injecti
 
 The inverse relation reverses every pair of $G_f$. It defines a function on B exactly when f is bijective: surjectivity supplies an output for every inverse input, and injectivity ensures uniqueness. An injective function can instead have an inverse defined only on its image. If f is not injective, the reversed relation has multiple outputs for some input, so selecting one would require an extra rule rather than being the unique inverse.
 
-For the real square function, $f(-2)=f(2)=4$, so it is not injective. Restricting the domain to nonnegative reals makes it injective and surjective onto the nonnegative reals, with inverse square root. This restriction is a mathematical choice. A feature mapping that drops an attribute can likewise lose distinctions between records. A later algorithm cannot reconstruct those distinctions uniquely from the feature value alone without extra information or assumptions.
+For the real square function, $f(-2)=f(2)=4$, so it is not injective. Restricting the domain to nonnegative reals makes it injective and surjective onto the nonnegative reals, with inverse $y\mapsto\sqrt{y}$. This restriction is a mathematical choice. A feature mapping that drops an attribute can likewise lose distinctions between records. A later algorithm cannot reconstruct those distinctions uniquely from the feature value alone without extra information or assumptions.
 
 An identifier key intended to identify every stored record uniquely should be injective on the record domain. It need not be surjective onto every possible identifier string: unused identifiers are normal. A label mapping may intentionally be many-to-one, because multiple records belong to the same class. Treating a label as a unique identifier would confuse these two purposes. The required property follows from the specification rather than from the word “mapping.”
 
 Cardinality comparisons can be expressed by mappings. For finite sets, an injection A to B shows A has at most as many members as B; a bijection shows equal size. Equal finite sizes do not make every mapping bijective: a function may collide on two inputs and omit an output. You still need to inspect the actual rule. For infinite sets, a proper subset may have a bijection with the original set, so finite intuitions about “strictly fewer” do not transfer automatically.
 
-A brief **countability** preview illustrates this. The map $n\mapsto2n$ is a bijection from the natural numbers, including zero, to the even natural numbers, despite the latter being a proper subset. The integers can be listed as $0,1,-1,2,-2,\ldots$, and the rational numbers can be listed by organising integer numerators and positive denominators and skipping duplicates. These sets are countably infinite. The real numbers are uncountable; a full diagonal argument is deferred as further proof practice, not required for the labs here.
+A brief **countability** preview illustrates this. The map $n\mapsto2n$ is a bijection from the natural numbers, including zero, to the even natural numbers, despite the latter being a proper subset. The integers can be listed as $0,1,-1,2,-2,\ldots$, and the rationals can be listed in stages. At stage $m=1,2,\ldots$, list fractions $p/q$ with integer $p$, positive integer $q$, and $|p|+q=m$, skipping values already listed. Each stage is finite and every rational appears by the stage of one of its representations. These sets are countably infinite. The real numbers are uncountable; a full diagonal argument is deferred as further proof practice, not required for the labs here.
 
 The lesson's practical exit skill is to inspect a declared mapping, state what information it preserves, and determine whether a reversal is unique and total on the intended domain. Relations, equivalence classes, and orders give other ways to represent structure when a single reversible mapping is not appropriate. Choose the object matching the question before choosing an algorithm to process it.
 
@@ -257,7 +257,7 @@ The pairs are $(0,a),(0,b),(1,a),(1,b)$. Reversed pairs put letters first and nu
 State the four relation properties as quantified rules and identify the shape of one counterexample for each.
 :::
 ::: solution
-Reflexivity requires every $(x,x)$; a missing one refutes it. Symmetry requires a reverse for each present pair; a missing reverse refutes it. Antisymmetry forbids distinct mutual pairs. Transitivity requires $(x,z)$ whenever $(x,y),(y,z)$ are present; a missing closing pair in a triple refutes it.
+For all $x,y,z\in D$, reflexivity requires $xRx$, refuted by a missing diagonal. Symmetry requires $xRy\Rightarrow yRx$, refuted by a missing reverse. Antisymmetry requires $(xRy\land yRx)\Rightarrow x=y$, refuted by a distinct mutual pair. Transitivity requires $(xRy\land yRz)\Rightarrow xRz$, refuted by two successive links with a missing closing link.
 :::
 
 ::: exercise #e5 level=2 kind=proof minutes=10
@@ -278,7 +278,7 @@ $x-x=0$ is even. If $x-y=2k$, then $y-x=2(-k)$ is even. If $x-y=2k$ and $y-z=2l$
 Show any two overlapping classes of an equivalence relation are equal. Name where symmetry and transitivity enter.
 :::
 ::: solution
-For shared z, $xRz,yRz$ and symmetry give $xRy$. For $u\in[x]$, symmetry gives $yRx$, and transitivity gives $yRu$, so $[x]\subseteq[y]$. Reversing x,y proves the opposite inclusion. Thus overlap forces equality.
+For shared $z$ we have $xRz$ and $yRz$. Symmetry gives $zRy$, then transitivity gives $xRy$. For $u\in[x]$, symmetry gives $yRx$, and transitivity gives $yRu$, so $[x]\subseteq[y]$. Reversing x,y proves the opposite inclusion. Thus overlap forces equality.
 :::
 
 ::: exercise #e8 level=2 kind=application minutes=10

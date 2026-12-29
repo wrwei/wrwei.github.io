@@ -59,7 +59,7 @@ In mathematics, $x=x+1$ has no real solution: subtracting $x$ would give $0=1$. 
 
 Order of operations is another part of meaning. Exponentiation is evaluated before a leading minus in the conventional expression $-3^2=-(3^2)=-9$. Parentheses change the base: $(-3)^2=9$. A fraction bar groups its numerator and denominator; writing $1/(x-2)$ in code preserves that grouping. The code `1/x-2` represents a different expression. When translating a formula, add parentheses for clarity even if the language's precedence would give the same answer.
 
-An **interval** specifies a range of real inputs. Square brackets include an endpoint; round brackets exclude it. Thus $[0,1]$ includes both boundaries, $(0,1)$ includes neither, and $[0,1)$ includes only zero. Infinity is not a real endpoint that can be included, so we use $(0,\infty)$ for positive real numbers. An interval such as $[0,4]$ is not the same as the five-element set $\{0,1,2,3,4\}$: the interval also contains $1/2$ and $\sqrt{2}$.
+An **interval** specifies a range of real inputs. Square brackets include an endpoint; round brackets exclude it. Thus $[0,1]$ includes both boundaries, $(0,1)$ includes neither, and $[0,1)$ includes the left endpoint $0$ and excludes the right endpoint $1$. Infinity is not a real endpoint that can be included, so we use $(0,\infty)$ for positive real numbers. An interval such as $[0,4]$ is not the same as the five-element set $\{0,1,2,3,4\}$: the interval also contains $1/2$ and $\sqrt{2}$.
 
 **Absolute value** measures distance from zero: $|x|=x$ when $x\ge0$ and $|x|=-x$ when $x<0$. It is always nonnegative. This is why $|-3|=3$, rather than $-3$. A condition $|x|<2$ means that $x$ lies less than two units from zero, equivalently $-2<x<2$. This way of writing a distance will later appear in approximation errors and tolerances.
 
@@ -147,7 +147,7 @@ The composition is $1/(x-1)$, defined for real $x\ne1$. At $x=1$, the inner rule
 
 Powers describe repeated multiplication when the exponent is a positive integer. Thus $a^3=aaa$. For a nonzero base, the zero power is $a^0=1$ and a negative integer power is $a^{-k}=1/a^k$. The restriction on the base matters: a negative power of zero would require division by zero. Expressions such as $0^0$ have context-specific conventions; this module does not assign them a general real-valued interpretation.
 
-Within their valid domains, powers obey $a^r a^s=a^{r+s}$ and $(a^r)^s=a^{rs}$. For positive real bases these rules extend naturally to real exponents. When a base is negative and an exponent is non-integer, the real-domain question becomes more delicate: $(-1)^{1/2}$ is not real. Do not apply a positive-base identity to every possible expression merely because the symbols look similar.
+For a nonzero real base and integers $r,s$, powers obey $a^r a^s=a^{r+s}$ and $(a^r)^s=a^{rs}$. For positive real bases these rules extend to real exponents. Even when both sides exist, a negative base can break the second rule for fractional exponents. For example, $((-2)^2)^{1/2}=2$, while $(-2)^{2\cdot(1/2)}=-2$. When a base is negative and an exponent is non-integer, the real-domain question becomes more delicate: $(-1)^{1/2}$ is not real. Do not apply a positive-base identity to every possible expression merely because the symbols look similar.
 
 Exponential functions fix the base and vary the exponent. In $2^x$, $x$ is the input. This differs from the power function $x^2$, whose base varies and whose exponent is fixed. At $x=2$ both yield $4$, but at $x=3$ they yield $8$ and $9$, and at $x=4$ both again yield $16$. A few coincidences do not make the functions identical. The plot in Lab 2 lets you compare them on a declared interval; their eventual growth is studied more carefully in Module 06.
 
@@ -366,7 +366,7 @@ Expansion gives $(x+1)+(x+2)+(x+3)=3x+6$. The input $x$ is free; $i$ is bound by
 Derive the inverse of $f(x)=4x-3$ on $\mathbb{R}$. Verify both composition directions, and explain why the square needs a domain restriction before it has an inverse.
 :::
 ::: solution
-Solve $y=4x-3$ for $x$: $f^{-1}(y)=(y+3)/4$. Then $f^{-1}(f(x))=(4x-3+3)/4=x$ and $f(f^{-1}(y))=4(y+3)/4-3=y$. The real square maps both $2$ and $-2$ to $4$, so recovering a unique input is impossible. Restrict its domain and codomain to nonnegative reals to obtain the inverse square root.
+Solve $y=4x-3$ for $x$: $f^{-1}(y)=(y+3)/4$. Then $f^{-1}(f(x))=(4x-3+3)/4=x$ and $f(f^{-1}(y))=4(y+3)/4-3=y$. The real square maps both $2$ and $-2$ to $4$, so recovering a unique input is impossible. Restrict its domain and codomain to nonnegative reals to obtain the inverse function $y\mapsto\sqrt y$.
 :::
 
 ::: exercise #e8 level=2 kind=calculation minutes=8

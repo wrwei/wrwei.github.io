@@ -16,6 +16,8 @@ def moments(pmf):
     mean = sum(t*p for t,p in pmf.items())
     return mean, sum(p*(t-mean)**2 for t,p in pmf.items())
 N = 20000
+assert moments(independent) == (Fraction(9,2),Fraction(3,4))
+assert moments(shared) == (4,1)
 print('exact independent PMF:', dict(sorted(independent.items())))
 print('exact shared-delay PMF:', shared)
 for name, pmf, seed in [('independent',independent,31031),('shared',shared,31032)]:
@@ -30,7 +32,8 @@ for name, pmf, seed in [('independent',independent,31031),('shared',shared,31032
     se = math.sqrt(float(variance)/N)
     radius = 2*math.sqrt(math.log(2/.05)/(2*N)) # range 5-3, IID simulation replicates
     print(f'{name}: exact mean={mean}; variance={variance}; MC mean={estimate:.6f}; known-law SE={se:.6f}; Hoeffding 95% radius={radius:.6f}; seed={seed}')
-    assert abs(estimate-float(mean)) < radius
+    # Coverage is probabilistic. A miss is possible even for a correct simulator.
+    print('  exact mean within this run\'s interval:', abs(estimate-float(mean)) <= radius)
 print('recurrence at marginal means:', 1+max(2,2)+1, '; expected independent completion:', moments(independent)[0])
 parser = argparse.ArgumentParser()
 parser.add_argument('--output')

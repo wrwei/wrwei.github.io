@@ -67,7 +67,7 @@ $1+2+3+4=10$. The bounds are inclusive and the index takes integer values. Study
 Negate “every item is valid.” Is “every item is invalid” the negation?
 
 ::: answer
-The negation is “at least one item is invalid.” “Every item is invalid” is stronger: some valid items could remain while the original universal claim is false. Module 02 will teach this distinction; it is currently planned. No logic prerequisite blocks Module 01.
+The negation is “at least one item is invalid”. With one valid and one invalid item, both universal statements are false. In an empty list both universal statements are true because neither has a counterexample, while the existential statement is false. See [negating quantifiers in Module 02](module_02_EN.html#s4).
 :::
 
 ### Task 9 Claims and counterexamples {#d9}

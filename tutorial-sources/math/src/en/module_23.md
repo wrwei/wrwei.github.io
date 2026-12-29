@@ -1,196 +1,296 @@
-## Averages and dependence need a joint model {#start}
+## What averages and variation tell us about a joint model {#start}
 
-Expectation turns a distribution into an average quantity, while variance and covariance describe selected aspects of variation. None of these summaries replaces a complete joint model. This lesson derives exact moments, proves linearity without independence, decomposes conditional variation, and connects covariance to geometry without confusing zero correlation with independence or explained variance with predictive usefulness.
+A search checks up to four records. How many comparisons should we expect? If two searches run on related inputs, can we add their expected costs? Can we add their variances? These questions have different answers because the mean of a sum can be recovered from separate distributions, while its spread depends on how the costs move together. We will derive both rules, then use a four-cell joint table to explain why a good prediction depends on the information available and the loss we want to minimise.
 
-**Retrieval check:** [Module 22](module_22_EN.html#s1) supplies random variables and distributions. Continuous integrals require [Module 17](module_17_EN.html#s1). The optional vector-covariance extension uses [Module 12](module_12_EN.html#s1); the optional PCA connection revisits [Module 14](module_14_EN.html#s5). CS learners use all discrete examples and alternatives. Labs use the Python standard library, and their continuous/vector outputs are explicitly labelled.
+**Before you start**
 
-## Expectation of a variable a function and an algorithm cost {#s1}
+Review the random-variable and distribution definitions in [Module 22](module_22_EN.html#s1). The CS route uses the discrete examples and exercise alternatives. Integrals on the continuous route require [Module 17](module_17_EN.html#s1). The optional section on covariance matrices uses [Module 12](module_12_EN.html#s1), and the link to principal components revisits [Module 14](module_14_EN.html#s5). The labs use the Python standard library.
 
-For finite discrete X, expectation is E[X]=Σ_x x p_X(x), a weighted average in X's units. It need not be a possible realised value: a fair Bernoulli expectation is1/2 even though every observation is0 or1. For a function g, E[g(X)]=Σ_x g(x)p_X(x); there is no need to construct a separate transformed table first. Grouping equal output preimages gives the same answer, proving this formula in the finite case. With a joint table the corresponding formula is E[g(X,Y)]=Σ_{x,y}g(x,y)p(x,y).
+## Expectation and the cost of a search {#s1}
 
-For countable signed variables, a finite expectation is well-defined when E[|X|]=Σ|x|p_X(x)<∞, allowing absolutely convergent rearrangements. A nonnegative variable can have extended expectation+∞. If positive and negative parts each have infinite expectation, subtracting them does not define E[X]. A symmetric truncation yielding zero cannot repair an undefined infinite-minus-infinite quantity. In the continuous branch use the corresponding density integral and absolute-integrability condition; the same conceptual distinctions apply.
+For a finite discrete random variable $X$, the **expectation** $\E[X]=\sum_x x\,p_X(x)$ is a weighted average in the units of $X$. A fair Bernoulli variable has mean $1/2$ even though it takes only the values 0 and 1. To average a cost $g(X)$, we can reuse the input probabilities.
 
-Linearity on a finite model follows directly from outcome sums: E[aX+bY]=Σ_ω(aX(ω)+bY(ω))p_ω=aE[X]+bE[Y]. No factorisation of the joint distribution is used, so no independence is needed. For finitely many integrable variables the same identity extends by justified sum/integral linearity. The product identity E[XY]=E[X]E[Y] is different: independence supplies it when the relevant moments exist, but linearity alone does not. Taking a function outside an expectation also fails generally: E[X²] need not equal(E[X])².
+$$\E[g(X)]=\sum_x g(x)p_X(x).$$
 
-::: worked title="Expected linear-search cost depends on the specified position law"
-A successful search checks positions1,…,4 in order. Suppose the target position K has masses1/2,1/4,1/8,1/8. The number of comparisons is K, so E[K]=1/2+2/4+3/8+4/8=15/8=1.875. A uniform position model gives5/2 instead. The same algorithm therefore has different average cost under different input models; its worst successful cost remains4. If failure is possible, include its event and full-scan cost rather than silently condition on success.
+Why does this work when several inputs give the same cost? Group all terms with $g(x)=y$. Their total contribution is $y\sum_{x:g(x)=y}p_X(x)=yP(g(X)=y)$, exactly the term that the distribution of the cost would supply. With two variables and a joint mass table the corresponding formula is $\E[g(X,Y)]=\sum_{x,y}g(x,y)p(x,y)$.
+
+With countably many values, a finite expectation requires **absolute integrability**, $\E[\lvert X\rvert]=\sum_x\lvert x\rvert p_X(x)<\infty$. This ensures that regrouping the terms is legitimate. A nonnegative variable may have extended expectation $+\infty$. For signed values, write $X=X^+-X^-$ with $X^+=\max(X,0)$ and $X^-=\max(-X,0)$. If both parts have infinite means, the difference has no defined expectation. On the continuous route replace the sum by $\int_{\mathbb R}x f_X(x)\,dx$ for a variable with density, checking absolute integrability first.
+
+To see **linearity**, work directly with the original outcomes. For constants $a,b$ and a finite model,
+
+$$\begin{aligned}\E[aX+bY]&=\sum_\omega (aX(\omega)+bY(\omega))p_\omega\\&=a\sum_\omega X(\omega)p_\omega+b\sum_\omega Y(\omega)p_\omega\\&=a\E[X]+b\E[Y].\end{aligned}$$
+
+We never split a joint probability into a product. Even two copies of the same variable satisfy the formula. The result extends to any finite sum of integrable variables. Pulling a nonlinear function through an expectation or factoring an expected product needs a separate argument.
+
+::: worked title="Two average costs for the same search algorithm"
+Suppose a key is present in a list of four records. A linear search tests the positions in order. The position $K$ has probabilities $1/2,1/4,1/8,1/8$ in positions 1 through 4, and the number of comparisons is $K$. Thus
+
+$$\E[K]=1\cdot\frac12+2\cdot\frac14+3\cdot\frac18+4\cdot\frac18=\frac{15}{8}=1.875.$$
+
+If the position were uniform, the mean cost would be $(1+2+3+4)/4=5/2$. The worst successful cost remains four comparisons. If searches fail with probability $0.2$ and a failed search scans every record, keeping the original conditional position law on success gives an overall mean of $0.8(15/8)+0.2(4)=2.3$.
 :::
 
-Indicator variables make average costs easy to derive. For an event A, 1_A is1 on A and0 otherwise, hence E[1_A]=P(A). A count N=Σ_i1_{A_i} has expectationΣ_iP(A_i) even when the events are dependent. For a nonnegative integer count, the identity N=Σ_{k≥1}1{N≥k} gives E[N]=Σ_{k≥1}P(N≥k), with the infinite nonnegative interchange justified by monotone partial sums; finite bounded counts need only finite linearity. The search example's tails1,1/2,1/4,1/8 sum to15/8.
+There is another way to account for the comparisons. The indicator $\mathbf1_A$ is one on $A$ and zero elsewhere, so $\E[\mathbf1_A]=P(A)$. A count $N=\sum_{i=1}^m\mathbf1_{A_i}$ therefore has mean $\sum_{i=1}^m P(A_i)$ even when the events overlap. The search makes comparison $k$ precisely when $K\ge k$. Its expected cost on success is therefore $1+1/2+1/4+1/8=15/8$.
 
-Infinite expectation can occur in a valid normalised model. Let P(X=n)=1/[n(n+1)] for n≥1. Telescoping its first N masses gives1−1/(N+1), so total probability is1. Yet E[X]=Σ1/(n+1) diverges: grouping successive powers-of-two blocks gives a positive lower contribution bounded away from zero in every block. A simulated finite average is always finite but does not make this population mean finite. Splitting the same magnitudes equally between ±n makes positive and negative expectations both infinite and the signed mean undefined.
+For any nonnegative integer count, $\min(N,m)=\sum_{k=1}^m\mathbf1\{N\ge k\}$. Letting $m$ increase and applying monotone convergence to the nonnegative partial sums gives the **tail-sum formula**
 
-Expectation is a population property of a model. A sample average is a statistic of observed values and may estimate that property under an appropriate sampling design; it is not the definition of expectation. Repetition, selection and dependence can change what that statistic estimates. Module24 supplies finite-variance sample-mean and limit statements rather than treating every large dataset average as universally convergent. State integrability, target population and the generating assumptions before interpreting an average-cost or model-loss claim.
+$$\E[N]=\sum_{k=1}^{\infty}P(N\ge k).$$
+
+A normalised model can have infinite mean. For positive integers $n$, let $P(X=n)=1/[n(n+1)]$. Each term equals $1/n-1/(n+1)$, so the first $N$ masses sum to $1-1/(N+1)$ and the total is one. The mean, however, is $\sum_{n\ge1}1/(n+1)$. In the block $2^j\le n<2^{j+1}$, each of the $2^j$ terms is at least $1/2^{j+1}$. Each block contributes at least one half and there are infinitely many blocks.
+
+If instead we assign half of each mass to $n$ and half to $-n$, both positive and negative parts have infinite mean. Every symmetric finite truncation cancels to zero, but choosing that order cannot define the population expectation.
+
+The expectation belongs to the population model. A sample mean is a statistic calculated from observations. In the heavy-tailed example every finite sample has a finite average. This tells us nothing about finiteness of the population mean. Before interpreting a benchmark average, ask how inputs were sampled, whether failures were recorded, and which costs entered the average. Module 24 gives conditions under which sample means estimate population quantities reliably.
 
 ::: figure #fig-23-1
-Expected cost is a weighted sum or a sum of indicator probabilities. Linearity permits dependent events, but the input-position model must be specified.
+Expected comparisons can be calculated by averaging the position or by summing the chances of reaching each comparison.
 :::
 
 ::: check
-Does expectation have to be a possible observation? Does linearity need independence? Can a valid probability model have an infinite or undefined mean?
+Must an expectation be an observable value? Does linearity require independence? Can a probability distribution have an infinite or undefined mean?
 :::
 ::: answer
-A Bernoulli mean1/2 need not be realised. Finite linearity uses outcome sums without independence. The telescoping positive-magnitude model has infinite mean, and its symmetric signed version has undefined mean because both parts diverge.
+A fair bit never equals its mean $1/2$. Linearity just distributes a sum or integral. The positive telescoping example has infinite mean, and giving the magnitudes random fair signs makes the mean undefined.
 :::
 
-## Variance moments existence and changes of scale {#s2}
+## Variance, moment existence and changes of scale {#s2}
 
-For X with finite second moment, μ=E[X] is finite and variance is Var(X)=E[(X−μ)²]≥0. Expanding the square gives Var(X)=E[X²]−μ². Finite second moment ensures first absolute moment through Cauchy–Schwarz with the constant variable1. Standard deviation is√Var(X) and has X's original units; variance has squared units. The second raw moment E[X²] and second centred moment Var(X) are different objects. Higher moments need their own existence checks rather than inheriting validity from a finite mean.
+Suppose $\E[X^2]<\infty$. Then $\E[\lvert X\rvert]$ is finite too, since $2\lvert x\rvert\le1+x^2$. Put $\mu=\E[X]$. The **variance** is the mean squared distance from the mean. Expanding and applying linearity gives
 
-Variance zero means X=μ almost surely, which allows discrepancies on probability-zero outcomes. To prove it, if P(|X−μ|≥1/k)>0 for some positive integer k, the expected squared deviation is at least that probability times1/k², contradicting zero. The event of any nonzero deviation is the countable union of these threshold events. This is a model statement; zero sample variance from a short run need not establish zero population variance. Some constant or degenerate models genuinely do have zero variance.
+$$\begin{aligned}\operatorname{Var}(X)&=\E[(X-\mu)^2]\\&=\E[X^2]-2\mu\E[X]+\mu^2\\&=\E[X^2]-\mu^2\ge0.\end{aligned}$$
 
-For constants a,b, E[aX+b]=aμ+b and Var(aX+b)=a²Var(X), obtained by centring and squaring a(X−μ). Adding a constant does not change spread; changing units scales variance quadratically and standard deviation by|a|. If Var(X)>0, Z=(X−μ)/σ has mean0 and variance1. Standardising does not make its distribution Gaussian, make distinct variables independent or remove all nonlinear relationships. It changes two moments and units, not the full model.
+The raw second moment measures distance from zero. Variance measures spread around the centre. If we measure a duration in seconds, variance has units of seconds squared. The **standard deviation** $\sigma=\sqrt{\operatorname{Var}(X)}$ returns us to seconds.
 
-::: worked title="Bernoulli moments and an expectation that cannot pass through squaring"
-For X Bernoulli(p), X²=X on every outcome, so E[X]=E[X²]=p and Var(X)=p−p²=p(1−p). At p=.3 these are.3,.3 and.21. But(E[X])²=.09, different from E[X²]. For Y=2X+5, mean is5.6 and variance is4(.21)=.84. The added five shifts location without changing variation.
+A zero variance means $X=\mu$ **almost surely**, that is, with probability one. To prove it, consider $A_k=\{\lvert X-\mu\rvert\ge1/k\}$ for each positive integer $k$. Then $\operatorname{Var}(X)\ge P(A_k)/k^2$. If the variance vanishes, every one of these events has probability zero. Their countable union is exactly $\{X\ne\mu\}$, so that event has probability zero too. The converse follows directly from the definition. A short sample with no visible variation cannot by itself prove that the population variance vanishes.
+
+If $Y=aX+b$, then $\E[Y]=a\mu+b$ and $Y-\E[Y]=a(X-\mu)$. Squaring gives $\operatorname{Var}(Y)=a^2\operatorname{Var}(X)$. Adding a constant changes location, while multiplying by $a$ scales the standard deviation by $\lvert a\rvert$. Thus when $\sigma>0$, the standardised variable $Z=(X-\mu)/\sigma$ has mean zero and variance one. A standardised fair bit still has only two values, so this operation alone cannot turn it into a Gaussian.
+
+::: worked title="Squaring before and after averaging a binary observation"
+For $X\sim\operatorname{Bernoulli}(p)$ we have $X^2=X$ on every outcome. Therefore $\E[X^2]=\E[X]=p$ and $\operatorname{Var}(X)=p-p^2=p(1-p)$. At $p=0.3$, the average of the squares is $0.3$, while the square of the average is $0.09$. The gap $0.21$ is exactly the variance. The transformed variable $Y=2X+5$ has mean $5.6$ and variance $4(0.21)=0.84$. As a check, it takes values 5 and 7, so we could also use the two weighted squared distances from its new mean.
 :::
 
-A finite mean does not guarantee finite variance. On n≥1 choose masses proportional to1/n³; the normalising sum is finite by a geometric-block comparison. The first-moment series behaves likeΣ1/n² and converges by the same comparison, while the second-moment series behaves likeΣ1/n and diverges. You can use these block arguments on the discrete route without continuous integration. Report “infinite variance” rather than apply a finite-variance formula to a finite truncated approximation and declare the population quantity finite.
+A finite mean alone cannot ensure finite variance. Set $p_n=c/n^3$ for positive integers, with $c$ chosen to normalise the sum. In the block from $2^j$ to $2^{j+1}-1$, the sum of $1/n^3$ is at most $2^{-2j}$. This geometric bound proves that the normalising constant exists. The same blocks of $1/n^2$ have sum at most $2^{-j}$, so the mean is finite. The second moment is $c\sum_{n\ge1}1/n$, which diverges. Far enough out, $(n-\mu)^2\ge n^2/4$, so the centred second moment diverges as well.
 
-In the continuous branch, uniform(−1,1) has mean0 and E[X²]=∫_{−1}^1 x²/2 dx=1/3, so variance1/3. Its fourth moment is1/5. For exponential rate λ, integrating the density gives mean1/λ and second moment2/λ², so variance1/λ²; the integrations and boundary terms use Module17. Gaussian μ,σ² has meanμ and varianceσ², explaining the parameter names, while a degenerate σ=0 case is handled as an atom. These properties require the stated model, not merely matching a sample's centre and spread.
+**Continuous route.** A uniform draw on $(-1,1)$ has zero mean by symmetry. The second and fourth moments are $\int_{-1}^1x^2/2\,dx=1/3$ and $\int_{-1}^1x^4/2\,dx=1/5$. For an exponential wait of rate $\lambda>0$, integrate by parts using $dv=\lambda e^{-\lambda x}dx$. The boundary term at infinity vanishes because $x^k e^{-\lambda x}\to0$ for fixed positive integer $k$. For $k=1,2$,
 
-For observed numbers, empirical variance often uses the average squared deviation with denominator N, whereas a classical unbiased sample-variance estimator under independent identically distributed finite-variance sampling uses N−1. They answer related but different questions. This lesson uses N when describing the empirical distribution's covariance and explicitly labels an N−1 rescaling in Lab3; Module25 derives the unbiasedness statement. Neither denominator corrects dependence, selected populations or an undefined population moment by itself.
+$$\E[X^k]=\frac{k}{\lambda}\E[X^{k-1}].$$
 
-Computing E[X²]−E[X]² numerically can subtract two large nearby numbers and lose a small variance. Centring observations before accumulating squared deviations usually reduces that cancellation, and later numerical modules discuss stable algorithms. A mathematically nonnegative variance can appear slightly negative through rounding; that observation is a numerical diagnostic, not permission to overlook large inconsistencies. Check units, the stated denominator and the model's moment existence before interpreting a dispersion report.
+Starting with $\E[1]=1$, this gives mean $1/\lambda$, second moment $2/\lambda^2$ and variance $1/\lambda^2$. A normal law $N(\mu,\sigma^2)$ has mean $\mu$ and variance $\sigma^2$. The scale here is the standard deviation.
+
+For an empirical distribution, divide the sum of squared deviations from the sample mean by $N$. If instead the goal is an unbiased estimate of population variance from independent, identically distributed observations with finite variance, use $N-1$ when $N>1$. Lab 3 shows both scales and Module 25 will derive the correction. Merely changing the denominator cannot remove bias from the sampling design or make an infinite population moment finite.
+
+The identity $\E[X^2]-\E[X]^2$ can suffer severe numerical cancellation. Consider two equally likely readings $10^9-1$ and $10^9+1$. The mean is $10^9$, and the deviations are exactly $-1$ and $1$. The variance is one. Computing it instead as $(10^{18}+1)-10^{18}$ risks losing the entire answer in double precision. Centre the observations before accumulating the squares and check any unexpected negative result.
 
 ::: check
-How do variance and standard deviation units differ? Does standardisation create a Gaussian? Does a finite mean guarantee finite second moment?
+How do the units of variance differ from those of standard deviation? Does standardisation produce a Gaussian distribution? Can a finite mean coexist with infinite variance?
 :::
 ::: answer
-Variance uses squared units; standard deviation restores the original units. Standardisation changes location and scale without determining the distribution. The1/n³ example has finite mean but infinite second moment.
+Variance has squared units. Standard deviation has the original units. A standardised bit remains discrete. The probabilities proportional to $1/n^3$ give a finite mean and infinite variance.
 :::
 
-## Joint marginal and conditional distributions {#s3}
+## Joint, marginal and conditional distributions {#s3}
 
-A joint PMF p(x,y)=P(X=x,Y=y) is nonnegative and sums to one over the joint support. Its marginals are p_X(x)=Σ_y p(x,y) and p_Y(y)=Σ_x p(x,y). Marginalising adds the masses of all outcomes compatible with the retained value. A pair of marginal tables does not determine the joint table; multiple couplings can share them. Independence is the particular factorisation p(x,y)=p_X(x)p_Y(y) for every pair, including zeros and support restrictions.
+To add two costs we may need to know which values occur together. A joint PMF $p(x,y)=P(X=x,Y=y)$ records every pair. Its entries are nonnegative and sum to one. A row total gives $p_X(x)=\sum_y p(x,y)$, and a column total gives $p_Y(y)=\sum_xp(x,y)$. The margins forget how the mass was divided among cells. Independence specifies one particular division, $p(x,y)=p_X(x)p_Y(y)$ for **every** pair, including those with zero joint probability.
 
-::: worked title="One exact joint table supplies every marginal and moment"
-Use joint masses p(0,0)=1/2, p(0,2)=1/4, p(1,0)=1/8, p(1,2)=1/8. Then P(X=1)=1/4, P(Y=2)=3/8, E[X]=1/4, E[Y]=3/4, E[XY]=1/4, Var(X)=3/16 and Var(Y)=15/16. The joint mass at(1,2) is1/8 while the marginal product is3/32, so the variables are dependent. Reading only the two marginals would hide that difference.
+::: worked title="Four cells determine the moments we need"
+The table uses rows for $X$ and columns for $Y$. Each of the four interior entries is a joint probability.
+
+| | $Y=0$ | $Y=2$ | Row total |
+|---|---:|---:|---:|
+| $X=0$ | $1/2$ | $1/4$ | $3/4$ |
+| $X=1$ | $1/8$ | $1/8$ | $1/4$ |
+| Column total | $5/8$ | $3/8$ | $1$ |
+
+The last column gives $\E[X]=1/4$. The last row gives $\E[Y]=2(3/8)=3/4$. Only one cell contributes to the product, so $\E[XY]=2(1/8)=1/4$. Squaring each coordinate gives $\E[X^2]=1/4$ and $\E[Y^2]=4(3/8)=3/2$. Subtracting the squares of the means gives variances $3/16$ and $15/16$.
+
+Check independence at the bottom right interior cell. Its mass is $1/8$, whereas the product of the corresponding margins is $(1/4)(3/8)=3/32$. This single discrepancy proves dependence.
 :::
 
-If p_Y(y)>0, the conditional PMF p_{X|Y}(x|y)=p(x,y)/p_Y(y) normalises the column for that y. In the table, at Y=0 the X=1 probability is(1/8)/(5/8)=1/5; at Y=2 it is(1/8)/(3/8)=1/3. Conditional expectations then average against those conditional PMFs, not against the original marginal. Null y values have no elementary conditional ratio; a specification on a null case can be chosen without changing unconditional averages but must not be presented as a uniquely determined ratio.
+To condition on a column, keep only that column and divide by its total. Whenever $p_Y(y)>0$,
 
-For independent integrable X,Y, the finite-table expectation of their product factors: Σ_xΣ_y xy p_X(x)p_Y(y)=(Σ_x x p_X(x))(Σ_y y p_Y(y)). Under the usual integrability assumptions the same holds for countable or density models with justified interchanges. The converse is false: a single product moment equalling the product of means supplies only one constraint, whereas independence constrains the entire joint distribution. Section4 gives a deterministic nonlinear counterexample.
+$$p_{X\mid Y}(x\mid y)=\frac{p(x,y)}{p_Y(y)}.$$
 
-**Continuous AI branch:** a joint density f(x,y)≥0 integrates to one. Marginals integrate out the other coordinate, and for f_Y(y)>0 a conditional density can be defined as f(x,y)/f_Y(y), for the appropriate almost-everywhere version. This is not the elementary event ratio P(X∈A,Y=y)/P(Y=y), whose denominator is zero for an absolutely continuous Y. Integrating the conditional density over x produces one; its dependence on y describes how the conditional distribution changes along the joint model.
+In the first column $P(X=1\mid Y=0)=(1/8)/(5/8)=1/5$. In the second $P(X=1\mid Y=2)=(1/8)/(3/8)=1/3$. Although the two numerators match, the smaller column total makes the second conditional probability larger. A column of total zero supplies no such ratio. Assigning a conditional distribution there as part of a model would leave the original table unchanged.
 
-A simple joint density constant2 on the triangle0<x<y<1 and zero elsewhere is normalised because its area is1/2. Its marginals are f_Y(y)=2y for0<y<1 and f_X(x)=2(1−x) for0<x<1. Given an interior y, X has uniform density1/y on(0,y), hence conditional mean y/2. The triangular support itself couples the variables: not every pair of marginal-support values is possible. This branch requires Module17 for the integrals; CS learners use the finite table above instead.
+For independent integrable $X,Y$, replacing the joint mass by a product gives
 
-Joint models can be specified by a generative sequence: draw Y from its marginal, then draw X from its conditional model. Multiplying those factors reconstructs p(x,y) or the corresponding density. Reversing that sequence requires recalculated conditionals, not replacing them by the original forward mechanism. A stochastic programme implementing a conditional branch should keep its group or latent variable attached when computing joint events, so simulation counters can recover the intended table and not accidentally mix marginal and conditional targets.
+$$\begin{aligned}\E[XY]&=\sum_{x,y}xy\,p_X(x)p_Y(y)\\&=\left(\sum_x x p_X(x)\right)\left(\sum_y y p_Y(y)\right)\\&=\E[X]\E[Y].\end{aligned}$$
 
-For vector observations, a joint distribution covers all coordinates. Pairwise marginal tables can still miss higher-order dependence, as the xor construction in Module21 shows. Covariance will summarise each pair's centred product, but even the complete covariance matrix is usually less information than the full joint distribution. An exact data-generating story, a joint table, and a low-order summary serve different purposes; label which one supports an inference or algorithm claim.
+With countable supports we can first apply the nonnegative argument to $\lvert X\rvert$ and $\lvert Y\rvert$. It gives $\E[\lvert XY\rvert]=\E[\lvert X\rvert]\E[\lvert Y\rvert]<\infty$, justifying the rearrangement. The same reasoning works with densities. One product equality alone is much weaker than equality of the full joint distributions.
+
+**Continuous route.** A joint density $f(x,y)$ is nonnegative and integrates to one over the plane. Integrate out the first variable to obtain $f_Y(y)=\int_{\mathbb R} f(x,y)\,dx$. For $0<f_Y(y)<\infty$, a conditional density is $f_{X\mid Y}(x\mid y)=f(x,y)/f_Y(y)$. It integrates to one over $x$. This specifies a version of the conditional law for almost every $y$ under the marginal distribution. The elementary event ratio would divide by $P(Y=y)=0$. Here we normalise a slice of the joint **density**.
+
+Put constant density 2 on the triangle $0<x<y<1$ and zero elsewhere. Its area is $1/2$, so the total mass is one. A horizontal slice has width $y$, giving $f_Y(y)=2y$ for $0<y<1$. A vertical slice has height $1-x$, giving $f_X(x)=2(1-x)$ for $0<x<1$. The conditional density given an interior $y$ is $2/(2y)=1/y$ on $(0,y)$. Thus $X$ is conditionally uniform with mean $y/2$. The missing half of the unit square already rules out independence because both marginal densities are positive throughout their open intervals.
+
+A joint law can also be a recipe for generating data. Sample $Y$ from its marginal and then sample $X$ from the conditional law for that particular $Y$. Multiplying these factors recovers the joint probability for each pair. If we want to simulate in reverse order, we must normalise rows instead of columns. In our finite table, for instance, $P(Y=2\mid X=1)=(1/8)/(1/4)=1/2$, quite different from $P(X=1\mid Y=2)=1/3$.
+
+More variables bring further choices. Even specifying all pairwise tables may leave a higher-order interaction undetermined. The xor example in Module 21 has exactly the same two-bit marginals as three independent fair bits but a different probability for three simultaneous ones. Keep this limitation in mind when reducing a joint table to a single measure of association.
 
 ::: figure #fig-23-2
-Sum rows or columns to obtain marginals, then normalise a positive-probability column to condition. Moment calculations use the joint masses when both variables appear.
+Add row or column entries to marginalise. Divide by a positive row or column total to condition. Keep the joint cells for a product moment.
 :::
 
 ::: check
-Do marginals determine the joint law? Which denominator normalises a conditional column? Is E[XY]=E[X]E[Y] by itself independence?
+Do marginal distributions determine the joint law? Which denominator normalises a conditional column? Does $\E[XY]=\E[X]\E[Y]$ suffice for independence?
 :::
 ::: answer
-Different couplings can share the same marginals. Divide by that column's positive Y mass. The product-moment equality supplies only one condition, not the full distributional factorisation.
+Different joint laws can share the same margins. A column is normalised by its positive marginal probability. One product equality cannot ensure all pairs of values have the required joint masses.
 :::
 
-## Covariance correlation and dependence with zero covariance {#s4}
+## Covariance, correlation and nonlinear dependence {#s4}
 
-For finite-variance X,Y, covariance is Cov(X,Y)=E[(X−μ_X)(Y−μ_Y)]=E[XY]−μ_Xμ_Y. Finite second moments make the centred product integrable through|ab|≤(a²+b²)/2. Covariance is symmetric, has the product of the two variables' units, and scales as Cov(aX+b,cY+d)=acCov(X,Y). Positive or negative covariance describes linear centred association, not causation. Independence supplies zero covariance under these moment assumptions, while zero covariance does not generally supply independence.
+Suppose $X,Y$ have finite second moments and respective means $\mu_X,\mu_Y$. Their **covariance** is
 
-Expanding centred sums gives Var(X+Y)=Var(X)+Var(Y)+2Cov(X,Y) and Var(X−Y)=Var(X)+Var(Y)−2Cov(X,Y). More generally Var(Σa_i X_i)=Σa_i²Var(X_i)+2Σ_{i<j}a_i a_j Cov(X_i,X_j). Independence permits the zero-cross-term shortcut; pairwise uncorrelated variables also permit that variance identity without implying mutual independence. The exact table has Cov=1/4−(1/4)(3/4)=1/16, so Var(X+Y)=3/16+15/16+2/16=5/4, larger than the incorrect shortcut9/8.
+$$\operatorname{Cov}(X,Y)=\E[(X-\mu_X)(Y-\mu_Y)]=\E[XY]-\mu_X\mu_Y.$$
+
+The product is integrable because $2\lvert ab\rvert\le a^2+b^2$. Deviations on the same side of their respective means contribute positively. Opposite directions contribute negatively. These contributions can cancel even with a strong relationship. Covariance is symmetric, and shifting either variable leaves it unchanged. The units multiply, so $\operatorname{Cov}(aX+b,cY+d)=ac\operatorname{Cov}(X,Y)$.
+
+Centre each term in a weighted sum and square the result. Each pair of distinct terms occurs twice. Taking expectations gives
+
+$$\operatorname{Var}\left(\sum_i a_i X_i\right)=\sum_i a_i^2\operatorname{Var}(X_i)+2\sum_{i<j}a_i a_j\operatorname{Cov}(X_i,X_j)$$
+
+for a finite collection with finite second moments. Pairwise zero covariances suffice to remove the cross terms. Independence is one way to ensure this. For a difference the covariance term changes sign. For a sum of two variables we obtain the following identity.
 
 $$\operatorname{Var}(X+Y)=\operatorname{Var}(X)+\operatorname{Var}(Y)+2\operatorname{Cov}(X,Y).$$
 
-If both variances are positive, correlation ρ=Cov(X,Y)/(σ_Xσ_Y) is dimensionless. The bound|ρ|≤1 follows by considering E[(X−μ_X−t(Y−μ_Y))²]≥0; choosing t=Cov/Var(Y) gives Cov²≤Var(X)Var(Y). If either variance is zero, the centred variable vanishes almost surely and covariance is zero, but the ordinary correlation ratio is undefined. Report that degeneracy instead of treating0/0 as zero correlation.
+In the table, $\operatorname{Cov}(X,Y)=1/4-(1/4)(3/4)=1/16$. Thus $\operatorname{Var}(X+Y)=3/16+15/16+2/16=5/4$. Dropping the covariance would give only $9/8$.
+
+If both variances are positive, **correlation** $\rho=\operatorname{Cov}(X,Y)/(\sigma_X\sigma_Y)$ removes the units. To bound it, consider a prediction of one centred variable by a multiple of the other. For every real $t$,
+
+$$0\le\E[((X-\mu_X)-t(Y-\mu_Y))^2]=\sigma_X^2-2t\operatorname{Cov}(X,Y)+t^2\sigma_Y^2.$$
+
+Choosing $t=\operatorname{Cov}(X,Y)/\sigma_Y^2$ gives $\operatorname{Cov}(X,Y)^2\le\sigma_X^2\sigma_Y^2$, hence $\lvert\rho\rvert\le1$. A constant variable has covariance zero with any finite-variance variable, but its correlation is undefined because the denominator is zero.
 
 ::: worked title="A deterministic square relation can have zero covariance"
-Let X be equally likely−1,0,1 and set Y=X². Then E[X]=0, E[Y]=2/3 and E[XY]=E[X³]=0, so covariance and correlation are zero; both variances are positive. Nevertheless P(Y=0|X=0)=1 while P(Y=0)=1/3, proving dependence. In the continuous AI counterpart X uniform(−1,1), symmetry likewise gives Cov(X,X²)=0 and the square relation holds exactly. A small covariance can coexist with a completely determined nonlinear response.
+Let $X$ take $-1,0,1$ with equal probabilities and set $Y=X^2$. Then $\E[X]=0$, $\E[Y]=2/3$ and $\E[XY]=\E[X^3]=0$. The covariance is zero, and so is the correlation because both variances are positive. Yet $P(Y=0\mid X=0)=1$ while $P(Y=0)=1/3$. This proves dependence.
+
+On the continuous route take $X$ uniform on $(-1,1)$. Symmetry again gives $\E[X]=\E[X^3]=0$. Here $\lvert X\rvert\le1/2$ is the very same event as $Y\le1/4$. Its probability is $1/2$, so the joint probability exceeds the product $1/4$. This argument avoids conditioning on a point of zero probability.
 :::
 
-Correlation±1, when variances are positive, has a stronger interpretation: equality in the preceding squared-residual bound makes one centred variable a nonzero scalar multiple of the other almost surely. The sign indicates whether that scalar is positive or negative. A deterministic nonlinear relation can instead have correlation zero, intermediate correlation or other values. Correlation is designed to measure this linear aspect, so failure to detect a nonlinear pattern is not a violation of its definition.
+Equality in the squared-residual argument has an exact interpretation. If $\lvert\rho\rvert=1$, then for the chosen $t$ the residual has mean square zero. It therefore vanishes almost surely. This gives $X-\mu_X=t(Y-\mu_Y)$ with a nonzero coefficient, and the sign of $t$ gives the sign of the correlation. A perfect nonlinear relation can instead yield a correlation of zero, as the square example shows.
 
-Correlation can also change after conditioning or mixing. The latent-group and selected-union examples from Module21 already show why a global association need not describe every stratum. Rescaling a variable by a positive factor leaves correlation unchanged while changing covariance; rescaling by a negative factor flips its sign. A dataset report should therefore distinguish raw covariance, dimensionless correlation, group-conditioned quantities and the actual target population. Neither a correlation coefficient nor its sign establishes a causal mechanism.
+Changing seconds to milliseconds multiplies covariance with an unchanged variable by 1,000 and leaves correlation alone. Negating one variable reverses the sign of the correlation. Conditioning on a group can change both quantities, as the mixture example in Module 21 suggests. A reported correlation should name the population, the variables and the direction in which each was coded. Its sign alone gives no causal conclusion.
 
-Finite sample covariance is an estimate or empirical-distribution quantity, depending on the convention. Even an exactly zero population covariance will usually produce a small nonzero sample result. Lab2 displays a square scatter and an independent reference with similarly small sample covariances; the shapes and conditional structure differ strongly. Its deterministic-relation residual is zero for the dependent sample, so the observed nonlinear pattern does not rely on deciding whether a rounded coefficient happened to equal zero.
+Lab 2 compares a sample obeying the square relation with an independent reference sample. Both empirical covariances may be close to zero. Look at the residual $Y-X^2$ as well. For the square relation every residual vanishes exactly. A scatter plot suggests which calculation to try. A small sample covariance by itself cannot distinguish the two mechanisms.
 
-For mathematical claims, prove the relevant factorisation or conditional difference rather than rely on a visual association alone. A scatter plot can reveal a useful diagnostic and suggest a model, but absence of a visible pattern in a finite picture is not proof of independence. In high dimensions a covariance matrix can help organise pairwise summaries, yet higher-order or nonlinear dependence remains possible. The Gaussian exception in Section6 has explicit joint-distribution assumptions, not a blanket exemption for data that merely look bell-shaped marginally.
+One practical independence check is to choose a threshold event for each variable and compare the probability of their intersection with the product. A discrepancy in the model proves dependence. Agreement for only one pair of thresholds cannot prove independence. Section 6 explains a special case where a model assumption makes covariance much more informative.
 
 ::: check
-When does independence give zero covariance? Does the reverse hold? What happens to ordinary correlation when one variance is zero?
+When does independence give zero covariance? Is the reverse true? What happens to ordinary correlation if one variance vanishes?
 :::
 ::: answer
-Finite relevant moments justify the independent product expectation. The square relation disproves the converse. Zero variance makes the correlation ratio undefined even though covariance is zero.
+Finite second moments suffice for the independent product argument. The square example disproves the converse. A zero standard deviation makes the correlation ratio undefined.
 :::
 
-## Conditional expectation and total mean and variance {#s5}
+## Conditional expectation, total expectation and total variance {#s5}
 
-For a discrete positive-mass y, define m(y)=E[X|Y=y]=Σ_x x p(x,y)/p_Y(y). The object E[X|Y]=m(Y) is itself a random variable, not a single number: it assigns the appropriate conditional mean according to the realised Y. In finite models every such quantity exists; general versions require integrability. Null cases can be assigned a version without changing any expectation, and should not be treated as elementary ratios. More general conditioning is best understood as averaging with the information represented by Y.
+If you know which column of the table you are in, how should you predict $X$? For an integrable discrete variable, compute a separate conditional mean for each column with $p_Y(y)>0$.
 
-Total expectation follows by summing positive cases: E[m(Y)]=Σ_y p_Y(y)Σ_x x p(x,y)/p_Y(y)=Σ_{x,y}x p(x,y)=E[X]. It is a weighted average of conditional means using actual group probabilities. Replacing those weights by an equal average changes the target unless the groups truly have equal masses. For a function h(Y), the same conditional calculation gives E[h(Y)(X−m(Y))]=0 when integrable. This orthogonality explains both total variance and a prediction property.
+$$m(y)=\E[X\mid Y=y]=\sum_x x\frac{p(x,y)}{p_Y(y)}.$$
 
-::: worked title="Within-group and between-group variation add exactly"
-In the exact joint table, Y=0 has mass5/8, conditional X mean1/5 and variance4/25; Y=2 has mass3/8, mean1/3 and variance2/9. Total mean is(5/8)(1/5)+(3/8)(1/3)=1/4. Expected conditional variance is11/60, and variance of the conditional mean is1/240. Their sum11/60+1/240=3/16 matches Var(X). Equal weighting of the two cases would give a different mean and decomposition target.
+Each $m(y)$ is a number. Before we observe $Y$, the prediction $\E[X\mid Y]=m(Y)$ is a **random variable**. It takes the value appropriate to the column we end up seeing. Changing its value on columns of probability zero has no effect on averages.
+
+Average the column means using the column probabilities. Cancelling each denominator gives **total expectation**.
+
+$$\E[m(Y)]=\sum_{y:\,p_Y(y)>0}p_Y(y)m(y)=\sum_{x,y}x p(x,y)=\E[X].$$
+
+The residual $R=X-m(Y)$ has mean zero in every column of positive mass. Multiplying that column's residuals by a common number $h(y)$ leaves their weighted sum zero. Averaging over columns gives $\E[h(Y)R]=0$ whenever the product is integrable. This orthogonality will explain both total variance and the prediction rule.
+
+::: worked title="How much variance remains after observing the column?"
+In our table $X$ is binary, so each conditional mean is a success probability. We already found $m(0)=1/5$ and $m(2)=1/3$. The average is $(5/8)(1/5)+(3/8)(1/3)=1/4$. Within the two columns the Bernoulli variances are $4/25$ and $2/9$. Weight them to get
+
+$$\E[\operatorname{Var}(X\mid Y)]=\frac58\frac4{25}+\frac38\frac29=\frac{11}{60}.$$
+
+The conditional means themselves fluctuate around $1/4$, contributing
+
+$$\operatorname{Var}(m(Y))=\frac58\left(\frac15-\frac14\right)^2+\frac38\left(\frac13-\frac14\right)^2=\frac1{240}.$$
+
+Their sum $11/60+1/240=3/16$ recovers the full variance of $X$. In this example most of the variation remains even after we know the column.
 :::
 
-For finite-variance X, write X−E[X]=(X−m(Y))+(m(Y)−E[X]). Expand the square and take expectation. The cross term vanishes because E[X−m(Y)|Y]=0; conditional averaging of the first squared term gives E[Var(X|Y)], and the second is Var(m(Y)). Hence Var(X)=E[Var(X|Y)]+Var(E[X|Y]). Both terms are nonnegative. The decomposition separates variation remaining within information groups from variation of their conditional means; it does not require independence between X and Y.
+To prove the rule, suppose $\E[X^2]<\infty$. The column mean is square-integrable too, since $m(y)^2\le\E[X^2\mid Y=y]$. Write $X-\E[X]=R+(m(Y)-\E[X])$, square and take expectations. The cross term vanishes by orthogonality with $h(Y)=m(Y)-\E[X]$. Within each column the average of the squared residuals is exactly the conditional variance. This proves the **law of total variance**.
 
-$$\operatorname{Var}(X)=E[\operatorname{Var}(X\mid Y)]+\operatorname{Var}(E[X\mid Y]).$$
+$$\operatorname{Var}(X)=\E[\operatorname{Var}(X\mid Y)]+\operatorname{Var}(\E[X\mid Y]).$$
 
-Conditional mean also minimises mean-squared prediction among functions of Y. For any square-integrable predictor a(Y), decompose X−a(Y)=(X−m(Y))+(m(Y)−a(Y)). The same orthogonality gives E[(X−a(Y))²]=E[(X−m(Y))²]+E[(m(Y)−a(Y))²]. The second term is nonnegative, so m is optimal, uniquely up to probability-zero discrepancies. This theorem presumes the true joint model and squared loss; a fitted predictor approximates m and needs data/estimation guarantees before inheriting its population performance.
+**The best squared-error prediction.** Compare $m(Y)$ with any square-integrable prediction $a(Y)$ based on the same information. Write $X-a(Y)=R+(m(Y)-a(Y))$ and apply the same argument.
 
-The chosen loss matters. If X is a binary label, E[X|Y] is the conditional success probability and is the optimal probability-valued prediction under squared loss. A hard zero-one decision instead compares the two conditional class probabilities: predicting one is optimal when that success probability exceeds one-half, with either choice optimal at a tie. For continuous targets an absolute-error loss generally selects a conditional median rather than the conditional mean. An averaging theorem therefore does not establish one universally optimal prediction rule for every application.
+$$\E[(X-a(Y))^2]=\E[R^2]+\E[(m(Y)-a(Y))^2].$$
 
-If X and Y are independent and X integrable, every positive conditional distribution of X equals its marginal and m(Y)=E[X] almost surely. The converse “constant conditional mean means independence” is false: for symmetric X with Y=X², E[X|Y]=0 while Y still determines the magnitude of X. The conditional distribution can change even when its mean stays fixed. Higher moments and full conditional laws carry information that a mean alone cannot represent.
+The first term is the error of the conditional mean. The second is nonnegative and vanishes only when the predictions agree almost surely. Thus the conditional mean uniquely minimises mean squared error up to probability-zero changes. A fitted predictor must still learn this function from data. The theorem gives a target, while approximation and sampling determine how close the fitted predictor gets.
 
-Conditioning on more information uses nested versions of the tower property, but arbitrary successive conditionings cannot simply be erased. If Z is a function of Y, averaging E[X|Y] again given Z gives E[X|Z]; without that information nesting, the equality is not generally justified. This lesson's finite partition proof supports the stated total-mean identity and appropriate nested case. Avoid treating every conditioning operation like multiplication by a constant or an order-free algebraic cancellation.
+A different loss changes the question. For a binary target and a hard decision with equal error costs, predict one when the conditional success probability exceeds one half, predict zero below one half and choose either at a tie. In our table both probabilities are below one half. Observing the column improves the best squared prediction but never changes the best hard decision. For absolute error, a conditional median minimises the expected loss.
 
-In continuous models conditional means integrate against the conditional density where it is defined. For the triangular density of Section3, m(y)=y/2 and Y density2y, so E[X]=∫_0^1(y/2)(2y)dy=1/3. That agrees with the X-marginal integral. The CS route uses the exact finite table and prediction expansion; no density ratio at a zero-probability point is required to understand the discrete statements. Both branches use the same information and averaging logic with their appropriate distributions.
+Independence makes $\E[X\mid Y]=\E[X]$ almost surely for integrable $X$. A constant conditional mean, however, leaves room for changing conditional distributions. In the three-point square example, given $Y=0$ the value of $X$ is surely zero. Given $Y=1$, it is equally likely to be either sign of one. Both conditional means are zero. Their conditional variances are zero and one.
+
+**Averaging in stages.** Suppose $Z$ is a function of $Y$, so knowing the latter also reveals the former. Combine columns with the same $Z$ value and average their conditional means using the relative column probabilities inside that group. The factors cancel just as before, giving $\E[\E[X\mid Y]\mid Z]=\E[X\mid Z]$. The nesting matters. For instance, take $Y$ constant and $Z=X$ for a nonconstant integrable $X$. The left side is then the constant $\E[X]$, while the right side is $X$ itself.
+
+**Continuous route.** The triangle in Section 3 gave $m(y)=y/2$ and $f_Y(y)=2y$ on the unit interval. Thus $\E[X]=\int_0^1(y/2)(2y)\,dy=1/3$. The marginal calculation $\int_0^1 2x(1-x)\,dx=1/3$ agrees. The same weighting idea works in both the table and the triangle, with integration replacing summation.
 
 ::: widget name=jointmoments
 :::
 
-The explorer varies c=P(X=1,Y=2) while preserving P(X=1)=1/4 and P(Y=2)=3/8. Its four masses are .375+c, .375−c, .25−c and c, requiring0≤c≤.25. Independence occurs at c=3/32. Watch the covariance, conditional means and within/between decomposition change even though both marginals and both individual variances remain fixed.
+In the explorer, set $c=P(X=1,Y=2)$ while keeping $P(X=1)=1/4$ and $P(Y=2)=3/8$. Complete the table using those margins. In row order the four masses are $3/8+c,3/8-c,1/4-c,c$, so nonnegativity requires $0\le c\le1/4$. Independence occurs at $c=3/32$. Try the endpoints as well. Which part of total variance must grow when the two conditional means move further apart?
 
 ::: figure #fig-23-3
-Total variance adds expected within-case variation and variation of conditional means. A conditional mean can be useful without exhausting the conditional distribution.
+Holding the margins fixed keeps total variance fixed. Greater separation of conditional means increases the between-group term and reduces the within-group term.
 :::
 
 ::: check
-Is E[X|Y] a number or a variable? Which weights prove total expectation? Does a constant conditional mean establish independence?
+Is $\E[X\mid Y]$ a number or a variable? Which weights give total expectation? Does a constant conditional mean prove independence?
 :::
 ::: answer
-It is the variable m(Y); each realised case supplies a value. Total expectation uses the Y marginal weights. The symmetric square relation has constant conditional mean but a changing conditional distribution, so independence does not follow.
+It is the variable $m(Y)$, which supplies a number once the group is known. Weight by the marginal probabilities of $Y$. In the square example the conditional variance changes even though the conditional mean is constant.
 :::
 
-## Optional AI extension covariance matrices Gaussian structure and PCA {#s6}
+## Optional extension · Covariance matrices, Gaussian models and PCA {#s6}
 
-The shared discrete conclusion is already complete: expectation is linear, covariance enters sums, and conditional means/variances combine with explicit weights. **AI vector extension requiring Module12:** for a finite-second-moment random column vector X∈Rᵈ, mean is μ=E[X] componentwise and covariance matrix is Σ=E[(X−μ)(X−μ)ᵀ]. Its i,j entry is Cov(X_i,X_j). Symmetry is immediate; diagonal entries are coordinate variances. The matrix records all centred pair products but not arbitrary higher-order or nonlinear dependence.
+The scalar results already give a simple geometric fact. Every weighted sum of observations has nonnegative variance, and it can be zero even when the individual variables vary. For example, if the second reading always equals half the first, twice the second minus the first is always zero. The matrix notation below collects all such statements.
 
-For any fixed vector a, aᵀΣa=E[(aᵀ(X−μ))²]=Var(aᵀX)≥0, so Σ is positive semidefinite. It need not be positive definite: if one coordinate is an exact linear combination of others, some nonzero projected direction has zero variance. More generally for Y=AX+b, mean is Aμ+b and covariance is AΣAᵀ, by multiplying the centred outer product. A coordinate scaling changes covariance units accordingly. This proof uses matrix dimensions and scalar variance, without needing an eigenvalue decomposition.
+**Vector route using Module 12.** Let $X\in\mathbb R^d$ be a random column vector whose coordinates have finite second moments. Write $\mu=\E[X]$ componentwise and define
+
+$$\Sigma=\E[(X-\mu)(X-\mu)^{\mathsf T}].$$
+
+Entry $(i,j)$ is $\operatorname{Cov}(X_i,X_j)$. The diagonal entries are variances and the matrix is symmetric.
+
+A fixed vector $a$ defines a scalar projection. Pulling it inside the expectation gives
+
+$$a^{\mathsf T}\Sigma a=\E[(a^{\mathsf T}(X-\mu))^2]=\operatorname{Var}(a^{\mathsf T}X)\ge0.$$
+
+This proves that $\Sigma$ is **positive semidefinite** (PSD). Positive definiteness would require strict positivity for every nonzero direction. For $Y=AX+b$, the mean is $A\mu+b$. The centred vector is $A(X-\mu)$, so its outer product has a factor $A$ on the left and $A^{\mathsf T}$ on the right. Averaging yields $\operatorname{Cov}(Y)=A\Sigma A^{\mathsf T}$.
 
 ::: worked title="A singular covariance matrix still gives valid projection variances"
-For four centred records(−2,−1),(−1,−.5),(1,.5),(2,1), the empirical-distribution covariance with denominator4 is [[2.5,1.25],[1.25,.625]]. Projection onto a=(2,1)/√5 has variance3.125; projection onto its perpendicular(−1,2)/√5 has variance0 because every record lies on y=x/2. The matrix is PSD and singular, not an invalid covariance. Using denominator3 scales it by4/3 without changing its principal direction.
+Give equal mass to the four centred records $(-2,-1),(-1,-0.5),(1,0.5),(2,1)$. Averaging the squared first coordinates gives $10/4=2.5$. The second coordinate is half the first, so the covariance and second variance are half and a quarter of this value.
+
+$$C_4=\begin{pmatrix}2.5&1.25\\1.25&0.625\end{pmatrix}.$$
+
+Project onto $a=(2,1)^{\mathsf T}/\sqrt5$. Every score is $\sqrt5/2$ times the first coordinate, giving variance $(5/4)(2.5)=3.125$. The perpendicular direction $(-1,2)^{\mathsf T}/\sqrt5$ gives zero on every record. This is a valid singular covariance matrix. Replacing the denominator four by three multiplies the matrix by $4/3$ and preserves these directions.
 :::
 
-For independent observations assembled as rows of a centred data matrix Z, the empirical covariance is C_N=ZᵀZ/N; this PSD identity also holds for a deterministic table interpreted as an empirical distribution. Independence is relevant when making a population estimation theorem, not necessary for the matrix product's algebraic PSD property. If data are not centred, the product is a raw second-moment matrix rather than covariance. An N−1 estimator convention changes the scale and has its own sampling assumptions, developed in Module25.
+For a centred data matrix $Z$ with $N$ observations as rows, the empirical covariance is $C_N=Z^{\mathsf T}Z/N$. The identity is algebraic and needs no sampling assumption. Without centring, the matrix records raw second moments. Independence becomes relevant when we use a sample to estimate a population matrix and ask what bias or error to expect.
 
-**Optional PCA connection requiring Module14:** for a unit direction a, empirical projected variance is aᵀC_N a. A leading symmetric eigenvector maximises that Rayleigh quotient; an orthonormal k-dimensional projection maximises retained variance through the leading eigenspace, matching the centred SVD directions previously derived. Tied eigenvalues allow multiple bases of the same subspace. Explained variance measures squared reconstruction structure, not label relevance, causal importance or a guarantee that a classifier will perform well. Fit the centring and directions on training data and reuse them on held-out records.
+**Principal components using Module 14.** For a unit vector $a$, the projected variance $a^{\mathsf T}C_Na$ is a weighted average of the eigenvalues in an orthonormal eigenbasis. The weights are the squared coordinates of $a$ and sum to one. The largest value is attained in a leading eigenvector direction. For a projection onto $k$ orthonormal directions, the top $k$ eigenvectors maximise the sum of the projected variances. A tie across the cutoff can make even the optimal subspace nonunique. This is a reconstruction criterion. A target label could still depend on a direction with very small variance. Fit the centre and directions on training records and reuse them on held-out records.
 
-**Continuous Gaussian extension:** a nondegenerate multivariate Gaussian with meanμ and SPD covarianceΣ has density exp(−(x−μ)ᵀΣ⁻¹(x−μ)/2)/[(2π)^{d/2}√detΣ]. This named distribution has the stated mean and covariance; its general construction and normalisation extend the one-dimensional Gaussian facts. The formula requires SPD Σ; singular Gaussian distributions can exist on lower-dimensional affine supports but lack this full-dimensional density. Do not divide by a zero determinant to represent them.
+**Jointly Gaussian vectors.** A nondegenerate multivariate normal law has mean $\mu$ and symmetric positive definite covariance $\Sigma$. Its density is
 
-Within a jointly Gaussian nondegenerate model, zero cross-covariance between coordinate blocks implies independence: a block-diagonal Σ has block-diagonal inverse and determinant equal to the product of block determinants, so the displayed density factors into the two marginal Gaussian densities. This proof relies on the joint Gaussian form, not merely on each marginal being Gaussian. Other joint couplings with Gaussian marginals can be dependent and uncorrelated. The general square counterexample remains valid outside this explicitly qualified exception.
+$$f(x)=\frac{\exp\left(-\tfrac12(x-\mu)^{\mathsf T}\Sigma^{-1}(x-\mu)\right)}{(2\pi)^{d/2}\sqrt{\det\Sigma}}.$$
 
-A concrete warning uses a standard Gaussian Z and an independent fair sign S∈{−1,1}. Set X=Z and Y=SZ. Symmetry makes both marginals standard Gaussian, and Cov(X,Y)=E[SZ²]=E[S]E[Z²]=0. Yet |Y|=|X| on every outcome, so the pair is dependent. Its joint law is supported on the two lines y=x and y=−x rather than having the nondegenerate two-dimensional Gaussian density. Knowing the two Gaussian marginal shapes, or even a diagonal covariance, does not supply that missing joint assumption. This example also shows why a covariance that is positive definite does not imply a particular density exists for every possible joint distribution.
+To see the scaling, transform a vector of independent standard normals by $X=\mu+AZ$ with $AA^{\mathsf T}=\Sigma$. The coordinate volume factor is $\lvert\det A\rvert=\sqrt{\det\Sigma}$. A singular Gaussian law can still exist on a lower-dimensional affine subspace. It has no ordinary full-dimensional density of this form.
+
+In this jointly Gaussian model, zero cross-covariance between two blocks makes $\Sigma$ block diagonal. Its inverse is block diagonal too, so the exponent splits into a sum. The determinant is the product of the two block determinants. Hence the density factors into the two marginal Gaussian densities, proving independence. This proof depends on the full joint form. Looking at one-dimensional histograms cannot establish it.
+
+For a counterexample with Gaussian margins, take a standard normal $Z$ and an independent fair sign $S\in\{-1,1\}$. Set $X=Z$, $Y=SZ$. Symmetry gives both variables standard normal distributions, and $\E[SZ^2]=\E[S]\E[Z^2]=0$, so the covariance matrix is the identity. But $\lvert Y\rvert=\lvert X\rvert$ always. The events $\lvert X\rvert\le1$ and $\lvert Y\rvert\le1$ coincide and have the same probability strictly between zero and one. They cannot be independent. All mass is concentrated on two lines in the plane, despite the positive definite covariance matrix.
 
 ::: figure #fig-23-4
-Covariance is PSD because every projected variance is nonnegative. A null direction can reflect an exact linear relation; high retained variance remains a geometric summary.
+A zero projected variance can reveal an exact linear relation. Large retained variance measures geometry and gives no automatic guarantee of useful prediction.
 :::
 
-Lab3 repairs the variance shortcut for Y=X and checks empirical covariance directions in the optional AI portion. Lab2's generated scatter contrasts nonlinear dependence with an independent reference, while retaining a finite discrete CS counterpart. These checks distinguish mathematical moments, finite-data summaries, estimation conventions and model assumptions. Your next step is to use the resulting finite-variance quantities in sample-mean, concentration and Monte Carlo statements with explicit independence contracts.
+Lab 3 revisits the variance shortcut using a variable copied exactly. Its optional second part checks both projections of the four-point example. Compare the table and projection calculations with Lab 2. In which case does a linear combination vanish? In which case does a squared residual vanish? These two kinds of exact relationship have different consequences for covariance.
 
 ::: check
-Why is covariance PSD? Can it be singular? Does zero cross-covariance always imply independence, or does the Gaussian exception need a joint assumption?
+Why is a covariance matrix PSD? Can it be singular? Do Gaussian margins and zero covariance guarantee independence?
 :::
 ::: answer
-Every quadratic projection is a nonnegative variance. Exact linear relations give null directions. The general implication fails; the density-factorisation proof requires a jointly Gaussian model with the stated nondegenerate covariance structure.
+Every quadratic form gives a nonnegative variance. A constant linear combination with nonzero coefficients gives a null direction. The random-sign construction has Gaussian margins and zero covariance but dependent coordinates. Joint Gaussianity is the extra assumption used above.
 :::
 
 ## Common misconceptions {#misconceptions}
@@ -208,192 +308,204 @@ Every quadratic projection is a nonnegative variance. Exact linear relations giv
 
 ## Three reproducible labs {#labs}
 
-### Lab1 · Exact joint moments and conditional decomposition {#lab1}
+### Lab 1 · Exact joint moments and conditional decomposition {#lab1}
 
 {{LAB:lab1}}
 
-Predict both marginals, every moment, the covariance contribution to Var(X+Y), and the total-variance components. State the search-position model before comparing its expected cost with a uniform alternative.
+Predict the margins, $\E[XY]$ and both contributions to total variance. Compare $\operatorname{Var}(X+Y)$ with the sum of the two individual variances, then check the search-position model.
 
-### Lab2 · Zero covariance and nonlinear dependence {#lab2}
+### Lab 2 · Zero covariance and nonlinear dependence {#lab2}
 
 {{LAB:lab2}}
 
-The CS counterpart has three equiprobable values and no integration prerequisite; AI learners additionally derive the continuous square relation with Module17. The script generates its actual scatter figure during the course build. Compare near-zero sample coefficients with the exact zero population covariance and the exactly satisfied nonlinear relation.
+On the CS route use the three equiprobable values. On the AI route also derive the continuous square example using Module 17. Compare the sample covariances with the population result and inspect the scatter plot for a deterministic relation.
 
-### Lab3 · Variance faults and optional covariance geometry {#lab3}
+### Lab 3 · Variance errors and covariance geometry {#lab3}
 
 {{LAB:lab3}}
 
-Repair the independence shortcut for Y=X. The optional AI section uses Modules12/14 to compare projected variance with eigenvalues and states its N denominator explicitly. Explain why changing to N−1 rescales the matrix without selecting a different direction in this example.
+Repair the shortcut for $Y=X$. In the optional vector section compare the projected variances with the eigenvalues using Modules 12 and 14. Explain why changing the denominator from $N$ to $N-1$ preserves the selected direction here.
 
 ## Fourteen exercises with full solutions {#exercises}
 
-Exercises1–12 are required with equal-time branch alternatives. Optional Exercises13–14 add35 minutes beyond the ten-hour core schedule.
+Complete Exercises 1–12, using the version for your route where given. Optional Exercises 13–14 add 35 minutes to the ten-hour core schedule.
 
 ::: exercise #e1 level=1 kind=calculation minutes=6
-A search position has masses1:1/2,2:1/4,3:1/8,4:1/8. Compute expected comparisons and state what a uniform assumption changes.
+A successful linear search finds its key at positions 1 through 4 with probabilities $1/2,1/4,1/8,1/8$. Compute the expected comparisons and compare with a uniform position.
 :::
 ::: solution
-Weighted sum15/8=1.875, also tail sum1+1/2+1/4+1/8. Uniform position gives5/2. Worst successful cost4 is unchanged. A failed-search case must be separately modelled if present.
+Weighting the positions gives $1/2+2/4+3/8+4/8=15/8$. The tail probabilities also sum to $1+1/2+1/4+1/8=15/8$. Uniform weighting gives $10/4=5/2$. Both models have worst successful cost four.
 :::
 
 ::: exercise #e2 level=1 kind=calculation minutes=6
-For X Bernoulli(.3), compute E[X²], variance, and variance of2X+5.
+For $X\sim\operatorname{Bernoulli}(0.3)$, compute $\E[X^2]$, $\operatorname{Var}(X)$ and $\operatorname{Var}(2X+5)$.
 :::
 ::: solution
-X²=X, so E[X²]=.3. Var=.3−.09=.21. Affine variance4(.21)=.84; the shift5 changes only the mean.
+Because $X^2=X$, $\E[X^2]=0.3$. Subtracting $0.3^2$ gives variance $0.21$. Multiplying by two quadruples variance to $0.84$, and adding five leaves it unchanged.
 :::
 
 ::: exercise #e3 level=1 kind=calculation minutes=6
-For the lesson's exact joint table, compute Cov(X,Y) and Var(X+Y).
+Using the four-cell table in [Section 3](#s3), compute $\operatorname{Cov}(X,Y)$ and $\operatorname{Var}(X+Y)$.
 :::
 ::: solution
-EX1/4,EY3/4,EXY1/4, so Cov1/16. Variances3/16 and15/16 give VarSum20/16=5/4. Dropping twice covariance incorrectly gives9/8.
+Only $(1,2)$ contributes to $\E[XY]=2(1/8)=1/4$. Subtracting $(1/4)(3/4)$ gives covariance $1/16$. Thus the sum has variance $3/16+15/16+2(1/16)=5/4$. Without the two cross terms we would get $9/8$.
 :::
 
 ::: exercise #e4 level=1 kind=calculation minutes=6
-For X equally likely−1,0,1 and Y=X², compute both means, covariance and one conditional demonstration of dependence.
+Let $X$ be uniform on $\{-1,0,1\}$ and $Y=X^2$. Compute both means and the covariance. Prove dependence using one conditional probability.
 :::
 ::: solution
-EX0,EY2/3,EXY0,Cov0. P(Y=0|X=0)=1 differs from P(Y=0)=1/3. Both variances are positive, so correlation0 is defined but does not imply independence.
+Symmetry gives $\E[X]=\E[X^3]=0$, and $\E[Y]=(1+0+1)/3=2/3$. Since $XY=X^3$, the covariance vanishes. But $P(Y=0\mid X=0)=1$ differs from $P(Y=0)=1/3$, proving dependence.
 :::
 
 ::: exercise #e5 level=2 kind=proof minutes=14
-Prove finite linearity of expectation without using independence and derive expected event count.
+Prove linearity of expectation on a finite space. Use it to find the expected number of events that occur in a list.
 :::
 ::: solution
-Sum(aX+bY)p_ω over outcomes and distribute the finite sum to obtain aEX+bEY. For indicators E1_A=P(A), so EΣ1_Ai=ΣP(A_i), even when events overlap or depend. No joint product assumption appears.
+Distribute the finite sum $\sum_\omega (aX(\omega)+bY(\omega))p_\omega$ to obtain $a\E[X]+b\E[Y]$. For an event $A_i$, $\E[\mathbf1_{A_i}]=P(A_i)$. Applying linearity to the sum of these indicators gives $\sum_i P(A_i)$ even if the events overlap or are dependent.
 :::
 
 ::: exercise #e6 level=2 kind=proof minutes=14
-Prove the variance-of-sum identity and identify the independence shortcut's assumptions.
+Prove the variance formula for a sum. When can we omit the cross term?
 :::
 ::: solution
-Centre X,Y, expand(X_c+Y_c)², and average to obtain VX+VY+2Cov. Finite second moments ensure all terms exist. Independence gives E[XY]=EXEY and zero covariance, while uncorrelatedness alone also removes the cross term without establishing full independence.
+Write $U=X-\E[X]$ and $V=Y-\E[Y]$. Then $\E[(U+V)^2]=\E[U^2]+\E[V^2]+2\E[UV]$. With finite second moments the last term is $2\operatorname{Cov}(X,Y)$ and all terms are finite. The shortcut works exactly when covariance is zero. Independence suffices.
 :::
 
 ::: exercise #e7 level=2 kind=proof minutes=14
-Prove total variance using the conditional-mean residual and explain the cross term.
+Prove total variance for a square-integrable variable $X$ given a discrete variable $Y$. Explain the cross term.
 :::
 ::: solution
-Let m(Y)=E[X|Y]. Decompose X−EX=(X−m)+(m−EX). The squared residual's expectation is EVar(X|Y); the mean-shift square is Var(m). Conditional averaging gives E[X−m|Y]=0, so the cross term vanishes. Finite variance and the correct marginal case weights are required.
+Let $m=\E[X\mid Y]$ and write $X-\E[X]=(X-m)+(m-\E[X])$. In each positive-mass group the first term has conditional mean zero and the second is constant, so their product averages to zero. After squaring, the two remaining terms contribute $\E[\operatorname{Var}(X\mid Y)]$ and $\operatorname{Var}(m)$. Their sum is $\operatorname{Var}(X)$.
 :::
 
 ::: exercise #e8 level=2 kind=application minutes=10
-In the joint table, calculate E[X|Y=0], E[X|Y=2] and their weighted total mean.
+In the table, find $\E[X\mid Y=0]$, $\E[X\mid Y=2]$ and the mean after weighting by the correct column probabilities.
 :::
 ::: solution
-Column masses5/8 and3/8 give means1/5 and1/3. Their weighted average1/8+1/8=1/4 matches EX. The equal average4/15 would correspond to a different mixture, not this Y distribution.
+Dividing the bottom entries by the column totals gives $(1/8)/(5/8)=1/5$ and $(1/8)/(3/8)=1/3$. The weighted sum is $(5/8)(1/5)+(3/8)(1/3)=1/4$. Equal weights would give $4/15$, the mean in a different mixture.
 :::
 
 ::: exercise #e9 level=2 kind=application minutes=10
-CS: Y=X for Bernoulli(.3); compute Var(X+Y). AI alternative: compute projected variances for the line-data covariance and its principal/perpendicular directions.
+**CS.** For $X\sim\operatorname{Bernoulli}(0.3)$ and $Y=X$, compute $\operatorname{Var}(X+Y)$.
+
+**AI.** Compute both projected variances for the line data in [Section 6](#s6).
 :::
 ::: solution
-CS: X+Y=2X, so variance4(.21)=.84, with covariance.21 supplying the missing cross terms. AI: aᵀCa is3.125 for(2,1)/√5 and0 for(−1,2)/√5, consistent with the exact line relation and PSD singularity.
+**CS.** Since $X+Y=2X$, the variance is $4(0.3)(0.7)=0.84$. Omitting covariance would halve the answer.
+
+**AI.** A record $(x,x/2)$ projects to $\sqrt5\,x/2$ along $(2,1)/\sqrt5$ and zero along $(-1,2)/\sqrt5$. The first coordinate has empirical variance $2.5$, so the answers are $3.125$ and zero.
 :::
 
 ::: exercise #e10 level=2 kind=application minutes=10
-Explain why E[X|Y] minimises squared prediction error among functions of Y, and what remains when a predictor is fitted from data.
+Why does $\E[X\mid Y]$ minimise mean squared prediction error among functions of $Y$? What must still be checked for an estimate fitted to data?
 :::
 ::: solution
-The expansion gives risk(a)=risk(m)+E[(m−a)²], because conditional residual orthogonality kills the cross term. Thus the true conditional mean is optimal up to null sets. A fitted estimate still needs sampling, approximation and evaluation assumptions; the population theorem does not certify its finite-data performance.
+For square-integrable variables, let $m=\E[X\mid Y]$. The residual $X-m$ has mean zero within each group. For any square-integrable prediction $a(Y)$ its product with $m-a(Y)$ averages to zero. Hence the excess error over the conditional mean is $\E[(m-a(Y))^2]\ge0$. A fitted predictor still needs representative data and evaluation of its approximation and estimation errors.
 :::
 
 ::: exercise #e11 level=2 kind=diagnosis minutes=10
-A symmetric square sample has small correlation and is declared independent; another report assigns correlation zero when X is constant. Repair both.
+A report calls the three-point square example independent because the sample correlation is small. It also assigns zero correlation when one variable is constant. Correct both statements.
 :::
 ::: solution
-The square relation determines Y from X despite zero population covariance; use its conditional distribution or relation residual to diagnose dependence. If X has zero variance, covariance is zero but correlation divides by zero and is undefined. A small sample coefficient alone is not an independence certificate.
+The square relation makes $Y$ a nonconstant function of $X$. The event $Y=0$ is certain given $X=0$ but has marginal probability $1/3$. A small correlation cannot rule out such dependence. A constant variable has zero standard deviation, so the correlation ratio is undefined.
 :::
 
 ::: exercise #e12 level=2 kind=diagnosis minutes=10
-A report averages conditional means equally despite unequal group masses and calls every PSD covariance invertible. Repair both.
+A report averages the table's conditional means equally and says a nonzero linear combination must have positive variance. Repair both claims. Give the matrix interpretation if you studied the vector extension.
 :::
 ::: solution
-Total expectation weights conditional means by actual group probabilities. The lesson table uses5/8 and3/8, not equal weights. PSD only guarantees nonnegative projected variances; exact linear relations produce zero directions and a singular matrix. Invertibility needs positive definiteness.
+The column weights are $5/8$ and $3/8$. Also, if $Y=X$, then $X-Y=0$ has variance zero despite coefficients $1,-1$. A covariance matrix is positive semidefinite and may have a null direction. Invertibility of a covariance matrix requires positive definiteness.
 :::
 
 ::: exercise #e13 level=3 kind=extension minutes=15
-CS: prove the squared-risk orthogonality expansion for a finite joint table. AI alternative: prove covariance transforms as AΣAᵀ and is PSD.
+**CS.** Prove the squared-error expansion for a finite joint table.
+
+**AI.** Prove that covariance is PSD and transforms to $A\Sigma A^{\mathsf T}$ under an affine transformation.
 :::
 ::: solution
-CS: for each positive y, sum(X−m(y))p(x|y)=0; multiply by m(y)−a(y), then weight by p_Y(y) to kill the cross term. AI: Y−EY=A(X−μ), so expected outer products give AΣAᵀ. For every v, vᵀΣv=E[(vᵀ(X−μ))²]≥0.
+**CS.** In each column of positive mass, $\sum_x(x-m(y))p(x\mid y)=0$. Multiply by $m(y)-a(y)$, weight by $p_Y(y)$ and sum over columns. This removes the cross term in the expansion of $\E[(X-m(Y)+m(Y)-a(Y))^2]$, leaving the two mean squares.
+
+**AI.** Centring $Y=AX+b$ gives $Y-\E[Y]=A(X-\mu)$. Taking expected outer products yields $A\Sigma A^{\mathsf T}$. Every direction satisfies $v^{\mathsf T}\Sigma v=\E[(v^{\mathsf T}(X-\mu))^2]\ge0$.
 :::
 
 ::: exercise #e14 level=3 kind=extension minutes=20
-CS: justify normalisation and infinite mean for masses1/[n(n+1)], then explain the symmetric signed mean. AI alternative: prove independence of Gaussian blocks with SPD block-diagonal covariance.
+**CS.** Prove that masses $1/[n(n+1)]$ for integers $n\ge1$ sum to one but yield infinite mean. What happens under independent random fair signs?
+
+**AI.** Prove independence of two coordinate blocks of a jointly Gaussian vector when the covariance is positive definite and block diagonal.
 :::
 ::: solution
-CS: telescoping prefix1−1/(N+1)→1; meanΣ1/(n+1) diverges by powers-of-two blocks. Splitting signs gives both positive and negative expectations infinite, so the signed mean is undefined despite symmetric finite truncations. AI: inverse and determinant of block-diagonal Σ split by block, so its joint Gaussian density factors into marginal densities. The Gaussian joint assumption is essential.
+**CS.** The identity $1/[n(n+1)]=1/n-1/(n+1)$ gives partial sum $1-1/(N+1)\to1$. In the mean, each block $2^j\le n<2^{j+1}$ contributes at least $2^j/2^{j+1}=1/2$ to $\sum_n1/(n+1)$. Random signs halve each positive and negative contribution, so both parts still diverge. The signed mean is undefined.
+
+**AI.** For $\Sigma=\operatorname{diag}(B,C)$, the inverse has blocks $B^{-1},C^{-1}$ and $\det\Sigma=\det B\det C$. The Gaussian exponent is a sum of two block terms, and the normaliser is a product. The density therefore factors into the two marginal Gaussian densities.
 :::
 
 ## Ten-question self-check {#quiz}
 
 ```quiz
-? Does finite expectation linearity require independence?
-- [x] No, finite integrable outcome sums distribute directly
-- [ ] Yes, always
-- [ ] Only if the variables have different names
-> Independence concerns product factorisation, not finite sum linearity.
+? Does linearity for a finite sum of integrable variables require independence?
+- [x] No, sums or integrals distribute directly.
+- [ ] Yes, the joint law must factor.
+- [ ] Only when some variables are negative.
+> The proof averages a sum over the original outcomes without using a product distribution.
 
-? Must a model expectation be a possible realised value?
-- [ ] Always
-- [x] No, a fair Bernoulli mean is1/2
-- [ ] Only for discrete variables
-> Weighted averages need not belong to the realised support.
+? Must a distribution's expectation be one of its possible values?
+- [ ] Yes, always.
+- [x] No, a fair bit has mean $1/2$.
+- [ ] Yes for every discrete distribution.
+> A weighted average of 0 and 1 can lie strictly between them.
 
-? What determines a marginal from a joint PMF?
-- [ ] Divide by the other marginal
-- [ ] Multiply the two marginal labels
-- [x] Sum over the other variable's values
-> Division by a positive case mass creates a conditional, while summation marginalises.
+? How do we find $p_X(x)$ from a joint PMF?
+- [ ] Divide each cell by its column total.
+- [ ] Multiply the row and column labels.
+- [x] Sum over all values of $Y$.
+> Summing gives the marginal. Dividing by a positive column total gives a conditional distribution.
 
-? Which term is missing from Var(X)+Var(Y) in a general sum variance?
-- [x] 2Cov(X,Y)
-- [ ] Always the mean alone
-- [ ] A fixed factor unrelated to dependence
-> Centre and expand the square; zero covariance is an additional fact, not automatic.
+? Which term must be added to $\operatorname{Var}(X)+\operatorname{Var}(Y)$ to obtain $\operatorname{Var}(X+Y)$?
+- [x] $2\operatorname{Cov}(X,Y)$
+- [ ] $\operatorname{Cov}(X,Y)$
+- [ ] $2\E[X]\E[Y]$
+> The two cross terms in the square give twice the covariance.
 
 ? Does zero covariance generally imply independence?
-- [ ] Yes, without qualification
-- [x] No, Y=X² with symmetric X is a counterexample
-- [ ] Only the sign of the covariance matters
-> Covariance measures a centred product moment, not every joint event.
+- [ ] Yes, whenever both variables have finite variance.
+- [x] No, the three-point square example disproves it.
+- [ ] Yes, whenever both means vanish.
+> Subtracting the mean from the square variable leaves both dependence and zero covariance intact, even with two zero means.
 
-? A constant variable has which ordinary correlation property?
-- [ ] Correlation zero with everything by division
-- [ ] Correlation one automatically
-- [x] The ratio is undefined because its standard deviation is zero
-> Covariance is zero, but0/0 is not a defined correlation.
+? What is the ordinary correlation with a constant variable?
+- [ ] Always zero
+- [ ] Always one
+- [x] Undefined because the denominator is zero
+> The centred constant is zero, so covariance is zero. The ratio $0/0$ is undefined.
 
-? How does total expectation combine conditional means?
-- [x] Weight them by the conditioning variable's marginal probabilities
-- [ ] Always take an equal average
-- [ ] Ignore zero-denominator checks
-> The weighted partition identity recovers the original population rather than a new mixture.
+? How does total expectation combine discrete conditional means?
+- [x] Weight by the conditioning variable's marginal probabilities.
+- [ ] Always give each group the same weight.
+- [ ] Weight by the reciprocal of each group probability.
+> The marginal probabilities cancel the denominators used to form the conditional means.
 
-? Does constant E[X|Y] imply independence?
+? Does constant $\E[X\mid Y]$ imply independence?
 - [ ] Always
-- [x] No, conditional distributions can change while means remain fixed
-- [ ] Only if every covariance is positive
-> Symmetric X conditional on its squared magnitude has mean zero but remains dependent.
+- [x] No, conditional distributions can vary while their means stay fixed.
+- [ ] Yes whenever $X$ is symmetric.
+> For the symmetric three-point example the conditional means are both zero, but the conditional variances differ.
 
-? What is guaranteed by positive-semidefinite covariance?
-- [ ] Invertibility automatically
-- [ ] Useful prediction automatically
-- [x] Nonnegative variance in every linear projected direction
-> A zero projected direction is possible, and geometric variance does not certify target relevance.
+? What does positive semidefiniteness of covariance guarantee?
+- [ ] Every nonzero direction has strictly positive variance.
+- [ ] Every projected variable predicts the target well.
+- [x] Every linear projection has nonnegative variance.
+> An exact linear relation can give zero projected variance. Reconstruction geometry alone gives no guarantee about a prediction target.
 ```
 
 <div class="free-response" data-free-response data-key="math-series:m23:q10">
-<label for="q10-response">10. For the four-cell joint table, derive both marginals, covariance, Var(X+Y), total expectation and both total-variance terms. Then distinguish uncorrelatedness from independence and a population moment from a finite sample summary.</label>
-<textarea id="q10-response" aria-describedby="q10-review" rows="6" placeholder="State masses, conditioning weights, all finite-moment assumptions and a square-relation counterexample."></textarea>
-<label class="self-check" id="q10-review"><input type="checkbox"> I used the joint model and actual group weights and separated moments from independence.</label>
+<label for="q10-response">10. For the four-cell table, find both margins, the covariance, the variance of the sum, total expectation and the two terms of total variance. Then distinguish zero covariance from independence and a population moment from a sample statistic.</label>
+<textarea id="q10-response" aria-describedby="q10-review" rows="6" placeholder="Give the group weights, conditional means and a counterexample using a square."></textarea>
+<label class="self-check" id="q10-review"><input type="checkbox"> I used the actual group probabilities and explained what the moments cannot tell us.</label>
 </div>
 
 ::: answer
-X=1 mass1/4, Y=2 mass3/8, EX1/4,EY3/4,EXY1/4,Cov1/16; variances3/16,15/16 give VarSum5/4. Conditional means1/5,1/3 with masses5/8,3/8 average to1/4. Expected conditional variance11/60 plus variance of conditional mean1/240 equals3/16. Symmetric X with Y=X² is dependent despite covariance zero. All table moments are finite; sample coefficients fluctuate and do not establish the whole population law.
+In increasing order, the marginal masses are $(3/4,1/4)$ for $X$ and $(5/8,3/8)$ for $Y$. The means are $1/4,3/4$, and $\E[XY]=1/4$, so covariance is $1/16$. The sum variance is $3/16+15/16+2/16=5/4$. Weighting the conditional means $1/5,1/3$ by the column masses gives $1/4$. The within and between terms are $11/60$ and $1/240$, totalling $3/16$. All moments here are finite. In the separate three-point example $Y=X^2$ is dependent on $X$ despite zero covariance. Sample statistics fluctuate even for a fixed population distribution.
 :::
 
 ## Reading with a purpose {#reading}
@@ -402,14 +514,16 @@ Use expectation, joint distributions and conditioning in [MIT 6.041SC](https://o
 
 | When | Selection and question |
 |---|---|
-| Session1 · 15 minutes | Expectation and moments: which operations need independence and which only integrability? |
-| Session4 · 15 minutes | Conditional expectation and covariance: which information survives a low-order summary? |
+| Session 1 · 15 minutes | Which operations need independence, and which need only integrability? |
+| Session 4 · 15 minutes | How much information is retained by a conditional mean or covariance? |
 
-## Retrieval exit task and next step {#summary}
+## Exit task and next step {#summary}
 
-Compute weighted costs and joint moments, prove linearity and variance identities, explain zero covariance with dependence, and derive total expectation/variance. AI learners additionally prove covariance PSD and qualified Gaussian factorisation, then connect empirical variance to centred PCA.
+Compute a weighted search cost and a joint moment, then justify the variance formula for a sum. Explain why uncorrelated variables can be dependent. On the vector route, prove that covariance is PSD and identify exactly where the Gaussian assumption enters the factorisation argument.
 
-**Exit task:** reproduce the exact table's variance decomposition3/16=11/60+1/240 and explain why its conditional means need5/8 and3/8 weights. Give a separate nonlinear uncorrelated-but-dependent example.
+**Exit task**
+
+Reproduce $3/16=11/60+1/240$ from the four-cell table and explain why the two conditional means need weights $5/8$ and $3/8$. Give a nonlinear example of dependence with zero covariance.
 
 **Ready to move on:** you can attach averages and variation to explicit distributions and moment assumptions. Limit theorems and Monte Carlo next use these quantities to describe sample-mean behaviour with stated independence and uncertainty contracts. See the [course overview](index.html).
 
@@ -417,10 +531,10 @@ Compute weighted costs and joint moments, prove linearity and variance identitie
 
 | Term or notation | Meaning | 中文 |
 |---|---|---|
-| E[X] / E[|X|] | Expectation / absolute-integrability check | 期望、绝对可积 |
-| Var / σ | Centred second moment / standard deviation | 方差、标准差 |
-| p(x,y) / marginal | Joint masses / summed retained-variable law | 联合、边缘分布 |
-| Cov / ρ | Centred product moment / dimensionless correlation | 协方差、相关系数 |
-| E[X|Y] / total variance | Conditional-mean variable / within-plus-between decomposition | 条件期望、全方差 |
-| Σ / PSD | Covariance matrix / nonnegative projected variance | 协方差矩阵、半正定 |
-| Empirical distribution | Mass1/N per observed record | 经验分布 |
+| $\E[X]$, $\E[\lvert X\rvert]$ | Mean and absolute first moment | 期望、绝对一阶矩 |
+| $\operatorname{Var}(X)$, $\sigma$ | Centred second moment, standard deviation | 方差、标准差 |
+| $p(x,y)$, marginal | Joint mass and sum over one coordinate | 联合概率、边缘概率 |
+| $\operatorname{Cov}(X,Y)$, $\rho$ | Mean centred product, dimensionless correlation | 协方差、相关系数 |
+| $\E[X\mid Y]$, total variance | Conditional mean and within/between decomposition | 条件期望、全方差 |
+| $\Sigma$, PSD | Covariance matrix, positive semidefinite | 协方差矩阵、半正定 |
+| Empirical distribution | Mass $1/N$ per observation | 经验分布 |

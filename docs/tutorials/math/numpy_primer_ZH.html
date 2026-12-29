@@ -12,7 +12,12 @@
 .\.venv-math\Scripts\python.exe -c &quot;import numpy as np; print(np.__version__)&quot;
 .\.venv-math\Scripts\python.exe tutorial-sources/math/labs/numpy_primer/orientation.py
 </code></pre>
-<p>需要时为教程构建器明确实验解释器：</p>
+<p>在 macOS 或 Linux 上，若已安装 Python 3.11，可从仓库根目录运行以下命令。</p>
+<pre><code class="language-bash">python3.11 -m venv .venv-math
+.venv-math/bin/python -m pip install -r tutorial-sources/math/requirements.txt
+.venv-math/bin/python tutorial-sources/math/labs/numpy_primer/orientation.py
+</code></pre>
+<p>以下 PowerShell 命令只面向需要重新构建整个教程的作者。</p>
 <pre><code class="language-powershell">$env:MATH_PYTHON = (Resolve-Path .\.venv-math\Scripts\python.exe).Path
 node tutorial-sources/math/build.mjs
 </code></pre>
@@ -64,7 +69,7 @@ node tutorial-sources/math/build.mjs
 <div class="worked"><div class="worked-label">例题详解</div><div class="worked-title">预测成功但形状错误的操作</div>
 <p>形状 <code>(3,1)</code> 列 [1,2,3] 加平坦 <code>(3,)</code> [1,2,3]，行结果 [2,3,4]、[3,4,5]、[4,5,6]。配对相加则 <code>(3,1)</code> 列 [2,4,6]。错误结果看似合理，每和算术都对，但轴实现另一个问题。</p>
 </div>
-<p>浮点数组近似许多实数计算，<code>np.allclose</code> 可按声明容差比较，但先查形状，比较也可能广播。精确小整数恒等式与近似数值一致是不同证据。模块 28 深入浮点误差，之前实验在需要处声明局部容差。</p>
+<p>浮点数组近似许多实数计算，<code>np.allclose</code> 可按声明容差比较，但先查形状，比较也可能广播。精确小整数恒等式与近似数值一致是不同证据。<a href="module_29_ZH.html#s1">模块 29</a> 深入讨论浮点误差，之前实验在需要处声明局部容差。</p>
 <span class="section-anchor" id="lab1"></span>
 <div class="section-header" data-sec="lab1"><span class="section-num">5</span><h2>运行入门实验</h2></div>
 <p>先预测列表拼接、数组加法、形状、轴和与错误广播。脚本再查修复形状和小点积，下载源产生下方捕获输出。</p>

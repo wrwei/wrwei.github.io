@@ -43,8 +43,8 @@ The geometric sum is $2^5-1=31$. The telescoping sum is $1-1/5=4/5$. Inclusive m
 
 Growth analysis compares nonnegative functions as the input size increases. Familiar candidates include constants, logarithms, n, n log n, polynomials, and exponentials. A table gives useful intuition about scale but does not prove an eventual comparison for every large input. The formal definitions in the next section state that eventual obligation and specify its constants.
 
-| n | $\log_2n$ | n | $n\log_2n$ | $n^2$ | $2^n$ |
-|---|---|---|---|---|---|---|
+| Input size | $\log_2n$ | n | $n\log_2n$ | $n^2$ | $2^n$ |
+|---|---|---|---|---|---|
 | 2 | 1 | 2 | 2 | 4 | 4 |
 | 4 | 2 | 4 | 8 | 16 | 16 |
 | 8 | 3 | 8 | 24 | 64 | 256 |
@@ -62,15 +62,15 @@ Exponential growth eventually exceeds every fixed-degree polynomial. An optional
 
 Input size must be defined. A graph algorithm may depend on both vertex count and edge count, and a matrix multiplication on three dimensions. A training procedure may additionally depend on batch size and iteration count. Collapsing all parameters to one symbol without describing their relationship can hide the relevant cost. Later modules will retain shape parameters when counting linear-algebra operations.
 
-Bit length is another size choice. An integer of numeric value N requires roughly log₂N binary digits. An algorithm taking N elementary iterations is exponential in that bit length when N is a power of two. Treating the value and its representation length as the same input size can reverse an efficiency interpretation. For the loop labs n is an explicit count parameter; the charged body steps are not a complete bit-complexity analysis.
+Bit length is another size choice. A positive integer $N$ written in binary without leading zeros has $\lfloor\log_2 N\rfloor+1$ digits. An algorithm taking N elementary iterations is exponential in that bit length when N is a power of two. Treating the value and its representation length as the same input size can reverse an efficiency interpretation. For the loop labs n is an explicit count parameter; the charged body steps are not a complete bit-complexity analysis.
 
 Growth also depends on the quantity being bounded. Memory allocation, comparisons, arithmetic operations, and communication may each have different counts. A loop with constant body-entry count can perform large-integer multiplication whose bit cost grows with its operands. The simple unit-cost model is useful when its assumptions match the intended level of analysis, and its limits should be stated rather than hidden.
 
 ::: check
-Does “logarithm bases do not matter asymptotically” imply $\log_2n=\log_{10}n$ exactly? At n=1000, which linear count exceeds the quadratic count in the example, and what happens beyond the crossover?
+Does “logarithm bases do not matter asymptotically” imply $\log_2n=\log_{10}n$ exactly? Compare $1000n$ with $n^2$ at $n=1000$ and on either side of this crossover for positive $n$.
 :::
 ::: answer
-The logarithms differ by a fixed constant, not equality. At 1000, 1000n and n² are equal; below it the former is larger and above it n² is larger. The eventual comparison does not determine every small-input runtime.
+The logarithms differ by a fixed multiplicative factor since $\log_2n=(\log_2 10)\log_{10}n$. The counts agree at $n=1000$. For $0<n<1000$ the linear count is larger, while for $n>1000$ the quadratic count is larger. The eventual comparison does not determine every small-input runtime.
 :::
 
 ## O Omega Theta and little o with witnesses {#s3}
@@ -143,7 +143,7 @@ Query alone has one comparison. Charging n constructed entries plus that compari
 
 A **recurrence** defines a cost using smaller input costs and work done at the current level. It needs a base condition, an allowed size domain, and a justification from the algorithm. For equal halves, we first restrict sizes to n=2ʰ with h≥0, so halving reaches one exactly. Floors and ceilings for other sizes require a separate argument rather than silently evaluating a fractional problem size.
 
-Consider $T(n)=2T(n/2)+n$ for n>1 and T(1)=1. The two children model two size-n/2 subproblems, and n models nonrecursive work. After one expansion, $T(n)=4T(n/4)+2n$. After j levels, there are $2^j$ children of size $n/2^j$, and their total level work is n. The depth to leaves is h=log₂n.
+Consider $T(n)=2T(n/2)+n$ for n>1 and T(1)=1. The two children model two size-n/2 subproblems, and n models nonrecursive work. When $n\ge4$, expanding each child once gives $T(n)=4T(n/4)+2n$. After j levels, there are $2^j$ children of size $n/2^j$, and their total level work is n. The depth to leaves is h=log₂n.
 
 ::: worked title="An exact balanced recurrence solution"
 The h nonleaf levels each cost n, and there are $2^h=n$ leaves costing one. Hence $T(n)=nh+n=n(1+\log_2n)$. Verify by induction on h: at h=0 it equals one; substituting the size-n/2 formula gives $2(n/2)(1+\log_2(n/2))+n=n(1+\log_2n)$. Thus the exact power-of-two solution has Theta(n log n) growth for n≥2.
@@ -184,7 +184,7 @@ If q=a/bᵈ>1, the level sum has the scale of its final levels, and $n^dq^h=n^p$
 
 More general formulations replace the pure power with f(n). A common basic version compares f with nᵖ using a polynomial gap: f=O(nᵖ⁻ε), f=Theta(nᵖ), or f=Omega(nᵖ⁺ε) for some ε>0. In the third case it also requires regularity $a f(n/b)\le c_0 f(n)$ for some c₀<1 eventually. State the version and conditions you are applying. The balanced case is not “anything slightly below or above nᵖ,” and the pure-power proof does not automatically cover arbitrary oscillating f.
 
-The borderline recurrence $T(n)=2T(n/2)+n/\log_2n$, T(1)=1, on n=2ʰ uses the extra work only for n≥2. Its nonleaf level work is n/(h−j), so exact expansion gives $T(n)=n(1+H_h)$, where $H_h=1+1/2+\cdots+1/h$. The basic f=Theta(n) balanced case does not apply, and f is not polynomially smaller than n. Derive or use a theorem covering the case instead of forcing it into an inapplicable rule. The exact expression is sufficient for the lab; its further asymptotic simplification is optional.
+The borderline recurrence $T(n)=2T(n/2)+n/\log_2n$, T(1)=1, on n=2ʰ uses the extra work only for n≥2. Its nonleaf level work is n/(h−j), so exact expansion gives $T(n)=n(1+H_h)$, where $H_0=0$ and $H_h=1+1/2+\cdots+1/h$ for $h\ge1$. The basic f=Theta(n) balanced case does not apply, and f is not polynomially smaller than n. Derive or use a theorem covering the case instead of forcing it into an inapplicable rule. The exact expression is sufficient for the lab; its further asymptotic simplification is optional.
 
 **Amortised analysis** bounds the total cost of an operation sequence and divides by the number of operations. It needs no probability distribution. A costly operation can coexist with constant amortised cost if other operations are cheap often enough. Worst-case single-operation cost, average-case cost under a distribution, and amortised sequence cost are different statements.
 
@@ -318,7 +318,7 @@ At eight, copies 1+2+4=7 and writes eight, total fifteen. At nine, copies add ei
 :::
 
 ::: exercise #e11 level=2 kind=diagnosis minutes=16
-A theorem application treats $2T(n/2)+n/\log_2n$ as the balanced f=Theta(n) case. Diagnose the condition and derive its exact power-of-two form.
+A theorem application treats $T(n)=2T(n/2)+n/\log_2n$ for $n\ge2$ with $T(1)=1$ as the balanced f=Theta(n) case. Diagnose the condition and derive its exact power-of-two form.
 :::
 ::: solution
 The ratio f/n=1/log₂n shrinks, so f is not Theta(n), nor does it have a fixed polynomial gap below n. At n=2ʰ each nonleaf level j costs n/(h−j); sum gives nHₕ and leaves n, hence T=n(1+Hₕ) with T(1)=1. Use expansion rather than an inapplicable basic case.
@@ -332,10 +332,10 @@ The measured scope includes linear setup. Query-only has one comparison on prebu
 :::
 
 ::: exercise #e13 level=3 kind=proof minutes=10
-Optional: use a binomial lower bound to show a fixed integer-degree polynomial is little o of 2ⁿ. This exercise uses Module 05.
+Optional: use a binomial lower bound to show $|P(n)|=o(2^n)$ for any fixed real polynomial $P$. This exercise uses Module 05.
 :::
 ::: solution
-For n≥2(k+1), $2^n\ge(n/2)^{k+1}/(k+1)!$. Therefore $n^k/2^n\le2^{k+1}(k+1)!/n$. Given ε>0, choose n above both the domain threshold and that fixed numerator divided by ε. The ratio is then below ε, proving the little-o statement for fixed k≥0.
+Write $P(n)=\sum_{j=0}^k a_jn^j$ and let $A=\sum_{j=0}^k|a_j|$. For $n\ge1$, $|P(n)|\le A n^k$. When $n\ge 2(k+1)$, the binomial lower bound $2^n\ge(n/2)^{k+1}/(k+1)!$ gives $|P(n)|/2^n\le A\,2^{k+1}(k+1)!/n$. For each $\varepsilon>0$ choose an integer $n_0$ above both $2(k+1)$ and $A\,2^{k+1}(k+1)!/\varepsilon$. Then the ratio is below $\varepsilon$ for all $n\ge n_0$.
 :::
 
 ::: exercise #e14 level=3 kind=proof minutes=15
