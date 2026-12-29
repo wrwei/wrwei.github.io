@@ -13,6 +13,7 @@ If you are new to university mathematics, try the [entry diagnostic](../math/dia
 | [Mathematical Reasoning and Proof](../mathematical-proof/index.html) | Proof |
 | [Set Theory and Mathematical Logic](../set-theory-logic/index.html) | Set Theory and Logic |
 | [Discrete Mathematics and Combinatorics](../discrete-mathematics/index.html) | Discrete Maths |
+| [Graph Theory](../graph-theory/index.html) | Graph Theory |
 | [Number Theory](../number-theory/index.html) | Number Theory |
 | [Calculus](../calculus/index.html) | Calculus |
 | [Real Analysis](../real-analysis/index.html) | Real Analysis |
@@ -26,6 +27,7 @@ If you are new to university mathematics, try the [entry diagnostic](../math/dia
 | [Geometry and Topology](../geometry-topology/index.html) | Geometry and Topology |
 | [Differential Geometry](../differential-geometry/index.html) | Differential Geometry |
 | [Algebraic Topology](../algebraic-topology/index.html) | Algebraic Topology |
+| [Smooth Manifolds](../smooth-manifolds/index.html) | Manifolds |
 | [Probability and Mathematical Statistics](../probability-statistics/index.html) | Probability and Statistics |
 | [Stochastic Processes](../stochastic-processes/index.html) | Stochastic Processes |
 | [Maths for AI and LLMs](../ai-maths/index.html) | Maths for AI |
@@ -91,8 +93,8 @@ If you are new to university mathematics, try the [entry diagnostic](../math/dia
 |---|---|
 | Counting and finite probability | Mathematical Foundations [5](../math/module_05_EN.html) · CS Fundamentals [4](../cs/module_04_EN.html) |
 | Sequences, sums, recurrences and growth rates | Mathematical Foundations [6](../math/module_06_EN.html) · CS Fundamentals [5](../cs/module_05_EN.html) |
-| Graphs, trees and shortest paths | Mathematical Foundations [7](../math/module_07_EN.html) · CS Fundamentals [7](../cs/module_07_EN.html) |
-| Trees, spanning trees and edge counts | Proof [8](../mathematical-proof/module_08_EN.html) |
+| Graphs, trees and shortest paths | Graph Theory [1](../graph-theory/module_01_EN.html), [2](../graph-theory/module_02_EN.html) · Mathematical Foundations [7](../math/module_07_EN.html) · CS Fundamentals [7](../cs/module_07_EN.html) |
+| Trees, spanning trees and edge counts | Graph Theory [2](../graph-theory/module_02_EN.html), [7](../graph-theory/module_07_EN.html) · Proof [8](../mathematical-proof/module_08_EN.html) |
 | State machines, reachability and invariants | Formal Methods [13](../formal-methods/module_13_EN.html) · Mathematical Foundations [7](../math/module_07_EN.html#s6) |
 | Dynamic programming and value iteration | CS Fundamentals [8](../cs/module_08_EN.html#s4) · Reinforcement Learning [3](../rl/module_03_EN.html#iteration) |
 | Modular arithmetic and algebraic structures | Number Theory [5](../number-theory/module_05_EN.html) · Mathematical Foundations [8](../math/module_08_EN.html) |
@@ -104,6 +106,19 @@ If you are new to university mathematics, try the [entry diagnostic](../math/dia
 | Degrees and Euler tours | Discrete Maths [6](../discrete-mathematics/module_06_EN.html) |
 | Matchings and Hall's theorem | Discrete Maths [7](../discrete-mathematics/module_07_EN.html) |
 | Maximum flows and minimum cuts | Discrete Maths [8](../discrete-mathematics/module_08_EN.html) |
+
+## Graph theory
+
+| Topic | Where it is taught |
+|---|---|
+| Distance layers and odd cycles | Graph Theory [1](../graph-theory/module_01_EN.html) |
+| Diameter and the centre of a tree | Graph Theory [2](../graph-theory/module_02_EN.html) |
+| Cycle and cut spaces | Graph Theory [3](../graph-theory/module_03_EN.html) |
+| Disjoint paths and bottlenecks | Graph Theory [4](../graph-theory/module_04_EN.html) |
+| Plane drawings and Euler’s formula | Graph Theory [5](../graph-theory/module_05_EN.html) |
+| Greedy colouring and the five-colour theorem | Graph Theory [6](../graph-theory/module_06_EN.html) |
+| Counting spanning trees with a determinant | Graph Theory [7](../graph-theory/module_07_EN.html) |
+| A shortest closed inspection walk | Graph Theory [8](../graph-theory/module_08_EN.html) |
 
 ## Number theory
 
@@ -258,6 +273,19 @@ If you are new to university mathematics, try the [entry diagnostic](../math/dia
 | Simplicial complexes and chains | Algebraic Topology [6](../algebraic-topology/module_06_EN.html) |
 | Homology over the two-element field | Algebraic Topology [7](../algebraic-topology/module_07_EN.html) |
 | Triangulated surfaces and Euler characteristic | Algebraic Topology [8](../algebraic-topology/module_08_EN.html) |
+
+## Smooth manifolds
+
+| Topic | Where it is taught |
+|---|---|
+| Charts and smooth atlases | Manifolds [1](../smooth-manifolds/module_01_EN.html) |
+| Smooth maps and tangent vectors | Manifolds [2](../smooth-manifolds/module_02_EN.html) |
+| Submanifolds and regular values | Manifolds [3](../smooth-manifolds/module_03_EN.html) |
+| Vector fields, flows and brackets | Manifolds [4](../smooth-manifolds/module_04_EN.html) |
+| Covectors and differential forms | Manifolds [5](../smooth-manifolds/module_05_EN.html) |
+| Exterior differentiation | Manifolds [6](../smooth-manifolds/module_06_EN.html) |
+| Orientation and integration | Manifolds [7](../smooth-manifolds/module_07_EN.html) |
+| Stokes’ theorem on manifolds | Manifolds [8](../smooth-manifolds/module_08_EN.html) |
 
 ## Probability, statistics and information
 

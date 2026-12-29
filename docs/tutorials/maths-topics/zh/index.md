@@ -13,6 +13,7 @@
 | [数学推理与证明](../../mathematical-proof/index_ZH.html) | 数学证明 |
 | [集合论与数理逻辑](../../set-theory-logic/index_ZH.html) | 集合与逻辑 |
 | [离散数学与组合数学](../../discrete-mathematics/index_ZH.html) | 离散数学 |
+| [图论](../../graph-theory/index_ZH.html) | 图论 |
 | [初等数论](../../number-theory/index_ZH.html) | 初等数论 |
 | [微积分](../../calculus/index_ZH.html) | 微积分 |
 | [实分析](../../real-analysis/index_ZH.html) | 实分析 |
@@ -26,6 +27,7 @@
 | [几何与拓扑](../../geometry-topology/index_ZH.html) | 几何与拓扑 |
 | [微分几何](../../differential-geometry/index_ZH.html) | 微分几何 |
 | [代数拓扑](../../algebraic-topology/index_ZH.html) | 代数拓扑 |
+| [光滑流形](../../smooth-manifolds/index_ZH.html) | 光滑流形 |
 | [概率论与数理统计](../../probability-statistics/index_ZH.html) | 概率与统计 |
 | [随机过程](../../stochastic-processes/index_ZH.html) | 随机过程 |
 | [AI 与大语言模型的数学基础](../../ai-maths/index_ZH.html) | AI 数学 |
@@ -91,8 +93,8 @@
 |---|---|
 | 计数与有限概率 | 数学基础 [5](../../math/module_05_ZH.html) · 计算机科学基础 [4](../../cs/module_04_ZH.html) |
 | 数列、求和、递推与增长率 | 数学基础 [6](../../math/module_06_ZH.html) · 计算机科学基础 [5](../../cs/module_05_ZH.html) |
-| 图、树与最短路径 | 数学基础 [7](../../math/module_07_ZH.html) · 计算机科学基础 [7](../../cs/module_07_ZH.html) |
-| 树、生成树与边数 | 数学证明 [8](../../mathematical-proof/module_08_ZH.html) |
+| 图、树与最短路径 | 图论 [1](../../graph-theory/module_01_ZH.html), [2](../../graph-theory/module_02_ZH.html) · 数学基础 [7](../../math/module_07_ZH.html) · 计算机科学基础 [7](../../cs/module_07_ZH.html) |
+| 树、生成树与边数 | 图论 [2](../../graph-theory/module_02_ZH.html), [7](../../graph-theory/module_07_ZH.html) · 数学证明 [8](../../mathematical-proof/module_08_ZH.html) |
 | 状态机、可达性与不变式 | 形式化方法 [13](../../formal-methods/module_13_ZH.html) · 数学基础 [7](../../math/module_07_ZH.html#s6) |
 | 动态规划与价值迭代 | 计算机科学基础 [8](../../cs/module_08_ZH.html#s4) · 强化学习 [3](../../rl/module_03_ZH.html#iteration) |
 | 模运算与代数结构 | 初等数论 [5](../../number-theory/module_05_ZH.html) · 数学基础 [8](../../math/module_08_ZH.html) |
@@ -104,6 +106,19 @@
 | 度数与欧拉回路 | 离散数学 [6](../../discrete-mathematics/module_06_ZH.html) |
 | 匹配与霍尔定理 | 离散数学 [7](../../discrete-mathematics/module_07_ZH.html) |
 | 最大流与最小割 | 离散数学 [8](../../discrete-mathematics/module_08_ZH.html) |
+
+## 图论
+
+| 主题 | 讲授位置 |
+|---|---|
+| 距离分层与奇圈 | 图论 [1](../../graph-theory/module_01_ZH.html) |
+| 树的直径与中心 | 图论 [2](../../graph-theory/module_02_ZH.html) |
+| 圈空间与割空间 | 图论 [3](../../graph-theory/module_03_ZH.html) |
+| 不交路与瓶颈 | 图论 [4](../../graph-theory/module_04_ZH.html) |
+| 平面嵌入与欧拉公式 | 图论 [5](../../graph-theory/module_05_ZH.html) |
+| 贪心着色与五色定理 | 图论 [6](../../graph-theory/module_06_ZH.html) |
+| 用行列式计算生成树数目 | 图论 [7](../../graph-theory/module_07_ZH.html) |
+| 最短闭合巡检路线 | 图论 [8](../../graph-theory/module_08_ZH.html) |
 
 ## 初等数论
 
@@ -258,6 +273,19 @@
 | 单纯复形与链 | 代数拓扑 [6](../../algebraic-topology/module_06_ZH.html) |
 | 二元域上的同调 | 代数拓扑 [7](../../algebraic-topology/module_07_ZH.html) |
 | 曲面的三角剖分与欧拉示性数 | 代数拓扑 [8](../../algebraic-topology/module_08_ZH.html) |
+
+## 光滑流形
+
+| 主题 | 讲授位置 |
+|---|---|
+| 坐标卡与光滑图册 | 光滑流形 [1](../../smooth-manifolds/module_01_ZH.html) |
+| 光滑映射与切向量 | 光滑流形 [2](../../smooth-manifolds/module_02_ZH.html) |
+| 子流形与正则值 | 光滑流形 [3](../../smooth-manifolds/module_03_ZH.html) |
+| 向量场、流与李括号 | 光滑流形 [4](../../smooth-manifolds/module_04_ZH.html) |
+| 余切向量与微分形式 | 光滑流形 [5](../../smooth-manifolds/module_05_ZH.html) |
+| 外微分 | 光滑流形 [6](../../smooth-manifolds/module_06_ZH.html) |
+| 定向与积分 | 光滑流形 [7](../../smooth-manifolds/module_07_ZH.html) |
+| 流形上的斯托克斯定理 | 光滑流形 [8](../../smooth-manifolds/module_08_ZH.html) |
 
 ## 概率、统计与信息论
 

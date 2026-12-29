@@ -34,10 +34,10 @@
 从自己想解决的问题出发，可以选择一个方向，也可以结合多个方向。
 
 - **代数与数论。** 群作用、[域扩张与伽罗瓦理论](../../../galois-theory/index_ZH.html)、代数数论和代数几何。
-- **几何与拓扑。** 流形、[微分几何](../../../differential-geometry/index_ZH.html)、[代数拓扑](../../../algebraic-topology/index_ZH.html)和李群。
+- **几何与拓扑。** [光滑流形](../../../smooth-manifolds/index_ZH.html)、[微分几何](../../../differential-geometry/index_ZH.html)、[代数拓扑](../../../algebraic-topology/index_ZH.html)和李群。
 - **分析。** 测度论、勒贝格积分、泛函分析、[傅里叶分析](../../../fourier-analysis/index_ZH.html)和[偏微分方程](../../../partial-differential-equations/index_ZH.html)。
 - **概率与统计。** 以测度论为基础的概率论、[随机过程](../../../stochastic-processes/index_ZH.html)、鞅、数理统计和时间序列。
-- **离散数学与数学基础。** 组合数学、图论、[集合论与数理逻辑](../../../set-theory-logic/index_ZH.html)、可计算性理论和证明论。
+- **离散数学与数学基础。** 组合数学、[图论](../../../graph-theory/index_ZH.html)、[集合论与数理逻辑](../../../set-theory-logic/index_ZH.html)、可计算性理论和证明论。
 - **应用数学与计算数学。** 力学、[数学建模](../../../mathematical-modelling/index_ZH.html)、[动力系统](../../../dynamical-systems/index_ZH.html)、[数值分析](../../../numerical-analysis/index_ZH.html)、[最优化](../../../optimisation/index_ZH.html)和科学计算。可以在[控制理论](../../../control/index_ZH.html)和 [AI 与大语言模型的数学基础](../../../ai-maths/index_ZH.html)中探索相关应用。
 
 ## 5. 练习做研究

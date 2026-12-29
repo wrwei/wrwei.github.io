@@ -113,7 +113,40 @@ function precalculus(lang) {
   }
 }
 
+function graphs(lang) {
+  const centre = load('graph-theory','tree-centre',lang)
+  const inspect = load('graph-theory','inspection',lang)
+  // Use the all-pairs recurrence independently of the breadth-first searches
+  // and the explicit enumeration of simple paths in the two displays.
+  function distances(n, edges) {
+    const d = Array.from({length:n},(_,i)=>Array.from({length:n},(_,j)=>i===j?0:Infinity))
+    for (const [a,b,w=1] of edges) d[a][b] = d[b][a] = w
+    for (let k=0;k<n;k++) for (let i=0;i<n;i++) for (let j=0;j<n;j++)
+      d[i][j] = Math.min(d[i][j],d[i][k]+d[k][j])
+    return d
+  }
+  for (let branch=0;branch<=5;branch++) {
+    const d = distances(9,[[0,1],[1,2],[2,3],[3,4],[4,5],[2,6],[6,7],[branch,8]])
+    const ecc = d.map(row=>Math.max(...row)), radius = Math.min(...ecc)
+    const centres = ecc.flatMap((e,i)=>e===radius?[i]:[])
+    for (let site=0;site<=8;site++) {
+      assert.deepEqual(Array.from(centre({site,branch})),
+        [ecc[site],Math.max(...ecc),radius,centres.join(', ')].map(String))
+    }
+  }
+  for (let ab=1;ab<=10;ab++) for (let bd=1;bd<=10;bd++) {
+    const d = distances(4,[[0,1,ab],[1,2,2],[2,3,1],[3,0,5],[0,2,3],[1,3,bd]])
+    const costs = [d[0][1]+d[2][3],d[0][2]+d[1][3],d[0][3]+d[1][2]]
+    const total = 11+ab+bd
+    for (const [index,cost] of costs.entries()) {
+      assert.deepEqual(Array.from(inspect({ab,bd,pair:String(index)}),Number),
+        [total,cost,total+cost,total+Math.min(...costs)])
+    }
+  }
+}
+
 for (const lang of ['en','zh']) {
+  graphs(lang)
   precalculus(lang)
   rinses(lang)
 }

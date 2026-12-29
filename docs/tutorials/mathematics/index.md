@@ -57,6 +57,12 @@ Count the same objects in two ways. Derive recurrences and generating functions,
 route can cover every street once. Use matchings and network flows to decide where an extra shift
 would let more people work.
 
+### Graph Theory
+
+**8 modules** · [English](../graph-theory/index.html) · [中文](../graph-theory/index_ZH.html)
+
+Find the centre of a tree, prove a colouring bound and plan a [shortest inspection walk](../graph-theory/module_08_EN.html#route). Start with the graphs and counting arguments in [Discrete Mathematics and Combinatorics](../discrete-mathematics/index.html).
+
 ### Number Theory
 
 **8 modules** · [English](../number-theory/index.html) · [中文](../number-theory/index_ZH.html)
@@ -163,6 +169,12 @@ Reconstruct a curve from its curvature, find geodesics and carry a vector around
 **8 modules** · [English](../algebraic-topology/index.html) · [中文](../algebraic-topology/index_ZH.html)
 
 Study the loops on a circle and a torus, then compute the homology of triangulated surfaces. Start with [Geometry and Topology](../geometry-topology/index.html) and the group theory in [Abstract Algebra](../abstract-algebra/index.html).
+
+### Smooth Manifolds
+
+**8 modules** · [English](../smooth-manifolds/index.html) · [中文](../smooth-manifolds/index_ZH.html)
+
+Follow a velocity between coordinate charts, integrate differential forms and prove Stokes’ theorem. Review [Differential Geometry](../differential-geometry/index.html) and [changes of variables](../calculus/module_19_EN.html#change-of-variables) first.
 
 ## Probability, statistics and AI
 
