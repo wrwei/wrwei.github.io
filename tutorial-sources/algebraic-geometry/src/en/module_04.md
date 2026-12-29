@@ -25,7 +25,7 @@ Equal functions on $Y$ give equal compositions on $X$. The operation preserves a
 
 Conversely, given such a homomorphism $\phi$, take $F_i=\phi(y_i)$ where $y_i$ is the $i$th coordinate function of $Y$. For $g\in I(Y)$ the class of $g$ is zero, so applying $\phi$ gives $g(F_1,\ldots,F_m)=0$ on $X$. Thus the tuple lands in $V(I(Y))=Y$. Its pullback equals $\phi$ since the coordinates generate the ring, and the tuple is uniquely determined.
 
-A map with a polynomial inverse is an **isomorphism**. The correspondence just proved shows $F$ is an isomorphism exactly when $F^*$ is. For example $t\mapsto(t,t^2)$ gives an isomorphism to the parabola since projection onto $x$ recovers the parameter polynomially.
+A polynomial map with a polynomial inverse is an **isomorphism**. The correspondence just proved shows $F$ is an isomorphism exactly when $F^*$ is. For example $t\mapsto(t,t^2)$ gives an isomorphism to the parabola since projection onto $x$ recovers the parameter polynomially.
 
 ## Functions defined near each point {#regular}
 

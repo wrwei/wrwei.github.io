@@ -57,7 +57,13 @@ For the first isomorphism each $s\notin P$ acts on $P/P^2$ as a nonzero field sc
 
 At the origin in $A=k[x,y]$, $P=(x,y)$ and $P^2=(x^2,xy,y^2)$. Taking a class in $P/P^2$ keeps exactly the linear part $ax+by$. Thus $x,y$ give a basis and two generators are necessary even locally.
 
-If instead $A=k[x,y]/(F)$ with $F(0,0)=0$, a new relation appears modulo quadratic terms. Each multiple $HF$ contributes exactly $H(0,0)$ times the linear part of $F$. Consequently one linear relation is imposed if this part is nonzero, and none otherwise. The dual consists of pairs $(u,v)$ satisfying $F_x(0,0)u+F_y(0,0)v=0$, matching the [plane tangent calculation](../algebraic-geometry/module_05_EN.html#first).
+If instead $A=k[x,y]/(F)$ with $F(0,0)=0$, a new relation appears modulo quadratic terms. Each multiple $HF$ contributes exactly $H(0,0)$ times the linear part of $F$. Consequently one linear relation is imposed if this part is nonzero, and none otherwise. The dual consists of pairs $(u,v)$ satisfying $F_x(0,0)u+F_y(0,0)v=0$. For $k=\mathbb C$, this agrees with the [tangent space of the point set](../algebraic-geometry/module_05_EN.html#first) when $(F)$ is the full vanishing ideal. The distinction matters for $F=y^2$. The quotient ring retains both first-order directions, while the underlying line has vanishing ideal $(y)$ and only one tangent direction.
+
+::: widget name=cotangent-rank
+Work over $\mathbb R$ with $F=ax+by+y^2-x^3$. The blue point represents $ux+vy$ in the coefficient plane. Set $u=v=1$. Which values of $a,b$ kill its class? What happens when both are zero?
+:::
+
+The relation space consists of multiples of $(a,b)$. With $a=b\ne0$ it contains $(1,1)$, so $x+y$ vanishes modulo $\mathfrak m^2$. When $a=b=0$ this space shrinks to the origin and $x+y$ survives. The determinant $av-bu$ vanishes in both cases. Testing this determinant alone misses the drop in rank at $(a,b)=(0,0)$.
 
 ::: compute Count first-order directions
 Over the field of five elements, test every tangent vector at the origin for four equations, represented by triples of coefficient and exponents.

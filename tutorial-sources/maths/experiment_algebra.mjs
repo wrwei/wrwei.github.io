@@ -11,6 +11,8 @@ export function checkAlgebra(load, lang) {
   smooth(load, lang)
   lie(load, lang)
   quadratic(load, lang)
+  varieties(load, lang)
+  local(load, lang)
 }
 
 function abstract(load, lang) {
@@ -326,5 +328,40 @@ function quadratic(load,lang){
       const ideal=lang==='zh'?(closed?'是':'否'):(closed?'Yes':'No')
       assert.deepEqual(Array.from(grid({a,b,point})),[String(a),String(rem),member,ideal])
     }
+  }
+}
+
+function varieties(load,lang){
+  const cusp=load('algebraic-geometry','cusp-contact',lang)
+  for(const a of ['-1','-0.5','0','0.5','1','v']) for(let h=-1;h<=1;h+=.125){
+    const [l,q,c,k]=Array.from(cusp({a,h}),Number)
+    const x=a==='v'?0:h,y=a==='v'?h:h*Number(a)
+    assert.equal(l*h+q*h*h+c*h**3,y*y-x**3)
+    assert.equal(k,a==='0'?3:2)
+  }
+  const roots=load('algebraic-geometry','conic-roots',lang)
+  for(const m of ['1','2']) for(let r=0;r<=1;r+=.125) for(let a=0;a<=360;a+=15){
+    const [d,f,e,total]=Array.from(roots({r,a,m}),Number)
+    assert.equal(d,r?4:2)
+    assert.equal(e,Number(m))
+    assert.equal((d-1)*f+e,total)
+    assert.equal(total,4*m)
+  }
+}
+
+function local(load,lang){
+  const powers=load('commutative-algebra','kill-powers',lang)
+  for(let s=0;s<12;s++) for(let r=0;r<12;r++){
+    const n=[1,s,s*s].findIndex(v=>v*r%12===0)
+    const count=(s%2?1:4)*(s%3?1:3)
+    assert.deepEqual(Array.from(powers({s,r})),[s*r%12,s*s*r%12,n<0?'—':n,count].map(String))
+  }
+  const rank=load('commutative-algebra','cotangent-rank',lang)
+  const numbers=[-2,-1,0,1,2]
+  for(const a of numbers) for(const b of numbers) for(const u of numbers) for(const v of numbers){
+    const d=Number(a!==0||b!==0)
+    const zero=numbers.some(p=>[1,2].some(q=>u*q===p*a&&v*q===p*b))
+    const yes=lang==='zh'?(zero?'是':'否'):(zero?'Yes':'No')
+    assert.deepEqual(Array.from(rank({a,b,u,v})),[String(d),String(2-d),yes])
   }
 }

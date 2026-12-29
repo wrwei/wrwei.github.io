@@ -61,6 +61,12 @@ Consider a polynomial or convergent power series path through $p$ lying on the c
 
 At the cusp the lowest part is $v^2$, giving one repeated line $v=0$. The path $(t^2,t^3)$ has this leading direction. For the crossing axes the lowest part is $uv$, giving two distinct lines, both traced by straight paths. Each curve has a two-dimensional tangent space at the origin, yet the cones differ.
 
+::: widget name=cusp-contact
+On the real slice of the complex cusp, compare the blue curve with the dashed test line. Which line produces order three at the origin? The green point moves along the line and the brackets give the coefficients of the indicated powers.
+:::
+
+Substituting $(x,y)=(h,mh)$ gives $h^2(m^2-h)$. Every slope passes the linear test. Only $m=0$ kills the quadratic coefficient, and then the order is three. For $m=1/2$, try $h=1/4$. The value vanishes again at a **different** point, so that extra root contributes nothing to the order at the origin. The remaining vertical line $(0,h)$ gives $h^2$. This accounts for every direction, even over $\mathbb C$ if we also allow complex slopes.
+
 ::: compute Compare three tests at the cusp
 For the path $(at,bt)$ the cusp equation gives $b^2t^2-a^3t^3$. Compare first-order vanishing, the tangent cone condition and containment of the entire straight line.
 ```python

@@ -30,7 +30,7 @@ $$
 使用有序对 $(m,s)$，按下列规则定义 $S^{-1}M$，
 
 $$
-m/s=n/t\iff u(tm-sn)=0\ \text{for some }u\in S.
+m/s=n/t\iff \exists u\in S,\quad u(tm-sn)=0.
 $$
 
 加法与环分式相同，标量乘法为 $(a/b)(m/s)=am/(bs)$。[模块 3](module_03_ZH.html#fractions) 的传递性和代表无关性验证中，涉及向量分子的部分只用到加法与数乘，所以仍适用。$R$-线性映射 $f:M\to N$ 诱导 $f_S(m/s)=f(m)/s$。对见证等式作用 $f$ 即可验证良定义性。

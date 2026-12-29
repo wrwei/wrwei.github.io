@@ -83,6 +83,12 @@ $$
 
 The point $q$ at infinity contributes one for every $c$. For $c\ne0$ the three roots of $(s-1)^3=c$ are distinct since the derivative $3(s-1)^2$ vanishes only at $s=1$, which is no longer a root. Thus for $c=0$ there are two points with orders three and one. For $c\ne0$ there are four points, each of order one.
 
+::: widget name=conic-roots
+Watch the finite parameters in the complex $s$-plane. Hold $|c|=1/8$ and turn the angle from zero to $360^\circ$. Predict where the orange root ends. Then set $c=0$ and square the equation.
+:::
+
+Write $c=r e^{i\theta}$, with $\theta$ now in radians. For $r>0$ the three parameters are $1+\sqrt[3]r\,e^{i(\theta+2\pi j)/3}$ for $j=0,1,2$. At $r=1/8$ the orange root starts at $3/2$. One turn later it reaches $3/4+i\sqrt3/4$. The set returns to itself while each tracked root advances by one place. At zero all three coalesce. Replacing $G_0$ by $G_0^2$ squares its restriction, giving orders six and two. This counts eight with multiplicity because the new equation has degree four.
+
 ::: compute Measure the order without rounding roots
 Store coefficients in ascending powers. Expanding around $s=a$ gives coefficients of $(s-a)^k$ by the binomial theorem. The first nonzero coefficient determines the order. Reversing a degree-four homogeneous coefficient list changes charts.
 ```python

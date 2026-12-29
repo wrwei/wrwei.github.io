@@ -61,7 +61,7 @@ $$
 x(z-xy)-y(y-x^2)=xz-y^2.
 $$
 
-Its homogenisation $XZ-Y^2$ forces $Y=0$ on that line. Only $q=[0:0:1:0]$ survives. Why did the first two equations miss this? Their corresponding projective combination is $W(XZ-Y^2)$, and cancellation of $W$ is valid on the affine chart alone.
+Its homogenisation $XZ-Y^2$ forces $Y=0$ on that line. Only $q=[0:0:1:0]$ survives. Why did the first two equations allow the entire line at infinity? Their corresponding projective combination is $W(XZ-Y^2)$, and cancellation of $W$ is valid on the affine chart alone.
 
 To show $q$ actually lies in the closure, take any homogeneous polynomial $F$ vanishing on $\iota(C)$. For each $u\ne0$,
 

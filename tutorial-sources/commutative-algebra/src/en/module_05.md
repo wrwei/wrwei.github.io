@@ -52,7 +52,7 @@ is zero or has smaller degree. Repeat until the remainder has degree less than $
 The polynomials of degree below $d$ together with zero form the free $R$-module $R^d$ by their coefficients. Its intersection with $J$ has a finite generating list as an $R$-module by the previous section. Adjoin this list to the $f_i$. The reduction shows that the enlarged list generates $J$ as an ideal. This also covers $d=0$ with no low-degree terms. The zero ideal needs no generators.
 :::
 
-Iteration and passage to quotients give the result for any finitely generated algebra over a field. Here **finitely generated as an algebra** means obtained by polynomial expressions in finitely many elements. For instance $k[X]$ has one algebra generator but infinitely many independent powers as a $k$-vector space.
+Iteration and passage to quotients give the result for any finitely generated algebra over a field. Here **finitely generated as an algebra** means obtained by polynomial expressions in finitely many elements. For instance $k[X]$ is generated as an algebra by $X$ alone but infinitely many independent powers as a $k$-vector space.
 
 ::: compute Recover a low-degree remainder
 In $J=(2X,3X^2+1)\subseteq\mathbb Z[X]$ the difference $(3X^2+1)-X(2X)=X^2+1$ is monic. Reduce both generators modulo this polynomial by cancelling the highest power.

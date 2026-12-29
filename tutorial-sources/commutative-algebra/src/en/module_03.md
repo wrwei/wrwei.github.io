@@ -44,7 +44,7 @@ Replacing $r/s$ by $a/b$ changes the two cross differences to $d^2(rb-as)$ and $
 The canonical map $j:R\to S^{-1}R$ sends $r$ to $r/1$. Each $j(s)$ for $s\in S$ is inverted by $1/s$. An element $r$ lies in $\ker j$ exactly when some $u\in S$ kills $r$. The same test tells us when any $r/s$ is zero.
 
 ::: theorem Universal property
-If $\phi:R\to T$ sends every member of $S$ to a unit, there is exactly one ring map $\psi:S^{-1}R\to T$ satisfying $\psi j=\phi$.
+If a ring homomorphism $\phi:R\to T$ sends every member of $S$ to a unit, there is exactly one ring map $\psi:S^{-1}R\to T$ satisfying $\psi j=\phi$.
 :::
 ::: proof
 Necessarily $\psi(r/s)=\phi(r)\phi(s)^{-1}$. If $u(rb-as)=0$, applying $\phi$ lets us cancel the unit $\phi(u)$, then divide by $\phi(s)\phi(b)$ in $T$. Thus the formula is well defined. It respects both operations by the fraction formulas and sends $1/1$ to one.
@@ -64,6 +64,12 @@ A prime contracts to a prime by the product test, and avoids $S$ because a prope
 
 Conversely suppose $P$ is prime and misses $S$. If $r/s=a/b$ with $a\in P$, then $u(rb-as)=0$ gives $ubr\in P$. As $ub\notin P$, we get $r\in P$. Therefore membership in $S^{-1}P$ is equivalent to $r\in P$ for **any** representative. It follows that the ideal is proper, prime by the numerator product test, and contracts to $P$. Both constructions preserve inclusion.
 :::
+
+::: widget name=kill-powers
+In $\mathbb Z/12\mathbb Z$ invert all powers of $s$. Predict the kernel when $s=2$. Select $r=3$ and compare the first two products. Then try $s=5$ and $s=6$.
+:::
+
+For $s=2$, the first product with three gives six, but the next gives zero. More generally $12\mid 2^j r$ for some $j\ge0$ exactly when three divides $r$. Necessity follows since three is prime and does not divide two, and $j=2$ suffices for every multiple of three. By contrast $5^2=1$ in this ring, so multiplying by five never kills a nonzero residue. Finally $6^2=0$ kills every residue, including one.
 
 ::: compute Follow the powers of the denominator
 In $\mathbb Z/12\mathbb Z$ collect all powers of $f$, including one, until they repeat. Which residues are killed by a power?

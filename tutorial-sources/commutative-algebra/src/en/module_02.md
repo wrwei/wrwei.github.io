@@ -20,7 +20,7 @@ $$
 
 For a field these are the vector space axioms. Every abelian group is a $\mathbb Z$-module by repeated addition, using negatives for subtraction. Every ideal of $R$ is an $R$-module. A **submodule** is an additive subgroup stable under the scalar action. If $N\subseteq M$ is a submodule, the quotient group $M/N$ becomes a module by $r(u+N)=ru+N$. Changing $u$ by an element of $N$ changes $ru$ by an element of $N$.
 
-A list $m_1,\ldots,m_d$ **generates** $M$ if every element is some $\sum r_i m_i$. A basis additionally requires uniqueness. A module with a basis is **free**. In $\mathbb Z/4\mathbb Z$, the class of 1 generates but has the relation $4\cdot\bar1=0$. In fact no nonzero element of this module can be a basis vector, since multiplication by 4 kills it.
+A list $m_1,\ldots,m_d$ **generates** $M$ if every element is some $\sum r_i m_i$. A basis additionally requires uniqueness. A module with a basis is **free**. In the $\mathbb Z$-module $\mathbb Z/4\mathbb Z$, the class of 1 generates but has the relation $4\cdot\bar1=0$. In fact no nonzero element of this module can be a basis vector, since multiplication by 4 kills it.
 
 For $u\in M$ the **annihilator** is $\operatorname{Ann}(u)=\{r\in R:ru=0\}$. It is an ideal by distributivity and associativity. For an ideal $I$, write $IM$ for the submodule of finite sums of $iu$ with $i\in I,u\in M$. All of $I$ kills the quotient $M/IM$, so scalars there can be taken in $R/I$.
 

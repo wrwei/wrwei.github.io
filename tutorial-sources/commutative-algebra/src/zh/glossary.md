@@ -27,7 +27,7 @@ lead: 字母 R 表示含幺交换环。真理想不含 1。
 | Contraction | 收缩 | 理想在环同态下的原像。 |
 | Extension of an ideal | 理想的扩张 | 所给理想的像在目标环中生成的理想。 |
 | Local ring | 局部环 | 恰有一个极大理想的环。 |
-| Residue field | 剩余域 | 局部环模其极大理想所得的商域。 |
+| Residue field | 剩余域 | 局部环模其极大理想所得的域。 |
 | Noetherian module | 诺特模 | 所有子模都有限生成的模。 |
 | Cotangent space | 余切空间 | 局部环的剩余域上的向量空间 $\mathfrak m/\mathfrak m^2$。 |
 | Finite extension | 有限扩张 | 作为基环上的模有限生成的扩张。 |

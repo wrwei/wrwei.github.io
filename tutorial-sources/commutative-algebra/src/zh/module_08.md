@@ -104,7 +104,7 @@ for c in (-2, -1, 0, 1, 2):
 :::: exercise 模的最少生成元个数 {#ex-8-1} ★
 $B$ 能否由一个元素作为 $A$-模生成？使 $x$ 可逆后又如何？
 ::: solution
-任意列表在模掉 $\mathfrak m B$ 后必须在 $k$ 上生成 $B/\mathfrak m B\simeq k[t]/(t^2)$，故至少要两个元素。取 $1,t$ 即可。使 $x$ 可逆后有 $t=y/x$，两个局部化的环相同，只需 1。
+$B$ 的任意一组 $A$-模生成元在模掉 $\mathfrak m B$ 后必须在 $k$ 上生成 $B/\mathfrak m B\simeq k[t]/(t^2)$，故至少要两个元素。取 $1,t$ 即可。使 $x$ 可逆后有 $t=y/x$，两个局部化的环相同，只需 1。
 ```check
 same(rem(t,t**2,t),t)
 same(rem(t**2,t**2,t),0)
