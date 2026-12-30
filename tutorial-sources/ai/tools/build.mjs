@@ -241,7 +241,7 @@ export function renderModule(n, lang, { write = true } = {}) {
 </head><body data-module="${n}">
 <div id="progress-bar"></div>
 <header id="topbar">
-  <a href="../../tutorials/" class="brand">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a href="../../tutorials/${lang === 'zh' ? 'zh/' : ''}" class="brand">Ran <span>Wei</span></a><span class="sep">/</span>
   <a href="${lang === 'zh' ? 'index_ZH.html' : 'index.html'}" class="crumb">${ui.crumb}</a><span class="sep">/</span><span class="crumb crumb-now">${ui.module} ${n}</span>
   <div class="module-dropdown" id="moduleDropdown">
     <button class="badge" type="button" aria-controls="moduleMenu" aria-expanded="false">${lang === 'zh' ? `${ui.module} ${n} / 10` : `${ui.module} ${n} ${ui.of} 10`}</button>
@@ -354,7 +354,7 @@ export function renderIndex(lang, { write = true } = {}) {
 <link rel="stylesheet" href="assets/style.css">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 </head><body class="index-page">
-<nav class="site-nav"><a class="nav-brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="nav-sep">/</span><a class="nav-crumb" href="../artificial-intelligence/${lang === 'zh' ? 'zh/' : ''}">${lang === 'zh' ? '人工智能' : 'Artificial Intelligence'}</a><a class="lang-switch" hreflang="${lang === 'zh' ? 'en' : 'zh-CN'}" href="${lang === 'zh' ? 'index.html' : 'index_ZH.html'}">${ui.switchTo}</a></nav>
+<nav class="site-nav"><a class="nav-brand" href="../../tutorials/${lang === 'zh' ? 'zh/' : ''}">Ran <span>Wei</span></a><span class="nav-sep">/</span><a class="nav-crumb" href="../artificial-intelligence/${lang === 'zh' ? 'zh/' : ''}">${lang === 'zh' ? '人工智能' : 'Artificial Intelligence'}</a><a class="lang-switch" hreflang="${lang === 'zh' ? 'en' : 'zh-CN'}" href="${lang === 'zh' ? 'index.html' : 'index_ZH.html'}">${ui.switchTo}</a></nav>
 <div class="index-hero">
   <h1>${head.title_html || escapeHtml(ui.series)}</h1>
   <p class="lead">${md.renderInline(head.lead || '', newEnv())}</p>

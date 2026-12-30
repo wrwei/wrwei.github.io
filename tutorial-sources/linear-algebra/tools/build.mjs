@@ -29,6 +29,7 @@ const pageFile = (name, lang) => name === 'index' && lang === 'en' ? 'index.html
 function renderCourse(lang) {
   const source = path.join(root, 'src', lang)
   const ui = UI[lang]
+  const directory = lang === 'zh' ? '../../tutorials/zh/' : '../../tutorials/'
   const {title, parts} = course[lang]
   const md = makeMd({lang, webExamples:course.labLanguage === 'web'})
   const filename = name => pageFile(name, lang)
@@ -87,7 +88,7 @@ function renderCourse(lang) {
   <link rel="stylesheet" href="${html(fonts)}"><link rel="stylesheet" href="assets/katex.min.css">
   <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css">${custom && widget ? '<link rel="stylesheet" href="assets/experiments.css">' : ''}</head>
   <body data-series="${html(course.id)}" data-lessons="${lessons.length}" ${attributes}>${body}
-  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">${lang === 'zh' ? '教程' : 'Tutorials'}</a></p></footer>
+  <footer class="site-footer"><p>Ran Wei · <a href="${directory}">${lang === 'zh' ? '教程' : 'Tutorials'}</a></p></footer>
   ${widget ? '<script src="assets/widgets.js" defer></script>' : ''}<script src="assets/tutorial.js" defer></script>
   </body></html>
 `
@@ -96,7 +97,7 @@ function renderCourse(lang) {
   function navigation(current, name) {
     const items = lessons.map(({n, meta}) => `<a href="${lessonFile(n)}"${n === current ? ' class="active"' : ''}><span class="dd-n">${n}</span>${html(meta.title)}<span class="dd-done" data-lesson="${n}"></span></a>`).join('')
     return `<div id="progress-bar"></div>
-  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <header id="topbar"><a class="brand" href="${directory}">Ran <span>Wei</span></a><span class="sep">/</span>
   <a class="crumb" href="${filename('index')}">${html(title)}</a>
   <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">${current ? moduleLabel(current) + ' ' + ui.of + ' ' + lessons.length : ui.reference}</button>
   <div class="dropdown-menu">${items}<div class="dd-sep"></div>${links}</div></div>${switchLanguage(name)}</header>`
@@ -131,7 +132,7 @@ function renderCourse(lang) {
     }).join('')
     const [before, after] = content.split('<!-- modules -->')
     return shell(title, meta.lead, `
-  <nav class="site-nav"><a class="nav-brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="nav-sep">/</span><a class="nav-crumb" href="${filename('index')}">${html(title)}</a>${switchLanguage('index')}</nav>
+  <nav class="site-nav"><a class="nav-brand" href="${directory}">Ran <span>Wei</span></a><span class="nav-sep">/</span><a class="nav-crumb" href="${filename('index')}">${html(title)}</a>${switchLanguage('index')}</nav>
   <main><header class="index-hero"><h1>${html(title)}</h1><p class="lead">${inline(meta.lead)}</p>
   <div class="index-progress" data-label="${ui.progress('{d}', '{n}')}"><div class="ip-bar"><span></span></div><span class="ip-text"></span><a class="ip-next" data-start="${ui.start}" data-resume="${ui.resume}" href="${lessonFile(1)}">${ui.start} →</a></div></header>
   <div class="index-body">${before}</div>${groups}<div class="index-body">${after}</div></main>`, 'class="index-page"')

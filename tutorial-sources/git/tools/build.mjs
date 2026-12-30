@@ -38,6 +38,7 @@ export const UI = {
     search: '查找 Git 问题', hint: '输入提示中的几个词，例如“fetch first”，也可以输入“推送”。搜索只在本页进行。',
   },
 }
+const tutorialsPath = lang => lang === 'zh' ? '../../tutorials/zh/' : '../../tutorials/'
 const lessonLabel = (n, lang) => lang === 'zh' ? `第 ${n} 课` : `Lesson ${n}`
 const pad = n => String(n).padStart(2, '0')
 const SUFFIX = { en: 'EN', zh: 'ZH' }
@@ -109,7 +110,7 @@ function topbar(lang, list, current, other) {
   const now = typeof current === 'number' ? lessonLabel(current, lang) : ui[current]
   return `<a href="#main" class="skip">${ui.skip}</a><div id="progress-bar"></div>
 <header id="topbar">
-  <a href="../../tutorials/" class="brand">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a href="${tutorialsPath(lang)}" class="brand">Ran <span>Wei</span></a><span class="sep">/</span>
   <a href="${pageFile('index', lang)}" class="crumb">${ui.crumb}</a><span class="sep">/</span><span class="crumb crumb-now">${now}</span>
   ${dropdown(lang, list, current)}
   <button id="contents-toggle" type="button" aria-expanded="false" aria-controls="sidebar" hidden>${ui.toc}</button>
@@ -215,7 +216,7 @@ function renderIndex(lang, list) {
   const page = `${head(lang, `${ui.series} — ${lang === 'zh' ? '入门教程' : 'a beginner\'s tutorial'}`, meta.lead)}
 <body class="index-page" data-lessons="${list.length}">
 <a href="#main" class="skip">${ui.skip}</a>
-<nav class="site-nav"><a class="nav-brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="nav-sep">/</span><a class="nav-crumb" href="${pageFile('index', lang)}">${ui.crumb}</a><a class="lang-switch" href="${pageFile('index', lang === 'en' ? 'zh' : 'en')}" hreflang="${UI[lang === 'en' ? 'zh' : 'en'].htmlLang}">${ui.switchTo}</a></nav>
+<nav class="site-nav"><a class="nav-brand" href="${tutorialsPath(lang)}">Ran <span>Wei</span></a><span class="nav-sep">/</span><a class="nav-crumb" href="${pageFile('index', lang)}">${ui.crumb}</a><a class="lang-switch" href="${pageFile('index', lang === 'en' ? 'zh' : 'en')}" hreflang="${UI[lang === 'en' ? 'zh' : 'en'].htmlLang}">${ui.switchTo}</a></nav>
 <main id="main" tabindex="-1">
 <div class="index-hero">
   <h1>${meta.title_html || escapeHtml(ui.series)}</h1>

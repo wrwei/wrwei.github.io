@@ -48,6 +48,7 @@ export const UI = {
   },
 }
 const REFS = ['formulas', 'mistakes', 'glossary']
+const tutorialsPath = lang => lang === 'zh' ? '../../tutorials/zh/' : '../../tutorials/'
 const moduleLabel = (n, lang) => lang === 'zh' ? `模块 ${n}` : `Module ${n}`
 const pad = n => String(n).padStart(2, '0')
 const SUFFIX = { en: 'EN', zh: 'ZH' }
@@ -112,7 +113,7 @@ function topbar(lang, list, current, other) {
   const now = typeof current === 'number' ? moduleLabel(current, lang) : ui[current]
   return `<div id="progress-bar"></div>
 <header id="topbar">
-  <a href="../../tutorials/" class="brand">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a href="${tutorialsPath(lang)}" class="brand">Ran <span>Wei</span></a><span class="sep">/</span>
   <a href="${pageFile('index', lang)}" class="crumb">${ui.crumb}</a><span class="sep">/</span><span class="crumb crumb-now">${now}</span>
   ${dropdown(lang, list, current)}${BILINGUAL ? `
   <a href="${other}" class="lang-switch" hreflang="${UI[lang === 'en' ? 'zh' : 'en'].htmlLang}">${ui.switchTo}</a>` : ''}
@@ -221,7 +222,7 @@ function renderIndex(lang, list) {
   const total = list.reduce((a, l) => a + Number(l.meta.minutes || 0), 0)
   const page = `${head(lang, `${ui.series} — ${ui.tagline}`, meta.lead)}
 <body class="index-page" data-lessons="${list.length}" data-series="calculus">
-<nav class="site-nav"><a class="nav-brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="nav-sep">/</span><a class="nav-crumb" href="${pageFile('index', lang)}">${ui.crumb}</a>${BILINGUAL ? `<a class="lang-switch" href="${pageFile('index', lang === 'en' ? 'zh' : 'en')}">${ui.switchTo}</a>` : ''}</nav>
+<nav class="site-nav"><a class="nav-brand" href="${tutorialsPath(lang)}">Ran <span>Wei</span></a><span class="nav-sep">/</span><a class="nav-crumb" href="${pageFile('index', lang)}">${ui.crumb}</a>${BILINGUAL ? `<a class="lang-switch" href="${pageFile('index', lang === 'en' ? 'zh' : 'en')}">${ui.switchTo}</a>` : ''}</nav>
 <div class="index-hero">
   <h1>${meta.title_html || escapeHtml(meta.title || ui.series)}</h1>
   <p class="lead">${inl(meta.lead)}</p>
