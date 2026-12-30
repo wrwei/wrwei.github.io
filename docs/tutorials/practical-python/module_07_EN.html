@@ -141,6 +141,7 @@ python -m skylog examples/bad.csv --output trial.json
 <li>The fourth command should fail with <code>skylog: line 4: minutes must use digits 0 to 9</code>. The status is 2. The last field ends in a letter. Reopen the report and check that its bytes still match the previous result.</li>
 </ol>
 <p>If the report changes, inspect the order of the calls in <code>main</code>. If you see a Python traceback, check which exception escaped at the command boundary. If Python cannot find the package, check the working directory before changing the imports.</p>
+<p><strong>Optional follow-up.</strong> The old report survived. Could somebody open it and mistake it for a new one? <a href="../web-programming/handoff_EN.html#setup">Try the complete workflow in a browser</a>.</p>
 <span class="section-anchor" id="exercises"></span>
 <div class="section-header"><span class="section-num">5</span><h2>Exercises</h2></div>
 <div class="exercise" id="ex-7-1"><div class="ex-label"><span class="ex-num">Exercise 7.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">Empty or missing?</span></div>

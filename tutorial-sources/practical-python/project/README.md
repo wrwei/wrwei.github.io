@@ -24,6 +24,19 @@ Check `skylog/model.py` for the row rules, `reader.py` for the stream,
 单条记录的规则见 `skylog/model.py`，逐条读取见 `reader.py`，汇总见 `report.py`，
 命令行和文件操作见 `__main__.py`。
 
+## Compare two corrections · 比较两种修正
+
+Compare `examples/shifted.csv` and `examples/moved.csv` with `examples/night.csv`.
+All three logs contain 75 minutes. In the first correction, ten minutes move
+between observations at 西湖. In the second, five minutes move from 西湖 to
+Ridge, West. Predict which correction will be visible in the report before
+running the command for each file.
+
+把 `examples/shifted.csv` 和 `examples/moved.csv` 分别与 `examples/night.csv`
+比较。三份日志各有 75 分钟。第一种修正在西湖站的两次观测之间调配了 10 分钟。
+第二种修正把西湖站的 5 分钟转给了 Ridge, West。先预测哪种修正会反映在汇总报告中，
+再分别运行命令验证。
+
 ## Try a late error · 模拟最后一条记录出错
 
 Use a fresh output filename for this exercise. A successful run replaces the specified

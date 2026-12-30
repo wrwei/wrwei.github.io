@@ -800,7 +800,7 @@ lang: zh-CN
 </ul>
 </details>
 <details data-course="web-programming" data-alias="Web Programming Fundamentals">
-<summary>Web 编程基础 <span>7</span></summary>
+<summary>Web 编程基础 <span>8</span></summary>
 <ul>
 <li data-alias="Module 1 Write an observation report in HTML" data-headings="Start with an empty file|Assemble the report|Which information belongs where?|Read the table in two directions|Give each control a name|从一个空文件开始|组装观测报告|各类信息应该放在哪里？|从两个方向读懂表格|给每个控件起个名字"><a href="../../web-programming/module_01_ZH.html"><span>模块 1</span> 用 HTML 编写观测报告</a></li>
 <li data-alias="Module 2 Make the report fit the screen" data-headings="Connect a second file|Style the same document|Why is the summary green?|Find the extra 28 pixels|Let the viewport choose the arrangement|Check the page without a mouse|连接第二个文件|给同一个文档添加样式|汇总文字为什么是绿色？|找出多出来的 28 像素|根据视口选择布局|不用鼠标检查页面"><a href="../../web-programming/module_02_ZH.html"><span>模块 2</span> 让报告适应不同宽度的屏幕</a></li>
@@ -809,6 +809,7 @@ lang: zh-CN
 <li data-alias="Module 5 Filter and sort without losing a station" data-headings="Can you get the other station back?|Choose controls that work from the keyboard|Derive the rows|What a comparison means|When should the page change?|另一个站点去哪儿了？|让键盘也能操作控件|计算要显示的记录|比较结果的含义|页面应该在什么时候更新？"><a href="../../web-programming/module_05_ZH.html"><span>模块 5</span> 筛选和排序后，站点还能找回来吗？</a></li>
 <li data-alias="Module 6 Open a report without losing the last good one" data-headings="What should survive a failed import?|From a file to a value|When the numbers look plausible|A read can finish out of order|导入失败后，什么应该留下？|从文件到值|数字看着合理就够了吗？|先发起的读取也可能最后完成"><a href="../../web-programming/module_06_ZH.html"><span>模块 6</span> 打开新报告，保留上一份可用的报告</a></li>
 <li data-alias="Module 7 Test the observation viewer end to end" data-headings="What would count as a working viewer?|Compute an answer without the page|Make one check repeatable|Test a sequence that crosses a file boundary|Check the viewer without a mouse|Add a case of your own|怎样才算好用？|离开页面，独立算出答案|让一项检查可以反复运行|测试跨越文件导入的一连串操作|不用鼠标也能完成操作吗？|自己补一个测试"><a href="../../web-programming/module_07_ZH.html"><span>模块 7</span> 从头到尾测试观测报告查看器</a></li>
+<li data-alias="What can a summary prove?" data-headings="Set up a clean run|Predict which corrections will be visible|Generate three reports|Test the handover in the browser|Catch a stale file|准备一个全新的工作目录|预测哪些修正能从报告中看出来|生成三份报告|在浏览器中验收报告|识别过期文件"><a href="../../web-programming/handoff_ZH.html">汇总报告能证明什么？</a></li>
 </ul>
 </details>
 <details data-course="ood" data-alias="Object-Oriented Design">

@@ -102,6 +102,8 @@ python -m skylog examples/bad.csv --output trial.json
 
 If the report changes, inspect the order of the calls in `main`. If you see a Python traceback, check which exception escaped at the command boundary. If Python cannot find the package, check the working directory before changing the imports.
 
+**Optional follow-up.** The old report survived. Could somebody open it and mistake it for a new one? [Try the complete workflow in a browser](../web-programming/handoff_EN.html#setup).
+
 ## Exercises {#exercises}
 
 :::: exercise Empty or missing? {#ex-7-1} ★

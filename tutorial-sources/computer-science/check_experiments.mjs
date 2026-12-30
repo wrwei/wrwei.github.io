@@ -352,4 +352,13 @@ check('web-programming','share-test', ({view,den},alt,lang) => {
   return [minutes,good ? 75 : minutes,result[lang]]
 })
 
+check('web-programming','station-totals', ({minutes,to},alt) => {
+  const transfer = to === 'a' ? minutes : 0
+  for (const [label,original,delta] of [
+    ['b · 西湖',25,-minutes], ['a · Ridge, West',30,transfer], ['c · 西湖',20,minutes-transfer],
+    ['Ridge, West',30,transfer], ['西湖',45,-transfer]
+  ]) assert.ok(alt.includes(label+' '+original+' → '+(original+delta)))
+  return [75, minutes ? 2 : 0, transfer ? 2 : 0]
+})
+
 report()

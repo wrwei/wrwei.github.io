@@ -216,7 +216,10 @@ async function exercise(tab, lang, rows, translatedRows) {
   }
   assert.deepEqual((await search('Python 实践编程', cs)).hits, seven)
   const web = rows.filter(r => r[1] === 'web-programming').map(r => r[2])
-  assert.equal(web.length, 7)
+  assert.equal(web.length, 8)
+  const handoff = '/tutorials/web-programming/handoff_' + lang.toUpperCase() + '.html'
+  assert.ok(web.includes(handoff))
+  assert.deepEqual((await search('汇总报告 summary prove', cs)).hits, [handoff])
   assert.deepEqual((await search('Web 编程基础', cs)).hits, web)
   assert.deepEqual((await search('编程基础 Programming', cs)).hits, web)
   // Opposite token order, mixed languages, case folding and partial words.

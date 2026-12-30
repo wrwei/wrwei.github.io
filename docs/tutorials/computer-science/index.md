@@ -34,6 +34,8 @@ Turn an astronomy club’s CSV log into a tested Python command. [Trace the rows
 
 Build a viewer for the astronomy club’s report using HTML, CSS and JavaScript. [Filter the table](../web-programming/module_05_EN.html#filter) without losing any data, then [test what happens if a file fails to load](../web-programming/module_07_EN.html#acceptance). The [offline project and examples](../web-programming/web-programming-code.zip) include sample reports, so you can start with a text editor and a browser.
 
+In the optional [Python and web integration lab](../web-programming/handoff_EN.html), two logs lead to the same report. Find the differences the summary conceals.
+
 ### Object-Oriented Design
 
 **9 modules** · [English](../ood/index.html) · [中文](../ood/index_ZH.html)

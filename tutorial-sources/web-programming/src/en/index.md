@@ -37,4 +37,6 @@ Allow 8 hours for seven modules, including seven interactive experiments, 21 exe
 
 ## What next? {#next}
 
+**Optional lab · 40 minutes.** [What can a summary prove?](handoff_EN.html) Follow three CSV files through a Python command and your viewer. Find a correction that disappears from the report, then catch a file that opens successfully even though the command failed. You need Python 3.10 or later for this lab.
+
 Follow the observations upstream in [Practical Python](../practical-python/module_07_EN.html#acceptance) to produce the JSON file from a CSV log. To review a change with someone else, [compare file versions in Git](../git/lesson_04_EN.html#diff). For more ways to check a result independently, study [test design in Software Engineering](../software-engineering/module_03_EN.html#oracle). The [computer science study path](../computer-science/study-path/) connects these courses.

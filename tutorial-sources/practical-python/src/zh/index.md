@@ -22,6 +22,8 @@ lead: 把处理社团观测日志的程序做成别人也能用的命令行工�
 
 ## 接下来学什么？ {#next}
 
+**选做实验 · 40 分钟。** [在浏览器里比较三份日志](../web-programming/handoff_ZH.html)，让两份不同的输入产生相同的报告，再检查命令失败后保留下来的是哪份报告。实验提供了可直接使用的查看器。
+
 带着 Skylog 报告继续学习 [Web 编程基础](../web-programming/index_ZH.html)。先制作表格，再加上筛选功能，然后[在浏览器里打开 JSON 报告](../web-programming/module_06_ZH.html#trial)。试着导入一份有错的文件，确认页面仍显示上一份有效报告。
 
 想处理数值数据，可以从列表学到 [NumPy 数组](../math/numpy_primer_ZH.html)。学过矩阵乘法后，试着[跟踪四次预测](../math/numpy_batches_ZH.html)，检查两个切片是否共享存储空间。

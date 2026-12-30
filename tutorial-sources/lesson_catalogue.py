@@ -30,6 +30,7 @@ EXTRAS = {
     "mbse": [("case", "case")],
     "sysml": [("examples", "tool")],
     "mde": [("locker", "lab")],
+    "web-programming": [("handoff", "lab")],
 }
 PROJECT = "formal-methods/model-verification"
 LINE = re.compile(r"(\d+)\. \[(.+)\]\(([^ )]+)\)(?: · \d+ (?:min|分钟))?")

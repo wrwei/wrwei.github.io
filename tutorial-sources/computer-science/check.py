@@ -27,7 +27,8 @@ def lesson_signature(text, lang, name):
     ):
         # Allow terms to move within a translation while retaining multiplicity.
         details[label] = [Counter(re.findall(pattern, part)) for part in parts]
-    details["grammar examples"] = [body for kind, body in FENCE.findall(text) if kind == "text"]
+    details["text and terminal examples"] = [(kind, body) for kind, body in FENCE.findall(text)
+                                             if kind in {"text", "terminal"}]
     if name == "glossary":
         details["bilingual terms"] = [
             tuple(cell.strip() for cell in line.split("|")[1:3])
@@ -89,7 +90,8 @@ def check(site, category="computer-science", courses=COURSES, existing=(), *, gu
         require(pair["en"].keys() == pair["zh"].keys(), folder, "unpaired Markdown")
         modules = {k for k in pair["en"] if k.startswith("module_")}
         require(modules == {f"module_{i:02}" for i in range(1, 8)}, folder, "module sequence")
-        require(set(pair["en"]) == modules | {"index", "formulas", "mistakes", "glossary"},
+        labs = {"handoff"} if course == "web-programming" else set()
+        require(set(pair["en"]) == modules | labs | {"index", "formulas", "mistakes", "glossary"},
                 folder, "missing or unexpected lesson files")
         for name in sorted(pair["en"].keys() & pair["zh"].keys()):
             pages, signatures = {}, {}
@@ -100,7 +102,7 @@ def check(site, category="computer-science", courses=COURSES, existing=(), *, gu
                 file = folder / f"{name}{suffix}.html"
                 page = pages[lang] = verify(file)
                 require((page.lang or "").split("-")[0] == lang, file, "language")
-                if name in modules:
+                if name in modules or name in labs:
                     require(file in paths[lang], file, "missing from study path")
                     require(page.classes["solution"] == page.classes["exercise"] >= 3,
                             file, "solutions")

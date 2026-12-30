@@ -1,0 +1,163 @@
+<!doctype html>
+  <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>What can a summary prove? · Web Programming Fundamentals</title>
+  <meta name="description" content="An astronomer corrects two entries. The viewer still shows 75 minutes. Did the correction reach the report? Follow three observation logs through Python and the browser to find out.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"><link rel="stylesheet" href="assets/experiments.css"></head>
+  <body data-series="web-programming" data-lessons="7" class="reference">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index.html">Web Programming Fundamentals</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">Reference</button>
+  <div class="dropdown-menu"><a href="module_01_EN.html"><span class="dd-n">1</span>Write an observation report in HTML<span class="dd-done" data-lesson="1"></span></a><a href="module_02_EN.html"><span class="dd-n">2</span>Make the report fit the screen<span class="dd-done" data-lesson="2"></span></a><a href="module_03_EN.html"><span class="dd-n">3</span>Calculate the totals with JavaScript<span class="dd-done" data-lesson="3"></span></a><a href="module_04_EN.html"><span class="dd-n">4</span>Build the table from station records<span class="dd-done" data-lesson="4"></span></a><a href="module_05_EN.html"><span class="dd-n">5</span>Filter and sort without losing a station<span class="dd-done" data-lesson="5"></span></a><a href="module_06_EN.html"><span class="dd-n">6</span>Open a report without losing the last good one<span class="dd-done" data-lesson="6"></span></a><a href="module_07_EN.html"><span class="dd-n">7</span>Test the observation viewer end to end<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_EN.html">Web programming quick reference</a><a href="glossary_EN.html">Glossary</a><a href="mistakes_EN.html">Troubleshooting the Skylog viewer</a><a href="handoff_EN.html">What can a summary prove?</a></div></div><a class="lang-switch" href="handoff_ZH.html" hreflang="zh-CN">中文</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">On this page</div><nav><a href="#setup"><span class="num">1</span><span class="side-t">Set up a clean run</span></a><a href="#predict"><span class="num">2</span><span class="side-t">Predict which corrections will be visible</span></a><a href="#generate"><span class="num">3</span><span class="side-t">Generate three reports</span></a><a href="#acceptance"><span class="num">4</span><span class="side-t">Test the handover in the browser</span></a><a href="#stale"><span class="num">5</span><span class="side-t">Catch a stale file</span></a><a href="#exercises"><span class="num">6</span><span class="side-t">Exercises</span></a><a href="#quiz"><span class="num">7</span><span class="side-t">Check yourself</span></a></nav>
+  <div class="sidebar-label">Reference</div><div class="side-links"><a href="formulas_EN.html">Web programming quick reference</a><a href="glossary_EN.html">Glossary</a><a href="mistakes_EN.html">Troubleshooting the Skylog viewer</a><a href="handoff_EN.html">What can a summary prove?</a><a href="web-programming-code.zip">Examples and viewer (ZIP)</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">Web Programming Fundamentals · Reference</div>
+  <h1 class="module-title">What can a summary prove?</h1>
+  <p class="module-lead">An astronomer corrects two entries. The viewer still shows 75 minutes. Did the correction reach the report? Follow three observation logs through Python and the browser to find out.</p></div>
+  <div class="content"><span class="section-anchor" id="setup"></span>
+<div class="section-header"><span class="section-num">1</span><h2>Set up a clean run</h2></div>
+<p><strong>Optional integration lab · 40 minutes.</strong> You need Python 3.10 or later, a terminal, a text editor and a browser with JavaScript enabled. Keep this lesson open and download both archives before going offline. Keep a small test log with four columns for the input file, your prediction, what you observed and what you can conclude.</p>
+<ol>
+<li>Extract the <a href="../practical-python/skylog.zip">Skylog command</a> and the <a href="web-programming-code.zip">web viewer</a> into a new, empty working folder. Keep both folder structures intact.</li>
+<li>Open a terminal in <code>skylog-project</code>, the folder containing <code>skylog/</code> and <code>examples/</code>. This will also be the output folder. Check that <code>night.json</code>, <code>shifted.json</code> and <code>moved.json</code> do not exist there. A successful command replaces a file with the requested name. If you find earlier work, start with a fresh copy.</li>
+<li>Open <code>web-programming-code/project/index.html</code> in the browser. The viewer starts in English with a built-in example. To follow the Chinese edition, use the <strong>中文</strong> button. It cannot see files the terminal writes until you choose them. Keep the page open.</li>
+</ol>
+<p>Use your usual Python 3 command in place of <code>python</code> if necessary. If the interpreter cannot find the package, check that the terminal is in the folder <strong>containing</strong> <code>skylog/</code>. See <a href="../practical-python/module_05_EN.html#package">how the command starts</a>.</p>
+<span class="section-anchor" id="predict"></span>
+<div class="section-header"><span class="section-num">2</span><h2>Predict which corrections will be visible</h2></div>
+<p>Open the three CSV files listed below in <code>skylog-project/examples/</code> as plain text. Save the fourth file, <code>bad.csv</code>, for the last test. The observation IDs, stations and row order agree. The quotes around <code>&quot;Ridge, West&quot;</code> keep the comma inside one field. The three columns on the right show minutes.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Station</th>
+<th><code>night.csv</code></th>
+<th><code>shifted.csv</code></th>
+<th><code>moved.csv</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>b</code></td>
+<td>西湖</td>
+<td>25</td>
+<td>15</td>
+<td>20</td>
+</tr>
+<tr>
+<td><code>a</code></td>
+<td>Ridge, West</td>
+<td>30</td>
+<td>30</td>
+<td>35</td>
+</tr>
+<tr>
+<td><code>c</code></td>
+<td>西湖</td>
+<td>20</td>
+<td>30</td>
+<td>20</td>
+</tr>
+</tbody>
+</table></div>
+<p>Before running anything, add the minutes twice for each file. First add all three entries. Then group them by station. Which pair of files would you expect to give exactly the same station rows? Which observation lasted longest at 西湖 in each of those two files?</p>
+<p>For the first correction, observation <code>b</code> loses ten minutes and <code>c</code> gains ten. Both belong to 西湖. Its total stays at <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>25</mn><mo>+</mo><mn>20</mn><mo>=</mo><mn>15</mn><mo>+</mo><mn>30</mn><mo>=</mo><mn>45</mn></mrow><annotation encoding="application/x-tex">25+20=15+30=45</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">25</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">20</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">15</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">30</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">45</span></span></span></span> minutes, but the longer observation changes from <code>b</code> to <code>c</code>. The entry at Ridge, West stays at 30.</p>
+<p>For the second correction, compare the last column with the <strong>original</strong>. Five minutes move from <code>b</code> to <code>a</code>, across stations. Ridge, West now has 35 minutes and 西湖 has <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>20</mn><mo>+</mo><mn>20</mn><mo>=</mo><mn>40</mn><mo lspace="0em" rspace="0em"><mtext>.</mtext></mo></mrow><annotation encoding="application/x-tex">20+20=40\mathclose{\text{.}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">20</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">20</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">40</span><span class="mclose"><span class="mord text"><span class="mord">.</span></span></span></span></span></span> The whole report still has <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>35</mn><mo>+</mo><mn>40</mn><mo>=</mo><mn>75</mn></mrow><annotation encoding="application/x-tex">35+40=75</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">35</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">40</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">75</span></span></span></span> minutes.</p>
+<div class="widget-wrap"><div class="widget-label">Try it</div><div class="widget" data-widget="station-totals"></div><div class="widget-caption">
+<p>The marks show the original durations. Move 10 minutes from <code>b</code> to <code>c</code>, then try moving 5 from <code>b</code> to <code>a</code> instead. Each setting starts from the original log. Find the smallest whole-minute transfer that changes which station leads. The chart leaves at least one minute for <code>b</code>.</p>
+</div></div>
+<p>Why does the lead change at eight minutes? Transfer <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi></mrow><annotation encoding="application/x-tex">d</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal">d</span></span></span></span> minutes across stations. For Ridge, West to lead, we need <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>30</mn><mo>+</mo><mi>d</mi><mo>&gt;</mo><mn>45</mn><mo>−</mo><mi>d</mi><mo lspace="0em" rspace="0em"><mtext>,</mtext></mo></mrow><annotation encoding="application/x-tex">30+d&gt;45-d\mathclose{\text{,}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">30</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7335em;vertical-align:-0.0391em;"></span><span class="mord mathnormal">d</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">&gt;</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">45</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">d</span><span class="mclose"><span class="mord text"><span class="mord">,</span></span></span></span></span></span> so <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mo>&gt;</mo><mn>7.5</mn><mo lspace="0em" rspace="0em"><mtext>.</mtext></mo></mrow><annotation encoding="application/x-tex">d&gt;7.5\mathclose{\text{.}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7335em;vertical-align:-0.0391em;"></span><span class="mord mathnormal">d</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">&gt;</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">7.5</span><span class="mclose"><span class="mord text"><span class="mord">.</span></span></span></span></span></span> At seven minutes the totals are 37 and 38. At eight they are 38 and 37. Moving time between observations at the same station can never change the leader.</p>
+<span class="section-anchor" id="generate"></span>
+<div class="section-header"><span class="section-num">3</span><h2>Generate three reports</h2></div>
+<p>Run these commands one at a time. The <code>$</code> marks the terminal prompt. Leave it out when typing. The copy button copies the commands without prompts. With <code>--output</code>, success writes the report to the named file and normally prints nothing. Check for an error before moving on.</p>
+<div class="term"><div class="term-bar"><span class="term-dots"><i></i><i></i><i></i></span><span class="term-title">Terminal</span><button type="button" class="copy-btn" data-copy="python -m skylog examples/night.csv --output night.json
+python -m skylog examples/shifted.csv --output shifted.json
+python -m skylog examples/moved.csv --output moved.json">Copy</button></div><pre class="term-body"><code><span class="t-line"><span class="t-prompt">$ </span><span class="t-cmd">python -m skylog examples/night.csv --output night.json</span></span><span class="t-line"><span class="t-prompt">$ </span><span class="t-cmd">python -m skylog examples/shifted.csv --output shifted.json</span></span><span class="t-line"><span class="t-prompt">$ </span><span class="t-cmd">python -m skylog examples/moved.csv --output moved.json</span></span></code></pre></div>
+<p>Open the three JSON files side by side in the editor. Compare the complete contents of <code>night.json</code> and <code>shifted.json</code>. They should be identical, down to the order of the station records. Now compare <code>moved.json</code> with the first report. Find the two changed values inside <code>stations</code>.</p>
+<p>The <a href="../practical-python/module_04_EN.html#counter">Python grouping step</a> keeps a count and a sum for each station. It writes station names in sorted order and leaves out the input filename, individual durations and IDs. Two different logs have produced the same report. Even a perfect reader of that report cannot tell which of the two observations at 西湖 lasted longer.</p>
+<span class="section-anchor" id="acceptance"></span>
+<div class="section-header"><span class="section-num">4</span><h2>Test the handover in the browser</h2></div>
+<p>Use <strong>Open JSON</strong> to select each generated file from <code>skylog-project</code>. Wait for the load confirmation and check the filename above the heading. The built-in example already has the same numbers as the first file, so the numbers alone cannot tell you that the import succeeded.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Action, in order</th>
+<th>Stations, observations, minutes</th>
+<th>Check one more thing</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Open <code>night.json</code></td>
+<td>2, 3, 75</td>
+<td>Ridge, West has 30 minutes.</td>
+</tr>
+<tr>
+<td>Search for <code>西湖</code></td>
+<td>1, 2, 45</td>
+<td>Its bar fills 60% of the track.</td>
+</tr>
+<tr>
+<td>Open <code>shifted.json</code></td>
+<td>2, 3, 75</td>
+<td>The search clears and the filename changes.</td>
+</tr>
+<tr>
+<td>Search for <code>西湖</code> again</td>
+<td>1, 2, 45</td>
+<td>Both the station total and its bar agree with the first report.</td>
+</tr>
+<tr>
+<td>Open <code>moved.json</code></td>
+<td>2, 3, 75</td>
+<td>Ridge, West now has 35 minutes.</td>
+</tr>
+<tr>
+<td>Search for <code>西湖</code> again</td>
+<td>1, 2, 40</td>
+<td>Its bar fills just over half the track.</td>
+</tr>
+</tbody>
+</table></div>
+<p>The <a href="module_07_EN.html#oracle">bar uses the complete report</a> as its denominator. The share falls from <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>45</mn><mi mathvariant="normal">/</mi><mn>75</mn><mo>=</mo><mn>0.6</mn></mrow><annotation encoding="application/x-tex">45/75=0.6</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">45/75</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0.6</span></span></span></span> to <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>40</mn><mi mathvariant="normal">/</mi><mn>75</mn><mo>=</mo><mn>8</mn><mi mathvariant="normal">/</mi><mn>15</mn><mo lspace="0em" rspace="0em"><mtext>,</mtext></mo></mrow><annotation encoding="application/x-tex">40/75=8/15\mathclose{\text{,}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">40/75</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">8/15</span><span class="mclose"><span class="mord text"><span class="mord">,</span></span></span></span></span></span> about 53.3%. Sorting by most minutes would still put 西湖 first in all three reports. A test that checked only the grand total and the leading station would miss the second correction.</p>
+<span class="section-anchor" id="stale"></span>
+<div class="section-header"><span class="section-num">5</span><h2>Catch a stale file</h2></div>
+<p>Leave the search active. Keep a separate copy of the successful <code>moved.json</code> for comparison, then close the file in the editor. Use <strong>only</strong> the disposable output from this lab for the next command. It deliberately reuses the destination.</p>
+<div class="term"><div class="term-bar"><span class="term-dots"><i></i><i></i><i></i></span><span class="term-title">Terminal</span><button type="button" class="copy-btn" data-copy="python -m skylog examples/bad.csv --output moved.json">Copy</button></div><pre class="term-body"><code><span class="t-line"><span class="t-prompt">$ </span><span class="t-cmd">python -m skylog examples/bad.csv --output moved.json</span></span><span class="t-out">skylog: line 4: minutes must use digits 0 to 9</span></code></pre></div>
+<p>The command should print the message above and exit with status 2. The final field is <code>2O</code>, ending in a capital letter O. The command <a href="../practical-python/module_07_EN.html#stage">validates the input before replacing the output</a>. Reopen the file on disk and compare it with your saved copy. The previous report should be intact.</p>
+<p>The page still shows 40 minutes because it has not read another file. Now choose <strong>Restore example</strong>, search for <code>西湖</code> and confirm 45 minutes. Explicitly reopen <code>moved.json</code> with <strong>Open JSON</strong> and repeat the search. You should get 40 minutes again. The viewer has successfully loaded the <strong>previous</strong> report. It received no information about the failed command.</p>
+<p>Keep the input log and the command outcome alongside a report when the source matters. In a real handover, stop on a failed command. A file can be valid and still be out of date.</p>
+<span class="section-anchor" id="exercises"></span>
+<div class="section-header"><span class="section-num">6</span><h2>Exercises</h2></div>
+<div class="exercise" id="ex-handoff-1"><div class="ex-label"><span class="ex-num">Exercise 1</span><span class="ex-stars" title="1">★</span><span class="ex-title">Recover one observation</span></div>
+<p>The first report gives 西湖 two observations and 45 minutes. A separate notebook confirms that <code>b</code> lasted 25 minutes and that the only other observation there was <code>c</code>. How long was <code>c</code>? Which evidence made the answer possible?</p>
+<details class="solution"><summary>Show solution</summary><div class="details-body">
+<p>Subtract 25 from 45 to get 20 minutes. The report supplies the sum and count. The notebook identifies the observations and supplies one duration. The shifted log shows why the sum and count alone cannot identify the split.</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-handoff-2"><div class="ex-label"><span class="ex-num">Exercise 2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">Design a smaller acceptance test</span></div>
+<p>You know the input was either <code>night.csv</code> or <code>moved.csv</code>. The JSON filename has been changed. Can a single search distinguish the two reports? Would it also distinguish the first report from the shifted one?</p>
+<details class="solution"><summary>Show solution</summary><div class="details-body">
+<p>Search for <code>west</code>. The first report gives one observation and 30 minutes, the moved report one observation and 35 minutes. The shifted report also gives 30. No search of the station records can separate two identical reports.</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-handoff-3"><div class="ex-label"><span class="ex-num">Exercise 3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">Separate two kinds of failure</span></div>
+<p>After the failed command, the viewer accepts <code>moved.json</code>. Next, try importing <code>examples/wrong-total.json</code> from the <strong>web</strong> archive. What should the browser report? How can you check which data survived?</p>
+<details class="solution"><summary>Show solution</summary><div class="details-body">
+<p>The earlier command left a consistent file on disk. The new file declares 76 minutes while its station rows add to 75, so the <a href="module_06_EN.html#validate">viewer rejects it</a>. Check that the active filename is still <code>moved.json</code>. Clear the filters and inspect both stations. Seeing 35 minutes at Ridge, West and 40 at 西湖 tells you more than the total of 75.</p>
+</div></details>
+</div>
+<span class="section-anchor" id="quiz"></span>
+<div class="section-header"><span class="section-num">7</span><h2>Check yourself</h2></div>
+<div class="quiz" data-n="3">
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">1</span><div>Which fact can you establish from the first report alone?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">The first observation in the CSV was recorded at 西湖.</button></li><li><button type="button" class="quiz-opt" data-i="1">The two observations at 西湖 totalled 45 minutes.</button></li><li><button type="button" class="quiz-opt" data-i="2">Observation b lasted longer than observation c.</button></li></ol><div class="quiz-expl" hidden>The station record preserves the count and sum. Neither the original order nor the individual durations appear in it.</div></div>
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">2</span><div>Which check detects the correction in the moved log?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">Count all observations.</button></li><li><button type="button" class="quiz-opt" data-i="1">Find the station with the most minutes.</button></li><li><button type="button" class="quiz-opt" data-i="2">Compare the minutes at Ridge, West with the original report.</button></li></ol><div class="quiz-expl" hidden>The station changes from 30 to 35 minutes. All three observations remain and 西湖 still leads.</div></div>
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">3</span><div>A command failed, yet its destination opens successfully. What should you check first?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">Whether the file is left over from an earlier successful run</button></li><li><button type="button" class="quiz-opt" data-i="1">Whether the search box ignores capitals</button></li><li><button type="button" class="quiz-opt" data-i="2">Whether the viewer sorts by station name</button></li></ol><div class="quiz-expl" hidden>The command preserves a previous report on this input error. A successful import establishes that the file passed the viewer’s checks.</div></div>
+<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">Try again</button></div></div>
+</div><nav class="module-nav"><a class="mnav prev" href="index.html"><span class="mnav-label">All modules</span><span class="mnav-title">Web Programming Fundamentals</span></a>
+  </nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">Tutorials</a></p></footer>
+  <script src="assets/widgets.js" defer></script><script src="assets/tutorial.js" defer></script>
+  </body></html>

@@ -41,7 +41,7 @@ node tutorial-sources/linear-algebra/tools/build.mjs "docs/tutorials/$course" "$
 python -B tutorial-sources/computer-science/lessons.py
 ```
 
-For Practical Python, build the separate multi-file project after rendering the seven scripts. It contains the two sample logs, the expected report, command tests and a simulated write failure. Its builder recreates and checks the download from the project sources. Run the same command without `--build` to verify the checked-in download.
+For Practical Python, build the separate multi-file project after rendering the seven scripts. It contains four sample logs, the expected report, command tests and a simulated write failure. Its builder recreates and checks the download from the project sources. Run the same command without `--build` to verify the checked-in download.
 
 ```sh
 python -BI tutorial-sources/practical-python/project.py --build
@@ -91,6 +91,8 @@ python -BI "$tools/package.py" --check "$archive" &&
   node "$tools/test-model.mjs" "$unpacked/project" &&
   node "$tools/check-labs.mjs" "$unpacked" &&
   node "$tools/check-viewer.mjs" "$unpacked/project" &&
+  python -BI -m zipfile -e site/tutorials/practical-python/skylog.zip "$workdir" &&
+  PYTHON=python node "$tools/check-handoff.mjs" "$workdir/skylog-project" "$unpacked" &&
   node "$tools/check-course.mjs" site/tutorials
 ```
 

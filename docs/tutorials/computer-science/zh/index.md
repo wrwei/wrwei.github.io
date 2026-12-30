@@ -35,6 +35,8 @@ template: formal-methods-zh.html
 
 用 HTML、CSS 和 JavaScript 为天文社制作观测报告查看器。试着[筛选表格](../../web-programming/module_05_ZH.html#filter)并保留全部原始数据，再[测试文件载入失败时的行为](../../web-programming/module_07_ZH.html#acceptance)。[离线项目和练习文件](../../web-programming/web-programming-code.zip)附带示例报告，有文本编辑器和浏览器就能开始。
 
+在选做的 [Python 与 Web 综合实验](../../web-programming/handoff_ZH.html)中，两份不同的日志生成了相同的报告。试着找出汇总时丢失的信息。
+
 ### 面向对象设计
 
 **9 个模块** · [English](../../ood/index.html) · [中文](../../ood/index_ZH.html)

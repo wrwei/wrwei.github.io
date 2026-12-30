@@ -22,6 +22,8 @@ Keep the [Python quick reference](formulas_EN.html), [bilingual glossary](glossa
 
 ## What next? {#next}
 
+**Optional lab · 40 minutes.** [Compare three logs in the browser](../web-programming/handoff_EN.html). Make two different inputs produce identical reports, then check which report survives a failed command. The finished viewer is provided.
+
 Take your Skylog report into [Web Programming Fundamentals](../web-programming/index.html). Start with a table, add filters and [open a JSON report in the browser](../web-programming/module_06_EN.html#trial). Check that a failed import leaves the last good report on screen.
 
 To work with numerical data, move from lists to [NumPy arrays](../math/numpy_primer_EN.html). After learning matrix multiplication, [trace four predictions](../math/numpy_batches_EN.html) and check whether two slices share storage.

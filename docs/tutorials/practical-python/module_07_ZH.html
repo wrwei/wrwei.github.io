@@ -141,6 +141,7 @@ python -m skylog examples/bad.csv --output trial.json
 <li>第四条命令应当失败，给出 <code>skylog: line 4: minutes must use digits 0 to 9</code>。退出状态码为 2。最后一个字段以字母结尾。重新打开报告，检查它与前一次的结果是否逐字节相同。</li>
 </ol>
 <p>如果报告变了，请检查 <code>main</code> 中各个调用的顺序。如果看到了 Python 的异常回溯，请检查命令行入口漏掉了哪种异常。如果 Python 找不到包，先检查当前工作目录，再考虑是否需要修改导入语句。</p>
+<p><strong>选做拓展。</strong> 旧报告保住了。打开它的人会不会把它误当成新报告？<a href="../web-programming/handoff_ZH.html#setup">在浏览器中试验整个流程</a>。</p>
 <span class="section-anchor" id="exercises"></span>
 <div class="section-header"><span class="section-num">5</span><h2>练习</h2></div>
 <div class="exercise" id="ex-7-1"><div class="ex-label"><span class="ex-num">练习 7.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">文件为空还是缺少记录？</span></div>

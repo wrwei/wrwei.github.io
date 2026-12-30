@@ -42,6 +42,9 @@ try {
             done.querySelector('.done-btn').click()
             if (done.classList.contains('is-done') === chinese) issues.push('toggle progress')
             if (!questions.length) issues.push('missing quiz')
+          }
+          // Optional labs use the same quizzes without advancing numbered module progress.
+          if (questions.length) {
             for (const question of questions) {
               const options = Array.from(question.querySelectorAll('.quiz-opt'))
               const wrong = options.find(b=>b.dataset.i !== question.dataset.answer)

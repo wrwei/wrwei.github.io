@@ -37,4 +37,6 @@ lead: 给天文社做一个离线报告查看器。从一个 HTML 文件开始�
 
 ## 接下来学什么？ {#next}
 
+**选做实验 · 40 分钟。** [汇总报告能证明什么？](handoff_ZH.html) 用 Python 命令生成三份报告，再用查看器检查。找出一次没有反映在报告中的修正，再判断为什么命令执行失败后仍能打开报告。本实验需要 Python 3.10 或更高版本。
+
 想了解报告中的数据从哪里来，可以用 [Python 实践编程](../practical-python/module_07_ZH.html#acceptance)中的工具把 CSV 观测日志转换为 JSON 文件。与同伴一起审查改动时，试试[用 Git 比较文件版本](../git/lesson_04_ZH.html#diff)。还想学习如何独立验证结果，可以阅读[软件工程中的测试设计](../software-engineering/module_03_ZH.html#oracle)。[计算机科学学习路线](../computer-science/study-path/zh/)介绍了这些课程之间的联系。

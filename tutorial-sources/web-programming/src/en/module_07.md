@@ -93,6 +93,8 @@ The original report lists South Hill, 东山 and North Pier, with four observati
 
 Submit your log along with the code. A reviewer should be able to repeat the calculations, reproduce the deliberately introduced failure and verify the repair. For a change involving another contributor, try the [Git course](../git/index.html). For larger experiments, return to [testing in Practical Python](../practical-python/module_06_EN.html#oracle).
 
+**Optional follow-up.** Can the viewer detect a correction that happened before the JSON file was written? [Test the command and viewer together](handoff_EN.html) using Python 3.10 or later.
+
 ## Exercises {#exercises}
 
 :::: exercise Which number distinguishes the formulas? {#ex-7-1} ★

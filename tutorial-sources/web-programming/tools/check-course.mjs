@@ -64,6 +64,20 @@ try {
     await tab.goto(index)
     assert.equal(await tab.$eval('.module-card.is-done', e => e.dataset.lesson), '7')
     await tab.evaluate(() => localStorage.clear())
+
+    await tab.goto(base + 'handoff_' + suffix + '.html')
+    const commands = await tab.$$eval('.term', terminals => terminals.map(terminal => {
+      window.lastCopy = ''
+      terminal.querySelector('.copy-btn').click()
+      return window.lastCopy
+    }))
+    assert.deepEqual(commands, [
+      ['night', 'shifted', 'moved'].map(name =>
+        'python -m skylog examples/' + name + '.csv --output ' + name + '.json').join('\n'),
+      'python -m skylog examples/bad.csv --output moved.json'
+    ])
+    assert.equal(await tab.$eval('.t-out', el => el.textContent), 'skylog: line 4: minutes must use digits 0 to 9')
+    copies += commands.length
   }
   assert.deepEqual(errors, [])
   console.log('Live viewer links, filters, bar widths, saved progress and', copies, 'copy controls passed.')

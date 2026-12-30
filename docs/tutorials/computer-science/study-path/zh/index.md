@@ -16,6 +16,7 @@ template: formal-methods-zh.html
 - 刚接触编程，可以从[计算机科学基础](../../../cs/index_ZH.html)入门。如果还不熟悉如何运行脚本，先试试 [Python 入门指南](../../../math/python_primer_ZH.html#setup)。在[模块 3](../../../cs/module_03_ZH.html)中写出循环，用 [Git](../../../git/index_ZH.html) 保存每个能运行的版本。
 - 能从文件中读出这些编号吗？学完模块 3，可以试试 [Python 实践编程](../../../practical-python/index_ZH.html)。把规则改成只要有一个编号重复就拒绝整个文件。[先预览一条记录](../../../practical-python/module_03_ZH.html#pull)，再想想怎样让它在报告里恰好计入一次。
 - 想在浏览器中展示结果吗？[Web 编程基础](../../../web-programming/index_ZH.html)从一个本地 HTML 文件讲起。用课程附带的数据或 Python 实践编程的输出制作网页，再试试[先后读取两个文件](../../../web-programming/module_06_ZH.html#revision)。如果后选的文件先读完，页面该显示哪份报告？
+- 刚打开的文件一定是最新的吗？[一起运行命令行工具和查看器](../../../web-programming/handoff_ZH.html)。先保存一份有效报告，再让下一条命令失败。找出证据，判断查看器载入的是哪一份报告。
 - 如果每一步都搜索结果列表，试算所有编号互不相同时要比较多少次。复习[算法效率](../../../cs/module_05_ZH.html)和[哈希表](../../../cs/module_06_ZH.html)，想想集合为什么能帮上忙。
 - 如果想证明上述性质在每一步都成立，可以先学[证明与归纳法](../../../cs/module_04_ZH.html)。
 

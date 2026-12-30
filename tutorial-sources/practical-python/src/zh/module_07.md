@@ -102,6 +102,8 @@ python -m skylog examples/bad.csv --output trial.json
 
 如果报告变了，请检查 `main` 中各个调用的顺序。如果看到了 Python 的异常回溯，请检查命令行入口漏掉了哪种异常。如果 Python 找不到包，先检查当前工作目录，再考虑是否需要修改导入语句。
 
+**选做拓展。** 旧报告保住了。打开它的人会不会把它误当成新报告？[在浏览器中试验整个流程](../web-programming/handoff_ZH.html#setup)。
+
 ## 练习 {#exercises}
 
 :::: exercise 文件为空还是缺少记录？ {#ex-7-1} ★

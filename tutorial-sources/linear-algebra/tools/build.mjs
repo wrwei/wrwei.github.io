@@ -18,7 +18,11 @@ const require = createRequire(path.join(calculus, 'tools', 'package.json'))
 const katex = path.dirname(require.resolve('katex/package.json')) + '/dist'
 const out = output ? path.resolve(output) : path.join(root, 'out/site')
 const zip = course.id + '-code.zip'
-const core = ['formulas', 'glossary', 'mistakes']
+const labs = course.optionalLabs ?? []
+const core = ['formulas', 'glossary', 'mistakes', ...labs]
+if (new Set(core).size !== core.length || labs.some(name => !/^[a-z][a-z0-9-]*$/.test(name) || name === 'index')) {
+  throw new Error('Invalid or duplicate optional lab name')
+}
 const languages = ['en', 'zh'].filter(lang => fs.existsSync(path.join(root, 'src', lang, 'index.md')))
 const rendered = new Map()
 const problems = []
@@ -69,6 +73,9 @@ function renderCourse(lang) {
     if (env.moduleNo && (!meta.needs || !Number(meta.minutes) || !parts[Number(meta.part) - 1] ||
         (!Array.isArray(meta.goals) || meta.goals.length < 3) || env.counts.exercise < 3 || env.counts.quiz < 3)) {
       problems.push(name + ': missing lesson metadata, exercises or quiz questions')
+    }
+    if (labs.includes(name) && (env.counts.exercise < 3 || env.counts.quiz < 3)) {
+      problems.push(name + ': missing lab exercises or quiz questions')
     }
     pages.set(name, {meta, env, content})
   }

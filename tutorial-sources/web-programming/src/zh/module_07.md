@@ -93,6 +93,8 @@ checkView(example, "", "original", [["Ridge, West", "西湖"], 3, 75]);
 
 提交代码和日志。评阅者应该能够复算结果、重现故意引入的错误并验证修复。如果有其他同学一起修改代码，可以学习 [Git 课程](../git/index_ZH.html)。如果准备开展更大规模的实验，可以回顾 [Python 实践编程中的测试](../practical-python/module_06_ZH.html#oracle)。
 
+**选做拓展。** 写入 JSON 文件前修正了观测记录，查看器能发现吗？使用 Python 3.10 或更高版本，[把命令行工具和查看器放在一起测试](handoff_ZH.html)。
+
 ## 练习 {#exercises}
 
 :::: exercise 用哪个数字区分两种公式？ {#ex-7-1} ★
