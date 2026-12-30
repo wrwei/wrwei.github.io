@@ -1,0 +1,163 @@
+<!doctype html>
+  <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>汇总报告能证明什么？ · Web 编程基础</title>
+  <meta name="description" content="天文学家修正了两条记录，查看器仍然显示 75 分钟。报告里究竟有没有体现这次修正？我们从三份观测日志出发，一路跟到 Python 程序和浏览器里找答案。">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"><link rel="stylesheet" href="assets/experiments.css"></head>
+  <body data-series="web-programming" data-lessons="7" class="reference">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/zh/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index_ZH.html">Web 编程基础</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">参考</button>
+  <div class="dropdown-menu"><a href="module_01_ZH.html"><span class="dd-n">1</span>用 HTML 编写观测报告<span class="dd-done" data-lesson="1"></span></a><a href="module_02_ZH.html"><span class="dd-n">2</span>让报告适应不同宽度的屏幕<span class="dd-done" data-lesson="2"></span></a><a href="module_03_ZH.html"><span class="dd-n">3</span>用 JavaScript 汇总观测记录<span class="dd-done" data-lesson="3"></span></a><a href="module_04_ZH.html"><span class="dd-n">4</span>根据观测站记录生成表格<span class="dd-done" data-lesson="4"></span></a><a href="module_05_ZH.html"><span class="dd-n">5</span>筛选和排序后，站点还能找回来吗？<span class="dd-done" data-lesson="5"></span></a><a href="module_06_ZH.html"><span class="dd-n">6</span>打开新报告，保留上一份可用的报告<span class="dd-done" data-lesson="6"></span></a><a href="module_07_ZH.html"><span class="dd-n">7</span>从头到尾测试观测报告查看器<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_ZH.html">Web 编程速查表</a><a href="glossary_ZH.html">术语表</a><a href="mistakes_ZH.html">Skylog 查看器排错指南</a><a href="handoff_ZH.html">汇总报告能证明什么？</a></div></div><a class="lang-switch" href="handoff_EN.html" hreflang="en">English</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">本页内容</div><nav><a href="#setup"><span class="num">1</span><span class="side-t">准备一个全新的工作目录</span></a><a href="#predict"><span class="num">2</span><span class="side-t">预测哪些修正能从报告中看出来</span></a><a href="#generate"><span class="num">3</span><span class="side-t">生成三份报告</span></a><a href="#acceptance"><span class="num">4</span><span class="side-t">在浏览器中验收报告</span></a><a href="#stale"><span class="num">5</span><span class="side-t">识别过期文件</span></a><a href="#exercises"><span class="num">6</span><span class="side-t">练习</span></a><a href="#quiz"><span class="num">7</span><span class="side-t">自测</span></a></nav>
+  <div class="sidebar-label">参考</div><div class="side-links"><a href="formulas_ZH.html">Web 编程速查表</a><a href="glossary_ZH.html">术语表</a><a href="mistakes_ZH.html">Skylog 查看器排错指南</a><a href="handoff_ZH.html">汇总报告能证明什么？</a><a href="web-programming-code.zip">示例与查看器（ZIP）</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">Web 编程基础 · 参考</div>
+  <h1 class="module-title">汇总报告能证明什么？</h1>
+  <p class="module-lead">天文学家修正了两条记录，查看器仍然显示 75 分钟。报告里究竟有没有体现这次修正？我们从三份观测日志出发，一路跟到 Python 程序和浏览器里找答案。</p></div>
+  <div class="content"><span class="section-anchor" id="setup"></span>
+<div class="section-header"><span class="section-num">1</span><h2>准备一个全新的工作目录</h2></div>
+<p><strong>选做综合实验 · 40 分钟。</strong> 你需要 Python 3.10 或更高版本、终端、文本编辑器，以及启用了 JavaScript 的浏览器。如果想离线完成实验，请先下载两个压缩包，并保持本课页面打开。准备一张四列表格记录测试过程，分别写下输入文件、你的预测、实际观察到的现象和能得出的结论。</p>
+<ol>
+<li>新建一个空文件夹作为工作目录，把 <a href="../practical-python/skylog.zip">Skylog 命令行工具</a>和 <a href="web-programming-code.zip">Web 查看器</a>解压到里面。保留两个压缩包原有的目录结构。</li>
+<li>在 <code>skylog-project</code> 中打开终端。这个目录里有 <code>skylog/</code> 和 <code>examples/</code>，稍后生成的文件也会写到这里。确认目录中还没有 <code>night.json</code>、<code>shifted.json</code> 和 <code>moved.json</code>。命令成功运行后会替换指定的同名文件。如果这里有以前的工作成果，请换一个空目录重新解压。</li>
+<li>用浏览器打开 <code>web-programming-code/project/index.html</code>。查看器最初用英文显示内置示例。请先点击右上角的<strong>中文</strong>按钮，切换到中文界面。终端写出的文件要等你手动选择后，查看器才能读取。让这个页面保持打开。</li>
+</ol>
+<p>必要时，请把 <code>python</code> 换成你平时用来启动 Python 3 的命令。如果解释器找不到包，请检查终端当前所在的目录是否<strong>包含</strong> <code>skylog/</code>。参见<a href="../practical-python/module_05_ZH.html#package">命令如何启动</a>。</p>
+<span class="section-anchor" id="predict"></span>
+<div class="section-header"><span class="section-num">2</span><h2>预测哪些修正能从报告中看出来</h2></div>
+<p>用纯文本方式打开 <code>skylog-project/examples/</code> 中下表列出的三份 CSV 文件。第四份文件 <code>bad.csv</code> 留到最后再用。三份文件的观测编号、站点和行序都相同。<code>&quot;Ridge, West&quot;</code> 两边的引号把逗号保留在同一个字段内。下表右侧三列是以分钟为单位的观测时长。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>编号</th>
+<th>站点</th>
+<th><code>night.csv</code></th>
+<th><code>shifted.csv</code></th>
+<th><code>moved.csv</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>b</code></td>
+<td>西湖</td>
+<td>25</td>
+<td>15</td>
+<td>20</td>
+</tr>
+<tr>
+<td><code>a</code></td>
+<td>Ridge, West</td>
+<td>30</td>
+<td>30</td>
+<td>35</td>
+</tr>
+<tr>
+<td><code>c</code></td>
+<td>西湖</td>
+<td>20</td>
+<td>30</td>
+<td>20</td>
+</tr>
+</tbody>
+</table></div>
+<p>先别运行程序。对每份文件做两次加法，先把三条记录的时长全部相加，再按站点分别求和。你预计哪两份文件生成的站点记录会完全相同？在这两份文件里，西湖站用时最长的分别是哪次观测？</p>
+<p>第一次修正把观测 <code>b</code> 的时长减去 10 分钟，给 <code>c</code> 加上 10 分钟。两次观测都在西湖站。该站的总时长仍是 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>25</mn><mo>+</mo><mn>20</mn><mo>=</mo><mn>15</mn><mo>+</mo><mn>30</mn><mo>=</mo><mn>45</mn></mrow><annotation encoding="application/x-tex">25+20=15+30=45</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">25</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">20</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">15</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">30</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">45</span></span></span></span> 分钟，但用时较长的观测从 <code>b</code> 变成了 <code>c</code>。Ridge, West 的记录仍是 30 分钟。</p>
+<p>看第二次修正时，请把最后一列与<strong>原始记录</strong>比较。从 <code>b</code> 挪到 <code>a</code> 的 5 分钟这次跨了站点。Ridge, West 现在有 35 分钟，西湖有 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>20</mn><mo>+</mo><mn>20</mn><mo>=</mo><mn>40</mn></mrow><annotation encoding="application/x-tex">20+20=40</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">20</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">20</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">40</span></span></span></span> 分钟。整份报告的总时长仍是 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>35</mn><mo>+</mo><mn>40</mn><mo>=</mo><mn>75</mn></mrow><annotation encoding="application/x-tex">35+40=75</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">35</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">40</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">75</span></span></span></span> 分钟。</p>
+<div class="widget-wrap"><div class="widget-label">动手试试</div><div class="widget" data-widget="station-totals"></div><div class="widget-caption">
+<p>竖线标出原始时长。先把 <code>b</code> 的 10 分钟加到 <code>c</code> 上，再改为把 <code>b</code> 的 5 分钟加到 <code>a</code> 上。每次调整都以原始日志为起点。至少要转移多少个整分钟，才能让另一个站点排到第一位？图中会给 <code>b</code> 保留至少 1 分钟。</p>
+</div></div>
+<p>为什么要跨站转移 8 分钟才能改变排名？设从西湖转给 Ridge, West 的时长为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi></mrow><annotation encoding="application/x-tex">d</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal">d</span></span></span></span> 分钟。要让 Ridge, West 领先，需要 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>30</mn><mo>+</mo><mi>d</mi><mo>&gt;</mo><mn>45</mn><mo>−</mo><mi>d</mi><mo lspace="0em" rspace="0em"><mtext>，</mtext></mo></mrow><annotation encoding="application/x-tex">30+d&gt;45-d\mathclose{\text{，}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">30</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7335em;vertical-align:-0.0391em;"></span><span class="mord mathnormal">d</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">&gt;</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">45</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal">d</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">，</span></span></span></span></span></span>也就是 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mo>&gt;</mo><mn>7.5</mn><mo lspace="0em" rspace="0em"><mtext>。</mtext></mo></mrow><annotation encoding="application/x-tex">d&gt;7.5\mathclose{\text{。}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7335em;vertical-align:-0.0391em;"></span><span class="mord mathnormal">d</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">&gt;</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord">7.5</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">。</span></span></span></span></span></span>转移 7 分钟时，两站的时长分别为 37 分钟和 38 分钟。转移 8 分钟时，两站的时长变成 38 分钟和 37 分钟。只在同一站的观测记录之间调配时长，排名始终不变。</p>
+<span class="section-anchor" id="generate"></span>
+<div class="section-header"><span class="section-num">3</span><h2>生成三份报告</h2></div>
+<p>请逐条运行下面的命令。<code>$</code> 表示终端提示符，输入时请省略。复制按钮只复制命令，不含提示符。指定 <code>--output</code> 后，命令成功时会把报告写入指定文件，终端通常没有输出。每次确认没有报错再继续。</p>
+<div class="term"><div class="term-bar"><span class="term-dots"><i></i><i></i><i></i></span><span class="term-title">终端</span><button type="button" class="copy-btn" data-copy="python -m skylog examples/night.csv --output night.json
+python -m skylog examples/shifted.csv --output shifted.json
+python -m skylog examples/moved.csv --output moved.json">复制</button></div><pre class="term-body"><code><span class="t-line"><span class="t-prompt">$ </span><span class="t-cmd">python -m skylog examples/night.csv --output night.json</span></span><span class="t-line"><span class="t-prompt">$ </span><span class="t-cmd">python -m skylog examples/shifted.csv --output shifted.json</span></span><span class="t-line"><span class="t-prompt">$ </span><span class="t-cmd">python -m skylog examples/moved.csv --output moved.json</span></span></code></pre></div>
+<p>在编辑器中并排打开三个 JSON 文件。逐项比较 <code>night.json</code> 和 <code>shifted.json</code> 的全部内容。它们应该完全相同，连站点记录的顺序也一样。再把 <code>moved.json</code> 与第一份报告比较，找出 <code>stations</code> 中发生变化的两个数值。</p>
+<p><a href="../practical-python/module_04_ZH.html#counter">Python 按站点分组时</a>，为每个站点记录观测次数和总时长。程序按站名排序后写出结果，省去了输入文件名、每次观测的时长和编号。两份不同的日志生成了同一份报告。即使把报告里的信息读得一清二楚，也无法判断西湖站的两次观测中哪一次用时更长。</p>
+<span class="section-anchor" id="acceptance"></span>
+<div class="section-header"><span class="section-num">4</span><h2>在浏览器中验收报告</h2></div>
+<p>用<strong>打开 JSON</strong> 依次选择 <code>skylog-project</code> 中生成的文件。等页面提示载入成功后，核对标题上方的文件名。内置示例的数字恰好与第一份文件相同，仅凭这些数字无法确认导入是否成功。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>按顺序操作</th>
+<th>站点数、观测次数、分钟数</th>
+<th>再核对一项</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>打开 <code>night.json</code></td>
+<td>2, 3, 75</td>
+<td>Ridge, West 有 30 分钟。</td>
+</tr>
+<tr>
+<td>搜索<code>西湖</code></td>
+<td>1, 2, 45</td>
+<td>条形长度占整条刻度的 60%。</td>
+</tr>
+<tr>
+<td>打开 <code>shifted.json</code></td>
+<td>2, 3, 75</td>
+<td>搜索框清空，文件名改变。</td>
+</tr>
+<tr>
+<td>再次搜索<code>西湖</code></td>
+<td>1, 2, 45</td>
+<td>该站的总时长和条形长度都与第一份报告相同。</td>
+</tr>
+<tr>
+<td>打开 <code>moved.json</code></td>
+<td>2, 3, 75</td>
+<td>Ridge, West 现在有 35 分钟。</td>
+</tr>
+<tr>
+<td>再次搜索<code>西湖</code></td>
+<td>1, 2, 40</td>
+<td>条形长度略超过整条刻度的一半。</td>
+</tr>
+</tbody>
+</table></div>
+<p><a href="module_07_ZH.html#oracle">计算条形长度时</a>，分母是整份报告的总时长。西湖站的时长占比从 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>45</mn><mi mathvariant="normal">/</mi><mn>75</mn><mo>=</mo><mn>0.6</mn></mrow><annotation encoding="application/x-tex">45/75=0.6</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">45/75</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0.6</span></span></span></span> 降到 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>40</mn><mi mathvariant="normal">/</mi><mn>75</mn><mo>=</mo><mn>8</mn><mi mathvariant="normal">/</mi><mn>15</mn><mo lspace="0em" rspace="0em"><mtext>，</mtext></mo></mrow><annotation encoding="application/x-tex">40/75=8/15\mathclose{\text{，}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">40/75</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">8/15</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">，</span></span></span></span></span></span>约为 53.3%。按时长从长到短排序，三份报告中排在第一位的仍然都是西湖。只检查总时长和排名第一的站点，就会漏掉第二次修正。</p>
+<span class="section-anchor" id="stale"></span>
+<div class="section-header"><span class="section-num">5</span><h2>识别过期文件</h2></div>
+<p>保留当前搜索条件。把成功生成的 <code>moved.json</code> 另存一份以便比较，然后在编辑器中关闭原文件。下一条命令会故意沿用同一个输出文件名，请<strong>只用</strong>本实验中可以丢弃的输出文件做这一步。</p>
+<div class="term"><div class="term-bar"><span class="term-dots"><i></i><i></i><i></i></span><span class="term-title">终端</span><button type="button" class="copy-btn" data-copy="python -m skylog examples/bad.csv --output moved.json">复制</button></div><pre class="term-body"><code><span class="t-line"><span class="t-prompt">$ </span><span class="t-cmd">python -m skylog examples/bad.csv --output moved.json</span></span><span class="t-out">skylog: line 4: minutes must use digits 0 to 9</span></code></pre></div>
+<p>命令应显示上面的错误消息，并以状态码 2 退出。最后一个字段是 <code>2O</code>，末尾是大写字母 O。命令会<a href="../practical-python/module_07_ZH.html#stage">先检查全部输入，再替换输出文件</a>。重新打开磁盘上的文件，与刚才保存的副本比较。上一份报告应该完好无损。</p>
+<p>页面仍显示 40 分钟，因为查看器还没有读取其他文件。现在选择<strong>恢复示例</strong>，搜索<code>西湖</code>，确认结果为 45 分钟。再用<strong>打开 JSON</strong> 手动重新载入 <code>moved.json</code>，重复搜索。结果应该又是 40 分钟。查看器成功载入的是<strong>上一份</strong>报告。它没有收到任何有关命令执行失败的信息。</p>
+<p>如果报告的来源很重要，请一并保留输入日志和命令执行结果。实际交接时，一旦命令失败就应停下来。即使文件完全符合格式和数据要求，内容也可能已经过期。</p>
+<span class="section-anchor" id="exercises"></span>
+<div class="section-header"><span class="section-num">6</span><h2>练习</h2></div>
+<div class="exercise" id="ex-handoff-1"><div class="ex-label"><span class="ex-num">练习 1</span><span class="ex-stars" title="1">★</span><span class="ex-title">还原一次观测的时长</span></div>
+<p>第一份报告显示西湖站有两次观测，共 45 分钟。另一本记录簿确认 <code>b</code> 持续了 25 分钟，该站另一次观测是 <code>c</code>。<code>c</code> 持续了多久？哪些证据让你能得出这个答案？</p>
+<details class="solution"><summary>查看解答</summary><div class="details-body">
+<p>用 45 减去 25，得到 20 分钟。报告提供总时长和次数，记录簿确认了观测编号，并给出了其中一次的时长。第一次修正后的日志说明，仅凭总时长和次数无法确定两次观测各用了多久。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-handoff-2"><div class="ex-label"><span class="ex-num">练习 2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">设计更精简的验收测试</span></div>
+<p>已知输入文件是 <code>night.csv</code> 或 <code>moved.csv</code>，但 JSON 文件已经改名。能否只搜索一次就区分这两份报告？同样的搜索能区分第一份报告和第一次修正后的报告吗？</p>
+<details class="solution"><summary>查看解答</summary><div class="details-body">
+<p>搜索 <code>west</code>。第一份报告显示一次观测、30 分钟，跨站调整后的报告显示一次观测、35 分钟。第一次修正后的报告同样显示 30 分钟。两份报告完全相同，无论怎样搜索站点记录都无法区分。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-handoff-3"><div class="ex-label"><span class="ex-num">练习 3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">区分两种失败</span></div>
+<p>命令执行失败后，查看器仍能载入 <code>moved.json</code>。接着尝试导入 <strong>Web 查看器</strong>压缩包中的 <code>examples/wrong-total.json</code>。浏览器应该给出什么提示？怎样确认保留下来的是哪份数据？</p>
+<details class="solution"><summary>查看解答</summary><div class="details-body">
+<p>先前的命令在磁盘上保留了一份数据一致的文件。新文件声明总时长为 76 分钟，各站点的时长加起来却只有 75 分钟，因此<a href="module_06_ZH.html#validate">查看器会拒绝导入</a>。检查当前文件名是否仍是 <code>moved.json</code>。清除筛选，查看两个站点的记录。Ridge, West 的 35 分钟和西湖的 40 分钟能帮你认出保留下来的报告。只看 75 分钟的总时长，无法区分这几份报告。</p>
+</div></details>
+</div>
+<span class="section-anchor" id="quiz"></span>
+<div class="section-header"><span class="section-num">7</span><h2>自测</h2></div>
+<div class="quiz" data-n="3">
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">1</span><div>仅凭第一份报告可以确定哪件事？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">CSV 文件里第一条观测记录来自西湖站。</button></li><li><button type="button" class="quiz-opt" data-i="1">西湖站的两次观测共计 45 分钟。</button></li><li><button type="button" class="quiz-opt" data-i="2">观测 b 比观测 c 用时更长。</button></li></ol><div class="quiz-expl" hidden>站点记录保留了次数和总时长。原始顺序和每次观测的时长都没有写入报告。</div></div>
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">2</span><div>哪项检查能发现日志中跨站调整时长的那次修正？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">统计全部观测次数。</button></li><li><button type="button" class="quiz-opt" data-i="1">找出总时长最长的站点。</button></li><li><button type="button" class="quiz-opt" data-i="2">把 Ridge, West 的时长与原始报告中的数值比较。</button></li></ol><div class="quiz-expl" hidden>该站的时长从 30 分钟变为 35 分钟。观测仍有三次，西湖仍排第一。</div></div>
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">3</span><div>命令执行失败，但输出文件能成功打开。首先应该检查什么？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">文件是否是上一次成功运行时留下的</button></li><li><button type="button" class="quiz-opt" data-i="1">搜索框是否忽略大小写</button></li><li><button type="button" class="quiz-opt" data-i="2">查看器是否按站名排序</button></li></ol><div class="quiz-expl" hidden>遇到这种输入错误时，命令会保留上一份报告。导入成功只能说明文件通过了查看器的检查。</div></div>
+<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">重新作答</button></div></div>
+</div><nav class="module-nav"><a class="mnav prev" href="index_ZH.html"><span class="mnav-label">全部模块</span><span class="mnav-title">Web 编程基础</span></a>
+  </nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/zh/">教程</a></p></footer>
+  <script src="assets/widgets.js" defer></script><script src="assets/tutorial.js" defer></script>
+  </body></html>
