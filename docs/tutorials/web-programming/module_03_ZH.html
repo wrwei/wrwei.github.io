@@ -1,0 +1,229 @@
+<!doctype html>
+  <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>用 JavaScript 汇总观测记录 · Web 编程基础</title>
+  <meta name="description" content="Skylog 报告里有两行观测站数据，却有三次观测。写一个函数，分别累计观测次数和分钟数。再把一个数字改成文本，看看为什么程序运行成功了，结果却可能出错。">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"><link rel="stylesheet" href="assets/experiments.css"></head>
+  <body data-series="web-programming" data-lessons="7" data-lesson="3">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index_ZH.html">Web 编程基础</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">模块 3 / 7</button>
+  <div class="dropdown-menu"><a href="module_01_ZH.html"><span class="dd-n">1</span>用 HTML 编写观测报告<span class="dd-done" data-lesson="1"></span></a><a href="module_02_ZH.html"><span class="dd-n">2</span>让报告适应不同宽度的屏幕<span class="dd-done" data-lesson="2"></span></a><a href="module_03_ZH.html" class="active"><span class="dd-n">3</span>用 JavaScript 汇总观测记录<span class="dd-done" data-lesson="3"></span></a><a href="module_04_ZH.html"><span class="dd-n">4</span>根据观测站记录生成表格<span class="dd-done" data-lesson="4"></span></a><a href="module_05_ZH.html"><span class="dd-n">5</span>筛选和排序后，站点还能找回来吗？<span class="dd-done" data-lesson="5"></span></a><a href="module_06_ZH.html"><span class="dd-n">6</span>打开新报告，保留上一份可用的报告<span class="dd-done" data-lesson="6"></span></a><a href="module_07_ZH.html"><span class="dd-n">7</span>从头到尾测试观测报告查看器<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_ZH.html">Web 编程速查表</a><a href="glossary_ZH.html">术语表</a><a href="mistakes_ZH.html">Skylog 查看器排错指南</a></div></div><a class="lang-switch" href="module_03_EN.html" hreflang="en">English</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">本页内容</div><nav><a href="#report"><span class="num">1</span><span class="side-t">两行数据，三次观测</span></a><a href="#run"><span class="num">2</span><span class="side-t">在本地运行两个文件</span></a><a href="#values"><span class="num">3</span><span class="side-t">读取对象和数组</span></a><a href="#loop"><span class="num">4</span><span class="side-t">跟踪一次函数调用</span></a><a href="#types"><span class="num">5</span><span class="side-t">加号什么时候会拼接文本？</span></a><a href="#exercises"><span class="num">6</span><span class="side-t">练习</span></a><a href="#quiz"><span class="num">7</span><span class="side-t">自测</span></a></nav>
+  <div class="sidebar-label">参考</div><div class="side-links"><a href="formulas_ZH.html">Web 编程速查表</a><a href="glossary_ZH.html">术语表</a><a href="mistakes_ZH.html">Skylog 查看器排错指南</a><a href="web-programming-code.zip">示例与查看器（ZIP）</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">Web 编程基础 · 让报告响应操作</div>
+  <h1 class="module-title"><span class="title-n">模块 3</span>用 JavaScript 汇总观测记录</h1>
+  <p class="module-lead">Skylog 报告里有两行观测站数据，却有三次观测。写一个函数，分别累计观测次数和分钟数。再把一个数字改成文本，看看为什么程序运行成功了，结果却可能出错。</p><div class="hero-chips"><span class="chip chip-time">60 分钟</span><span class="chip chip-needs">开始之前 会像模块 1 那样打开 HTML 文件即可，无须学过 JavaScript</span></div></div><section class="goals"><h2 class="goals-h">在本模块中，你将</h2><ul><li>从包含观测站数组的对象中读出一个指定的值</li><li>跟踪循环，解释为什么两个累计值都从零开始</li><li>用全部观测站、单个观测站和空数组测试同一个函数</li></ul></section>
+  <div class="content"><span class="section-anchor" id="report"></span>
+<div class="section-header"><span class="section-num">1</span><h2>两行数据，三次观测</h2></div>
+<p>天文社在 Ridge, West 观测了 30 分钟，在西湖又观测了两次，分别持续 25 分钟和 20 分钟。报告已经按观测站分过组。第一个站名里的逗号是名称的一部分。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>观测站</th>
+<th style="text-align:right">观测次数</th>
+<th style="text-align:right">分钟数</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Ridge, West</td>
+<td style="text-align:right">1</td>
+<td style="text-align:right">30</td>
+</tr>
+<tr>
+<td>西湖</td>
+<td style="text-align:right">2</td>
+<td style="text-align:right">45</td>
+</tr>
+</tbody>
+</table></div>
+<p>社团希望读者只选一个站时，摘要也能给出对应的数字。如果把整份报告的总数抄到标题里，即使页面只显示西湖，摘要也会写着 75 分钟。我们要从准备显示的那些行重新计算两个总数。</p>
+<span class="section-anchor" id="run"></span>
+<div class="section-header"><span class="section-num">2</span><h2>在本地运行两个文件</h2></div>
+<p>新建一个文件夹，把第一段代码存为 <code>index.html</code>，第二段存为 <code>app.js</code>，两个文件都用 UTF-8 编码保存为纯文本。也可以解压<a href="web-programming-code.zip">课程示例</a>，打开 <code>lessons/03/</code>。两种语言的课程共用一个英文示例页。无须启动服务器或安装软件包。</p>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">HTML</span><button type="button" class="copy-btn" data-copy="&lt;!doctype html&gt;
+&lt;html lang=&quot;en&quot;&gt;
+&lt;head&gt;
+  &lt;meta charset=&quot;utf-8&quot;&gt;
+  &lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1&quot;&gt;
+  &lt;title&gt;Skylog totals&lt;/title&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;main&gt;
+    &lt;h1&gt;Skylog totals&lt;/h1&gt;
+    &lt;p id=&quot;summary&quot;&gt;Waiting for the calculation.&lt;/p&gt;
+  &lt;/main&gt;
+  &lt;script src=&quot;app.js&quot;&gt;&lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;">复制</button></div><pre class="pycode-body"><code class="language-html">&lt;!doctype html&gt;
+&lt;html lang=&quot;en&quot;&gt;
+&lt;head&gt;
+  &lt;meta charset=&quot;utf-8&quot;&gt;
+  &lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1&quot;&gt;
+  &lt;title&gt;Skylog totals&lt;/title&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;main&gt;
+    &lt;h1&gt;Skylog totals&lt;/h1&gt;
+    &lt;p id=&quot;summary&quot;&gt;Waiting for the calculation.&lt;/p&gt;
+  &lt;/main&gt;
+  &lt;script src=&quot;app.js&quot;&gt;&lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;</code></pre></div>
+<p>浏览器按顺序读取 HTML。读到 <code>&lt;script src=&quot;app.js&quot;&gt;&lt;/script&gt;</code> 时，前面的段落已经存在。浏览器会把同一目录中的这个文件当作 JavaScript 读取。文件里的许多语句以分号结尾。请把下面代码块中的 JavaScript 单独存入 <code>app.js</code>。</p>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">JavaScript</span><button type="button" class="copy-btn" data-copy="const report = {
+  &quot;observations&quot;: 3,
+  &quot;minutes&quot;: 75,
+  &quot;stations&quot;: [
+    {&quot;station&quot;: &quot;Ridge, West&quot;, &quot;observations&quot;: 1, &quot;minutes&quot;: 30},
+    {&quot;station&quot;: &quot;西湖&quot;, &quot;observations&quot;: 2, &quot;minutes&quot;: 45}
+  ]
+};
+
+function totals(stations) {
+  let observations = 0;
+  let minutes = 0;
+  for (const row of stations) {
+    observations += row.observations;
+    minutes += row.minutes;
+  }
+  return { observations, minutes };
+}
+
+const total = totals(report.stations);
+const summary = document.querySelector(&quot;#summary&quot;);
+summary.textContent = &quot;Observations: &quot; + total.observations +
+  &quot; · Minutes: &quot; + total.minutes;">复制</button></div><pre class="pycode-body"><code class="language-javascript">const report = {
+  &quot;observations&quot;: 3,
+  &quot;minutes&quot;: 75,
+  &quot;stations&quot;: [
+    {&quot;station&quot;: &quot;Ridge, West&quot;, &quot;observations&quot;: 1, &quot;minutes&quot;: 30},
+    {&quot;station&quot;: &quot;西湖&quot;, &quot;observations&quot;: 2, &quot;minutes&quot;: 45}
+  ]
+};
+
+function totals(stations) {
+  let observations = 0;
+  let minutes = 0;
+  for (const row of stations) {
+    observations += row.observations;
+    minutes += row.minutes;
+  }
+  return { observations, minutes };
+}
+
+const total = totals(report.stations);
+const summary = document.querySelector(&quot;#summary&quot;);
+summary.textContent = &quot;Observations: &quot; + total.observations +
+  &quot; · Minutes: &quot; + total.minutes;</code></pre></div>
+<p>用浏览器打开 <code>index.html</code>，应当看到 <code>Observations: 3 · Minutes: 75</code>，也就是 3 次观测、75 分钟。如果仍然显示等待计算的提示，请核对文件名和大小写，再查看浏览器开发者工具控制台中的第一条错误。每次修改后都要保存文件并刷新页面。脚本最后两条语句找到段落并填入结果，<a href="module_04_ZH.html">模块 4</a> 会解释其中的原理。</p>
+<span class="section-anchor" id="values"></span>
+<div class="section-header"><span class="section-num">3</span><h2>读取对象和数组</h2></div>
+<p><strong>变量</strong>给值起了一个名字。<code>const report = ...</code> 中的等号用来指定初始值。最外层的花括号围成一个<strong>对象</strong>，里面存放着有名称的属性。每个冒号都把一个属性名和对应的值分开。这段代码直接写入了 <a href="../practical-python/index_ZH.html">Python 实践编程</a> 中的 JSON 示例数据。此时数据已经在脚本里，还没有另行打开数据文件。</p>
+<p><code>report.stations</code> 中的点表示读取属性。这个属性的值是一个<strong>数组</strong>，方括号里的各项按顺序排列。数组下标从零开始。请从左向右读下面的表达式。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>表达式</th>
+<th>结果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>report.stations.length</code></td>
+<td>2 行观测站数据</td>
+</tr>
+<tr>
+<td><code>report.stations[0].station</code></td>
+<td><code>&quot;Ridge, West&quot;</code></td>
+</tr>
+<tr>
+<td><code>report.stations[1].observations</code></td>
+<td>2 次观测</td>
+</tr>
+<tr>
+<td><code>report.minutes</code></td>
+<td>整份报告给出的 75 分钟</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>&quot;西湖&quot;</code> 两边的引号表示这是<strong>字符串</strong>，也就是一段文本。没有引号的 <code>45</code> 是数值。两个值在屏幕上看起来可能相似，参加计算时的行为却可能不同。</p>
+<span class="section-anchor" id="loop"></span>
+<div class="section-header"><span class="section-num">4</span><h2>跟踪一次函数调用</h2></div>
+<p><a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Functions" target="_blank" rel="noopener">函数</a>可以给一段能反复使用的计算过程命名。函数声明以 <code>function totals(stations)</code> 开头，后面的花括号里写着具体步骤。调用 <code>totals(report.stations)</code> 时，局部参数 <code>stations</code> 接收到调用者提供的数组，函数开始执行。</p>
+<p>如果希望一个名称始终指向同一个值，可以用 <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Statements/const" target="_blank" rel="noopener"><code>const</code></a> 声明。这样声明的普通对象仍然可以修改属性。需要重新赋值时用 <code>let</code>。两个累计值会随读入的行发生变化，每次调用都会新建一组局部变量。</p>
+<p><a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Statements/for...of" target="_blank" rel="noopener"><code>for (const row of stations)</code></a> 按顺序取出数组里的每个元素。每轮循环都有各自的局部变量 <code>row</code>。这里的 <code>minutes += row.minutes</code> 等价于 <code>minutes = minutes + row.minutes</code>，右边用的是更新前的累计值。</p>
+<div class="box box-example"><div class="box-label">例 3.1<span class="box-title">同时跟踪两个累计值</span></div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>已处理的行</th>
+<th style="text-align:right">观测次数</th>
+<th style="text-align:right">分钟数</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>尚未处理</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0</td>
+</tr>
+<tr>
+<td>Ridge, West</td>
+<td style="text-align:right"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn><mo>+</mo><mn>1</mn><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">0+1=1</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">0</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">1</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">1</span></span></span></span></td>
+<td style="text-align:right"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn><mo>+</mo><mn>30</mn><mo>=</mo><mn>30</mn></mrow><annotation encoding="application/x-tex">0+30=30</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">0</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">30</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">30</span></span></span></span></td>
+</tr>
+<tr>
+<td>两行都已处理</td>
+<td style="text-align:right"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>+</mo><mn>2</mn><mo>=</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">1+2=3</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">2</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">3</span></span></span></span></td>
+<td style="text-align:right"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>30</mn><mo>+</mo><mn>45</mn><mo>=</mo><mn>75</mn></mrow><annotation encoding="application/x-tex">30+45=75</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">30</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">45</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">75</span></span></span></span></td>
+</tr>
+</tbody>
+</table></div>
+<p>每一轮结束后，两个累计值都恰好是已处理各行的合计。这就是<strong>循环不变式</strong>。一开始还没有处理任何行，两项贡献都是零，所以结论成立。每多读一行，就分别加上这一行的两项贡献。因此循环结束时，累计值涵盖整个输入数组。</p>
+</div>
+<p>语句 <code>return { observations, minutes };</code> 结束本次调用，并把一个对象交给调用者。<code>{ observations, minutes }</code> 是 <code>{ observations: observations, minutes: minutes }</code> 的简写。冒号左边是属性名，右边的表达式给出属性值。调用者用 <code>total</code> 保存返回的对象。</p>
+<p>读 <code>const total = totals(report.stations);</code> 时，从等号右边开始。先取出数组，再调用函数，最后给结果起个名字。复数形式的 <code>totals</code> 是函数名，单数形式的 <code>total</code> 指向返回的对象。整个计算过程没有改动原报告。</p>
+<span class="section-anchor" id="types"></span>
+<div class="section-header"><span class="section-num">5</span><h2>加号什么时候会拼接文本？</h2></div>
+<p>对本例的输入，<a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/Addition" target="_blank" rel="noopener">加号运算符</a>遇到两个数值会做加法，只要有一边是字符串就会拼接文本。脚本最后一条语句特意把标签和数值拼成文字，供页面显示。循环内部需要的则是数值加法。</p>
+<div class="widget-wrap"><div class="widget-label">动手试试</div><div class="widget" data-widget="running-totals"></div><div class="widget-caption">
+<p>先把已处理行数调为零，然后逐行增加。只把第一行的分钟数改成文本。处理第二行时，会在原有结果上加什么？再试试只把第二行的分钟数改成文本。图中用引号来区分类型。</p>
+</div></div>
+<p>留意第一次更新。如果第一个时长是文本，<code>0 + &quot;30&quot;</code> 得到的是 <code>&quot;030&quot;</code>。初始的零成了一个字符，后面再相加也会保留下来。</p>
+<p>在副本里把第二行的时长从 <code>45</code> 改成 <code>&quot;45&quot;</code>。第一步得到 30，接下来 <code>30 + &quot;45&quot;</code> 得到 <code>&quot;3045&quot;</code>。页面上显示 3045，正确的总数却是 75。请把它改回数值。如果只检查段落有没有更新，就发现不了这个错误。<a href="module_06_ZH.html">模块 6</a> 会介绍如何先检查从文件读入的值的类型，再做加法。</p>
+<span class="section-anchor" id="exercises"></span>
+<div class="section-header"><span class="section-num">6</span><h2>练习</h2></div>
+<div class="exercise" id="ex-3-1"><div class="ex-label"><span class="ex-num">练习 3.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">沿着属性找值</span></div>
+<p><code>report.stations[1].station</code> 和 <code>report.stations[1].minutes</code> 各自得到什么？为什么每轮循环把观测次数加一会算错？</p>
+<details class="solution"><summary>查看解答</summary><div class="details-body">
+<p>下标一选中第二个对象，因此答案是 <code>&quot;西湖&quot;</code> 和 45。每轮加一只会数出两个站。第二行代表两次观测，所以要加上该行记录的次数。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-3-2"><div class="ex-label"><span class="ex-num">练习 3.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">只改调用处</span></div>
+<p>把给 <code>total</code> 赋值的语句右侧改成 <code>totals([report.stations[1]])</code>，再改成 <code>totals([])</code>。预测两次显示的摘要。为什么单独传入一行也要在外面加一层方括号？</p>
+<details class="solution"><summary>查看解答</summary><div class="details-body">
+<p>两次分别显示 <code>Observations: 2 · Minutes: 45</code> 和 <code>Observations: 0 · Minutes: 0</code>。外层方括号构造了只含一个元素的数组。单独的观测站对象本身不支持这种循环。空数组让循环体执行零次，因此两个累计值都保留初始值。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-3-3"><div class="ex-label"><span class="ex-num">练习 3.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">找回丢失的分钟数</span></div>
+<p>假如误把更新语句写成 <code>minutes = row.minutes</code>，为什么只用一个站测试可能发现不了错误？将两个站按两种顺序分别传入，预测结果，并据此解释如何修正。</p>
+<details class="solution"><summary>查看解答</summary><div class="details-body">
+<p>输入只有一个站时，最后读到的值恰好就是总数。按原顺序，错误的结果是 45 分钟。把两行调换顺序就变成 30 分钟。观测次数始终是三。正确的加法满足 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>30</mn><mo>+</mo><mn>45</mn><mo>=</mo><mn>45</mn><mo>+</mo><mn>30</mn><mo>=</mo><mn>75</mn><mo lspace="0em" rspace="0em"><mtext>。</mtext></mo></mrow><annotation encoding="application/x-tex">30+45=45+30=75\mathclose{\text{。}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">30</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">45</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">45</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">30</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord">75</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">。</span></span></span></span></span></span>恢复 <code>minutes += row.minutes</code>，核对两种顺序。继续之前，请把调用改回 <code>totals(report.stations)</code>。</p>
+</div></details>
+</div>
+<span class="section-anchor" id="quiz"></span>
+<div class="section-header"><span class="section-num">7</span><h2>自测</h2></div>
+<div class="quiz" data-n="3">
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">1</span><div>为什么可以用 const 声明循环中的当前行？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">数组只有一个元素</button></li><li><button type="button" class="quiz-opt" data-i="1">每一轮循环都有自己的变量绑定</button></li><li><button type="button" class="quiz-opt" data-i="2">这样可以冻结观测站的全部属性</button></li></ol><div class="quiz-expl" hidden>每轮循环都引入一个新的局部变量，这一轮内部没有给该变量重新赋值。</div></div>
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">2</span><div>如果把返回语句移到循环体内，放在两条更新语句后面，会怎样？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">返回两次完整的报告</button></li><li><button type="button" class="quiz-opt" data-i="1">函数会等到读完最后一项才返回</button></li><li><button type="button" class="quiz-opt" data-i="2">对这份非空报告，处理完第一行就结束调用</button></li></ol><div class="quiz-expl" hidden>第一行贡献一次观测和 30 分钟。立即返回会跳过第二行。</div></div>
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">3</span><div>如果页面显示 3045 分钟，可以从哪里查起？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">检查第二个时长是否是文本</button></li><li><button type="button" class="quiz-opt" data-i="1">数一数站名有几个字母</button></li><li><button type="button" class="quiz-opt" data-i="2">改变摘要段落的宽度</button></li></ol><div class="quiz-expl" hidden>把 30 和 45 对应的文本拼接起来，恰好得到这四个数字。修改显示方式之前应当先核对输入类型。</div></div>
+<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">重新作答</button></div></div>
+</div><section class="done-box" data-lesson="3"><div class="done-q">学完这个模块了吗？</div><button type="button" class="done-btn" data-yes="已完成" data-no="标记为已完成" data-undo="标记为未完成">标记为已完成</button><div class="done-progress" data-label="已完成 {d} / {n} 个模块"></div></section><nav class="module-nav"><a class="mnav prev" href="module_02_ZH.html"><span class="mnav-label">上一模块</span><span class="mnav-title">让报告适应不同宽度的屏幕</span></a>
+  <a class="mnav next" href="module_04_ZH.html"><span class="mnav-label">下一模块</span><span class="mnav-title">根据观测站记录生成表格</span></a></nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">教程</a></p></footer>
+  <script src="assets/widgets.js" defer></script><script src="assets/tutorial.js" defer></script>
+  </body></html>

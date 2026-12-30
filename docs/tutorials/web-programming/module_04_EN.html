@@ -1,0 +1,268 @@
+<!doctype html>
+  <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Build the table from station records · Web Programming Fundamentals</title>
+  <meta name="description" content="The club opens a second view. Its summary says 45 minutes, yet the old station rows are still there. Learn to change the live page and keep the table and summary in agreement, including when no rows remain.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"><link rel="stylesheet" href="assets/experiments.css"></head>
+  <body data-series="web-programming" data-lessons="7" data-lesson="4">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index.html">Web Programming Fundamentals</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">Module 4 of 7</button>
+  <div class="dropdown-menu"><a href="module_01_EN.html"><span class="dd-n">1</span>Write an observation report in HTML<span class="dd-done" data-lesson="1"></span></a><a href="module_02_EN.html"><span class="dd-n">2</span>Make the report fit the screen<span class="dd-done" data-lesson="2"></span></a><a href="module_03_EN.html"><span class="dd-n">3</span>Calculate the totals with JavaScript<span class="dd-done" data-lesson="3"></span></a><a href="module_04_EN.html" class="active"><span class="dd-n">4</span>Build the table from station records<span class="dd-done" data-lesson="4"></span></a><a href="module_05_EN.html"><span class="dd-n">5</span>Filter and sort without losing a station<span class="dd-done" data-lesson="5"></span></a><a href="module_06_EN.html"><span class="dd-n">6</span>Open a report without losing the last good one<span class="dd-done" data-lesson="6"></span></a><a href="module_07_EN.html"><span class="dd-n">7</span>Test the observation viewer end to end<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_EN.html">Web programming quick reference</a><a href="glossary_EN.html">Glossary</a><a href="mistakes_EN.html">Troubleshooting the Skylog viewer</a></div></div><a class="lang-switch" href="module_04_ZH.html" hreflang="zh-CN">中文</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">On this page</div><nav><a href="#tree"><span class="num">1</span><span class="side-t">What changes when the page runs?</span></a><a href="#defer"><span class="num">2</span><span class="side-t">Load the script at the right time</span></a><a href="#render"><span class="num">3</span><span class="side-t">Turn one record into three cells</span></a><a href="#text"><span class="num">4</span><span class="side-t">Keep names as text</span></a><a href="#replace"><span class="num">5</span><span class="side-t">What should a second call leave behind?</span></a><a href="#exercises"><span class="num">6</span><span class="side-t">Exercises</span></a><a href="#quiz"><span class="num">7</span><span class="side-t">Check yourself</span></a></nav>
+  <div class="sidebar-label">Reference</div><div class="side-links"><a href="formulas_EN.html">Web programming quick reference</a><a href="glossary_EN.html">Glossary</a><a href="mistakes_EN.html">Troubleshooting the Skylog viewer</a><a href="web-programming-code.zip">Examples and viewer (ZIP)</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">Web Programming Fundamentals · Make the report interactive</div>
+  <h1 class="module-title"><span class="title-n">Module 4</span>Build the table from station records</h1>
+  <p class="module-lead">The club opens a second view. Its summary says 45 minutes, yet the old station rows are still there. Learn to change the live page and keep the table and summary in agreement, including when no rows remain.</p><div class="hero-chips"><span class="chip chip-time">60 min</span><span class="chip chip-needs">You need The table structure from Module 1 and the totals function from Module 3</span></div></div><section class="goals"><h2 class="goals-h">In this module you will</h2><ul><li>Explain when a script can find elements in a local HTML file</li><li>Create a row with a header and two cells, treating the station name as text</li><li>Check that a second render replaces the first view and updates the summary</li></ul></section>
+  <div class="content"><span class="section-anchor" id="tree"></span>
+<div class="section-header"><span class="section-num">1</span><h2>What changes when the page runs?</h2></div>
+<p>In <a href="module_03_EN.html">Module 3</a>, the source file contained a waiting message. The browser showed the calculated totals. Open the file again in your editor. The original message is still there. JavaScript changed the browser’s working representation of the page.</p>
+<p>This representation is called the <strong>Document Object Model</strong> (DOM). It is a tree of nodes. A table element can have a caption, a header group and a body as children. The body can have row children. A row can contain header and data cells. Below, we keep the table and its column headings and replace only the children of the body.</p>
+<p>Use a fresh folder with <code>index.html</code> and <code>app.js</code>. You can also open <code>lessons/04/</code> in the <a href="web-programming-code.zip">course download</a>. Both editions use the same small English page. It works directly from disk. The separate <code>project/</code> folder has the finished bilingual viewer.</p>
+<span class="section-anchor" id="defer"></span>
+<div class="section-header"><span class="section-num">2</span><h2>Load the script at the right time</h2></div>
+<p>Save this as <code>index.html</code> in UTF-8. The search field and order selector are deliberately disabled until the next lesson. The paragraph will show the totals, and the empty table body will receive the rows. The attribute <a href="https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA/Reference/Attributes/aria-live" target="_blank" rel="noopener"><code>aria-live=&quot;polite&quot;</code></a> asks assistive technology to announce later changes to the summary when convenient.</p>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">HTML</span><button type="button" class="copy-btn" data-copy="&lt;!doctype html&gt;
+&lt;html lang=&quot;en&quot;&gt;
+&lt;head&gt;
+  &lt;meta charset=&quot;utf-8&quot;&gt;
+  &lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1&quot;&gt;
+  &lt;title&gt;Skylog stations&lt;/title&gt;
+  &lt;script src=&quot;app.js&quot; defer&gt;&lt;/script&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;main&gt;
+    &lt;h1&gt;Skylog stations&lt;/h1&gt;
+    &lt;label for=&quot;search&quot;&gt;Find a station&lt;/label&gt;
+    &lt;input id=&quot;search&quot; type=&quot;search&quot; disabled&gt;
+    &lt;label for=&quot;sort&quot;&gt;Order&lt;/label&gt;
+    &lt;select id=&quot;sort&quot; disabled&gt;
+      &lt;option value=&quot;original&quot;&gt;Report order&lt;/option&gt;
+      &lt;option value=&quot;name&quot;&gt;Name&lt;/option&gt;
+      &lt;option value=&quot;minutes&quot;&gt;Most minutes first&lt;/option&gt;
+    &lt;/select&gt;
+    &lt;p id=&quot;summary&quot; aria-live=&quot;polite&quot;&gt;Waiting for the report.&lt;/p&gt;
+    &lt;table&gt;
+      &lt;caption&gt;Observations and minutes by station&lt;/caption&gt;
+      &lt;thead&gt;
+        &lt;tr&gt;
+          &lt;th scope=&quot;col&quot;&gt;Station&lt;/th&gt;
+          &lt;th scope=&quot;col&quot;&gt;Observations&lt;/th&gt;
+          &lt;th scope=&quot;col&quot;&gt;Minutes&lt;/th&gt;
+        &lt;/tr&gt;
+      &lt;/thead&gt;
+      &lt;tbody id=&quot;rows&quot;&gt;&lt;/tbody&gt;
+    &lt;/table&gt;
+  &lt;/main&gt;
+&lt;/body&gt;
+&lt;/html&gt;">Copy</button></div><pre class="pycode-body"><code class="language-html">&lt;!doctype html&gt;
+&lt;html lang=&quot;en&quot;&gt;
+&lt;head&gt;
+  &lt;meta charset=&quot;utf-8&quot;&gt;
+  &lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1&quot;&gt;
+  &lt;title&gt;Skylog stations&lt;/title&gt;
+  &lt;script src=&quot;app.js&quot; defer&gt;&lt;/script&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;main&gt;
+    &lt;h1&gt;Skylog stations&lt;/h1&gt;
+    &lt;label for=&quot;search&quot;&gt;Find a station&lt;/label&gt;
+    &lt;input id=&quot;search&quot; type=&quot;search&quot; disabled&gt;
+    &lt;label for=&quot;sort&quot;&gt;Order&lt;/label&gt;
+    &lt;select id=&quot;sort&quot; disabled&gt;
+      &lt;option value=&quot;original&quot;&gt;Report order&lt;/option&gt;
+      &lt;option value=&quot;name&quot;&gt;Name&lt;/option&gt;
+      &lt;option value=&quot;minutes&quot;&gt;Most minutes first&lt;/option&gt;
+    &lt;/select&gt;
+    &lt;p id=&quot;summary&quot; aria-live=&quot;polite&quot;&gt;Waiting for the report.&lt;/p&gt;
+    &lt;table&gt;
+      &lt;caption&gt;Observations and minutes by station&lt;/caption&gt;
+      &lt;thead&gt;
+        &lt;tr&gt;
+          &lt;th scope=&quot;col&quot;&gt;Station&lt;/th&gt;
+          &lt;th scope=&quot;col&quot;&gt;Observations&lt;/th&gt;
+          &lt;th scope=&quot;col&quot;&gt;Minutes&lt;/th&gt;
+        &lt;/tr&gt;
+      &lt;/thead&gt;
+      &lt;tbody id=&quot;rows&quot;&gt;&lt;/tbody&gt;
+    &lt;/table&gt;
+  &lt;/main&gt;
+&lt;/body&gt;
+&lt;/html&gt;</code></pre></div>
+<p>The browser meets the script in the head, before it has parsed the table. A classic external script in that position without <code>defer</code> or <code>async</code> would normally run before parsing continued. Our <a href="https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/script" target="_blank" rel="noopener">deferred script</a> can load while parsing continues and will run after the document has been parsed, before <code>DOMContentLoaded</code>. It need not wait for every image to load. Adding <code>defer</code> to an inline classic script has no such effect.</p>
+<p>The browser supplies <code>document</code>. Its <a href="https://developer.mozilla.org/en-US/docs/Web/API/Document/querySelector" target="_blank" rel="noopener"><code>querySelector</code> method</a> takes a CSS selector and returns the first matching element or <code>null</code> when nothing matches. In <code>document.querySelector(&quot;#rows&quot;)</code>, the hash marks an ID selector. The HTML attribute is <code>id=&quot;rows&quot;</code>. IDs should be unique.</p>
+<div class="box box-example"><div class="box-label">Example 4.1<span class="box-title">Diagnose a missing table body</span></div>
+<p>Suppose you type <code>&quot;#row&quot;</code> without the last letter. No element matches, so <code>rows</code> holds <code>null</code>. Calling <code>rows.replaceChildren()</code> then raises a <code>TypeError</code>. The script stops before it can fill in the summary. Check the spelling, then check when the script runs. An early lookup can miss even a correctly named element.</p>
+</div>
+<span class="section-anchor" id="render"></span>
+<div class="section-header"><span class="section-num">3</span><h2>Turn one record into three cells</h2></div>
+<p>Save the complete second file as <code>app.js</code>. It includes the data and calculation from the previous lesson. The new function <code>render(stations)</code> changes what the reader sees. It needs no return value.</p>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">JavaScript</span><button type="button" class="copy-btn" data-copy="const report = {
+  &quot;observations&quot;: 3,
+  &quot;minutes&quot;: 75,
+  &quot;stations&quot;: [
+    {&quot;station&quot;: &quot;Ridge, West&quot;, &quot;observations&quot;: 1, &quot;minutes&quot;: 30},
+    {&quot;station&quot;: &quot;西湖&quot;, &quot;observations&quot;: 2, &quot;minutes&quot;: 45}
+  ]
+};
+
+function totals(stations) {
+  let observations = 0;
+  let minutes = 0;
+  for (const row of stations) {
+    observations += row.observations;
+    minutes += row.minutes;
+  }
+  return { observations, minutes };
+}
+
+const rows = document.querySelector(&quot;#rows&quot;);
+const summary = document.querySelector(&quot;#summary&quot;);
+
+function render(stations) {
+  rows.replaceChildren();
+
+  for (const row of stations) {
+    const tr = document.createElement(&quot;tr&quot;);
+    const name = document.createElement(&quot;th&quot;);
+    name.scope = &quot;row&quot;;
+    name.textContent = row.station;
+    const count = document.createElement(&quot;td&quot;);
+    count.textContent = String(row.observations);
+    const duration = document.createElement(&quot;td&quot;);
+    duration.textContent = String(row.minutes);
+
+    tr.append(name, count, duration);
+    rows.append(tr);
+  }
+
+  const total = totals(stations);
+  summary.textContent = &quot;Observations: &quot; + total.observations +
+    &quot; · Minutes: &quot; + total.minutes;
+}
+
+render(report.stations);">Copy</button></div><pre class="pycode-body"><code class="language-javascript">const report = {
+  &quot;observations&quot;: 3,
+  &quot;minutes&quot;: 75,
+  &quot;stations&quot;: [
+    {&quot;station&quot;: &quot;Ridge, West&quot;, &quot;observations&quot;: 1, &quot;minutes&quot;: 30},
+    {&quot;station&quot;: &quot;西湖&quot;, &quot;observations&quot;: 2, &quot;minutes&quot;: 45}
+  ]
+};
+
+function totals(stations) {
+  let observations = 0;
+  let minutes = 0;
+  for (const row of stations) {
+    observations += row.observations;
+    minutes += row.minutes;
+  }
+  return { observations, minutes };
+}
+
+const rows = document.querySelector(&quot;#rows&quot;);
+const summary = document.querySelector(&quot;#summary&quot;);
+
+function render(stations) {
+  rows.replaceChildren();
+
+  for (const row of stations) {
+    const tr = document.createElement(&quot;tr&quot;);
+    const name = document.createElement(&quot;th&quot;);
+    name.scope = &quot;row&quot;;
+    name.textContent = row.station;
+    const count = document.createElement(&quot;td&quot;);
+    count.textContent = String(row.observations);
+    const duration = document.createElement(&quot;td&quot;);
+    duration.textContent = String(row.minutes);
+
+    tr.append(name, count, duration);
+    rows.append(tr);
+  }
+
+  const total = totals(stations);
+  summary.textContent = &quot;Observations: &quot; + total.observations +
+    &quot; · Minutes: &quot; + total.minutes;
+}
+
+render(report.stations);</code></pre></div>
+<p>Open <code>index.html</code>. You should see two body rows with a summary of three observations and 75 minutes. To check the first iteration, follow the objects in order.</p>
+<ol>
+<li><a href="https://developer.mozilla.org/en-US/docs/Web/API/Document/createElement" target="_blank" rel="noopener"><code>document.createElement(&quot;tr&quot;)</code></a> creates a new row. It exists in memory but has no parent yet.</li>
+<li>The script creates a <code>th</code> for the station and gives it <code>scope=&quot;row&quot;</code>. Two <code>td</code> elements hold the count and minutes. <code>String</code> makes the number-to-text conversion explicit.</li>
+<li><a href="https://developer.mozilla.org/en-US/docs/Web/API/Element/append" target="_blank" rel="noopener"><code>tr.append(name, count, duration)</code></a> places the three cells inside the row, in column order. <code>rows.append(tr)</code> attaches the row to the table body. The next iteration creates fresh elements.</li>
+</ol>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Input</th>
+<th>Row header</th>
+<th style="text-align:right">Count cell</th>
+<th style="text-align:right">Minutes cell</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>report.stations[0]</code></td>
+<td>Ridge, West</td>
+<td style="text-align:right">1</td>
+<td style="text-align:right">30</td>
+</tr>
+<tr>
+<td><code>report.stations[1]</code></td>
+<td>西湖</td>
+<td style="text-align:right">2</td>
+<td style="text-align:right">45</td>
+</tr>
+</tbody>
+</table></div>
+<p>Each pass must create a fresh row. <a href="https://developer.mozilla.org/en-US/docs/Web/API/Node/appendChild" target="_blank" rel="noopener">Appending an existing node</a> elsewhere moves it. If both stations share the same row object, appending it twice cannot leave two separate rows in the table.</p>
+<span class="section-anchor" id="text"></span>
+<div class="section-header"><span class="section-num">4</span><h2>Keep names as text</h2></div>
+<p>Assigning to <a href="https://developer.mozilla.org/en-US/docs/Web/API/Node/textContent" target="_blank" rel="noopener"><code>textContent</code></a> replaces an element’s children with text for a nonempty string. In the data, change the first name to <code>&quot;&lt;b&gt;West&lt;/b&gt;&quot;</code>. Save and reload. You should see the angle brackets and both tags as part of the name. Check the cell in the browser’s element inspector. It contains text and no nested <code>b</code> element.</p>
+<div class="callout pitfall"><div class="callout-label">Watch out</div>
+<p>Assigning the same string to <code>innerHTML</code> would ask the browser to parse markup. That would let station data change the page structure. Keep the element names fixed and put report values into ordinary cells as text. This rule concerns text in cells. URLs and other contexts have their own rules.</p>
+</div>
+<p>Restore the original name. The script also sets <code>summary.textContent</code>. Doing that on the whole table would remove the caption, column headings and body. Choose the smallest element whose contents should change.</p>
+<span class="section-anchor" id="replace"></span>
+<div class="section-header"><span class="section-num">5</span><h2>What should a second call leave behind?</h2></div>
+<p><a href="https://developer.mozilla.org/en-US/docs/Web/API/Element/replaceChildren" target="_blank" rel="noopener"><code>rows.replaceChildren()</code></a> with no arguments removes all current children of the body. The body itself stays in place. Clearing happens once before the loop, even when there is nothing to add.</p>
+<div class="widget-wrap"><div class="widget-label">Try it</div><div class="widget" data-widget="row-replacement"></div><div class="widget-caption">
+<p>Start with both stations on the page. Request only 西湖. Compare replacement with appending to the old rows, then repeat the request. Which minutes does a reader get by adding the visible rows? Now request an empty view. Why is this a good test of where the clearing step happens?</p>
+</div></div>
+<p>Try the same experiment in the file. Keep the final call and add <code>render([report.stations[1]]);</code> on the next line. After reloading, the page should show only 西湖 and <code>Observations: 2 · Minutes: 45</code>. Add <code>render([]);</code> and reload again. You should see no body rows, the original headings and two zero totals. The file contains three calls, but the final view reflects only the last one.</p>
+<p>The rule is simple. The visible rows and <code>totals(stations)</code> must use the same input. Calling the function twice with the same input produces the same visible content, although the new nodes are different objects. In <a href="module_05_EN.html">Module 5</a>, a search or sort action will choose that input. Restore the single original call before continuing.</p>
+<span class="section-anchor" id="exercises"></span>
+<div class="section-header"><span class="section-num">6</span><h2>Exercises</h2></div>
+<div class="exercise" id="ex-4-1"><div class="ex-label"><span class="ex-num">Exercise 4.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">Find the parent</span></div>
+<p>For two stations, how many <code>tr</code> elements belong directly to the table body? How many are there in the whole table? How many cells does the script create?</p>
+<details class="solution"><summary>Show solution</summary><div class="details-body">
+<p>The body gets two rows. The header group already has another row, giving three in the whole table. Each body row contains one header and two data cells, so the script creates <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mo>×</mo><mn>3</mn><mo>=</mo><mn>6</mn></mrow><annotation encoding="application/x-tex">2\times3=6</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">2</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">3</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">6</span></span></span></span> cells.</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-4-2"><div class="ex-label"><span class="ex-num">Exercise 4.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">Move one instruction</span></div>
+<p>Move <code>rows.replaceChildren()</code> to the start of the loop body. What appears after rendering both stations? What happens on the next call with an empty array?</p>
+<details class="solution"><summary>Show solution</summary><div class="details-body">
+<p>The second iteration clears the first row, leaving only 西湖. The summary still describes both stations. On the empty call the loop never executes, so the old row remains beside zero totals. Clearing once before the loop repairs both cases.</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-4-3"><div class="ex-label"><span class="ex-num">Exercise 4.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">Distinguish two faults</span></div>
+<p>Start with the complete report and then request only 西湖. One implementation omits clearing. Another clears correctly but uses <code>totals(report.stations)</code> for every view. Predict the body row count and displayed minutes for both. Can the initial view distinguish them?</p>
+<details class="solution"><summary>Show solution</summary><div class="details-body">
+<p>Both initial views show two rows and 75 minutes. The first fault leaves three rows after the change. Their minutes sum to <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>30</mn><mo>+</mo><mn>45</mn><mo>+</mo><mn>45</mn><mo>=</mo><mn>120</mn><mo lspace="0em" rspace="0em"><mtext>,</mtext></mo></mrow><annotation encoding="application/x-tex">30+45+45=120\mathclose{\text{,}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">30</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">45</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">45</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.8389em;vertical-align:-0.1944em;"></span><span class="mord">120</span><span class="mclose"><span class="mord text"><span class="mord">,</span></span></span></span></span></span> while the summary says 45. The second fault leaves just one row for 45 minutes, but the summary says 75. Check the row count, its name and the displayed total after a change.</p>
+</div></details>
+</div>
+<span class="section-anchor" id="quiz"></span>
+<div class="section-header"><span class="section-num">7</span><h2>Check yourself</h2></div>
+<div class="quiz" data-n="3">
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">1</span><div>What can the deferred external script rely on in this page?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">Every image has loaded</button></li><li><button type="button" class="quiz-opt" data-i="1">Every station has already been displayed</button></li><li><button type="button" class="quiz-opt" data-i="2">The HTML containing the table body has been parsed</button></li></ol><div class="quiz-expl" hidden>The browser finishes parsing before running this script. Creating the station rows is still the script’s job.</div></div>
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">2</span><div>Which operation puts a station name into a cell as literal text?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">Assign the name to the cell’s textContent</button></li><li><button type="button" class="quiz-opt" data-i="1">Assign the name to the cell’s innerHTML</button></li><li><button type="button" class="quiz-opt" data-i="2">Use the name as an element type</button></li></ol><div class="quiz-expl" hidden>The cell already has a fixed type. Text assignment keeps the name from becoming markup.</div></div>
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">3</span><div>Which test most directly checks whether the previous view was removed?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">Read the first station after a fresh load</button></li><li><button type="button" class="quiz-opt" data-i="1">Render both stations, then render no stations and inspect the body</button></li><li><button type="button" class="quiz-opt" data-i="2">Check the text of the caption once</button></li></ol><div class="quiz-expl" hidden>The second call adds nothing. Any remaining body row must have survived an earlier view.</div></div>
+<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">Try again</button></div></div>
+</div><section class="done-box" data-lesson="4"><div class="done-q">Finished this module?</div><button type="button" class="done-btn" data-yes="Done" data-no="Mark as done" data-undo="Mark as not done">Mark as done</button><div class="done-progress" data-label="{d} of {n} modules done"></div></section><nav class="module-nav"><a class="mnav prev" href="module_03_EN.html"><span class="mnav-label">Previous</span><span class="mnav-title">Calculate the totals with JavaScript</span></a>
+  <a class="mnav next" href="module_05_EN.html"><span class="mnav-label">Next</span><span class="mnav-title">Filter and sort without losing a station</span></a></nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">Tutorials</a></p></footer>
+  <script src="assets/widgets.js" defer></script><script src="assets/tutorial.js" defer></script>
+  </body></html>

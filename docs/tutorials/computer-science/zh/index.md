@@ -29,6 +29,12 @@ template: formal-methods-zh.html
 
 用 Python 编写并测试一个命令行工具，处理天文社的 CSV 观测日志。[跟踪预览读走的记录](../../practical-python/module_03_ZH.html#pull)，按站名核对汇总结果，再试着[中断文件写入](../../practical-python/module_07_ZH.html#stage)。[Skylog 项目](../../practical-python/skylog.zip)附带示例文件和测试套件。
 
+### Web 编程基础
+
+**7 个模块** · [English](../../web-programming/index.html) · [中文](../../web-programming/index_ZH.html)
+
+用 HTML、CSS 和 JavaScript 为天文社制作观测报告查看器。试着[筛选表格](../../web-programming/module_05_ZH.html#filter)并保留全部原始数据，再[测试文件载入失败时的行为](../../web-programming/module_07_ZH.html#acceptance)。[离线项目和练习文件](../../web-programming/web-programming-code.zip)附带示例报告，有文本编辑器和浏览器就能开始。
+
 ### 面向对象设计
 
 **9 个模块** · [English](../../ood/index.html) · [中文](../../ood/index_ZH.html)

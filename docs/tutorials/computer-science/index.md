@@ -28,6 +28,12 @@ Build a web page, [practise staging](../git/lesson_03_EN.html#areas) and [merge 
 
 Turn an astronomy club’s CSV log into a tested Python command. [Trace the rows a preview consumes](../practical-python/module_03_EN.html#pull), check station totals and [interrupt a file write](../practical-python/module_07_EN.html#stage). The [Skylog project](../practical-python/skylog.zip) includes sample files and a test suite.
 
+### Web Programming Fundamentals
+
+**7 modules** · [English](../web-programming/index.html) · [中文](../web-programming/index_ZH.html)
+
+Build a viewer for the astronomy club’s report using HTML, CSS and JavaScript. [Filter the table](../web-programming/module_05_EN.html#filter) without losing any data, then [test what happens if a file fails to load](../web-programming/module_07_EN.html#acceptance). The [offline project and examples](../web-programming/web-programming-code.zip) include sample reports, so you can start with a text editor and a browser.
+
 ### Object-Oriented Design
 
 **9 modules** · [English](../ood/index.html) · [中文](../ood/index_ZH.html)

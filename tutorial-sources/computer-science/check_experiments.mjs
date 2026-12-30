@@ -305,4 +305,51 @@ check('practical-python','save-report', ({plan,event,prior},alt,lang) => {
   return [names[after],names.none,event === 'ok' ? 0 : 2]
 })
 
+check('web-programming','cell-headers', ({row,measure,order}) => {
+  const lake = (row === '2') === (order === 'original')
+  const header = measure === 'minutes' ? 'Minutes' : 'Observations'
+  const count = lake ? 2 : 1
+  return [lake ? '西湖' : 'Ridge, West', header, measure === 'minutes' ? (lake ? 45 : 30) : count]
+})
+
+check('web-programming','box-width', ({model,column,padding,border}) => {
+  const edges = 2*(padding+border)
+  return model === 'border-box' ? [column-edges,column,0] : [column,column+edges,edges]
+})
+
+check('web-programming','running-totals', ({kind,step}) => {
+  const expected = {number:[0,30,75], first:[0,'030','03045'], second:[0,30,'3045']}[kind][step]
+  return [[0,1,3][step],JSON.stringify(expected),typeof expected]
+})
+
+check('web-programming','row-replacement', ({view,mode,calls}) => {
+  const [count,minutes] = {both:[2,75], ridge:[1,30], lake:[1,45], none:[0,0]}[view]
+  return mode === 'replace' ? [count,minutes,minutes] : [2+count*calls,75+minutes*calls,minutes]
+})
+
+check('web-programming','station-filter', ({query,order},alt) => {
+  if (!query) {
+    const names = order === 'original' ? 'Ridge, West → 西湖' : '西湖 → Ridge, West'
+    assert.ok(alt.endsWith(names))
+    return [2,3,75]
+  }
+  return {WEST:[1,1,30], '西湖':[1,2,45], westx:[0,0,0]}[query]
+})
+
+check('web-programming','report-import', ({step,outcome,policy}) => {
+  const bAccepted = step >= 3 && outcome !== 'badB'
+  const stale = step === 4 && policy === 'latest'
+  const aAccepted = step === 4 && !stale && outcome !== 'badA'
+  return [Math.min(step,2),aAccepted ? 30 : bAccepted ? 45 : 75,Number(stale)]
+})
+
+check('web-programming','share-test', ({view,den},alt,lang) => {
+  const minutes = {all:75,west:30,lake:45}[view]
+  const good = minutes === 75 || den === 'all'
+  const result = good ? {en:'Pass',zh:'通过'} : {en:'Fail',zh:'失败'}
+  assert.ok(alt.includes(view === 'lake' ? '60%' : '40%'))
+  assert.equal(alt.includes('100%'),!good)
+  return [minutes,good ? 75 : minutes,result[lang]]
+})
+
 report()

@@ -18,6 +18,8 @@ def destination(link, lang):
         target = "zh" if guide[2] else "en"
         key = "guide" if target == lang else f"wrong-language-{lang}"
         return f"{key}:{guide[1]}{guide[3] or ''}"
+    # Standalone bilingual examples can share one page and select the UI by query.
+    link = re.sub(rf"([?&]lang=){lang}(?=[&#]|$)", r"\1current", link)
     return re.sub(rf"_{lang.upper()}(?=\.html(?:[?#]|$))", "", link)
 
 

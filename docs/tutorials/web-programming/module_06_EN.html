@@ -1,0 +1,282 @@
+<!doctype html>
+  <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Open a report without losing the last good one · Web Programming Fundamentals</title>
+  <meta name="description" content="A file opens and its JSON parses, but the station minutes add up to the wrong total. Decide which parts of the page should change and which should stay put.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"><link rel="stylesheet" href="assets/experiments.css"></head>
+  <body data-series="web-programming" data-lessons="7" data-lesson="6">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index.html">Web Programming Fundamentals</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">Module 6 of 7</button>
+  <div class="dropdown-menu"><a href="module_01_EN.html"><span class="dd-n">1</span>Write an observation report in HTML<span class="dd-done" data-lesson="1"></span></a><a href="module_02_EN.html"><span class="dd-n">2</span>Make the report fit the screen<span class="dd-done" data-lesson="2"></span></a><a href="module_03_EN.html"><span class="dd-n">3</span>Calculate the totals with JavaScript<span class="dd-done" data-lesson="3"></span></a><a href="module_04_EN.html"><span class="dd-n">4</span>Build the table from station records<span class="dd-done" data-lesson="4"></span></a><a href="module_05_EN.html"><span class="dd-n">5</span>Filter and sort without losing a station<span class="dd-done" data-lesson="5"></span></a><a href="module_06_EN.html" class="active"><span class="dd-n">6</span>Open a report without losing the last good one<span class="dd-done" data-lesson="6"></span></a><a href="module_07_EN.html"><span class="dd-n">7</span>Test the observation viewer end to end<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_EN.html">Web programming quick reference</a><a href="glossary_EN.html">Glossary</a><a href="mistakes_EN.html">Troubleshooting the Skylog viewer</a></div></div><a class="lang-switch" href="module_06_ZH.html" hreflang="zh-CN">中文</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">On this page</div><nav><a href="#trial"><span class="num">1</span><span class="side-t">What should survive a failed import?</span></a><a href="#parse"><span class="num">2</span><span class="side-t">From a file to a value</span></a><a href="#validate"><span class="num">3</span><span class="side-t">When the numbers look plausible</span></a><a href="#revision"><span class="num">4</span><span class="side-t">A read can finish out of order</span></a><a href="#exercises"><span class="num">5</span><span class="side-t">Exercises</span></a><a href="#quiz"><span class="num">6</span><span class="side-t">Check yourself</span></a></nav>
+  <div class="sidebar-label">Reference</div><div class="side-links"><a href="formulas_EN.html">Web programming quick reference</a><a href="glossary_EN.html">Glossary</a><a href="mistakes_EN.html">Troubleshooting the Skylog viewer</a><a href="web-programming-code.zip">Examples and viewer (ZIP)</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">Web Programming Fundamentals · Import and test a report</div>
+  <h1 class="module-title"><span class="title-n">Module 6</span>Open a report without losing the last good one</h1>
+  <p class="module-lead">A file opens and its JSON parses, but the station minutes add up to the wrong total. Decide which parts of the page should change and which should stay put.</p><div class="hero-chips"><span class="chip chip-time">80 min</span><span class="chip chip-needs">You need Module 5, the course download and a browser</span></div></div><section class="goals"><h2 class="goals-h">In this module you will</h2><ul><li>Trace a local file from bytes to JavaScript values</li><li>Check the shape, units and totals of a Skylog report</li><li>Prevent an earlier read from overwriting a later choice</li></ul></section>
+  <div class="content"><span class="section-anchor" id="trial"></span>
+<div class="section-header"><span class="section-num">1</span><h2>What should survive a failed import?</h2></div>
+<p>Extract the <a href="web-programming-code.zip">course download</a> and open <code>project/index.html</code> in your browser. Use the finished viewer for this lab. Its two deferred scripts run in order. The calculations are in <code>project/model.js</code>. The controls, messages and rendering are in <code>project/app.js</code>. Keep both open in a text editor as you follow the experiment. All the files you need are local.</p>
+<p>Choose <strong>Open JSON</strong> and select <code>examples/expected.json</code>. This is the report from <a href="../practical-python/module_05_EN.html#streams">Practical Python, Module 5</a>. Now type <code>西湖</code> and choose <strong>Most minutes first</strong>. The entire report has three observations and 75 minutes. The visible row has two observations and 45 minutes. Its bar still spans 60% of the track because the denominator is the whole report.</p>
+<p>Predict what will happen when you choose these files in turn from the same folder.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>File</th>
+<th>What to inspect</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>malformed.json</code></td>
+<td>A syntax error appears. The search, order, filename of the active report and 45 visible minutes survive.</td>
+</tr>
+<tr>
+<td><code>wrong-total.json</code></td>
+<td>The explanation changes to a totals error. The earlier data stays in place.</td>
+</tr>
+<tr>
+<td><code>empty.json</code></td>
+<td>A valid report replaces the earlier one. The search clears and all three counts become zero.</td>
+</tr>
+<tr>
+<td><code>alternate.json</code></td>
+<td>The new report replaces the empty one. Compare the displayed totals with the file.</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Clear filters</strong> keeps the active report. <strong>Restore example</strong> changes the source too. After an error, the club member can correct the file and select it again.</p>
+<span class="section-anchor" id="parse"></span>
+<div class="section-header"><span class="section-num">2</span><h2>From a file to a value</h2></div>
+<p>The <a href="https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/input/file" target="_blank" rel="noopener">file input</a> lets the visitor choose a file. Its <code>accept</code> attribute guides the picker. The viewer checks for a filename ending in <code>.json</code>, ignoring case. A file named <code>night.json</code> could still contain a shopping list. The viewer reads the selected file locally. It loads the entire file into memory, so use small reports for this exercise.</p>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">JavaScript</span><button type="button" class="copy-btn" data-copy="fileInput.addEventListener(&quot;change&quot;, () =&gt; {
+  const file = fileInput.files[0];
+  fileInput.value = &quot;&quot;; // Allow another attempt with the same filename.
+  if (file) loadFile(file);
+});">Copy</button></div><pre class="pycode-body"><code class="language-javascript">fileInput.addEventListener(&quot;change&quot;, () =&gt; {
+  const file = fileInput.files[0];
+  fileInput.value = &quot;&quot;; // Allow another attempt with the same filename.
+  if (file) loadFile(file);
+});</code></pre></div>
+<p>The listener saves the first selected file before clearing the input. Clearing the picker does not erase the file on disk. If there is no file, the listener has nothing to read.</p>
+<p>Follow the three conversions in <code>loadFile</code>.</p>
+<ol>
+<li><a href="https://developer.mozilla.org/en-US/docs/Web/API/Blob/arrayBuffer" target="_blank" rel="noopener"><code>file.arrayBuffer()</code></a> returns a <strong>promise</strong>. Think of it as a result that may still be pending. On success the promise is fulfilled with a buffer of bytes. On failure it is rejected with an error.</li>
+<li>The browser decodes the bytes as UTF-8. The two characters in 西湖 take six UTF-8 bytes. With <a href="https://developer.mozilla.org/en-US/docs/Web/API/TextDecoder/fatal" target="_blank" rel="noopener"><code>fatal: true</code></a>, a decoding error stops this import. Silently replacing bad bytes could change a station name.</li>
+<li><a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/JSON/parse" target="_blank" rel="noopener"><code>JSON.parse</code></a> converts valid JSON text to a JavaScript value. An extra comma in <code>[1,]</code> causes a syntax error. Both <code>[1]</code> and <code>null</code> parse successfully. Neither is a Skylog report.</li>
+</ol>
+<span class="section-anchor" id="validate"></span>
+<div class="section-header"><span class="section-num">3</span><h2>When the numbers look plausible</h2></div>
+<p>Trace <code>reportError</code> in the model file. It returns the first problem as a short key, or <code>null</code> when the checks pass. The interface translates that key into a message. A change of language can then preserve the reason for failure.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Check</th>
+<th>Why it matters</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Report object with a <code>stations</code> array</td>
+<td>Check the container before trying to read its contents. Arrays and the null value need explicit handling when testing for objects.</td>
+</tr>
+<tr>
+<td>Nonnegative integer totals</td>
+<td>A report with no stations must have zero observations and zero minutes.</td>
+</tr>
+<tr>
+<td>Unique nonblank station names</td>
+<td><code>trim()</code> tests for blank text. A <code>Set</code> remembers the exact names. Search ignores case, but station identity here is case-sensitive.</td>
+</tr>
+<tr>
+<td>Positive integer counts per station</td>
+<td>One observation lasts between 1 and 1,440 minutes. Three observations allow 3 to 4,320 minutes in total.</td>
+</tr>
+<tr>
+<td>Agreement with the rows</td>
+<td>Recompute <strong>both</strong> totals over the entire station array before filtering.</td>
+</tr>
+</tbody>
+</table></div>
+<p>Each numeric check uses <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Number/isSafeInteger" target="_blank" rel="noopener"><code>Number.isSafeInteger</code></a> on the parsed value. It rejects the string <code>&quot;45&quot;</code>, a fraction such as <code>45.5</code> and integers above <code>9007199254740991</code>. JavaScript numbers have finite precision. A check after parsing cannot recover the exact digits of the original text if conversion rounded them.</p>
+<p>Look for the first early return. The operator <code>!</code> reverses a truth value. The operator <code>||</code> means “or” and skips its right side when the left side is already true. If the parser returns a null value, the very first test in <code>reportError</code> therefore stops before trying to access a property of that value.</p>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">JavaScript</span><button type="button" class="copy-btn" data-copy="function isRecord(value) {
+  return value !== null &amp;&amp; typeof value === &quot;object&quot; &amp;&amp; !Array.isArray(value);
+}
+
+function isCount(value) {
+  return Number.isSafeInteger(value) &amp;&amp; value &gt;= 0;
+}
+
+// Return the reason for rejection, or null when the entire report agrees.
+function reportError(report) {
+  if (!isRecord(report) || !Array.isArray(report.stations)) return &quot;shape&quot;;
+  if (!isCount(report.observations) || !isCount(report.minutes)) return &quot;counts&quot;;
+
+  const names = new Set();
+  for (const row of report.stations) {
+    if (!isRecord(row) || typeof row.station !== &quot;string&quot; || !row.station.trim()) {
+      return &quot;badName&quot;;
+    }
+    if (names.has(row.station)) return &quot;duplicate&quot;;
+    names.add(row.station);
+    if (!isCount(row.observations) || !isCount(row.minutes) || row.observations &lt; 1 || row.minutes &lt; 1) {
+      return &quot;rowCounts&quot;;
+    }
+    if (row.minutes &lt; row.observations || row.minutes &gt; 1440 * row.observations) {
+      return &quot;duration&quot;;
+    }
+  }
+
+  const sum = totals(report.stations);
+  if (sum.observations !== report.observations || sum.minutes !== report.minutes) {
+    return &quot;mismatch&quot;;
+  }
+  return null;
+}">Copy</button></div><pre class="pycode-body"><code class="language-javascript">function isRecord(value) {
+  return value !== null &amp;&amp; typeof value === &quot;object&quot; &amp;&amp; !Array.isArray(value);
+}
+
+function isCount(value) {
+  return Number.isSafeInteger(value) &amp;&amp; value &gt;= 0;
+}
+
+// Return the reason for rejection, or null when the entire report agrees.
+function reportError(report) {
+  if (!isRecord(report) || !Array.isArray(report.stations)) return &quot;shape&quot;;
+  if (!isCount(report.observations) || !isCount(report.minutes)) return &quot;counts&quot;;
+
+  const names = new Set();
+  for (const row of report.stations) {
+    if (!isRecord(row) || typeof row.station !== &quot;string&quot; || !row.station.trim()) {
+      return &quot;badName&quot;;
+    }
+    if (names.has(row.station)) return &quot;duplicate&quot;;
+    names.add(row.station);
+    if (!isCount(row.observations) || !isCount(row.minutes) || row.observations &lt; 1 || row.minutes &lt; 1) {
+      return &quot;rowCounts&quot;;
+    }
+    if (row.minutes &lt; row.observations || row.minutes &gt; 1440 * row.observations) {
+      return &quot;duration&quot;;
+    }
+  }
+
+  const sum = totals(report.stations);
+  if (sum.observations !== report.observations || sum.minutes !== report.minutes) {
+    return &quot;mismatch&quot;;
+  }
+  return null;
+}</code></pre></div>
+<p>Consider two rows named <code>West</code> and <code>west</code>. Both pass the name test, because their exact strings differ. If the second is also <code>West</code>, the first row has already added that name to the set. The second row triggers <code>&quot;duplicate&quot;</code> before any totals are calculated. A report with a repeated name is rejected even when the declared totals match the sum of the rows.</p>
+<div class="box box-example"><div class="box-label">Example 6.1<span class="box-title">Can the total prove every observation was valid?</span></div>
+<p>A row with two observations and 45 minutes passes the duration check. The underlying observations could be 25 and 20 minutes. They could also be 45 and zero. Only the original records let us distinguish those histories. The viewer checks whether the aggregate is possible. The Python reader checks each record.</p>
+</div>
+<span class="section-anchor" id="revision"></span>
+<div class="section-header"><span class="section-num">4</span><h2>A read can finish out of order</h2></div>
+<p>An <code>async</code> function can pause at <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/await" target="_blank" rel="noopener"><code>await</code></a>. While this particular call waits for bytes, the browser can respond to a new choice. The earlier read can finish last. On success, the expression <code>await file.arrayBuffer()</code> supplies the buffer. A rejected promise throws an error at that same expression. In the project, trace the two functions together.</p>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">JavaScript</span><button type="button" class="copy-btn" data-copy="function rejectImport(reason) {
+  problem = reason;
+  state = &quot;error&quot;;
+  showStatus();
+}
+
+async function loadFile(file) {
+  // A newer choice or a reset invalidates this read, including any late error.
+  const mine = ++revision;
+  if (!file.name.toLowerCase().endsWith(&quot;.json&quot;)) return rejectImport(&quot;file&quot;);
+  state = &quot;loading&quot;;
+  showStatus();
+
+  let candidate;
+  try {
+    const bytes = await file.arrayBuffer();
+    if (mine !== revision) return;
+    const source = new TextDecoder(&quot;utf-8&quot;, {fatal: true}).decode(bytes);
+    candidate = JSON.parse(source);
+  } catch (error) {
+    if (mine !== revision) return;
+    return rejectImport(error instanceof SyntaxError ? &quot;json&quot; : &quot;read&quot;);
+  }
+  const error = reportError(candidate);
+  if (error) return rejectImport(error);
+
+  // Commit only after parsing and validating the entire file.
+  report = candidate;
+  filename = file.name;
+  state = &quot;ready&quot;;
+  clearFilters();
+  showStatus();
+}">Copy</button></div><pre class="pycode-body"><code class="language-javascript">function rejectImport(reason) {
+  problem = reason;
+  state = &quot;error&quot;;
+  showStatus();
+}
+
+async function loadFile(file) {
+  // A newer choice or a reset invalidates this read, including any late error.
+  const mine = ++revision;
+  if (!file.name.toLowerCase().endsWith(&quot;.json&quot;)) return rejectImport(&quot;file&quot;);
+  state = &quot;loading&quot;;
+  showStatus();
+
+  let candidate;
+  try {
+    const bytes = await file.arrayBuffer();
+    if (mine !== revision) return;
+    const source = new TextDecoder(&quot;utf-8&quot;, {fatal: true}).decode(bytes);
+    candidate = JSON.parse(source);
+  } catch (error) {
+    if (mine !== revision) return;
+    return rejectImport(error instanceof SyntaxError ? &quot;json&quot; : &quot;read&quot;);
+  }
+  const error = reportError(candidate);
+  if (error) return rejectImport(error);
+
+  // Commit only after parsing and validating the entire file.
+  report = candidate;
+  filename = file.name;
+  state = &quot;ready&quot;;
+  clearFilters();
+  showStatus();
+}</code></pre></div>
+<p>Read the code in two passes. First follow a valid file down to the last five statements. Then follow a file with a wrong total. The call to <code>rejectImport</code> changes the message. The return stops execution before any assignment to the active report.</p>
+<p>The shared counter <code>revision</code> starts at zero. The prefix increment in <code>const mine = ++revision</code> adds one first, then saves the new number for this call alone. Start A, then B. The two calls retain 1 and 2 respectively. Suppose B finishes first. Its saved number and the shared counter are both 2. When A finishes, <code>mine !== revision</code> compares 1 with 2 and the early return discards the old result. Restoring the example also advances the counter.</p>
+<p>A failure in the <code>try</code> block transfers control to <code>catch</code>. The expression <code>error instanceof SyntaxError</code> tests for a syntax error. The question mark selects the first message key when the test succeeds and the second otherwise. An old read can fail late too. If A fails to deliver any bytes, it never reaches the comparison immediately after the read. Without the second comparison, its error could replace the success message for B. The guard prevents a stale update. The underlying read can still finish.</p>
+<div class="widget-wrap"><div class="widget-label">Try it</div><div class="widget" data-widget="report-import"></div><div class="widget-caption">
+<p>Move the slider back to zero to start with the 75-minute example. File A has 30 minutes and B has 45 when valid. Step through the choices and completions. Advance from event 3 to 4 with and without the revision check. Then give B a wrong total, or make A fail late. Watch the message as well as the minutes.</p>
+</div></div>
+<p>Suppose B fails while A is still reading. The page keeps the 75-minute example. If A later succeeds, the page still keeps the example because the visitor chose B more recently. Only a file that is still the latest choice and has passed all checks may reach the assignment <code>report = candidate</code>. On that path <code>clearFilters()</code> also renders a fresh view. If the latest file fails, only the status changes. Look for <code>role=&quot;status&quot;</code> in the HTML. This lets assistive technology announce the message without moving keyboard focus.</p>
+<span class="section-anchor" id="exercises"></span>
+<div class="section-header"><span class="section-num">5</span><h2>Exercises</h2></div>
+<div class="exercise" id="ex-6-1"><div class="ex-label"><span class="ex-num">Exercise 6.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">Find the first failing check</span></div>
+<p>Compare <code>{&quot;minutes&quot;:75,}</code> and <code>{&quot;minutes&quot;:75}</code>. Which can the parser read? Would either replace the example?</p>
+<details class="solution"><summary>Show solution</summary><div class="details-body">
+<p>The first has a trailing comma, so parsing fails. The second is a valid object but has no stations array. The first shape check rejects it before checking the missing observation total. Both leave the example in place.</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-6-2"><div class="ex-label"><span class="ex-num">Exercise 6.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">Reconcile the whole report</span></div>
+<p>The rows contain one observation of 30 minutes and two totalling 45. The file declares two observations and 45 minutes. A search would show only the second row. Should the viewer accept the file? What if the declared minutes change to 75?</p>
+<details class="solution"><summary>Show solution</summary><div class="details-body">
+<p>The report describes all rows. They total three observations and 75 minutes. The declaration agrees only with a filtered view. Changing the minutes fixes one discrepancy. The observation count is still short by one, so the file still fails.</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-6-3"><div class="ex-label"><span class="ex-num">Exercise 6.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">Reset between completions</span></div>
+<p>From a fresh page, start A and then B. B succeeds with 45 minutes. Restore the example. Now A fails to read. What should the page show, and which comparison protects it?</p>
+<details class="solution"><summary>Show solution</summary><div class="details-body">
+<p>A saved 1 and B saved 2. B briefly displays 45 minutes. Reset advances the counter to 3 and restores 75 minutes. A’s read rejects, so execution resumes in the error handler. Its saved 1 differs from 3. The handler returns before reporting the error. The example and its normal message remain visible.</p>
+</div></details>
+</div>
+<span class="section-anchor" id="quiz"></span>
+<div class="section-header"><span class="section-num">6</span><h2>Check yourself</h2></div>
+<div class="quiz" data-n="3">
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">1</span><div>Which operation verifies that the declared minutes agree with the stations?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">Choosing a file with a JSON suffix</button></li><li><button type="button" class="quiz-opt" data-i="1">Parsing the text</button></li><li><button type="button" class="quiz-opt" data-i="2">Summing the station minutes and comparing with the declaration</button></li></ol><div class="quiz-expl" hidden>The parser knows the syntax. The relationship between fields belongs to Skylog.</div></div>
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">2</span><div>What happens while a file read is pending at an await?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">The browser can handle another selection.</button></li><li><button type="button" class="quiz-opt" data-i="1">The entire browser stops until the bytes arrive.</button></li><li><button type="button" class="quiz-opt" data-i="2">Every earlier read is cancelled.</button></li></ol><div class="quiz-expl" hidden>This call pauses. A second call can begin before the first resumes.</div></div>
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">3</span><div>The latest file fails validation. What should change immediately?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">The active report name and all totals</button></li><li><button type="button" class="quiz-opt" data-i="1">The status explaining the failure</button></li><li><button type="button" class="quiz-opt" data-i="2">The order of the previous rows</button></li></ol><div class="quiz-expl" hidden>The old report and its controls still describe a usable view. The status explains why the replacement failed.</div></div>
+<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">Try again</button></div></div>
+</div><section class="done-box" data-lesson="6"><div class="done-q">Finished this module?</div><button type="button" class="done-btn" data-yes="Done" data-no="Mark as done" data-undo="Mark as not done">Mark as done</button><div class="done-progress" data-label="{d} of {n} modules done"></div></section><nav class="module-nav"><a class="mnav prev" href="module_05_EN.html"><span class="mnav-label">Previous</span><span class="mnav-title">Filter and sort without losing a station</span></a>
+  <a class="mnav next" href="module_07_EN.html"><span class="mnav-label">Next</span><span class="mnav-title">Test the observation viewer end to end</span></a></nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">Tutorials</a></p></footer>
+  <script src="assets/widgets.js" defer></script><script src="assets/tutorial.js" defer></script>
+  </body></html>

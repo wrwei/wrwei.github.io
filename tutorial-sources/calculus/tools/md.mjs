@@ -299,7 +299,7 @@ function renderQuiz(md, body, env) {
 // ---------- the renderer ----------
 const CHECKABLE = new Set(['example', 'solution'])
 
-export function makeMd({ lang = 'en', figDirs = [] } = {}) {
+export function makeMd({ lang = 'en', figDirs = [], webExamples = false } = {}) {
   const L = LABELS[lang]
   const md = new MarkdownIt({ html: true, linkify: false, typographer: true })
   md.disable(['replacements'])
@@ -346,6 +346,11 @@ export function makeMd({ lang = 'en', figDirs = [] } = {}) {
     }
     if (kind === 'valuetable') { env.counts.valuetable++; return renderValueTable(t.content, L, env) }
     if (kind === 'terminal') { env.counts.terminal++; return renderTerminal(t.content, L) }
+    if (webExamples && ['html', 'css', 'javascript', 'json'].includes(kind)) {
+      const label = kind === 'javascript' ? 'JavaScript' : kind.toUpperCase()
+      const text = escapeHtml(t.content.trimEnd())
+      return `<div class="pycode"><div class="pycode-bar"><span class="pycode-title">${label}</span><button type="button" class="copy-btn" data-copy="${text}">${L.copy}</button></div><pre class="pycode-body"><code class="language-${kind}">${text}</code></pre></div>\n`
+    }
     return `<pre class="code"><code${kind ? ` class="language-${escapeHtml(kind)}"` : ''}>${escapeHtml(t.content)}</code></pre>\n`
   }
 

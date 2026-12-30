@@ -1,0 +1,171 @@
+<!doctype html>
+  <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Test the observation viewer end to end · Web Programming Fundamentals</title>
+  <meta name="description" content="Two versions of the viewer both show 45 minutes after a search. One has silently changed the meaning of the bar under the minutes. Design a test that can tell them apart.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"><link rel="stylesheet" href="assets/experiments.css"></head>
+  <body data-series="web-programming" data-lessons="7" data-lesson="7">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index.html">Web Programming Fundamentals</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">Module 7 of 7</button>
+  <div class="dropdown-menu"><a href="module_01_EN.html"><span class="dd-n">1</span>Write an observation report in HTML<span class="dd-done" data-lesson="1"></span></a><a href="module_02_EN.html"><span class="dd-n">2</span>Make the report fit the screen<span class="dd-done" data-lesson="2"></span></a><a href="module_03_EN.html"><span class="dd-n">3</span>Calculate the totals with JavaScript<span class="dd-done" data-lesson="3"></span></a><a href="module_04_EN.html"><span class="dd-n">4</span>Build the table from station records<span class="dd-done" data-lesson="4"></span></a><a href="module_05_EN.html"><span class="dd-n">5</span>Filter and sort without losing a station<span class="dd-done" data-lesson="5"></span></a><a href="module_06_EN.html"><span class="dd-n">6</span>Open a report without losing the last good one<span class="dd-done" data-lesson="6"></span></a><a href="module_07_EN.html" class="active"><span class="dd-n">7</span>Test the observation viewer end to end<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_EN.html">Web programming quick reference</a><a href="glossary_EN.html">Glossary</a><a href="mistakes_EN.html">Troubleshooting the Skylog viewer</a></div></div><a class="lang-switch" href="module_07_ZH.html" hreflang="zh-CN">中文</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">On this page</div><nav><a href="#brief"><span class="num">1</span><span class="side-t">What would count as a working viewer?</span></a><a href="#oracle"><span class="num">2</span><span class="side-t">Compute an answer without the page</span></a><a href="#repeat"><span class="num">3</span><span class="side-t">Make one check repeatable</span></a><a href="#acceptance"><span class="num">4</span><span class="side-t">Test a sequence that crosses a file boundary</span></a><a href="#keyboard"><span class="num">5</span><span class="side-t">Check the viewer without a mouse</span></a><a href="#extend"><span class="num">6</span><span class="side-t">Add a case of your own</span></a><a href="#exercises"><span class="num">7</span><span class="side-t">Exercises</span></a><a href="#quiz"><span class="num">8</span><span class="side-t">Check yourself</span></a></nav>
+  <div class="sidebar-label">Reference</div><div class="side-links"><a href="formulas_EN.html">Web programming quick reference</a><a href="glossary_EN.html">Glossary</a><a href="mistakes_EN.html">Troubleshooting the Skylog viewer</a><a href="web-programming-code.zip">Examples and viewer (ZIP)</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">Web Programming Fundamentals · Import and test a report</div>
+  <h1 class="module-title"><span class="title-n">Module 7</span>Test the observation viewer end to end</h1>
+  <p class="module-lead">Two versions of the viewer both show 45 minutes after a search. One has silently changed the meaning of the bar under the minutes. Design a test that can tell them apart.</p><div class="hero-chips"><span class="chip chip-time">90 min</span><span class="chip chip-needs">You need Modules 1–6 and a local copy of the project</span></div></div><section class="goals"><h2 class="goals-h">In this module you will</h2><ul><li>Derive expected results independently of the program</li><li>Check a sequence of actions, including a failed import</li><li>Distinguish evidence about calculations from evidence about the interface</li></ul></section>
+  <div class="content"><span class="section-anchor" id="brief"></span>
+<div class="section-header"><span class="section-num">1</span><h2>What would count as a working viewer?</h2></div>
+<p>An astronomy club wants to open a report on a laptop in the field, with no web server. A member must be able to find a station, put the longest total first, switch languages and recover from a bad file. The club also wants to compare a station’s contribution to the whole night, even when other stations are hidden.</p>
+<p>Extract the <a href="web-programming-code.zip">course files</a> and open <code>project/index.html</code>. Make a second copy of the project for experiments. Keep the first intact. Your submission is a working viewer and a test log with the input, actions, prediction, observation and conclusion for each case. Include a small change you made and a failed test that you repaired.</p>
+<p>The reference uses two scripts. <code>model.js</code> contains the sample, validation and calculations. <code>app.js</code> reads controls and files, updates the page and supplies the labels for both languages. Look for <code>render()</code>. In this version it obtains the visible rows itself, then updates both the summary and the table. That is a small change from <a href="module_05_EN.html#filter">Module 5</a>, where the caller passed the rows in.</p>
+<span class="section-anchor" id="oracle"></span>
+<div class="section-header"><span class="section-num">2</span><h2>Compute an answer without the page</h2></div>
+<p>Use the sample behind <a href="../practical-python/module_07_EN.html#acceptance">Practical Python</a>. Read <code>examples/expected.json</code> in a text editor. There are two station records. The 30 minutes at Ridge, West come from one observation. The 45 at 西湖 come from two. The sums are three observations and 75 minutes. These calculations give us a <strong>test oracle</strong>, an independent way to decide what the program should output.</p>
+<p>After searching for <code>西湖</code>, only one row contributes to the summary. The bar under the minute count represents a different quantity. The numerator is still 45 minutes. The denominator is the whole report’s 75 minutes. Its length should be <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>45</mn><mi mathvariant="normal">/</mi><mn>75</mn><mo>=</mo><mn>0.6</mn></mrow><annotation encoding="application/x-tex">45/75=0.6</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">45/75</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0.6</span></span></span></span> of the track. A calculation using only visible minutes gives <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>45</mn><mi mathvariant="normal">/</mi><mn>45</mn><mo>=</mo><mn>1</mn><mo lspace="0em" rspace="0em"><mtext>.</mtext></mo></mrow><annotation encoding="application/x-tex">45/45=1\mathclose{\text{.}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">45/45</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">1</span><span class="mclose"><span class="mord text"><span class="mord">.</span></span></span></span></span></span> Both formulas pass a test on the unfiltered page.</p>
+<div class="widget-wrap"><div class="widget-label">Try it</div><div class="widget" data-widget="share-test"></div><div class="widget-caption">
+<p>Choose the denominator and switch between the full report and a search for one station. Find a test that passes both implementations and a test that separates them.</p>
+</div></div>
+<p>The summary and the bar answer two different questions. Use the note beside the table to check the intended interpretation. With the empty report, there is no station for which to draw a bar. Showing zero rows avoids a meaningless division by zero.</p>
+<span class="section-anchor" id="repeat"></span>
+<div class="section-header"><span class="section-num">3</span><h2>Make one check repeatable</h2></div>
+<p>Open <code>lessons/07/index.html</code>. The two files beside it are <code>model.js</code>, a separate copy of the project’s model, and <code>checks.js</code>, which contains the checks below. Work on these files so the viewer stays intact. The page reports success only after all four calls return. In <code>checks.js</code> change the first expected minute count to 46, save the file and reload the page. A useful test must be able to fail.</p>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">JavaScript</span><button type="button" class="copy-btn" data-copy="function checkView(report, query, order, expected) {
+  const before = JSON.stringify(report);
+  const shown = visibleStations(report, query, order);
+  const counts = totals(shown);
+  const actual = [
+    shown.map(row =&gt; row.station),
+    counts.observations,
+    counts.minutes
+  ];
+  if (JSON.stringify(report) !== before) throw Error(&quot;Source changed&quot;);
+  if (JSON.stringify(actual) !== JSON.stringify(expected)) {
+    throw Error(&quot;Unexpected view: &quot; + JSON.stringify(actual));
+  }
+}
+
+checkView(example, &quot;西湖&quot;, &quot;original&quot;, [[&quot;西湖&quot;], 2, 45]);
+checkView(example, &quot;westx&quot;, &quot;minutes&quot;, [[], 0, 0]);
+checkView(example, &quot;&quot;, &quot;minutes&quot;, [[&quot;西湖&quot;, &quot;Ridge, West&quot;], 3, 75]);
+checkView(example, &quot;&quot;, &quot;original&quot;, [[&quot;Ridge, West&quot;, &quot;西湖&quot;], 3, 75]);">Copy</button></div><pre class="pycode-body"><code class="language-javascript">function checkView(report, query, order, expected) {
+  const before = JSON.stringify(report);
+  const shown = visibleStations(report, query, order);
+  const counts = totals(shown);
+  const actual = [
+    shown.map(row =&gt; row.station),
+    counts.observations,
+    counts.minutes
+  ];
+  if (JSON.stringify(report) !== before) throw Error(&quot;Source changed&quot;);
+  if (JSON.stringify(actual) !== JSON.stringify(expected)) {
+    throw Error(&quot;Unexpected view: &quot; + JSON.stringify(actual));
+  }
+}
+
+checkView(example, &quot;西湖&quot;, &quot;original&quot;, [[&quot;西湖&quot;], 2, 45]);
+checkView(example, &quot;westx&quot;, &quot;minutes&quot;, [[], 0, 0]);
+checkView(example, &quot;&quot;, &quot;minutes&quot;, [[&quot;西湖&quot;, &quot;Ridge, West&quot;], 3, 75]);
+checkView(example, &quot;&quot;, &quot;original&quot;, [[&quot;Ridge, West&quot;, &quot;西湖&quot;], 3, 75]);</code></pre></div>
+<p><code>map</code> constructs an array containing the station names in display order. This catches a wrong order even when the total stays the same. Comparing arrays with <code>===</code> would ask whether two names refer to the very same array object. Here we compare <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/JSON/stringify" target="_blank" rel="noopener">JSON representations</a> of short, ordered arrays of strings and integers. This is a narrow test. Two objects with the same fields inserted in different orders can produce different strings.</p>
+<p>Now put 45 back. In <code>lessons/07/model.js</code>, change <code>b.minutes - a.minutes</code> to <code>a.minutes - b.minutes</code>. Predict the first failing call. The first search uses report order and the second returns no rows. Only the third compares stations with unequal minutes. Restore the original code and repeat the checks. Passing these checks still tells us nothing about whether the search field calls the function.</p>
+<span class="section-anchor" id="acceptance"></span>
+<div class="section-header"><span class="section-num">4</span><h2>Test a sequence that crosses a file boundary</h2></div>
+<p>Open the complete viewer again. Use the same tab throughout. In the table, the three numbers mean visible stations, observations and minutes.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Action</th>
+<th>Expected summary</th>
+<th>Additional evidence</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Restore example</td>
+<td>2, 3, 75</td>
+<td>Ridge, West appears first.</td>
+</tr>
+<tr>
+<td>Sort by most minutes</td>
+<td>2, 3, 75</td>
+<td>西湖 moves first.</td>
+</tr>
+<tr>
+<td>Search for <code>西湖</code></td>
+<td>1, 2, 45</td>
+<td>Its bar still spans 60% of the track.</td>
+</tr>
+<tr>
+<td>Switch language</td>
+<td>1, 2, 45</td>
+<td>Labels change. The query and order remain.</td>
+</tr>
+<tr>
+<td>Open <code>wrong-total.json</code></td>
+<td>1, 2, 45</td>
+<td>An error appears. The example is still active.</td>
+</tr>
+<tr>
+<td>Clear filters</td>
+<td>2, 3, 75</td>
+<td>Report order returns. Focus moves to search.</td>
+</tr>
+<tr>
+<td>Open <code>empty.json</code></td>
+<td>0, 0, 0</td>
+<td>The file is accepted. No stations are present.</td>
+</tr>
+<tr>
+<td>Restore example and search for <code>westx</code></td>
+<td>0, 0, 0</td>
+<td>The report has stations but none match.</td>
+</tr>
+</tbody>
+</table></div>
+<p>The last two summaries agree. Their messages should differ. Photographing the numbers alone would miss a defect. After a failed import, clearing the search checks that the <strong>underlying</strong> report survived. A stale table could have hidden a damaged report until the next action.</p>
+<span class="section-anchor" id="keyboard"></span>
+<div class="section-header"><span class="section-num">5</span><h2>Check the viewer without a mouse</h2></div>
+<p>Reload, put the pointer aside and use Tab and Shift+Tab to visit the controls. Record the focus order. Activate the language button, enter a search, change the sort, then clear the filter. Check that a visible focus indicator follows you. Verify that you can cancel file selection without changing the report. Native file pickers and select controls use different keys on different systems. Record the browser and platform.</p>
+<p>Try a narrow window and increased text size. Can you read a long station name and still associate each number with its heading? Check the summary with a screen reader if available. Record any untested condition explicitly. A test of keyboard access alone cannot establish that every change is announced correctly.</p>
+<span class="section-anchor" id="extend"></span>
+<div class="section-header"><span class="section-num">6</span><h2>Add a case of your own</h2></div>
+<p>Open <code>examples/alternate.json</code> in a text editor. Before loading it into the viewer, list the station names and add each numeric column by hand. Predict the order after sorting by minutes. Each successful import restores report order, so choose <strong>Most minutes first</strong> again after each one. In a copy of the file give South Hill 50 minutes and update the total. What should happen to the first row now? Finally, change just the report total and try another import.</p>
+<div class="box box-example"><div class="box-label">Example 7.1<span class="box-title">Check your predictions</span></div>
+<p>The original report lists South Hill, 东山 and North Pier, with four observations and 130 minutes in total. Sorting by minutes moves 东山 and North Pier ahead of South Hill, in that order. Each has 50 minutes. With all three at 50, the total is 150 minutes and all three keep their original order, so South Hill comes first. A total of 151 with those same rows must be rejected without replacing the 150-minute report.</p>
+</div>
+<p>Submit your log along with the code. A reviewer should be able to repeat the calculations, reproduce the deliberately introduced failure and verify the repair. For a change involving another contributor, try the <a href="../git/index.html">Git course</a>. For larger experiments, return to <a href="../practical-python/module_06_EN.html#oracle">testing in Practical Python</a>.</p>
+<span class="section-anchor" id="exercises"></span>
+<div class="section-header"><span class="section-num">7</span><h2>Exercises</h2></div>
+<div class="exercise" id="ex-7-1"><div class="ex-label"><span class="ex-num">Exercise 7.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">Which number distinguishes the formulas?</span></div>
+<p>Search for <code>west</code> in the example. Predict the summary and bar width under both denominator choices.</p>
+<details class="solution"><summary>Show solution</summary><div class="details-body">
+<p>One station, one observation and 30 minutes appear either way. The full report gives <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>30</mn><mi mathvariant="normal">/</mi><mn>75</mn><mo>=</mo><mn>0.4</mn></mrow><annotation encoding="application/x-tex">30/75=0.4</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">30/75</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0.4</span></span></span></span> of the track. Using the visible subtotal gives a full bar.</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-7-2"><div class="ex-label"><span class="ex-num">Exercise 7.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">A test that agrees with its own mistake</span></div>
+<p>Someone calculates the expected order by calling <code>visibleStations</code> again with the same inputs. What would happen after reversing the comparator? How could the test be improved?</p>
+<details class="solution"><summary>Show solution</summary><div class="details-body">
+<p>Both calls would return the same wrong order. Write the expected name array by comparing 30 and 45 by hand. Keep the order assertion separate from the checks on the two sums.</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-7-3"><div class="ex-label"><span class="ex-num">Exercise 7.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">A fault that appears on the next action</span></div>
+<p>On a failed import the viewer replaces the stored report with an empty one but leaves the old table on screen. Give a short test that distinguishes this fault from a correct rejection.</p>
+<details class="solution"><summary>Show solution</summary><div class="details-body">
+<p>Start with the example, search for <code>西湖</code> and import the bad total. Check the error, then clear filters. The correct viewer restores both rows and 75 minutes. The faulty one recomputes from the empty report and shows zero rows. A screenshot taken before clearing would miss the fault.</p>
+</div></details>
+</div>
+<span class="section-anchor" id="quiz"></span>
+<div class="section-header"><span class="section-num">8</span><h2>Check yourself</h2></div>
+<div class="quiz" data-n="3">
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">1</span><div>What can a check on totals alone miss?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">An incorrect sum of minutes</button></li><li><button type="button" class="quiz-opt" data-i="1">A missing positive observation count with no other change</button></li><li><button type="button" class="quiz-opt" data-i="2">Reversing the station order</button></li></ol><div class="quiz-expl" hidden>Addition gives the same total in either order.</div></div>
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">2</span><div>Which action produces an empty view of a report that contains stations?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">A valid report containing stations, followed by a query matching none</button></li><li><button type="button" class="quiz-opt" data-i="1">Loading a file containing only an opening brace</button></li><li><button type="button" class="quiz-opt" data-i="2">Loading an empty file with a JSON extension</button></li></ol><div class="quiz-expl" hidden>Only the first case produces an empty view over a nonempty report.</div></div>
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">3</span><div>What can passing the four model checks establish?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">The page works with every screen reader.</button></li><li><button type="button" class="quiz-opt" data-i="1">The selected inputs produce the expected names and totals without a detectable change to the source data.</button></li><li><button type="button" class="quiz-opt" data-i="2">Every possible file is handled correctly.</button></li></ol><div class="quiz-expl" hidden>Each call covers one example. The page and file controls require separate tests.</div></div>
+<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">Try again</button></div></div>
+</div><section class="done-box" data-lesson="7"><div class="done-q">Finished this module?</div><button type="button" class="done-btn" data-yes="Done" data-no="Mark as done" data-undo="Mark as not done">Mark as done</button><div class="done-progress" data-label="{d} of {n} modules done"></div></section><nav class="module-nav"><a class="mnav prev" href="module_06_EN.html"><span class="mnav-label">Previous</span><span class="mnav-title">Open a report without losing the last good one</span></a>
+  </nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">Tutorials</a></p></footer>
+  <script src="assets/widgets.js" defer></script><script src="assets/tutorial.js" defer></script>
+  </body></html>

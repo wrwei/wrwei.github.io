@@ -22,6 +22,8 @@ Keep the [Python quick reference](formulas_EN.html), [bilingual glossary](glossa
 
 ## What next? {#next}
 
+Take your Skylog report into [Web Programming Fundamentals](../web-programming/index.html). Start with a table, add filters and [open a JSON report in the browser](../web-programming/module_06_EN.html#trial). Check that a failed import leaves the last good report on screen.
+
 To work with numerical data, move from lists to [NumPy arrays](../math/numpy_primer_EN.html). After learning matrix multiplication, [trace four predictions](../math/numpy_batches_EN.html) and check whether two slices share storage.
 
 Who should enforce the rules for an observation? Explore [Object-Oriented Design](../ood/index.html). How do you agree on the behaviour of a program before writing it? Try [Software Engineering](../software-engineering/index.html). To follow the data after it reaches the filesystem, study [Operating Systems](../operating-systems/index.html). The [computer science study path](../computer-science/study-path/) connects these courses.

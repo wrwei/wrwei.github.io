@@ -11,6 +11,7 @@ The result is `[7, 2, 5]`. On seeing a new badge, append it to the result and ma
 
 - New to programming? Start with [Computer Science Fundamentals](../../cs/index.html). Try the [Python primer](../../math/python_primer_EN.html#setup) if you need help running a file. Write the loop in [Module 3](../../cs/module_03_EN.html) and save each working version with [Git](../../git/index.html).
 - Can you read those badges from a file? After Module 3, try [Practical Python](../../practical-python/index.html). Change the rule so a repeated identifier invalidates the file. [Preview one record](../../practical-python/module_03_EN.html#pull) and work out how to include it exactly once in the report.
+- Want to show the results in a browser? [Web Programming Fundamentals](../../web-programming/index.html) starts with a local HTML file. Build the page using the supplied data or the output from Practical Python. Then [race two file reads](../../web-programming/module_06_EN.html#revision) and decide which result should be displayed.
 - If you searched the result list on each step, count the comparisons when every badge differs. Review [efficiency](../../cs/module_05_EN.html) and [hash tables](../../cs/module_06_EN.html) to see why a set helps.
 - To practise justifying the claim about every step, start with [proof and induction](../../cs/module_04_EN.html).
 
@@ -87,7 +88,7 @@ In the [library catalogue](../../cs/module_14_EN.html#experiment), compare a ret
 
 ## Find a lesson {#lessons}
 
-The 18 entries below cover 139 lessons and three pages for the applied Isabelle project. For a quick experiment, [choose a topic in Computer Science Fundamentals](../../cs/index.html#labs). Predict what will happen, then change the input and compare.
+The 19 entries below cover 146 lessons and three pages for the applied Isabelle project. For a quick experiment, [choose a topic in Computer Science Fundamentals](../../cs/index.html#labs). Predict what will happen, then change the input and compare.
 
 <!-- course links -->
 
@@ -138,6 +139,19 @@ The 18 entries below cover 139 lessons and three pages for the applied Isabelle 
 5. [Turn the report into a Python command](../../practical-python/module_05_EN.html) · 55 min
 6. [Test the command from another process](../../practical-python/module_06_EN.html) · 60 min
 7. [Project · Keep the last good report](../../practical-python/module_07_EN.html) · 75 min
+
+</details>
+
+<details class="rw-path-check" markdown="1">
+<summary>Web Programming Fundamentals</summary>
+
+1. [Write an observation report in HTML](../../web-programming/module_01_EN.html) · 60 min
+2. [Make the report fit the screen](../../web-programming/module_02_EN.html) · 65 min
+3. [Calculate the totals with JavaScript](../../web-programming/module_03_EN.html) · 60 min
+4. [Build the table from station records](../../web-programming/module_04_EN.html) · 60 min
+5. [Filter and sort without losing a station](../../web-programming/module_05_EN.html) · 65 min
+6. [Open a report without losing the last good one](../../web-programming/module_06_EN.html) · 80 min
+7. [Test the observation viewer end to end](../../web-programming/module_07_EN.html) · 90 min
 
 </details>
 

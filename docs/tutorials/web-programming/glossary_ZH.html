@@ -1,0 +1,328 @@
+<!doctype html>
+  <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>术语表 · Web 编程基础</title>
+  <meta name="description" content="对照中英文名称，查找页面元素、计算步骤或测试方法的含义。每个词条都结合了 Skylog 中能观察到的例子。">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="web-programming" data-lessons="7" class="reference">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index_ZH.html">Web 编程基础</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">参考</button>
+  <div class="dropdown-menu"><a href="module_01_ZH.html"><span class="dd-n">1</span>用 HTML 编写观测报告<span class="dd-done" data-lesson="1"></span></a><a href="module_02_ZH.html"><span class="dd-n">2</span>让报告适应不同宽度的屏幕<span class="dd-done" data-lesson="2"></span></a><a href="module_03_ZH.html"><span class="dd-n">3</span>用 JavaScript 汇总观测记录<span class="dd-done" data-lesson="3"></span></a><a href="module_04_ZH.html"><span class="dd-n">4</span>根据观测站记录生成表格<span class="dd-done" data-lesson="4"></span></a><a href="module_05_ZH.html"><span class="dd-n">5</span>筛选和排序后，站点还能找回来吗？<span class="dd-done" data-lesson="5"></span></a><a href="module_06_ZH.html"><span class="dd-n">6</span>打开新报告，保留上一份可用的报告<span class="dd-done" data-lesson="6"></span></a><a href="module_07_ZH.html"><span class="dd-n">7</span>从头到尾测试观测报告查看器<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_ZH.html">Web 编程速查表</a><a href="glossary_ZH.html">术语表</a><a href="mistakes_ZH.html">Skylog 查看器排错指南</a></div></div><a class="lang-switch" href="glossary_EN.html" hreflang="en">English</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">本页内容</div><nav><a href="#structure"><span class="num">1</span><span class="side-t">页面结构</span></a><a href="#style"><span class="num">2</span><span class="side-t">样式与布局</span></a><a href="#values"><span class="num">3</span><span class="side-t">值与计算</span></a><a href="#page"><span class="num">4</span><span class="side-t">运行中的页面</span></a><a href="#files"><span class="num">5</span><span class="side-t">导入与测试</span></a></nav>
+  <div class="sidebar-label">参考</div><div class="side-links"><a href="formulas_ZH.html">Web 编程速查表</a><a href="glossary_ZH.html">术语表</a><a href="mistakes_ZH.html">Skylog 查看器排错指南</a><a href="web-programming-code.zip">示例与查看器（ZIP）</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">Web 编程基础 · 参考</div>
+  <h1 class="module-title">术语表</h1>
+  <p class="module-lead">对照中英文名称，查找页面元素、计算步骤或测试方法的含义。每个词条都结合了 Skylog 中能观察到的例子。</p></div>
+  <div class="content"><span class="section-anchor" id="structure"></span>
+<div class="section-header"><span class="section-num">1</span><h2>页面结构</h2></div>
+<p>从<a href="module_01_ZH.html#table">单元格找到表头</a>，再给<a href="module_01_ZH.html#labels">搜索框关联标签</a>。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>English</th>
+<th>中文</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>HTML</td>
+<td>超文本标记语言</td>
+<td>描述文档结构的语言。即使文字外观相同，标题和表格也有不同的用途。</td>
+</tr>
+<tr>
+<td>Element</td>
+<td>元素</td>
+<td>文档的组成部分。<code>h1</code> 元素包含主标题文字。</td>
+</tr>
+<tr>
+<td>Tag</td>
+<td>标签</td>
+<td>源文件中的标记。<code>&lt;p&gt;</code> 表示段落开始，<code>&lt;/p&gt;</code> 表示段落结束。</td>
+</tr>
+<tr>
+<td>Attribute</td>
+<td>属性</td>
+<td>写在开始标签中的信息。<code>lang=&quot;en&quot;</code> 的属性值说明该元素使用英语。</td>
+</tr>
+<tr>
+<td>UTF-8</td>
+<td>UTF-8 编码</td>
+<td>用字节表示文本的编码方式。用 UTF-8 编码时，“西湖”占六个字节。</td>
+</tr>
+<tr>
+<td>ID</td>
+<td>元素标识符</td>
+<td>文档中唯一的元素名称。报告的表体使用 <code>id=&quot;rows&quot;</code>。</td>
+</tr>
+<tr>
+<td>Label</td>
+<td>控件标签</td>
+<td>说明控件用途的文字。显式关联时，<code>for</code> 的值与控件的 ID 完全相同。</td>
+</tr>
+<tr>
+<td>Header cell</td>
+<td>表头单元格</td>
+<td>本例中用 <code>th</code> 标明一行或一列的含义。西湖是行表头，Minutes 是列表头。</td>
+</tr>
+</tbody>
+</table></div>
+<span class="section-anchor" id="style"></span>
+<div class="section-header"><span class="section-num">2</span><h2>样式与布局</h2></div>
+<p>先判断<a href="module_02_ZH.html#cascade">哪条颜色声明生效</a>，再判断<a href="module_02_ZH.html#box">哪种宽度包含边框</a>。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>English</th>
+<th>中文</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>CSS</td>
+<td>层叠样式表</td>
+<td>描述颜色、间距和布局等呈现方式的语言。</td>
+</tr>
+<tr>
+<td>Selector</td>
+<td>选择器</td>
+<td>用来匹配元素的模式。<code>.filters</code> 匹配类名，<code>#summary</code> 匹配 ID。</td>
+</tr>
+<tr>
+<td>Declaration</td>
+<td>声明</td>
+<td>属性及其所取的值，例如 <code>width: 100%</code>。</td>
+</tr>
+<tr>
+<td>Cascade</td>
+<td>层叠</td>
+<td>针对某个元素的某个属性，在多条候选声明中决定哪一条生效的规则。</td>
+</tr>
+<tr>
+<td>Specificity</td>
+<td>选择器优先级</td>
+<td>层叠比较中使用的权重。本例中其他条件相同时，ID 选择器优先于类型选择器。</td>
+</tr>
+<tr>
+<td>Inheritance</td>
+<td>继承</td>
+<td>子元素从父元素获得某个属性计算值的机制。文字颜色通常会这样传递。</td>
+</tr>
+<tr>
+<td>Box model</td>
+<td>盒模型</td>
+<td>由内容区、内边距、边框和外边距构成的模型。<code>border-box</code> 把内边距和边框计入指定宽度。</td>
+</tr>
+<tr>
+<td>Viewport</td>
+<td>视口</td>
+<td>显示网页的区域。缩放时，视口所包含的 CSS 像素数可能改变。</td>
+</tr>
+<tr>
+<td>Media query</td>
+<td>媒体查询</td>
+<td>应用样式的条件。视口宽度达到指定值后，<code>@media</code> 中的规则把控件从一列改排成两列。</td>
+</tr>
+<tr>
+<td>Keyboard focus</td>
+<td>键盘焦点</td>
+<td>指示哪个元素会接收键盘输入。清除筛选后，查看器会把焦点移回搜索框。</td>
+</tr>
+</tbody>
+</table></div>
+<span class="section-anchor" id="values"></span>
+<div class="section-header"><span class="section-num">3</span><h2>值与计算</h2></div>
+<p>跟踪<a href="module_03_ZH.html#loop">累计值的变化</a>和<a href="module_05_ZH.html#sort">一次排序</a>。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>English</th>
+<th>中文</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Object</td>
+<td>对象</td>
+<td>带有具名属性的值。一条站点记录把站名、观测次数和分钟数放在一起。</td>
+</tr>
+<tr>
+<td>Property</td>
+<td>对象属性</td>
+<td>对象中有名称的成员。<code>row.minutes</code> 读取一行中保存的分钟数。</td>
+</tr>
+<tr>
+<td>Array</td>
+<td>数组</td>
+<td>按顺序排列、下标从零开始的集合。<code>report.stations[1]</code> 取出第二个站点。</td>
+</tr>
+<tr>
+<td>String</td>
+<td>字符串</td>
+<td>一段文本。<code>&quot;45&quot;</code> 含两个字符。本例中用 <code>+</code> 把数值与它相加会拼接文本。</td>
+</tr>
+<tr>
+<td>Function</td>
+<td>函数</td>
+<td>可以用不同输入反复调用的一组步骤。<code>totals(rows)</code> 返回一个包含两项合计的对象。</td>
+</tr>
+<tr>
+<td>Parameter</td>
+<td>形参</td>
+<td>函数定义中的局部名称。在 <code>function totals(stations)</code> 中，<code>stations</code> 接收调用时传入的数组。</td>
+</tr>
+<tr>
+<td>Loop invariant</td>
+<td>循环不变式</td>
+<td>每轮循环执行到同一位置时都成立的命题。每次准备处理下一行时，累计值恰好涵盖此前已经处理的行。</td>
+</tr>
+<tr>
+<td>Reference</td>
+<td>引用</td>
+<td>两个数组可以引用同一个行对象。重排一个数组不会重排另一个，修改共享的行却会影响两者。</td>
+</tr>
+<tr>
+<td>Predicate</td>
+<td>判断函数</td>
+<td>用来判断一项数据是否满足条件的函数。<code>filter</code> 使用它保留站名匹配的记录。</td>
+</tr>
+<tr>
+<td>Comparator</td>
+<td>比较函数</td>
+<td>用返回值说明两项数据先后顺序的函数。返回负数表示第一项应排在第二项前面。</td>
+</tr>
+<tr>
+<td>Stable sort</td>
+<td>稳定排序</td>
+<td>比较结果相等时保留原有相对顺序的排序方式，例如保留两个总时长相同的站点的先后顺序。</td>
+</tr>
+</tbody>
+</table></div>
+<span class="section-anchor" id="page"></span>
+<div class="section-header"><span class="section-num">4</span><h2>运行中的页面</h2></div>
+<p>跟踪<a href="module_04_ZH.html#render">一次渲染调用</a>和<a href="module_05_ZH.html#events">用户的一次输入</a>。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>English</th>
+<th>中文</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>DOM</td>
+<td>文档对象模型</td>
+<td>浏览器维护的节点树。脚本可以更新这棵树，原始 HTML 文件仍保持不变。</td>
+</tr>
+<tr>
+<td>Node</td>
+<td>节点</td>
+<td>树中的一项，例如表格的单元格元素或其中的文字。</td>
+</tr>
+<tr>
+<td>Deferred script</td>
+<td>延迟执行的脚本</td>
+<td>带有 <code>defer</code> 的普通外部脚本在文档解析完成后执行。查看器的脚本按文档中的顺序执行。</td>
+</tr>
+<tr>
+<td>Render</td>
+<td>渲染</td>
+<td>在本项目中，根据当前数据和控件的取值更新表格、合计和空结果提示。</td>
+</tr>
+<tr>
+<td>Event</td>
+<td>事件</td>
+<td>浏览器发出的通知，例如用户编辑搜索词时触发的 <code>input</code>。</td>
+</tr>
+<tr>
+<td>Event listener</td>
+<td>事件监听器</td>
+<td>为处理某个事件而注册的函数。查看器调用 <code>addEventListener</code> 注册一次即可。</td>
+</tr>
+<tr>
+<td>Callback</td>
+<td>回调函数</td>
+<td>传给另一个函数供其调用的函数。筛选时，每访问一个站点就调用一次回调函数。事件监听器则等到事件发生时才执行。</td>
+</tr>
+<tr>
+<td>Status message</td>
+<td>状态提示</td>
+<td>用来报告变化的文字。查看器使用 <code>role=&quot;status&quot;</code>，让辅助技术可以在不移动键盘焦点的情况下播报结果。</td>
+</tr>
+</tbody>
+</table></div>
+<span class="section-anchor" id="files"></span>
+<div class="section-header"><span class="section-num">5</span><h2>导入与测试</h2></div>
+<p>区分<a href="module_06_ZH.html#parse">解析与验证</a>，再<a href="module_07_ZH.html#oracle">设计一项测试</a>。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>English</th>
+<th>中文</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>JSON</td>
+<td>JSON 数据格式</td>
+<td>用于交换数据的文本格式。<code>null</code> 和数组都可以是合法的 JSON，但都不符合 Skylog 报告的结构。</td>
+</tr>
+<tr>
+<td>Parsing</td>
+<td>解析</td>
+<td>按语法规则读取文本。<code>JSON.parse</code> 生成 JavaScript 值，若 JSON 文本不合法则抛出语法错误。</td>
+</tr>
+<tr>
+<td>Validation</td>
+<td>验证</td>
+<td>对照应用规则检查数据。<code>reportError</code> 先检查各行记录，再重新计算合计。</td>
+</tr>
+<tr>
+<td>Safe integer</td>
+<td>安全整数</td>
+<td>JavaScript 的 Number 类型中，从 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>−</mo><mo stretchy="false">(</mo><msup><mn>2</mn><mn>53</mn></msup><mo>−</mo><mn>1</mn><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">-(2^{53}-1)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1.0641em;vertical-align:-0.25em;"></span><span class="mord">−</span><span class="mopen">(</span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">53</span></span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">1</span><span class="mclose">)</span></span></span></span> 到 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mn>2</mn><mn>53</mn></msup><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">2^{53}-1</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8974em;vertical-align:-0.0833em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">53</span></span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">1</span></span></span></span> 的整数，包含两个端点。每站的观测次数还必须为正。</td>
+</tr>
+<tr>
+<td>Set</td>
+<td>集合</td>
+<td>由互不重复的值组成的集合。查看器用 <code>Set</code> 记录站名，发现完全相同的字符串再次出现时就能报告重复。</td>
+</tr>
+<tr>
+<td>Promise</td>
+<td>Promise 对象</td>
+<td>代表异步操作结果的对象，可能处于等待、已兑现或已拒绝状态。<code>file.arrayBuffer()</code> 返回这样的对象。</td>
+</tr>
+<tr>
+<td>Await</td>
+<td>等待异步结果</td>
+<td>读取文件时，<code>await</code> 会暂停这一次调用，直到 Promise 兑现或被拒绝。在此期间，访客仍然可以选择另一个文件。</td>
+</tr>
+<tr>
+<td>Revision number</td>
+<td>版本号</td>
+<td>每次选文件或恢复示例时，查看器都让这个计数器加一。编号过期的读取不能再更新页面。</td>
+</tr>
+<tr>
+<td>Test oracle</td>
+<td>测试判据</td>
+<td>独立判断预期结果的依据。例如先手算总分钟数，再与查看器的结果比较。</td>
+</tr>
+<tr>
+<td>Acceptance test</td>
+<td>验收测试</td>
+<td>根据用户需求设计的一系列可重复操作和预期结果，用于检查实际运行中的查看器。</td>
+</tr>
+</tbody>
+</table></div>
+</div><nav class="module-nav"><a class="mnav prev" href="index_ZH.html"><span class="mnav-label">全部模块</span><span class="mnav-title">Web 编程基础</span></a>
+  </nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">教程</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

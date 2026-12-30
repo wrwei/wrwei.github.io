@@ -1,0 +1,194 @@
+<!doctype html>
+  <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Write an observation report in HTML · Web Programming Fundamentals</title>
+  <meta name="description" content="An astronomy club recorded three observations at two stations. Build a page on which a reader can tell what 45 means, even when hearing one table cell at a time.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"><link rel="stylesheet" href="assets/experiments.css"></head>
+  <body data-series="web-programming" data-lessons="7" data-lesson="1">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index.html">Web Programming Fundamentals</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">Module 1 of 7</button>
+  <div class="dropdown-menu"><a href="module_01_EN.html" class="active"><span class="dd-n">1</span>Write an observation report in HTML<span class="dd-done" data-lesson="1"></span></a><a href="module_02_EN.html"><span class="dd-n">2</span>Make the report fit the screen<span class="dd-done" data-lesson="2"></span></a><a href="module_03_EN.html"><span class="dd-n">3</span>Calculate the totals with JavaScript<span class="dd-done" data-lesson="3"></span></a><a href="module_04_EN.html"><span class="dd-n">4</span>Build the table from station records<span class="dd-done" data-lesson="4"></span></a><a href="module_05_EN.html"><span class="dd-n">5</span>Filter and sort without losing a station<span class="dd-done" data-lesson="5"></span></a><a href="module_06_EN.html"><span class="dd-n">6</span>Open a report without losing the last good one<span class="dd-done" data-lesson="6"></span></a><a href="module_07_EN.html"><span class="dd-n">7</span>Test the observation viewer end to end<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_EN.html">Web programming quick reference</a><a href="glossary_EN.html">Glossary</a><a href="mistakes_EN.html">Troubleshooting the Skylog viewer</a></div></div><a class="lang-switch" href="module_01_ZH.html" hreflang="zh-CN">中文</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">On this page</div><nav><a href="#file"><span class="num">1</span><span class="side-t">Start with an empty file</span></a><a href="#page"><span class="num">2</span><span class="side-t">Assemble the report</span></a><a href="#document"><span class="num">3</span><span class="side-t">Which information belongs where?</span></a><a href="#table"><span class="num">4</span><span class="side-t">Read the table in two directions</span></a><a href="#labels"><span class="num">5</span><span class="side-t">Give each control a name</span></a><a href="#exercises"><span class="num">6</span><span class="side-t">Exercises</span></a><a href="#quiz"><span class="num">7</span><span class="side-t">Check yourself</span></a></nav>
+  <div class="sidebar-label">Reference</div><div class="side-links"><a href="formulas_EN.html">Web programming quick reference</a><a href="glossary_EN.html">Glossary</a><a href="mistakes_EN.html">Troubleshooting the Skylog viewer</a><a href="web-programming-code.zip">Examples and viewer (ZIP)</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">Web Programming Fundamentals · Write and style a page</div>
+  <h1 class="module-title"><span class="title-n">Module 1</span>Write an observation report in HTML</h1>
+  <p class="module-lead">An astronomy club recorded three observations at two stations. Build a page on which a reader can tell what 45 means, even when hearing one table cell at a time.</p><div class="hero-chips"><span class="chip chip-time">60 min</span><span class="chip chip-needs">You need A plain text editor and a web browser</span></div></div><section class="goals"><h2 class="goals-h">In this module you will</h2><ul><li>Save a local UTF-8 document with a page title, language and visible heading</li><li>Use row and column headers to give each observation total a meaning</li><li>Connect labels to controls and test what the browser does on its own</li></ul></section>
+  <div class="content"><span class="section-anchor" id="file"></span>
+<div class="section-header"><span class="section-num">1</span><h2>Start with an empty file</h2></div>
+<p>Make a new folder called <code>skylog-page</code>. In a plain text editor, create <code>index.html</code> inside it. If you need help making a page in VS Code, see <a href="../git/lesson_03_EN.html#page">Git Lesson 3</a>. You can work locally without signing in, starting a server or installing Git.</p>
+<p>Type <code>&lt;!doctype html&gt;</code> on the first line and <code>&lt;h1&gt;Observation report&lt;/h1&gt;</code> on the second. Save as UTF-8. Open the file with a browser, for example by dragging it into an empty tab. You should see one large heading. Change the word “report” to “log”, save, and reload the tab. If nothing changes, check the path in the address bar against the file you edited. If you see the angle brackets, check for an extra extension such as <code>index.html.txt</code> and use a plain text editor.</p>
+<p>HTML describes the parts of a document. The start tag <code>&lt;h1&gt;</code> opens the main heading. The end tag <code>&lt;/h1&gt;</code> closes it. The text between them belongs to the heading. The browser parses this text file into a tree of elements. It can infer several missing elements in this first trial. Let us make the structure explicit.</p>
+<span class="section-anchor" id="page"></span>
+<div class="section-header"><span class="section-num">2</span><h2>Assemble the report</h2></div>
+<p>Replace the entire trial with the file below. The data come from the Skylog example <code>expected.json</code> in Practical Python. You can type the two rows directly, even if you have never used Python or JSON. The station called Ridge, West has <strong>one</strong> observation. Its comma is part of the name.</p>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">HTML</span><button type="button" class="copy-btn" data-copy="&lt;!doctype html&gt;
+&lt;html lang=&quot;en&quot;&gt;
+&lt;head&gt;
+  &lt;meta charset=&quot;utf-8&quot;&gt;
+  &lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1&quot;&gt;
+  &lt;title&gt;Skylog · Observation report&lt;/title&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;main&gt;
+    &lt;h1&gt;Observation report&lt;/h1&gt;
+    &lt;p id=&quot;summary&quot;&gt;3 observations · 75 minutes&lt;/p&gt;
+
+    &lt;p id=&quot;note&quot;&gt;Preview only. The controls do not change the table yet.&lt;/p&gt;
+    &lt;div class=&quot;filters&quot;&gt;
+      &lt;div&gt;
+        &lt;label for=&quot;search&quot;&gt;Find a station&lt;/label&gt;
+        &lt;input type=&quot;search&quot; id=&quot;search&quot; aria-describedby=&quot;note&quot;&gt;
+      &lt;/div&gt;
+      &lt;div&gt;
+        &lt;label for=&quot;sort&quot;&gt;Order&lt;/label&gt;
+        &lt;select id=&quot;sort&quot; aria-describedby=&quot;note&quot;&gt;
+          &lt;option value=&quot;original&quot;&gt;Report order&lt;/option&gt;
+          &lt;option value=&quot;name&quot;&gt;Name&lt;/option&gt;
+          &lt;option value=&quot;minutes&quot;&gt;Most minutes first&lt;/option&gt;
+        &lt;/select&gt;
+      &lt;/div&gt;
+    &lt;/div&gt;
+
+    &lt;table&gt;
+      &lt;caption&gt;Observations and minutes by station&lt;/caption&gt;
+      &lt;thead&gt;
+        &lt;tr&gt;
+          &lt;th scope=&quot;col&quot;&gt;Station&lt;/th&gt;
+          &lt;th scope=&quot;col&quot;&gt;Observations&lt;/th&gt;
+          &lt;th scope=&quot;col&quot;&gt;Minutes&lt;/th&gt;
+        &lt;/tr&gt;
+      &lt;/thead&gt;
+      &lt;tbody id=&quot;rows&quot;&gt;
+        &lt;tr&gt;&lt;th scope=&quot;row&quot;&gt;Ridge, West&lt;/th&gt;&lt;td&gt;1&lt;/td&gt;&lt;td&gt;30&lt;/td&gt;&lt;/tr&gt;
+        &lt;tr&gt;&lt;th scope=&quot;row&quot; lang=&quot;zh-Hans&quot;&gt;西湖&lt;/th&gt;&lt;td&gt;2&lt;/td&gt;&lt;td&gt;45&lt;/td&gt;&lt;/tr&gt;
+      &lt;/tbody&gt;
+    &lt;/table&gt;
+  &lt;/main&gt;
+&lt;/body&gt;
+&lt;/html&gt;">Copy</button></div><pre class="pycode-body"><code class="language-html">&lt;!doctype html&gt;
+&lt;html lang=&quot;en&quot;&gt;
+&lt;head&gt;
+  &lt;meta charset=&quot;utf-8&quot;&gt;
+  &lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1&quot;&gt;
+  &lt;title&gt;Skylog · Observation report&lt;/title&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;main&gt;
+    &lt;h1&gt;Observation report&lt;/h1&gt;
+    &lt;p id=&quot;summary&quot;&gt;3 observations · 75 minutes&lt;/p&gt;
+
+    &lt;p id=&quot;note&quot;&gt;Preview only. The controls do not change the table yet.&lt;/p&gt;
+    &lt;div class=&quot;filters&quot;&gt;
+      &lt;div&gt;
+        &lt;label for=&quot;search&quot;&gt;Find a station&lt;/label&gt;
+        &lt;input type=&quot;search&quot; id=&quot;search&quot; aria-describedby=&quot;note&quot;&gt;
+      &lt;/div&gt;
+      &lt;div&gt;
+        &lt;label for=&quot;sort&quot;&gt;Order&lt;/label&gt;
+        &lt;select id=&quot;sort&quot; aria-describedby=&quot;note&quot;&gt;
+          &lt;option value=&quot;original&quot;&gt;Report order&lt;/option&gt;
+          &lt;option value=&quot;name&quot;&gt;Name&lt;/option&gt;
+          &lt;option value=&quot;minutes&quot;&gt;Most minutes first&lt;/option&gt;
+        &lt;/select&gt;
+      &lt;/div&gt;
+    &lt;/div&gt;
+
+    &lt;table&gt;
+      &lt;caption&gt;Observations and minutes by station&lt;/caption&gt;
+      &lt;thead&gt;
+        &lt;tr&gt;
+          &lt;th scope=&quot;col&quot;&gt;Station&lt;/th&gt;
+          &lt;th scope=&quot;col&quot;&gt;Observations&lt;/th&gt;
+          &lt;th scope=&quot;col&quot;&gt;Minutes&lt;/th&gt;
+        &lt;/tr&gt;
+      &lt;/thead&gt;
+      &lt;tbody id=&quot;rows&quot;&gt;
+        &lt;tr&gt;&lt;th scope=&quot;row&quot;&gt;Ridge, West&lt;/th&gt;&lt;td&gt;1&lt;/td&gt;&lt;td&gt;30&lt;/td&gt;&lt;/tr&gt;
+        &lt;tr&gt;&lt;th scope=&quot;row&quot; lang=&quot;zh-Hans&quot;&gt;西湖&lt;/th&gt;&lt;td&gt;2&lt;/td&gt;&lt;td&gt;45&lt;/td&gt;&lt;/tr&gt;
+      &lt;/tbody&gt;
+    &lt;/table&gt;
+  &lt;/main&gt;
+&lt;/body&gt;
+&lt;/html&gt;</code></pre></div>
+<p>Save and reload. Find the title in the browser tab and the heading inside the page. You should see two data rows and a summary above them. Check the two additions separately. There are <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>+</mo><mn>2</mn><mo>=</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">1+2=3</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">2</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">3</span></span></span></span> observations and <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>30</mn><mo>+</mo><mn>45</mn><mo>=</mo><mn>75</mn></mrow><annotation encoding="application/x-tex">30+45=75</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">30</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">45</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">75</span></span></span></span> minutes. Counting the stations instead would give two. These totals are text you supplied. Editing a cell will not recalculate them.</p>
+<p>A clean copy is in <code>lessons/01/</code> in the <a href="web-programming-code.zip">course download</a>. Keep your own working folder. The separate <code>project/</code> folder contains the finished bilingual viewer.</p>
+<span class="section-anchor" id="document"></span>
+<div class="section-header"><span class="section-num">3</span><h2>Which information belongs where?</h2></div>
+<p>The doctype requests standards mode. The outer <code>html</code> element contains two main parts. The <code>head</code> contains information about the page. The <code>body</code> contains the visible report. Inside it, <code>main</code> marks the main content. A <code>p</code> is a paragraph. A <code>div</code> groups elements without adding a special meaning. Indent children to show what each group contains.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>In this file</th>
+<th>What it does</th>
+<th>A quick test</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>&lt;meta charset=&quot;utf-8&quot;&gt;</code></td>
+<td>Declares the character encoding</td>
+<td>Check that 西湖 displays correctly</td>
+</tr>
+<tr>
+<td><code>&lt;title&gt;</code></td>
+<td>Names the document</td>
+<td>Change only the tab title</td>
+</tr>
+<tr>
+<td><code>&lt;h1&gt;</code></td>
+<td>Identifies the main heading in the page</td>
+<td>Change only the visible heading</td>
+</tr>
+</tbody>
+</table></div>
+<p>Put the <a href="https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/meta" target="_blank" rel="noopener">encoding declaration</a> near the start, entirely within the first 1,024 bytes. The declaration tells the browser how to interpret bytes. It cannot convert a file saved with the wrong encoding. The second <code>meta</code> element sets up the mobile viewport for the next lesson.</p>
+<p>An <strong>attribute</strong> supplies extra information in a start tag. The <a href="https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Global_attributes/lang" target="_blank" rel="noopener">language attribute</a> <code>lang=&quot;en&quot;</code> identifies the main language, which helps speech software choose a pronunciation. The station header overrides it with <code>lang=&quot;zh-Hans&quot;</code> for Simplified Chinese. When translating the page into Chinese, change the outer language too and mark any remaining English passages. Changing a language code alone does not translate text.</p>
+<span class="section-anchor" id="table"></span>
+<div class="section-header"><span class="section-num">4</span><h2>Read the table in two directions</h2></div>
+<p>Begin with <code>table</code>. Its <code>caption</code> names the data. The <code>thead</code> groups the heading rows and <code>tbody</code> groups the data rows. A <code>tr</code> is one row. Each <code>th</code> names a group of cells, while <code>td</code> holds ordinary data. In this simple table, <a href="https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/th" target="_blank" rel="noopener">header scope</a> tells us which direction to read.</p>
+<p>Find 45. Follow its column up to Minutes, marked <code>scope=&quot;col&quot;</code>. Follow its row left to 西湖, marked <code>scope=&quot;row&quot;</code>. Together they say 西湖 contributed 45 minutes. Bold text alone would give no such header relationship. Try reading 1 the same way.</p>
+<div class="widget-wrap"><div class="widget-label">Try it</div><div class="widget" data-widget="cell-headers"></div><div class="widget-caption">
+<p>Select the second data row and Minutes. Now reverse the station order while keeping that row selected. Predict which header changes and which one stays fixed.</p>
+</div></div>
+<p>The second data row now describes Ridge, West, so the value becomes 30. The column still means Minutes. The diagram changes the order locally. The file on your computer has not changed.</p>
+<span class="section-anchor" id="labels"></span>
+<div class="section-header"><span class="section-num">5</span><h2>Give each control a name</h2></div>
+<p>The <code>input</code> accepts a search term. The <code>select</code> offers three choices, each an <code>option</code>. In the last choice the visible text says “Most minutes first” and the machine-readable <code>value</code> is <code>minutes</code>. Neither control needs a script to accept a change. Applying the change to the report takes more work.</p>
+<p>An <code>id</code> must be unique in this document. The <a href="https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/label" target="_blank" rel="noopener">explicit label</a> with <code>for=&quot;search&quot;</code> points to <code>id=&quot;search&quot;</code>. Click the words “Find a station” and type “West”. The text should appear in the search box. The ordering control uses the same pattern with <code>sort</code>. Both use <code>aria-describedby=&quot;note&quot;</code> to associate the preview explanation with the control in addition to its label.</p>
+<p>The CSS selectors <code>#search</code> and <code>#sort</code> identify the controls. In Module 4, <code>#summary</code> and <code>#rows</code> will let us change the summary and replace the data rows. The hash belongs to the selector used to find an element by ID. It is absent from the ID value in this file.</p>
+<p>Change the order choice. The selected option changes and the row order stays fixed. This is the expected result for this page. <a href="module_02_EN.html">Module 2</a> improves the layout. Modules 3–5 add the calculations, page updates and controls that change the displayed results.</p>
+<span class="section-anchor" id="exercises"></span>
+<div class="section-header"><span class="section-num">6</span><h2>Exercises</h2></div>
+<div class="exercise" id="ex-1-1"><div class="ex-label"><span class="ex-num">Exercise 1.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">Find the right place to edit</span></div>
+<p>A teammate wants the tab to say “Skylog · Friday” and the page heading to stay unchanged. Which text should change? How can you check the result?</p>
+<details class="solution"><summary>Show solution</summary><div class="details-body">
+<p>Change only the text inside <code>title</code>. Save and reload. Check the tab and then the <code>h1</code> in the page. The browser uses the two elements for different purposes.</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-1-2"><div class="ex-label"><span class="ex-num">Exercise 1.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">Diagnose a label that misses</span></div>
+<p>A control has <code>id=&quot;search&quot;</code> but its separate label says <code>for=&quot;#search&quot;</code>. Typing directly in the box works. Why can clicking the label fail? Repair it and describe a test.</p>
+<details class="solution"><summary>Show solution</summary><div class="details-body">
+<p>The browser compares the value directly with an ID. The extra hash makes the names different. Restore <code>for=&quot;search&quot;</code> and make sure there is only one element with that ID. Click the label and start typing without clicking inside the box. The text should appear there.</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-1-3"><div class="ex-label"><span class="ex-num">Exercise 1.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">Add a third station</span></div>
+<p>Hill has two observations totalling 12 minutes. What must change in the table and summary? How many data cells does the new row need?</p>
+<details class="solution"><summary>Show solution</summary><div class="details-body">
+<p>Append one <code>tr</code> inside <code>tbody</code>. Use a <code>th</code> with <code>scope=&quot;row&quot;</code> for Hill followed by two <code>td</code> elements containing 2 and 12. There are three cells in the row, two of them data cells. Keep the existing column headings. Update the summary to <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3</mn><mo>+</mo><mn>2</mn><mo>=</mo><mn>5</mn></mrow><annotation encoding="application/x-tex">3+2=5</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">3</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">2</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">5</span></span></span></span> observations and <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>75</mn><mo>+</mo><mn>12</mn><mo>=</mo><mn>87</mn></mrow><annotation encoding="application/x-tex">75+12=87</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">75</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">12</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">87</span></span></span></span> minutes. Restore the two original rows and the summary of three observations and 75 minutes before continuing.</p>
+</div></details>
+</div>
+<span class="section-anchor" id="quiz"></span>
+<div class="section-header"><span class="section-num">7</span><h2>Check yourself</h2></div>
+<div class="quiz" data-n="3">
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">1</span><div>Which change helps speech software pronounce a passage in a different language?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">A larger heading</button></li><li><button type="button" class="quiz-opt" data-i="1">A matching <code>lang</code> on the passage</button></li><li><button type="button" class="quiz-opt" data-i="2">A second title</button></li></ol><div class="quiz-expl" hidden>The local language overrides the language inherited from the surrounding document.</div></div>
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">2</span><div>Which pair explains the cell containing 2?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">Ridge, West and Minutes</button></li><li><button type="button" class="quiz-opt" data-i="1">西湖 and Minutes</button></li><li><button type="button" class="quiz-opt" data-i="2">西湖 and Observations</button></li></ol><div class="quiz-expl" hidden>Follow the row to its station and the column to the measured quantity.</div></div>
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">3</span><div>Why do both stations remain visible after typing West?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">No filtering behaviour has been added yet</button></li><li><button type="button" class="quiz-opt" data-i="1">The comma in the station name splits the cell</button></li><li><button type="button" class="quiz-opt" data-i="2">A search input ignores letters</button></li></ol><div class="quiz-expl" hidden>The control accepts text. Code still needs to compare it with the names and update the rows.</div></div>
+<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">Try again</button></div></div>
+</div><section class="done-box" data-lesson="1"><div class="done-q">Finished this module?</div><button type="button" class="done-btn" data-yes="Done" data-no="Mark as done" data-undo="Mark as not done">Mark as done</button><div class="done-progress" data-label="{d} of {n} modules done"></div></section><nav class="module-nav"><a class="mnav prev" href="index.html"><span class="mnav-label">All modules</span><span class="mnav-title">Web Programming Fundamentals</span></a>
+  <a class="mnav next" href="module_02_EN.html"><span class="mnav-label">Next</span><span class="mnav-title">Make the report fit the screen</span></a></nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">Tutorials</a></p></footer>
+  <script src="assets/widgets.js" defer></script><script src="assets/tutorial.js" defer></script>
+  </body></html>

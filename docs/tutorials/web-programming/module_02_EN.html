@@ -1,0 +1,295 @@
+<!doctype html>
+  <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Make the report fit the screen · Web Programming Fundamentals</title>
+  <meta name="description" content="A field as wide as its column can still stick out by 28 pixels. Work out why, fix it and test the report with a keyboard and browser zoom.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"><link rel="stylesheet" href="assets/experiments.css"></head>
+  <body data-series="web-programming" data-lessons="7" data-lesson="2">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index.html">Web Programming Fundamentals</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">Module 2 of 7</button>
+  <div class="dropdown-menu"><a href="module_01_EN.html"><span class="dd-n">1</span>Write an observation report in HTML<span class="dd-done" data-lesson="1"></span></a><a href="module_02_EN.html" class="active"><span class="dd-n">2</span>Make the report fit the screen<span class="dd-done" data-lesson="2"></span></a><a href="module_03_EN.html"><span class="dd-n">3</span>Calculate the totals with JavaScript<span class="dd-done" data-lesson="3"></span></a><a href="module_04_EN.html"><span class="dd-n">4</span>Build the table from station records<span class="dd-done" data-lesson="4"></span></a><a href="module_05_EN.html"><span class="dd-n">5</span>Filter and sort without losing a station<span class="dd-done" data-lesson="5"></span></a><a href="module_06_EN.html"><span class="dd-n">6</span>Open a report without losing the last good one<span class="dd-done" data-lesson="6"></span></a><a href="module_07_EN.html"><span class="dd-n">7</span>Test the observation viewer end to end<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_EN.html">Web programming quick reference</a><a href="glossary_EN.html">Glossary</a><a href="mistakes_EN.html">Troubleshooting the Skylog viewer</a></div></div><a class="lang-switch" href="module_02_ZH.html" hreflang="zh-CN">中文</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">On this page</div><nav><a href="#link"><span class="num">1</span><span class="side-t">Connect a second file</span></a><a href="#sheet"><span class="num">2</span><span class="side-t">Style the same document</span></a><a href="#cascade"><span class="num">3</span><span class="side-t">Why is the summary green?</span></a><a href="#box"><span class="num">4</span><span class="side-t">Find the extra 28 pixels</span></a><a href="#responsive"><span class="num">5</span><span class="side-t">Let the viewport choose the arrangement</span></a><a href="#test"><span class="num">6</span><span class="side-t">Check the page without a mouse</span></a><a href="#exercises"><span class="num">7</span><span class="side-t">Exercises</span></a><a href="#quiz"><span class="num">8</span><span class="side-t">Check yourself</span></a></nav>
+  <div class="sidebar-label">Reference</div><div class="side-links"><a href="formulas_EN.html">Web programming quick reference</a><a href="glossary_EN.html">Glossary</a><a href="mistakes_EN.html">Troubleshooting the Skylog viewer</a><a href="web-programming-code.zip">Examples and viewer (ZIP)</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">Web Programming Fundamentals · Write and style a page</div>
+  <h1 class="module-title"><span class="title-n">Module 2</span>Make the report fit the screen</h1>
+  <p class="module-lead">A field as wide as its column can still stick out by 28 pixels. Work out why, fix it and test the report with a keyboard and browser zoom.</p><div class="hero-chips"><span class="chip chip-time">65 min</span><span class="chip chip-needs">You need Module 1 and a copy of its HTML page</span></div></div><section class="goals"><h2 class="goals-h">In this module you will</h2><ul><li>Predict which declaration supplies a paragraph’s colour</li><li>Calculate the space used by content, padding and borders</li><li>Adapt a two-column layout to a narrow viewport and check visible focus</li></ul></section>
+  <div class="content"><span class="section-anchor" id="link"></span>
+<div class="section-header"><span class="section-num">1</span><h2>Connect a second file</h2></div>
+<p>Start with the two-station <code>index.html</code> from <a href="module_01_EN.html#page">Module 1</a>. Make a copy in a new folder so you can compare the versions. Name the copy <code>index.html</code> too. Beside it create a plain text file called <code>styles.css</code>. Both files should be saved as UTF-8.</p>
+<p>Insert <code>&lt;link rel=&quot;stylesheet&quot; href=&quot;styles.css&quot;&gt;</code> in the copy immediately after <code>&lt;/title&gt;</code> and before <code>&lt;/head&gt;</code>. The browser resolves the relative address from this document’s location. In this example it looks in the same folder for the stylesheet. Opening the stylesheet directly shows its text. Open the HTML file to see the effect.</p>
+<p>In the empty stylesheet type <code>body { background: lavender; }</code>. Save both files and reload the copied page. Its background should turn pale purple. If it stays white, check the spelling and capitalisation of the two filenames, the extension and the location of the open page. A rule that visibly changes one thing is a quick test of the connection.</p>
+<span class="section-anchor" id="sheet"></span>
+<div class="section-header"><span class="section-num">2</span><h2>Style the same document</h2></div>
+<p>CSS stands for Cascading Style Sheets. In the trial, <code>body</code> is a selector. It identifies the element to style. Inside the braces, <code>background</code> names a property and <code>lavender</code> supplies the value. The pair forms a declaration. A semicolon separates declarations.</p>
+<p>Replace the trial rule with this complete stylesheet. Keep the HTML unchanged apart from the link you added. The same pair of files is in <code>lessons/02/</code> in the <a href="web-programming-code.zip">course download</a>.</p>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">CSS</span><button type="button" class="copy-btn" data-copy="* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font: 1rem/1.5 system-ui, sans-serif;
+  color: #172f46;
+  background: #edf3f7;
+}
+
+main {
+  max-width: 48rem;
+  margin: 1rem auto;
+  padding: 1rem;
+  background: white;
+  overflow-wrap: anywhere;
+}
+
+h1 {
+  margin: 0;
+  line-height: 1.2;
+}
+
+#summary {
+  color: #006450;
+  font-weight: bold;
+}
+
+p {
+  color: #48586b;
+}
+
+.filters {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+}
+
+label {
+  display: block;
+  font-weight: bold;
+}
+
+input, select {
+  width: 100%;
+  min-width: 0;
+  padding: 12px;
+  border: 2px solid #63768a;
+  border-radius: 0.35rem;
+  font: inherit;
+  color: inherit;
+  background: white;
+}
+
+:focus-visible {
+  outline: 3px solid #903900;
+  outline-offset: 3px;
+}
+
+table {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+  margin-top: 1.5rem;
+}
+
+caption, th, td {
+  text-align: left;
+  padding: 0.5rem;
+}
+
+caption {
+  font-weight: bold;
+}
+
+th, td {
+  border-bottom: 1px solid #b3c6d6;
+}
+
+thead {
+  background: #e3eff8;
+}
+
+@media (min-width: 40rem) {
+  .filters {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}">Copy</button></div><pre class="pycode-body"><code class="language-css">* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font: 1rem/1.5 system-ui, sans-serif;
+  color: #172f46;
+  background: #edf3f7;
+}
+
+main {
+  max-width: 48rem;
+  margin: 1rem auto;
+  padding: 1rem;
+  background: white;
+  overflow-wrap: anywhere;
+}
+
+h1 {
+  margin: 0;
+  line-height: 1.2;
+}
+
+#summary {
+  color: #006450;
+  font-weight: bold;
+}
+
+p {
+  color: #48586b;
+}
+
+.filters {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+}
+
+label {
+  display: block;
+  font-weight: bold;
+}
+
+input, select {
+  width: 100%;
+  min-width: 0;
+  padding: 12px;
+  border: 2px solid #63768a;
+  border-radius: 0.35rem;
+  font: inherit;
+  color: inherit;
+  background: white;
+}
+
+:focus-visible {
+  outline: 3px solid #903900;
+  outline-offset: 3px;
+}
+
+table {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+  margin-top: 1.5rem;
+}
+
+caption, th, td {
+  text-align: left;
+  padding: 0.5rem;
+}
+
+caption {
+  font-weight: bold;
+}
+
+th, td {
+  border-bottom: 1px solid #b3c6d6;
+}
+
+thead {
+  background: #e3eff8;
+}
+
+@media (min-width: 40rem) {
+  .filters {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}</code></pre></div>
+<p>Reload. Look for a dark heading, a green summary and a lightly shaded table header. Make the window narrower. The controls should stack, with the labels still above their own controls. The report still shows 75 minutes. CSS changes the presentation of this page without changing its data.</p>
+<span class="section-anchor" id="cascade"></span>
+<div class="section-header"><span class="section-num">3</span><h2>Why is the summary green?</h2></div>
+<p>The <a href="https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Cascade/Introduction" target="_blank" rel="noopener">cascade</a> resolves competing declarations for <strong>one property on one element</strong>. First ask which rules apply. A selector beginning with a dot matches a class. For example, <code>.filters</code> matches the group with <code>class=&quot;filters&quot;</code>. Several elements may share a class. A hash matches an ID, which must be unique. A bare element name matches that type. Only matching selectors and active conditions are candidates.</p>
+<p>The summary is a <code>p</code> with <code>id=&quot;summary&quot;</code>. Two colour declarations match it. Both are normal declarations in this same unlayered author stylesheet, outside any scoped rule. There are no animations, transitions or inline styles here. In this setting compare <strong>specificity</strong> and then, for ties, order of appearance.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Selector</th>
+<th>Matches the summary?</th>
+<th>What happens?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>#summary</code></td>
+<td>Yes</td>
+<td>The ID selector wins for colour</td>
+</tr>
+<tr>
+<td><code>p</code></td>
+<td>Yes</td>
+<td>The type selector is less specific even though it comes later</td>
+</tr>
+<tr>
+<td><code>.filters</code></td>
+<td>No</td>
+<td>The class belongs to the controls group</td>
+</tr>
+</tbody>
+</table></div>
+<p>Append <code>p { color: navy; }</code> temporarily. The preview note turns navy because the two paragraph selectors tie and the new one comes later. The summary stays green. Remove the extra rule. As a second test, remove the summary’s colour declaration. Its text becomes the grey of the paragraph rule and stays bold. Each property has its own result. Restore the colour before continuing.</p>
+<p><strong>Inheritance</strong> answers another question. The heading has no colour declaration of its own here, so it inherits the surrounding text colour. The controls explicitly request <code>font: inherit</code> to use the parent’s font settings instead of relying on browser control defaults.</p>
+<span class="section-anchor" id="box"></span>
+<div class="section-header"><span class="section-num">4</span><h2>Find the extra 28 pixels</h2></div>
+<p>Consider an ordinary block that has a containing block 240 CSS pixels wide. Set <code>width: 100%</code>, zero horizontal margins, 12 pixels of padding and a 2-pixel border on each side. Assume no other size constraints. Padding lies between content and border. A margin lies outside the border.</p>
+<ul>
+<li>With <code>content-box</code>, the requested width is the content width. The border edges are <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>240</mn><mo>+</mo><mn>2</mn><mo stretchy="false">(</mo><mn>12</mn><mo>+</mo><mn>2</mn><mo stretchy="false">)</mo><mo>=</mo><mn>268</mn></mrow><annotation encoding="application/x-tex">240+2(12+2)=268</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">240</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">2</span><span class="mopen">(</span><span class="mord">12</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">2</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">268</span></span></span></span> pixels apart. The excess is <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>268</mn><mo>−</mo><mn>240</mn><mo>=</mo><mn>28</mn><mo lspace="0em" rspace="0em"><mtext>.</mtext></mo></mrow><annotation encoding="application/x-tex">268-240=28\mathclose{\text{.}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">268</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">240</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">28</span><span class="mclose"><span class="mord text"><span class="mord">.</span></span></span></span></span></span></li>
+<li>With <code>border-box</code>, the requested width includes padding and borders. The content gets <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>240</mn><mo>−</mo><mn>2</mn><mo stretchy="false">(</mo><mn>12</mn><mo>+</mo><mn>2</mn><mo stretchy="false">)</mo><mo>=</mo><mn>212</mn></mrow><annotation encoding="application/x-tex">240-2(12+2)=212</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">240</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">2</span><span class="mopen">(</span><span class="mord">12</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">2</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">212</span></span></span></span> pixels. The outer border fits the column.</li>
+</ul>
+<p>The <a href="https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/box-sizing" target="_blank" rel="noopener">box sizing rule</a> cannot give content a negative width. If padding and borders alone exceed the available space, even the second model can overflow. The experiment stays within the range where they fit.</p>
+<div class="widget-wrap"><div class="widget-label">Try it</div><div class="widget" data-widget="box-width"></div><div class="widget-caption">
+<p>Start at 240 pixels and switch between the two sizing models. Increase the padding on each side by four pixels. Which dimension changes by eight? Check the space inside the border as well as the excess outside the column.</p>
+</div></div>
+<p>The universal selector <code>*</code> sets the sizing model for all elements in our page. Some native controls already use this model by default. To see the first model on a control, temporarily add <code>box-sizing: content-box</code> to the rule for the input and menu. Compare their right edges before and after, then undo the change. Deleting the universal rule alone may leave it unchanged.</p>
+<span class="section-anchor" id="responsive"></span>
+<div class="section-header"><span class="section-num">5</span><h2>Let the viewport choose the arrangement</h2></div>
+<p>The <strong>viewport</strong> is the area available for the page. Module 1’s <a href="https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/meta/name/viewport" target="_blank" rel="noopener">viewport declaration</a> asks mobile browsers to use the device width in CSS pixels and an initial scale of one. Keep zoom available.</p>
+<p>The two children of <code>.filters</code> are groups containing a label and its control. The declaration <code>display: block</code> puts each label on its own line. With <code>display: grid</code> the single track <code>minmax(0, 1fr)</code> can shrink down to zero and takes the available track space. At the end of the sheet a <a href="https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/At-rules/@media" target="_blank" rel="noopener">media query</a> tests <code>min-width: 40rem</code>. When it matches, the later rule with the same selector creates two equal tracks. The space between them is the gap.</p>
+<p>In ordinary declarations a <code>rem</code> uses the root font size. In a media query the unit uses the <a href="https://www.w3.org/TR/mediaqueries-4/#units" target="_blank" rel="noopener">initial font size</a>. Assume both are 16 pixels here. The breakpoint is <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>40</mn><mo>×</mo><mn>16</mn><mo>=</mo><mn>640</mn></mrow><annotation encoding="application/x-tex">40\times16=640</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">40</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">16</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">640</span></span></span></span> CSS pixels. At exactly 640 it matches. With 640 pixels available to the main box and 16 pixels of padding at each side, the grid is 608 pixels wide. Remove the 16-pixel gap and divide the rest. Each track gets <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">(</mo><mn>608</mn><mo>−</mo><mn>16</mn><mo stretchy="false">)</mo><mi mathvariant="normal">/</mi><mn>2</mn><mo>=</mo><mn>296</mn></mrow><annotation encoding="application/x-tex">(608-16)/2=296</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord">608</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">16</span><span class="mclose">)</span><span class="mord">/2</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">296</span></span></span></span> pixels.</p>
+<p>The separate <code>max-width: 48rem</code> caps the main box on a wide screen. Automatic side margins centre it. The table fills the available width. With fixed table layout and no explicit column widths, the three columns divide the available column space equally. The inherited <code>overflow-wrap: anywhere</code> lets a long unbroken name wrap rather than force the page wider. Replace one station temporarily with a long string of letters and try it.</p>
+<span class="section-anchor" id="test"></span>
+<div class="section-header"><span class="section-num">6</span><h2>Check the page without a mouse</h2></div>
+<ol>
+<li>Restore the original station names. Use Tab to reach the search field, then the order menu. Use Shift+Tab to return. Some systems need full keyboard navigation enabled to reach every control.</li>
+<li>Look for a visible outline. <a href="https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Selectors/:focus-visible" target="_blank" rel="noopener">The focus selector</a> matches a focused element when the browser decides a visible indicator is needed. The offset leaves space between the outline and the border. The outline does not change the box width.</li>
+<li>At a narrow window, try 200% page zoom. Check that both labels remain readable, focus stays visible and the last table column can still be reached. On desktop, zooming in can reduce the viewport width in CSS pixels and switch the grid to one column. Do not infer the viewport width from the zoom percentage alone.</li>
+<li>Return to your preferred zoom. If the order menu changes but the table does not, the layout test has still worked. <a href="module_03_EN.html">Module 3</a> begins the JavaScript that will calculate report values.</li>
+</ol>
+<span class="section-anchor" id="exercises"></span>
+<div class="section-header"><span class="section-num">7</span><h2>Exercises</h2></div>
+<div class="exercise" id="ex-2-1"><div class="ex-label"><span class="ex-num">Exercise 2.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">Follow two colour rules</span></div>
+<p>At the end of the original stylesheet add <code>p { color: black; }</code> followed by <code>#summary { color: purple; }</code>. Predict the colours of the preview note and the summary.</p>
+<details class="solution"><summary>Show solution</summary><div class="details-body">
+<p>The note becomes black. The last paragraph selector wins its tie. The summary becomes purple. The two ID selectors tie and the later one wins. Only that paragraph matches the ID.</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-2-2"><div class="ex-label"><span class="ex-num">Exercise 2.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">Recover the usable width</span></div>
+<p>A 280-pixel column contains a block set to <code>width: 100%</code>. Each side has 16 pixels of padding and a 2-pixel border. There are no margins or other constraints. Find the content width with <code>border-box</code> and the outer border width with <code>content-box</code>.</p>
+<details class="solution"><summary>Show solution</summary><div class="details-body">
+<p>The two edges use <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mo stretchy="false">(</mo><mn>16</mn><mo>+</mo><mn>2</mn><mo stretchy="false">)</mo><mo>=</mo><mn>36</mn></mrow><annotation encoding="application/x-tex">2(16+2)=36</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">2</span><span class="mopen">(</span><span class="mord">16</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">2</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">36</span></span></span></span> pixels. The first model leaves <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>280</mn><mo>−</mo><mn>36</mn><mo>=</mo><mn>244</mn></mrow><annotation encoding="application/x-tex">280-36=244</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">280</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">36</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">244</span></span></span></span> pixels for content. The second adds the edges outside the declared width, giving <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>280</mn><mo>+</mo><mn>36</mn><mo>=</mo><mn>316</mn></mrow><annotation encoding="application/x-tex">280+36=316</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">280</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">36</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">316</span></span></span></span> pixels. Test both in the diagram.</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-2-3"><div class="ex-label"><span class="ex-num">Exercise 2.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">Test the breakpoint</span></div>
+<p>With both font sizes at 16 pixels, compare viewport widths of 639 and 640 CSS pixels. A tester sees two columns even at 200% zoom. Does that prove the media query failed? Give a better test.</p>
+<details class="solution"><summary>Show solution</summary><div class="details-body">
+<p>At 639 the condition is false and there is one track. At 640 it becomes true and there are two. A wide window can still be at least 640 CSS pixels across after zooming. Set the viewport to each specified width in the browser’s responsive view, observe the column count and tab through both controls at each width.</p>
+</div></details>
+</div>
+<span class="section-anchor" id="quiz"></span>
+<div class="section-header"><span class="section-num">8</span><h2>Check yourself</h2></div>
+<div class="quiz" data-n="3">
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">1</span><div>Why can an earlier ID selector beat a later type selector here?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">It has greater specificity</button></li><li><button type="button" class="quiz-opt" data-i="1">Only the first selector can apply</button></li><li><button type="button" class="quiz-opt" data-i="2">Every rule is inherited</button></li></ol><div class="quiz-expl" hidden>Order settles a tie after the earlier cascade criteria have been compared.</div></div>
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">2</span><div>Which space is outside both sizing models’ border edges?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">Padding</button></li><li><button type="button" class="quiz-opt" data-i="1">Margin</button></li><li><button type="button" class="quiz-opt" data-i="2">Content</button></li></ol><div class="quiz-expl" hidden>Both models place the margin outside the border.</div></div>
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">3</span><div>What should still work after the layout changes to a single column?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">Zoom must be disabled</button></li><li><button type="button" class="quiz-opt" data-i="1">Focus should disappear</button></li><li><button type="button" class="quiz-opt" data-i="2">Each control remains reachable with a visible keyboard focus indicator</button></li></ol><div class="quiz-expl" hidden>The same controls stay in document order. Only their layout changes.</div></div>
+<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">Try again</button></div></div>
+</div><section class="done-box" data-lesson="2"><div class="done-q">Finished this module?</div><button type="button" class="done-btn" data-yes="Done" data-no="Mark as done" data-undo="Mark as not done">Mark as done</button><div class="done-progress" data-label="{d} of {n} modules done"></div></section><nav class="module-nav"><a class="mnav prev" href="module_01_EN.html"><span class="mnav-label">Previous</span><span class="mnav-title">Write an observation report in HTML</span></a>
+  <a class="mnav next" href="module_03_EN.html"><span class="mnav-label">Next</span><span class="mnav-title">Calculate the totals with JavaScript</span></a></nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">Tutorials</a></p></footer>
+  <script src="assets/widgets.js" defer></script><script src="assets/tutorial.js" defer></script>
+  </body></html>

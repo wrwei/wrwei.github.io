@@ -1,0 +1,114 @@
+<!doctype html>
+  <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Skylog 查看器排错指南 · Web 编程基础</title>
+  <meta name="description" content="找到最接近你遇到的现象。从随附的示例开始，每次只改一处，重复同样的操作，核对问题是否解决。">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="web-programming" data-lessons="7" class="reference">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index_ZH.html">Web 编程基础</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">参考</button>
+  <div class="dropdown-menu"><a href="module_01_ZH.html"><span class="dd-n">1</span>用 HTML 编写观测报告<span class="dd-done" data-lesson="1"></span></a><a href="module_02_ZH.html"><span class="dd-n">2</span>让报告适应不同宽度的屏幕<span class="dd-done" data-lesson="2"></span></a><a href="module_03_ZH.html"><span class="dd-n">3</span>用 JavaScript 汇总观测记录<span class="dd-done" data-lesson="3"></span></a><a href="module_04_ZH.html"><span class="dd-n">4</span>根据观测站记录生成表格<span class="dd-done" data-lesson="4"></span></a><a href="module_05_ZH.html"><span class="dd-n">5</span>筛选和排序后，站点还能找回来吗？<span class="dd-done" data-lesson="5"></span></a><a href="module_06_ZH.html"><span class="dd-n">6</span>打开新报告，保留上一份可用的报告<span class="dd-done" data-lesson="6"></span></a><a href="module_07_ZH.html"><span class="dd-n">7</span>从头到尾测试观测报告查看器<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_ZH.html">Web 编程速查表</a><a href="glossary_ZH.html">术语表</a><a href="mistakes_ZH.html">Skylog 查看器排错指南</a></div></div><a class="lang-switch" href="mistakes_EN.html" hreflang="en">English</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">本页内容</div><nav><a href="#start"><span class="num">1</span><span class="side-t">先找对文件</span></a><a href="#responsive"><span class="num">2</span><span class="side-t">检查文档和布局</span></a><a href="#view"><span class="num">3</span><span class="side-t">找到第一个错误值</span></a><a href="#import"><span class="num">4</span><span class="side-t">定位文件错误</span></a><a href="#test"><span class="num">5</span><span class="side-t">验证修复是否奏效</span></a></nav>
+  <div class="sidebar-label">参考</div><div class="side-links"><a href="formulas_ZH.html">Web 编程速查表</a><a href="glossary_ZH.html">术语表</a><a href="mistakes_ZH.html">Skylog 查看器排错指南</a><a href="web-programming-code.zip">示例与查看器（ZIP）</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">Web 编程基础 · 参考</div>
+  <h1 class="module-title">Skylog 查看器排错指南</h1>
+  <p class="module-lead">找到最接近你遇到的现象。从随附的示例开始，每次只改一处，重复同样的操作，核对问题是否解决。</p></div>
+  <div class="content"><span class="section-anchor" id="start"></span>
+<div class="section-header"><span class="section-num">1</span><h2>先找对文件</h2></div>
+<p><strong>文件夹里有这么多文件，应该打开哪一个？</strong> 把<a href="web-programming-code.zip">完整下载包</a>解压到新文件夹。用文本编辑器打开 <code>README.md</code> 可离线阅读使用说明。用浏览器打开 <code>project/index.html</code> 就能使用双语查看器。内置示例应显示两个站点、三次观测，共 75 分钟。在查看器中点击<strong>打开 JSON</strong>，选择 <code>examples/expected.json</code>。单独打开数据文件不会把它载入 Skylog。</p>
+<p><strong>看得到报告，却不能搜索。</strong> 先在下表中找到你打开的文件。各个页面对应不同的学习阶段。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>页面</th>
+<th>预期行为</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>lessons/01/index.html</code> 或 <code>lessons/02/index.html</code></td>
+<td><a href="module_01_ZH.html#labels">预览控件</a>能接受操作，表格中的行保持不变。</td>
+</tr>
+<tr>
+<td><code>lessons/03/index.html</code></td>
+<td>脚本计算合计，页面没有表格。</td>
+</tr>
+<tr>
+<td><code>lessons/04/index.html</code></td>
+<td>脚本创建两行数据，控件被禁用。</td>
+</tr>
+<tr>
+<td><code>lessons/05/index.html</code></td>
+<td><a href="module_05_ZH.html#controls">搜索和排序</a>现在应该可以使用了。</td>
+</tr>
+<tr>
+<td><code>project/index.html</code></td>
+<td>模块 6 在这里练习导入文件和切换语言。</td>
+</tr>
+<tr>
+<td><code>lessons/07/index.html</code></td>
+<td>运行四项模型检查。要测试界面，请打开完整项目。</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>完整项目只显示原来的数字，看不到控件。</strong> 这些数字已经写在 HTML 中。检查浏览器是否启用了 JavaScript，并确认 <code>model.js</code> 和 <code>app.js</code> 与网页在同一目录。项目按这个顺序加载脚本。打开浏览器开发者工具，选择控制台，刷新后先读第一条错误。第一个脚本缺失就可能引起后续多条错误。把文件名和脚本标签与重新解压的副本逐一比较。</p>
+<span class="section-anchor" id="responsive"></span>
+<div class="section-header"><span class="section-num">2</span><h2>检查文档和布局</h2></div>
+<p><strong>改了文件，页面却没有变化。</strong> 核对浏览器地址和编辑的文件夹，保存后刷新。若页面直接显示了标记，请检查<a href="module_01_ZH.html#file">文件扩展名</a>。若“西湖”显示异常，既要检查文件实际使用的编码，也要检查 <a href="module_01_ZH.html#document">UTF-8 声明</a>。在完整查看器中，<code>translate()</code> 会从 <code>project/app.js</code> 读取双语标签填入页面。若只改初始标题，脚本运行后修改可能就被覆盖了。</p>
+<p><strong>模块 2 中的汇总文字怎么也改不了颜色。</strong> 先用临时背景规则检查<a href="module_02_ZH.html#link">样式表链接</a>。若背景变化正常，在浏览器开发者工具的元素或检查器面板中查看汇总段落，找出被划掉的声明。在这份样式表中，前面 <code>#summary</code> 的颜色声明优先于后面 <code>p</code> 的颜色声明。先比较<a href="module_02_ZH.html#cascade">选择器优先级</a>，再考虑是否调整规则顺序。</p>
+<p><strong>搜索框超出了列宽。</strong> 查看控件的 <code>box-sizing</code> 计算值。列宽为 240 像素，两侧各有 12 像素内边距和 2 像素边框时，<code>content-box</code> 模型的盒宽为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>240</mn><mo>+</mo><mn>24</mn><mo>+</mo><mn>4</mn><mo>=</mo><mn>268</mn></mrow><annotation encoding="application/x-tex">240+24+4=268</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">240</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">24</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">4</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">268</span></span></span></span> 像素。在<a href="module_02_ZH.html#box">相同尺寸</a>下试试 <code>border-box</code>。将页面放大到 200%，检查两个控件，用 Tab 键确认焦点轮廓仍然可见。</p>
+<span class="section-anchor" id="view"></span>
+<div class="section-header"><span class="section-num">3</span><h2>找到第一个错误值</h2></div>
+<p><strong>汇总处还在显示等待提示。</strong> 模块 3 中要检查脚本是否放在段落之后。模块 4 的外部脚本在文档头部，采用<a href="module_04_ZH.html#defer">延迟执行</a>。若查找结果为 <code>null</code>，请将 <code>document.querySelector(&quot;#rows&quot;)</code> 与实际的 <code>id=&quot;rows&quot;</code> 对照。井号应该写在选择器中。</p>
+<p><strong>页面显示 3045 分钟。</strong> 在<a href="module_03_ZH.html#types">加法实验</a>中，<code>30 + &quot;45&quot;</code> 会拼接文本。第一次相加之前先检查各行时长的类型。示例中应使用数值 <code>45</code>。如果下载的 JSON 报告把数字存成了字符串，需要修正生成报告的程序。查看器会拒绝这类文件。</p>
+<p><strong>页面上出现了两行 45 分钟。</strong> 先显示两个站，再搜索西湖。手算表格中可见的分钟数之和。如果得到 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>30</mn><mo>+</mo><mn>45</mn><mo>+</mo><mn>45</mn><mo>=</mo><mn>120</mn><mo lspace="0em" rspace="0em"><mtext>，</mtext></mo></mrow><annotation encoding="application/x-tex">30+45+45=120\mathclose{\text{，}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">30</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">45</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">45</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord">120</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">，</span></span></span></span></span></span>说明旧行还在。应该在循环<strong>开始前</strong>调用一次 <code>rows.replaceChildren()</code>。若放在循环里，每轮都会删掉前面添加的行，遇到空视图反而不会清除旧行。按顺序<a href="module_04_ZH.html#replace">测试这两次调用</a>。</p>
+<p><strong>只剩一个站，合计仍是 75 分钟。</strong> 要把可见记录组成的数组传给 <code>totals</code>。在模块 5 中，检查 <code>refresh()</code> 向渲染函数传了什么。在完整查看器中，<code>render()</code> 自行获取筛选后的数组。创建表格行的循环与计算合计的函数必须<a href="module_07_ZH.html#brief">使用同一个数组</a>。</p>
+<p><strong>清空搜索词，站点却没回来。</strong> 先搜索 <code>west</code>，再清空搜索词。每次筛选都要从 <code>report.stations</code> 开始。如果两站都回来了，顺序却不对，检查 <code>sort</code> 是否直接重排了原数组。应该对<a href="module_05_ZH.html#filter">筛选得到的新数组排序</a>。如果搜索框已经清空而表格没变，请在代码更改输入框的值后显式更新视图。仅仅赋值不会触发用户的<a href="module_05_ZH.html#events">输入事件</a>。</p>
+<span class="section-anchor" id="import"></span>
+<div class="section-header"><span class="section-num">4</span><h2>定位文件错误</h2></div>
+<p>在同一个查看器标签页中试用随附文件。导入被拒绝后，核对提示、当前报告的文件名、搜索词和站点行。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th><code>examples/</code> 下的文件</th>
+<th>预期行为</th>
+<th>能检验什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>malformed.json</code></td>
+<td>拒绝。末尾多了一个逗号。</td>
+<td><a href="module_06_ZH.html#parse">JSON 语法</a></td>
+</tr>
+<tr>
+<td><code>wrong-total.json</code></td>
+<td>拒绝。文件写着 76 分钟，各行相加却是 75 分钟。</td>
+<td><a href="module_06_ZH.html#validate">报告验证</a></td>
+</tr>
+<tr>
+<td><code>empty.json</code></td>
+<td>接受，显示零个站点。</td>
+<td>空报告有效。零字节文件则无法解析。</td>
+</tr>
+<tr>
+<td><code>alternate.json</code></td>
+<td>接受。三个站点、四次观测，共 130 分钟。</td>
+<td>按分钟数排序时，东山和 North Pier 都是 50 分钟，东山仍应排在前面。</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>两次结果全是零，看不出区别。</strong> 打开有效的空报告。随后恢复示例，搜索 <code>westx</code>。前一种情况是报告本身没有站点，后一种则是没有站点匹配搜索词。只有在第二种情况下，<a href="module_05_ZH.html#ex-5-1">清除筛选</a>才能找回两行数据。</p>
+<p><strong>先选的文件改变了新报告的提示。</strong> 确认代码在两处检查了 <code>mine !== revision</code>，一处在等待读取完成之后，另一处在 <code>catch</code> 分支中。读取一旦失败，可能根本不会执行第一处比较。试试<a href="module_06_ZH.html#revision">改变读取完成顺序</a>，包括旧文件最后才报错的情况。恢复示例时也要增加版本号。</p>
+<span class="section-anchor" id="test"></span>
+<div class="section-header"><span class="section-num">5</span><h2>验证修复是否奏效</h2></div>
+<p><strong>检查全部通过，可我的修改没有效果。</strong> 检查页面加载 <code>lessons/07/model.js</code>，查看器加载 <code>project/model.js</code>。这是两份独立的文件。在练习副本的 <code>lessons/07/checks.js</code> 中，把第一项的预期分钟数从 45 改成 46，刷新检查页面，应该看到 <code>FAIL</code>。恢复 45 后再确认显示 <code>PASS</code>。<a href="module_07_ZH.html#repeat">四次调用</a>检查的是计算结果。要测试实际的控件和文件，请按<a href="module_07_ZH.html#acceptance">查看器验收步骤</a>操作。</p>
+<p><strong>只显示一个站，条形却没有填满。</strong> 在内置示例中搜索西湖。正确比例为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>45</mn><mi mathvariant="normal">/</mi><mn>75</mn><mo>=</mo><mn>0.6</mn><mo lspace="0em" rspace="0em"><mtext>。</mtext></mo></mrow><annotation encoding="application/x-tex">45/75=0.6\mathclose{\text{。}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">45/75</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord">0.6</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">。</span></span></span></span></span></span>若条形填满，程序可能把可见站点的时长小计当成了分母。试着<a href="module_07_ZH.html#oracle">切换分母</a>，解释两种算法各自适合什么需求。</p>
+</div><nav class="module-nav"><a class="mnav prev" href="index_ZH.html"><span class="mnav-label">全部模块</span><span class="mnav-title">Web 编程基础</span></a>
+  </nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">教程</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

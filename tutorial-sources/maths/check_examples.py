@@ -49,7 +49,11 @@ def check(directory, folders=None):
     for folder in folders:
         config = source / folder / "course.json"
         # Include courses using the shared renderer with standard-library-only examples.
-        if not config.is_file() or json.loads(config.read_text())["pythonRequirements"]:
+        if not config.is_file():
+            continue
+        metadata = json.loads(config.read_text(encoding="utf-8"))
+        # Browser projects run in Chrome via web-programming/tools/check-labs.mjs.
+        if metadata.get("labLanguage") == "web" or metadata["pythonRequirements"]:
             continue
         site = directory / folder
         courses += 1

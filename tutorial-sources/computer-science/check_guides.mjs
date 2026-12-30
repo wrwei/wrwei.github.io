@@ -9,7 +9,7 @@ const category = process.argv[3] || 'computer-science'
 const known = ['artificial-intelligence','systems-engineering','computer-science'].includes(category)
 const branches = category === 'artificial-intelligence' ? 6 : 5
 const problems = branches + 1
-let courseCount = {'computer-science':18, 'systems-engineering':15}[category]
+let courseCount = {'computer-science':19, 'systems-engineering':15}[category]
 assert.ok(known, 'Unknown guide: ' + category)
 let lessons
 const browser = await launch()

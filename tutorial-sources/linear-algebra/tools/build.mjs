@@ -30,7 +30,7 @@ function renderCourse(lang) {
   const source = path.join(root, 'src', lang)
   const ui = UI[lang]
   const {title, parts} = course[lang]
-  const md = makeMd({lang})
+  const md = makeMd({lang, webExamples:course.labLanguage === 'web'})
   const filename = name => pageFile(name, lang)
   const lessonFile = n => filename('module_' + pad(n))
   const moduleLabel = n => ui.module + ' ' + n
@@ -74,7 +74,7 @@ function renderCourse(lang) {
   for (const lesson of lessons) lesson.meta = pages.get(lesson.name).meta
 
   const links = core.map(name => '<a href="' + filename(name) + '">' + html(pages.get(name).meta.title) + '</a>').join('')
-  const download = '<a href="' + zip + '">' + ui.downloads + '</a>'
+  const download = '<a href="' + zip + '">' + html(course[lang].downloadLabel || ui.downloads) + '</a>'
   const inline = text => md.renderInline(String(text || ''), newEnv(lang))
 
   function shell(pageTitle, lead, body, attributes = '', widget = false) {
@@ -173,6 +173,13 @@ if (custom && hasWidgets) {
 fs.copyFileSync(path.join(katex, 'katex.min.css'), path.join(assets, 'katex.min.css'))
 fs.cpSync(path.join(katex, 'fonts'), path.join(assets, 'fonts'), {recursive: true})
 fs.copyFileSync(path.join(katex, '../LICENSE'), path.join(assets, 'KATEX-LICENSE.txt'))
+if (course.previewFiles) {
+  fs.mkdirSync(path.join(out, 'project'), {recursive: true})
+  for (const name of course.previewFiles) {
+    if (!/^[\w-]+\.(html|css|js)$/.test(name)) throw new Error('Invalid project file: ' + name)
+    fs.copyFileSync(path.join(root, 'project', name), path.join(out, 'project', name))
+  }
+}
 fs.copyFileSync(path.join(root, 'out', zip), path.join(out, zip))
 for (const [file, content] of rendered) fs.writeFileSync(path.join(out, file), content)
 console.log('Built ' + rendered.size + ' ' + course.en.title + ' pages in ' + out)

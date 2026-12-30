@@ -8,6 +8,7 @@ SOURCES = Path(__file__).resolve().parent.parent
 PATH = SOURCES.parent / "docs/tutorials/computer-science/study-path"
 COURSES = (
     "practical-python",
+    "web-programming",
     "software-engineering",
     "data-structures-algorithms",
     "formal-languages",

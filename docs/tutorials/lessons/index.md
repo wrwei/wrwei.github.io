@@ -799,6 +799,18 @@ Open a course to browse its lessons. Search titles, sections and maths topics in
 <li data-alias="模块 7 综合项目 · 保留上一次的有效报告" data-headings="Decide what must survive|Identify the first irreversible step|Give the draft a different name|Run the delivered command|明确哪些内容必须保留|找出第一个不可逆的步骤|给草稿另取一个名字|运行交付的命令"><a href="../practical-python/module_07_EN.html"><span>Module 7</span> Project · Keep the last good report</a></li>
 </ul>
 </details>
+<details data-course="web-programming" data-alias="Web 编程基础">
+<summary>Web Programming Fundamentals <span>7</span></summary>
+<ul>
+<li data-alias="模块 1 用 HTML 编写观测报告" data-headings="Start with an empty file|Assemble the report|Which information belongs where?|Read the table in two directions|Give each control a name|从一个空文件开始|组装观测报告|各类信息应该放在哪里？|从两个方向读懂表格|给每个控件起个名字"><a href="../web-programming/module_01_EN.html"><span>Module 1</span> Write an observation report in HTML</a></li>
+<li data-alias="模块 2 让报告适应不同宽度的屏幕" data-headings="Connect a second file|Style the same document|Why is the summary green?|Find the extra 28 pixels|Let the viewport choose the arrangement|Check the page without a mouse|连接第二个文件|给同一个文档添加样式|汇总文字为什么是绿色？|找出多出来的 28 像素|根据视口选择布局|不用鼠标检查页面"><a href="../web-programming/module_02_EN.html"><span>Module 2</span> Make the report fit the screen</a></li>
+<li data-alias="模块 3 用 JavaScript 汇总观测记录" data-headings="Two rows, three observations|Run two files locally|Read an object and an array|Trace a function call|When addition joins text|两行数据，三次观测|在本地运行两个文件|读取对象和数组|跟踪一次函数调用|加号什么时候会拼接文本？"><a href="../web-programming/module_03_EN.html"><span>Module 3</span> Calculate the totals with JavaScript</a></li>
+<li data-alias="模块 4 根据观测站记录生成表格" data-headings="What changes when the page runs?|Load the script at the right time|Turn one record into three cells|Keep names as text|What should a second call leave behind?|页面运行时，变的是哪里？|让脚本在合适的时机运行|把一条记录变成三个单元格|让站名保持为文本|第二次调用后应该留下什么？"><a href="../web-programming/module_04_EN.html"><span>Module 4</span> Build the table from station records</a></li>
+<li data-alias="模块 5 筛选和排序后，站点还能找回来吗？" data-headings="Can you get the other station back?|Choose controls that work from the keyboard|Derive the rows|What a comparison means|When should the page change?|另一个站点去哪儿了？|让键盘也能操作控件|计算要显示的记录|比较结果的含义|页面应该在什么时候更新？"><a href="../web-programming/module_05_EN.html"><span>Module 5</span> Filter and sort without losing a station</a></li>
+<li data-alias="模块 6 打开新报告，保留上一份可用的报告" data-headings="What should survive a failed import?|From a file to a value|When the numbers look plausible|A read can finish out of order|导入失败后，什么应该留下？|从文件到值|数字看着合理就够了吗？|先发起的读取也可能最后完成"><a href="../web-programming/module_06_EN.html"><span>Module 6</span> Open a report without losing the last good one</a></li>
+<li data-alias="模块 7 从头到尾测试观测报告查看器" data-headings="What would count as a working viewer?|Compute an answer without the page|Make one check repeatable|Test a sequence that crosses a file boundary|Check the viewer without a mouse|Add a case of your own|怎样才算好用？|离开页面，独立算出答案|让一项检查可以反复运行|测试跨越文件导入的一连串操作|不用鼠标也能完成操作吗？|自己补一个测试"><a href="../web-programming/module_07_EN.html"><span>Module 7</span> Test the observation viewer end to end</a></li>
+</ul>
+</details>
 <details data-course="ood" data-alias="面向对象设计">
 <summary>Object-Oriented Design <span>9</span></summary>
 <ul>

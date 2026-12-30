@@ -1,0 +1,295 @@
+<!doctype html>
+  <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>让报告适应不同宽度的屏幕 · Web 编程基础</title>
+  <meta name="description" content="输入框的宽度明明设成与所在列相同，却仍可能多出 28 像素。算清原因并修复，再用键盘和浏览器缩放功能测试报告。">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"><link rel="stylesheet" href="assets/experiments.css"></head>
+  <body data-series="web-programming" data-lessons="7" data-lesson="2">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index_ZH.html">Web 编程基础</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">模块 2 / 7</button>
+  <div class="dropdown-menu"><a href="module_01_ZH.html"><span class="dd-n">1</span>用 HTML 编写观测报告<span class="dd-done" data-lesson="1"></span></a><a href="module_02_ZH.html" class="active"><span class="dd-n">2</span>让报告适应不同宽度的屏幕<span class="dd-done" data-lesson="2"></span></a><a href="module_03_ZH.html"><span class="dd-n">3</span>用 JavaScript 汇总观测记录<span class="dd-done" data-lesson="3"></span></a><a href="module_04_ZH.html"><span class="dd-n">4</span>根据观测站记录生成表格<span class="dd-done" data-lesson="4"></span></a><a href="module_05_ZH.html"><span class="dd-n">5</span>筛选和排序后，站点还能找回来吗？<span class="dd-done" data-lesson="5"></span></a><a href="module_06_ZH.html"><span class="dd-n">6</span>打开新报告，保留上一份可用的报告<span class="dd-done" data-lesson="6"></span></a><a href="module_07_ZH.html"><span class="dd-n">7</span>从头到尾测试观测报告查看器<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_ZH.html">Web 编程速查表</a><a href="glossary_ZH.html">术语表</a><a href="mistakes_ZH.html">Skylog 查看器排错指南</a></div></div><a class="lang-switch" href="module_02_EN.html" hreflang="en">English</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">本页内容</div><nav><a href="#link"><span class="num">1</span><span class="side-t">连接第二个文件</span></a><a href="#sheet"><span class="num">2</span><span class="side-t">给同一个文档添加样式</span></a><a href="#cascade"><span class="num">3</span><span class="side-t">汇总文字为什么是绿色？</span></a><a href="#box"><span class="num">4</span><span class="side-t">找出多出来的 28 像素</span></a><a href="#responsive"><span class="num">5</span><span class="side-t">根据视口选择布局</span></a><a href="#test"><span class="num">6</span><span class="side-t">不用鼠标检查页面</span></a><a href="#exercises"><span class="num">7</span><span class="side-t">练习</span></a><a href="#quiz"><span class="num">8</span><span class="side-t">自测</span></a></nav>
+  <div class="sidebar-label">参考</div><div class="side-links"><a href="formulas_ZH.html">Web 编程速查表</a><a href="glossary_ZH.html">术语表</a><a href="mistakes_ZH.html">Skylog 查看器排错指南</a><a href="web-programming-code.zip">示例与查看器（ZIP）</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">Web 编程基础 · 编写页面并设置样式</div>
+  <h1 class="module-title"><span class="title-n">模块 2</span>让报告适应不同宽度的屏幕</h1>
+  <p class="module-lead">输入框的宽度明明设成与所在列相同，却仍可能多出 28 像素。算清原因并修复，再用键盘和浏览器缩放功能测试报告。</p><div class="hero-chips"><span class="chip chip-time">65 分钟</span><span class="chip chip-needs">开始之前 模块 1 和其中 HTML 页面的副本</span></div></div><section class="goals"><h2 class="goals-h">在本模块中，你将</h2><ul><li>判断哪条声明决定段落的文字颜色</li><li>计算内容、内边距和边框占用的空间</li><li>让双栏布局适应窄视口，并检查键盘焦点是否清晰可见</li></ul></section>
+  <div class="content"><span class="section-anchor" id="link"></span>
+<div class="section-header"><span class="section-num">1</span><h2>连接第二个文件</h2></div>
+<p>从<a href="module_01_ZH.html#page">模块 1</a> 中包含两个站点的 <code>index.html</code> 开始。把它复制到新文件夹里，便于比较两个版本。副本仍命名为 <code>index.html</code>。在同一文件夹新建纯文本文件 <code>styles.css</code>。两个文件都以 UTF-8 编码保存。</p>
+<p>在副本中找到文档标题的结束标签。把 <code>&lt;link rel=&quot;stylesheet&quot; href=&quot;styles.css&quot;&gt;</code> 插入 <code>&lt;/title&gt;</code> 之后、<code>&lt;/head&gt;</code> 之前。浏览器根据当前文档的位置解析相对地址。在本例中，它会到同一文件夹中寻找样式表。直接打开样式表看见的是文字，打开 HTML 文件才能看到样式效果。</p>
+<p>在空样式表中输入 <code>body { background: lavender; }</code>。保存两个文件，刷新副本所在的页面。背景应该变成淡紫色。如果仍是一片白色，请核对两个文件名的拼写、大小写、扩展名以及当前打开的页面路径。先用一条能明显改变某个地方的规则，就能快速检查两个文件是否连通。</p>
+<span class="section-anchor" id="sheet"></span>
+<div class="section-header"><span class="section-num">2</span><h2>给同一个文档添加样式</h2></div>
+<p>CSS 的中文名称是层叠样式表。在刚才的测试中，<code>body</code> 是选择器，用于指定要设置样式的元素。花括号中的 <code>background</code> 是属性名，<code>lavender</code> 是属性值。两者组成一条声明，声明之间用分号分隔。</p>
+<p>用下面的完整样式表替换测试规则。除了刚才插入的链接，HTML 无需改动。<a href="web-programming-code.zip">课程下载包</a>的 <code>lessons/02/</code> 中也有这两个文件。</p>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">CSS</span><button type="button" class="copy-btn" data-copy="* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font: 1rem/1.5 system-ui, sans-serif;
+  color: #172f46;
+  background: #edf3f7;
+}
+
+main {
+  max-width: 48rem;
+  margin: 1rem auto;
+  padding: 1rem;
+  background: white;
+  overflow-wrap: anywhere;
+}
+
+h1 {
+  margin: 0;
+  line-height: 1.2;
+}
+
+#summary {
+  color: #006450;
+  font-weight: bold;
+}
+
+p {
+  color: #48586b;
+}
+
+.filters {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+}
+
+label {
+  display: block;
+  font-weight: bold;
+}
+
+input, select {
+  width: 100%;
+  min-width: 0;
+  padding: 12px;
+  border: 2px solid #63768a;
+  border-radius: 0.35rem;
+  font: inherit;
+  color: inherit;
+  background: white;
+}
+
+:focus-visible {
+  outline: 3px solid #903900;
+  outline-offset: 3px;
+}
+
+table {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+  margin-top: 1.5rem;
+}
+
+caption, th, td {
+  text-align: left;
+  padding: 0.5rem;
+}
+
+caption {
+  font-weight: bold;
+}
+
+th, td {
+  border-bottom: 1px solid #b3c6d6;
+}
+
+thead {
+  background: #e3eff8;
+}
+
+@media (min-width: 40rem) {
+  .filters {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}">复制</button></div><pre class="pycode-body"><code class="language-css">* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font: 1rem/1.5 system-ui, sans-serif;
+  color: #172f46;
+  background: #edf3f7;
+}
+
+main {
+  max-width: 48rem;
+  margin: 1rem auto;
+  padding: 1rem;
+  background: white;
+  overflow-wrap: anywhere;
+}
+
+h1 {
+  margin: 0;
+  line-height: 1.2;
+}
+
+#summary {
+  color: #006450;
+  font-weight: bold;
+}
+
+p {
+  color: #48586b;
+}
+
+.filters {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+}
+
+label {
+  display: block;
+  font-weight: bold;
+}
+
+input, select {
+  width: 100%;
+  min-width: 0;
+  padding: 12px;
+  border: 2px solid #63768a;
+  border-radius: 0.35rem;
+  font: inherit;
+  color: inherit;
+  background: white;
+}
+
+:focus-visible {
+  outline: 3px solid #903900;
+  outline-offset: 3px;
+}
+
+table {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+  margin-top: 1.5rem;
+}
+
+caption, th, td {
+  text-align: left;
+  padding: 0.5rem;
+}
+
+caption {
+  font-weight: bold;
+}
+
+th, td {
+  border-bottom: 1px solid #b3c6d6;
+}
+
+thead {
+  background: #e3eff8;
+}
+
+@media (min-width: 40rem) {
+  .filters {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}</code></pre></div>
+<p>刷新页面。看看标题是否为深色、汇总是否为绿色、表头是否有浅色底纹。把窗口调窄。两个控件应当上下排列，各自的标签仍在控件上方。报告依旧显示 75 分钟。CSS 改变了页面的呈现方式，数据本身保持不变。</p>
+<span class="section-anchor" id="cascade"></span>
+<div class="section-header"><span class="section-num">3</span><h2>汇总文字为什么是绿色？</h2></div>
+<p><a href="https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Cascade/Introduction" target="_blank" rel="noopener">层叠</a>解决的是<strong>同一元素的同一属性</strong>有多条声明时该用哪一条的问题。先确定哪些规则适用。点号开头的选择器按类名匹配。例如，<code>.filters</code> 匹配带有 <code>class=&quot;filters&quot;</code> 的控件组。多个元素可以共用一个类名。井号开头的选择器按 ID 匹配，ID 必须唯一。直接写元素名则匹配该类型的元素。只有选择器匹配且相关条件成立时，声明才会参与比较。</p>
+<p>汇总写在 <code>p</code> 元素中，属性为 <code>id=&quot;summary&quot;</code>。有两条颜色声明匹配它。它们都是同一份作者样式表中的普通声明，没有放进层叠层或限定作用域的规则里。这里也没有动画、过渡或行内样式。在这些条件下，先比选择器的<strong>优先级</strong>，相同再比出现顺序。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>选择器</th>
+<th>匹配汇总吗？</th>
+<th>结果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>#summary</code></td>
+<td>是</td>
+<td>ID 选择器决定文字颜色</td>
+</tr>
+<tr>
+<td><code>p</code></td>
+<td>是</td>
+<td>类型选择器虽然写在后面，但优先级较低</td>
+</tr>
+<tr>
+<td><code>.filters</code></td>
+<td>否</td>
+<td>这个类名用于控件组</td>
+</tr>
+</tbody>
+</table></div>
+<p>在样式表末尾临时追加 <code>p { color: navy; }</code>。预览说明变成藏青色，因为两个段落选择器的优先级相同，新增的规则写在后面。汇总仍是绿色。删去新增的规则。再试一次，这回删掉汇总规则中的颜色声明。汇总文字会变成段落规则指定的灰色，粗体却保留下来。每个属性分别决定取值。继续之前请恢复原来的颜色。</p>
+<p><strong>继承</strong>解释的是另一个问题。这里主标题没有自己的文字颜色声明，因此继承了外层的文字颜色。控件显式设置 <code>font: inherit</code>，采用父元素的字体设置，避免依赖浏览器给控件设定的默认字体。</p>
+<span class="section-anchor" id="box"></span>
+<div class="section-header"><span class="section-num">4</span><h2>找出多出来的 28 像素</h2></div>
+<p>设普通块元素的包含块宽 240 个 CSS 像素。将元素设为 <code>width: 100%</code>，左右外边距为零，每侧各有 12 像素内边距和 2 像素边框。假设没有其他尺寸限制。内边距位于内容与边框之间，外边距位于边框之外。</p>
+<ul>
+<li>使用 <code>content-box</code> 时，指定的宽度就是内容宽度。两侧边框外沿之间相距 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>240</mn><mo>+</mo><mn>2</mn><mo stretchy="false">(</mo><mn>12</mn><mo>+</mo><mn>2</mn><mo stretchy="false">)</mo><mo>=</mo><mn>268</mn></mrow><annotation encoding="application/x-tex">240+2(12+2)=268</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">240</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">2</span><span class="mopen">(</span><span class="mord">12</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">2</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">268</span></span></span></span> 像素，多出 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>268</mn><mo>−</mo><mn>240</mn><mo>=</mo><mn>28</mn></mrow><annotation encoding="application/x-tex">268-240=28</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">268</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">240</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">28</span></span></span></span> 像素。</li>
+<li>使用 <code>border-box</code> 时，指定的宽度包含内边距和边框。内容可用的宽度为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>240</mn><mo>−</mo><mn>2</mn><mo stretchy="false">(</mo><mn>12</mn><mo>+</mo><mn>2</mn><mo stretchy="false">)</mo><mo>=</mo><mn>212</mn></mrow><annotation encoding="application/x-tex">240-2(12+2)=212</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">240</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">2</span><span class="mopen">(</span><span class="mord">12</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">2</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">212</span></span></span></span> 像素。两侧边框恰好落在这一列以内。</li>
+</ul>
+<p><a href="https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/box-sizing" target="_blank" rel="noopener">盒尺寸的计算规则</a>不允许内容宽度为负。若仅内边距和边框就超过可用空间，第二种模型也会溢出。下面的实验将取值限制在内边距和边框都放得下的范围内。</p>
+<div class="widget-wrap"><div class="widget-label">动手试试</div><div class="widget" data-widget="box-width"></div><div class="widget-caption">
+<p>从 240 像素开始，在两种盒模型之间切换。把每侧内边距增加四个像素。哪个宽度会变化八个像素？既要看边框内的可用空间，也要看超出列宽的部分。</p>
+</div></div>
+<p>通用选择器 <code>*</code> 为页面中的所有元素设置了盒尺寸的计算方式。有些原生控件默认就使用这种方式。若想在控件上试试第一种模型，可在输入框和菜单共用的规则中临时加入 <code>box-sizing: content-box</code>。比较修改前后控件的右边缘，再撤销刚才的改动。只删除通用规则，控件可能仍然保持原样。</p>
+<span class="section-anchor" id="responsive"></span>
+<div class="section-header"><span class="section-num">5</span><h2>根据视口选择布局</h2></div>
+<p><strong>视口</strong>是网页可用的显示区域。模块 1 的<a href="https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/meta/name/viewport" target="_blank" rel="noopener">视口声明</a>要求移动浏览器采用以 CSS 像素表示的设备宽度，初始缩放比例为一。请保留用户缩放页面的能力。</p>
+<p><code>.filters</code> 有两个直接子元素，每个都把一个标签及其控件归为一组。声明 <code>display: block</code> 让每个标签独占一行。设置 <code>display: grid</code> 后，单列轨道 <code>minmax(0, 1fr)</code> 最小可以缩到零，并占满可分配的轨道空间。样式表末尾的<a href="https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/At-rules/@media" target="_blank" rel="noopener">媒体查询</a>检查 <code>min-width: 40rem</code>。条件成立时，后面那条使用相同选择器的规则会创建两个等宽的列轨道，中间留一道间隙。</p>
+<p>普通声明中的 <code>rem</code> 以根元素的字号为基准，在媒体查询中则以<a href="https://www.w3.org/TR/mediaqueries-4/#units" target="_blank" rel="noopener">初始字号</a>为基准。这里假设两者都是 16 像素，那么布局切换的临界宽度为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>40</mn><mo>×</mo><mn>16</mn><mo>=</mo><mn>640</mn></mrow><annotation encoding="application/x-tex">40\times16=640</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">40</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">16</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">640</span></span></span></span> 个 CSS 像素。恰好等于 640 时也满足条件。若主内容盒可用宽度为 640 像素，左右各留 16 像素内边距，网格宽度就是 608 像素。再扣掉 16 像素间隙，把剩余空间平分，每列可得 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">(</mo><mn>608</mn><mo>−</mo><mn>16</mn><mo stretchy="false">)</mo><mi mathvariant="normal">/</mi><mn>2</mn><mo>=</mo><mn>296</mn></mrow><annotation encoding="application/x-tex">(608-16)/2=296</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord">608</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">16</span><span class="mclose">)</span><span class="mord">/2</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">296</span></span></span></span> 像素。</p>
+<p>另一个设置 <code>max-width: 48rem</code> 限制了宽屏上主内容盒的最大宽度，自动左右外边距让它居中。表格占满可用宽度。使用固定表格布局时，这三列都没有指定宽度，因此平分可供各列使用的空间。继承而来的 <code>overflow-wrap: anywhere</code> 让一长串没有空格的站名也能换行，避免撑宽网页。暂时把一个站名换成一长串字母试试。</p>
+<span class="section-anchor" id="test"></span>
+<div class="section-header"><span class="section-num">6</span><h2>不用鼠标检查页面</h2></div>
+<ol>
+<li>恢复原来的站名。按 Tab 依次到达搜索框和排序菜单，用 Shift+Tab 返回。部分系统需要开启完整键盘导航，才能访问所有控件。</li>
+<li>查看焦点轮廓是否清晰。当浏览器判断需要显示焦点提示时，<a href="https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Selectors/:focus-visible" target="_blank" rel="noopener">焦点选择器</a>就会匹配当前获得焦点的元素。偏移量在轮廓和边框之间留出间隔。轮廓不会改变盒子的宽度。</li>
+<li>调窄窗口，把页面缩放比例设为 200%。检查两个标签是否仍可读、焦点是否仍可见、最后一列是否仍可查看。在桌面浏览器上，放大页面可能会减少视口所包含的 CSS 像素数，使网格变为单列。不能仅凭缩放百分比推断视口宽度。</li>
+<li>恢复习惯使用的缩放比例。如果排序菜单能改变选项而表格仍保持原样，布局测试依然可以通过。<a href="module_03_ZH.html">模块 3</a> 将开始用 JavaScript 计算报告中的数值。</li>
+</ol>
+<span class="section-anchor" id="exercises"></span>
+<div class="section-header"><span class="section-num">7</span><h2>练习</h2></div>
+<div class="exercise" id="ex-2-1"><div class="ex-label"><span class="ex-num">练习 2.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">追踪两条颜色规则</span></div>
+<p>在原始样式表末尾先添加 <code>p { color: black; }</code>，再添加 <code>#summary { color: purple; }</code>。预测预览说明和汇总的颜色。</p>
+<details class="solution"><summary>查看解答</summary><div class="details-body">
+<p>预览说明变为黑色，因为两个段落选择器优先级相同，后写的生效。汇总变为紫色，因为两个 ID 选择器优先级相同，后写的生效。只有汇总段落匹配这个 ID。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-2-2"><div class="ex-label"><span class="ex-num">练习 2.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">还剩多少可用宽度？</span></div>
+<p>一列宽 280 像素，其中有一个设为 <code>width: 100%</code> 的块。左右各有 16 像素内边距和 2 像素边框。没有外边距和其他限制。求使用 <code>border-box</code> 时的内容宽度，以及使用 <code>content-box</code> 时两侧边框外沿之间的宽度。</p>
+<details class="solution"><summary>查看解答</summary><div class="details-body">
+<p>两侧共需 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mo stretchy="false">(</mo><mn>16</mn><mo>+</mo><mn>2</mn><mo stretchy="false">)</mo><mo>=</mo><mn>36</mn></mrow><annotation encoding="application/x-tex">2(16+2)=36</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">2</span><span class="mopen">(</span><span class="mord">16</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">2</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">36</span></span></span></span> 像素。第一种模型给内容留下 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>280</mn><mo>−</mo><mn>36</mn><mo>=</mo><mn>244</mn></mrow><annotation encoding="application/x-tex">280-36=244</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">280</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">36</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">244</span></span></span></span> 像素。第二种模型把两侧的空间加在指定宽度之外，因此总宽度为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>280</mn><mo>+</mo><mn>36</mn><mo>=</mo><mn>316</mn></mrow><annotation encoding="application/x-tex">280+36=316</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">280</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">36</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">316</span></span></span></span> 像素。用示意图验证两种结果。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-2-3"><div class="ex-label"><span class="ex-num">练习 2.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">测试布局切换点</span></div>
+<p>假设两种字号均为 16 像素，比较视口宽度为 639 和 640 个 CSS 像素时的布局。测试者在 200% 缩放时仍看到两列。这能证明媒体查询失效了吗？请设计更好的测试。</p>
+<details class="solution"><summary>查看解答</summary><div class="details-body">
+<p>宽度为 639 时条件不成立，只有一列。达到 640 时条件成立，变为两列。即使放大页面，一个宽窗口的视口仍可能不少于 640 个 CSS 像素。在浏览器的响应式视图中分别设置指定的视口宽度，观察列数，并在两种宽度下都用 Tab 键依次访问两个控件。</p>
+</div></details>
+</div>
+<span class="section-anchor" id="quiz"></span>
+<div class="section-header"><span class="section-num">8</span><h2>自测</h2></div>
+<div class="quiz" data-n="3">
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">1</span><div>这里为什么写在前面的 ID 选择器能胜过后面的类型选择器？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">它的优先级更高</button></li><li><button type="button" class="quiz-opt" data-i="1">只有第一个选择器能生效</button></li><li><button type="button" class="quiz-opt" data-i="2">所有规则都会被继承</button></li></ol><div class="quiz-expl" hidden>只有前面的层叠比较条件都打平时，才用出现顺序决定结果。</div></div>
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">2</span><div>哪种空间在两种盒模型中都位于边框之外？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">内边距</button></li><li><button type="button" class="quiz-opt" data-i="1">外边距</button></li><li><button type="button" class="quiz-opt" data-i="2">内容</button></li></ol><div class="quiz-expl" hidden>两种模型都把外边距放在边框外面。</div></div>
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">3</span><div>改成单列布局之后，哪项功能应该仍然可用？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">必须禁用缩放</button></li><li><button type="button" class="quiz-opt" data-i="1">焦点提示应该消失</button></li><li><button type="button" class="quiz-opt" data-i="2">每个控件仍能通过键盘访问，且焦点提示清晰可见</button></li></ol><div class="quiz-expl" hidden>控件在文档中的顺序保持不变，变化的只是布局。</div></div>
+<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">重新作答</button></div></div>
+</div><section class="done-box" data-lesson="2"><div class="done-q">学完这个模块了吗？</div><button type="button" class="done-btn" data-yes="已完成" data-no="标记为已完成" data-undo="标记为未完成">标记为已完成</button><div class="done-progress" data-label="已完成 {d} / {n} 个模块"></div></section><nav class="module-nav"><a class="mnav prev" href="module_01_ZH.html"><span class="mnav-label">上一模块</span><span class="mnav-title">用 HTML 编写观测报告</span></a>
+  <a class="mnav next" href="module_03_ZH.html"><span class="mnav-label">下一模块</span><span class="mnav-title">用 JavaScript 汇总观测记录</span></a></nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">教程</a></p></footer>
+  <script src="assets/widgets.js" defer></script><script src="assets/tutorial.js" defer></script>
+  </body></html>
