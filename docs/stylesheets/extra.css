@@ -347,6 +347,13 @@ ul.rw-pub-list li:last-child {
   scroll-margin-top: 3.5rem;
 }
 
+.rw-tutorials li:target {
+  background-color: color-mix(in srgb, var(--md-typeset-a-color) 10%, transparent);
+  outline: .1rem solid var(--md-typeset-a-color);
+  outline-offset: .1rem;
+  border-radius: .12rem;
+}
+
 .rw-tutorials a:is(:hover, :focus-visible) {
   text-decoration: underline;
   text-underline-offset: .16em;

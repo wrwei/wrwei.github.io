@@ -1,16 +1,25 @@
 {% extends "main.html" %}
 
+{% set chinese = page.meta.lang == 'zh-CN' %}
+{% set other = 'en' if chinese else 'zh-CN' %}
+
+{# Link to the other edition using its actual title for screen readers. #}
+{% macro alternate(topic, target) %}
+  <a href="{{ (topic.url if chinese else target) | url }}" lang="{{ other }}" hreflang="{{ other }}"
+     aria-label="{{ topic.title | e ~ ' in English' if chinese else directory_titles[topic.url] | e ~ '（中文）' }}">{{ 'English' if chinese else '中文' }}</a>
+{% endmacro %}
+
 {% macro topic_row(topic) %}
   {# Series use static HTML. MkDocs guides have a zh/ subdirectory. #}
-  {% set zh = 'index_ZH.html' if topic.file.is_static_page() else 'zh/' %}
+  {% set translation = topic.url ~ ('index_ZH.html' if topic.file.is_static_page() else 'zh/') %}
   <li id="{{ topic.title | lower | replace(',', '') | replace(':', '') | replace(' ', '-') }}">
-    <a href="{{ topic.url | url }}">{{ topic.title }}</a>
-    <a href="{{ (topic.url ~ zh) | url }}" lang="zh-CN" hreflang="zh-CN"
-       aria-label="{{ topic.title | e }} 中文版">中文</a>
+    <a href="{{ (translation if chinese else topic.url) | url }}">{{ (directory_titles[topic.url] if chinese else topic.title) | e }}</a>
+    {{ alternate(topic, translation) }}
   </li>
 {% endmacro %}
 
 {% block content %}
+<div lang="{{ 'zh-CN' if chinese else 'en' }}">
   {{ page.content }}
   {# Use the sidebar's categories and topics so the directory stays in sync with it. #}
   <div class="rw-tutorials">
@@ -20,20 +29,19 @@
       <section id="{{ slug }}" aria-labelledby="{{ slug }}-heading">
         {% if slug == 'computer-science' %}<span id="computer-science-and-software"></span>{% endif %}
         <h2 id="{{ slug }}-heading">
-          <a href="{{ guide.url | url }}">
+          <a href="{{ (guide.url ~ 'zh/' if chinese else guide.url) | url }}">
             <span class="md-icon" aria-hidden="true">{% include ".icons/" ~ guide.meta.icon ~ ".svg" %}</span>
-            {{ category.title }}
+            {{ (directory_titles[guide.url] if chinese else category.title) | e }}
             <span class="md-icon" aria-hidden="true">{% include ".icons/octicons/arrow-right-24.svg" %}</span>
           </a>
-          <a href="{{ (guide.url ~ 'zh/') | url }}" lang="zh-CN" hreflang="zh-CN"
-             aria-label="{{ category.title | e }} 中文课程目录">中文</a>
+          {{ alternate(guide, guide.url ~ 'zh/') }}
         </h2>
         <ul>
           {% for topic in category.children[1:] %}
             {% if topic.is_section %}
               <li>
                 <details class="rw-branch">
-                  <summary>{{ topic.title }} <span>{{ topic.children | length }}</span></summary>
+                  <summary>{{ (directory_branches[topic.children[0].url] if chinese else topic.title) | e }} <span>{{ topic.children | length }}</span></summary>
                   <ul>
                     {% for course in topic.children %}{{ topic_row(course) }}{% endfor %}
                   </ul>
@@ -48,9 +56,19 @@
     {% endfor %}
   </div>
   <p>
+    {% if chinese %}
+    Ran Wei 的原创示例代码采用
+    <a href="https://github.com/wrwei/wrwei.github.io/blob/main/LICENSE">MIT + NO CLAUDE 1.0 代码许可证</a>。教程正文和第三方材料的使用条件见<a href="https://github.com/wrwei/wrwei.github.io#licensing">许可说明</a>。
+    {% else %}
     Ran Wei’s original example code uses the
     <a href="https://github.com/wrwei/wrwei.github.io/blob/main/LICENSE">MIT + NO CLAUDE 1.0 code licence</a>.
     For lesson text and third-party materials, see the
     <a href="https://github.com/wrwei/wrwei.github.io#licensing">licensing notes</a>.
+    {% endif %}
   </p>
+</div>
+{% endblock %}
+{% block scripts %}
+  {{ super() }}
+  <script src="{{ 'javascripts/tutorial-directory.js' | url }}" defer></script>
 {% endblock %}

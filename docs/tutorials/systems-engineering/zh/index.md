@@ -5,7 +5,7 @@ template: formal-methods-zh.html
 
 # 系统工程
 
-[English](../index.md){ hreflang=en } · [系统工程学习路线](../study-path/zh/index.md)
+[English](../index.md){ hreflang=en } · [教程目录](../../zh/index.md) · [系统工程学习路线](../study-path/zh/index.md)
 
 一套录音设备几秒钟就能从柜中取出，为什么上课时还是没法用？从前三门课开始，跟着同一项服务，逐步从识别需求走到架构设计。已有项目经验的读者可以在学习路线中选做一道题，直接进入感兴趣的方向。
 

@@ -5,7 +5,7 @@ template: formal-methods-zh.html
 
 # 计算机科学
 
-[English](../index.md){ hreflang=en } · [计算机科学学习路线](../study-path/zh/index.md)
+[English](../index.md){ hreflang=en } · [教程目录](../../zh/index.md) · [计算机科学学习路线](../study-path/zh/index.md)
 
 初次编程可以从《计算机科学基础》开始，写第一个程序时就用 Git 记录修改。已经能独立写出小程序的读者，可以先试做学习路线中的问题，再选择感兴趣的方向。
 

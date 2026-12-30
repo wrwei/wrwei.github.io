@@ -50,6 +50,9 @@ exclude_docs: |
 plugins:
   - search
 
+hooks:
+  - tutorial-sources/directory.py
+
 extra:
   social:
     - icon: fontawesome/brands/github
@@ -77,6 +80,7 @@ nav:
   - Research Group: group.md
   - Tutorials:
     - tutorials/index.md
+    - 中文教程目录: tutorials/zh/index.md
     - Find a lesson: tutorials/lessons/index.md
     - Mathematics:
       - tutorials/mathematics/index.md

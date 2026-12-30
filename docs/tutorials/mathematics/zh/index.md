@@ -5,7 +5,7 @@ template: formal-methods-zh.html
 
 # 数学
 
-[English](../index.md){ hreflang=en } · [数学学习路线](../study-path/zh/index.md) · [数学主题索引](../../maths-topics/zh/index.md)
+[English](../index.md){ hreflang=en } · [教程目录](../../zh/index.md) · [数学学习路线](../study-path/zh/index.md) · [数学主题索引](../../maths-topics/zh/index.md)
 
 先做[入门诊断](../../math/diagnostic_ZH.html)，看看哪些内容需要复习。想快速回顾代数，可以选读[代数复习](../../math/module_00_ZH.html)。需要更多练习，可以先学[微积分预备知识](../../precalculus/index_ZH.html)和[欧氏几何](../../euclidean-geometry/index_ZH.html)，再一边学习微积分和线性代数，一边练习写证明。
 

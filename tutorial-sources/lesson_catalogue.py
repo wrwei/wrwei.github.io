@@ -209,7 +209,7 @@ INTRO = {
 Open a course to browse its lessons. Search titles, sections and maths topics in English or Chinese. Try **binary search**, **特征值** (eigenvalues) or **attention**.""",
     "zh": """# 查找课程模块
 
-[教程首页](../../index.md) · [English](../index.md){ hreflang=en }
+[教程目录](../../zh/index.md) · [English](../index.md){ hreflang=en }
 
 展开课程即可浏览各模块。可以用中文或英文搜索标题、小节和数学主题。试试“二分查找”“特征值”或“attention”（注意力）。""",
 }

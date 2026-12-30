@@ -5,7 +5,7 @@ template: formal-methods-zh.html
 
 # 人工智能
 
-[English](../index.md){ hreflang=en } · [人工智能学习路线](../study-path/zh/index.md)
+[English](../index.md){ hreflang=en } · [教程目录](../../zh/index.md) · [人工智能学习路线](../study-path/zh/index.md)
 
 第一次训练模型，可以从机器学习基础开始。想判断预测是否可信、从证据推理、检索资料、做决策、训练语言模型或加速计算，可以先试做学习路线中的问题。需要补充数学基础时，可参考[AI 与大语言模型的数学基础](../../ai-maths/index_ZH.html)。
 
