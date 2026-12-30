@@ -26,7 +26,7 @@ template: formal-methods-zh.html
 
 **32 个模块** · [English](../../math/index.html) · [中文](../../math/index_ZH.html)
 
-先学习如何写证明、分析图与算法，再研究矩阵、微积分、概率、统计和最优化。选择计算机科学路线，可以编写依赖关系规划器并验证其结果。选择人工智能路线，可以检验一套机器学习流程。前 30 个模块共有 90 个实验和 420 道附解答的练习，另有 [Python](../../math/python_primer_ZH.html) 和 [NumPy](../../math/numpy_primer_ZH.html) 入门材料可供选读。
+先学习如何写证明、分析图与算法，再研究矩阵、微积分、概率、统计和最优化。选择[计算机科学路线](../../math/index_ZH.html?route=cs#modules)，可以编写依赖关系规划器并验证其结果。选择[人工智能路线](../../math/index_ZH.html?route=ai#modules)，可以检验一套机器学习流程。前 30 个模块共有 90 个实验和 420 道附解答的练习，另有 [Python](../../math/python_primer_ZH.html) 和 [NumPy](../../math/numpy_primer_ZH.html) 入门材料可供选读。学过矩阵乘法后，可以试试[序列实验](../../math/numpy_batches_ZH.html)，找出为什么算出的两个概率之和会超过一。
 
 ### 数学推理与证明
 

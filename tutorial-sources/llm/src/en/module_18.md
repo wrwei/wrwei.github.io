@@ -27,7 +27,9 @@ with $a$, $b$ and $c$ fitted for each model size: in nats, from $4.0+3.2\,t^{-0.
 **Few-shot prompting** (Module 13) uses the same ability on purpose: each solved example in the prompt is context from which the model predicts the answer, without any training. Olsson and others call few-shot tasks the micro view of in-context learning and the loss along the context the macro view, which measures the ability without choosing a task.
 
 ::: example Two models along the context
-Kaplan's curves give the largest model $L(50)=2.3+5.4\times50^{-0.62}\approx2.78$ nats and $L(500)\approx2.41$, a score of $-0.36$. The smallest has $L(50)\approx4.51$ and $L(500)\approx4.17$, a score of $-0.34$. At the 500th token their losses differ by about 1.8 nats, yet their scores almost agree, as Olsson and others found for their own models. The large model wins its advantage early: at the 10th token the gap is already about 1.5 nats, 85% of the gap at the 500th. Olsson and others saw the same in their models, where most of the difference between large and small models formed within the first ten tokens. Subtract before rounding. The constant $a$ cancels. Varying the other printed coefficients by half a unit in their last digit changes either score by less than 0.01 nats at the corners checked below. This tests rounding sensitivity, not the statistical uncertainty of the fit.
+Kaplan's curves give the largest model $L(50)=2.3+5.4\times50^{-0.62}\approx2.78$ nats and $L(500)\approx2.41$, a score of $-0.36$. The smallest has $L(50)\approx4.51$ and $L(500)\approx4.17$, a score of $-0.34$. At the 500th token their losses differ by about 1.8 nats, yet their scores almost agree, as Olsson and others found for their own models. By the 10th token the large model already leads by about 1.5 nats, 85% of the gap at the 500th. Olsson and others saw the same in their models, where most of the difference between large and small models formed within the first ten tokens.
+
+Subtract before rounding. The constant $a$ cancels, leaving $b(500^{-c}-50^{-c})$. How much could rounding the coefficients matter? Try all four combinations of $b\pm0.05$ and $c\pm0.005$ for each model. These changes are half a unit in the last printed digit. The maximum absolute change in the score is about 0.0092 nats for the largest model and 0.0099 for the smallest. Both are below 0.01 nats. This calculation does not estimate the statistical uncertainty of the fit.
 ```check
 Lbig_ = lambda t_: Rational(23, 10) + Rational(54, 10)*Integer(t_)**Rational(-62, 100)
 Lsmall_ = lambda t_: 4 + Rational(32, 10)*Integer(t_)**Rational(-47, 100)
@@ -364,7 +366,7 @@ same(10000 - caught69_, 2050)
 
 ## Elsewhere on this site {#elsewhere}
 
-[Module 5](module_05_EN.html#training) compared one block with two on the synthetic language, where the second block finds the subject that a verb must agree with. [Module 16](module_16_EN.html#lens) reads the residual stream through which the heads of an induction circuit compose, [its section on superposition](module_16_EN.html#superposition) explains why heads and neurons seldom do one clean job, and [its section on release](module_16_EN.html#release) covers memorisation tests. [Module 13](module_13_EN.html#prompts) evaluates base models with few-shot prompts, [Module 8](module_08_EN.html#duplicates) removes the duplicates that memorisation feeds on, and [Module 9](module_09_EN.html#repetition) weighs the cost of repeating data. [Module 10](module_10_EN.html#beyond) asks that a sudden jump on a benchmark be checked against a continuous measure before it is called emergent; the phase change shows in the loss itself. [AI Module 6](../ai/module_06_EN.html#s4) places induction heads among the other kinds of attention head, and [its Lab 6](../ai/module_06_EN.html#lab6) finds one in PyTorch and knocks out each head in turn; [AI Module 7](../ai/module_07_EN.html#s6) covers in-context learning and prompting. [Module 19](module_19_EN.html#long-eval) uses the loss by position to test long contexts.
+[Module 5](module_05_EN.html#training) compared one block with two on the synthetic language. After a “near” phrase, the mean share of verb probability assigned to the correct grammatical number was 0.700 with one block and 0.996 with two. The comparison alone cannot tell us how the model recovered the subject’s number. [Module 16](module_16_EN.html#lens) reads the residual stream through which the heads of an induction circuit compose, [its section on superposition](module_16_EN.html#superposition) explains why heads and neurons seldom do one clean job, and [its section on release](module_16_EN.html#release) covers memorisation tests. [Module 13](module_13_EN.html#prompts) evaluates base models with few-shot prompts, [Module 8](module_08_EN.html#duplicates) removes the duplicates that memorisation feeds on, and [Module 9](module_09_EN.html#repetition) weighs the cost of repeating data. [Module 10](module_10_EN.html#beyond) asks that a sudden jump on a benchmark be checked against a continuous measure before it is called emergent; the phase change shows in the loss itself. [AI Module 6](../ai/module_06_EN.html#s4) places induction heads among the other kinds of attention head, and [its Lab 6](../ai/module_06_EN.html#lab6) finds one in PyTorch and knocks out each head in turn; [AI Module 7](../ai/module_07_EN.html#s6) covers in-context learning and prompting. [Module 19](module_19_EN.html#long-eval) uses the loss by position to test long contexts.
 
 ## Exercises {#exercises}
 
@@ -410,7 +412,19 @@ In one attention layer with learned positions, the stream at position $j$ is $x_
 
 (b) In both sequences the query is A at $t$, B is at $i+1$ and D at $r+1$. Swapping the tokens at $i$ and $r$ can change the keys and values there and the normaliser $Z_t$, but that normaliser divides both candidate weights equally. Whatever $W$, a single head cannot prefer B to D in one sequence and D to B in the other. This restricts the attention pattern, not every possible prediction. A previous-token head could write A into the stream at $i+1$ in the first sequence and at $r+1$ in the second. A later head could then match on it.
 
-(c) If every repeat lay $k$ back, the answer would always sit at $t-k+1$, and $W$ could make $x_t^\top Wx_j$ large for $j=t-k+1$ through the position terms alone, with no need to know the token before $j$. Nor could both sequences hold a repeat at that one distance, since B and D lie at different distances from the query. In the check below, with two-dimensional embeddings, seven positions and one $W$, the swap moves the weights of the swapped keys a long way, yet the head gives B 1.41 times the weight of D in both sequences: right in the first, wrong in the second.
+For a numerical example, compare "A B X C D X A" and "C B X A D X A". Number the positions $j=0,\ldots,6$ and take $P_j=(j/7,1-j/7)^\top$. The columns of $E$ are the embeddings of A, B, C, D and X, in that order.
+$$
+E=\begin{bmatrix}1&0&1&2&-1\\0&1&1&-1&1\end{bmatrix},
+\qquad W=\begin{bmatrix}1&1\\0&1\end{bmatrix}.
+$$
+From the final A, the attention weight on position 0 rises from 0.090 to 0.644 after the swap. But B stays at position 1 and D at position 4. In both sequences $x_6=(13,1)^\top/7$ and $x_1-x_4=(-17,17)^\top/7$. Multiplying by $W$ gives $W(x_1-x_4)=(0,17)^\top/7$. Hence
+$$
+\frac{a_{6,1}}{a_{6,4}}=\exp\bigl(x_6^\top W(x_1-x_4)\bigr)
+=e^{17/49}\approx1.41.
+$$
+The head gives B more weight than D both times. Only in the first sequence does B follow the earlier A.
+
+(c) If the earlier copy always lay $k$ positions back, its follower would always be at $t-k+1$. With suitable learned position embeddings and $W$, a head could favour that offset using positions alone. The two sequences in (b) cannot both satisfy the same fixed-distance rule.
 ```check
 E18_ = {"A": Matrix([1, 0]), "B": Matrix([0, 1]), "C": Matrix([1, 1]), "D": Matrix([2, -1]), "X": Matrix([-1, 1])}
 P18_ = [Matrix([Rational(j, 7), 1 - Rational(j, 7)]) for j in range(7)]

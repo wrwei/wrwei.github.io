@@ -25,7 +25,8 @@ SUBJECTS = {
 }
 # Standalone activities and navigation tools outside the numbered sequences.
 EXTRAS = {
-    "math": [("diagnostic", "diagnostic"), ("python_primer", "primer"), ("numpy_primer", "primer")],
+    "math": [("diagnostic", "diagnostic"), ("python_primer", "primer"), ("numpy_primer", "primer"),
+             ("numpy_batches", "primer")],
     "mbse": [("case", "case")],
     "sysml": [("examples", "tool")],
     "mde": [("locker", "lab")],

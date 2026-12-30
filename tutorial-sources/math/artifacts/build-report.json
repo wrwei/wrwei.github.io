@@ -2205,15 +2205,15 @@
         "quiz": 0,
         "output": 1,
         "code": 3,
-        "worked": 0,
-        "check": 0,
-        "exercise": 0,
-        "solution": 0,
+        "worked": 1,
+        "check": 1,
+        "exercise": 3,
+        "solution": 3,
         "paper": 0,
         "figure": 0,
         "widget": 0
       },
-      "formula_count": 0
+      "formula_count": 1
     },
     {
       "file": "python_primer_ZH.html",
@@ -2228,15 +2228,15 @@
         "quiz": 0,
         "output": 1,
         "code": 3,
-        "worked": 0,
-        "check": 0,
-        "exercise": 0,
-        "solution": 0,
+        "worked": 1,
+        "check": 1,
+        "exercise": 3,
+        "solution": 3,
         "paper": 0,
         "figure": 0,
         "widget": 0
       },
-      "formula_count": 0
+      "formula_count": 1
     },
     {
       "file": "numpy_primer_EN.html",
@@ -2251,11 +2251,11 @@
       "counts": {
         "quiz": 0,
         "output": 1,
-        "code": 4,
-        "worked": 1,
-        "check": 0,
-        "exercise": 0,
-        "solution": 0,
+        "code": 3,
+        "worked": 2,
+        "check": 1,
+        "exercise": 3,
+        "solution": 3,
         "paper": 0,
         "figure": 0,
         "widget": 0
@@ -2275,16 +2275,74 @@
       "counts": {
         "quiz": 0,
         "output": 1,
-        "code": 4,
-        "worked": 1,
-        "check": 0,
-        "exercise": 0,
-        "solution": 0,
+        "code": 3,
+        "worked": 2,
+        "check": 1,
+        "exercise": 3,
+        "solution": 3,
         "paper": 0,
         "figure": 0,
         "widget": 0
       },
-      "formula_count": 3
+      "formula_count": 1
+    },
+    {
+      "file": "numpy_batches_EN.html",
+      "sections": [
+        "start",
+        "views",
+        "lab1",
+        "keepdims",
+        "trace",
+        "targets",
+        "einsum",
+        "lab2",
+        "exercises",
+        "quiz",
+        "summary"
+      ],
+      "counts": {
+        "quiz": 3,
+        "output": 2,
+        "code": 2,
+        "worked": 2,
+        "check": 2,
+        "exercise": 3,
+        "solution": 3,
+        "paper": 0,
+        "figure": 0,
+        "widget": 1
+      },
+      "formula_count": 59
+    },
+    {
+      "file": "numpy_batches_ZH.html",
+      "sections": [
+        "start",
+        "views",
+        "lab1",
+        "keepdims",
+        "trace",
+        "targets",
+        "einsum",
+        "lab2",
+        "exercises",
+        "quiz",
+        "summary"
+      ],
+      "counts": {
+        "quiz": 3,
+        "output": 2,
+        "code": 2,
+        "worked": 2,
+        "check": 2,
+        "exercise": 3,
+        "solution": 3,
+        "paper": 0,
+        "figure": 0,
+        "widget": 1
+      },
+      "formula_count": 59
     }
   ]
 }

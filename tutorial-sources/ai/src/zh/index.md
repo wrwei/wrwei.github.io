@@ -45,6 +45,8 @@ tags: AI · 深度学习 · 大语言模型 | 10 个模块 · 100–150 小时 |
 
 你需要能用 Python 编写函数，处理 NumPy 数组，并会用链式法则、矩阵乘法和数学期望。无需学过机器学习。可以先复习[线性代数](../linear-algebra/index_ZH.html)、[梯度](../ai-maths/module_05_ZH.html)、[概率](../ai-maths/module_01_ZH.html)或[交叉熵](../ai-maths/module_03_ZH.html)。
 
+想练习数组运算，可以先复习 [NumPy 数组的形状与广播](../math/numpy_primer_ZH.html#arrays)。在模块 01 中原地修改一列数据之前，先判断[哪些切片共享存储空间](../math/numpy_batches_ZH.html#views)，什么时候需要复制数组。
+
 ## 环境准备 {#setup}
 
 解压[实验代码](ai-labs.zip)，在 `ai-labs` 目录中打开终端。以下命令以 Python 3.12 为例。在 macOS 或 Linux 上，按下面的方式创建并激活虚拟环境。

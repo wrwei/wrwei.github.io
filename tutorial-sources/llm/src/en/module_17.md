@@ -186,14 +186,20 @@ rounds(Rational(1998848, 35136), "57")
 
 ## Module 5's model, rebuilt {#rebuilt}
 
+Like `einsum` in Module 5, the helper `outer` [sums over all sequences and positions](../math/numpy_batches_EN.html#einsum). For the output matrix, reshape `x` and `dl` so that each row represents one position in one sequence, in the same order in both arrays. Transpose the first matrix and multiply it by the second. Each entry of the product is one entry of the gradient. Which implementation runs faster depends on the array shapes and the numerical library.
+
+The script sets `OPENBLAS_NUM_THREADS` to one only if that variable is unset. Treat this as a starting point for these small matrices. The fastest thread count depends on the machine, and NumPy may use a different backend.
+
 ::: compute Module 5's model, rebuilt
-Train Module 5's two-block model as it is, with each change on its own, and with all three, under Module 5's settings: AdamW at $3\times10^{-3}$, 1,000 steps of 32 sequences, the same batches. Pre-norm puts an RMSNorm with a learned gain before each sublayer and a final one before the output layer. RoPE, with base 10,000, replaces the position table by turning queries and keys. SwiGLU replaces the ReLU MLP of width 64 by a gated one of width 43 without biases. Train one block with and without pre-norm too. Then stress the norms: four blocks for 300 steps at a learning rate of 0.03, ten times Module 5's, with no norm, with post-norm, with post-norm and a warmup over all 300 steps, and with pre-norm. Module 5's block is split in two so that norms can wrap each sublayer, and the parameters' names record the architecture; the rest is Module 5's code, except that weight gradients take one matrix product in place of einsum, which is faster. With one head, the model cannot share keys and values. The hand-written gradients of RMSNorm, RoPE and SwiGLU were checked against finite differences, as Module 5 checks its own, before these runs.
+Train Module 5's two-block model unchanged, with each change separately and with all three together. Use AdamW at $3\times10^{-3}$ for 1,000 steps, with the same batches of 32 sequences as in Module 5. Pre-norm puts an RMSNorm with a learned gain before each sublayer and a final one before the output layer. RoPE, with base 10,000, replaces the position table by rotating queries and keys. SwiGLU replaces the ReLU MLP of width 64 with a gated one of width 43 without biases. With just one query head there is no sharing of keys and values across heads.
+
+Also compare one block with and without pre-norm. Then try four blocks for 300 steps at a peak learning rate of 0.03, ten times Module 5's rate. Compare no normalisation, post-norm, post-norm with a linear warmup over all 300 steps, and pre-norm. The code separates attention and the MLP so that normalisation can be applied before or after each residual update. The hand-written gradients for RMSNorm, RoPE and SwiGLU were checked against finite differences before these runs, as in Module 5.
 ```python
 import math
 import os
 import random
 
-os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")    # before NumPy loads: small matrices run best on one thread
+os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")    # try one thread for small matrices before NumPy loads
 import numpy as np
 
 NOUNS = [("cat", "cats"), ("dog", "dogs"), ("bird", "birds"), ("fox", "foxes"),
@@ -484,7 +490,7 @@ pre-norm           6.041  2.956  2.707; highest 5.92 at step 1
 ```
 :::
 
-The original two-block model finishes about 0.014 bits above the floor. The five two-block variants finish within 0.015 bits of one another, from 2.476 with all three changes to 2.491 with pre-norm alone. All put at least 0.987 of the verb probability on the right number after a near phrase. The curves differ more at the start. After 100 steps RoPE alone is 0.181 bits ahead of the original position table, while pre-norm alone starts at 5.689 against 5.070 and is still behind at 2.909 against 2.790. A single run is not enough to rank the architectures.
+The original two-block model finishes about 0.014 bits above the floor. The five two-block variants finish within 0.015 bits of one another, from 2.476 with all three changes to 2.491 with pre-norm alone. After a near phrase, the mean share of verb probability assigned to the correct grammatical number ranges from 0.987 to 0.996 across the five models. The curves differ more at the start. After 100 steps RoPE alone is 0.181 bits ahead of the original position table, while pre-norm alone starts at 5.689 against 5.070 and is still behind at 2.909 against 2.790. A single run is not enough to rank the architectures.
 
 One possible reason for the slow start is that Module 5's initialisation was chosen for a model without norms. Its embeddings have a standard deviation of 0.1. A pre-norm sublayer reads a normalised input, so what it writes can be large compared with the embedding. The final norm also changes the scale seen by the untrained output layer. To test this explanation, try reducing the initial scale of attention's output matrix and the MLP's last matrix while holding the batches fixed.
 
@@ -492,7 +498,7 @@ The one-block comparison makes the agreement effect easier to see. With pre-norm
 
 At ten times Module 5's learning rate, the four-block model without norms reached a training loss of 19.32 bits at step 3 but recovered to 2.559 held-out bits at step 300. Post-norm without warmup scored 4.592 held-out bits at step 100, close to the unigram baseline of 4.586 (Module 1), and 4.181 at step 300. With warmup over all 300 steps it reached 2.644 at step 100, then slipped to 2.841 as the learning rate climbed. Pre-norm without warmup never exceeded its initial training loss of 5.92 and finished at 2.707 held-out bits. Avoiding a spike and achieving the lowest final loss are different goals. These are results from one seed. Small numerical differences across machines can compound over training.
 
-That is as far as the toy goes. At 19,233 parameters and 0.014 bits from the floor, it shows what norms do to stability, but not what norms, RoPE or SwiGLU are worth to a model of billions of parameters. That evidence is the large-scale work cited above.
+The 19,233-parameter baseline finishes about 0.014 bits above the entropy rate in this run. The four-block experiment illustrates how normalisation can affect training stability in a small model. To assess normalisation, RoPE or SwiGLU in models with billions of parameters, consult the large-scale studies cited above.
 
 ::: example How large attention's output starts
 In Module 5's model, independent token and position embeddings with standard deviation 0.1 give the stream initial variance $0.1^2+0.1^2=0.02$ per entry, a standard deviation of about 0.14. A value entry sums $d$ products of stream entries and independent weights of variance $1/d$, retaining that variance on average. RMSNorm with unit gain raises the input root mean square to about 1, so value entries have standard deviation about 1, roughly seven times as large. Attention then averages the values with weights that also change.
@@ -505,12 +511,16 @@ rounds(sqrt(sig2_), "0.14")
 rounds(1/sqrt(sig2_), "7")
 same(1/sig2_, 50)
 rounds(Rational(2479, 1000) - Rational(24648, 10000), "0.014")
-same(Rational(2512 - 2491, 1000), Rational(21, 1000))
-same(Rational(2500 - 2474, 1000), Rational(26, 1000))
-same(Rational(2807 - 2616, 1000), Rational(191, 1000))
-same(Rational(4589 - 4586, 1000), Rational(3, 1000))
+two_block_ = [2479, 2491, 2481, 2484, 2476]
+same(Rational(max(two_block_) - min(two_block_), 1000), Rational(15, 1000))
+same(Rational(2790 - 2609, 1000), Rational(181, 1000))
+same(Rational(2500 - 2493, 1000), Rational(7, 1000))
+same(Rational(845 - 700, 1000), Rational(145, 1000))
+same(Rational(4592 - 4586, 1000), Rational(6, 1000))
 same(Rational(3, 100)/Rational(3, 1000), 10)
-holds(min(Rational(996, 1000), Rational(994, 1000), Rational(986, 1000), Rational(985, 1000)) >= Rational(985, 1000))
+shares_ = [996, 991, 993, 995, 987]
+same(min(shares_), 987)
+same(max(shares_), 996)
 ```
 :::
 

@@ -115,6 +115,15 @@ function renderSource(source,meta,lang,labs={}) {
     assert(env.counts.worked>=6 && env.counts.check>=6);
     assert(source.includes('data-free-response'),'Written quiz response is present');
   }
+  if(['numpy_primer','python_primer','numpy_batches'].includes(meta.slug)){
+    assert.equal(env.counts.exercise,3);
+    assert.equal(env.counts.solution,3);
+    assert.equal(env.counts.output,meta.labs.length);
+    if(meta.slug==='numpy_batches'){
+      assert.equal(env.counts.widget,1);
+      assert.equal(env.counts.quiz,3);
+    }
+  }
   if(meta.number===31 || meta.number===32){
     assert.equal(env.counts.output,3,'Capstone contains three executed reference scripts');
     assert.equal(env.counts.figure,4,'Capstone contains four original figures');
@@ -143,6 +152,9 @@ function lesson(meta,lang,source,labs,slug=null) {
   const items=(meta.outcomes?.[lang]||[]).map(x=>`<li>${esc(x)}</li>`).join('');
   const badge=slug ? title : `${L.module} ${pad(meta.number)}`;
   let page=head(title,lead,lang)+`<body data-module="${meta.number??slug}"><a class="skip-link" href="#main">${L.skip}</a><div id="progress-bar"></div><header id="topbar"><a href="../../tutorials/" class="brand">Ran <span>Wei</span></a><span class="sep">/</span><a href="${overview(lang)}" class="crumb">${L.crumb}</a><div class="module-dropdown" id="moduleDropdown"><button class="badge" type="button" aria-expanded="false" aria-controls="module-menu">${esc(badge)}</button><div class="dropdown-menu" id="module-menu"><a href="${current}" class="active" aria-current="page">${esc(title)}</a><a href="${overview(lang)}#modules">${L.roadmap}</a></div></div><a class="lang-switch" href="${switched}" hreflang="${other(lang)==='en'?'en':'zh-CN'}">${L.language}</a></header><div id="layout"><aside id="sidebar">${progress}<div class="sidebar-label">${L.contents}</div><nav aria-label="${L.contents}">${toc}</nav></aside><main id="main"><div class="module-hero"><div class="series">${L.series} — Ran Wei</div><h1 class="module-title">${esc(title)}</h1><p class="module-lead">${esc(lead)}</p><div class="hero-chips">${chips.map((c,i)=>`<span class="chip${i===0?' chip-time':''}">${c}</span>`).join('')}</div></div><section class="glance"><div class="glance-col"><h2 class="glance-h">${L.outcomes}</h2><ul class="outcomes">${items}</ul></div><div class="glance-col"><h2 class="glance-h">${L.before}</h2><p>${esc(meta.prerequisites?.[lang]||'')}</p></div></section><details class="mobile-toc"><summary>${L.contents}</summary><nav aria-label="${L.contents}">${mobile}</nav></details>${studyPlan(meta,lang,source)}<div class="content">${html}</div><nav class="module-nav" aria-label="${L.roadmap}"><a href="${overview(lang)}">← ${L.overview}</a><a href="${overview(lang)}#modules">${L.roadmap} →</a></nav>${footer(lang)}</main></div><script src="../ai/assets/tutorial.js" defer></script><script src="assets/widgets.js" defer></script></body></html>`;
+  if(slug==='numpy_batches'){
+    page=page.replace('</head>','<link rel="stylesheet" href="assets/numpy-batches.css"><script defer src="assets/numpy-batches.js"></script></head>');
+  }
   if(!slug){
     const complete=n=>n>=0 && ['en','zh'].every(language=>fs.existsSync(path.join(ROOT,`src/${language}/module_${pad(n)}.md`))) && fs.existsSync(path.join(ROOT,`plan/module_${pad(n)}.json`));
     const back=complete(meta.number-1)?`<a href="${file(meta.number-1,lang)}">← ${L.module} ${pad(meta.number-1)}</a>`:`<a href="${overview(lang)}">← ${L.overview}</a>`;
@@ -162,17 +174,42 @@ function index(lang) {
     const lesson=lessonCards.get(m.number);
     const title=lesson?.title[lang] ?? m.title[lang==='en'?'en':'zh-CN'];
     const summary=lesson?.lead[lang] ?? (lang==='en'?(m.problem ?? m.lesson_sequence?.[0]):m.summary_zh);
-    return `<${tag}${href} class="module-card${available?'':' planned'}"><div class="card-num">${L.module} ${pad(m.number)}</div><div class="card-title">${esc(title)}</div><div class="card-desc">${esc(summary)}</div><div class="card-status">${available?L.available:L.planned} · ${m.hours} ${L.hours}</div><div class="card-footer"><span class="card-theme">${m.part}</span><span class="card-lang">EN · 中文</span></div></${tag}>`;
+    return `<${tag}${href} data-number="${pad(m.number)}" data-sessions="${lesson?.sessions.length??0}" class="module-card${available?'':' planned'}"><div class="card-num">${L.module} ${pad(m.number)}</div><div class="card-title">${esc(title)}</div><div class="card-desc">${esc(summary)}</div><div class="card-status">${available?L.available:L.planned} · ${m.hours} ${L.hours}</div><div class="card-footer"><span class="card-theme">${m.part}</span><span class="card-lang">EN · 中文</span></div></${tag}>`;
   }).join('');
   const intro=lang==='en'?'Build mathematical fluency for programs, algorithms, data, and learning systems. Start with precise notation, then follow the CS or AI route.':'掌握程序、算法、数据与学习系统所需的数学。从准确使用数学符号开始，再沿计算机科学或人工智能路线学习。';
   const complete=published.length===roadmap.modules.length;
   const availability=complete?(lang==='en'?'All 32 modules, including both capstone projects, are available in English and Simplified Chinese.':'全部 32 个模块，包括两个综合项目，均已提供英文及简体中文版本。'):(lang==='en'?`${published.length===1?'Module':'Modules'} ${published.map(pad).join(', ')} ${published.length===1?'is':'are'} available in English and Chinese. Other modules remain planned; their cards describe the curriculum without linking to unfinished lessons.`:`模块 ${published.map(pad).join('、')} 已提供中英文版本。其他模块仍在计划中；卡片介绍课程内容，不链接尚未完成的课程。`);
-  const study=lang==='en'?'Predict before calculating. State the domain, show intermediate steps, and explain why an answer is valid. Each of Modules 01–30 includes worked examples, three runnable labs, exercises with full solutions, an interactive demonstration and a ten-question quiz. The capstones provide implemented reference projects, proof obligations, actual outputs and assessment rubrics. Progress and written answers are saved in this browser.':'先预测，再计算。说明定义域，展示中间步骤，并解释答案为何成立。模块 01–30 每个模块都含有例题、三个可运行的实验、附完整解答的练习、交互演示和十道自测题。两个综合项目提供参考实现、需要证明的命题、实际运行结果和评分标准。学习进度和书面回答都保存在当前浏览器中。';
-  const supportPages=[pages[0],{slug:'module_00',title:{en:'Optional algebra refresher',zh:'可选代数复习'}},...pages.slice(1)];
-  const support=supportPages.map(p=>`<a href="${p.slug}_${lang==='en'?'EN':'ZH'}.html">${esc(p.title[lang])}</a>`).join(' · ');
-  const routes=roadmap.routes.map(r=>`<tr><td>${esc(lang==='en'?r.title:({full:'完整基础',cs:'计算机科学核心',ai:'人工智能基础',ai_entry:'现有 AI 系列的数学准备'})[r.id])}</td><td>${r.modules.map(pad).join(', ')}</td><td>${r.hours}</td></tr>`).join('');
-  const body=`<body class="index-page"><a class="skip-link" href="#main">${L.skip}</a><nav class="site-nav" aria-label="${L.roadmap}"><a class="nav-brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="nav-sep">/</span><span class="nav-crumb">${L.crumb}</span><a class="lang-switch" href="${overview(other(lang))}" hreflang="${other(lang)==='en'?'en':'zh-CN'}">${L.language}</a></nav><main id="main" style="max-width:none;padding:0"><div class="index-hero"><h1>${L.series}</h1><p class="lead">${intro}</p><div class="hero-tags"><span class="tag tag-module">32 ${lang==='en'?'modules':'个模块'}</span><span class="tag tag-time">328 ${L.hours}</span><span class="tag tag-theme">EN / 中文</span></div></div><div class="index-body"><h2>${lang==='en'?'Start here':'从这里开始'}</h2><p>${support}</p><p>${availability}</p><h2>${lang==='en'?'How to study':'学习方式'}</h2><p>${study}</p><h2>${lang==='en'?'Choose a route':'选择路线'}</h2><div class="table-wrap"><table><thead><tr><th>${lang==='en'?'Route':'路线'}</th><th>${lang==='en'?'Modules':'模块'}</th><th>${L.hours}</th></tr></thead><tbody>${routes}</tbody></table></div><p>${lang==='en'?'Each estimate covers the modules listed for that route. The probability lessons offer a discrete branch for computer science and a continuous branch for AI. The complete syllabus records conditional prerequisites and optional extensions.':'各路线的预计学时涵盖该路线所列的模块。概率部分分为面向计算机科学的离散分支和面向人工智能的连续分支。详细大纲列出了各路线所需的先修知识与可选的拓展内容。'}</p><p><a href="PLAN/">${lang==='en'?'Detailed curriculum and production plan (English)':'详细课程与制作计划（英文）'}</a> · <a href="plan.json">${lang==='en'?'Roadmap metadata':'路线元数据'}</a></p><h2 id="modules">${lang==='en'?'The modules':'模块列表'}</h2></div><div class="index-grid">${cards}</div></main>${footer(lang)}<script src="assets/widgets.js" defer></script></body></html>`;
-  fs.writeFileSync(path.join(DEST,overview(lang)),head(L.series,intro,lang)+body);
+  const study=lang==='en'?'Predict before calculating. State the domain, show intermediate steps, and explain why an answer is valid. Each of Modules 01–30 includes worked examples, three runnable labs, exercises with full solutions, an interactive demonstration and a ten-question quiz. The capstones provide implemented reference projects, proof obligations, actual outputs and assessment rubrics. When browser storage is available, both languages share your progress and written answers on this device.':'先预测，再计算。说明定义域，展示中间步骤，并解释答案为何成立。模块 01–30 每个模块都含有例题、三个可运行的实验、附完整解答的练习、交互演示和十道自测题。两个综合项目提供参考实现、需要证明的命题、实际运行结果和评分标准。如果浏览器允许本地存储，中英文版会在当前浏览器中共享学习进度和书面回答。';
+  const supportLink=slug=>{
+    const item=pages.find(p=>p.slug===slug);
+    return `<a href="${slug}_${lang==='en'?'EN':'ZH'}.html">${esc(item.title[lang])}</a>`;
+  };
+  const support=lang==='en'
+    ? `<p>Try the ${supportLink('diagnostic')} first. If fractions or exponents slow you down, pick the relevant sections of the <a href="module_00_EN.html">algebra refresher</a>.</p>
+       <p>New to the labs? Start with the ${supportLink('python_primer')}. Before Module 09, read ${supportLink('numpy_primer')}. After matrix multiplication in Module 10, try the optional lab ${supportLink('numpy_batches')}.</p>`
+    : `<p>先做${supportLink('diagnostic')}。如果对分数或幂运算还不熟悉，可以选读<a href="module_00_ZH.html">代数复习</a>中的相应章节。</p>
+       <p>第一次做编程实验可以从${supportLink('python_primer')}开始。学习模块 09 前，先读${supportLink('numpy_primer')}。学完模块 10 的矩阵乘法后，可以试做选修实验《${supportLink('numpy_batches')}》。</p>`;
+  const routeName=r=>esc(lang==='en'?r.title:({
+    full:'完整基础',cs:'计算机科学核心',ai:'人工智能基础',ai_entry:'现有 AI 系列的数学准备'
+  })[r.id]);
+  const routes=roadmap.routes.map(r=>{
+    const links=r.modules.map(n=>{
+      const lesson=lessonCards.get(n);
+      if(!lesson)return pad(n);
+      const label=esc(`${L.module} ${pad(n)} · ${lesson.title[lang]}`);
+      return `<a href="${file(n,lang)}" title="${label}" aria-label="${label}">${pad(n)}</a>`;
+    }).join(' ');
+    return `<tr><th scope="row"><a href="?route=${r.id}#modules">${routeName(r)}</a></th><td class="route-links">${links}</td><td>${r.hours}</td></tr>`;
+  }).join('');
+  const options=roadmap.routes.map(r=>`<option value="${r.id}" data-modules="${r.modules.join(',')}" data-hours="${r.hours}">${routeName(r)}</option>`).join('');
+  const planner=`<div class="route-planner" hidden>
+    <label for="route">${lang==='en'?'Study route':'学习路线'}</label>
+    <select id="route" aria-controls="module-list">${options}</select>
+    <div role="status"><span id="route-count"></span> <a id="route-next" hidden></a></div>
+  </div>`;
+  const body=`<body class="index-page"><a class="skip-link" href="#main">${L.skip}</a><nav class="site-nav" aria-label="${L.roadmap}"><a class="nav-brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="nav-sep">/</span><span class="nav-crumb">${L.crumb}</span><a class="lang-switch" href="${overview(other(lang))}" hreflang="${other(lang)==='en'?'en':'zh-CN'}">${L.language}</a></nav><main id="main" style="max-width:none;padding:0"><div class="index-hero"><h1>${L.series}</h1><p class="lead">${intro}</p><div class="hero-tags"><span class="tag tag-module">${roadmap.modules.length} ${lang==='en'?'modules':'个模块'}</span><span class="tag tag-time">${roadmap.total_hours} ${L.hours}</span><span class="tag tag-theme">EN / 中文</span></div></div><div class="index-body"><h2>${lang==='en'?'Start here':'从这里开始'}</h2>${support}<p>${availability}</p><h2>${lang==='en'?'How to study':'学习方式'}</h2><p>${study}</p><h2>${lang==='en'?'Choose a route':'选择路线'}</h2><div class="table-wrap"><table class="routes"><thead><tr><th>${lang==='en'?'Route':'路线'}</th><th>${lang==='en'?'Modules':'模块'}</th><th>${L.hours}</th></tr></thead><tbody>${routes}</tbody></table></div><p>${lang==='en'?'Choose a route to see its modules below, or open a module by number. The time estimates exclude the optional primers and sequence lab. The probability lessons offer a discrete branch for computer science and a continuous branch for AI. The complete syllabus records conditional prerequisites and optional extensions.':'选择路线可在下方查看对应的模块，也可以直接按编号打开模块。预计学时不含选修的入门材料和序列实验。概率部分分为面向计算机科学的离散分支和面向人工智能的连续分支。详细大纲列出了各路线所需的先修知识与可选的拓展内容。'}</p><p><a href="PLAN/">${lang==='en'?'Detailed curriculum and production plan (English)':'详细课程与制作计划（英文）'}</a> · <a href="plan.json">${lang==='en'?'Roadmap metadata':'路线元数据'}</a></p><h2 id="modules">${lang==='en'?'The modules':'模块列表'}</h2>${planner}</div><div class="index-grid" id="module-list">${cards}</div></main>${footer(lang)}<script src="assets/routes.js" defer></script></body></html>`;
+  const header=head(L.series,intro,lang).replace('</head>','<link rel="stylesheet" href="assets/routes.css"></head>');
+  fs.writeFileSync(path.join(DEST,overview(lang)),header+body);
 }
 
 for(const name of fs.readdirSync(path.join(ROOT,'plan')).filter(n=>/^module_\d\d\.json$/.test(n)).sort()) {

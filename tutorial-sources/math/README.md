@@ -2,7 +2,7 @@
 
 Published pages are built into `docs/tutorials/math/`. Edit these sources rather
 than generated HTML. The complete release contains all 32 modules, the optional
-algebra refresher, entry diagnostic, Python primer and NumPy preparation in English
+algebra refresher, entry diagnostic, Python and NumPy primers and an optional sequence lab in English
 and Simplified Chinese. The two capstones include implemented reference projects,
 actual outputs and generated diagnostic plots, mathematical defences and rubrics.
 
@@ -14,6 +14,8 @@ From the repository root:
 node tutorial-sources/math/tools/figures.mjs
 node tutorial-sources/math/build.mjs
 node tutorial-sources/math/validate.mjs
+node tutorial-sources/math/tools/check-routes.mjs
+node tutorial-sources/math/tools/check-numpy-batches.mjs
 python -m mkdocs build --strict
 ```
 
@@ -43,10 +45,10 @@ AI tutorial assets, so retain that series' assets when copying this course.
 
 - `plan/module_NN.json`: bilingual titles, outcomes, prerequisites, sessions,
   activity minutes, and lab filenames.
-- `plan/pages.json`: diagnostic and Python primer metadata.
+- `plan/pages.json`: metadata for the diagnostic, primers and optional sequence lab.
 - `src/en/` and `src/zh/`: complete paired Markdown sources.
 - `src/figures/en/` and `src/figures/zh/`: original figures with translated labels.
-- `labs/module_NN/`, `labs/primer/`, and `labs/numpy_primer/`: standalone Python
+- `labs/module_NN/`, `labs/primer/`, `labs/numpy_primer/` and `labs/numpy_batches/`: standalone Python
   scripts; numerical dependencies are pinned in `requirements.txt`.
 - `assets/`: small course-specific CSS and JavaScript additions.
 - `tools/figures.mjs`: reproducible vector figure generation.
@@ -75,6 +77,12 @@ composition order/domain cases, prerequisite cycles, route hours, capstone outpu
 parity, generated plots and desktop/mobile layouts. It uses a temporary
 HTTP server and a fresh headless browser profile. Set `MATH_BROWSER_PATH` when
 Chrome/Edge/Chromium is installed elsewhere.
+
+The two page-specific browser checks use the Calculus browser dependencies and
+accept a built `tutorials` directory as their first argument. The route test checks
+links without JavaScript, each route's module list and hours, progress shared
+across languages and tabs, and disabled storage. The NumPy check traces all
+eight combinations of recording, position and denominator shape in each language.
 
 The Linear Algebra, Control Theory and Maths for AI and LLMs builds also copy
 `assets/widgets.js`. After changing it, rebuild those courses and run

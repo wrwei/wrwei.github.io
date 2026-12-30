@@ -28,9 +28,9 @@ Build fluency with equations and graphs, then explore angles, growth and sequenc
 **32 modules** · [English](../math/index.html) · [中文](../math/index_ZH.html)
 
 Learn to reason about proofs, graphs and algorithms, then work with matrices, calculus, probability,
-statistics and optimisation. Choose the computer science route to build a verified dependency planner
-or the AI route to test a learning pipeline. The first 30 modules include 90 labs and 420 exercises with solutions.
-Optional primers cover [Python](../math/python_primer_EN.html) and [NumPy](../math/numpy_primer_EN.html).
+statistics and optimisation. Choose the [computer science route](../math/index.html?route=cs#modules) to build a verified dependency planner
+or the [AI route](../math/index.html?route=ai#modules) to test a learning pipeline. The first 30 modules include 90 labs and 420 exercises with solutions.
+Optional primers cover [Python](../math/python_primer_EN.html) and [NumPy](../math/numpy_primer_EN.html). After matrix multiplication, try the [sequence lab](../math/numpy_batches_EN.html) and find out how two predicted probabilities can add up to more than one.
 
 ### Mathematical Reasoning and Proof
 

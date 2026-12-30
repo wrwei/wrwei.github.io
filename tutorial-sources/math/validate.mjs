@@ -54,6 +54,13 @@ for(const number of report.published){
   assert.equal(meta.hours,modules.get(number).hours,'Published and outline hours agree');
   for(const lab of meta.labs||[])assert.equal(fs.readFileSync(path.join(ROOT,`labs/module_${pad(number)}`,lab.file),'utf8'),fs.readFileSync(path.join(DOCS,`tutorials/math/labs/module_${pad(number)}`,lab.file),'utf8'),'Download equals executed source');
 }
+const supportPages=JSON.parse(fs.readFileSync(path.join(ROOT,'plan/pages.json'),'utf8'));
+for(const page of supportPages){
+  for(const lab of page.labs||[]){
+    const rel=path.join('labs',page.labDirectory,lab.file);
+    assert.equal(fs.readFileSync(path.join(ROOT,rel),'utf8'),fs.readFileSync(path.join(SITE,'tutorials/math',rel),'utf8'),rel);
+  }
+}
 const executablePath=process.env.MATH_BROWSER_PATH||[
   '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
   'C:/Program Files/Google/Chrome/Application/chrome.exe',
@@ -118,6 +125,21 @@ try{
         assert(targetHtml.includes(`id="${decodeURIComponent(parsed.hash.slice(1))}"`),`${record.file}: cross-page anchor ${parsed.hash}`);
       }
       linksChecked++;
+    }
+    const support=supportPages.find(p=>record.file.startsWith(p.slug+'_'));
+    if(support?.labs){
+      const actual=await page.$$eval('.output pre code',els=>els.map(e=>e.textContent.trimEnd()));
+      const expected=support.labs.map(lab=>fs.readFileSync(path.join(ROOT,'artifacts',support.labDirectory,lab.id+'.output.txt'),'utf8').trimEnd());
+      assert.deepEqual(actual,expected,record.file+' lab outputs');
+      assert.equal(await page.$$eval('.exercise',els=>els.length),3);
+      if(support.slug==='numpy_batches'){
+        const keys=await page.$$eval('.quiz-q',qs=>qs.map(q=>q.dataset.answer));
+        assert.deepEqual(keys,['1','0','2']);
+        await page.$$eval('.quiz-q',qs=>qs.forEach(q=>q.querySelectorAll('.quiz-opt')[q.dataset.answer].click()));
+        assert.match(await page.$eval('.quiz-score',e=>e.textContent),/3 \/ 3/);
+        await page.$eval('.quiz-reset',e=>e.click());
+        assert.equal(await page.$eval('.quiz-score',e=>e.textContent),'');
+      }
     }
     const taught=record.file.match(/^module_(\d\d)_/);
     if(taught&&Number(taught[1])>0&&Number(taught[1])<=30){

@@ -2,7 +2,7 @@
 
 This series connects mathematical reasoning to programs, algorithms, data and learning systems. Start with notation and proofs, then follow the computer science (CS) or artificial intelligence (AI) route.
 
-All 32 modules, the optional algebra refresher, the entry diagnostic and the Python and NumPy primers are available in [English](index.html) and [Simplified Chinese](index_ZH.html).
+All 32 modules, the optional algebra refresher, the entry diagnostic, the Python and NumPy primers and the optional sequence lab are available in [English](index.html) and [Simplified Chinese](index_ZH.html).
 
 [Read the detailed series plan](PLAN.md) · [View the roadmap metadata](plan.json)
 
@@ -21,7 +21,7 @@ The CS route uses discrete probability in Modules 22–24. Both AI routes cover 
 
 ## Before starting
 
-Try the [entry diagnostic](diagnostic_EN.html) first. Use [Module 00](module_00_EN.html) to review fractions, equations, exponents, logarithms and graphs. You can study the theory with pencil and paper. The [Python primer](python_primer_EN.html) introduces loops and functions for the labs. Follow the [NumPy primer](numpy_primer_EN.html) before Module 09. All labs run on a CPU without paid services.
+Try the [entry diagnostic](diagnostic_EN.html) first. Use [Module 00](module_00_EN.html) to review fractions, equations, exponents, logarithms and graphs. You can study the theory with pencil and paper. The [Python primer](python_primer_EN.html) introduces loops and functions for the labs. Follow the [NumPy primer](numpy_primer_EN.html) before Module 09. After Module 10, allow an extra hour for the optional [sequence lab](numpy_batches_EN.html) ([中文](numpy_batches_ZH.html)). All labs run on a CPU without paid services.
 
 ## Module roadmap
 
@@ -29,7 +29,7 @@ The links below open the English lessons. Use the language switch in a lesson to
 
 | Module | Topic | 中文标题 | Hours |
 |---|---|---|---|
-| 00 optional | [Optional algebra refresher](module_00_EN.html) | 可选代数复习与 Python 入门 | 6 plus optional setup |
+| 00 optional | [Optional algebra refresher](module_00_EN.html) | 可选代数复习 | 6 plus optional setup |
 | 01 | [Mathematical language, numbers, and functions](module_01_EN.html) | 数学语言、数与函数 | 6 |
 | 02 | [Logic, quantifiers, and specifications](module_02_EN.html) | 逻辑、量词与规格说明 | 8 |
 | 03 | [Sets, relations, and discrete structures](module_03_EN.html) | 集合、关系与离散结构 | 8 |

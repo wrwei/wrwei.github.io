@@ -33,6 +33,8 @@ same(simplify(w2/(w1 + w2)), Rational(1, 4))
 ```
 :::
 
+Training uses all 16 predictions in each window. For evaluation, `held_out_bits` selects the target log probabilities and then applies `[:, 8:]`. Which axis does this shorten, and how many predictions remain per window? Try the [NumPy batch lab's final check](../math/numpy_batches_EN.html#summary).
+
 ::: compute Mixing two dialects
 Train the one-block model of Module 5 for 800 steps per setting. As in Module 7, dialect B differs from A in three words. For each 16-token training window, choose B with probability 0%, 2%, 10%, 25% or 50%, then sample a valid start uniformly. These are sampling probabilities, so the realised fractions can vary. Test on the same held-out sentences rendered in both dialects, scoring the last eight predictions in each window. The 2.4648-bit reference is the entropy rate of either dialect in isolation. A finite sample with limited context need not attain it.
 ```python

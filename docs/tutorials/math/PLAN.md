@@ -4,7 +4,7 @@
 
 This series develops the mathematics behind programs, algorithms, data representations and machine learning. It connects definitions and proofs to hand calculations and small experiments. By the end, you should be able to explain why a method works, state its assumptions, recognise when they fail and implement a small example.
 
-The [English course](index.html) and [Simplified Chinese course](index_ZH.html) include all 32 modules, the optional algebra refresher, an entry diagnostic and two programming primers. This syllabus gives the study routes, module outlines, assessment guidance and production record for the curriculum first planned on 4 October 2026.
+The [English course](index.html) and [Simplified Chinese course](index_ZH.html) include all 32 modules, the optional algebra refresher, an entry diagnostic, two programming primers and an optional sequence lab. This syllabus gives the study routes, module outlines, assessment guidance and production record for the curriculum first planned on 4 October 2026.
 
 Modules 01–30 cover the foundations. Modules 31 and 32 are assessed projects in computer science (CS) and artificial intelligence (AI). Allow **328 study hours**, or **334 hours with the algebra refresher**, for the full route. These estimates include required reading, labs, exercises, quizzes and projects. Allow extra time for setup and optional extensions.
 
@@ -12,7 +12,7 @@ Modules 01–30 cover the foundations. Modules 31 and 32 are assessed projects i
 
 The series is for CS students, engineers moving into AI and independent learners. You can start without prior university mathematics or machine learning. If you need practice with fractions, rearranging a simple equation or reading a coordinate plot, begin with [Module 00](module_00_EN.html).
 
-You can study the theory with pencil and paper. For the labs, you need to run a Python script and work with variables, lists, loops and functions. Start with the [Python primer](python_primer_EN.html) before Module 01 if needed. The [NumPy primer](numpy_primer_EN.html) introduces array notation before Module 09.
+You can study the theory with pencil and paper. For the labs, you need to run a Python script and work with variables, lists, loops and functions. Start with the [Python primer](python_primer_EN.html) before Module 01 if needed. The [NumPy primer](numpy_primer_EN.html) introduces array notation before Module 09. After Module 10, try the [one-hour sequence lab](numpy_batches_EN.html). Check how a batch of predictions is indexed and normalised before applying those operations to language models. The optional lab is outside the route estimates.
 
 Both editions use the same section identifiers, examples, equations, lab outputs, exercise numbers and assessment criteria. You can switch languages in the same browser while keeping your saved progress. This syllabus uses British English, with bilingual module titles and a terminology table.
 

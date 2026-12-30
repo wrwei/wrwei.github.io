@@ -13,6 +13,8 @@ lead: 训练一个小型语言模型，检验它学到了什么，再用固定�
 
 下载 [20 个 NumPy 实验](llm-code.zip)，解压后在 `llm-code` 目录打开终端。激活 Python 3 虚拟环境，依次运行 `python -m pip install numpy` 和 `python module_01.py`。先将输出与课文对照，再尝试修改参数。数值库不同，训练结果可能略有差异。
 
+如果不熟悉数组运算，可以先复习 [NumPy 基础](../math/numpy_primer_ZH.html#arrays)。在选修的 [NumPy 批量计算实验](../math/numpy_batches_ZH.html)中，从输入切片开始，跟踪四次下一词元预测，一直算到输出矩阵的梯度。
+
 | 浏览器实验 | 先预测，再调整参数 |
 |---|---|
 | [合并词元](module_03_ZH.html#bpe) | 在 `aaaa` 中，一步合并能替换多少个相互重叠的相邻对？ |

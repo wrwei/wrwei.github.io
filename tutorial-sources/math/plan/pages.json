@@ -21,5 +21,13 @@
     "prerequisites":{"en":"You need the basics from the Python primer. The setup instructions use Python 3.11 and NumPy 1.26.4.","zh":"需掌握 Python 实验入门中的基础语法。环境配置示例使用 Python 3.11 和 NumPy 1.26.4。"},
     "outcomes":{"en":["Describe how the shapes of flat arrays, rows and columns differ.", "Identify which axis a reduction removes and predict the shape of a broadcast result.", "Run the script and distinguish elementwise multiplication from a dot product."],"zh":["解释一维数组、行向量和列向量的形状。","判断求和等归约运算会消去哪一个轴，并预测广播后的形状。","运行入门脚本，区分逐元素相乘和点积。"]},
     "labs":[{"id":"lab1","file":"orientation.py"}]
+  },
+  {
+    "slug":"numpy_batches","labDirectory":"numpy_batches","hours":1,
+    "title":{"en":"NumPy for batches of sequences","zh":"用 NumPy 处理成批序列"},
+    "lead":{"en":"Two rhythm patterns give four predictions. Trace the target of each prediction and find a division that produces the right shape but the wrong probabilities.","zh":"两段节奏一共产生四次预测。逐一找到预测目标，再查出哪一步除法虽然给出了正确的形状，却算错了概率。"},
+    "prerequisites":{"en":"Review the NumPy primer, dot products and matrix multiplication. To follow the optional gradient interpretation, review softmax cross-entropy in AI Module 2.","zh":"先复习 NumPy 数组入门、点积和矩阵乘法。若想理解梯度的含义，可先复习人工智能模块 2 中的 softmax 交叉熵。"},
+    "outcomes":{"en":["Predict which edits change another array through shared storage.","Normalise each prediction separately and retrieve one target value per position.","Translate an einsum into nested sums and check one entry by hand."],"zh":["判断哪些修改会通过共享存储影响另一个数组。","分别对每次预测做归一化，并在每个位置取出相应目标的值。","把 einsum 写成多重求和，手算一个元素来核对结果。"]},
+    "labs":[{"id":"lab1","file":"windows.py"},{"id":"lab2","file":"scores.py"}]
   }
 ]

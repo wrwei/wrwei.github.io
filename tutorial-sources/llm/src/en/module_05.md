@@ -80,7 +80,9 @@ rounds(two[2]/one[2], "2.07")
 
 ## Training against the floor {#training}
 
-The model is Module 4's decoder trimmed so that its gradients fit on a page: no normalisation, an MLP twice as wide as the stream rather than four times, and an output layer with its own matrix and bias.
+We simplify the decoder from Module 4 to make the gradients easier to follow. We omit normalisation, reduce the MLP's hidden width from four times the stream width to twice that width and give the output layer its own matrix and bias.
+
+Each position has a score for every vocabulary entry. In a smaller NumPy example, [select the target probability at each position](../math/numpy_batches_EN.html#targets) and [check one entry of the output matrix gradient by hand](../math/numpy_batches_EN.html#einsum). Here `loss_and_grads` uses the same indexing to select log probabilities for the loss. The call `np.exp(logp)` recovers the probabilities needed for the gradient.
 
 ::: compute Training against the floor
 Train one-block and two-block decoders on the synthetic language. Both have width 32 and context length 16. Each block has one attention head and an MLP. Check selected gradients first. In held-out windows, score the last 8 predictions, whose targets have 9 to 16 tokens of left context. At verbs where the preceding full stop is visible, measure the fraction of verb probability assigned to the correct grammatical number. Compare verbs immediately after the subject noun with verbs after a “near” phrase. Finally sample from the larger model at two temperatures.

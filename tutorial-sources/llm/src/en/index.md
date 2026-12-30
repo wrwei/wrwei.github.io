@@ -13,6 +13,8 @@ Review [probability and logarithms](../ai-maths/index.html) or [Mathematical Fou
 
 Download the [20 NumPy labs](llm-code.zip). Extract the archive and open a terminal in `llm-code`. With a Python 3 virtual environment active, run `python -m pip install numpy` and `python module_01.py`. Compare the output with the lesson before changing a parameter. Training results can vary slightly across numerical libraries.
 
+New to array code? Review [NumPy basics](../math/numpy_primer_EN.html#arrays). In the optional [NumPy batch lab](../math/numpy_batches_EN.html), follow four next-token predictions from the input slices to the gradient of the output matrix.
+
 | Try in your browser | Predict before changing the controls |
 |---|---|
 | [Merge tokens](module_03_EN.html#bpe) | How many overlapping pairs can one merge replace in `aaaa`? |

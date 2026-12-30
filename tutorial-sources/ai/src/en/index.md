@@ -45,6 +45,8 @@ The arrows show where an idea is used again. The dashed route from 07 to 10 lets
 
 You should be able to write a Python function, work with NumPy arrays and use the chain rule, matrix multiplication and expectation. No previous machine learning course is assumed. To prepare, review [linear algebra](../linear-algebra/index.html), [gradients](../ai-maths/module_05_EN.html), [probability](../ai-maths/module_01_EN.html) or [cross-entropy](../ai-maths/module_03_EN.html).
 
+For array practice, review [NumPy shapes and broadcasting](../math/numpy_primer_EN.html#arrays). Before changing a column in place in Module 01, check [which slices share storage](../math/numpy_batches_EN.html#views) and when to make a copy.
+
 ## Setting up {#setup}
 
 Extract the [lab scripts](ai-labs.zip) and open a terminal inside the `ai-labs` directory. Use Python 3.12 for the commands below. On macOS or Linux, create and activate a virtual environment.

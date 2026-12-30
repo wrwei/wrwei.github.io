@@ -1,78 +1,106 @@
 ## Reading NumPy arrays before linear algebra {#start}
 
-NumPy stores numerical arrays and applies operations to their entries or axes. A mathematical vector and its storage array are related but distinct: a three-coordinate vector may be stored as a flat array, a row, or a column. Reading the shape lets you decide which operation the code actually performs. Complete this orientation before the first numerical lab in Module 09; learners already familiar with these rules can use the exit check.
+One vector with three coordinates can be stored in a flat array, a row or a column. Add two of these arrays and you might get three numbers or nine. By the end of this primer you should be able to predict which result you will see and check whether it answers your question.
 
-Allow about thirty minutes. The module estimates exclude this optional preparation time. Basic Python lists, loops, calls, and script execution come from the [Python primer](python_primer_EN.html). The geometric meaning of dot products and lengths is developed in Module 09; here the objective is to read and run the array syntax.
+Allow about thirty minutes before the first numerical lab in Module 09. This optional preparation is additional to the module study time. Review lists, loops, calls and running scripts in the [Python primer](python_primer_EN.html) if needed. Module 09 explains the geometry of dot products and lengths. If you already use NumPy, try the [exit check](#summary).
 
 ## Use the tested numerical environment {#setup}
 
-The current tested baseline is CPython 3.11.8 with NumPy 1.26.4 on Windows, using the CPU. The numerical requirements are recorded in `tutorial-sources/math/requirements.txt` in the repository. Modules 01–08 use only the standard library. Use a separate environment for the numerical labs so that the chosen packages are easy to reproduce.
+Modules 01–08 use only the standard library. The numerical labs were tested on a Windows CPU with CPython 3.11.8 and NumPy 1.26.4. The commands below use Python 3.11. If you already have Python 3.12, you can replace `3.11` with `3.12` in the interpreter command. [NumPy 1.26.4 supports Python 3.9–3.12](https://github.com/numpy/numpy/releases/tag/v1.26.4), so if you use a newer Python elsewhere, select 3.11 or 3.12 for this environment.
 
-If you have a repository checkout, open PowerShell at its root and check that `python --version` reports Python 3.11. Then run the commands below. If you downloaded individual scripts, use the instructions at the end of this section.
+**For downloaded labs**, save [orientation.py](labs/numpy_primer/orientation.py) and [requirements.txt](labs/requirements.txt) together in a fresh folder. This script is different from the Python primer's file of the same name. If a file opens as text, use your browser’s **Save link as** command. Check both filenames and open a terminal in that folder.
+
+Choose the commands for your system. They create a local [virtual environment](https://docs.python.org/3.11/library/venv.html), install the required NumPy version there and run the script using the same interpreter. No activation step is needed.
+
+**Windows PowerShell**
 
 ```powershell
-python -m venv .venv-math
-.\.venv-math\Scripts\python.exe -m pip install -r tutorial-sources/math/requirements.txt
-.\.venv-math\Scripts\python.exe -c "import numpy as np; print(np.__version__)"
-.\.venv-math\Scripts\python.exe tutorial-sources/math/labs/numpy_primer/orientation.py
+py -3.11 -m venv .venv-math
+.\.venv-math\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv-math\Scripts\python.exe orientation.py
 ```
 
-On macOS or Linux with Python 3.11 installed, run these commands from the repository root.
+If you have no `py` launcher and `python --version` reports Python 3.11 or 3.12, use `python -m venv .venv-math` for the first command.
+
+**macOS or Linux**
 
 ```bash
 python3.11 -m venv .venv-math
-.venv-math/bin/python -m pip install -r tutorial-sources/math/requirements.txt
-.venv-math/bin/python tutorial-sources/math/labs/numpy_primer/orientation.py
+.venv-math/bin/python -m pip install -r requirements.txt
+.venv-math/bin/python orientation.py
 ```
 
-The following PowerShell commands are for authors rebuilding the tutorial.
+**For a repository checkout**, run the same three commands from the repository root, replacing `requirements.txt` with `tutorial-sources/math/requirements.txt` and `orientation.py` with `tutorial-sources/math/labs/numpy_primer/orientation.py`. The root requirements file is for building the website.
 
-```powershell
-$env:MATH_PYTHON = (Resolve-Path .\.venv-math\Scripts\python.exe).Path
-node tutorial-sources/math/build.mjs
-```
-
-The virtual environment is local and is not course content. An import failure can indicate a missing package or an incompatible installation; check which interpreter the terminal or editor runs. The pinned baseline is a tested combination, not a claim that every later Python or package release has been checked. You can run the downloaded lab directly with the same interpreter even when studying only the published pages.
-
-If you are using downloaded scripts rather than a repository checkout, save the [numerical requirements file](labs/requirements.txt) alongside `orientation.py`. From that download folder, run `python -m pip install -r requirements.txt` in your chosen Python 3.11 environment, then `python orientation.py`. The repository paths above are for a full checkout; a saved standalone script does not require the site builder.
+The script's first output line should show `NumPy: 1.26.4`. If you see `ModuleNotFoundError` for NumPy, check that installation finished and that your terminal or editor runs the interpreter inside `.venv-math`. For later scripts saved in this folder, repeat the last command with their filename.
 
 ## Arrays, values and shapes {#arrays}
 
-`import numpy as np` binds a short name for the package. Let `v = np.array([1,2,3], dtype=float)`. This array has shape `(3,)`, meaning it has one axis with three entries. `dtype=float` deliberately chooses floating-point storage. A list's `+` concatenates lists, whereas an array's `+` adds compatible entries. Identical symbols in Python do not guarantee identical mathematical operations across types.
+`import numpy as np` gives the package the short name `np`. Let `v = np.array([1, 2, 3], dtype=float)`. The lab calls this array `vector`. The argument `dtype=float` requests floating-point storage. For two Python lists, `+` concatenates them. For two numeric NumPy arrays, `+` adds entries whose positions correspond under the shape rules below.
 
-| Expression | Shape or meaning |
+| Expression | Value or meaning |
 |---|---|
-| `v.shape` | Tuple of axis lengths |
-| `v.ndim` | Number of array axes |
-| `v.size` | Total entry count |
-| `v[None, :]` | Add a row axis, yielding `(1,3)` for this array |
-| `v[:, None]` | Add a column axis, yielding `(3,1)` |
-| `v.T` | Reverse axes; a flat `(3,)` array stays flat |
+| `v.shape` | `(3,)`, a tuple containing the length of each axis |
+| `v.ndim` | `1` axis |
+| `v.size` | `3` entries in total |
+| `v[None, :]` | Insert an axis at the front, making one row of shape `(1, 3)` |
+| `v[:, None]` | Insert an axis at the end, making one column of shape `(3, 1)` |
+| `v.T` | Reverse the order of the axes. A flat array keeps shape `(3,)` |
 
-The comma in `(3,)` marks a one-element tuple. Array `ndim` is not the dimension of a mathematical vector space or a matrix's algebraic rank. A `(100,3)` table has two array axes and one hundred rows of three coordinates; those are three separate counts.
+The comma in `(3,)` marks a one-element tuple. The number of axes, `ndim`, is distinct from the dimension of a vector space and the rank of a matrix. A table with shape `(100, 3)` has two axes, one hundred rows and three coordinates per row.
 
-Zero-based `table[1,:]` selects the second row, and `table[:,0]` selects the first column. The colon means all entries on that axis. `table.sum(axis=1)` reduces the column axis and gives one sum per row. Conversely, `table.sum(axis=0)` reduces the row axis and gives one sum per column. Before a reduction, state which entries belong to the same object and which axis you intend to remove.
+::: worked title="Which axis disappears?"
+The lab's `table` has rows `[1, 2, 3]` and `[4, 5, 6]`. Axis zero indexes rows and axis one indexes columns. Indexing starts at zero. A colon selects the whole axis. So `table[1, :]` selects the second row and `table[:, 0]` selects the first column. Their shapes are `(3,)` and `(2,)` because choosing a single integer index removes that axis.
+
+A **reduction** combines several values. Here `table.sum(axis=1)` sums across the columns, leaving the row sums `[6, 15]`. In `table.sum(axis=0)` the row axis disappears, leaving the column sums `[5, 7, 9]`. Both sets of sums total 21 because each includes every entry once.
+:::
 
 ## Operators, broadcasting and a common mistake {#operations}
 
-The expression `v*v` multiplies corresponding entries, giving `[1, 4, 9]`. For two flat arrays of the same length, the `@` operator sums these pairwise products. Here the dot product `v @ v` is $1+4+9=14$. Module 10 covers matrices and the more general shape rule for this operator. In `2*v`, the scalar `2` multiplies every entry of `v`.
+`v * v` multiplies corresponding entries and gives `[1, 4, 9]`. For two flat real arrays of equal length, `@` adds the pairwise products. Here the dot product `v @ v` is $1+4+9=14$. In `2 * v` the scalar multiplies every entry. [Module 10](module_10_EN.html#s2) develops matrix multiplication.
 
-**Broadcasting** aligns shapes from their last axes. Two aligned axis lengths must be equal or one must be one; missing leading axes behave as length one. For example, when you add arrays of shapes `(3,1)` and `(3,)`, NumPy treats the second shape as `(1,3)`. The result has shape `(3,3)` and contains all nine pairwise sums. This can run successfully while implementing the wrong pairing. Reshape the second operand to `(3,1)` when the intention is three paired column entries. Check both inputs and the output, rather than assuming no exception proves correctness.
+**Broadcasting** aligns shapes from the last axis backwards. Each pair of aligned lengths must be equal or include a one. A missing leading axis acts like an axis of length one. When adding arrays of shapes `(3, 1)` and `(3,)`, the second aligns like `(1, 3)`. Each entry of the column is paired with every entry of the flat array, so the result has shape `(3, 3)`.
 
-::: worked title="When addition gives an unexpected shape"
-Adding `v[:, None]` to `v` produces the three rows `[2, 3, 4]`, `[3, 4, 5]` and `[4, 5, 6]`. Adding `v[:, None]` to itself instead gives a single column with entries `2, 4, 6` and shape `(3,1)`. Both calculations succeed, so you need to check which entries the operation pairs.
+::: worked title="When addition makes nine pairs"
+In `v[:, None] + v` the first row adds one to all three entries. The rows are `[2, 3, 4]`, `[3, 4, 5]` and `[4, 5, 6]`. For one sum per original coordinate, use `v[:, None] + v[:, None]`. Both columns have shape `(3, 1)` and the result is one column containing `2, 4, 6`. Both operations are valid. Which one you need depends on which values should be paired.
 :::
 
-Floating-point arrays approximate many real calculations. `np.allclose` can compare values with declared tolerances, but first verify shapes explicitly because comparison operations may themselves broadcast. Exact small-integer mathematical identities and approximate numerical agreement are different evidence. [Module 29](module_29_EN.html#s1) develops floating-point error in detail; earlier labs state local tolerances where needed.
+::: check
+Can [`np.allclose`](https://numpy.org/doc/1.26/reference/generated/numpy.allclose.html) report agreement between arrays of different shapes?
+:::
+::: answer
+Yes. `np.allclose(np.ones((3, 1)), np.ones(3))` returns `True`. Broadcasting compares nine pairs of ones. Check the expected shape first, then compare values with tolerances appropriate to their scale. [Module 29](module_29_EN.html#s1) explores floating-point error.
+:::
 
 ## Run the introductory script {#lab1}
 
-Before running the script, predict what happens when you add two lists, add two arrays and add a column to a flat array. Predict the shapes, row sums and column sums too. The script then checks the repaired shape and a small dot product. Its downloaded source generated the captured output below.
+Predict the results of adding two lists, two arrays and a column to a flat array. Compare your predictions with the output captured from the script. It also checks the paired shape and the dot product. The last addition deliberately uses incompatible shapes. The script catches the resulting `ValueError` so it can explain the failure.
 
 {{LAB:lab1}}
 
 ## Exit check and further reading {#summary}
 
-Explain why `(3,)`, `(1,3)`, and `(3,1)` have the same entry count but different shapes. Why does adding an array of shape `(2,)` to one of shape `(4,2)` give a result of shape `(4,2)`? What happens if you replace the first array with one of shape `(4,)`? Compare the trailing axis lengths first. Explain why a flat transpose is insufficient to make a column.
+::: exercise #e1 level=1 kind=conceptual minutes=2
+Why do `(3,)`, `(1, 3)` and `(3, 1)` describe the same number of entries? Which expression turns the lab's flat `vector` into a column?
+:::
+::: solution
+The product of the axis lengths is three in each case. The flat array has one axis, so reversing the axes with `vector.T` changes nothing. Use `vector[:, None]` to add a second axis of length one.
+:::
 
-Read the [NumPy beginner guide](https://numpy.org/doc/1.26/user/absolute_beginners.html) for basic array creation and axes, and the [official broadcasting rules](https://numpy.org/doc/1.26/user/basics.broadcasting.html) to verify aligned lengths. The orientation uses original examples and an executed script. Return to the [course overview](index.html) and continue with vectors when the shapes and operator meanings are clear.
+::: exercise #e2 level=2 kind=calculation minutes=2
+A table has four rows and two columns. You have an adjustment for each column. What happens if you add a flat array of shape `(2,)`? What if it has shape `(4,)`?
+:::
+::: solution
+The two adjustments line up with the two columns and repeat for every row. The result has shape `(4, 2)`. Four adjustments would align with the last axis too. Four and two differ and neither is one, so the second addition raises `ValueError`.
+:::
+
+::: exercise #e3 level=3 kind=coding minutes=3
+In a copy of the lab, append `offsets = np.array([10.0, 20.0])`. Add ten to every entry of the first row of `table` and twenty to every entry of the second. Why did the script reject the flat offsets? Predict one entry from each row before running.
+:::
+::: solution
+The table has shape `(2, 3)`. A flat pair would have to match three columns, which is impossible. Turn it into a column of shape `(2, 1)` so that each row gets its own value. Append `print((table + offsets[:, None]).tolist())`. The rows become `[11.0, 12.0, 13.0]` and `[24.0, 25.0, 26.0]`.
+:::
+
+For more practice, see the [NumPy beginner guide](https://numpy.org/doc/1.26/user/absolute_beginners.html) and [broadcasting rules](https://numpy.org/doc/1.26/user/basics.broadcasting.html). Once you can explain both the axes and the pairings, continue to [vectors in Module 09](module_09_EN.html) or return to the [course overview](index.html).
+
+After matrix multiplication in Module 10, try the optional [NumPy sequence lab](numpy_batches_EN.html). Find the division that runs without an error yet produces probabilities summing to more than one.
