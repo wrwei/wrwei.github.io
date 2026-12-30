@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Skylog · Observation log</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Ccircle cx='20' cy='20' r='20' fill='%23152c47'/%3E%3Cpath d='M20 4Q21 19 34 20Q21 21 20 36Q19 21 6 20Q19 19 20 4' fill='%23ffcf7e'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles.css">
+  <script src="model.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <svg width="38" height="38" viewBox="0 0 40 40" aria-hidden="true">
+        <circle cx="20" cy="20" r="20" fill="#152c47"/>
+        <path d="M20 4Q21 19 34 20Q21 21 20 36Q19 21 6 20Q19 19 20 4" fill="#ffcf7e"/>
+        <circle cx="29" cy="10" r="2" fill="#f8faf6"/>
+      </svg>
+      Skylog
+    </div>
+    <div class="actions" hidden>
+      <button id="language" type="button" lang="zh-CN">中文</button>
+      <input id="file" class="visually-hidden" type="file" accept=".json,application/json" aria-describedby="status">
+      <label for="file" class="open">
+        <svg width="19" height="19" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M3 12v5h14v-5M10 12V2M5 7l5-5 5 5"/>
+        </svg>
+        <span data-label="open">Open JSON</span>
+      </label>
+    </div>
+  </header>
+
+  <main>
+    <section class="night" aria-labelledby="title">
+      <svg class="sky" viewBox="0 0 520 250" aria-hidden="true" preserveAspectRatio="xMaxYMax meet">
+        <defs>
+          <linearGradient id="dusk" x2="0" y2="1">
+            <stop stop-color="#475782" stop-opacity="0"/>
+            <stop offset=".65" stop-color="#9182a0"/>
+            <stop offset="1" stop-color="#efbc98"/>
+          </linearGradient>
+          <linearGradient id="dome">
+            <stop stop-color="#716f89"/>
+            <stop offset=".36" stop-color="#b4acb2"/>
+            <stop offset="1" stop-color="#ffdfb0"/>
+          </linearGradient>
+          <path id="star" d="M0 -6 Q0 0 5 0 Q0 0 0 6 Q0 0 -5 0 Q0 0 0 -6"/>
+          <path id="fir" d="M0 0l-7 18h3l-6 15h20L4 18h3z"/>
+        </defs>
+        <path fill="url(#dusk)" d="M0 0h520v214H0z"/>
+        <g fill="#ffedbd">
+          <path d="M408 28a27 27 0 1 0 31 37a29 29 0 0 1-31-37"/>
+          <use href="#star" x="180" y="37"/><use href="#star" x="115" y="90"/>
+          <use href="#star" x="322" y="51"/><use href="#star" x="462" y="102"/>
+          <use href="#star" x="55" y="55"/><use href="#star" x="214" y="111"/>
+          <circle cx="83" cy="26" r="1.5"/><circle cx="128" cy="44" r="2"/>
+          <circle cx="250" cy="29" r="2"/><circle cx="282" cy="70" r="1.5"/>
+          <circle cx="356" cy="30" r="1.5"/><circle cx="493" cy="44" r="1.8"/>
+          <circle cx="478" cy="68" r="1"/><circle cx="391" cy="99" r="1"/>
+          <circle cx="199" cy="73" r="1"/><circle cx="80" cy="119" r="1"/>
+        </g>
+        <path d="M115 90l13-46 52-7 19 36 51-44 32 41" fill="none" stroke="#fff2cf" opacity=".36"/>
+        <path fill="#685d7c" d="M0 168l65-35 46 11 50-26 96 52 50-20 64 14 74-40 36 21 39-13v90H0"/>
+        <path fill="#414b6a" d="M0 144l103 28 62-18 56 14 94-21 111 35 94-26v79H0"/>
+        <g fill="#172b49">
+          <path d="M0 170q75 31 160 16l84-12 129 2q79 30 147 8v66H0z"/>
+          <path d="M262 139h96v48h-96z"/>
+          <path fill="url(#dome)" d="M264 135a46 46 0 0 1 92 0z"/>
+          <path d="M295 135q2-34 22-46l15 5q-12 13-14 41z"/>
+          <g transform="translate(307 120) rotate(-39)">
+            <path d="M0-8h63V8H0zM56-11h9v22h-9z"/>
+            <path d="M1-8h54" stroke="#c8b9ad" stroke-width="3"/>
+          </g>
+          <path d="M260 137h100v4H260z" fill="#e4cda8"/>
+          <path d="M286 150h8v13h-8zM304 150h8v13h-8zM322 150h8v13h-8z" fill="#ffd18a"/>
+          <use href="#fir" x="184" y="157"/><use href="#fir" x="199" y="149"/>
+          <use href="#fir" x="412" y="159"/><use href="#fir" x="428" y="166"/>
+        </g>
+        <path d="M0 203q90 21 187 2t190 12q48-15 143-15v48H0z" fill="#0f2239"/>
+        <g fill="#0f2239">
+          <use href="#fir" transform="translate(466 154) scale(2)"/>
+          <use href="#fir" transform="translate(501 130) scale(2.4)"/>
+        </g>
+      </svg>
+      <div class="report">
+        <div class="source"><span id="source" dir="auto">Example report</span></div>
+        <h1 id="title" data-label="title">Observation log</h1>
+        <dl id="summary" aria-live="polite" aria-atomic="true">
+          <div><dt data-label="stations">Stations</dt><dd id="stationCount">2</dd></div>
+          <div><dt data-label="observations">Observations</dt><dd id="observations">3</dd></div>
+          <div><dt data-label="minutes">Minutes</dt><dd id="minutes">75</dd></div>
+        </dl>
+      </div>
+    </section>
+
+    <div class="feedback">
+      <p id="status" role="status" aria-atomic="true" data-state="sample">Showing the Skylog example report.</p>
+      <button type="button" id="reset" hidden>Restore example</button>
+    </div>
+
+    <section class="panel" aria-labelledby="heading">
+      <div class="toolbar">
+        <h2 id="heading" data-label="heading">By station</h2>
+        <div class="filters" hidden>
+          <div>
+            <label for="search" data-label="search">Find a station</label>
+            <input type="search" id="search" aria-describedby="note" autocomplete="off" placeholder="Name or part of it">
+          </div>
+          <div>
+            <label for="sort" data-label="sort">Order</label>
+            <select id="sort" aria-describedby="note">
+              <option value="original" data-label="original">Report order</option>
+              <option value="name" data-label="name">Name</option>
+              <option value="minutes" data-label="longest">Most minutes first</option>
+            </select>
+          </div>
+          <button type="button" id="clear" data-label="clear">Clear filters</button>
+        </div>
+      </div>
+      <table aria-describedby="note">
+        <caption class="visually-hidden" data-label="caption">Observations and minutes by station</caption>
+        <thead>
+          <tr>
+            <th scope="col" data-label="station">Station</th>
+            <th scope="col" data-label="observations">Observations</th>
+            <th scope="col" data-label="minutes">Minutes</th>
+          </tr>
+        </thead>
+        <tbody id="rows">
+          <tr><th scope="row">Ridge, West</th><td>1</td><td>30</td></tr>
+          <tr><th scope="row" lang="zh-Hans">西湖</th><td>2</td><td>45</td></tr>
+        </tbody>
+      </table>
+      <p id="empty" hidden></p>
+      <p id="note" hidden data-label="note">Totals reflect the visible stations. Bars show each station’s share of all minutes in the report.</p>
+      <noscript><p>Enable JavaScript to open, filter or sort reports.</p></noscript>
+    </section>
+  </main>
+</body>
+</html>

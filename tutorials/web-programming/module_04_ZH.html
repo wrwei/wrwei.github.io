@@ -1,0 +1,268 @@
+<!doctype html>
+  <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>根据观测站记录生成表格 · Web 编程基础</title>
+  <meta name="description" content="天文社切换了显示范围。摘要写着 45 分钟，表里却还留着上一次的行。学习如何更新浏览器中的页面，让表格和摘要始终一致，哪怕没有一行要显示。">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"><link rel="stylesheet" href="assets/experiments.css"></head>
+  <body data-series="web-programming" data-lessons="7" data-lesson="4">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index_ZH.html">Web 编程基础</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">模块 4 / 7</button>
+  <div class="dropdown-menu"><a href="module_01_ZH.html"><span class="dd-n">1</span>用 HTML 编写观测报告<span class="dd-done" data-lesson="1"></span></a><a href="module_02_ZH.html"><span class="dd-n">2</span>让报告适应不同宽度的屏幕<span class="dd-done" data-lesson="2"></span></a><a href="module_03_ZH.html"><span class="dd-n">3</span>用 JavaScript 汇总观测记录<span class="dd-done" data-lesson="3"></span></a><a href="module_04_ZH.html" class="active"><span class="dd-n">4</span>根据观测站记录生成表格<span class="dd-done" data-lesson="4"></span></a><a href="module_05_ZH.html"><span class="dd-n">5</span>筛选和排序后，站点还能找回来吗？<span class="dd-done" data-lesson="5"></span></a><a href="module_06_ZH.html"><span class="dd-n">6</span>打开新报告，保留上一份可用的报告<span class="dd-done" data-lesson="6"></span></a><a href="module_07_ZH.html"><span class="dd-n">7</span>从头到尾测试观测报告查看器<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_ZH.html">Web 编程速查表</a><a href="glossary_ZH.html">术语表</a><a href="mistakes_ZH.html">Skylog 查看器排错指南</a></div></div><a class="lang-switch" href="module_04_EN.html" hreflang="en">English</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">本页内容</div><nav><a href="#tree"><span class="num">1</span><span class="side-t">页面运行时，变的是哪里？</span></a><a href="#defer"><span class="num">2</span><span class="side-t">让脚本在合适的时机运行</span></a><a href="#render"><span class="num">3</span><span class="side-t">把一条记录变成三个单元格</span></a><a href="#text"><span class="num">4</span><span class="side-t">让站名保持为文本</span></a><a href="#replace"><span class="num">5</span><span class="side-t">第二次调用后应该留下什么？</span></a><a href="#exercises"><span class="num">6</span><span class="side-t">练习</span></a><a href="#quiz"><span class="num">7</span><span class="side-t">自测</span></a></nav>
+  <div class="sidebar-label">参考</div><div class="side-links"><a href="formulas_ZH.html">Web 编程速查表</a><a href="glossary_ZH.html">术语表</a><a href="mistakes_ZH.html">Skylog 查看器排错指南</a><a href="web-programming-code.zip">示例与查看器（ZIP）</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">Web 编程基础 · 让报告响应操作</div>
+  <h1 class="module-title"><span class="title-n">模块 4</span>根据观测站记录生成表格</h1>
+  <p class="module-lead">天文社切换了显示范围。摘要写着 45 分钟，表里却还留着上一次的行。学习如何更新浏览器中的页面，让表格和摘要始终一致，哪怕没有一行要显示。</p><div class="hero-chips"><span class="chip chip-time">60 分钟</span><span class="chip chip-needs">开始之前 模块 1 的表格结构和模块 3 的汇总函数</span></div></div><section class="goals"><h2 class="goals-h">在本模块中，你将</h2><ul><li>判断本地 HTML 文件中的脚本何时能找到页面元素</li><li>创建含一个行表头和两个数据单元格的行，把站名当作文本处理</li><li>检查第二次渲染是否替换了上一次的内容并同步更新摘要</li></ul></section>
+  <div class="content"><span class="section-anchor" id="tree"></span>
+<div class="section-header"><span class="section-num">1</span><h2>页面运行时，变的是哪里？</h2></div>
+<p>在<a href="module_03_ZH.html">模块 3</a> 中，源文件里写着等待计算的提示，浏览器里却显示了计算结果。用编辑器重新打开文件，原来的提示仍然在。JavaScript 改变的是浏览器在内存中维护的页面。</p>
+<p>浏览器用<strong>文档对象模型</strong>（DOM）表示页面，它的结构像一棵由节点组成的树。表格元素的子节点可以包括表格标题、表头区和表体。表体下可以有行，行里可以有表头单元格和数据单元格。下面保留整张表格的结构和列标题，只替换表体的子节点。</p>
+<p>新建文件夹，准备 <code>index.html</code> 和 <code>app.js</code>。也可以打开<a href="web-programming-code.zip">课程下载包</a>中的 <code>lessons/04/</code>。两种语言的课程共用这个简短的英文页面，直接从磁盘打开即可。另一个目录 <code>project/</code> 中有完整的双语查看器。</p>
+<span class="section-anchor" id="defer"></span>
+<div class="section-header"><span class="section-num">2</span><h2>让脚本在合适的时机运行</h2></div>
+<p>把下面的文件用 UTF-8 编码保存为 <code>index.html</code>。搜索框和排序选择框暂时禁用，下一课再启用。段落用来显示总数，空表体用来接收数据行。属性 <a href="https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA/Reference/Attributes/aria-live" target="_blank" rel="noopener"><code>aria-live=&quot;polite&quot;</code></a> 提示辅助技术在合适的时机播报摘要后续的变化。</p>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">HTML</span><button type="button" class="copy-btn" data-copy="&lt;!doctype html&gt;
+&lt;html lang=&quot;en&quot;&gt;
+&lt;head&gt;
+  &lt;meta charset=&quot;utf-8&quot;&gt;
+  &lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1&quot;&gt;
+  &lt;title&gt;Skylog stations&lt;/title&gt;
+  &lt;script src=&quot;app.js&quot; defer&gt;&lt;/script&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;main&gt;
+    &lt;h1&gt;Skylog stations&lt;/h1&gt;
+    &lt;label for=&quot;search&quot;&gt;Find a station&lt;/label&gt;
+    &lt;input id=&quot;search&quot; type=&quot;search&quot; disabled&gt;
+    &lt;label for=&quot;sort&quot;&gt;Order&lt;/label&gt;
+    &lt;select id=&quot;sort&quot; disabled&gt;
+      &lt;option value=&quot;original&quot;&gt;Report order&lt;/option&gt;
+      &lt;option value=&quot;name&quot;&gt;Name&lt;/option&gt;
+      &lt;option value=&quot;minutes&quot;&gt;Most minutes first&lt;/option&gt;
+    &lt;/select&gt;
+    &lt;p id=&quot;summary&quot; aria-live=&quot;polite&quot;&gt;Waiting for the report.&lt;/p&gt;
+    &lt;table&gt;
+      &lt;caption&gt;Observations and minutes by station&lt;/caption&gt;
+      &lt;thead&gt;
+        &lt;tr&gt;
+          &lt;th scope=&quot;col&quot;&gt;Station&lt;/th&gt;
+          &lt;th scope=&quot;col&quot;&gt;Observations&lt;/th&gt;
+          &lt;th scope=&quot;col&quot;&gt;Minutes&lt;/th&gt;
+        &lt;/tr&gt;
+      &lt;/thead&gt;
+      &lt;tbody id=&quot;rows&quot;&gt;&lt;/tbody&gt;
+    &lt;/table&gt;
+  &lt;/main&gt;
+&lt;/body&gt;
+&lt;/html&gt;">复制</button></div><pre class="pycode-body"><code class="language-html">&lt;!doctype html&gt;
+&lt;html lang=&quot;en&quot;&gt;
+&lt;head&gt;
+  &lt;meta charset=&quot;utf-8&quot;&gt;
+  &lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1&quot;&gt;
+  &lt;title&gt;Skylog stations&lt;/title&gt;
+  &lt;script src=&quot;app.js&quot; defer&gt;&lt;/script&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;main&gt;
+    &lt;h1&gt;Skylog stations&lt;/h1&gt;
+    &lt;label for=&quot;search&quot;&gt;Find a station&lt;/label&gt;
+    &lt;input id=&quot;search&quot; type=&quot;search&quot; disabled&gt;
+    &lt;label for=&quot;sort&quot;&gt;Order&lt;/label&gt;
+    &lt;select id=&quot;sort&quot; disabled&gt;
+      &lt;option value=&quot;original&quot;&gt;Report order&lt;/option&gt;
+      &lt;option value=&quot;name&quot;&gt;Name&lt;/option&gt;
+      &lt;option value=&quot;minutes&quot;&gt;Most minutes first&lt;/option&gt;
+    &lt;/select&gt;
+    &lt;p id=&quot;summary&quot; aria-live=&quot;polite&quot;&gt;Waiting for the report.&lt;/p&gt;
+    &lt;table&gt;
+      &lt;caption&gt;Observations and minutes by station&lt;/caption&gt;
+      &lt;thead&gt;
+        &lt;tr&gt;
+          &lt;th scope=&quot;col&quot;&gt;Station&lt;/th&gt;
+          &lt;th scope=&quot;col&quot;&gt;Observations&lt;/th&gt;
+          &lt;th scope=&quot;col&quot;&gt;Minutes&lt;/th&gt;
+        &lt;/tr&gt;
+      &lt;/thead&gt;
+      &lt;tbody id=&quot;rows&quot;&gt;&lt;/tbody&gt;
+    &lt;/table&gt;
+  &lt;/main&gt;
+&lt;/body&gt;
+&lt;/html&gt;</code></pre></div>
+<p>浏览器在文档头部遇到脚本时，还没有解析表格。放在这里的外部经典脚本如果没有 <code>defer</code> 或 <code>async</code>，通常会先执行脚本，再继续解析。本例的<a href="https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/script" target="_blank" rel="noopener">延迟执行脚本</a>可以在解析文档的同时加载，等文档解析完成后、<code>DOMContentLoaded</code> 事件触发前执行。它无须等到所有图片加载完毕。给内联经典脚本添加 <code>defer</code> 没有这种效果。</p>
+<p>浏览器提供了 <code>document</code> 对象。它的 <a href="https://developer.mozilla.org/en-US/docs/Web/API/Document/querySelector" target="_blank" rel="noopener"><code>querySelector</code> 方法</a>接收一个 CSS 选择器，返回第一个匹配的元素，找不到时返回 <code>null</code>。在 <code>document.querySelector(&quot;#rows&quot;)</code> 中，井号表示按 ID 选择。HTML 属性写作 <code>id=&quot;rows&quot;</code>。同一个文档中各元素的 ID 应当唯一。</p>
+<div class="box box-example"><div class="box-label">例 4.1<span class="box-title">为什么找不到表体？</span></div>
+<p>假设你漏写了最后一个字母，写成 <code>&quot;#row&quot;</code>。找不到匹配的元素，于是 <code>rows</code> 的值是 <code>null</code>。接着调用 <code>rows.replaceChildren()</code> 就会引发 <code>TypeError</code>，脚本还没填入摘要就停止了。先核对拼写，再检查脚本运行的时机。即使名称正确，过早查找也可能找不到元素。</p>
+</div>
+<span class="section-anchor" id="render"></span>
+<div class="section-header"><span class="section-num">3</span><h2>把一条记录变成三个单元格</h2></div>
+<p>把下面的完整文件保存为 <code>app.js</code>。其中包含上一课的数据和计算过程。新增的函数 <code>render(stations)</code> 负责改变读者看到的内容，无须返回计算结果。</p>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">JavaScript</span><button type="button" class="copy-btn" data-copy="const report = {
+  &quot;observations&quot;: 3,
+  &quot;minutes&quot;: 75,
+  &quot;stations&quot;: [
+    {&quot;station&quot;: &quot;Ridge, West&quot;, &quot;observations&quot;: 1, &quot;minutes&quot;: 30},
+    {&quot;station&quot;: &quot;西湖&quot;, &quot;observations&quot;: 2, &quot;minutes&quot;: 45}
+  ]
+};
+
+function totals(stations) {
+  let observations = 0;
+  let minutes = 0;
+  for (const row of stations) {
+    observations += row.observations;
+    minutes += row.minutes;
+  }
+  return { observations, minutes };
+}
+
+const rows = document.querySelector(&quot;#rows&quot;);
+const summary = document.querySelector(&quot;#summary&quot;);
+
+function render(stations) {
+  rows.replaceChildren();
+
+  for (const row of stations) {
+    const tr = document.createElement(&quot;tr&quot;);
+    const name = document.createElement(&quot;th&quot;);
+    name.scope = &quot;row&quot;;
+    name.textContent = row.station;
+    const count = document.createElement(&quot;td&quot;);
+    count.textContent = String(row.observations);
+    const duration = document.createElement(&quot;td&quot;);
+    duration.textContent = String(row.minutes);
+
+    tr.append(name, count, duration);
+    rows.append(tr);
+  }
+
+  const total = totals(stations);
+  summary.textContent = &quot;Observations: &quot; + total.observations +
+    &quot; · Minutes: &quot; + total.minutes;
+}
+
+render(report.stations);">复制</button></div><pre class="pycode-body"><code class="language-javascript">const report = {
+  &quot;observations&quot;: 3,
+  &quot;minutes&quot;: 75,
+  &quot;stations&quot;: [
+    {&quot;station&quot;: &quot;Ridge, West&quot;, &quot;observations&quot;: 1, &quot;minutes&quot;: 30},
+    {&quot;station&quot;: &quot;西湖&quot;, &quot;observations&quot;: 2, &quot;minutes&quot;: 45}
+  ]
+};
+
+function totals(stations) {
+  let observations = 0;
+  let minutes = 0;
+  for (const row of stations) {
+    observations += row.observations;
+    minutes += row.minutes;
+  }
+  return { observations, minutes };
+}
+
+const rows = document.querySelector(&quot;#rows&quot;);
+const summary = document.querySelector(&quot;#summary&quot;);
+
+function render(stations) {
+  rows.replaceChildren();
+
+  for (const row of stations) {
+    const tr = document.createElement(&quot;tr&quot;);
+    const name = document.createElement(&quot;th&quot;);
+    name.scope = &quot;row&quot;;
+    name.textContent = row.station;
+    const count = document.createElement(&quot;td&quot;);
+    count.textContent = String(row.observations);
+    const duration = document.createElement(&quot;td&quot;);
+    duration.textContent = String(row.minutes);
+
+    tr.append(name, count, duration);
+    rows.append(tr);
+  }
+
+  const total = totals(stations);
+  summary.textContent = &quot;Observations: &quot; + total.observations +
+    &quot; · Minutes: &quot; + total.minutes;
+}
+
+render(report.stations);</code></pre></div>
+<p>打开 <code>index.html</code>。表体中应有两行，摘要应显示三次观测，共 75 分钟。要核对第一轮循环，可以依次跟踪下面的对象。</p>
+<ol>
+<li><a href="https://developer.mozilla.org/en-US/docs/Web/API/Document/createElement" target="_blank" rel="noopener"><code>document.createElement(&quot;tr&quot;)</code></a> 创建一个新行。此时它在内存中已经存在，但还没有父节点。</li>
+<li>脚本为站名创建一个 <code>th</code>，并设置 <code>scope=&quot;row&quot;</code>。两个 <code>td</code> 元素分别存放观测次数和分钟数。用 <code>String</code> 明确地把数值转换为文本。</li>
+<li><a href="https://developer.mozilla.org/en-US/docs/Web/API/Element/append" target="_blank" rel="noopener"><code>tr.append(name, count, duration)</code></a> 按列的顺序把三个单元格放进行里。<code>rows.append(tr)</code> 再把行接到表体下。下一轮循环会新建一组元素。</li>
+</ol>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>输入</th>
+<th>行表头</th>
+<th style="text-align:right">次数单元格</th>
+<th style="text-align:right">分钟数单元格</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>report.stations[0]</code></td>
+<td>Ridge, West</td>
+<td style="text-align:right">1</td>
+<td style="text-align:right">30</td>
+</tr>
+<tr>
+<td><code>report.stations[1]</code></td>
+<td>西湖</td>
+<td style="text-align:right">2</td>
+<td style="text-align:right">45</td>
+</tr>
+</tbody>
+</table></div>
+<p>每一轮都需要创建新行。<a href="https://developer.mozilla.org/en-US/docs/Web/API/Node/appendChild" target="_blank" rel="noopener">追加已有节点</a>时，节点会移动到新位置。如果两个站共用同一个行对象，即使追加两次，表格里也不会出现两个独立的行。</p>
+<span class="section-anchor" id="text"></span>
+<div class="section-header"><span class="section-num">4</span><h2>让站名保持为文本</h2></div>
+<p>把非空字符串赋给元素的 <a href="https://developer.mozilla.org/en-US/docs/Web/API/Node/textContent" target="_blank" rel="noopener"><code>textContent</code></a> 属性，会用文本替换这个元素原有的子节点。把数据里的第一个站名改成 <code>&quot;&lt;b&gt;West&lt;/b&gt;&quot;</code>，保存并刷新。尖括号和两边的标签都应作为站名的一部分显示出来。用浏览器开发者工具检查这个单元格，里面只有文本，没有嵌套的 <code>b</code> 元素。</p>
+<div class="callout pitfall"><div class="callout-label">注意</div>
+<p>如果把同一字符串赋给 <code>innerHTML</code>，浏览器就会把它当作标记来解析，观测站数据也就能改变页面结构。请固定元素名称，把报告中的值作为文本写入普通单元格。这里讨论的是单元格里的文本，网址等其他使用场景另有规则。</p>
+</div>
+<p>把站名改回原样。脚本还会设置 <code>summary.textContent</code>。如果对整个表格这样赋值，就会删除表格标题、列标题和表体。应当找到恰好包含待更新内容的最小元素。</p>
+<span class="section-anchor" id="replace"></span>
+<div class="section-header"><span class="section-num">5</span><h2>第二次调用后应该留下什么？</h2></div>
+<p>不带参数调用 <a href="https://developer.mozilla.org/en-US/docs/Web/API/Element/replaceChildren" target="_blank" rel="noopener"><code>rows.replaceChildren()</code></a> 会移除表体当前的所有子节点，表体本身仍留在原处。清空操作在循环之前执行一次，即使本次没有任何行可添加，也会执行。</p>
+<div class="widget-wrap"><div class="widget-label">动手试试</div><div class="widget" data-widget="row-replacement"></div><div class="widget-caption">
+<p>从页面上已有两个站开始，要求下一次只显示西湖。先比较替换与在旧行后面追加的效果，再重复同一请求。读者把当前看见的各行分钟数相加会得到多少？然后请求显示空表。为什么这个测试能检验清空操作的位置是否正确？</p>
+</div></div>
+<p>在文件里做同一个实验。保留最后的调用，在下一行加上 <code>render([report.stations[1]]);</code>。刷新后，只应看到西湖一行，摘要显示 <code>Observations: 2 · Minutes: 45</code>。再加上 <code>render([]);</code> 并刷新。表体应为空，原来的列标题还在，摘要中的两个总数均为零。虽然文件中有三次调用，最终页面呈现的只是最后一次的结果。</p>
+<p>要点是让表格与 <code>totals(stations)</code> 使用同一份输入。用相同的输入调用两次，即使新建的节点是不同对象，读者看到的内容也相同。<a href="module_05_ZH.html">模块 5</a> 会根据搜索或排序操作选择输入。继续之前，请恢复到只有最初那一次调用的状态。</p>
+<span class="section-anchor" id="exercises"></span>
+<div class="section-header"><span class="section-num">6</span><h2>练习</h2></div>
+<div class="exercise" id="ex-4-1"><div class="ex-label"><span class="ex-num">练习 4.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">找到父节点</span></div>
+<p>显示两个站时，表体有多少个直接隶属于它的 <code>tr</code> 元素？整张表一共有多少行？脚本创建了多少个单元格？</p>
+<details class="solution"><summary>查看解答</summary><div class="details-body">
+<p>表体有两行。表头区本来就有一行，因此整张表有三行。每个数据行包含一个行表头和两个数据单元格，脚本共创建 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mo>×</mo><mn>3</mn><mo>=</mo><mn>6</mn></mrow><annotation encoding="application/x-tex">2\times3=6</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">2</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">3</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">6</span></span></span></span> 个单元格。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-4-2"><div class="ex-label"><span class="ex-num">练习 4.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">移动一条语句</span></div>
+<p>把 <code>rows.replaceChildren()</code> 移到循环体的最开头。渲染两个站后能看到什么？接着传入空数组再调用一次，又会怎样？</p>
+<details class="solution"><summary>查看解答</summary><div class="details-body">
+<p>第二轮循环清掉了第一行，只剩西湖，摘要仍然涵盖两个站。传入空数组时循环体一次也不执行，于是旧行留在了两个零总数旁边。把清空操作移回循环之前，让它只执行一次，就能同时解决两个问题。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-4-3"><div class="ex-label"><span class="ex-num">练习 4.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">区分两种错误</span></div>
+<p>先显示完整报告，再要求只显示西湖。第一种实现忘了清空表体。第二种能正确清空，却对每次显示都使用 <code>totals(report.stations)</code>。分别预测表体行数和摘要显示的分钟数。仅凭最初的页面能区分两者吗？</p>
+<details class="solution"><summary>查看解答</summary><div class="details-body">
+<p>最初都显示两行、75 分钟。切换后，第一种错误会留下三行，分钟数加起来是 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>30</mn><mo>+</mo><mn>45</mn><mo>+</mo><mn>45</mn><mo>=</mo><mn>120</mn><mo lspace="0em" rspace="0em"><mtext>，</mtext></mo></mrow><annotation encoding="application/x-tex">30+45+45=120\mathclose{\text{，}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">30</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">45</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">45</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord">120</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">，</span></span></span></span></span></span>摘要却写着 45。第二种错误只留下一行，时长 45 分钟，摘要却写着 75。切换显示范围后，应该核对行数、站名和摘要中的总数。</p>
+</div></details>
+</div>
+<span class="section-anchor" id="quiz"></span>
+<div class="section-header"><span class="section-num">7</span><h2>自测</h2></div>
+<div class="quiz" data-n="3">
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">1</span><div>本页延迟执行的外部脚本可以依赖哪个条件？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">所有图片已经加载完毕</button></li><li><button type="button" class="quiz-opt" data-i="1">所有观测站都已显示</button></li><li><button type="button" class="quiz-opt" data-i="2">包含表体的 HTML 已经解析完毕</button></li></ol><div class="quiz-expl" hidden>浏览器解析完文档后才执行这个脚本。创建各个站的行仍然是脚本的任务。</div></div>
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">2</span><div>怎样把站名按原样作为文本放入单元格？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">把站名赋给单元格的 textContent</button></li><li><button type="button" class="quiz-opt" data-i="1">把站名赋给单元格的 innerHTML</button></li><li><button type="button" class="quiz-opt" data-i="2">把站名用作元素类型</button></li></ol><div class="quiz-expl" hidden>单元格的类型已经确定。按文本赋值能让站名里的字符保持原样，不被解析成标记。</div></div>
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">3</span><div>哪个测试最能直接检查上一次显示的内容是否已被删除？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">刚加载页面时读出第一个站名</button></li><li><button type="button" class="quiz-opt" data-i="1">先显示两个站，再传入空数组渲染并检查表体</button></li><li><button type="button" class="quiz-opt" data-i="2">查看一次表格标题</button></li></ol><div class="quiz-expl" hidden>第二次调用没有新增任何行。若表体中仍有行，就说明先前的行留了下来。</div></div>
+<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">重新作答</button></div></div>
+</div><section class="done-box" data-lesson="4"><div class="done-q">学完这个模块了吗？</div><button type="button" class="done-btn" data-yes="已完成" data-no="标记为已完成" data-undo="标记为未完成">标记为已完成</button><div class="done-progress" data-label="已完成 {d} / {n} 个模块"></div></section><nav class="module-nav"><a class="mnav prev" href="module_03_ZH.html"><span class="mnav-label">上一模块</span><span class="mnav-title">用 JavaScript 汇总观测记录</span></a>
+  <a class="mnav next" href="module_05_ZH.html"><span class="mnav-label">下一模块</span><span class="mnav-title">筛选和排序后，站点还能找回来吗？</span></a></nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">教程</a></p></footer>
+  <script src="assets/widgets.js" defer></script><script src="assets/tutorial.js" defer></script>
+  </body></html>

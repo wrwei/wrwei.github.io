@@ -1,0 +1,229 @@
+<!doctype html>
+  <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Calculate the totals with JavaScript · Web Programming Fundamentals</title>
+  <meta name="description" content="Skylog has two station rows but three observations. Write a function that counts the observations and adds the minutes. Change one number into text to see why an apparently successful calculation can go wrong.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"><link rel="stylesheet" href="assets/experiments.css"></head>
+  <body data-series="web-programming" data-lessons="7" data-lesson="3">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index.html">Web Programming Fundamentals</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">Module 3 of 7</button>
+  <div class="dropdown-menu"><a href="module_01_EN.html"><span class="dd-n">1</span>Write an observation report in HTML<span class="dd-done" data-lesson="1"></span></a><a href="module_02_EN.html"><span class="dd-n">2</span>Make the report fit the screen<span class="dd-done" data-lesson="2"></span></a><a href="module_03_EN.html" class="active"><span class="dd-n">3</span>Calculate the totals with JavaScript<span class="dd-done" data-lesson="3"></span></a><a href="module_04_EN.html"><span class="dd-n">4</span>Build the table from station records<span class="dd-done" data-lesson="4"></span></a><a href="module_05_EN.html"><span class="dd-n">5</span>Filter and sort without losing a station<span class="dd-done" data-lesson="5"></span></a><a href="module_06_EN.html"><span class="dd-n">6</span>Open a report without losing the last good one<span class="dd-done" data-lesson="6"></span></a><a href="module_07_EN.html"><span class="dd-n">7</span>Test the observation viewer end to end<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_EN.html">Web programming quick reference</a><a href="glossary_EN.html">Glossary</a><a href="mistakes_EN.html">Troubleshooting the Skylog viewer</a></div></div><a class="lang-switch" href="module_03_ZH.html" hreflang="zh-CN">中文</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">On this page</div><nav><a href="#report"><span class="num">1</span><span class="side-t">Two rows, three observations</span></a><a href="#run"><span class="num">2</span><span class="side-t">Run two files locally</span></a><a href="#values"><span class="num">3</span><span class="side-t">Read an object and an array</span></a><a href="#loop"><span class="num">4</span><span class="side-t">Trace a function call</span></a><a href="#types"><span class="num">5</span><span class="side-t">When addition joins text</span></a><a href="#exercises"><span class="num">6</span><span class="side-t">Exercises</span></a><a href="#quiz"><span class="num">7</span><span class="side-t">Check yourself</span></a></nav>
+  <div class="sidebar-label">Reference</div><div class="side-links"><a href="formulas_EN.html">Web programming quick reference</a><a href="glossary_EN.html">Glossary</a><a href="mistakes_EN.html">Troubleshooting the Skylog viewer</a><a href="web-programming-code.zip">Examples and viewer (ZIP)</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">Web Programming Fundamentals · Make the report interactive</div>
+  <h1 class="module-title"><span class="title-n">Module 3</span>Calculate the totals with JavaScript</h1>
+  <p class="module-lead">Skylog has two station rows but three observations. Write a function that counts the observations and adds the minutes. Change one number into text to see why an apparently successful calculation can go wrong.</p><div class="hero-chips"><span class="chip chip-time">60 min</span><span class="chip chip-needs">You need Opening an HTML file from Module 1. No previous JavaScript is needed.</span></div></div><section class="goals"><h2 class="goals-h">In this module you will</h2><ul><li>Find one value inside an object containing an array of station records</li><li>Trace a loop and explain why its two running totals start at zero</li><li>Test a function on the whole report, one station and an empty array</li></ul></section>
+  <div class="content"><span class="section-anchor" id="report"></span>
+<div class="section-header"><span class="section-num">1</span><h2>Two rows, three observations</h2></div>
+<p>An astronomy club recorded 30 minutes at Ridge, West and two more observations of 25 and 20 minutes at 西湖. The report has already grouped the observations. The comma belongs to the first station’s name.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Station</th>
+<th style="text-align:right">Observations</th>
+<th style="text-align:right">Minutes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Ridge, West</td>
+<td style="text-align:right">1</td>
+<td style="text-align:right">30</td>
+</tr>
+<tr>
+<td>西湖</td>
+<td style="text-align:right">2</td>
+<td style="text-align:right">45</td>
+</tr>
+</tbody>
+</table></div>
+<p>The club wants a summary that will still make sense when the reader chooses just one station. Copying the full report’s totals into the heading would give 75 minutes even for a view showing only 西湖. We will calculate both totals from the rows we intend to show.</p>
+<span class="section-anchor" id="run"></span>
+<div class="section-header"><span class="section-num">2</span><h2>Run two files locally</h2></div>
+<p>Create a fresh folder and save the first block as <code>index.html</code> and the second as <code>app.js</code>, both as plain text in UTF-8. Alternatively, extract the <a href="web-programming-code.zip">course examples</a> and open <code>lessons/03/</code>. The example page uses English labels in both editions. No server or package installation is needed.</p>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">HTML</span><button type="button" class="copy-btn" data-copy="&lt;!doctype html&gt;
+&lt;html lang=&quot;en&quot;&gt;
+&lt;head&gt;
+  &lt;meta charset=&quot;utf-8&quot;&gt;
+  &lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1&quot;&gt;
+  &lt;title&gt;Skylog totals&lt;/title&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;main&gt;
+    &lt;h1&gt;Skylog totals&lt;/h1&gt;
+    &lt;p id=&quot;summary&quot;&gt;Waiting for the calculation.&lt;/p&gt;
+  &lt;/main&gt;
+  &lt;script src=&quot;app.js&quot;&gt;&lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;">Copy</button></div><pre class="pycode-body"><code class="language-html">&lt;!doctype html&gt;
+&lt;html lang=&quot;en&quot;&gt;
+&lt;head&gt;
+  &lt;meta charset=&quot;utf-8&quot;&gt;
+  &lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1&quot;&gt;
+  &lt;title&gt;Skylog totals&lt;/title&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;main&gt;
+    &lt;h1&gt;Skylog totals&lt;/h1&gt;
+    &lt;p id=&quot;summary&quot;&gt;Waiting for the calculation.&lt;/p&gt;
+  &lt;/main&gt;
+  &lt;script src=&quot;app.js&quot;&gt;&lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;</code></pre></div>
+<p>The browser reads the HTML in order. When it reaches <code>&lt;script src=&quot;app.js&quot;&gt;&lt;/script&gt;</code>, the paragraph already exists. The browser reads the adjacent file as JavaScript. In that file, semicolons mark the ends of many instructions. Copy only the JavaScript inside the next block into <code>app.js</code>.</p>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">JavaScript</span><button type="button" class="copy-btn" data-copy="const report = {
+  &quot;observations&quot;: 3,
+  &quot;minutes&quot;: 75,
+  &quot;stations&quot;: [
+    {&quot;station&quot;: &quot;Ridge, West&quot;, &quot;observations&quot;: 1, &quot;minutes&quot;: 30},
+    {&quot;station&quot;: &quot;西湖&quot;, &quot;observations&quot;: 2, &quot;minutes&quot;: 45}
+  ]
+};
+
+function totals(stations) {
+  let observations = 0;
+  let minutes = 0;
+  for (const row of stations) {
+    observations += row.observations;
+    minutes += row.minutes;
+  }
+  return { observations, minutes };
+}
+
+const total = totals(report.stations);
+const summary = document.querySelector(&quot;#summary&quot;);
+summary.textContent = &quot;Observations: &quot; + total.observations +
+  &quot; · Minutes: &quot; + total.minutes;">Copy</button></div><pre class="pycode-body"><code class="language-javascript">const report = {
+  &quot;observations&quot;: 3,
+  &quot;minutes&quot;: 75,
+  &quot;stations&quot;: [
+    {&quot;station&quot;: &quot;Ridge, West&quot;, &quot;observations&quot;: 1, &quot;minutes&quot;: 30},
+    {&quot;station&quot;: &quot;西湖&quot;, &quot;observations&quot;: 2, &quot;minutes&quot;: 45}
+  ]
+};
+
+function totals(stations) {
+  let observations = 0;
+  let minutes = 0;
+  for (const row of stations) {
+    observations += row.observations;
+    minutes += row.minutes;
+  }
+  return { observations, minutes };
+}
+
+const total = totals(report.stations);
+const summary = document.querySelector(&quot;#summary&quot;);
+summary.textContent = &quot;Observations: &quot; + total.observations +
+  &quot; · Minutes: &quot; + total.minutes;</code></pre></div>
+<p>Open <code>index.html</code> in a browser. Expect <code>Observations: 3 · Minutes: 75</code>. If the waiting message remains, check that the filenames and capitalisation match, then look for the first error in the browser’s developer console. After an edit, save and reload. The last two statements find the paragraph and put the result there. <a href="module_04_EN.html">Module 4</a> explains how they work.</p>
+<span class="section-anchor" id="values"></span>
+<div class="section-header"><span class="section-num">3</span><h2>Read an object and an array</h2></div>
+<p>A <strong>variable</strong> gives a value a name. In <code>const report = ...</code> the equals sign supplies the initial value. The outer braces enclose an <strong>object</strong>, a collection of named properties. Inside it, each colon separates a property name from its value. This literal uses the same data as the JSON example in <a href="../practical-python/index.html">Practical Python</a>. Here the values are already in the script. We have not opened a separate data file.</p>
+<p>The dot in <code>report.stations</code> looks up a property. Its value is an <strong>array</strong>, an ordered collection enclosed in square brackets. Array positions start at zero. Read each expression from left to right.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Expression</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>report.stations.length</code></td>
+<td>2 station rows</td>
+</tr>
+<tr>
+<td><code>report.stations[0].station</code></td>
+<td><code>&quot;Ridge, West&quot;</code></td>
+</tr>
+<tr>
+<td><code>report.stations[1].observations</code></td>
+<td>2 observations</td>
+</tr>
+<tr>
+<td><code>report.minutes</code></td>
+<td>75 minutes declared for the whole report</td>
+</tr>
+</tbody>
+</table></div>
+<p>The quotes around <code>&quot;西湖&quot;</code> mark a <strong>string</strong>, a piece of text. The unquoted <code>45</code> is a number. Values can look similar on screen and behave differently during calculation.</p>
+<span class="section-anchor" id="loop"></span>
+<div class="section-header"><span class="section-num">4</span><h2>Trace a function call</h2></div>
+<p>A <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Functions" target="_blank" rel="noopener">function</a> names a reusable calculation. The declaration starts with <code>function totals(stations)</code>. The following braces enclose the steps to carry out. The call <code>totals(report.stations)</code> runs that work, giving the local parameter <code>stations</code> the array supplied by the caller.</p>
+<p>Use <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Statements/const" target="_blank" rel="noopener"><code>const</code></a> when a name will keep referring to the same value. It still permits changes to properties of an ordinary object. Use <code>let</code> for a name you intend to reassign. The two totals change as we visit rows. Each call creates fresh local variables.</p>
+<p>In <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Statements/for...of" target="_blank" rel="noopener"><code>for (const row of stations)</code></a>, the loop takes each array element in order. Each iteration gets a fresh <code>row</code> binding. The expression <code>minutes += row.minutes</code> here does the same work as <code>minutes = minutes + row.minutes</code>. The right side uses the old total.</p>
+<div class="box box-example"><div class="box-label">Example 3.1<span class="box-title">Follow both counters</span></div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Rows processed</th>
+<th style="text-align:right">Observations</th>
+<th style="text-align:right">Minutes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>None</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0</td>
+</tr>
+<tr>
+<td>Ridge, West</td>
+<td style="text-align:right"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn><mo>+</mo><mn>1</mn><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">0+1=1</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">0</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">1</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">1</span></span></span></span></td>
+<td style="text-align:right"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn><mo>+</mo><mn>30</mn><mo>=</mo><mn>30</mn></mrow><annotation encoding="application/x-tex">0+30=30</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">0</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">30</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">30</span></span></span></span></td>
+</tr>
+<tr>
+<td>Both</td>
+<td style="text-align:right"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>+</mo><mn>2</mn><mo>=</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">1+2=3</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">2</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">3</span></span></span></span></td>
+<td style="text-align:right"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>30</mn><mo>+</mo><mn>45</mn><mo>=</mo><mn>75</mn></mrow><annotation encoding="application/x-tex">30+45=75</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">30</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">45</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">75</span></span></span></span></td>
+</tr>
+</tbody>
+</table></div>
+<p>After each iteration the two totals describe exactly the rows visited so far. This is a <strong>loop invariant</strong>. It holds at the start because an empty collection contributes zero. One more row adds precisely its two contributions. When the loop ends the totals therefore cover the whole input array.</p>
+</div>
+<p>The statement <code>return { observations, minutes };</code> ends the call and hands the caller an object. The shorthand <code>{ observations, minutes }</code> means <code>{ observations: observations, minutes: minutes }</code>. The names on the left are property names, and the expressions on the right supply their values. The caller stores the object in <code>total</code>.</p>
+<p>Read <code>const total = totals(report.stations);</code> from the right of the equals sign. First get the array. Next call the function. Finally give its answer a name. The plural <code>totals</code> names the function, while the singular <code>total</code> names the returned object. The calculation leaves the original report untouched.</p>
+<span class="section-anchor" id="types"></span>
+<div class="section-header"><span class="section-num">5</span><h2>When addition joins text</h2></div>
+<p>For these inputs the <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/Addition" target="_blank" rel="noopener">addition operator</a> adds two numbers, but joins text when either operand is a string. The final statement of the script deliberately joins labels and values for display. Inside the loop we need numerical addition.</p>
+<div class="widget-wrap"><div class="widget-label">Try it</div><div class="widget" data-widget="running-totals"></div><div class="widget-caption">
+<p>Start with zero rows and advance one row at a time. Change just the first minute value to text. What does the second row add to the running value? Repeat with only the second value as text. The quotation marks in the diagram show the type.</p>
+</div></div>
+<p>Watch the first update closely. If the first duration is text, <code>0 + &quot;30&quot;</code> becomes <code>&quot;030&quot;</code>. The initial zero has become a character and stays in the running value.</p>
+<p>Try editing the second duration from <code>45</code> to <code>&quot;45&quot;</code> in your copy. The first step gives 30. Now <code>30 + &quot;45&quot;</code> gives <code>&quot;3045&quot;</code>. The page displays 3045 even though the correct total is 75. Restore the number. Checking only whether the paragraph changed would have missed this error. <a href="module_06_EN.html">Module 6</a> will check the types of values read from a file before adding them.</p>
+<span class="section-anchor" id="exercises"></span>
+<div class="section-header"><span class="section-num">6</span><h2>Exercises</h2></div>
+<div class="exercise" id="ex-3-1"><div class="ex-label"><span class="ex-num">Exercise 3.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">Follow one path</span></div>
+<p>What do <code>report.stations[1].station</code> and <code>report.stations[1].minutes</code> give? Why would adding one to the observation count per iteration fail?</p>
+<details class="solution"><summary>Show solution</summary><div class="details-body">
+<p>Index one selects the second object, so the answers are <code>&quot;西湖&quot;</code> and 45. Adding one per iteration would count two stations. The second row represents two observations, which is why we must add the stored count.</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-3-2"><div class="ex-label"><span class="ex-num">Exercise 3.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">Change only the call</span></div>
+<p>Replace the call on the right of the assignment to <code>total</code> with <code>totals([report.stations[1]])</code>, then with <code>totals([])</code>. Predict both summaries. Why use the extra brackets around a single row?</p>
+<details class="solution"><summary>Show solution</summary><div class="details-body">
+<p>The summaries are <code>Observations: 2 · Minutes: 45</code> and <code>Observations: 0 · Minutes: 0</code>. The brackets make a one-element array. A single station object by itself does not support this loop. The empty array runs the body zero times and leaves both initial values intact.</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-3-3"><div class="ex-label"><span class="ex-num">Exercise 3.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">Find the lost minutes</span></div>
+<p>Suppose the update is accidentally changed to <code>minutes = row.minutes</code>. Why might a single-station test pass? Predict the result on both stations in each order. Use the two predictions to explain the repair.</p>
+<details class="solution"><summary>Show solution</summary><div class="details-body">
+<p>One station contributes exactly the last value seen. In the original order the faulty result is 45 minutes, and reversing the rows gives 30. The observation count stays at three. Correct addition gives <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>30</mn><mo>+</mo><mn>45</mn><mo>=</mo><mn>45</mn><mo>+</mo><mn>30</mn><mo>=</mo><mn>75</mn><mo lspace="0em" rspace="0em"><mtext>.</mtext></mo></mrow><annotation encoding="application/x-tex">30+45=45+30=75\mathclose{\text{.}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">30</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">45</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">45</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">30</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">75</span><span class="mclose"><span class="mord text"><span class="mord">.</span></span></span></span></span></span> Restore <code>minutes += row.minutes</code> and check both orders. Reset the call to <code>totals(report.stations)</code> before continuing.</p>
+</div></details>
+</div>
+<span class="section-anchor" id="quiz"></span>
+<div class="section-header"><span class="section-num">7</span><h2>Check yourself</h2></div>
+<div class="quiz" data-n="3">
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">1</span><div>Why can the loop declare its row with const?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">The array has only one element</button></li><li><button type="button" class="quiz-opt" data-i="1">Each iteration has its own binding</button></li><li><button type="button" class="quiz-opt" data-i="2">The declaration freezes all station properties</button></li></ol><div class="quiz-expl" hidden>The loop introduces a new local name for each iteration. The code never reassigns that name within the iteration.</div></div>
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">2</span><div>What happens if the return statement moves inside the loop after both updates?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">The same full report is returned twice</button></li><li><button type="button" class="quiz-opt" data-i="1">The function waits until the last element</button></li><li><button type="button" class="quiz-opt" data-i="2">The call ends after the first row on this nonempty report</button></li></ol><div class="quiz-expl" hidden>The first row gives one observation and 30 minutes. Returning immediately skips the second row.</div></div>
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">3</span><div>How can a page showing 3045 minutes help locate the fault?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">Check whether the second duration is text</button></li><li><button type="button" class="quiz-opt" data-i="1">Count the letters in the station names</button></li><li><button type="button" class="quiz-opt" data-i="2">Change the width of the summary paragraph</button></li></ol><div class="quiz-expl" hidden>Joining the text for 30 and 45 produces those four digits. Check the input type before altering the display.</div></div>
+<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">Try again</button></div></div>
+</div><section class="done-box" data-lesson="3"><div class="done-q">Finished this module?</div><button type="button" class="done-btn" data-yes="Done" data-no="Mark as done" data-undo="Mark as not done">Mark as done</button><div class="done-progress" data-label="{d} of {n} modules done"></div></section><nav class="module-nav"><a class="mnav prev" href="module_02_EN.html"><span class="mnav-label">Previous</span><span class="mnav-title">Make the report fit the screen</span></a>
+  <a class="mnav next" href="module_04_EN.html"><span class="mnav-label">Next</span><span class="mnav-title">Build the table from station records</span></a></nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">Tutorials</a></p></footer>
+  <script src="assets/widgets.js" defer></script><script src="assets/tutorial.js" defer></script>
+  </body></html>

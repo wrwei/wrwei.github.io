@@ -1,0 +1,204 @@
+<!doctype html>
+  <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Filter and sort without losing a station · Web Programming Fundamentals</title>
+  <meta name="description" content="After you clear a search, a missing station should come back. Keep the original rows intact and derive a fresh view for each change.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"><link rel="stylesheet" href="assets/experiments.css"></head>
+  <body data-series="web-programming" data-lessons="7" data-lesson="5">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index.html">Web Programming Fundamentals</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">Module 5 of 7</button>
+  <div class="dropdown-menu"><a href="module_01_EN.html"><span class="dd-n">1</span>Write an observation report in HTML<span class="dd-done" data-lesson="1"></span></a><a href="module_02_EN.html"><span class="dd-n">2</span>Make the report fit the screen<span class="dd-done" data-lesson="2"></span></a><a href="module_03_EN.html"><span class="dd-n">3</span>Calculate the totals with JavaScript<span class="dd-done" data-lesson="3"></span></a><a href="module_04_EN.html"><span class="dd-n">4</span>Build the table from station records<span class="dd-done" data-lesson="4"></span></a><a href="module_05_EN.html" class="active"><span class="dd-n">5</span>Filter and sort without losing a station<span class="dd-done" data-lesson="5"></span></a><a href="module_06_EN.html"><span class="dd-n">6</span>Open a report without losing the last good one<span class="dd-done" data-lesson="6"></span></a><a href="module_07_EN.html"><span class="dd-n">7</span>Test the observation viewer end to end<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_EN.html">Web programming quick reference</a><a href="glossary_EN.html">Glossary</a><a href="mistakes_EN.html">Troubleshooting the Skylog viewer</a></div></div><a class="lang-switch" href="module_05_ZH.html" hreflang="zh-CN">中文</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">On this page</div><nav><a href="#source"><span class="num">1</span><span class="side-t">Can you get the other station back?</span></a><a href="#controls"><span class="num">2</span><span class="side-t">Choose controls that work from the keyboard</span></a><a href="#filter"><span class="num">3</span><span class="side-t">Derive the rows</span></a><a href="#sort"><span class="num">4</span><span class="side-t">What a comparison means</span></a><a href="#events"><span class="num">5</span><span class="side-t">When should the page change?</span></a><a href="#exercises"><span class="num">6</span><span class="side-t">Exercises</span></a><a href="#quiz"><span class="num">7</span><span class="side-t">Check yourself</span></a></nav>
+  <div class="sidebar-label">Reference</div><div class="side-links"><a href="formulas_EN.html">Web programming quick reference</a><a href="glossary_EN.html">Glossary</a><a href="mistakes_EN.html">Troubleshooting the Skylog viewer</a><a href="web-programming-code.zip">Examples and viewer (ZIP)</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">Web Programming Fundamentals · Make the report interactive</div>
+  <h1 class="module-title"><span class="title-n">Module 5</span>Filter and sort without losing a station</h1>
+  <p class="module-lead">After you clear a search, a missing station should come back. Keep the original rows intact and derive a fresh view for each change.</p><div class="hero-chips"><span class="chip chip-time">65 min</span><span class="chip chip-needs">You need Module 4 and a browser</span></div></div><section class="goals"><h2 class="goals-h">In this module you will</h2><ul><li>Separate a source report from its visible rows</li><li>Trace a filter and a numeric comparator by hand</li><li>Keep a table, its totals and keyboard focus in step</li></ul></section>
+  <div class="content"><span class="section-anchor" id="source"></span>
+<div class="section-header"><span class="section-num">1</span><h2>Can you get the other station back?</h2></div>
+<p>A club member types <code>西湖</code>. The page shows one station, two observations and 45 minutes. They delete the two characters. The page still shows one station. Reloading the page brings back both. What information did the program lose between the two searches?</p>
+<p>One possible cause is <code>report.stations = report.stations.filter(row =&gt; row.station.includes(&quot;西湖&quot;))</code>. The first filter selected a subset, then the assignment replaced the input for every later search. A less restrictive query cannot recover rejected rows. Apply each new filter to the <strong>original report</strong>. The visible rows are a temporary result.</p>
+<p>Open <code>lessons/05/index.html</code> in the <a href="web-programming-code.zip">download</a> or extend a copy of <a href="module_04_EN.html">Module 4</a>. The same <code>render</code> function can display an array of any length. Each time it runs it must replace the previous rows and call <code>totals</code> on exactly the array it displays.</p>
+<span class="section-anchor" id="controls"></span>
+<div class="section-header"><span class="section-num">2</span><h2>Choose controls that work from the keyboard</h2></div>
+<p>Replace the labels and disabled controls between the heading and the summary with the following markup. Keep only one element with each ID. On the summary paragraph replace <code>aria-live=&quot;polite&quot;</code> with <code>role=&quot;status&quot;</code> to announce the new totals without taking focus away from the text field.</p>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">HTML</span><button type="button" class="copy-btn" data-copy="&lt;label for=&quot;search&quot;&gt;Station contains&lt;/label&gt;
+&lt;input id=&quot;search&quot; type=&quot;search&quot;&gt;
+&lt;label for=&quot;sort&quot;&gt;Order&lt;/label&gt;
+&lt;select id=&quot;sort&quot;&gt;
+  &lt;option value=&quot;original&quot;&gt;Report order&lt;/option&gt;
+  &lt;option value=&quot;name&quot;&gt;Name&lt;/option&gt;
+  &lt;option value=&quot;minutes&quot;&gt;Most minutes first&lt;/option&gt;
+&lt;/select&gt;
+&lt;button id=&quot;clear&quot; type=&quot;button&quot;&gt;Clear filters&lt;/button&gt;">Copy</button></div><pre class="pycode-body"><code class="language-html">&lt;label for=&quot;search&quot;&gt;Station contains&lt;/label&gt;
+&lt;input id=&quot;search&quot; type=&quot;search&quot;&gt;
+&lt;label for=&quot;sort&quot;&gt;Order&lt;/label&gt;
+&lt;select id=&quot;sort&quot;&gt;
+  &lt;option value=&quot;original&quot;&gt;Report order&lt;/option&gt;
+  &lt;option value=&quot;name&quot;&gt;Name&lt;/option&gt;
+  &lt;option value=&quot;minutes&quot;&gt;Most minutes first&lt;/option&gt;
+&lt;/select&gt;
+&lt;button id=&quot;clear&quot; type=&quot;button&quot;&gt;Clear filters&lt;/button&gt;</code></pre></div>
+<p>A label names its control even when text has been entered. Tab between the controls. The button will clear the search once we connect it to a script. A native button supports activation from the keyboard as well as a pointer. The explicit <code>type=&quot;button&quot;</code> prevents accidental submission if you later put these controls inside a form.</p>
+<p>Add <code>&lt;script src=&quot;filters.js&quot; defer&gt;&lt;/script&gt;</code> after the deferred script from Module 4. Both are ordinary external scripts. The earlier script supplies <code>report</code> and <code>render</code>. Save the following as <code>filters.js</code> alongside them.</p>
+<span class="section-anchor" id="filter"></span>
+<div class="section-header"><span class="section-num">3</span><h2>Derive the rows</h2></div>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">JavaScript</span><button type="button" class="copy-btn" data-copy="function visibleStations(report, query, order) {
+  const term = query.toLowerCase();
+  const matches = report.stations.filter(
+    row =&gt; row.station.toLowerCase().includes(term)
+  );
+  if (order === &quot;minutes&quot;) {
+    matches.sort((a, b) =&gt; b.minutes - a.minutes);
+  } else if (order === &quot;name&quot;) {
+    matches.sort((a, b) =&gt; {
+      if (a.station &lt; b.station) return -1;
+      if (a.station &gt; b.station) return 1;
+      return 0;
+    });
+  }
+  return matches;
+}
+
+const search = document.getElementById(&quot;search&quot;);
+const sort = document.getElementById(&quot;sort&quot;);
+
+function refresh() {
+  const rows = visibleStations(report, search.value, sort.value);
+  render(rows);
+}
+
+search.addEventListener(&quot;input&quot;, refresh);
+sort.addEventListener(&quot;change&quot;, refresh);
+document.getElementById(&quot;clear&quot;).addEventListener(&quot;click&quot;, () =&gt; {
+  search.value = &quot;&quot;;
+  sort.value = &quot;original&quot;;
+  refresh();
+  search.focus();
+});
+refresh();">Copy</button></div><pre class="pycode-body"><code class="language-javascript">function visibleStations(report, query, order) {
+  const term = query.toLowerCase();
+  const matches = report.stations.filter(
+    row =&gt; row.station.toLowerCase().includes(term)
+  );
+  if (order === &quot;minutes&quot;) {
+    matches.sort((a, b) =&gt; b.minutes - a.minutes);
+  } else if (order === &quot;name&quot;) {
+    matches.sort((a, b) =&gt; {
+      if (a.station &lt; b.station) return -1;
+      if (a.station &gt; b.station) return 1;
+      return 0;
+    });
+  }
+  return matches;
+}
+
+const search = document.getElementById(&quot;search&quot;);
+const sort = document.getElementById(&quot;sort&quot;);
+
+function refresh() {
+  const rows = visibleStations(report, search.value, sort.value);
+  render(rows);
+}
+
+search.addEventListener(&quot;input&quot;, refresh);
+sort.addEventListener(&quot;change&quot;, refresh);
+document.getElementById(&quot;clear&quot;).addEventListener(&quot;click&quot;, () =&gt; {
+  search.value = &quot;&quot;;
+  sort.value = &quot;original&quot;;
+  refresh();
+  search.focus();
+});
+refresh();</code></pre></div>
+<p>The first argument to <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/filter" target="_blank" rel="noopener"><code>filter</code></a> is a function called for each station. The arrow <code>row =&gt; ...</code> introduces a parameter and returns the value of the expression to its right. A true result keeps the row. The new array holds references to the same station objects. Reordering the array is safe here. Editing a station’s <code>minutes</code> through one of those references would still affect the source.</p>
+<p><a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/String/includes" target="_blank" rel="noopener"><code>includes</code></a> searches for a literal substring. We lower-case both the query and the station, so <code>WEST</code> matches <code>Ridge, West</code>. Every string contains the empty string, so clearing the input selects all rows. We keep spaces. Searching for a comma followed by a space is meaningful in this report. Lower-casing alone does not cover every language’s case conventions or every way to encode an accented letter.</p>
+<span class="section-anchor" id="sort"></span>
+<div class="section-header"><span class="section-num">4</span><h2>What a comparison means</h2></div>
+<p><a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/sort" target="_blank" rel="noopener"><code>sort</code></a> rearranges its receiver. For a pair <code>a</code> and <code>b</code>, a negative comparison puts the first before the second. A positive result puts the second first. Zero preserves their relative order in a stable sort, required in modern JavaScript.</p>
+<p>Suppose the first station has 30 minutes and the second has 45. For longest first, <code>b.minutes - a.minutes</code> gives <code>15</code>. The second belongs earlier. We cannot predict which pairs the browser will compare or how many times. A comparator must consistently describe the order and leave the data alone. For names the code compares strings by UTF-16 code units. That gives a reproducible order, which may differ from a reader’s preferred dictionary order.</p>
+<div class="widget-wrap"><div class="widget-label">Try it</div><div class="widget" data-widget="station-filter"></div><div class="widget-caption">
+<p>Start with all stations and put the largest total first. Then search for a name, clear the query and switch back to report order. Which quantities depend on order alone?</p>
+</div></div>
+<p>Sorting alone changes row positions but leaves the two totals unchanged. Filtering changes which observations contribute. With no matches the sum starts at zero and stays there.</p>
+<span class="section-anchor" id="events"></span>
+<div class="section-header"><span class="section-num">5</span><h2>When should the page change?</h2></div>
+<p><code>querySelector(&quot;#search&quot;)</code> takes a CSS selector. Here <code>getElementById(&quot;search&quot;)</code> takes the ID value directly. Either call finds the same element on this page.</p>
+<p><code>addEventListener</code> takes a function to call later. Passing <code>refresh</code> gives the browser that function. Passing <code>refresh()</code> would run it now and pass its return value. Register listeners once. Repeated rendering should only change the results, leaving the controls in place.</p>
+<p>For a search field the <a href="https://developer.mozilla.org/en-US/docs/Web/API/Element/input_event" target="_blank" rel="noopener"><code>input</code> event</a> responds to user edits, including paste. For a select the <a href="https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/change_event" target="_blank" rel="noopener"><code>change</code> event</a> reports a committed choice. Assigning <code>search.value = &quot;&quot;</code> in code does not generate a user input event. The clear button therefore calls <code>refresh()</code> explicitly and returns focus to the field.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Action, in sequence</th>
+<th>Visible stations, in order</th>
+<th>Observations</th>
+<th>Minutes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Open the sample</td>
+<td>Ridge, West then 西湖</td>
+<td>3</td>
+<td>75</td>
+</tr>
+<tr>
+<td>Choose most minutes first</td>
+<td>西湖 then Ridge, West</td>
+<td>3</td>
+<td>75</td>
+</tr>
+<tr>
+<td>Type <code>west</code></td>
+<td>Ridge, West</td>
+<td>1</td>
+<td>30</td>
+</tr>
+<tr>
+<td>Append <code>x</code></td>
+<td>None</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr>
+<td>Activate Clear filters</td>
+<td>Ridge, West then 西湖</td>
+<td>3</td>
+<td>75</td>
+</tr>
+</tbody>
+</table></div>
+<p>Save both files and reload the page. Use Tab to reach the clear button and press Enter. Type immediately. Your text should appear in the search field. In <a href="module_06_EN.html">Module 6</a> a new file can replace the source itself. We will decide when it is safe to do so.</p>
+<span class="section-anchor" id="exercises"></span>
+<div class="section-header"><span class="section-num">6</span><h2>Exercises</h2></div>
+<div class="exercise" id="ex-5-1"><div class="ex-label"><span class="ex-num">Exercise 5.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">Two different zeros</span></div>
+<p>A valid report has no stations. Another has two, but a search matches neither. Both show zero observations. What could you display to distinguish the cases?</p>
+<details class="solution"><summary>Show solution</summary><div class="details-body">
+<p>Compare the number of visible rows with <code>report.stations.length</code>. Say “The report contains no stations” for an empty source and “No matches. Clear the search to see two stations” for the filtered case. Only the second action can reveal more rows.</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-5-2"><div class="ex-label"><span class="ex-num">Exercise 5.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">Catch a destructive sort</span></div>
+<p>A shortcut returns <code>report.stations</code> when the query is empty. What test would expose the bug if that array were sorted directly?</p>
+<details class="solution"><summary>Show solution</summary><div class="details-body">
+<p>Load the sample, keep the search empty and choose most minutes first. Now choose report order. If 西湖 is still first, the source order has been lost. The totals would pass both times. Check the sequence of names as well.</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-5-3"><div class="ex-label"><span class="ex-num">Exercise 5.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">Sort by average duration</span></div>
+<p>Give a descending comparator for minutes per observation. Which station leads? Assume every station has at least one observation.</p>
+<details class="solution"><summary>Show solution</summary><div class="details-body">
+<p>Use <code>(a, b) =&gt; b.minutes / b.observations - a.minutes / a.observations</code>. The averages are 30 and 22.5 minutes. Ridge, West leads even though its total is smaller. For these sample values the averages are exactly representable. For other reports decide whether near ties need a separate rule.</p>
+</div></details>
+</div>
+<span class="section-anchor" id="quiz"></span>
+<div class="section-header"><span class="section-num">7</span><h2>Check yourself</h2></div>
+<div class="quiz" data-n="3">
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">1</span><div>Which operation gives this example its own array to sort?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">Calling filter on the original stations</button></li><li><button type="button" class="quiz-opt" data-i="1">Binding the station array to a second name</button></li><li><button type="button" class="quiz-opt" data-i="2">Lower-casing the query</button></li></ol><div class="quiz-expl" hidden>The new array can be reordered independently. The station objects are still shared.</div></div>
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">2</span><div>Two rows both report 40 minutes. What does the minutes comparator do?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">It compares their names next.</button></li><li><button type="button" class="quiz-opt" data-i="1">It returns zero and the sort preserves their input order.</button></li><li><button type="button" class="quiz-opt" data-i="2">It removes the second row.</button></li></ol><div class="quiz-expl" hidden>The difference is zero. Each view begins in report order.</div></div>
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">3</span><div>The clear button changes both controls by assignment. What keeps the displayed total current?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">A new search listener on every click</button></li><li><button type="button" class="quiz-opt" data-i="1">Moving focus into the table</button></li><li><button type="button" class="quiz-opt" data-i="2">Calling the same refresh function after both assignments</button></li></ol><div class="quiz-expl" hidden>Assigning values in code does not simulate user input.</div></div>
+<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">Try again</button></div></div>
+</div><section class="done-box" data-lesson="5"><div class="done-q">Finished this module?</div><button type="button" class="done-btn" data-yes="Done" data-no="Mark as done" data-undo="Mark as not done">Mark as done</button><div class="done-progress" data-label="{d} of {n} modules done"></div></section><nav class="module-nav"><a class="mnav prev" href="module_04_EN.html"><span class="mnav-label">Previous</span><span class="mnav-title">Build the table from station records</span></a>
+  <a class="mnav next" href="module_06_EN.html"><span class="mnav-label">Next</span><span class="mnav-title">Open a report without losing the last good one</span></a></nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">Tutorials</a></p></footer>
+  <script src="assets/widgets.js" defer></script><script src="assets/tutorial.js" defer></script>
+  </body></html>

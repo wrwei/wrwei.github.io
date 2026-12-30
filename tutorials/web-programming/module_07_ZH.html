@@ -1,0 +1,171 @@
+<!doctype html>
+  <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>从头到尾测试观测报告查看器 · Web 编程基础</title>
+  <meta name="description" content="搜索后，两个版本的查看器都显示 45 分钟。其中一个却悄悄改变了分钟数下方条形的含义。怎样设计测试才能区分它们？">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"><link rel="stylesheet" href="assets/experiments.css"></head>
+  <body data-series="web-programming" data-lessons="7" data-lesson="7">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index_ZH.html">Web 编程基础</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">模块 7 / 7</button>
+  <div class="dropdown-menu"><a href="module_01_ZH.html"><span class="dd-n">1</span>用 HTML 编写观测报告<span class="dd-done" data-lesson="1"></span></a><a href="module_02_ZH.html"><span class="dd-n">2</span>让报告适应不同宽度的屏幕<span class="dd-done" data-lesson="2"></span></a><a href="module_03_ZH.html"><span class="dd-n">3</span>用 JavaScript 汇总观测记录<span class="dd-done" data-lesson="3"></span></a><a href="module_04_ZH.html"><span class="dd-n">4</span>根据观测站记录生成表格<span class="dd-done" data-lesson="4"></span></a><a href="module_05_ZH.html"><span class="dd-n">5</span>筛选和排序后，站点还能找回来吗？<span class="dd-done" data-lesson="5"></span></a><a href="module_06_ZH.html"><span class="dd-n">6</span>打开新报告，保留上一份可用的报告<span class="dd-done" data-lesson="6"></span></a><a href="module_07_ZH.html" class="active"><span class="dd-n">7</span>从头到尾测试观测报告查看器<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_ZH.html">Web 编程速查表</a><a href="glossary_ZH.html">术语表</a><a href="mistakes_ZH.html">Skylog 查看器排错指南</a></div></div><a class="lang-switch" href="module_07_EN.html" hreflang="en">English</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">本页内容</div><nav><a href="#brief"><span class="num">1</span><span class="side-t">怎样才算好用？</span></a><a href="#oracle"><span class="num">2</span><span class="side-t">离开页面，独立算出答案</span></a><a href="#repeat"><span class="num">3</span><span class="side-t">让一项检查可以反复运行</span></a><a href="#acceptance"><span class="num">4</span><span class="side-t">测试跨越文件导入的一连串操作</span></a><a href="#keyboard"><span class="num">5</span><span class="side-t">不用鼠标也能完成操作吗？</span></a><a href="#extend"><span class="num">6</span><span class="side-t">自己补一个测试</span></a><a href="#exercises"><span class="num">7</span><span class="side-t">练习</span></a><a href="#quiz"><span class="num">8</span><span class="side-t">自测</span></a></nav>
+  <div class="sidebar-label">参考</div><div class="side-links"><a href="formulas_ZH.html">Web 编程速查表</a><a href="glossary_ZH.html">术语表</a><a href="mistakes_ZH.html">Skylog 查看器排错指南</a><a href="web-programming-code.zip">示例与查看器（ZIP）</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">Web 编程基础 · 导入和测试报告</div>
+  <h1 class="module-title"><span class="title-n">模块 7</span>从头到尾测试观测报告查看器</h1>
+  <p class="module-lead">搜索后，两个版本的查看器都显示 45 分钟。其中一个却悄悄改变了分钟数下方条形的含义。怎样设计测试才能区分它们？</p><div class="hero-chips"><span class="chip chip-time">90 分钟</span><span class="chip chip-needs">开始之前 模块 1–6 和本地项目文件</span></div></div><section class="goals"><h2 class="goals-h">在本模块中，你将</h2><ul><li>独立于程序推导预期结果</li><li>检查一连串操作，包括导入失败的情况</li><li>区分验证计算结果的证据和验证界面的证据</li></ul></section>
+  <div class="content"><span class="section-anchor" id="brief"></span>
+<div class="section-header"><span class="section-num">1</span><h2>怎样才算好用？</h2></div>
+<p>天文社希望在野外用笔记本电脑直接打开报告，不用架设服务器。社员需要能查找站点，把总时长最长的站点排在最前面，切换语言，并在文件出错后继续使用查看器。即使其他站点被隐藏，社员也想知道一个站点的观测时长占整晚总时长的比例。</p>
+<p>解压<a href="web-programming-code.zip">课程文件</a>，打开 <code>project/index.html</code>。另复制一份项目做实验，保留原件。提交一套可用的查看器和一份测试日志。每项测试都要记录输入、操作、预测、实际观察和结论。展示一次小改动，以及一项曾经失败、修复后通过的测试。</p>
+<p>参考实现用了两个脚本。<code>model.js</code> 包含示例、验证逻辑和计算方法。<code>app.js</code> 负责读取控件和文件、更新页面，并为两种语言提供标签。找到 <code>render()</code>。这个版本会自行获取可见记录，然后同时更新合计和表格。它与<a href="module_05_ZH.html#filter">模块 5</a> 有一点区别，那里由调用者传入要显示的记录。</p>
+<span class="section-anchor" id="oracle"></span>
+<div class="section-header"><span class="section-num">2</span><h2>离开页面，独立算出答案</h2></div>
+<p>用 <a href="../practical-python/module_07_ZH.html#acceptance">Python 实践编程</a> 里的示例，在文本编辑器中打开 <code>examples/expected.json</code>。文件里有两条站点记录。Ridge, West 观测一次，共 30 分钟，西湖观测两次，共 45 分钟。相加得到三次观测、75 分钟。这些手算结果可以用作<strong>测试判据</strong>，让我们能够独立判断程序应该输出什么。</p>
+<p>搜索<code>西湖</code>后，只有一行参与合计。分钟数下方的条形表示另一个量。分子还是 45 分钟，分母却是整份报告的 75 分钟。条形的长度应该是底槽长度的 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>45</mn><mi mathvariant="normal">/</mi><mn>75</mn><mo>=</mo><mn>0.6</mn><mo lspace="0em" rspace="0em"><mtext>。</mtext></mo></mrow><annotation encoding="application/x-tex">45/75=0.6\mathclose{\text{。}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">45/75</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord">0.6</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">。</span></span></span></span></span></span>如果分母只算可见站点的时长，就会得到 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>45</mn><mi mathvariant="normal">/</mi><mn>45</mn><mo>=</mo><mn>1</mn><mo lspace="0em" rspace="0em"><mtext>。</mtext></mo></mrow><annotation encoding="application/x-tex">45/45=1\mathclose{\text{。}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">45/45</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord">1</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">。</span></span></span></span></span></span>在没有筛选的页面上，两种公式都能通过测试。</p>
+<div class="widget-wrap"><div class="widget-label">动手试试</div><div class="widget" data-widget="share-test"></div><div class="widget-caption">
+<p>选择分母，在完整报告和仅搜索一个站点之间切换。找出一项两种实现都能通过的测试，再找出一项能够区分两者的测试。</p>
+</div></div>
+<p>合计和条形回答的是两个不同的问题。查看表格旁边的说明，核对设计者想表达的含义。报告为空时，没有任何站点需要画条形。显示零行记录也就避免了没有意义的除零运算。</p>
+<span class="section-anchor" id="repeat"></span>
+<div class="section-header"><span class="section-num">3</span><h2>让一项检查可以反复运行</h2></div>
+<p>打开 <code>lessons/07/index.html</code>。页面同目录下的 <code>model.js</code> 是项目数据模型的独立副本，<code>checks.js</code> 包含下面的检查。只修改这两个文件就能保留完整的查看器。只有四次调用全部正常返回后，页面才会报告成功。在 <code>checks.js</code> 中，把第一项的预期分钟数改成 46，保存文件，再重新加载页面。有效的测试应该能够在结果不符时失败。</p>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">JavaScript</span><button type="button" class="copy-btn" data-copy="function checkView(report, query, order, expected) {
+  const before = JSON.stringify(report);
+  const shown = visibleStations(report, query, order);
+  const counts = totals(shown);
+  const actual = [
+    shown.map(row =&gt; row.station),
+    counts.observations,
+    counts.minutes
+  ];
+  if (JSON.stringify(report) !== before) throw Error(&quot;Source changed&quot;);
+  if (JSON.stringify(actual) !== JSON.stringify(expected)) {
+    throw Error(&quot;Unexpected view: &quot; + JSON.stringify(actual));
+  }
+}
+
+checkView(example, &quot;西湖&quot;, &quot;original&quot;, [[&quot;西湖&quot;], 2, 45]);
+checkView(example, &quot;westx&quot;, &quot;minutes&quot;, [[], 0, 0]);
+checkView(example, &quot;&quot;, &quot;minutes&quot;, [[&quot;西湖&quot;, &quot;Ridge, West&quot;], 3, 75]);
+checkView(example, &quot;&quot;, &quot;original&quot;, [[&quot;Ridge, West&quot;, &quot;西湖&quot;], 3, 75]);">复制</button></div><pre class="pycode-body"><code class="language-javascript">function checkView(report, query, order, expected) {
+  const before = JSON.stringify(report);
+  const shown = visibleStations(report, query, order);
+  const counts = totals(shown);
+  const actual = [
+    shown.map(row =&gt; row.station),
+    counts.observations,
+    counts.minutes
+  ];
+  if (JSON.stringify(report) !== before) throw Error(&quot;Source changed&quot;);
+  if (JSON.stringify(actual) !== JSON.stringify(expected)) {
+    throw Error(&quot;Unexpected view: &quot; + JSON.stringify(actual));
+  }
+}
+
+checkView(example, &quot;西湖&quot;, &quot;original&quot;, [[&quot;西湖&quot;], 2, 45]);
+checkView(example, &quot;westx&quot;, &quot;minutes&quot;, [[], 0, 0]);
+checkView(example, &quot;&quot;, &quot;minutes&quot;, [[&quot;西湖&quot;, &quot;Ridge, West&quot;], 3, 75]);
+checkView(example, &quot;&quot;, &quot;original&quot;, [[&quot;Ridge, West&quot;, &quot;西湖&quot;], 3, 75]);</code></pre></div>
+<p><code>map</code> 按显示顺序生成站名数组。即使总数没变，也可以据此发现顺序错误。如果用 <code>===</code> 比较两个数组，判断的是两处引用是否指向同一个数组对象。这里比较的是只含字符串和整数的短有序数组的 <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/JSON/stringify" target="_blank" rel="noopener">JSON 表示</a>。这种测试有适用范围。两个对象即使字段相同，只要插入字段的顺序不同，就可能产生不同的字符串。</p>
+<p>现在把 45 改回来。在 <code>lessons/07/model.js</code> 中，把 <code>b.minutes - a.minutes</code> 改成 <code>a.minutes - b.minutes</code>。预测最先失败的是哪次调用。第一次搜索使用报告顺序，第二次没有匹配行。直到第三次才会比较分钟数不同的站点。恢复原来的代码，再运行检查。即使全部通过，我们仍然不知道搜索框是否真的会调用这个函数。</p>
+<span class="section-anchor" id="acceptance"></span>
+<div class="section-header"><span class="section-num">4</span><h2>测试跨越文件导入的一连串操作</h2></div>
+<p>再次打开完整的查看器。始终使用同一个标签页。下表中的三个数字依次表示可见站点数、观测次数和分钟数。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>操作</th>
+<th>预期合计</th>
+<th>还应核对什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>恢复示例</td>
+<td>2, 3, 75</td>
+<td>Ridge, West 排在最前。</td>
+</tr>
+<tr>
+<td>按总时长降序排列</td>
+<td>2, 3, 75</td>
+<td>西湖移到最前。</td>
+</tr>
+<tr>
+<td>搜索<code>西湖</code></td>
+<td>1, 2, 45</td>
+<td>条形仍占底槽的 60%。</td>
+</tr>
+<tr>
+<td>切换语言</td>
+<td>1, 2, 45</td>
+<td>标签改变，查询词与排序方式保留。</td>
+</tr>
+<tr>
+<td>打开 <code>wrong-total.json</code></td>
+<td>1, 2, 45</td>
+<td>出现错误提示，当前数据仍是示例。</td>
+</tr>
+<tr>
+<td>清除筛选</td>
+<td>2, 3, 75</td>
+<td>恢复报告顺序，焦点移到搜索框。</td>
+</tr>
+<tr>
+<td>打开 <code>empty.json</code></td>
+<td>0, 0, 0</td>
+<td>文件被接受，报告中没有站点。</td>
+</tr>
+<tr>
+<td>恢复示例，再搜索 <code>westx</code></td>
+<td>0, 0, 0</td>
+<td>报告中有站点，但没有匹配项。</td>
+</tr>
+</tbody>
+</table></div>
+<p>最后两项的合计相同，提示信息却应该不同。只拍下数字就可能漏掉问题。导入失败后清空搜索框，是为了确认程序<strong>保存的报告</strong>仍然完好。即使报告已经损坏，页面上残留的旧表格也可能让问题到下一次操作时才暴露。</p>
+<span class="section-anchor" id="keyboard"></span>
+<div class="section-header"><span class="section-num">5</span><h2>不用鼠标也能完成操作吗？</h2></div>
+<p>重新加载页面，把鼠标放到一边，用 Tab 和 Shift+Tab 依次访问控件，记下焦点的移动顺序。激活语言按钮，输入查询词，改变排序方式，然后清除筛选。检查焦点移动时是否始终有清晰可见的标记。确认取消文件选择不会改变报告。不同系统的原生文件选择器和下拉框所用的按键可能不同，记下浏览器和操作系统。</p>
+<p>试试缩窄窗口、调大字号。还能完整读出长站名，并把每个数字与相应的表头对应起来吗？有条件的话，用屏幕阅读器检查合计。明确记下未测试的情况。单凭键盘测试无法确定每次变化都能被正确播报。</p>
+<span class="section-anchor" id="extend"></span>
+<div class="section-header"><span class="section-num">6</span><h2>自己补一个测试</h2></div>
+<p>用文本编辑器打开 <code>examples/alternate.json</code>。在查看器载入报告之前，先列出站名，分别手算两个数值列的合计。预测按分钟数排序的结果。每次成功导入文件都会恢复报告原顺序，所以导入后要重新选择<strong>按时长从长到短</strong>。复制一份文件，把 South Hill 的时长改成 50 分钟，并更新总时长。现在第一行应该是哪一个站点？最后只改动报告的总时长，再试一次导入。</p>
+<div class="box box-example"><div class="box-label">例 7.1<span class="box-title">核对预测</span></div>
+<p>原报告依次列出 South Hill、东山和 North Pier，共四次观测、130 分钟。按分钟数排序后，东山和 North Pier 依次排到 South Hill 前面，它们都是 50 分钟。三个站点各有 50 分钟时，合计为 150 分钟。三个站点都保持原始顺序，所以 South Hill 排在第一位。如果各行记录不变，总时长却是 151 分钟，查看器就应该拒绝导入，保留原来那份总时长为 150 分钟的报告。</p>
+</div>
+<p>提交代码和日志。评阅者应该能够复算结果、重现故意引入的错误并验证修复。如果有其他同学一起修改代码，可以学习 <a href="../git/index_ZH.html">Git 课程</a>。如果准备开展更大规模的实验，可以回顾 <a href="../practical-python/module_06_ZH.html#oracle">Python 实践编程中的测试</a>。</p>
+<span class="section-anchor" id="exercises"></span>
+<div class="section-header"><span class="section-num">7</span><h2>练习</h2></div>
+<div class="exercise" id="ex-7-1"><div class="ex-label"><span class="ex-num">练习 7.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">用哪个数字区分两种公式？</span></div>
+<p>在示例里搜索 <code>west</code>。分别预测两种分母下的合计和条形长度。</p>
+<details class="solution"><summary>查看解答</summary><div class="details-body">
+<p>两种情况下都是一个站点、一次观测、30 分钟。用整份报告作分母，条形占底槽的 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>30</mn><mi mathvariant="normal">/</mi><mn>75</mn><mo>=</mo><mn>0.4</mn><mo lspace="0em" rspace="0em"><mtext>。</mtext></mo></mrow><annotation encoding="application/x-tex">30/75=0.4\mathclose{\text{。}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">30/75</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord">0.4</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">。</span></span></span></span></span></span>用可见站点的小计作分母，条形会占满底槽。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-7-2"><div class="ex-label"><span class="ex-num">练习 7.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">用同一个函数算预期值会怎样？</span></div>
+<p>有人用相同的输入再调用一次 <code>visibleStations</code>，用它计算预期顺序。如果把比较方向反过来，会发生什么？怎样改进这项测试？</p>
+<details class="solution"><summary>查看解答</summary><div class="details-body">
+<p>两次调用会得到相同的错误顺序。手动比较 30 和 45，写出预期站名数组。把顺序断言和两个合计的检查分开。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-7-3"><div class="ex-label"><span class="ex-num">练习 7.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">下一步操作才会暴露的故障</span></div>
+<p>导入失败时，查看器把存储的报告换成了空报告，却把旧表格留在屏幕上。设计一个简短的测试，把这种故障与正确拒绝文件区分开来。</p>
+<details class="solution"><summary>查看解答</summary><div class="details-body">
+<p>从示例开始，搜索<code>西湖</code>，再导入合计错误的文件。核对错误提示后清除筛选。正确的查看器会恢复两行记录和 75 分钟，出错的查看器会根据空报告重新计算，显示零行。只看清除筛选前的截图就会漏掉这个问题。</p>
+</div></details>
+</div>
+<span class="section-anchor" id="quiz"></span>
+<div class="section-header"><span class="section-num">8</span><h2>自测</h2></div>
+<div class="quiz" data-n="3">
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">1</span><div>只检查合计可能漏掉什么？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">分钟数的总和算错了</button></li><li><button type="button" class="quiz-opt" data-i="1">少算了一个正的观测次数，其他数据不变</button></li><li><button type="button" class="quiz-opt" data-i="2">站点顺序被颠倒了</button></li></ol><div class="quiz-expl" hidden>改变相加顺序并不改变这里的合计。</div></div>
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">2</span><div>哪种输入可以展示报告本身不为空，但搜索结果为空的情况？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">先加载含有站点的有效报告，再输入没有匹配项的查询词</button></li><li><button type="button" class="quiz-opt" data-i="1">一个只含左花括号的文件</button></li><li><button type="button" class="quiz-opt" data-i="2">一个扩展名为 JSON 的空文件</button></li></ol><div class="quiz-expl" hidden>只有第一种情况会在非空报告上得到空的显示结果。</div></div>
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">3</span><div>模型通过四项检查可以说明什么？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">页面适用于所有屏幕阅读器。</button></li><li><button type="button" class="quiz-opt" data-i="1">对所选输入，站名和合计符合预期，没有检测到原始数据发生变化。</button></li><li><button type="button" class="quiz-opt" data-i="2">所有可能的文件都能被正确处理。</button></li></ol><div class="quiz-expl" hidden>每次调用只覆盖一个例子。页面和文件控件还需要单独测试。</div></div>
+<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">重新作答</button></div></div>
+</div><section class="done-box" data-lesson="7"><div class="done-q">学完这个模块了吗？</div><button type="button" class="done-btn" data-yes="已完成" data-no="标记为已完成" data-undo="标记为未完成">标记为已完成</button><div class="done-progress" data-label="已完成 {d} / {n} 个模块"></div></section><nav class="module-nav"><a class="mnav prev" href="module_06_ZH.html"><span class="mnav-label">上一模块</span><span class="mnav-title">打开新报告，保留上一份可用的报告</span></a>
+  </nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">教程</a></p></footer>
+  <script src="assets/widgets.js" defer></script><script src="assets/tutorial.js" defer></script>
+  </body></html>

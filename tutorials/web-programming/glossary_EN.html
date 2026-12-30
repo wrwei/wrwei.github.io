@@ -1,0 +1,328 @@
+<!doctype html>
+  <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Glossary · Web Programming Fundamentals</title>
+  <meta name="description" content="Look up the English and Chinese names for a page element, a calculation or a test. Each definition points to something you can inspect in Skylog.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="web-programming" data-lessons="7" class="reference">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index.html">Web Programming Fundamentals</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">Reference</button>
+  <div class="dropdown-menu"><a href="module_01_EN.html"><span class="dd-n">1</span>Write an observation report in HTML<span class="dd-done" data-lesson="1"></span></a><a href="module_02_EN.html"><span class="dd-n">2</span>Make the report fit the screen<span class="dd-done" data-lesson="2"></span></a><a href="module_03_EN.html"><span class="dd-n">3</span>Calculate the totals with JavaScript<span class="dd-done" data-lesson="3"></span></a><a href="module_04_EN.html"><span class="dd-n">4</span>Build the table from station records<span class="dd-done" data-lesson="4"></span></a><a href="module_05_EN.html"><span class="dd-n">5</span>Filter and sort without losing a station<span class="dd-done" data-lesson="5"></span></a><a href="module_06_EN.html"><span class="dd-n">6</span>Open a report without losing the last good one<span class="dd-done" data-lesson="6"></span></a><a href="module_07_EN.html"><span class="dd-n">7</span>Test the observation viewer end to end<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_EN.html">Web programming quick reference</a><a href="glossary_EN.html">Glossary</a><a href="mistakes_EN.html">Troubleshooting the Skylog viewer</a></div></div><a class="lang-switch" href="glossary_ZH.html" hreflang="zh-CN">中文</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">On this page</div><nav><a href="#structure"><span class="num">1</span><span class="side-t">Page structure</span></a><a href="#style"><span class="num">2</span><span class="side-t">Style and layout</span></a><a href="#values"><span class="num">3</span><span class="side-t">Values and calculations</span></a><a href="#page"><span class="num">4</span><span class="side-t">The running page</span></a><a href="#files"><span class="num">5</span><span class="side-t">Importing and testing</span></a></nav>
+  <div class="sidebar-label">Reference</div><div class="side-links"><a href="formulas_EN.html">Web programming quick reference</a><a href="glossary_EN.html">Glossary</a><a href="mistakes_EN.html">Troubleshooting the Skylog viewer</a><a href="web-programming-code.zip">Examples and viewer (ZIP)</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">Web Programming Fundamentals · Reference</div>
+  <h1 class="module-title">Glossary</h1>
+  <p class="module-lead">Look up the English and Chinese names for a page element, a calculation or a test. Each definition points to something you can inspect in Skylog.</p></div>
+  <div class="content"><span class="section-anchor" id="structure"></span>
+<div class="section-header"><span class="section-num">1</span><h2>Page structure</h2></div>
+<p>Follow <a href="module_01_EN.html#table">one cell to its headers</a>, then <a href="module_01_EN.html#labels">connect a search label</a>.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>English</th>
+<th>中文</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>HTML</td>
+<td>超文本标记语言</td>
+<td>The language that describes a document’s structure. A heading and a table serve different purposes even when their text looks alike.</td>
+</tr>
+<tr>
+<td>Element</td>
+<td>元素</td>
+<td>A part of the document. The <code>h1</code> element contains the main heading text.</td>
+</tr>
+<tr>
+<td>Tag</td>
+<td>标签</td>
+<td>A marker in the source. <code>&lt;p&gt;</code> starts a paragraph and <code>&lt;/p&gt;</code> ends it.</td>
+</tr>
+<tr>
+<td>Attribute</td>
+<td>属性</td>
+<td>Information in a start tag. In <code>lang=&quot;en&quot;</code> the value declares English as the element’s language.</td>
+</tr>
+<tr>
+<td>UTF-8</td>
+<td>UTF-8 编码</td>
+<td>A way to represent text as bytes. In UTF-8, 西湖 takes six bytes.</td>
+</tr>
+<tr>
+<td>ID</td>
+<td>元素标识符</td>
+<td>A name unique within this document. The body of the report table has <code>id=&quot;rows&quot;</code>.</td>
+</tr>
+<tr>
+<td>Label</td>
+<td>控件标签</td>
+<td>Text that names a control. In an explicit association, the <code>for</code> value matches the control’s ID.</td>
+</tr>
+<tr>
+<td>Header cell</td>
+<td>表头单元格</td>
+<td>A <code>th</code> that identifies a row or column here. 西湖 names a row and Minutes names a column.</td>
+</tr>
+</tbody>
+</table></div>
+<span class="section-anchor" id="style"></span>
+<div class="section-header"><span class="section-num">2</span><h2>Style and layout</h2></div>
+<p>Predict <a href="module_02_EN.html#cascade">which colour wins</a> and <a href="module_02_EN.html#box">which width includes the border</a>.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>English</th>
+<th>中文</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>CSS</td>
+<td>层叠样式表</td>
+<td>The language that describes presentation, including colour, spacing and layout.</td>
+</tr>
+<tr>
+<td>Selector</td>
+<td>选择器</td>
+<td>A pattern for matching elements. <code>.filters</code> matches a class and <code>#summary</code> matches an ID.</td>
+</tr>
+<tr>
+<td>Declaration</td>
+<td>声明</td>
+<td>A property paired with a value, such as <code>width: 100%</code>.</td>
+</tr>
+<tr>
+<td>Cascade</td>
+<td>层叠</td>
+<td>The rules for deciding which competing declaration supplies a property’s value for an element.</td>
+</tr>
+<tr>
+<td>Specificity</td>
+<td>选择器优先级</td>
+<td>A weight used in the cascade. With the other conditions in our example equal, an ID selector beats a type selector.</td>
+</tr>
+<tr>
+<td>Inheritance</td>
+<td>继承</td>
+<td>How a child can receive a computed property value from its parent. Text colour normally passes down this way.</td>
+</tr>
+<tr>
+<td>Box model</td>
+<td>盒模型</td>
+<td>The content area, its padding, border and outer margin. <code>border-box</code> includes the padding and border in the specified width.</td>
+</tr>
+<tr>
+<td>Viewport</td>
+<td>视口</td>
+<td>The area available to display the page. Its width in CSS pixels can change when you zoom.</td>
+</tr>
+<tr>
+<td>Media query</td>
+<td>媒体查询</td>
+<td>A condition for applying styles. At the chosen viewport width, <code>@media</code> changes the controls from one column to two.</td>
+</tr>
+<tr>
+<td>Keyboard focus</td>
+<td>键盘焦点</td>
+<td>Indicates where keyboard input goes. After clearing filters, the viewer returns focus to the search field.</td>
+</tr>
+</tbody>
+</table></div>
+<span class="section-anchor" id="values"></span>
+<div class="section-header"><span class="section-num">3</span><h2>Values and calculations</h2></div>
+<p>Trace <a href="module_03_EN.html#loop">a running total</a> and <a href="module_05_EN.html#sort">a change in order</a>.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>English</th>
+<th>中文</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Object</td>
+<td>对象</td>
+<td>A value with named properties. A station record groups its name, observation count and minutes.</td>
+</tr>
+<tr>
+<td>Property</td>
+<td>对象属性</td>
+<td>A named entry in an object. <code>row.minutes</code> reads the minutes stored in one row.</td>
+</tr>
+<tr>
+<td>Array</td>
+<td>数组</td>
+<td>An ordered collection indexed from zero. <code>report.stations[1]</code> selects the second station.</td>
+</tr>
+<tr>
+<td>String</td>
+<td>字符串</td>
+<td>Text. <code>&quot;45&quot;</code> contains two characters. Adding a number to it with <code>+</code> joins text in this example.</td>
+</tr>
+<tr>
+<td>Function</td>
+<td>函数</td>
+<td>A set of steps you can call with different inputs. <code>totals(rows)</code> returns an object containing two sums.</td>
+</tr>
+<tr>
+<td>Parameter</td>
+<td>形参</td>
+<td>A local name in a function definition. In <code>function totals(stations)</code>, <code>stations</code> receives the supplied array.</td>
+</tr>
+<tr>
+<td>Loop invariant</td>
+<td>循环不变式</td>
+<td>A claim that holds at the same point on every iteration. Before each row, the sums cover exactly the rows already visited.</td>
+</tr>
+<tr>
+<td>Reference</td>
+<td>引用</td>
+<td>Two arrays can refer to the same row object. Reordering one array leaves the other in place, but editing a shared row affects both.</td>
+</tr>
+<tr>
+<td>Predicate</td>
+<td>判断函数</td>
+<td>A function used to decide whether an item passes a test. The predicate in <code>filter</code> keeps matching station names.</td>
+</tr>
+<tr>
+<td>Comparator</td>
+<td>比较函数</td>
+<td>A function whose result tells a sort how to order two entries. A negative result puts the first before the second.</td>
+</tr>
+<tr>
+<td>Stable sort</td>
+<td>稳定排序</td>
+<td>A sort that preserves the relative order of entries that compare equal, such as two stations tied on minutes.</td>
+</tr>
+</tbody>
+</table></div>
+<span class="section-anchor" id="page"></span>
+<div class="section-header"><span class="section-num">4</span><h2>The running page</h2></div>
+<p>Follow <a href="module_04_EN.html#render">a render call</a> and <a href="module_05_EN.html#events">a user edit</a>.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>English</th>
+<th>中文</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>DOM</td>
+<td>文档对象模型</td>
+<td>The browser’s live tree of nodes. A script can update it while the original HTML file stays unchanged.</td>
+</tr>
+<tr>
+<td>Node</td>
+<td>节点</td>
+<td>An item in the tree, such as a table cell element or the text it contains.</td>
+</tr>
+<tr>
+<td>Deferred script</td>
+<td>延迟执行的脚本</td>
+<td>An external classic script with <code>defer</code> runs after the document has been parsed. The scripts in the viewer run in document order.</td>
+</tr>
+<tr>
+<td>Render</td>
+<td>渲染</td>
+<td>In this project, update the table, totals and empty-state message to reflect the current data and controls.</td>
+</tr>
+<tr>
+<td>Event</td>
+<td>事件</td>
+<td>A notification such as <code>input</code> when the visitor edits the search text.</td>
+</tr>
+<tr>
+<td>Event listener</td>
+<td>事件监听器</td>
+<td>A function registered for an event. The viewer calls <code>addEventListener</code> to register the function once.</td>
+</tr>
+<tr>
+<td>Callback</td>
+<td>回调函数</td>
+<td>A function supplied to another function to call. A filter calls its callback as it visits each station. An event listener waits for the event.</td>
+</tr>
+<tr>
+<td>Status message</td>
+<td>状态提示</td>
+<td>Text that reports a change. The viewer uses <code>role=&quot;status&quot;</code> so assistive technology can announce the result without moving keyboard focus.</td>
+</tr>
+</tbody>
+</table></div>
+<span class="section-anchor" id="files"></span>
+<div class="section-header"><span class="section-num">5</span><h2>Importing and testing</h2></div>
+<p>Compare <a href="module_06_EN.html#parse">parsing and validation</a>, then <a href="module_07_EN.html#oracle">design a test</a>.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>English</th>
+<th>中文</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>JSON</td>
+<td>JSON 数据格式</td>
+<td>A text format for exchanging values. Both <code>null</code> and an array can be valid JSON even though neither is a Skylog report.</td>
+</tr>
+<tr>
+<td>Parsing</td>
+<td>解析</td>
+<td>Reading text according to a grammar. <code>JSON.parse</code> produces a JavaScript value or throws a syntax error for invalid JSON text.</td>
+</tr>
+<tr>
+<td>Validation</td>
+<td>验证</td>
+<td>Checking a value against application rules. <code>reportError</code> recomputes the totals only after checking the records.</td>
+</tr>
+<tr>
+<td>Safe integer</td>
+<td>安全整数</td>
+<td>An integer between <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>−</mo><mo stretchy="false">(</mo><msup><mn>2</mn><mn>53</mn></msup><mo>−</mo><mn>1</mn><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">-(2^{53}-1)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1.0641em;vertical-align:-0.25em;"></span><span class="mord">−</span><span class="mopen">(</span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">53</span></span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">1</span><span class="mclose">)</span></span></span></span> and <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mn>2</mn><mn>53</mn></msup><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">2^{53}-1</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8974em;vertical-align:-0.0833em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">53</span></span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">1</span></span></span></span> inclusive in JavaScript’s Number type. The observation count in a station row must also be positive.</td>
+</tr>
+<tr>
+<td>Set</td>
+<td>集合</td>
+<td>A collection of distinct values. In the viewer a <code>Set</code> of station names detects a second occurrence of the same string.</td>
+</tr>
+<tr>
+<td>Promise</td>
+<td>Promise 对象</td>
+<td>An object representing a result that can be pending, fulfilled or rejected. <code>file.arrayBuffer()</code> returns one.</td>
+</tr>
+<tr>
+<td>Await</td>
+<td>等待异步结果</td>
+<td>Inside the file reader, <code>await</code> pauses that call until the promise settles. The visitor can still choose another file.</td>
+</tr>
+<tr>
+<td>Revision number</td>
+<td>版本号</td>
+<td>A counter the viewer advances on each file choice or reset. A read with an older number can no longer update the viewer.</td>
+</tr>
+<tr>
+<td>Test oracle</td>
+<td>测试判据</td>
+<td>An independent way to decide the expected result. Add the minutes by hand before comparing them with the viewer.</td>
+</tr>
+<tr>
+<td>Acceptance test</td>
+<td>验收测试</td>
+<td>A repeatable sequence of actions and predictions that checks a user requirement in the running viewer.</td>
+</tr>
+</tbody>
+</table></div>
+</div><nav class="module-nav"><a class="mnav prev" href="index.html"><span class="mnav-label">All modules</span><span class="mnav-title">Web Programming Fundamentals</span></a>
+  </nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">Tutorials</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

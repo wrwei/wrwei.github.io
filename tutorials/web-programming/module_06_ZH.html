@@ -1,0 +1,282 @@
+<!doctype html>
+  <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>打开新报告，保留上一份可用的报告 · Web 编程基础</title>
+  <meta name="description" content="文件能打开，JSON 也能解析，可各站的时长加起来却跟总计对不上。这时页面上哪些内容应该更新，哪些应该保留？">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"><link rel="stylesheet" href="assets/experiments.css"></head>
+  <body data-series="web-programming" data-lessons="7" data-lesson="6">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index_ZH.html">Web 编程基础</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">模块 6 / 7</button>
+  <div class="dropdown-menu"><a href="module_01_ZH.html"><span class="dd-n">1</span>用 HTML 编写观测报告<span class="dd-done" data-lesson="1"></span></a><a href="module_02_ZH.html"><span class="dd-n">2</span>让报告适应不同宽度的屏幕<span class="dd-done" data-lesson="2"></span></a><a href="module_03_ZH.html"><span class="dd-n">3</span>用 JavaScript 汇总观测记录<span class="dd-done" data-lesson="3"></span></a><a href="module_04_ZH.html"><span class="dd-n">4</span>根据观测站记录生成表格<span class="dd-done" data-lesson="4"></span></a><a href="module_05_ZH.html"><span class="dd-n">5</span>筛选和排序后，站点还能找回来吗？<span class="dd-done" data-lesson="5"></span></a><a href="module_06_ZH.html" class="active"><span class="dd-n">6</span>打开新报告，保留上一份可用的报告<span class="dd-done" data-lesson="6"></span></a><a href="module_07_ZH.html"><span class="dd-n">7</span>从头到尾测试观测报告查看器<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_ZH.html">Web 编程速查表</a><a href="glossary_ZH.html">术语表</a><a href="mistakes_ZH.html">Skylog 查看器排错指南</a></div></div><a class="lang-switch" href="module_06_EN.html" hreflang="en">English</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">本页内容</div><nav><a href="#trial"><span class="num">1</span><span class="side-t">导入失败后，什么应该留下？</span></a><a href="#parse"><span class="num">2</span><span class="side-t">从文件到值</span></a><a href="#validate"><span class="num">3</span><span class="side-t">数字看着合理就够了吗？</span></a><a href="#revision"><span class="num">4</span><span class="side-t">先发起的读取也可能最后完成</span></a><a href="#exercises"><span class="num">5</span><span class="side-t">练习</span></a><a href="#quiz"><span class="num">6</span><span class="side-t">自测</span></a></nav>
+  <div class="sidebar-label">参考</div><div class="side-links"><a href="formulas_ZH.html">Web 编程速查表</a><a href="glossary_ZH.html">术语表</a><a href="mistakes_ZH.html">Skylog 查看器排错指南</a><a href="web-programming-code.zip">示例与查看器（ZIP）</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">Web 编程基础 · 导入和测试报告</div>
+  <h1 class="module-title"><span class="title-n">模块 6</span>打开新报告，保留上一份可用的报告</h1>
+  <p class="module-lead">文件能打开，JSON 也能解析，可各站的时长加起来却跟总计对不上。这时页面上哪些内容应该更新，哪些应该保留？</p><div class="hero-chips"><span class="chip chip-time">80 分钟</span><span class="chip chip-needs">开始之前 模块 5、课程下载包和浏览器</span></div></div><section class="goals"><h2 class="goals-h">在本模块中，你将</h2><ul><li>从本地文件的字节一路追踪到 JavaScript 值</li><li>核对 Skylog 报告的结构、单位和合计</li><li>防止先开始的读取操作覆盖后来的选择</li></ul></section>
+  <div class="content"><span class="section-anchor" id="trial"></span>
+<div class="section-header"><span class="section-num">1</span><h2>导入失败后，什么应该留下？</h2></div>
+<p>解压<a href="web-programming-code.zip">课程下载包</a>，用浏览器打开 <code>project/index.html</code>。这次实验直接使用完整的报告查看器。两个带延迟执行标记的脚本依次运行。<code>project/model.js</code> 负责计算，<code>project/app.js</code> 负责控件、提示和页面显示。用文本编辑器同时打开这两个文件，边做实验边看代码。需要的文件都在本机。</p>
+<p>切换到中文，点<strong>打开 JSON</strong>，选择 <code>examples/expected.json</code>。这就是 <a href="../practical-python/module_05_ZH.html#streams">Python 实践编程模块 5</a> 生成的报告。输入 <code>西湖</code>，选择<strong>按时长从长到短</strong>。整份报告有三次观测，共 75 分钟。当前可见的一行有两次观测，共 45 分钟。条形仍占全长的 60%，因为分母是整份报告的总分钟数。</p>
+<p>接下来从同一个文件夹依次选择以下文件。每次选择前，先预测结果。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>文件</th>
+<th>要核对的现象</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>malformed.json</code></td>
+<td>页面提示语法有误。搜索内容、排序方式、当前报告的文件名和可见的 45 分钟都保留下来。</td>
+</tr>
+<tr>
+<td><code>wrong-total.json</code></td>
+<td>提示改为合计不一致。原来的数据仍在。</td>
+</tr>
+<tr>
+<td><code>empty.json</code></td>
+<td>有效的空报告替换原报告。搜索框清空，上方三个数都变成零。</td>
+</tr>
+<tr>
+<td><code>alternate.json</code></td>
+<td>新报告替换空报告。把页面上的合计与文件中的数值逐一核对。</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>清除筛选</strong>会保留当前报告。<strong>恢复示例</strong>还会更换数据来源。遇到错误时，天文社的同学可以修改文件，再次选择同一个文件。</p>
+<span class="section-anchor" id="parse"></span>
+<div class="section-header"><span class="section-num">2</span><h2>从文件到值</h2></div>
+<p>访客通过<a href="https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/input/file" target="_blank" rel="noopener">文件输入控件</a>选择文件。<code>accept</code> 属性给文件选择器提供提示。查看器还会检查文件名是否以 <code>.json</code> 结尾，忽略大小写。一个名为 <code>night.json</code> 的文件里照样可能写着购物清单。查看器直接在本机读取文件，一次将整个文件读入内存，所以这次练习请用小报告。</p>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">JavaScript</span><button type="button" class="copy-btn" data-copy="fileInput.addEventListener(&quot;change&quot;, () =&gt; {
+  const file = fileInput.files[0];
+  fileInput.value = &quot;&quot;; // Allow another attempt with the same filename.
+  if (file) loadFile(file);
+});">复制</button></div><pre class="pycode-body"><code class="language-javascript">fileInput.addEventListener(&quot;change&quot;, () =&gt; {
+  const file = fileInput.files[0];
+  fileInput.value = &quot;&quot;; // Allow another attempt with the same filename.
+  if (file) loadFile(file);
+});</code></pre></div>
+<p>监听器先保存对第一个所选文件的引用，再清空输入控件。清空控件不会删除磁盘上的文件。如果没有选中文件，监听器就不发起读取。</p>
+<p>跟着 <code>loadFile</code> 看三步转换。</p>
+<ol>
+<li><a href="https://developer.mozilla.org/en-US/docs/Web/API/Blob/arrayBuffer" target="_blank" rel="noopener"><code>file.arrayBuffer()</code></a> 返回一个 <strong>Promise</strong>。这个对象代表一次操作的结果，刚拿到它时，操作可能还没结束。读取成功时会得到存放字节的缓冲区，读取失败时会收到错误。</li>
+<li>浏览器按 UTF-8 解码字节。“西湖”两个字占六个 UTF-8 字节。设置 <a href="https://developer.mozilla.org/en-US/docs/Web/API/TextDecoder/fatal" target="_blank" rel="noopener"><code>fatal: true</code></a> 后，只要遇到解码错误，就停止这次导入。悄悄替换出错的字节可能会改变站名。</li>
+<li><a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/JSON/parse" target="_blank" rel="noopener"><code>JSON.parse</code></a> 把合法的 JSON 文本转换成 JavaScript 值。<code>[1,]</code> 末尾多了一个逗号，会触发语法错误。<code>[1]</code> 和 <code>null</code> 都能解析成功，却都不是 Skylog 报告。</li>
+</ol>
+<span class="section-anchor" id="validate"></span>
+<div class="section-header"><span class="section-num">3</span><h2>数字看着合理就够了吗？</h2></div>
+<p>跟着模型文件中的 <code>reportError</code> 逐项检查。它用一个简短的键名表示发现的第一个问题，全部通过时返回 <code>null</code>。界面根据键名查找提示语。这样切换语言后，仍能说明刚才失败的原因。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>检查项</th>
+<th>为什么要检查</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>报告是对象，且含有 <code>stations</code> 数组</td>
+<td>先检查容器，再读取内容。判断对象时，要单独处理数组和空值。</td>
+</tr>
+<tr>
+<td>两个合计都是非负整数</td>
+<td>没有站点的报告总次数和总分钟数都必须是零。</td>
+</tr>
+<tr>
+<td>站名不能全是空白，也不能重复</td>
+<td>用 <code>trim()</code> 判断站名是否为空白，用 <code>Set</code> 记住原样的站名。搜索时忽略大小写，判断站名是否相同时则区分大小写。</td>
+</tr>
+<tr>
+<td>每站的次数和分钟数都是正整数</td>
+<td>每次观测持续 1 到 1,440 分钟。三次观测的总时长应在 3 到 4,320 分钟之间。</td>
+</tr>
+<tr>
+<td>各站数据之和与报告总计相符</td>
+<td>筛选前，遍历完整的站点数组，重新计算<strong>两个</strong>合计。</td>
+</tr>
+</tbody>
+</table></div>
+<p>每个数值都要在解析后用 <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Number/isSafeInteger" target="_blank" rel="noopener"><code>Number.isSafeInteger</code></a> 检查。字符串 <code>&quot;45&quot;</code>、带小数部分的数（如 <code>45.5</code>）和大于 <code>9007199254740991</code> 的整数都不能通过。JavaScript 数值的精度有限。如果转换时已经舍入，事后检查无法还原原始文本中的每一位数字。</p>
+<p>先看第一次提前返回。<code>!</code> 将真假颠倒。<code>||</code> 表示“或”，只要左侧已经为真，就跳过右侧。如果解析器返回空值，<code>reportError</code> 的第一项检查就会结束函数的执行，避免读取空值的属性。</p>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">JavaScript</span><button type="button" class="copy-btn" data-copy="function isRecord(value) {
+  return value !== null &amp;&amp; typeof value === &quot;object&quot; &amp;&amp; !Array.isArray(value);
+}
+
+function isCount(value) {
+  return Number.isSafeInteger(value) &amp;&amp; value &gt;= 0;
+}
+
+// Return the reason for rejection, or null when the entire report agrees.
+function reportError(report) {
+  if (!isRecord(report) || !Array.isArray(report.stations)) return &quot;shape&quot;;
+  if (!isCount(report.observations) || !isCount(report.minutes)) return &quot;counts&quot;;
+
+  const names = new Set();
+  for (const row of report.stations) {
+    if (!isRecord(row) || typeof row.station !== &quot;string&quot; || !row.station.trim()) {
+      return &quot;badName&quot;;
+    }
+    if (names.has(row.station)) return &quot;duplicate&quot;;
+    names.add(row.station);
+    if (!isCount(row.observations) || !isCount(row.minutes) || row.observations &lt; 1 || row.minutes &lt; 1) {
+      return &quot;rowCounts&quot;;
+    }
+    if (row.minutes &lt; row.observations || row.minutes &gt; 1440 * row.observations) {
+      return &quot;duration&quot;;
+    }
+  }
+
+  const sum = totals(report.stations);
+  if (sum.observations !== report.observations || sum.minutes !== report.minutes) {
+    return &quot;mismatch&quot;;
+  }
+  return null;
+}">复制</button></div><pre class="pycode-body"><code class="language-javascript">function isRecord(value) {
+  return value !== null &amp;&amp; typeof value === &quot;object&quot; &amp;&amp; !Array.isArray(value);
+}
+
+function isCount(value) {
+  return Number.isSafeInteger(value) &amp;&amp; value &gt;= 0;
+}
+
+// Return the reason for rejection, or null when the entire report agrees.
+function reportError(report) {
+  if (!isRecord(report) || !Array.isArray(report.stations)) return &quot;shape&quot;;
+  if (!isCount(report.observations) || !isCount(report.minutes)) return &quot;counts&quot;;
+
+  const names = new Set();
+  for (const row of report.stations) {
+    if (!isRecord(row) || typeof row.station !== &quot;string&quot; || !row.station.trim()) {
+      return &quot;badName&quot;;
+    }
+    if (names.has(row.station)) return &quot;duplicate&quot;;
+    names.add(row.station);
+    if (!isCount(row.observations) || !isCount(row.minutes) || row.observations &lt; 1 || row.minutes &lt; 1) {
+      return &quot;rowCounts&quot;;
+    }
+    if (row.minutes &lt; row.observations || row.minutes &gt; 1440 * row.observations) {
+      return &quot;duration&quot;;
+    }
+  }
+
+  const sum = totals(report.stations);
+  if (sum.observations !== report.observations || sum.minutes !== report.minutes) {
+    return &quot;mismatch&quot;;
+  }
+  return null;
+}</code></pre></div>
+<p>假设两行的站名分别为 <code>West</code> 和 <code>west</code>。两个字符串不完全相同，所以都能通过站名检查。如果第二行的站名也是 <code>West</code>，处理第一行时就已经把这个名字记了下来。处理第二行时还没开始求和，函数就返回了 <code>&quot;duplicate&quot;</code>。即使文件中所写的合计与各行之和一致，重复的站名也会导致报告被拒绝。</p>
+<div class="box box-example"><div class="box-label">例 6.1<span class="box-title">合计能证明每次观测都合规吗？</span></div>
+<p>某站两次观测共 45 分钟，能通过时长检查。原始记录可能是 25 分钟和 20 分钟，也可能是 45 分钟和零分钟。只有查看原始记录才能区分这两种情况。查看器检查合计有没有可能成立，Python 读取程序则逐条检查原始记录。</p>
+</div>
+<span class="section-anchor" id="revision"></span>
+<div class="section-header"><span class="section-num">4</span><h2>先发起的读取也可能最后完成</h2></div>
+<p><code>async</code> 函数执行到 <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/await" target="_blank" rel="noopener"><code>await</code></a> 时可以暂停。这一次调用在等待字节的同时，浏览器还能响应新的选择。先发起的读取反而可能最后完成。读取成功时，表达式 <code>await file.arrayBuffer()</code> 的值就是缓冲区。若 Promise 被拒绝，就在这个表达式处抛出错误。阅读项目时，把下面两个函数放在一起看。</p>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">JavaScript</span><button type="button" class="copy-btn" data-copy="function rejectImport(reason) {
+  problem = reason;
+  state = &quot;error&quot;;
+  showStatus();
+}
+
+async function loadFile(file) {
+  // A newer choice or a reset invalidates this read, including any late error.
+  const mine = ++revision;
+  if (!file.name.toLowerCase().endsWith(&quot;.json&quot;)) return rejectImport(&quot;file&quot;);
+  state = &quot;loading&quot;;
+  showStatus();
+
+  let candidate;
+  try {
+    const bytes = await file.arrayBuffer();
+    if (mine !== revision) return;
+    const source = new TextDecoder(&quot;utf-8&quot;, {fatal: true}).decode(bytes);
+    candidate = JSON.parse(source);
+  } catch (error) {
+    if (mine !== revision) return;
+    return rejectImport(error instanceof SyntaxError ? &quot;json&quot; : &quot;read&quot;);
+  }
+  const error = reportError(candidate);
+  if (error) return rejectImport(error);
+
+  // Commit only after parsing and validating the entire file.
+  report = candidate;
+  filename = file.name;
+  state = &quot;ready&quot;;
+  clearFilters();
+  showStatus();
+}">复制</button></div><pre class="pycode-body"><code class="language-javascript">function rejectImport(reason) {
+  problem = reason;
+  state = &quot;error&quot;;
+  showStatus();
+}
+
+async function loadFile(file) {
+  // A newer choice or a reset invalidates this read, including any late error.
+  const mine = ++revision;
+  if (!file.name.toLowerCase().endsWith(&quot;.json&quot;)) return rejectImport(&quot;file&quot;);
+  state = &quot;loading&quot;;
+  showStatus();
+
+  let candidate;
+  try {
+    const bytes = await file.arrayBuffer();
+    if (mine !== revision) return;
+    const source = new TextDecoder(&quot;utf-8&quot;, {fatal: true}).decode(bytes);
+    candidate = JSON.parse(source);
+  } catch (error) {
+    if (mine !== revision) return;
+    return rejectImport(error instanceof SyntaxError ? &quot;json&quot; : &quot;read&quot;);
+  }
+  const error = reportError(candidate);
+  if (error) return rejectImport(error);
+
+  // Commit only after parsing and validating the entire file.
+  report = candidate;
+  filename = file.name;
+  state = &quot;ready&quot;;
+  clearFilters();
+  showStatus();
+}</code></pre></div>
+<p>分两遍读这段代码。第一遍假设文件有效，沿着执行路径走到最后五条语句。第二遍假设文件的合计有误。调用 <code>rejectImport</code> 会更新提示，随后函数返回，不会执行替换当前报告的赋值语句。</p>
+<p>共享计数器 <code>revision</code> 从零开始。<code>const mine = ++revision</code> 用前置自增，先加一，再为本次调用单独保存这个新值。先启动 A，再启动 B，两次调用分别记住 1 和 2。假设 B 先完成。它保存的版本号和共享计数器的值都是 2。等到 A 完成，<code>mine !== revision</code> 比较的是 1 和 2。函数提前返回，丢弃过期结果。恢复示例时，计数器也会加一。</p>
+<p><code>try</code> 块中的操作如果抛出错误，程序会转到 <code>catch</code>。<code>error instanceof SyntaxError</code> 用来判断是否为语法错误。问号后面有两个提示键名，条件成立时选第一个，否则选第二个。先前的读取也可能很晚才报错。如果 A 读取字节失败，程序根本不会执行紧接在读取操作之后的比较。若漏掉第二次比较，A 的错误就可能覆盖 B 导入成功的提示。版本号检查可以阻止过期结果更新页面，底层的读取操作仍然可以完成。</p>
+<div class="widget-wrap"><div class="widget-label">动手试试</div><div class="widget" data-widget="report-import"></div><div class="widget-caption">
+<p>先把滑块移回零，从 75 分钟的示例开始。文件有效时，A 有 30 分钟，B 有 45 分钟。逐步查看文件的选择和读取结果。分别在核对版本号和跳过检查的情况下，从事件 3 前进到事件 4。然后让 B 的合计出错，或让 A 最后报错。除了分钟数，还要观察提示的变化。</p>
+</div></div>
+<p>假设 B 出错时，A 还在读取。页面保留原来 75 分钟的示例。即便 A 随后成功，也不能悄悄换成访客已放弃的文件。只有最后选中的文件成功通过检查，才会执行赋值 <code>report = candidate</code>。随后 <code>clearFilters()</code> 会重新显示数据。若最后选中的文件导入失败，只有状态提示改变。在 HTML 中找找 <code>role=&quot;status&quot;</code>。有了这个标记，辅助技术可以在键盘焦点不动的情况下播报提示。</p>
+<span class="section-anchor" id="exercises"></span>
+<div class="section-header"><span class="section-num">5</span><h2>练习</h2></div>
+<div class="exercise" id="ex-6-1"><div class="ex-label"><span class="ex-num">练习 6.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">哪一项检查先失败？</span></div>
+<p>比较 <code>{&quot;minutes&quot;:75,}</code> 和 <code>{&quot;minutes&quot;:75}</code>。解析器能读懂哪一个？它们能替换示例吗？</p>
+<details class="solution"><summary>查看解答</summary><div class="details-body">
+<p>第一段末尾多了一个逗号，解析失败。第二段是合法的对象，却缺少站点数组。第一项结构检查就会拒绝它，程序还没有走到检查总次数是否缺失的那一步。两次都保留示例。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-6-2"><div class="ex-label"><span class="ex-num">练习 6.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">核对整份报告</span></div>
+<p>第一行有一次观测，时长 30 分钟，第二行有两次，共 45 分钟。文件写的合计是两次、45 分钟。某个搜索词恰好只会显示第二行。查看器该接受这个文件吗？如果把总分钟数改成 75 呢？</p>
+<details class="solution"><summary>查看解答</summary><div class="details-body">
+<p>报告描述的是所有记录，一共三次观测、75 分钟。文件中的合计只与筛选后的视图一致。改正分钟数只解决了一个问题，总次数仍少一次，所以文件依然不能通过检查。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-6-3"><div class="ex-label"><span class="ex-num">练习 6.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">先恢复示例，后收到错误</span></div>
+<p>刚打开页面，先启动 A，再启动 B。B 读取成功，共 45 分钟。此时恢复示例，随后 A 读取失败。页面应该显示什么？哪一次比较起了保护作用？</p>
+<details class="solution"><summary>查看解答</summary><div class="details-body">
+<p>A 记住 1，B 记住 2。页面一度显示 B 的 45 分钟。恢复示例后，计数器增至 3，页面显示 75 分钟。A 的读取失败，程序转到错误处理分支。A 保存的 1 与当前的 3 不同，于是函数在显示错误之前就返回。页面上留下示例及正常提示。</p>
+</div></details>
+</div>
+<span class="section-anchor" id="quiz"></span>
+<div class="section-header"><span class="section-num">6</span><h2>自测</h2></div>
+<div class="quiz" data-n="3">
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">1</span><div>哪一步能验证文件中的总分钟数与各站记录相符？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">选择扩展名为 JSON 的文件</button></li><li><button type="button" class="quiz-opt" data-i="1">解析文本</button></li><li><button type="button" class="quiz-opt" data-i="2">累加各站的分钟数，再与文件中的总计比较</button></li></ol><div class="quiz-expl" hidden>解析器了解的是语法。字段之间应满足的关系由 Skylog 规定。</div></div>
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">2</span><div>等待文件读取时，执行到 await 会怎样？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">浏览器可以处理另一次文件选择。</button></li><li><button type="button" class="quiz-opt" data-i="1">整个浏览器都停下来，直到字节到达。</button></li><li><button type="button" class="quiz-opt" data-i="2">先前的每一次读取都会取消。</button></li></ol><div class="quiz-expl" hidden>暂停的是这一次调用。第一次调用恢复执行之前，第二次就可以开始。</div></div>
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">3</span><div>最后选中的文件未通过校验。哪一部分应该立即改变？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">当前报告名和全部合计</button></li><li><button type="button" class="quiz-opt" data-i="1">说明失败原因的状态提示</button></li><li><button type="button" class="quiz-opt" data-i="2">原来各行的顺序</button></li></ol><div class="quiz-expl" hidden>原来的报告和筛选条件仍然对应一个可用的视图。状态提示说明了新文件为何未能替换它。</div></div>
+<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">重新作答</button></div></div>
+</div><section class="done-box" data-lesson="6"><div class="done-q">学完这个模块了吗？</div><button type="button" class="done-btn" data-yes="已完成" data-no="标记为已完成" data-undo="标记为未完成">标记为已完成</button><div class="done-progress" data-label="已完成 {d} / {n} 个模块"></div></section><nav class="module-nav"><a class="mnav prev" href="module_05_ZH.html"><span class="mnav-label">上一模块</span><span class="mnav-title">筛选和排序后，站点还能找回来吗？</span></a>
+  <a class="mnav next" href="module_07_ZH.html"><span class="mnav-label">下一模块</span><span class="mnav-title">从头到尾测试观测报告查看器</span></a></nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">教程</a></p></footer>
+  <script src="assets/widgets.js" defer></script><script src="assets/tutorial.js" defer></script>
+  </body></html>

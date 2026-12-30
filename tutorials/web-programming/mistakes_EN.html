@@ -1,0 +1,114 @@
+<!doctype html>
+  <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Troubleshooting the Skylog viewer · Web Programming Fundamentals</title>
+  <meta name="description" content="Find the symptom closest to yours. Start with the supplied example, change one thing, then repeat the same action to see whether the repair worked.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="web-programming" data-lessons="7" class="reference">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index.html">Web Programming Fundamentals</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">Reference</button>
+  <div class="dropdown-menu"><a href="module_01_EN.html"><span class="dd-n">1</span>Write an observation report in HTML<span class="dd-done" data-lesson="1"></span></a><a href="module_02_EN.html"><span class="dd-n">2</span>Make the report fit the screen<span class="dd-done" data-lesson="2"></span></a><a href="module_03_EN.html"><span class="dd-n">3</span>Calculate the totals with JavaScript<span class="dd-done" data-lesson="3"></span></a><a href="module_04_EN.html"><span class="dd-n">4</span>Build the table from station records<span class="dd-done" data-lesson="4"></span></a><a href="module_05_EN.html"><span class="dd-n">5</span>Filter and sort without losing a station<span class="dd-done" data-lesson="5"></span></a><a href="module_06_EN.html"><span class="dd-n">6</span>Open a report without losing the last good one<span class="dd-done" data-lesson="6"></span></a><a href="module_07_EN.html"><span class="dd-n">7</span>Test the observation viewer end to end<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_EN.html">Web programming quick reference</a><a href="glossary_EN.html">Glossary</a><a href="mistakes_EN.html">Troubleshooting the Skylog viewer</a></div></div><a class="lang-switch" href="mistakes_ZH.html" hreflang="zh-CN">中文</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">On this page</div><nav><a href="#start"><span class="num">1</span><span class="side-t">Find the right copy</span></a><a href="#responsive"><span class="num">2</span><span class="side-t">Check the document and layout</span></a><a href="#view"><span class="num">3</span><span class="side-t">Follow the first incorrect value</span></a><a href="#import"><span class="num">4</span><span class="side-t">Locate a file error</span></a><a href="#test"><span class="num">5</span><span class="side-t">Test a suspected repair</span></a></nav>
+  <div class="sidebar-label">Reference</div><div class="side-links"><a href="formulas_EN.html">Web programming quick reference</a><a href="glossary_EN.html">Glossary</a><a href="mistakes_EN.html">Troubleshooting the Skylog viewer</a><a href="web-programming-code.zip">Examples and viewer (ZIP)</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">Web Programming Fundamentals · Reference</div>
+  <h1 class="module-title">Troubleshooting the Skylog viewer</h1>
+  <p class="module-lead">Find the symptom closest to yours. Start with the supplied example, change one thing, then repeat the same action to see whether the repair worked.</p></div>
+  <div class="content"><span class="section-anchor" id="start"></span>
+<div class="section-header"><span class="section-num">1</span><h2>Find the right copy</h2></div>
+<p><strong>I see a folder of files. What do I open?</strong> Extract the <a href="web-programming-code.zip">entire download</a> to a new folder. Open <code>README.md</code> in a text editor for the offline guide. Open <code>project/index.html</code> in a browser for the bilingual viewer. Its example should show two stations, three observations and 75 minutes. Use <strong>Open JSON</strong> inside the viewer to select <code>examples/expected.json</code>. Opening the data file directly does not load it into Skylog.</p>
+<p><strong>I can see a report but I cannot search it.</strong> Find your file in the table. These are different stages of the project.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Page</th>
+<th>What to expect</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>lessons/01/index.html</code> or <code>lessons/02/index.html</code></td>
+<td>The <a href="module_01_EN.html#labels">preview controls</a> accept changes. The rows stay fixed.</td>
+</tr>
+<tr>
+<td><code>lessons/03/index.html</code></td>
+<td>The script calculates a summary. There is no table.</td>
+</tr>
+<tr>
+<td><code>lessons/04/index.html</code></td>
+<td>The script creates two rows. The controls are disabled.</td>
+</tr>
+<tr>
+<td><code>lessons/05/index.html</code></td>
+<td><a href="module_05_EN.html#controls">Search and sorting</a> should now work.</td>
+</tr>
+<tr>
+<td><code>project/index.html</code></td>
+<td>Module 6 uses this page for file import and language switching.</td>
+</tr>
+<tr>
+<td><code>lessons/07/index.html</code></td>
+<td>This runs four model checks. Open the project to test the interface.</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>The project shows the original numbers but no controls.</strong> Those numbers are already in the HTML. Check that JavaScript is enabled and that <code>model.js</code> and <code>app.js</code> sit beside the page. The project loads them in that order. Open the browser’s developer tools, select the Console, reload and read the first error. A missing earlier script can cause several later errors. Compare the filenames and script tags with a freshly extracted copy.</p>
+<span class="section-anchor" id="responsive"></span>
+<div class="section-header"><span class="section-num">2</span><h2>Check the document and layout</h2></div>
+<p><strong>The page ignores my edits.</strong> Check the browser’s address against the folder you edited. Save and reload. If the browser shows markup, check the <a href="module_01_EN.html#file">file extension</a>. If 西湖 looks wrong, check the actual file encoding as well as the <a href="module_01_EN.html#document">UTF-8 declaration</a>. In the complete viewer, <code>translate()</code> fills the translated labels from <code>project/app.js</code>. A change to the initial heading alone can disappear when the script runs.</p>
+<p><strong>The summary refuses to change colour in Module 2.</strong> First check the <a href="module_02_EN.html#link">stylesheet link</a> using the temporary background rule. If that works, inspect the paragraph in the browser’s Elements or Inspector panel. Look for a crossed-out declaration. In this sheet the earlier <code>#summary</code> colour beats the later <code>p</code> colour. Compare <a href="module_02_EN.html#cascade">specificity</a> before moving rules around.</p>
+<p><strong>The search field sticks out.</strong> Look at the control’s computed <code>box-sizing</code>. At a column width of 240 pixels, padding of 12 and a border of 2 on either side, <code>content-box</code> gives <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>240</mn><mo>+</mo><mn>24</mn><mo>+</mo><mn>4</mn><mo>=</mo><mn>268</mn></mrow><annotation encoding="application/x-tex">240+24+4=268</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">240</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">24</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">4</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">268</span></span></span></span> pixels. Try <a href="module_02_EN.html#box">the same dimensions</a> with <code>border-box</code>. Check both controls at 200% zoom and use Tab to verify the focus outline is visible.</p>
+<span class="section-anchor" id="view"></span>
+<div class="section-header"><span class="section-num">3</span><h2>Follow the first incorrect value</h2></div>
+<p><strong>The summary still says it is waiting.</strong> In Module 3 check that the script follows the paragraph. In Module 4 the external script is in the head and uses <a href="module_04_EN.html#defer">deferred execution</a>. If a lookup returns <code>null</code>, compare <code>document.querySelector(&quot;#rows&quot;)</code> with the actual <code>id=&quot;rows&quot;</code>. The hash belongs in the selector.</p>
+<p><strong>The page shows 3045 minutes.</strong> In the <a href="module_03_EN.html#types">addition experiment</a>, <code>30 + &quot;45&quot;</code> joins text. Inspect the type of each duration before the first addition. Use the numeric value <code>45</code> in the example. If a downloaded JSON report stores numbers as strings, correct the producer. The viewer rejects that file.</p>
+<p><strong>The page shows 45 minutes twice.</strong> Start with both stations, then search for 西湖. Add the visible cells by hand. If you get <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>30</mn><mo>+</mo><mn>45</mn><mo>+</mo><mn>45</mn><mo>=</mo><mn>120</mn><mo lspace="0em" rspace="0em"><mtext>,</mtext></mo></mrow><annotation encoding="application/x-tex">30+45+45=120\mathclose{\text{,}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">30</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">45</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">45</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.8389em;vertical-align:-0.1944em;"></span><span class="mord">120</span><span class="mclose"><span class="mord text"><span class="mord">,</span></span></span></span></span></span> the old rows survived. Call <code>rows.replaceChildren()</code> once <strong>before</strong> the loop. If called inside the loop it removes earlier rows, and an empty view never clears the old ones. <a href="module_04_EN.html#replace">Test these two calls</a> in order.</p>
+<p><strong>One station is visible but the summary still says 75.</strong> Pass the visible array to <code>totals</code>. In Module 5 check what <code>refresh()</code> passes to the renderer. In the complete viewer, <code>render()</code> obtains its own filtered array. Both the loop that creates rows and the call to the totals function must <a href="module_07_EN.html#brief">use that array</a>.</p>
+<p><strong>Clearing a search loses a station.</strong> Repeat with <code>west</code> and then an empty query. Always filter from <code>report.stations</code>. If both stations come back in the wrong order, check whether <code>sort</code> reordered the source. <a href="module_05_EN.html#filter">Sort the new array</a> returned by filtering. If the search text clears but the table stays unchanged, explicitly update the view after changing the field in code. An assignment alone does not trigger a user <a href="module_05_EN.html#events">input event</a>.</p>
+<span class="section-anchor" id="import"></span>
+<div class="section-header"><span class="section-num">4</span><h2>Locate a file error</h2></div>
+<p>Try the supplied files in the same viewer tab. After a rejection, check the message, the active filename, the search text and the station rows.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>File under <code>examples/</code></th>
+<th>Expected behaviour</th>
+<th>What this isolates</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>malformed.json</code></td>
+<td>Reject. There is a trailing comma.</td>
+<td><a href="module_06_EN.html#parse">JSON syntax</a></td>
+</tr>
+<tr>
+<td><code>wrong-total.json</code></td>
+<td>Reject. The file says 76 minutes and the rows sum to 75.</td>
+<td><a href="module_06_EN.html#validate">Report validation</a></td>
+</tr>
+<tr>
+<td><code>empty.json</code></td>
+<td>Accept and show zero stations.</td>
+<td>An empty report is valid. A zero-byte file would fail parsing.</td>
+</tr>
+<tr>
+<td><code>alternate.json</code></td>
+<td>Accept three stations, four observations and 130 minutes.</td>
+<td>When sorting by minutes, 东山 and North Pier should stay in that order at 50 minutes each.</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Two zero results look identical.</strong> Open the valid empty report. Then restore the example and search for <code>westx</code>. In the first case the report has no stations. In the second, no stations match. <a href="module_05_EN.html#ex-5-1">Clear filters</a> should recover the two rows only in the second case.</p>
+<p><strong>An older file changes the new report’s message.</strong> Check <code>mine !== revision</code> both after the awaited read and inside <code>catch</code>. A failed read may never reach the first comparison. Try the <a href="module_06_EN.html#revision">out-of-order experiment</a>, including a late failure. Restoring the example must also advance the counter.</p>
+<span class="section-anchor" id="test"></span>
+<div class="section-header"><span class="section-num">5</span><h2>Test a suspected repair</h2></div>
+<p><strong>All checks pass but my edits do nothing.</strong> The checks load <code>lessons/07/model.js</code>. The viewer loads <code>project/model.js</code>. These are separate copies. Change the first expected minutes from 45 to 46 in a practice copy of <code>lessons/07/checks.js</code>, reload its page and look for <code>FAIL</code>. Restore 45 and check for <code>PASS</code>. The <a href="module_07_EN.html#repeat">four calls</a> exercise calculations. Use the <a href="module_07_EN.html#acceptance">viewer sequence</a> for actual controls and files.</p>
+<p><strong>Only one station is visible and its bar is short.</strong> In the built-in example, search for 西湖. A share of <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>45</mn><mi mathvariant="normal">/</mi><mn>75</mn><mo>=</mo><mn>0.6</mn></mrow><annotation encoding="application/x-tex">45/75=0.6</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">45/75</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0.6</span></span></span></span> is correct. A full bar would suggest division by the visible subtotal. <a href="module_07_EN.html#oracle">Switch denominators</a> and explain which requirement each version would satisfy.</p>
+</div><nav class="module-nav"><a class="mnav prev" href="index.html"><span class="mnav-label">All modules</span><span class="mnav-title">Web Programming Fundamentals</span></a>
+  </nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">Tutorials</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

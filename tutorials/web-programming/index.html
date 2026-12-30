@@ -1,0 +1,62 @@
+<!doctype html>
+  <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Web Programming Fundamentals · Web Programming Fundamentals</title>
+  <meta name="description" content="Build an offline report viewer for an astronomy club. Start with one HTML file, then add a responsive layout, search, sorting and a way to open a new report without losing the last good one.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="web-programming" data-lessons="7" class="index-page">
+  <nav class="site-nav"><a class="nav-brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="nav-sep">/</span><a class="nav-crumb" href="index.html">Web Programming Fundamentals</a><a class="lang-switch" href="index_ZH.html" hreflang="zh-CN">中文</a></nav>
+  <main><header class="index-hero"><h1>Web Programming Fundamentals</h1><p class="lead">Build an offline report viewer for an astronomy club. Start with one HTML file, then add a responsive layout, search, sorting and a way to open a new report without losing the last good one.</p>
+  <div class="index-progress" data-label="{d} of {n} modules done"><div class="ip-bar"><span></span></div><span class="ip-text"></span><a class="ip-next" data-start="Start with Module 1" data-resume="Continue with" href="module_01_EN.html">Start with Module 1 →</a></div></header>
+  <div class="index-body"><h2 id="start">Why does 45 minutes fill only part of the bar?</h2>
+<p><strong><a href="project/index.html?lang=en">Try the finished viewer</a></strong> with the built-in example. Two stations recorded 75 minutes of observations. Search for 西湖 and the summary drops to 45 minutes. Only one station is visible, yet its bar still fills just 60% of the track. Which number should the page divide by?</p>
+<p>You will answer that question by building <strong>Skylog</strong> in stages. HTML gives each number a heading, CSS makes room for the report on a narrow screen and JavaScript chooses which rows to show. In the final project you will try to break the viewer, repair a fault and show how you know the repair worked.</p>
+<p>Start with a current browser and a plain text editor. You can learn the JavaScript here without prior programming experience. If creating a file is new to you, follow <a href="../git/lesson_03_EN.html#page">the page exercise in Git Lesson 3</a>. The examples work from disk with JavaScript enabled. You need no server, account, Python installation or package manager.</p>
+</div><section class="index-part"><h2 class="part-h">Write and style a page</h2><div class="index-grid"><a class="module-card" href="module_01_EN.html" data-lesson="1"><div class="card-top"><span class="card-num">Module 1</span><span class="card-time">60 min</span></div><div class="card-title">Write an observation report in HTML</div><div class="card-desc">An astronomy club recorded three observations at two stations. Build a page on which a reader can tell what 45 means, even when hearing one table cell at a time.</div><div class="card-done" aria-hidden="true">✓</div></a><a class="module-card" href="module_02_EN.html" data-lesson="2"><div class="card-top"><span class="card-num">Module 2</span><span class="card-time">65 min</span></div><div class="card-title">Make the report fit the screen</div><div class="card-desc">A field as wide as its column can still stick out by 28 pixels. Work out why, fix it and test the report with a keyboard and browser zoom.</div><div class="card-done" aria-hidden="true">✓</div></a></div></section><section class="index-part"><h2 class="part-h">Make the report interactive</h2><div class="index-grid"><a class="module-card" href="module_03_EN.html" data-lesson="3"><div class="card-top"><span class="card-num">Module 3</span><span class="card-time">60 min</span></div><div class="card-title">Calculate the totals with JavaScript</div><div class="card-desc">Skylog has two station rows but three observations. Write a function that counts the observations and adds the minutes. Change one number into text to see why an apparently successful calculation can go wrong.</div><div class="card-done" aria-hidden="true">✓</div></a><a class="module-card" href="module_04_EN.html" data-lesson="4"><div class="card-top"><span class="card-num">Module 4</span><span class="card-time">60 min</span></div><div class="card-title">Build the table from station records</div><div class="card-desc">The club opens a second view. Its summary says 45 minutes, yet the old station rows are still there. Learn to change the live page and keep the table and summary in agreement, including when no rows remain.</div><div class="card-done" aria-hidden="true">✓</div></a><a class="module-card" href="module_05_EN.html" data-lesson="5"><div class="card-top"><span class="card-num">Module 5</span><span class="card-time">65 min</span></div><div class="card-title">Filter and sort without losing a station</div><div class="card-desc">After you clear a search, a missing station should come back. Keep the original rows intact and derive a fresh view for each change.</div><div class="card-done" aria-hidden="true">✓</div></a></div></section><section class="index-part"><h2 class="part-h">Import and test a report</h2><div class="index-grid"><a class="module-card" href="module_06_EN.html" data-lesson="6"><div class="card-top"><span class="card-num">Module 6</span><span class="card-time">80 min</span></div><div class="card-title">Open a report without losing the last good one</div><div class="card-desc">A file opens and its JSON parses, but the station minutes add up to the wrong total. Decide which parts of the page should change and which should stay put.</div><div class="card-done" aria-hidden="true">✓</div></a><a class="module-card" href="module_07_EN.html" data-lesson="7"><div class="card-top"><span class="card-num">Module 7</span><span class="card-time">90 min</span></div><div class="card-title">Test the observation viewer end to end</div><div class="card-desc">Two versions of the viewer both show 45 minutes after a search. One has silently changed the meaning of the bar under the minutes. Design a test that can tell them apart.</div><div class="card-done" aria-hidden="true">✓</div></a></div></section><div class="index-body">
+<h2 id="practice">Open your first page</h2>
+<p><a href="web-programming-code.zip">Download the examples and finished viewer</a>. Extract the entire archive to a fresh folder. In <code>web-programming-code/</code>, open <code>README.md</code> in your editor for offline instructions in both languages. Keep the folders together. Open HTML files in the browser, edit a practice copy in the editor, then save and reload.</p>
+<ol>
+<li><strong>Build from scratch.</strong> Start with <a href="module_01_EN.html#file">a blank file</a>. Compare your result with <code>lessons/01/index.html</code>. Modules 1–5 each have their own folder. Open that module’s <code>index.html</code> to try the matching version. These small pages use English labels in both editions.</li>
+<li><strong>Try the finished viewer.</strong> Open <code>project/index.html</code>. Use the language button to switch between English and Chinese. Search for <code>西湖</code>, then choose <strong>Open JSON</strong> and select <code>examples/wrong-total.json</code>. The error should leave your filtered view intact. Can you recover all 75 minutes by clearing the filters? This is the <a href="module_06_EN.html#trial">Module 6 lab</a>.</li>
+<li><strong>Test a change.</strong> Open <code>lessons/07/index.html</code> to run four calculation checks. That folder has its own copy of <code>model.js</code>. Change one expected result in <code>checks.js</code> and observe a failure before you <a href="module_07_EN.html#acceptance">test the actual viewer</a>.</li>
+</ol>
+<h2 id="files">Which file should I open?</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Task</th>
+<th>Where to look</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Find the page structure and table headings</td>
+<td><code>project/index.html</code></td>
+</tr>
+<tr>
+<td>Adjust spacing and narrow layouts</td>
+<td><code>project/styles.css</code></td>
+</tr>
+<tr>
+<td>Check addition, filtering, sorting or input rules</td>
+<td><code>project/model.js</code></td>
+</tr>
+<tr>
+<td>Edit translated labels or follow a click or file selection</td>
+<td><code>project/app.js</code></td>
+</tr>
+<tr>
+<td>Read the original station totals</td>
+<td><code>examples/expected.json</code></td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Something went wrong?</strong> Start with the <a href="mistakes_EN.html#start">troubleshooting guide</a>. For a worked calculation use the <a href="formulas_EN.html">quick reference</a>. For a new term use the <a href="glossary_EN.html">bilingual glossary</a>.</p>
+<p>Allow 8 hours for seven modules, including seven interactive experiments, 21 exercises with solutions and 21 self-check questions. For the final submission, keep a short <a href="module_07_EN.html#brief">test log</a> alongside your working viewer.</p>
+<h2 id="next">What next?</h2>
+<p>Follow the observations upstream in <a href="../practical-python/module_07_EN.html#acceptance">Practical Python</a> to produce the JSON file from a CSV log. To review a change with someone else, <a href="../git/lesson_04_EN.html#diff">compare file versions in Git</a>. For more ways to check a result independently, study <a href="../software-engineering/module_03_EN.html#oracle">test design in Software Engineering</a>. The <a href="../computer-science/study-path/">computer science study path</a> connects these courses.</p>
+</div></main>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">Tutorials</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>
