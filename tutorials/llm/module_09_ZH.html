@@ -49,6 +49,7 @@ s-225.272,467,-225.272,467s-235,486,-235,486c-2.7,4.7,-9,7,-19,7
 c-6,0,-10,-1,-12,-3s-194,-422,-194,-422s-65,47,-65,47z
 M834 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.1328em;"><span></span></span></span></span></span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">，</span></span></span></span></span></span>约为 0.949 和 0.316，归一化后为 0.75 和 0.25。较小的语言现在提供四分之一的训练词元，是其自然份额的 2.5 倍。</p>
 </div>
+<p>训练时，每个窗口的 16 次预测都参与计算。评估时，<code>held_out_bits</code> 先选出目标词元的对数概率，再用 <code>[:, 8:]</code> 做切片。这会缩短哪个轴？每个窗口还剩几次预测？试试 <a href="../math/numpy_batches_ZH.html#summary">NumPy 批量计算实验的最后一道自测题</a>。</p>
 <div class="box box-compute"><div class="box-label">动手计算<span class="box-title">混合两种方言</span></div>
 <p>用模块 5 的单块模型，在每种设置下训练 800 步。与模块 7 相同，方言 B 与 A 只有三个词不同。每个训练窗口含 16 个输入词元。先以 0%、2%、10%、25% 或 50% 的概率选取 B，否则选 A，再从该来源的有效起点中均匀抽样。实际比例会随抽样波动。测试时用两种方言分别写出同一批留出句子，只对每个窗口的最后八个预测计分。参照值 2.4648 比特是单独一种方言的熵率，有限样本和有限上下文下的损失未必等于它。</p>
 <div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="import math

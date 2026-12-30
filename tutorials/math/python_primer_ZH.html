@@ -1,31 +1,43 @@
 <!-- Created by Ran Wei · Licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/) -->
 <!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Python 实验入门 — 计算机科学与人工智能的数学基础</title><meta name="description" content="运行脚本，读懂数学实验中的代码，并利用异常回溯信息定位错误。本节无需安装第三方包。"><link rel="icon" type="image/svg+xml" href="assets/favicon.svg"><link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/katex.min.css"></head><body data-module="python_primer"><a class="skip-link" href="#main">跳到正文</a><div id="progress-bar"></div><header id="topbar"><a href="../../tutorials/" class="brand">Ran <span>Wei</span></a><span class="sep">/</span><a href="index_ZH.html" class="crumb">数学系列</a><div class="module-dropdown" id="moduleDropdown"><button class="badge" type="button" aria-expanded="false" aria-controls="module-menu">Python 实验入门</button><div class="dropdown-menu" id="module-menu"><a href="python_primer_ZH.html" class="active" aria-current="page">Python 实验入门</a><a href="index_ZH.html#modules">完整路线</a></div></div><a class="lang-switch" href="python_primer_EN.html" hreflang="en">English</a></header><div id="layout"><aside id="sidebar"><div class="sidebar-label">目录</div><nav aria-label="目录"><a href="#setup"><span class="num">1</span><span>检查解释器并运行文件</span></a><a href="#notation"><span class="num">2</span><span>理解赋值、表达式与比较</span></a><a href="#functions"><span class="num">3</span><span>函数、返回值与导入</span></a><a href="#lab1"><span class="num">4</span><span>运行入门脚本</span></a><a href="#errors"><span class="num">5</span><span>读懂报错信息并选择下一步</span></a></nav></aside><main id="main"><div class="module-hero"><div class="series">计算机科学与人工智能的数学基础 — Ran Wei</div><h1 class="module-title">Python 实验入门</h1><p class="module-lead">运行脚本，读懂数学实验中的代码，并利用异常回溯信息定位错误。本节无需安装第三方包。</p><div class="hero-chips"><span class="chip chip-time">1 小时</span><span class="chip">1 个实验</span></div></div><section class="glance"><div class="glance-col"><h2 class="glance-h">完成后你能够</h2><ul class="outcomes"><li>检查解释器并运行 .py 文件。</li><li>理解赋值、比较、列表、循环与函数调用。</li><li>定位简单异常的源码位置并解释含义。</li></ul></div><div class="glance-col"><h2 class="glance-h">开始之前</h2><p>需要一台计算机、文本编辑器、终端和 Python 3.11 或更新版本。无需编程基础。</p></div></section><details class="mobile-toc"><summary>目录</summary><nav aria-label="目录"><a href="#setup">检查解释器并运行文件</a><a href="#notation">理解赋值、表达式与比较</a><a href="#functions">函数、返回值与导入</a><a href="#lab1">运行入门脚本</a><a href="#errors">读懂报错信息并选择下一步</a></nav></details><div class="content"><span class="section-anchor" id="setup"></span>
 <div class="section-header" data-sec="setup"><span class="section-num">1</span><h2>检查解释器并运行文件</h2></div>
-<p>准备文本编辑器、终端与 Python 3.11 或更新版本。终端运行命令，<code>.py</code> 文件包含 Python 代码。不要把 <code>python orientation.py</code> 等终端命令粘贴到 <code>&gt;&gt;&gt;</code> 提示符；若已进入 Python，可输入 <code>exit()</code> 回到终端。</p>
-<p>从下方实验下载 <code>orientation.py</code>，在保存文件的目录打开终端。在 <strong>Windows PowerShell</strong> 中运行以下命令。</p>
+<p>本节需要文本编辑器、终端和 Python 3.11 或更高版本。在终端里输入命令，由 Python 解释器读取并执行 <code>.py</code> 文件中的代码。如果看到 Python 的 <code>&gt;&gt;&gt;</code> 提示符，先输入 <code>exit()</code> 回到终端，再输入 <code>python orientation.py</code> 这样的命令。</p>
+<p>如果尚未安装 Python，可参阅官方的<a href="https://www.python.org/downloads/" target="_blank" rel="noopener">下载与安装说明</a>。本节和模块 01–08 只用标准库。如果还要为模块 09 做准备，请先看 <a href="numpy_primer_ZH.html#setup">NumPy 环境配置指南</a>。数值实验用的是特定版本的 Python 和 NumPy。</p>
+<p>为本节单独建一个文件夹，把 <a href="labs/primer/orientation.py">orientation.py</a> 存进去。如果浏览器直接显示了代码，可用<a href="#lab1">实验</a>中的下载链接。NumPy 入门课有个同名脚本，内容不同。请在刚才的文件夹里打开终端。下面的第一条命令检查解释器版本，第二条命令运行文件。</p>
+<p><strong>Windows PowerShell</strong></p>
 <pre><code class="language-powershell">py --version
 py orientation.py
 </code></pre>
-<p>如果安装后可以使用 <code>python</code> 命令却找不到 <code>py</code>，请改用 <code>python --version</code> 与 <code>python orientation.py</code>。<strong>macOS/Linux</strong> 常用：</p>
+<p>如果安装后只有 <code>python</code> 命令，找不到 <code>py</code>，请用 <code>python --version</code> 和 <code>python orientation.py</code>。</p>
+<p><strong>macOS 或 Linux</strong></p>
 <pre><code class="language-bash">python3 --version
 python3 orientation.py
 </code></pre>
-<p>PowerShell 的 <code>Get-Location</code>、macOS/Linux 的 <code>pwd</code> 显示当前文件夹。打不开脚本时先检查名称与位置；Windows 还要确认编辑器没有保存为 <code>orientation.py.txt</code>。</p>
-<p>若未安装 Python，使用操作系统对应的官方 <a href="https://www.python.org/downloads/" target="_blank" rel="noopener">下载与安装信息</a>。这里列出的最低版本与实验的测试环境相符，无需替换现有能正常运行的解释器。本入门脚本及模块 01–08 仅使用标准库。从模块 09 起，请先按 <a href="numpy_primer_ZH.html#setup">NumPy 入门</a> 安装数值计算依赖。</p>
+<p>如果能查到版本，Python 却打不开文件，请检查当前目录和里面的文件。在 PowerShell 中使用 <code>Get-Location</code> 和 <code>Get-ChildItem</code>，在 macOS 或 Linux 中使用 <code>pwd</code> 和 <code>ls</code>。核对文件名，留意是否多了扩展名，例如 <code>orientation.py.txt</code>。脚本输出的最后一行应该以 <code>Caught</code> 开头。<a href="#errors">本节末尾</a>会解释这一行的含义。</p>
 <span class="section-anchor" id="notation"></span>
 <div class="section-header" data-sec="notation"><span class="section-num">2</span><h2>理解赋值、表达式与比较</h2></div>
-<p><code>x = 3</code> 把名称关联到值，<code>x + 1</code> 计算表达式，<code>x == 3</code> 比较并返回布尔值，<code>x &lt; 0</code> 检查次序关系。Python 乘方写 <code>x ** 2</code>；<code>x ^ 2</code> 表示整数的按位异或，不是乘方。</p>
-<p><code>[0,1,2]</code> 等列表保存有序值，<code>values[0]</code> 读第一项。数学例子中的下标可能从一开始，Python 列表的下标从零开始。使用前要看清约定。</p>
-<p><code>if</code> 选择分支，<code>for</code> 依次取值，对每个值执行一次缩进的代码块。本实验用 <code>enumerate(values)</code> 在每轮循环中同时取得下标和对应的值。<code>range(4)</code> 给出 <code>0,1,2,3</code>；<code>range(1,5)</code> 给出 <code>1,2,3,4</code>。终点被排除。官方 <a href="https://docs.python.org/3/tutorial/controlflow.html#the-range-function" target="_blank" rel="noopener">控制流教程</a> 提供更多例子。</p>
-<p>缩进属于 Python 结构，统一用四个空格。在下方的脚本中，循环内的打印语句执行三次，紧随循环的两条打印语句各执行一次。即使算术表达式正确，缩进错误也可能改变计算。</p>
+<p><code>x = 3</code> 把名称 <code>x</code> 绑定到整数三。计算 <code>x + 1</code> 得到四，<code>x</code> 的值仍是三。要更新它，可以写 <code>x = x + 1</code>。Python 先用原来的值计算等号右边的表达式，再把结果赋给左边的名称。此时 <code>x == 3</code> 和 <code>x &lt; 0</code> 的结果都是布尔值 <code>False</code>。<code>if</code> 语句在条件为真时执行下方缩进的代码块。</p>
+<p>乘方写作 <code>x ** 2</code>。对整数而言，<code>x ^ 2</code> 执行<a href="https://docs.python.org/3.11/reference/expressions.html#binary-bitwise-operations" target="_blank" rel="noopener">按位异或</a>。例如，三和二的二进制表示分别是 <code>11</code> 和 <code>10</code>。只有最后一位不同，所以 <code>3^2</code> 得到一。用 <code>3**2</code> 求平方才得到九。</p>
+<div class="check"><div class="check-label">检验理解</div>
+<p>预测 <code>-3**2</code> 和 <code>(-3)**2</code> 的结果。哪一个是在求负数的平方？</p>
+</div>
+<details class="answer"><summary>查看答案</summary><div class="details-body">
+<p><code>-3**2</code> 先算乘方，等于 <code>-(3**2)</code>，结果是负九。<code>(-3)**2</code> 用括号把负三作为底数，结果是九。</p>
+</div></details>
+<p>列表按顺序保存元素。执行 <code>values = [0, 1, 2]</code> 后，用 <code>values[0]</code> 读取第一项。<code>for</code> 循环每取出一项，就执行一次缩进的循环体。实验中的 <code>enumerate(values)</code> 同时给出从零开始的下标和对应的值。这个列表中，下标和值恰好相等。试着改动第一项，看看哪一个会变。</p>
+<p><a href="https://docs.python.org/3/tutorial/controlflow.html#the-range-function" target="_blank" rel="noopener">range 函数</a> 给出的序列不含终止值。遍历 <code>range(4)</code> 得到 <code>0, 1, 2, 3</code>，遍历 <code>range(1, 5)</code> 得到 <code>1, 2, 3, 4</code>。函数 <code>sum</code> 把收到的各项加起来。</p>
+<p>每级缩进用四个空格。下方脚本中，循环内的 <code>print</code> 执行三次。紧随其后的两个 <code>print</code> 在循环结束后各执行一次。若把这两行一起缩进四个空格，放进循环体，它们就会在每轮循环中执行。</p>
 <span class="section-anchor" id="functions"></span>
 <div class="section-header" data-sec="functions"><span class="section-num">3</span><h2>函数、返回值与导入</h2></div>
-<p><code>def square(x):</code> 定义函数，缩进的 <code>return x * x</code> 把结果交给调用者。<code>square(-3)</code> 是参数为负三的调用，结果为九。打印一个值只是让它显示出来，调用者未必能得到这个值。若函数执行到末尾而没有遇到 <code>return</code>，就会返回 <code>None</code>。</p>
-<p><code>import math</code> 导入标准数学模块。<code>math.log(x)</code> 默认自然对数，实输入必须为正。翻译公式时，数学定义域仍由你负责检查。</p>
-<p><code>assert</code> 检查条件，条件为假时抛出异常。实验用它检查简单示例的结果是否符合预期。这样的检查不能证明一般结论。由于 Python 在优化模式下可禁用断言，验证输入时不能只靠断言。本系列实验用显式条件判断来检查输入是否符合约定。</p>
+<p><code>def square(x):</code> 是函数定义的开头。下面缩进的 <code>return x * x</code> 把结果交给调用者。调用 <code>square(-3)</code> 时，函数内的局部变量 <code>x</code> 取值为负三，函数返回九。打印一个值可以让它显示在屏幕上。如果函数执行到末尾都没有遇到 <code>return</code>，调用者得到的是 <code>None</code>。</p>
+<div class="worked"><div class="worked-label">例题详解</div><div class="worked-title">跟踪一行输出的生成过程</div>
+<p>在 <code>f&quot;square={square(value)}&quot;</code> 中，开头的 <code>f</code> 告诉 Python 先计算花括号内的表达式，再把结果填入文本。当 <code>value</code> 为二时，函数返回四，这部分文字就成了 <code>square=4</code>。最外层的 <code>print</code> 会显示拼好的整行文字。</p>
+</div>
+<p>后面的脚本用 <code>import math</code> 导入标准库的数学模块。<code>math.log(x)</code> 默认计算自然对数。要在实数范围内取对数，调用函数前应检查输入是否为正。</p>
+<p><a href="https://docs.python.org/3.11/reference/simple_stmts.html#the-assert-statement" target="_blank" rel="noopener">断言</a>可以检验一次具体预测，例如 <code>assert square(-3) == 9</code>。正常运行时，条件为假就会引发 <code>AssertionError</code>。用 <code>-O</code> 运行 CPython 会跳过断言，做本节练习时请关闭这项优化。要拒绝无效输入，应显式检查条件。几个例子通过了，也不能证明公式对所有输入都成立。</p>
 <span class="section-anchor" id="lab1"></span>
 <div class="section-header" data-sec="lab1"><span class="section-num">4</span><h2>运行入门脚本</h2></div>
-<p>先预测循环输出的三行内容、有限和的值以及 <code>3**2</code> 与 <code>3^2</code> 的运算结果，再下载并运行脚本。下方是实际运行该文件时记录的输出。</p>
+<p>先预测循环会打印哪三行，再预测求和结果以及三和二做两种运算的结果。把预测与实际运行输出对照。做练习时请修改脚本的副本，每次运行前先保存。</p>
 <p><a href="labs/primer/orientation.py" download>下载 orientation.py</a></p>
 <pre><code class="language-python">&quot;&quot;&quot;First script for the mathematical foundations labs; no packages required.&quot;&quot;&quot;
 
@@ -53,10 +65,28 @@ sum(range(4))=6
 3**2=9; 3^2=1
 Caught ZeroDivisionError: division by zero
 </code></pre></div>
-<p>把列表改为 <code>[-2,0,3]</code>，先预测再运行。故意加入错误的断言 <code>assert square(3) == 6</code>，再次运行，根据异常回溯信息定位出错的代码行，并说明断言为什么不成立。最后删去或修正该断言。</p>
+<div class="exercise" id="e1"><div class="exercise-head"><span class="exercise-n">练习 1</span><span class="stars" title="level 1">★<span class="stars-off">★★</span></span><span class="exercise-kind">计算</span><span class="exercise-time">3 分钟</span></div>
+<p>把列表改成 <code>values = [-2, 0, 3]</code>。预测每一行的下标、值和平方。<code>sum(range(4))</code> 的结果会变吗？</p>
+</div>
+<details class="solution"><summary>查看解答</summary><div class="details-body">
+<p>三个三元组依次是 <code>(0, -2, 4)</code>、<code>(1, 0, 0)</code> 和 <code>(2, 3, 9)</code>。下标表示位置，求平方用的是该位置上的值。求和的结果仍是六，因为参与求和的数来自 <code>range(4)</code>，与列表无关。</p>
+</div></details>
+<div class="exercise" id="e2"><div class="exercise-head"><span class="exercise-n">练习 2</span><span class="stars" title="level 2">★★<span class="stars-off">★</span></span><span class="exercise-kind">编程</span><span class="exercise-time">4 分钟</span></div>
+<p>用 <code>sum</code> 和 <code>range</code> 计算 <span class="math-i" data-done="1"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>+</mo><mn>2</mn><mo>+</mo><mn>3</mn><mo>+</mo><mn>4</mn></mrow><annotation encoding="application/x-tex">1+2+3+4</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">2</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">3</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">4</span></span></span></span></span>。为什么 <code>sum(range(1, 4))</code> 与原脚本中的和相等？在副本中加一条断言检验你的算法。</p>
+</div>
+<details class="solution"><summary>查看解答</summary><div class="details-body">
+<p>第一次尝试漏了四。在 <code>1, 2, 3</code> 前面加一个零不会改变总和，所以才会与原脚本的结果相同。写成 <code>assert sum(range(1, 5)) == 10</code> 就会把四算进去。断言通过时不会打印任何内容。</p>
+</div></details>
 <span class="section-anchor" id="errors"></span>
 <div class="section-header" data-sec="errors"><span class="section-num">5</span><h2>读懂报错信息并选择下一步</h2></div>
-<p>异常回溯信息会指出源代码中的出错行和异常类型。先读最后一行了解出错的直接原因，再检查对应的表达式。<code>NameError</code> 常表示名称未定义或拼错；<code>SyntaxError</code> 表示不能解析；<code>ZeroDivisionError</code> 表示除零。能正常运行的程序也可能用错数学公式，因此执行成功还不够。</p>
-<p>示例故意触发了除零异常。由于程序捕获并处理了这个异常，脚本能执行完毕。<code>try</code> 代码块尝试执行计算，<code>except</code> 处理指定的异常。不要通过捕获所有异常来掩盖定义域错误。应当先判断是要拒绝该输入，还是要修改公式。</p>
-<p>能运行下载文件、解释循环范围与返回值，并找出故意设置的错误，就已准备好。继续 <a href="module_01_ZH.html">模块 01</a>，或从 <a href="../cs/index_ZH.html">计算机科学基础</a> 系统学习编程基础。官方 <a href="https://docs.python.org/3/tutorial/" target="_blank" rel="noopener">Python 教程</a> 可供查询，无需在这一小时内全部读完。</p>
+<p>当本脚本中出现未处理的异常时，先在<a href="https://docs.python.org/3.11/tutorial/errors.html" target="_blank" rel="noopener">异常回溯信息</a>末尾附近找到异常类型，再往上看文件名、行号和表达式。<code>NameError</code> 常表示名称未定义或拼错了。<code>SyntaxError</code> 表示代码的语法有问题。别忘了检查上一行，尤其要看看是不是少了一个右括号。</p>
+<p>脚本在 <code>try</code> 代码块里故意计算 <code>1 / 0</code>。对应的 <code>except ZeroDivisionError as error:</code> 捕获这个异常。这里的 <code>type(error).__name__</code> 给出异常类型名，<code>error</code> 在格式化时给出异常消息。脚本把两者打印出来，随后正常结束。遇到真实的计算问题，要判断应该拒绝输入还是修正公式。即使捕获了除零异常，这个商仍然没有定义。</p>
+<div class="exercise" id="e3"><div class="exercise-head"><span class="exercise-n">练习 3</span><span class="stars" title="level 3">★★★<span class="stars-off"></span></span><span class="exercise-kind">编程</span><span class="exercise-time">5 分钟</span></div>
+<p>在文件末尾另起一行，不缩进，写上 <code>assert square(3) == 6</code>。运行副本。哪个异常使程序停止？根据回溯信息找出这一行，修正断言。接着，只把函数里的 <code>return x * x</code> 改成 <code>print(x * x)</code>。为什么这次前面的一条断言就会失败？</p>
+</div>
+<details class="solution"><summary>查看解答</summary><div class="details-body">
+<p>追加的断言引发 <code>AssertionError</code>，因为三的平方是九。应改成 <code>assert square(3) == 9</code>。第二次修改后，函数在输入负三时虽然打印了九，返回值却是 <code>None</code>，因此 <code>assert square(-3) == 9</code> 先失败。恢复 <code>return x * x</code> 后再运行一次。</p>
+</div></details>
+<p>如果你能运行文件、预测循环输出，并解释为什么一个异常被捕获而另一个让程序停止，就可以继续学习<a href="module_01_ZH.html">模块 01</a>。需要查阅时可参考官方 <a href="https://docs.python.org/3/tutorial/" target="_blank" rel="noopener">Python 教程</a>。</p>
+<p>想做一个编程项目，可以先到<a href="../cs/index_ZH.html">计算机科学基础</a>的<a href="../cs/module_03_ZH.html">模块 3</a>复习列表、字典和函数。接着学习 <a href="../practical-python/index_ZH.html">Python 实践编程</a>，把 CSV 格式的观测记录整理成一份报告，并测试生成报告的命令。</p>
 </div><nav class="module-nav" aria-label="完整路线"><a href="index_ZH.html">← 课程概览</a><a href="index_ZH.html#modules">完整路线 →</a></nav><footer class="site-footer">作者 Ran Wei · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></footer></main></div><script src="../ai/assets/tutorial.js" defer></script><script src="assets/widgets.js" defer></script></body></html>

@@ -1,78 +1,84 @@
 <!-- Created by Ran Wei · Licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/) -->
 <!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Introduction to NumPy arrays — Mathematical Foundations for Computer Science and AI</title><meta name="description" content="Explore array shapes, axes, operators and broadcasting before you begin numerical linear algebra. Run the introductory script and compare your results with the sample output."><link rel="icon" type="image/svg+xml" href="assets/favicon.svg"><link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/katex.min.css"></head><body data-module="numpy_primer"><a class="skip-link" href="#main">Skip to content</a><div id="progress-bar"></div><header id="topbar"><a href="../../tutorials/" class="brand">Ran <span>Wei</span></a><span class="sep">/</span><a href="index.html" class="crumb">Maths Foundations</a><div class="module-dropdown" id="moduleDropdown"><button class="badge" type="button" aria-expanded="false" aria-controls="module-menu">Introduction to NumPy arrays</button><div class="dropdown-menu" id="module-menu"><a href="numpy_primer_EN.html" class="active" aria-current="page">Introduction to NumPy arrays</a><a href="index.html#modules">Full roadmap</a></div></div><a class="lang-switch" href="numpy_primer_ZH.html" hreflang="zh-CN">中文</a></header><div id="layout"><aside id="sidebar"><div class="sidebar-label">Contents</div><nav aria-label="Contents"><a href="#start"><span class="num">1</span><span>Reading NumPy arrays before linear algebra</span></a><a href="#setup"><span class="num">2</span><span>Use the tested numerical environment</span></a><a href="#arrays"><span class="num">3</span><span>Arrays, values and shapes</span></a><a href="#operations"><span class="num">4</span><span>Operators, broadcasting and a common mistake</span></a><a href="#lab1"><span class="num">5</span><span>Run the introductory script</span></a><a href="#summary"><span class="num">6</span><span>Exit check and further reading</span></a></nav></aside><main id="main"><div class="module-hero"><div class="series">Mathematical Foundations for Computer Science and AI — Ran Wei</div><h1 class="module-title">Introduction to NumPy arrays</h1><p class="module-lead">Explore array shapes, axes, operators and broadcasting before you begin numerical linear algebra. Run the introductory script and compare your results with the sample output.</p><div class="hero-chips"><span class="chip chip-time">30 min</span><span class="chip">1 lab</span></div></div><section class="glance"><div class="glance-col"><h2 class="glance-h">Learning outcomes</h2><ul class="outcomes"><li>Describe how the shapes of flat arrays, rows and columns differ.</li><li>Identify which axis a reduction removes and predict the shape of a broadcast result.</li><li>Run the script and distinguish elementwise multiplication from a dot product.</li></ul></div><div class="glance-col"><h2 class="glance-h">Before you start</h2><p>You need the basics from the Python primer. The setup instructions use Python 3.11 and NumPy 1.26.4.</p></div></section><details class="mobile-toc"><summary>Contents</summary><nav aria-label="Contents"><a href="#start">Reading NumPy arrays before linear algebra</a><a href="#setup">Use the tested numerical environment</a><a href="#arrays">Arrays, values and shapes</a><a href="#operations">Operators, broadcasting and a common mistake</a><a href="#lab1">Run the introductory script</a><a href="#summary">Exit check and further reading</a></nav></details><div class="content"><span class="section-anchor" id="start"></span>
 <div class="section-header" data-sec="start"><span class="section-num">1</span><h2>Reading NumPy arrays before linear algebra</h2></div>
-<p>NumPy stores numerical arrays and applies operations to their entries or axes. A mathematical vector and its storage array are related but distinct: a three-coordinate vector may be stored as a flat array, a row, or a column. Reading the shape lets you decide which operation the code actually performs. Complete this orientation before the first numerical lab in Module 09; learners already familiar with these rules can use the exit check.</p>
-<p>Allow about thirty minutes. The module estimates exclude this optional preparation time. Basic Python lists, loops, calls, and script execution come from the <a href="python_primer_EN.html">Python primer</a>. The geometric meaning of dot products and lengths is developed in Module 09; here the objective is to read and run the array syntax.</p>
+<p>One vector with three coordinates can be stored in a flat array, a row or a column. Add two of these arrays and you might get three numbers or nine. By the end of this primer you should be able to predict which result you will see and check whether it answers your question.</p>
+<p>Allow about thirty minutes before the first numerical lab in Module 09. This optional preparation is additional to the module study time. Review lists, loops, calls and running scripts in the <a href="python_primer_EN.html">Python primer</a> if needed. Module 09 explains the geometry of dot products and lengths. If you already use NumPy, try the <a href="#summary">exit check</a>.</p>
 <span class="section-anchor" id="setup"></span>
 <div class="section-header" data-sec="setup"><span class="section-num">2</span><h2>Use the tested numerical environment</h2></div>
-<p>The current tested baseline is CPython 3.11.8 with NumPy 1.26.4 on Windows, using the CPU. The numerical requirements are recorded in <code>tutorial-sources/math/requirements.txt</code> in the repository. Modules 01–08 use only the standard library. Use a separate environment for the numerical labs so that the chosen packages are easy to reproduce.</p>
-<p>If you have a repository checkout, open PowerShell at its root and check that <code>python --version</code> reports Python 3.11. Then run the commands below. If you downloaded individual scripts, use the instructions at the end of this section.</p>
-<pre><code class="language-powershell">python -m venv .venv-math
-.\.venv-math\Scripts\python.exe -m pip install -r tutorial-sources/math/requirements.txt
-.\.venv-math\Scripts\python.exe -c &quot;import numpy as np; print(np.__version__)&quot;
-.\.venv-math\Scripts\python.exe tutorial-sources/math/labs/numpy_primer/orientation.py
+<p>Modules 01–08 use only the standard library. The numerical labs were tested on a Windows CPU with CPython 3.11.8 and NumPy 1.26.4. The commands below use Python 3.11. If you already have Python 3.12, you can replace <code>3.11</code> with <code>3.12</code> in the interpreter command. <a href="https://github.com/numpy/numpy/releases/tag/v1.26.4" target="_blank" rel="noopener">NumPy 1.26.4 supports Python 3.9–3.12</a>, so if you use a newer Python elsewhere, select 3.11 or 3.12 for this environment.</p>
+<p><strong>For downloaded labs</strong>, save <a href="labs/numpy_primer/orientation.py">orientation.py</a> and <a href="labs/requirements.txt">requirements.txt</a> together in a fresh folder. This script is different from the Python primer’s file of the same name. If a file opens as text, use your browser’s <strong>Save link as</strong> command. Check both filenames and open a terminal in that folder.</p>
+<p>Choose the commands for your system. They create a local <a href="https://docs.python.org/3.11/library/venv.html" target="_blank" rel="noopener">virtual environment</a>, install the required NumPy version there and run the script using the same interpreter. No activation step is needed.</p>
+<p><strong>Windows PowerShell</strong></p>
+<pre><code class="language-powershell">py -3.11 -m venv .venv-math
+.\.venv-math\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv-math\Scripts\python.exe orientation.py
 </code></pre>
-<p>On macOS or Linux with Python 3.11 installed, run these commands from the repository root.</p>
+<p>If you have no <code>py</code> launcher and <code>python --version</code> reports Python 3.11 or 3.12, use <code>python -m venv .venv-math</code> for the first command.</p>
+<p><strong>macOS or Linux</strong></p>
 <pre><code class="language-bash">python3.11 -m venv .venv-math
-.venv-math/bin/python -m pip install -r tutorial-sources/math/requirements.txt
-.venv-math/bin/python tutorial-sources/math/labs/numpy_primer/orientation.py
+.venv-math/bin/python -m pip install -r requirements.txt
+.venv-math/bin/python orientation.py
 </code></pre>
-<p>The following PowerShell commands are for authors rebuilding the tutorial.</p>
-<pre><code class="language-powershell">$env:MATH_PYTHON = (Resolve-Path .\.venv-math\Scripts\python.exe).Path
-node tutorial-sources/math/build.mjs
-</code></pre>
-<p>The virtual environment is local and is not course content. An import failure can indicate a missing package or an incompatible installation; check which interpreter the terminal or editor runs. The pinned baseline is a tested combination, not a claim that every later Python or package release has been checked. You can run the downloaded lab directly with the same interpreter even when studying only the published pages.</p>
-<p>If you are using downloaded scripts rather than a repository checkout, save the <a href="labs/requirements.txt">numerical requirements file</a> alongside <code>orientation.py</code>. From that download folder, run <code>python -m pip install -r requirements.txt</code> in your chosen Python 3.11 environment, then <code>python orientation.py</code>. The repository paths above are for a full checkout; a saved standalone script does not require the site builder.</p>
+<p><strong>For a repository checkout</strong>, run the same three commands from the repository root, replacing <code>requirements.txt</code> with <code>tutorial-sources/math/requirements.txt</code> and <code>orientation.py</code> with <code>tutorial-sources/math/labs/numpy_primer/orientation.py</code>. The root requirements file is for building the website.</p>
+<p>The script’s first output line should show <code>NumPy: 1.26.4</code>. If you see <code>ModuleNotFoundError</code> for NumPy, check that installation finished and that your terminal or editor runs the interpreter inside <code>.venv-math</code>. For later scripts saved in this folder, repeat the last command with their filename.</p>
 <span class="section-anchor" id="arrays"></span>
 <div class="section-header" data-sec="arrays"><span class="section-num">3</span><h2>Arrays, values and shapes</h2></div>
-<p><code>import numpy as np</code> binds a short name for the package. Let <code>v = np.array([1,2,3], dtype=float)</code>. This array has shape <code>(3,)</code>, meaning it has one axis with three entries. <code>dtype=float</code> deliberately chooses floating-point storage. A list’s <code>+</code> concatenates lists, whereas an array’s <code>+</code> adds compatible entries. Identical symbols in Python do not guarantee identical mathematical operations across types.</p>
+<p><code>import numpy as np</code> gives the package the short name <code>np</code>. Let <code>v = np.array([1, 2, 3], dtype=float)</code>. The lab calls this array <code>vector</code>. The argument <code>dtype=float</code> requests floating-point storage. For two Python lists, <code>+</code> concatenates them. For two numeric NumPy arrays, <code>+</code> adds entries whose positions correspond under the shape rules below.</p>
 <div class="table-wrap"><table>
 <thead>
 <tr>
 <th>Expression</th>
-<th>Shape or meaning</th>
+<th>Value or meaning</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>v.shape</code></td>
-<td>Tuple of axis lengths</td>
+<td><code>(3,)</code>, a tuple containing the length of each axis</td>
 </tr>
 <tr>
 <td><code>v.ndim</code></td>
-<td>Number of array axes</td>
+<td><code>1</code> axis</td>
 </tr>
 <tr>
 <td><code>v.size</code></td>
-<td>Total entry count</td>
+<td><code>3</code> entries in total</td>
 </tr>
 <tr>
 <td><code>v[None, :]</code></td>
-<td>Add a row axis, yielding <code>(1,3)</code> for this array</td>
+<td>Insert an axis at the front, making one row of shape <code>(1, 3)</code></td>
 </tr>
 <tr>
 <td><code>v[:, None]</code></td>
-<td>Add a column axis, yielding <code>(3,1)</code></td>
+<td>Insert an axis at the end, making one column of shape <code>(3, 1)</code></td>
 </tr>
 <tr>
 <td><code>v.T</code></td>
-<td>Reverse axes; a flat <code>(3,)</code> array stays flat</td>
+<td>Reverse the order of the axes. A flat array keeps shape <code>(3,)</code></td>
 </tr>
 </tbody>
 </table></div>
-<p>The comma in <code>(3,)</code> marks a one-element tuple. Array <code>ndim</code> is not the dimension of a mathematical vector space or a matrix’s algebraic rank. A <code>(100,3)</code> table has two array axes and one hundred rows of three coordinates; those are three separate counts.</p>
-<p>Zero-based <code>table[1,:]</code> selects the second row, and <code>table[:,0]</code> selects the first column. The colon means all entries on that axis. <code>table.sum(axis=1)</code> reduces the column axis and gives one sum per row. Conversely, <code>table.sum(axis=0)</code> reduces the row axis and gives one sum per column. Before a reduction, state which entries belong to the same object and which axis you intend to remove.</p>
+<p>The comma in <code>(3,)</code> marks a one-element tuple. The number of axes, <code>ndim</code>, is distinct from the dimension of a vector space and the rank of a matrix. A table with shape <code>(100, 3)</code> has two axes, one hundred rows and three coordinates per row.</p>
+<div class="worked"><div class="worked-label">Worked example</div><div class="worked-title">Which axis disappears?</div>
+<p>The lab’s <code>table</code> has rows <code>[1, 2, 3]</code> and <code>[4, 5, 6]</code>. Axis zero indexes rows and axis one indexes columns. Indexing starts at zero. A colon selects the whole axis. So <code>table[1, :]</code> selects the second row and <code>table[:, 0]</code> selects the first column. Their shapes are <code>(3,)</code> and <code>(2,)</code> because choosing a single integer index removes that axis.</p>
+<p>A <strong>reduction</strong> combines several values. Here <code>table.sum(axis=1)</code> sums across the columns, leaving the row sums <code>[6, 15]</code>. In <code>table.sum(axis=0)</code> the row axis disappears, leaving the column sums <code>[5, 7, 9]</code>. Both sets of sums total 21 because each includes every entry once.</p>
+</div>
 <span class="section-anchor" id="operations"></span>
 <div class="section-header" data-sec="operations"><span class="section-num">4</span><h2>Operators, broadcasting and a common mistake</h2></div>
-<p>The expression <code>v*v</code> multiplies corresponding entries, giving <code>[1, 4, 9]</code>. For two flat arrays of the same length, the <code>@</code> operator sums these pairwise products. Here the dot product <code>v @ v</code> is <span class="math-i" data-done="1"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>+</mo><mn>4</mn><mo>+</mo><mn>9</mn><mo>=</mo><mn>14</mn></mrow><annotation encoding="application/x-tex">1+4+9=14</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">4</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">9</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">14</span></span></span></span></span>. Module 10 covers matrices and the more general shape rule for this operator. In <code>2*v</code>, the scalar <code>2</code> multiplies every entry of <code>v</code>.</p>
-<p><strong>Broadcasting</strong> aligns shapes from their last axes. Two aligned axis lengths must be equal or one must be one; missing leading axes behave as length one. For example, when you add arrays of shapes <code>(3,1)</code> and <code>(3,)</code>, NumPy treats the second shape as <code>(1,3)</code>. The result has shape <code>(3,3)</code> and contains all nine pairwise sums. This can run successfully while implementing the wrong pairing. Reshape the second operand to <code>(3,1)</code> when the intention is three paired column entries. Check both inputs and the output, rather than assuming no exception proves correctness.</p>
-<div class="worked"><div class="worked-label">Worked example</div><div class="worked-title">When addition gives an unexpected shape</div>
-<p>Adding <code>v[:, None]</code> to <code>v</code> produces the three rows <code>[2, 3, 4]</code>, <code>[3, 4, 5]</code> and <code>[4, 5, 6]</code>. Adding <code>v[:, None]</code> to itself instead gives a single column with entries <code>2, 4, 6</code> and shape <code>(3,1)</code>. Both calculations succeed, so you need to check which entries the operation pairs.</p>
+<p><code>v * v</code> multiplies corresponding entries and gives <code>[1, 4, 9]</code>. For two flat real arrays of equal length, <code>@</code> adds the pairwise products. Here the dot product <code>v @ v</code> is <span class="math-i" data-done="1"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>+</mo><mn>4</mn><mo>+</mo><mn>9</mn><mo>=</mo><mn>14</mn></mrow><annotation encoding="application/x-tex">1+4+9=14</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">4</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">9</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">14</span></span></span></span></span>. In <code>2 * v</code> the scalar multiplies every entry. <a href="module_10_EN.html#s2">Module 10</a> develops matrix multiplication.</p>
+<p><strong>Broadcasting</strong> aligns shapes from the last axis backwards. Each pair of aligned lengths must be equal or include a one. A missing leading axis acts like an axis of length one. When adding arrays of shapes <code>(3, 1)</code> and <code>(3,)</code>, the second aligns like <code>(1, 3)</code>. Each entry of the column is paired with every entry of the flat array, so the result has shape <code>(3, 3)</code>.</p>
+<div class="worked"><div class="worked-label">Worked example</div><div class="worked-title">When addition makes nine pairs</div>
+<p>In <code>v[:, None] + v</code> the first row adds one to all three entries. The rows are <code>[2, 3, 4]</code>, <code>[3, 4, 5]</code> and <code>[4, 5, 6]</code>. For one sum per original coordinate, use <code>v[:, None] + v[:, None]</code>. Both columns have shape <code>(3, 1)</code> and the result is one column containing <code>2, 4, 6</code>. Both operations are valid. Which one you need depends on which values should be paired.</p>
 </div>
-<p>Floating-point arrays approximate many real calculations. <code>np.allclose</code> can compare values with declared tolerances, but first verify shapes explicitly because comparison operations may themselves broadcast. Exact small-integer mathematical identities and approximate numerical agreement are different evidence. <a href="module_29_EN.html#s1">Module 29</a> develops floating-point error in detail; earlier labs state local tolerances where needed.</p>
+<div class="check"><div class="check-label">Check your understanding</div>
+<p>Can <a href="https://numpy.org/doc/1.26/reference/generated/numpy.allclose.html" target="_blank" rel="noopener"><code>np.allclose</code></a> report agreement between arrays of different shapes?</p>
+</div>
+<details class="answer"><summary>Show answer</summary><div class="details-body">
+<p>Yes. <code>np.allclose(np.ones((3, 1)), np.ones(3))</code> returns <code>True</code>. Broadcasting compares nine pairs of ones. Check the expected shape first, then compare values with tolerances appropriate to their scale. <a href="module_29_EN.html#s1">Module 29</a> explores floating-point error.</p>
+</div></details>
 <span class="section-anchor" id="lab1"></span>
 <div class="section-header" data-sec="lab1"><span class="section-num">5</span><h2>Run the introductory script</h2></div>
-<p>Before running the script, predict what happens when you add two lists, add two arrays and add a column to a flat array. Predict the shapes, row sums and column sums too. The script then checks the repaired shape and a small dot product. Its downloaded source generated the captured output below.</p>
+<p>Predict the results of adding two lists, two arrays and a column to a flat array. Compare your predictions with the output captured from the script. It also checks the paired shape and the dot product. The last addition deliberately uses incompatible shapes. The script catches the resulting <code>ValueError</code> so it can explain the failure.</p>
 <p><a href="labs/numpy_primer/orientation.py" download>Download orientation.py</a></p>
 <pre><code class="language-python">&quot;&quot;&quot;Read array shapes before the vector labs. Tested with NumPy 1.26.4.&quot;&quot;&quot;
 import numpy as np
@@ -124,6 +130,24 @@ Use dtype=float deliberately; floating calculations may need tolerances.
 </code></pre></div>
 <span class="section-anchor" id="summary"></span>
 <div class="section-header" data-sec="summary"><span class="section-num">6</span><h2>Exit check and further reading</h2></div>
-<p>Explain why <code>(3,)</code>, <code>(1,3)</code>, and <code>(3,1)</code> have the same entry count but different shapes. Why does adding an array of shape <code>(2,)</code> to one of shape <code>(4,2)</code> give a result of shape <code>(4,2)</code>? What happens if you replace the first array with one of shape <code>(4,)</code>? Compare the trailing axis lengths first. Explain why a flat transpose is insufficient to make a column.</p>
-<p>Read the <a href="https://numpy.org/doc/1.26/user/absolute_beginners.html" target="_blank" rel="noopener">NumPy beginner guide</a> for basic array creation and axes, and the <a href="https://numpy.org/doc/1.26/user/basics.broadcasting.html" target="_blank" rel="noopener">official broadcasting rules</a> to verify aligned lengths. The orientation uses original examples and an executed script. Return to the <a href="index.html">course overview</a> and continue with vectors when the shapes and operator meanings are clear.</p>
+<div class="exercise" id="e1"><div class="exercise-head"><span class="exercise-n">Exercise 1</span><span class="stars" title="level 1">★<span class="stars-off">★★</span></span><span class="exercise-kind">conceptual</span><span class="exercise-time">2 min</span></div>
+<p>Why do <code>(3,)</code>, <code>(1, 3)</code> and <code>(3, 1)</code> describe the same number of entries? Which expression turns the lab’s flat <code>vector</code> into a column?</p>
+</div>
+<details class="solution"><summary>Show solution</summary><div class="details-body">
+<p>The product of the axis lengths is three in each case. The flat array has one axis, so reversing the axes with <code>vector.T</code> changes nothing. Use <code>vector[:, None]</code> to add a second axis of length one.</p>
+</div></details>
+<div class="exercise" id="e2"><div class="exercise-head"><span class="exercise-n">Exercise 2</span><span class="stars" title="level 2">★★<span class="stars-off">★</span></span><span class="exercise-kind">calculation</span><span class="exercise-time">2 min</span></div>
+<p>A table has four rows and two columns. You have an adjustment for each column. What happens if you add a flat array of shape <code>(2,)</code>? What if it has shape <code>(4,)</code>?</p>
+</div>
+<details class="solution"><summary>Show solution</summary><div class="details-body">
+<p>The two adjustments line up with the two columns and repeat for every row. The result has shape <code>(4, 2)</code>. Four adjustments would align with the last axis too. Four and two differ and neither is one, so the second addition raises <code>ValueError</code>.</p>
+</div></details>
+<div class="exercise" id="e3"><div class="exercise-head"><span class="exercise-n">Exercise 3</span><span class="stars" title="level 3">★★★<span class="stars-off"></span></span><span class="exercise-kind">coding</span><span class="exercise-time">3 min</span></div>
+<p>In a copy of the lab, append <code>offsets = np.array([10.0, 20.0])</code>. Add ten to every entry of the first row of <code>table</code> and twenty to every entry of the second. Why did the script reject the flat offsets? Predict one entry from each row before running.</p>
+</div>
+<details class="solution"><summary>Show solution</summary><div class="details-body">
+<p>The table has shape <code>(2, 3)</code>. A flat pair would have to match three columns, which is impossible. Turn it into a column of shape <code>(2, 1)</code> so that each row gets its own value. Append <code>print((table + offsets[:, None]).tolist())</code>. The rows become <code>[11.0, 12.0, 13.0]</code> and <code>[24.0, 25.0, 26.0]</code>.</p>
+</div></details>
+<p>For more practice, see the <a href="https://numpy.org/doc/1.26/user/absolute_beginners.html" target="_blank" rel="noopener">NumPy beginner guide</a> and <a href="https://numpy.org/doc/1.26/user/basics.broadcasting.html" target="_blank" rel="noopener">broadcasting rules</a>. Once you can explain both the axes and the pairings, continue to <a href="module_09_EN.html">vectors in Module 09</a> or return to the <a href="index.html">course overview</a>.</p>
+<p>After matrix multiplication in Module 10, try the optional <a href="numpy_batches_EN.html">NumPy sequence lab</a>. Find the division that runs without an error yet produces probabilities summing to more than one.</p>
 </div><nav class="module-nav" aria-label="Full roadmap"><a href="index.html">← Course overview</a><a href="index.html#modules">Full roadmap →</a></nav><footer class="site-footer">Created by Ran Wei · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></footer></main></div><script src="../ai/assets/tutorial.js" defer></script><script src="assets/widgets.js" defer></script></body></html>

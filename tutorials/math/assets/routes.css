@@ -1,0 +1,45 @@
+.index-grid .module-card[hidden] { display: none; }
+.routes th[scope=row] {
+  background: var(--sky-pale);
+  border-bottom: 1px solid var(--border);
+  width: 24%;
+  font-size: .92rem;
+}
+.routes a { color: #174eae; text-underline-offset: .15em; }
+.route-links a {
+  display: inline-block;
+  padding: .32rem;
+  min-width: 2rem;
+  text-align: center;
+  font-family: var(--font-mono);
+  border-radius: .3rem;
+}
+.route-links a:is(:hover,:focus-visible) { background: var(--sky-light); }
+.route-planner {
+  padding: 1rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--white);
+  color: var(--slate);
+}
+.route-planner label { font-weight: 600; color: var(--navy); }
+.route-planner select {
+  font: inherit;
+  color: var(--navy);
+  background: var(--bg);
+  padding: .45rem;
+  border: 1px solid #718399;
+  border-radius: .4rem;
+  max-width: 100%;
+  margin: 0 .55rem;
+}
+.route-planner [role=status] { margin-top: .65rem; font-size: .94rem; }
+#route-next { font-weight: 600; margin-inline-start: .65rem; }
+@media (max-width: 650px) {
+  .index-body { padding-inline: 1rem; }
+  .index-grid { padding: 1rem; }
+  .routes :is(th,td) { padding: .5rem .3rem; }
+  .routes th[scope=row] { width: 31%; }
+  .route-planner select { display: block; width: 100%; margin: .4rem 0; }
+  #route-next:not([hidden]) { display: block; margin: .4rem 0 0; }
+}
