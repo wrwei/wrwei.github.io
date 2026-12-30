@@ -81,6 +81,20 @@ await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
 const screenshotDir=fs.mkdtempSync(path.join(os.tmpdir(),'wrwei-math-preview-'));
 let browser;
 let linksChecked=0;
+async function openCapstoneResults(page){
+  const reveal=await page.$eval('.lab-plot img',img=>{
+    const panel=img.closest('details');
+    const stage=document.getElementById('st4');
+    if(!panel || panel.open || !(stage.compareDocumentPosition(panel)&Node.DOCUMENT_POSITION_FOLLOWING))return false;
+    if(!panel.textContent.includes('primary test NLL='))return false;
+    const early=document.querySelector('a[download][href$="lab2_checked_learning_pipeline.py"]');
+    if(!early || early.closest('details') || !(early.compareDocumentPosition(stage)&Node.DOCUMENT_POSITION_FOLLOWING))return false;
+    panel.querySelector('summary').click();
+    return panel.open;
+  });
+  assert(reveal,'Download the validation script before opening the complete results in Stage 4');
+}
+
 try{
   browser=await puppeteer.launch({executablePath,headless:true});
   const page=await browser.newPage();
@@ -824,6 +838,7 @@ try{
       assert.equal(await page.$$eval('.session-done input',els=>els.length),4);
       assert.equal(await page.$$eval('[data-free-response]',els=>els.length),1);
       assert.equal(await page.$$eval('.lab-plot img',els=>els.length),1);
+      if(number==='32')await openCapstoneResults(page);
       await page.$eval('.lab-plot img',e=>e.scrollIntoView({block:'center'}));
       await page.waitForFunction(()=>{const e=document.querySelector('.lab-plot img');return e.complete&&e.naturalWidth>0;},{timeout:10000});
       assert(await page.$eval('.lab-plot img',e=>e.complete&&e.naturalWidth>0),'Executed plot loads');
@@ -839,6 +854,7 @@ try{
       await page.goto(base+record.file,{waitUntil:'networkidle0'});
       await page.click('#moduleDropdown .badge');await page.keyboard.press('Escape');
       assert.equal(await page.$eval('#moduleDropdown .badge',e=>e.getAttribute('aria-expanded')),'false');
+      if(number==='32')await openCapstoneResults(page);
       await page.$eval('.lab-plot img',e=>e.scrollIntoView({block:'center'}));
       await page.waitForFunction(()=>{const e=document.querySelector('.lab-plot img');return e.complete&&e.naturalWidth>0;},{timeout:10000});
       const plot=await page.$('.lab-plot');await plot.screenshot({path:path.join(screenshotDir,record.file.replace('.html','-labplot.png'))});

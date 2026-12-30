@@ -12,6 +12,9 @@ from pathlib import Path
 import sys
 import numpy as np
 
+if not __debug__:
+    raise RuntimeError('Run this lab with assertions enabled (without -O or -OO).')
+
 def sigmoid(z):
     z = np.asarray(z,dtype=float)
     out = np.empty_like(z)
@@ -81,6 +84,14 @@ def fit(A,y,validation,val_y,rate,penalty,steps=800):
             w -= rate*gradient(A,y,w,penalty)
             assert np.isfinite(w).all()
     return w,trace
+
+parser = argparse.ArgumentParser(description=__doc__)
+mode = parser.add_mutually_exclusive_group()
+mode.add_argument('--validation-only', action='store_true',
+                  help='stop after validation and model selection, before test scoring')
+mode.add_argument('--output', metavar='PLOT.svg',
+                  help='write all three diagnostic plots to one SVG after test scoring')
+args = parser.parse_args()
 
 X,y = dataset()
 train,val,test = split(y)
@@ -153,6 +164,10 @@ for indices in (train,val):
     np.testing.assert_allclose(model_design(matching,indices) @ matching['w'],
                                model_design(rotated,indices) @ rotated['w'], rtol=0, atol=1e-10)
 
+if args.validation_only:
+    print('Validation complete. Record the frozen choices before running the test evaluation.')
+    raise SystemExit(0)
+
 test_A = model_design(chosen,test)
 test_loss = losses(test_A,y[test],chosen['w'])
 test_probability = sigmoid(test_A@chosen['w'])
@@ -206,9 +221,6 @@ print('trace model row:',row,'; initial z=0,p=.5,loss=ln(2); row gradient:',(.5-
 print('trace full mean g0:',g0,'; first updated w:',w1,'; first updated probability:',float(sigmoid(np.array([row@w1]))[0]))
 print('trace final w:',chosen['w'],'; final row logit:',float(row@chosen['w']),'; probability:',float(sigmoid(np.array([row@chosen['w']]))[0]))
 
-parser = argparse.ArgumentParser()
-parser.add_argument('--output')
-args = parser.parse_args()
 if args.output:
     pieces = ['<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1010" role="img" aria-label="Executed training validation loss curves, fixed-bin test calibration and training singular values"><rect width="1000" height="1010" fill="white"/><g font-family="system-ui" fill="#1a2e4a">']
     def label(x,y,s,size=20,anchor='start'):

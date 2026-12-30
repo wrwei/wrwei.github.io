@@ -7,7 +7,7 @@ for(const lang of ['en','zh']){
  const zh=lang==='zh',dir=path.join(ROOT,'src/figures',lang);fs.mkdirSync(dir,{recursive:true});
  const write=(n,title,desc,body)=>fs.writeFileSync(path.join(dir,`fig-32-${n}.svg`),svg(title,desc,body,350));
  let body=text(380,30,zh?'数据固定后，哪些信息可用于哪个阶段？':'Fixed data, explicit information flow',23,'middle');
- const labels=zh?['用种子 7 生成 1,000 行数据，用种子 11 按 600/200/200 划分','用训练集估计 μ、s、主成分方向和模型参数','用验证集比较 13 个候选方案，另行确定基线和 PCA 对照模型','固定规则后，计算测试指标和条件置信区间']:['Seed 7 generates 1,000 rows. Seed 11 splits them 600/200/200.','Train: μ, s, PCA and model parameters','Validate: 13 candidates, baseline and components','Freeze rules → test metrics and conditional intervals'];
+ const labels=zh?['用种子 7 生成 1,000 行数据，用种子 11 按 600/200/200 划分','用训练集拟合标准化参数、PCA、各模型和常数基线','用验证集从 13 个候选方案中选优，另记最佳 PCA 方案','固定规则后，计算测试指标和条件置信区间']:['Seed 7 generates 1,000 rows. Seed 11 splits them 600/200/200.','Fit scaler, PCA, models and baseline on training rows','Validate 13 candidates and record the best PCA fit too','Freeze rules → test metrics and conditional intervals'];
  labels.forEach((label,i)=>{body+=box(35,55+i*66,690,48)+text(380,86+i*66,label,21,'middle');if(i<3)body+=arrow(380,105+i*66,380,116+i*66);});
  write(1,zh?'学习流程与各数据子集的用途':'Learning pipeline and split dependencies',zh?'按给定规则生成数据，再分层划分。用训练集拟合所有变换，用验证集从 13 个候选方案中作出选择。固定规则后才使用测试集，测试结果不参与拟合。':'Exact generation precedes stratified splitting; training fits all transforms, validation chooses among thirteen candidates, and frozen testing does not feed back into fitting.',body);
  body=text(380,30,zh?'求导前须明确各数组的形状':'Shapes are part of the derivative contract',23,'middle');

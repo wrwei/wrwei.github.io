@@ -16,6 +16,7 @@ node tutorial-sources/math/build.mjs
 node tutorial-sources/math/validate.mjs
 node tutorial-sources/math/tools/check-routes.mjs
 node tutorial-sources/math/tools/check-numpy-batches.mjs
+python -I tutorial-sources/math/tools/check_capstones.py
 python -m mkdocs build --strict
 ```
 
@@ -77,6 +78,12 @@ composition order/domain cases, prerequisite cycles, route hours, capstone outpu
 parity, generated plots and desktop/mobile layouts. It uses a temporary
 HTTP server and a fresh headless browser profile. Set `MATH_BROWSER_PATH` when
 Chrome/Edge/Chromium is installed elsewhere.
+
+The capstone check runs the six published scripts after comparing them with
+their local sources. It exercises all four-vertex dependency graphs, the
+mixed-duration rounding case and the boundary between validation and test
+data. Use the course's NumPy environment. Pass the built `tutorials` directory
+to check the downloads there.
 
 The two page-specific browser checks use the Calculus browser dependencies and
 accept a built `tutorials` directory as their first argument. The route test checks

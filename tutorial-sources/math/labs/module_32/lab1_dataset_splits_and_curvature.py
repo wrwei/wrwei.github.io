@@ -3,6 +3,9 @@ import hashlib
 import sys
 import numpy as np
 
+if not __debug__:
+    raise RuntimeError('Run this lab with assertions enabled (without -O or -OO).')
+
 def sigmoid(z):
     z = np.asarray(z,dtype=float)
     out = np.empty_like(z)

@@ -9,6 +9,9 @@ from itertools import permutations, product
 import math
 import re
 
+if not __debug__:
+    raise RuntimeError('Run this lab with assertions enabled (without -O or -OO).')
+
 class CycleError(ValueError):
     def __init__(self, witness):
         self.witness = witness
@@ -49,14 +52,16 @@ def plan(tasks):
         if not isinstance(task, dict) or set(task) != {'id','duration','requires'}:
             raise ValueError('each task needs exactly id,duration,requires')
         v, duration, requires = task['id'], task['duration'], task['requires']
-        if not isinstance(v, str) or not re.fullmatch(r'[A-Za-z][A-Za-z0-9_]{0,31}', v) or v in durations:
-            raise ValueError('invalid or duplicate task id')
+        if not isinstance(v, str) or not re.fullmatch(r'[A-Za-z][A-Za-z0-9_]{0,31}', v):
+            raise ValueError('invalid task id')
+        if v in durations:
+            raise ValueError('duplicate task id: '+v)
         if isinstance(duration, bool) or not isinstance(duration, (int,float)):
-            raise ValueError('duration must be a positive finite number')
+            raise ValueError('expected int or float, excluding bool')
         try:
             finite = math.isfinite(duration)
-        except OverflowError:
-            finite = False
+        except OverflowError as error:
+            raise ValueError('integer too large for the duration check') from error
         if not finite or duration <= 0:
             raise ValueError('duration must be a positive finite number')
         if not isinstance(requires,list) or any(not isinstance(u,str) for u in requires) or len(set(requires)) != len(requires):
@@ -80,7 +85,8 @@ def plan(tasks):
                 ready.append(child)
     if len(order) != len(durations):
         witness = cycle_witness(children)
-        assert witness and witness[0] == witness[-1]
+        assert len(witness) >= 2 and witness[0] == witness[-1]
+        assert len(set(witness[:-1])) == len(witness)-1
         assert all(b in children[a] for a,b in zip(witness,witness[1:]))
         raise CycleError(witness)
     finish, parent = {}, {}
@@ -94,6 +100,9 @@ def plan(tasks):
             raise ValueError('completion-time arithmetic overflow') from error
         if isinstance(finish[v], float) and not math.isfinite(finish[v]):
             raise ValueError('completion-time arithmetic overflow')
+        # A positive task must advance time. Other rounding errors can still occur.
+        if finish[v] <= start:
+            raise ValueError(f'completion-time precision loss at {v}')
     endpoint = max(order, key=finish.__getitem__) if order else None
     path = []
     while endpoint is not None:
@@ -126,25 +135,47 @@ try:
     plan(cycle)
     raise AssertionError('cycle accepted')
 except CycleError as error:
+    assert error.witness == ['X','Y','Z','X']
     print('cycle witness:', error.witness)
+
+def single(duration):
+    return [{'id':'A','duration':duration,'requires':[]}]
+
+def chain(first, second):
+    return single(first) + [{'id':'B','duration':second,'requires':['A']}]
+
+# Each case supplies a label, the records and a fragment of the expected diagnostic.
 invalid = [
-    TASKS+[TASKS[0].copy()],
-    [{'id':'A','duration':1,'requires':['missing']}],
-    [{'id':'A','duration':0,'requires':[]}],
-    [{'id':'A','duration':float('nan'),'requires':[]}],
-    [{'id':'A','duration':True,'requires':[]}],
-    [{'id':'A','duration':1,'requires':[]},{'id':'B','duration':1,'requires':['A','A']}],
-    [{'id':'1bad','duration':1,'requires':[]}],
-    [{'id':'A','duration':10**400,'requires':[]}],
-    [{'id':'A','duration':1e308,'requires':[]},{'id':'B','duration':1e308,'requires':['A']}],
+    ('duplicate ID', TASKS+[TASKS[0].copy()], 'duplicate task id'),
+    ('unknown predecessor', [{'id':'A','duration':1,'requires':['missing']}], 'missing prerequisite'),
+    ('zero duration', single(0), 'positive finite number'),
+    ('NaN duration', single(float('nan')), 'positive finite number'),
+    ('Boolean duration', single(True), 'excluding bool'),
+    ('duplicate predecessor', single(1)+[{'id':'B','duration':1,'requires':['A','A']}], 'distinct ids'),
+    ('invalid ID', [{'id':'1bad','duration':1,'requires':[]}], 'invalid task id'),
+    ('oversized integer', single(10**400), 'integer too large'),
+    ('overflow', chain(1e308,1e308), 'arithmetic overflow'),
+    ('rounded to start', chain(2**53,0.5), 'precision loss'),
+    ('rounded below start', chain(2**53+1,0.5), 'precision loss'),
 ]
-for case in invalid:
+for label, case, expected in invalid:
     try:
         plan(case)
-        raise AssertionError('invalid input accepted')
-    except ValueError:
-        pass
-print('nine invalid inputs or arithmetic overflows rejected')
+    except CycleError as error:
+        raise AssertionError(f'{label} misdiagnosed as a cycle') from error
+    except ValueError as error:
+        assert expected in str(error), (label, error)
+        print(f'{label}: {error}')
+    else:
+        raise AssertionError(f'{label} accepted')
+print('invalid or arithmetic fault cases rejected:', len(invalid))
+
+# Ties use the requires list for predecessors and the computed order for endpoints.
+tied = single(1) + [{'id':'B','duration':1,'requires':[]}]
+assert plan(tied)['critical_path'] == ['A']
+assert plan(tied[::-1])['critical_path'] == ['B']
+joined = tied + [{'id':'C','duration':1,'requires':['B','A']}]
+assert plan(joined)['critical_path'] == ['B','C']
 
 # Compare with a different algorithm on every labelled three-vertex graph.
 # Each of the nine possible directed edges (including loops) is present or absent.
@@ -160,6 +191,7 @@ for mask in range(1 << len(possible)):
     except CycleError as error:
         walk = error.witness
         assert not valid and len(walk) >= 2 and walk[0] == walk[-1]
+        assert len(set(walk[:-1])) == len(walk)-1
         assert all(edge in edges for edge in zip(walk,walk[1:]))
     else:
         assert tuple(answer['order']) in valid

@@ -3,6 +3,17 @@ finish: {'A': 2, 'G': 5, 'B': 5, 'C': 6, 'D': 8, 'E': 9, 'F': 11, 'H': 14}
 critical path: ['A', 'C', 'D', 'E', 'F', 'H'] ; makespan: 14
 empty input: valid empty plan, makespan zero
 cycle witness: ['X', 'Y', 'Z', 'X']
-nine invalid inputs or arithmetic overflows rejected
+duplicate ID: duplicate task id: A
+unknown predecessor: missing prerequisite: missing
+zero duration: duration must be a positive finite number
+NaN duration: duration must be a positive finite number
+Boolean duration: expected int or float, excluding bool
+duplicate predecessor: requires must be a list of distinct ids
+invalid ID: invalid task id
+oversized integer: integer too large for the duration check
+overflow: completion-time arithmetic overflow
+rounded to start: completion-time precision loss at B
+rounded below start: completion-time precision loss at B
+invalid or arithmetic fault cases rejected: 11
 512 graphs checked by enumeration: 25 acyclic and 487 cyclic
 long cycle: 2000 edges witnessed without recursion

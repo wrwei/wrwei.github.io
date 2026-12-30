@@ -1,6 +1,9 @@
 """Four required faults, each demonstrated and repaired on controlled inputs."""
 import numpy as np
 
+if not __debug__:
+    raise RuntimeError('Run this lab with assertions enabled (without -O or -OO).')
+
 def sigmoid(z):
     z = np.asarray(z,dtype=float)
     out = np.empty_like(z)
@@ -41,18 +44,19 @@ changed = X.copy()
 changed[val[0],0] += 1e6
 assert np.array_equal(changed[train].mean(0),mean)
 leaked_change = np.linalg.norm(changed.mean(0)-X.mean(0))
-assert leaked_change>999
+np.testing.assert_allclose(leaked_change, 1000., rtol=0, atol=1e-9)
 print('leakage fault: held-out sentinel changes all-data mean by',leaked_change,'; train-only mean unchanged')
-# 2. Overflow: preserving the exact finite-logit loss rather than clipping.
+# 2. The naive sigmoid overflows at -1000 and rounds to one at +1000.
 z = np.array([-1000.,1000.])
 labels = np.array([1.,0.])
 with np.errstate(over='ignore',divide='ignore',invalid='ignore'):
     naive_probability = 1/(1+np.exp(-z))
     naive_loss = -labels*np.log(naive_probability)-(1-labels)*np.log(1-naive_probability)
 stable_loss = np.maximum(z,0)-labels*z+np.log1p(np.exp(-np.abs(z)))
-assert np.isfinite(stable_loss).all()
+assert np.isposinf(naive_loss).all()
+np.testing.assert_allclose(stable_loss, [1000., 1000.], rtol=0, atol=1e-12)
 print('overflow fault: naive losses',naive_loss,'; repaired logit losses',stable_loss)
-# 3. Missing mean factor: a smooth numerical check independent of the gradient.
+# 3. Missing mean factor: isolate the data gradient with no penalty.
 scale = X[train].std(0,ddof=0)
 A = np.column_stack([np.ones(12),(X[train[:12]]-mean)/scale])
 labels = y[train[:12]]
@@ -73,5 +77,6 @@ for positive in (5,95):
     predicted = np.zeros(100,dtype=int)
     accuracy = np.mean(predicted==labels)
     recall = np.mean(predicted[labels==1]==1)
+    assert recall == 0 and accuracy == (100-positive)/100
     print(f'prevalence fault: positives={positive}/100; always-zero accuracy={accuracy:.2f}; positive recall={recall:.2f}')
-print('All four faults diagnosed. Seeds define data/generator/draw order; zero-initialised full-batch training itself has no optimiser-seed variation.')
+print('All four faults diagnosed. Record the generator, seeds and draw order. Zero-initialised full-batch training uses no optimiser randomness.')

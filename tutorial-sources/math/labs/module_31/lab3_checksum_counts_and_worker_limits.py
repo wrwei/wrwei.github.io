@@ -3,6 +3,9 @@ from collections import deque
 from copy import deepcopy
 import json
 
+if not __debug__:
+    raise RuntimeError('Run this lab with assertions enabled (without -O or -OO).')
+
 def checksum(tasks):
     canonical = sorted((dict(t, requires=sorted(t['requires'])) for t in tasks),key=lambda t:t['id'])
     payload = json.dumps(canonical,sort_keys=True,separators=(',',':'),ensure_ascii=True).encode('ascii')
@@ -33,5 +36,13 @@ for n in (10,100,1000):
     assert removed == n and inspected == n-1
     print(f'chain V={n},E={n-1}: popped={removed},edge inspections={inspected}')
 print('canonical checksum sorting is additional work; it is not included in the linear graph-pass count')
-print('three independent tasks of duration two: unlimited workers=2; one worker=6; two workers=4')
+
+# Independent, equal-duration jobs available at zero. Each uses one worker without interruption.
+def equal_task_time(jobs, duration, workers):
+    rounds = (jobs+workers-1)//workers
+    return duration*rounds
+
+unlimited,one,two = [equal_task_time(3,2,w) for w in (3,1,2)]
+assert (unlimited,one,two) == (2,6,4)
+print(f'three independent tasks of duration two: unlimited workers={unlimited}; one worker={one}; two workers={two}')
 print('topological order is a precedence certificate, not a unique order or a fixed-worker optimal schedule')

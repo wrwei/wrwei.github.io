@@ -1,7 +1,14 @@
 exact independent PMF: {3: Fraction(1, 4), 5: Fraction(3, 4)}
 exact shared-delay PMF: {3: Fraction(1, 2), 5: Fraction(1, 2)}
+independent counts: {3: 5143, 5: 14857}
+  simulated PMF: {3: 0.25715, 5: 0.74285}
+  signed mean error: -0.014300
 independent: exact mean=9/2; variance=3/4; MC mean=4.485700; known-law SE=0.006124; Hoeffding 95% radius=0.019206; seed=31031
   exact mean within this run's interval: True
+shared counts: {3: 10105, 5: 9895}
+  simulated PMF: {3: 0.50525, 5: 0.49475}
+  signed mean error: -0.010500
 shared: exact mean=4; variance=1; MC mean=3.989500; known-law SE=0.007071; Hoeffding 95% radius=0.019206; seed=31032
   exact mean within this run's interval: True
+Hoeffding radius for 95% simultaneous coverage: 0.020933
 recurrence at marginal means: 4 ; expected independent completion: 9/2
