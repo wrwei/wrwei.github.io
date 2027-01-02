@@ -126,7 +126,7 @@ experiment('aisle-belief', {
     for(const m of [0,2,4,6,8,10]) art+=label(Math.max(14,Math.min(w-14,x(2*m))),base+26,m+(m===10?t(' m',' 米'):''),'middle',muted,11)
     const place=i=>(i/2).toFixed(1)+t(' m',' 米'), pct=p=>(100*p).toFixed(1)+'%'
     const alt=what+t('. The most likely place is ','。最可能的位置是 ')+place(best)+t(' with ','，概率为 ')+pct(top)+t('.','。')
-    const summary=alt+t(' The green bar is where the cart really is, and orange marks show the tags.','绿色柱是小车的真实位置，橙色标记是标签所在处。')
+    const summary=alt+t(' The green bar is where the cart really is, and orange marks show the tags. A drive of 1 m lands one cell off in ','绿色柱是小车的真实位置，橙色标记是标签所在处。每次前进 1 米，有 ')+slip+t('% of cases.','% 的概率差一格。')
     return {art,height:168,alt,summary,results:[
       [t('Most likely place','最可能的位置'),place(best),best===truth?teal:orange],
       [t('Its probability','它的概率'),pct(top),ink],
@@ -160,7 +160,7 @@ experiment('arm-reach', {
       alt=t('The point is ','这个点离肩 ')+r.toFixed(2)+t(' m from the shoulder and cannot be reached.',' 米，够不着。')
       summary=alt+t(' The arm reaches from 0.10 m to 0.70 m.','手臂能到达 0.10 米至 0.70 米。')
       const none='—'
-      results=[[t('Shoulder','肩角'),none,ink],[t('Bend','弯折角'),none,ink],[t('Elbow height','肘的高度'),none,ink],[t('Elbow speed for 10 cm/s','每秒 10 厘米所需肘速'),none,ink]]
+      results=[[t('Shoulder','肩角'),none,ink],[t('Bend','弯折角'),none,ink],[t('Elbow height','肘的高度'),none,ink],[t('Elbow speed for 10 cm/s','10 厘米/秒时肘的转速'),none,ink]]
     } else {
       const bend=(elbow==='high'?-1:1)*Math.acos(Math.max(-1,Math.min(1,c)))
       const turn=Math.atan2(up,out)-Math.atan2(0.3*Math.sin(bend),0.4+0.3*Math.cos(bend))
@@ -175,7 +175,7 @@ experiment('arm-reach', {
       summary=alt+(hit?t(' The elbow is inside the bench.','肘陷进了台面。'):t(' The elbow is clear of the bench.','肘没有碰到台面。'))+t(' Dashed: the farthest reach.','虚线：最远能到达的位置。')
       results=[[t('Shoulder','肩角'),deg(shoulder),blue],[t('Bend','弯折角'),deg(bend),violet],
         [t('Elbow height','肘的高度'),minus(joint[1].toFixed(2))+t(' m',' 米'),hit?orange:teal],
-        [t('Elbow speed for 10 cm/s','每秒 10 厘米所需肘速'),speed,pull>90?orange:teal]]
+        [t('Elbow speed for 10 cm/s','10 厘米/秒时肘的转速'),speed,pull>90?orange:teal]]
     }
     return {art,height,alt,summary,results}
   }
@@ -213,17 +213,17 @@ experiment('drive-square', {
     art+=pathLine(path.map(([x,y])=>[X(x),Y(y)]),blue,2.4)
     art+=line(X(0),Y(0),X(pose[0]),Y(pose[1]),orange,2.4)+dot(X(0),Y(0),5,teal)+dot(X(pose[0]),Y(pose[1]),5,orange)
     const good=gap<0.05, turned=(Math.abs(off)<0.05?0:off).toFixed(1).replace('-','−')+'°'
-    const alt=t('The cart stops ','小车停在离起点 ')+gap.toFixed(2)+t(' m from its start and its heading is off by ',' 米处，朝向偏差为 ')+turned+t('.','。')
+    const alt=t('The cart stops ','小车停在离起点 ')+gap.toFixed(2)+t(' m from its start and its heading is off by ',' 米处，朝向误差为 ')+turned+t('.','。')
     const summary=alt+t(' ','')+(good?t('On this square the errors do not show.','在这个正方形上看不出误差。'):t('The line from the green start to the orange end is the gap.','从绿色起点到橙色终点的线段就是缺口。'))
     return {art,height:size+28,alt,summary,results:[
       [t('Gap at the end','终点处的缺口'),gap.toFixed(2)+t(' m',' 米'),good?teal:orange],
-      [t('Heading error','朝向偏差'),turned,ink]]}
+      [t('Heading error','朝向误差'),turned,ink]]}
   }
 })
 
 ;
 experiment('grown-benches', {
-  title:t('Grow the benches and search','把台子加粗，再搜索路线'),
+  title:t('Grow the benches and search','把台子扩大，再搜索路线'),
   controls:[
     {key:'radius',text:t('Radius of the cart','小车半径'),min:0,max:50,step:5,initial:0,format:v=>(v/100).toFixed(2)+t(' m',' 米')},
     {key:'cell',text:t('Size of a cell','格子边长'),initial:'0.25',options:[['0.5',t('50 cm','50 厘米')],['0.25',t('25 cm','25 厘米')],['0.125',t('12.5 cm','12.5 厘米')]]},
@@ -328,7 +328,7 @@ experiment('look-ahead', {
     const ok=Math.round(room*100)>=30             // judge the number that the reader sees
     const alt=t('The centre of the cart comes as near to the bench as ','小车中心到台子的最近距离为 ')+room.toFixed(2)+t(' m. ',' 米。')
       +(ok?t('The bench is out of reach. ','没有碰到台子。'):t('The cart needs 0.3 m and hits the bench. ','小车需要 0.3 米，所以会撞上台子。'))
-      +(settled?t('It settles on the line.','它稳定在线上。'):t('It still swings 16 m after the bend.','过弯 16 米之后，它仍在摇摆。'))
+      +(settled?t('It settles on the line.','它稳定在路线上。'):t('It still swings 16 m after the bend.','过弯 16 米之后，它仍在摇摆。'))
     return {art,height,alt,summary:alt,results:[
       [t('Settles','能否稳定'),settled?t('Yes','能'):t('No','不能'),settled?teal:orange],
       [t('Nearest to the bench','离台子最近'),room.toFixed(2)+t(' m',' 米'),ok?teal:orange],
@@ -340,7 +340,7 @@ experiment('look-ahead', {
 experiment('runs-claim', {
   title:t('What do these rounds prove?','这些轮次能证明什么？'),
   controls:[
-    {key:'runs',text:t('Rounds','轮次'),min:20,max:500,step:10,initial:30},
+    {key:'runs',text:t('Rounds','轮数'),min:20,max:500,step:10,initial:30},
     {key:'failures',text:t('Failures among them','其中失败的次数'),min:0,max:3,initial:0}
   ],
   draw({runs,failures},w){
@@ -369,7 +369,7 @@ experiment('runs-claim', {
     return {art,height:194,alt,summary,results:[
       [t('Observed rate','观察到的失败率'),show(seen),ink],
       [t('Highest rate that still fits','仍说得通的最高失败率'),show(top),orange],
-      [t('Three divided by rounds','3 除以轮次'),show(3/runs),muted]]}
+      [t('Three divided by rounds','3 除以轮数'),show(3/runs),muted]]}
   }
 })
 

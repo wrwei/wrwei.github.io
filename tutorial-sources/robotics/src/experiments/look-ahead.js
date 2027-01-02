@@ -36,7 +36,7 @@ experiment('look-ahead', {
     const ok=Math.round(room*100)>=30             // judge the number that the reader sees
     const alt=t('The centre of the cart comes as near to the bench as ','小车中心到台子的最近距离为 ')+room.toFixed(2)+t(' m. ',' 米。')
       +(ok?t('The bench is out of reach. ','没有碰到台子。'):t('The cart needs 0.3 m and hits the bench. ','小车需要 0.3 米，所以会撞上台子。'))
-      +(settled?t('It settles on the line.','它稳定在线上。'):t('It still swings 16 m after the bend.','过弯 16 米之后，它仍在摇摆。'))
+      +(settled?t('It settles on the line.','它稳定在路线上。'):t('It still swings 16 m after the bend.','过弯 16 米之后，它仍在摇摆。'))
     return {art,height,alt,summary:alt,results:[
       [t('Settles','能否稳定'),settled?t('Yes','能'):t('No','不能'),settled?teal:orange],
       [t('Nearest to the bench','离台子最近'),room.toFixed(2)+t(' m',' 米'),ok?teal:orange],

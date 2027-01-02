@@ -1,7 +1,7 @@
 experiment('runs-claim', {
   title:t('What do these rounds prove?','这些轮次能证明什么？'),
   controls:[
-    {key:'runs',text:t('Rounds','轮次'),min:20,max:500,step:10,initial:30},
+    {key:'runs',text:t('Rounds','轮数'),min:20,max:500,step:10,initial:30},
     {key:'failures',text:t('Failures among them','其中失败的次数'),min:0,max:3,initial:0}
   ],
   draw({runs,failures},w){
@@ -30,6 +30,6 @@ experiment('runs-claim', {
     return {art,height:194,alt,summary,results:[
       [t('Observed rate','观察到的失败率'),show(seen),ink],
       [t('Highest rate that still fits','仍说得通的最高失败率'),show(top),orange],
-      [t('Three divided by rounds','3 除以轮次'),show(3/runs),muted]]}
+      [t('Three divided by rounds','3 除以轮数'),show(3/runs),muted]]}
   }
 })

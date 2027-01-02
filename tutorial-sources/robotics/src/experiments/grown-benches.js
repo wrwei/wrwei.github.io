@@ -1,5 +1,5 @@
 experiment('grown-benches', {
-  title:t('Grow the benches and search','把台子加粗，再搜索路线'),
+  title:t('Grow the benches and search','把台子扩大，再搜索路线'),
   controls:[
     {key:'radius',text:t('Radius of the cart','小车半径'),min:0,max:50,step:5,initial:0,format:v=>(v/100).toFixed(2)+t(' m',' 米')},
     {key:'cell',text:t('Size of a cell','格子边长'),initial:'0.25',options:[['0.5',t('50 cm','50 厘米')],['0.25',t('25 cm','25 厘米')],['0.125',t('12.5 cm','12.5 厘米')]]},

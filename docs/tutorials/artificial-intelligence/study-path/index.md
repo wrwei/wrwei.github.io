@@ -267,6 +267,19 @@ Open a course below to jump to any module. The course home pages explain prerequ
 </details>
 
 <details class="rw-path-check" markdown="1">
+<summary>Robotics</summary>
+
+1. [Where is the pot from here?](../../robotics/module_01_EN.html)
+2. [One per cent makes five metres](../../robotics/module_02_EN.html)
+3. [Two answers, one bench](../../robotics/module_03_EN.html)
+4. [Back to the line without a sideways step](../../robotics/module_04_EN.html)
+5. [Which of the two benches is this?](../../robotics/module_05_EN.html)
+6. [Will the cart fit?](../../robotics/module_06_EN.html)
+7. [Project — water three pots and defend the claim](../../robotics/module_07_EN.html)
+
+</details>
+
+<details class="rw-path-check" markdown="1">
 <summary>Computer Vision</summary>
 
 1. [Where is the tile in this photograph?](../../computer-vision/module_01_EN.html)

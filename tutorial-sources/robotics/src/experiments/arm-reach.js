@@ -23,7 +23,7 @@ experiment('arm-reach', {
       alt=t('The point is ','这个点离肩 ')+r.toFixed(2)+t(' m from the shoulder and cannot be reached.',' 米，够不着。')
       summary=alt+t(' The arm reaches from 0.10 m to 0.70 m.','手臂能到达 0.10 米至 0.70 米。')
       const none='—'
-      results=[[t('Shoulder','肩角'),none,ink],[t('Bend','弯折角'),none,ink],[t('Elbow height','肘的高度'),none,ink],[t('Elbow speed for 10 cm/s','每秒 10 厘米所需肘速'),none,ink]]
+      results=[[t('Shoulder','肩角'),none,ink],[t('Bend','弯折角'),none,ink],[t('Elbow height','肘的高度'),none,ink],[t('Elbow speed for 10 cm/s','10 厘米/秒时肘的转速'),none,ink]]
     } else {
       const bend=(elbow==='high'?-1:1)*Math.acos(Math.max(-1,Math.min(1,c)))
       const turn=Math.atan2(up,out)-Math.atan2(0.3*Math.sin(bend),0.4+0.3*Math.cos(bend))
@@ -38,7 +38,7 @@ experiment('arm-reach', {
       summary=alt+(hit?t(' The elbow is inside the bench.','肘陷进了台面。'):t(' The elbow is clear of the bench.','肘没有碰到台面。'))+t(' Dashed: the farthest reach.','虚线：最远能到达的位置。')
       results=[[t('Shoulder','肩角'),deg(shoulder),blue],[t('Bend','弯折角'),deg(bend),violet],
         [t('Elbow height','肘的高度'),minus(joint[1].toFixed(2))+t(' m',' 米'),hit?orange:teal],
-        [t('Elbow speed for 10 cm/s','每秒 10 厘米所需肘速'),speed,pull>90?orange:teal]]
+        [t('Elbow speed for 10 cm/s','10 厘米/秒时肘的转速'),speed,pull>90?orange:teal]]
     }
     return {art,height,alt,summary,results}
   }

@@ -271,6 +271,19 @@ template: formal-methods-zh.html
 </details>
 
 <details class="rw-path-check" markdown="1">
+<summary>机器人学</summary>
+
+1. [从这里看，花盆在哪里？](../../../robotics/module_01_ZH.html)
+2. [百分之一变成五米](../../../robotics/module_02_ZH.html)
+3. [两个答案，一张台子](../../../robotics/module_03_ZH.html)
+4. [不能横着走，怎样回到线上](../../../robotics/module_04_ZH.html)
+5. [这是两张台子中的哪一张？](../../../robotics/module_05_ZH.html)
+6. [小车过得去吗？](../../../robotics/module_06_ZH.html)
+7. [项目：浇三盆花，并说明凭什么相信它](../../../robotics/module_07_ZH.html)
+
+</details>
+
+<details class="rw-path-check" markdown="1">
 <summary>计算机视觉</summary>
 
 1. [照片中的拼片在哪里？](../../../computer-vision/module_01_ZH.html)

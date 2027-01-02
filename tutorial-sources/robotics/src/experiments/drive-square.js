@@ -29,10 +29,10 @@ experiment('drive-square', {
     art+=pathLine(path.map(([x,y])=>[X(x),Y(y)]),blue,2.4)
     art+=line(X(0),Y(0),X(pose[0]),Y(pose[1]),orange,2.4)+dot(X(0),Y(0),5,teal)+dot(X(pose[0]),Y(pose[1]),5,orange)
     const good=gap<0.05, turned=(Math.abs(off)<0.05?0:off).toFixed(1).replace('-','−')+'°'
-    const alt=t('The cart stops ','小车停在离起点 ')+gap.toFixed(2)+t(' m from its start and its heading is off by ',' 米处，朝向偏差为 ')+turned+t('.','。')
+    const alt=t('The cart stops ','小车停在离起点 ')+gap.toFixed(2)+t(' m from its start and its heading is off by ',' 米处，朝向误差为 ')+turned+t('.','。')
     const summary=alt+t(' ','')+(good?t('On this square the errors do not show.','在这个正方形上看不出误差。'):t('The line from the green start to the orange end is the gap.','从绿色起点到橙色终点的线段就是缺口。'))
     return {art,height:size+28,alt,summary,results:[
       [t('Gap at the end','终点处的缺口'),gap.toFixed(2)+t(' m',' 米'),good?teal:orange],
-      [t('Heading error','朝向偏差'),turned,ink]]}
+      [t('Heading error','朝向误差'),turned,ink]]}
   }
 })
