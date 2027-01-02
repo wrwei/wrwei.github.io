@@ -3142,6 +3142,8 @@
       
         
       
+        
+      
     
     
     
@@ -3236,6 +3238,34 @@
     
   
     Concurrency and Parallel Computing
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../embedded-systems/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Embedded and Real-Time Systems
   
 
     
@@ -5396,6 +5426,7 @@
 <p>在任何写入发生前，两个线程都读到了 0。它们分别算出 1，再各自写入 1。只在写入时加锁仍然允许这一顺序。如果两个线程都在读取之前取得同一把锁，写完后再释放，就能避免这种情况。</p>
 </details>
 <p><a href="../../../cs/module_10_ZH.html#experiment">重放三种调度顺序</a>，跟踪两个线程各自保存的读数。复习<a href="../../../cs/module_02_ZH.html">二进制表示</a>、<a href="../../../cs/module_09_ZH.html">指令</a>和<a href="../../../cs/module_10_ZH.html">进程</a>。在<a href="../../../computer-architecture/index_ZH.html">计算机体系结构</a>中跟踪一条指令的执行，在<a href="../../../operating-systems/index_ZH.html">操作系统</a>中模拟调度器，再通过<a href="../../../concurrency/index_ZH.html">并发与并行计算</a>学习如何并行筛选视频帧并保持原有顺序。</p>
+<p>如果结果正确却来得太晚，该怎么办？在<a href="../../../embedded-systems/index_ZH.html">嵌入式与实时系统</a>中，处理器九成时间都闲着，电机却比截止期限晚停了 21 毫秒。<a href="../../../embedded-systems/module_05_ZH.html#policies">跟踪三个任务的执行过程</a>，找出问题出在哪条调度规则上。</p>
 <h2 id="_6">应答丢失后怎么办？<a class="headerlink" href="#_6" title="Permanent link">&para;</a></h2>
 <p>顾客提交购票请求，屏幕显示超时。换个请求编号，重新提交相同的购票信息，安全吗？</p>
 <details class="rw-path-check">
@@ -5404,7 +5435,7 @@
 </details>
 <p>在<a href="../../../cs/module_14_ZH.html#experiment">图书目录</a>中比较重试与再次借阅。跟随一次请求复习<a href="../../../cs/module_11_ZH.html">网络</a>和<a href="../../../cs/module_12_ZH.html">数据库基础</a>。在<a href="../../../computer-networks/index_ZH.html">计算机网络</a>中还原网页加载过程，在<a href="../../../databases/index_ZH.html">数据库</a>中打断一次借出操作。最后在<a href="../../../distributed-systems/index_ZH.html">分布式系统</a>中结合两方面的知识，设计两个断网后仍能售票的站点。</p>
 <h2 id="lessons">查找课程模块<a class="headerlink" href="#lessons" title="Permanent link">&para;</a></h2>
-<p>以下 19 个条目涵盖 146 节课和 Isabelle 应用项目的三个页面。想先动手试试，可以在<a href="../../../cs/index_ZH.html#labs">计算机科学基础的实验列表</a>中选择主题，先预测结果，再改动输入并核对。</p>
+<p>以下 20 个条目涵盖 153 节课和 Isabelle 应用项目的三个页面。想先动手试试，可以在<a href="../../../cs/index_ZH.html#labs">计算机科学基础的实验列表</a>中选择主题，先预测结果，再改动输入并核对。</p>
 <!-- course links -->
 
 <details class="rw-path-check">
@@ -5613,6 +5644,18 @@
 <li><a href="../../../concurrency/module_05_ZH.html">受干扰就重试的计数器</a> · 55 分钟</li>
 <li><a href="../../../concurrency/module_06_ZH.html">多少工作可以重叠执行？</a> · 60 分钟</li>
 <li><a href="../../../concurrency/module_07_ZH.html">项目：并行压紧帧并保持次序</a> · 75 分钟</li>
+</ol>
+</details>
+<details class="rw-path-check">
+<summary>嵌入式与实时系统</summary>
+<ol>
+<li><a href="../../../embedded-systems/module_01_ZH.html">采样怎样才算迟到？</a> · 55 分钟</li>
+<li><a href="../../../embedded-systems/module_02_ZH.html">码值 1,400 说明什么？</a> · 60 分钟</li>
+<li><a href="../../../embedded-systems/module_03_ZH.html">到达一次，闭合五次</a> · 70 分钟</li>
+<li><a href="../../../embedded-systems/module_04_ZH.html">先启动写入，稍后再看</a> · 65 分钟</li>
+<li><a href="../../../embedded-systems/module_05_ZH.html">只忙一成，仍然迟到</a> · 75 分钟</li>
+<li><a href="../../../embedded-systems/module_06_ZH.html">多少条记录可以排队？</a> · 70 分钟</li>
+<li><a href="../../../embedded-systems/module_07_ZH.html">项目：重放温室里的四个夜晚</a> · 90 分钟</li>
 </ol>
 </details>
 <details class="rw-path-check">

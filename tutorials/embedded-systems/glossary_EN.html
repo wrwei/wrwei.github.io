@@ -1,0 +1,344 @@
+<!doctype html>
+  <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Glossary · Embedded and Real-Time Systems</title>
+  <meta name="description" content="Follow a reading from its release to the log. The links lead to the place where each group of words is first used.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="embedded-systems" data-lessons="7" class="reference">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index.html">Embedded and Real-Time Systems</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">Reference</button>
+  <div class="dropdown-menu"><a href="module_01_EN.html"><span class="dd-n">1</span>When is a sample late?<span class="dd-done" data-lesson="1"></span></a><a href="module_02_EN.html"><span class="dd-n">2</span>What does code 1,400 mean?<span class="dd-done" data-lesson="2"></span></a><a href="module_03_EN.html"><span class="dd-n">3</span>One arrival, five closures<span class="dd-done" data-lesson="3"></span></a><a href="module_04_EN.html"><span class="dd-n">4</span>Start the write, then look again<span class="dd-done" data-lesson="4"></span></a><a href="module_05_EN.html"><span class="dd-n">5</span>One tenth busy, and still late<span class="dd-done" data-lesson="5"></span></a><a href="module_06_EN.html"><span class="dd-n">6</span>How many records can wait?<span class="dd-done" data-lesson="6"></span></a><a href="module_07_EN.html"><span class="dd-n">7</span>Project — replay four nights in the greenhouse<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_EN.html">Timing sheet and formulas</a><a href="glossary_EN.html">Glossary</a><a href="mistakes_EN.html">Common mistakes</a></div></div><a class="lang-switch" href="glossary_ZH.html" hreflang="zh-CN">中文</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">On this page</div><nav><a href="#time"><span class="num">1</span><span class="side-t">Time</span></a><a href="#inputs"><span class="num">2</span><span class="side-t">The outside world</span></a><a href="#sharing"><span class="num">3</span><span class="side-t">Sharing the processor</span></a><a href="#evidence"><span class="num">4</span><span class="side-t">Overload and evidence</span></a></nav>
+  <div class="sidebar-label">Reference</div><div class="side-links"><a href="formulas_EN.html">Timing sheet and formulas</a><a href="glossary_EN.html">Glossary</a><a href="mistakes_EN.html">Common mistakes</a><a href="embedded-systems-code.zip">Python examples (ZIP)</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">Embedded and Real-Time Systems · Reference</div>
+  <h1 class="module-title">Glossary</h1>
+  <p class="module-lead">Follow a reading from its release to the log. The links lead to the place where each group of words is first used.</p></div>
+  <div class="content"><span class="section-anchor" id="time"></span>
+<div class="section-header"><span class="section-num">1</span><h2>Time</h2></div>
+<p>See release, start and finish on <a href="module_01_EN.html#words">one timeline</a>.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>English</th>
+<th>中文</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Embedded system</td>
+<td>嵌入式系统</td>
+<td>A computer built into something else that it measures or controls</td>
+</tr>
+<tr>
+<td>Microcontroller</td>
+<td>微控制器</td>
+<td>A complete small computer on one chip</td>
+</tr>
+<tr>
+<td>Real-time system</td>
+<td>实时系统</td>
+<td>A system in which the right answer can come too late to count</td>
+</tr>
+<tr>
+<td>Release</td>
+<td>释放</td>
+<td>The moment at which a job becomes due</td>
+</tr>
+<tr>
+<td>Sample period</td>
+<td>采样周期</td>
+<td>The planned time between two samples, 100 ms here</td>
+</tr>
+<tr>
+<td>Start delay</td>
+<td>启动延迟</td>
+<td>Start minus release</td>
+</tr>
+<tr>
+<td>Response time</td>
+<td>响应时间</td>
+<td>Finish minus release</td>
+</tr>
+<tr>
+<td>Deadline</td>
+<td>截止期限</td>
+<td>The latest allowed time for a start or finish, measured from the release</td>
+</tr>
+<tr>
+<td>Hard deadline</td>
+<td>硬截止期限</td>
+<td>A deadline whose miss counts as a failure</td>
+</tr>
+<tr>
+<td>Jitter</td>
+<td>时间抖动</td>
+<td>How much the start delay varies</td>
+</tr>
+<tr>
+<td>Drift</td>
+<td>漂移</td>
+<td>Small errors in the same direction that add up</td>
+</tr>
+<tr>
+<td>Device time</td>
+<td>设备时间</td>
+<td>How long a device such as the flash memory is busy</td>
+</tr>
+</tbody>
+</table></div>
+<span class="section-anchor" id="inputs"></span>
+<div class="section-header"><span class="section-num">2</span><h2>The outside world</h2></div>
+<p>Decode <a href="module_02_EN.html#scale">one reading</a> and count <a href="module_03_EN.html#bounce">one arrival</a>.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>English</th>
+<th>中文</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Analogue-to-digital converter (ADC)</td>
+<td>模数转换器</td>
+<td>A device that turns a voltage into a whole number</td>
+</tr>
+<tr>
+<td>Code</td>
+<td>码值</td>
+<td>The whole number a converter returns</td>
+</tr>
+<tr>
+<td>Quantisation</td>
+<td>量化</td>
+<td>Replacing a range of values by one code</td>
+</tr>
+<tr>
+<td>Resolution</td>
+<td>分辨率</td>
+<td>The size of one step of the converter</td>
+</tr>
+<tr>
+<td>Accuracy</td>
+<td>准确度</td>
+<td>How close a reading is to the true value</td>
+</tr>
+<tr>
+<td>Edge</td>
+<td>边沿</td>
+<td>A change of an input from open to closed or back</td>
+</tr>
+<tr>
+<td>Polling</td>
+<td>轮询</td>
+<td>Looking at an input again and again</td>
+</tr>
+<tr>
+<td>Alignment</td>
+<td>对齐方式</td>
+<td>How looks, releases and contact closures fall in time relative to one another</td>
+</tr>
+<tr>
+<td>Interrupt</td>
+<td>中断</td>
+<td>A signal that makes the processor leave its current work and run a handler</td>
+</tr>
+<tr>
+<td>Interrupt handler</td>
+<td>中断处理程序</td>
+<td>The short function that runs on an interrupt</td>
+</tr>
+<tr>
+<td>Flag</td>
+<td>标志</td>
+<td>A variable that says that something has happened</td>
+</tr>
+<tr>
+<td>Torn read</td>
+<td>撕裂读取</td>
+<td>Reading a value in parts while it changes, half old and half new</td>
+</tr>
+<tr>
+<td>Contact bounce</td>
+<td>触点抖动</td>
+<td>A contact opening and closing several times as it meets</td>
+</tr>
+<tr>
+<td>Debouncing</td>
+<td>消抖</td>
+<td>Turning the edges of a bouncing contact into one event</td>
+</tr>
+<tr>
+<td>Counter wrap</td>
+<td>计数器回绕</td>
+<td>A counter going back to zero after its largest value</td>
+</tr>
+</tbody>
+</table></div>
+<span class="section-anchor" id="sharing"></span>
+<div class="section-header"><span class="section-num">3</span><h2>Sharing the processor</h2></div>
+<p>Compare <a href="module_04_EN.html#blocking">one slow write</a> with <a href="module_05_EN.html#policies">five scheduling rules</a>.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>English</th>
+<th>中文</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Blocking call</td>
+<td>阻塞调用</td>
+<td>A call that returns only when the operation is complete</td>
+</tr>
+<tr>
+<td>State machine</td>
+<td>状态机</td>
+<td>States, what is looked for in each one and what happens next</td>
+</tr>
+<tr>
+<td>Step</td>
+<td>步骤</td>
+<td>One row of a state table, a short piece of work that never waits</td>
+</tr>
+<tr>
+<td>Timeout</td>
+<td>超时</td>
+<td>A limit on waiting, after which something else is done</td>
+</tr>
+<tr>
+<td>Pass</td>
+<td>一轮循环</td>
+<td>One trip round the main loop, with at most one step per job</td>
+</tr>
+<tr>
+<td>Superloop</td>
+<td>超级循环</td>
+<td>A main loop whose jobs give up the processor of their own accord</td>
+</tr>
+<tr>
+<td>Execution time</td>
+<td>执行时间</td>
+<td>Processor time a job needs, here always an upper limit</td>
+</tr>
+<tr>
+<td>Utilisation</td>
+<td>利用率</td>
+<td>The fraction of processor time that the jobs need on average</td>
+</tr>
+<tr>
+<td>Priority</td>
+<td>优先级</td>
+<td>The rank that decides which ready job runs</td>
+</tr>
+<tr>
+<td>Pre-emption</td>
+<td>抢占</td>
+<td>Taking the processor from a job before it has finished</td>
+</tr>
+<tr>
+<td>Run to completion</td>
+<td>运行到完成</td>
+<td>A rule by which a started job is never interrupted by another job</td>
+</tr>
+<tr>
+<td>Priority inversion</td>
+<td>优先级反转</td>
+<td>An urgent job waiting for a less urgent one</td>
+</tr>
+<tr>
+<td>Priority inheritance</td>
+<td>优先级继承</td>
+<td>Running the holder of a lock at the priority of the most urgent job waiting for it</td>
+</tr>
+<tr>
+<td>Response-time analysis</td>
+<td>响应时间分析</td>
+<td>Computing an upper limit on a response time by iteration</td>
+</tr>
+<tr>
+<td>Earliest deadline first</td>
+<td>最早截止期限优先</td>
+<td>A rule that always runs the job with the nearest deadline</td>
+</tr>
+</tbody>
+</table></div>
+<span class="section-anchor" id="evidence"></span>
+<div class="section-header"><span class="section-num">4</span><h2>Overload and evidence</h2></div>
+<p>Derive <a href="module_06_EN.html#size">the size of a ring</a>, then ask <a href="module_07_EN.html#limits">what a replay can show</a>.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>English</th>
+<th>中文</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Event record</td>
+<td>事件记录</td>
+<td>A record of something a contact reported, such as the vent arriving</td>
+</tr>
+<tr>
+<td>Ring buffer</td>
+<td>环形缓冲区</td>
+<td>A list of fixed size used in a circle, with one counter for each end</td>
+</tr>
+<tr>
+<td>Producer</td>
+<td>生产者</td>
+<td>The part of a program that puts records into a buffer</td>
+</tr>
+<tr>
+<td>Consumer</td>
+<td>消费者</td>
+<td>The part of a program that takes records out of a buffer</td>
+</tr>
+<tr>
+<td>Burst</td>
+<td>突发</td>
+<td>Many arrivals in a short time</td>
+</tr>
+<tr>
+<td>Busy spell</td>
+<td>忙碌期</td>
+<td>A stretch of time in which records are always waiting or being written</td>
+</tr>
+<tr>
+<td>Sequence number</td>
+<td>序号</td>
+<td>A number given to each record when it is made</td>
+</tr>
+<tr>
+<td>Timing trace</td>
+<td>时序轨迹</td>
+<td>A list of events with the time of each</td>
+</tr>
+<tr>
+<td>Test oracle</td>
+<td>测试判据</td>
+<td>The source of the expected result</td>
+</tr>
+<tr>
+<td>Mutant</td>
+<td>变异体</td>
+<td>A program with one deliberate fault, used to test the tests</td>
+</tr>
+<tr>
+<td>Hardware-in-the-loop test</td>
+<td>硬件在环测试</td>
+<td>Running the real program on the real processor against a simulated environment</td>
+</tr>
+</tbody>
+</table></div>
+</div><nav class="module-nav"><a class="mnav prev" href="index.html"><span class="mnav-label">All modules</span><span class="mnav-title">Embedded and Real-Time Systems</span></a>
+  </nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">Tutorials</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

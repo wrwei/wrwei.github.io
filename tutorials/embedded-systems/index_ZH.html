@@ -1,0 +1,30 @@
+<!doctype html>
+  <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>嵌入式与实时系统 · 嵌入式与实时系统</title>
+  <meta name="description" content="一个温室控制器每隔十分之一秒读一次温度，要在十毫秒内停下电机，还要把两者都记录下来。在模拟环境中写出它，找出它迟到的原因，再把它修好。">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="embedded-systems" data-lessons="7" class="index-page">
+  <nav class="site-nav"><a class="nav-brand" href="../../tutorials/zh/">Ran <span>Wei</span></a><span class="nav-sep">/</span><a class="nav-crumb" href="index_ZH.html">嵌入式与实时系统</a><a class="lang-switch" href="index.html" hreflang="en">English</a></nav>
+  <main><header class="index-hero"><h1>嵌入式与实时系统</h1><p class="lead">一个温室控制器每隔十分之一秒读一次温度，要在十毫秒内停下电机，还要把两者都记录下来。在模拟环境中写出它，找出它迟到的原因，再把它修好。</p>
+  <div class="index-progress" data-label="已完成 {d} / {n} 个模块"><div class="ip-bar"><span></span></div><span class="ip-text"></span><a class="ip-next" data-start="从模块 1 开始" data-resume="继续学习" href="module_01_ZH.html">从模块 1 开始 →</a></div></header>
+  <div class="index-body"><h2 id="start">这份日志可信吗？</h2>
+<p>学校温室里有个小控制器，只装了一个处理器。它读取温度传感器，在天窗开到尽头（到达限位）时停下电机，把每条记录写入闪存，再通过一条很慢的串行线路发送报告。大多数日子里，日志看上去毫无问题。有一天夜里，一次写入用了 250 毫秒。两次采样开始得晚了，电机也停得晚了，日志里却只字未提。</p>
+<p>在七个模块中，你会用 Python 跟踪这个控制器，重放那个糟糕的夜晚，再检验修复后的程序。一切都是模拟的，不需要任何硬件。脚本中的时间只是程序累加的一个数，所以在任何计算机上运行，结果都相同。最后一课会讨论这样的模拟不能说明什么。</p>
+<p>你需要会用 Python 的列表、字典和函数，可以在<a href="../cs/module_03_ZH.html">计算机科学基础模块 3</a> 中复习。模块 2、3 会用到<a href="../cs/module_02_ZH.html#s2">二进制数</a>。模块 5 以<a href="../operating-systems/module_02_ZH.html#slices">单核调度</a>为基础，模块 6 的一个脚本用到一个简短的<a href="../cs/module_06_ZH.html">类</a>。</p>
+</div><section class="index-part"><h2 class="part-h">时间与外部世界</h2><div class="index-grid"><a class="module-card" href="module_01_ZH.html" data-lesson="1"><div class="card-top"><span class="card-num">模块 1</span><span class="card-time">55 分钟</span></div><div class="card-title">采样怎样才算迟到？</div><div class="card-desc">按计划每秒采样十次，最近一秒的日志里也恰好有十个读数，其中一处间隔却长达 290 毫秒。“每秒十次”到底该怎么写才对？用写好的需求去检验这份日志。</div><div class="card-done" aria-hidden="true">✓</div></a><a class="module-card" href="module_02_ZH.html" data-lesson="2"><div class="card-top"><span class="card-num">模块 2</span><span class="card-time">60 分钟</span></div><div class="card-title">码值 1,400 说明什么？</div><div class="card-desc">转换器交给程序一个数，1,400。这是温暖的一天、松脱的导线，还是舍入误差？把原始码值换算成温度，说明它有多精细，并拒绝不可能为真的读数。</div><div class="card-done" aria-hidden="true">✓</div></a><a class="module-card" href="module_03_ZH.html" data-lesson="3"><div class="card-top"><span class="card-num">模块 3</span><span class="card-time">70 分钟</span></div><div class="card-title">到达一次，闭合五次</div><div class="card-desc">天窗只到达限位一次。程序查看触点的方式不同，数出来的闭合可能是五次、两次或一次。找到一种只计一次、又能及时停下电机的方法，再写一个在时钟归零后仍能正常工作的定时器。</div><div class="card-done" aria-hidden="true">✓</div></a></div></section><section class="index-part"><h2 class="part-h">共享一个处理器</h2><div class="index-grid"><a class="module-card" href="module_04_ZH.html" data-lesson="4"><div class="card-top"><span class="card-num">模块 4</span><span class="card-time">65 分钟</span></div><div class="card-title">先启动写入，稍后再看</div><div class="card-desc">一次闪存写入用了 250 毫秒。循环如果停下来等它写完，就有两次采样会迟到。把等待从任务中拆出来，用状态机记住每个任务停在哪里。</div><div class="card-done" aria-hidden="true">✓</div></a><a class="module-card" href="module_05_ZH.html" data-lesson="5"><div class="card-top"><span class="card-num">模块 5</span><span class="card-time">75 分钟</span></div><div class="card-title">只忙一成，仍然迟到</div><div class="card-desc">处理器九成的时间都无事可做，电机却在天窗到达限位 31 毫秒后才停下。每次只改一条调度规则，再算出对所有对齐方式都成立的上界。</div><div class="card-done" aria-hidden="true">✓</div></a></div></section><section class="index-part"><h2 class="part-h">过载与证据</h2><div class="index-grid"><a class="module-card" href="module_06_ZH.html" data-lesson="6"><div class="card-top"><span class="card-num">模块 6</span><span class="card-time">70 分钟</span></div><div class="card-title">多少条记录可以排队？</div><div class="card-desc">记录每秒到达十条，每秒最多能送走五十条。一次慢写入期间，它们得有地方排队。算出这需要多少个槽，再决定槽不够用的那一夜该怎么办。</div><div class="card-done" aria-hidden="true">✓</div></a><a class="module-card" href="module_07_ZH.html" data-lesson="7"><div class="card-top"><span class="card-num">模块 7</span><span class="card-time">90 分钟</span></div><div class="card-title">项目：重放温室里的四个夜晚</div><div class="card-desc">两个控制器在正常的夜晚都通过了全部测试。到了糟糕的夜晚，其中一个在触点闭合 136 毫秒后才让电机停下。重放四个夜晚，根据时序轨迹解释每次失败，再找出测试仍会漏掉的缺陷。</div><div class="card-done" aria-hidden="true">✓</div></a></div></section><div class="index-body">
+<h2 id="resources">运行实验</h2>
+<p>下载<a href="embedded-systems-code.zip">七份 Python 脚本</a>并解压，用 Python 3.10 或更高版本运行 <code>python module_01.py</code>。所有示例只用标准库。每次运行前先写下你的预测。如果预测不对，就在程序打印的轨迹中，找出你和程序最早不一致的那一行。</p>
+<p>学习时可以随时查阅<a href="formulas_ZH.html">时序表与公式</a>、<a href="glossary_ZH.html">术语表</a>和<a href="mistakes_ZH.html">常见错误</a>。</p>
+<h2 id="next">接下来学什么</h2>
+<ul>
+<li>通用操作系统怎样共享内存、文件和处理器时间？继续学习<a href="../operating-systems/index_ZH.html">操作系统</a>和<a href="../concurrency/index_ZH.html">并发与并行计算</a>。</li>
+<li>控制器应该隔多久查看一次被控过程？<a href="../control/module_07_ZH.html#period">控制理论模块 7</a> 讲解如何选择采样周期，以及采样要付出什么代价。</li>
+<li>时钟本身有误差时，怎样检验时限？试试<a href="../systems-integration/module_04_ZH.html#clock">那段 296 毫秒的录像</a>。</li>
+<li>什么情况可能伤到人？满足每个截止期限并不等于系统安全。可以从<a href="../system-safety/index_ZH.html">系统安全与安全保障</a>学起。</li>
+</ul>
+</div></main>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/zh/">教程</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>
