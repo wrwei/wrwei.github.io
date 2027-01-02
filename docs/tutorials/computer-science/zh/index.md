@@ -45,9 +45,9 @@ template: formal-methods-zh.html
 
 ### 软件工程
 
-**7 个模块** · [English](../../software-engineering/index.html) · [中文](../../software-engineering/index_ZH.html)
+**12 个模块** · [English](../../software-engineering/index.html) · [中文](../../software-engineering/index_ZH.html)
 
-把预约需求写成验收测试，规划数据迁移和版本发布。最后检验排练室预约服务在崩溃或应答丢失后如何处理重试。
+把预约需求写成验收测试，规划数据迁移和版本发布，再检验排练室预约服务在崩溃或应答丢失后如何处理重试。到了最后一部分，服务已经在运行，由别人来修改。[从 200 次改动中找出](../../software-engineering/module_08_ZH.html#bisect)弄坏服务的那一次，[评审同事的代码](../../software-engineering/module_10_ZH.html#read)，并为[一个糟糕的夜晚](../../software-engineering/module_12_ZH.html#friday)写出复盘，让下一次短一些。
 
 ## 算法与计算理论
 
@@ -142,3 +142,11 @@ template: formal-methods-zh.html
 **7 个模块** · [English](../../distributed-systems/index.html) · [中文](../../distributed-systems/index_ZH.html)
 
 分析应答丢失、事件顺序、副本一致性和原子提交。为两个售票点分配售票额度，使它们在断网时仍能各自售票，且总销量不会超过可售票数。
+
+## 信息安全
+
+### 网络安全防御基础
+
+**7 个模块** · [English](../../cybersecurity/index.html) · [中文](../../cybersecurity/index_ZH.html)
+
+照看一家维修咖啡馆的网站，那里有十名志愿者，时间却不多。[用五个小时](../../cybersecurity/module_01_ZH.html#measures)关上最便宜的入口，[妥善存放密码](../../cybersecurity/module_02_ZH.html#hash)，让偷走密码表的人也看不出多少东西，再看看[访客的名字怎样变成了命令](../../cybersecurity/module_04_ZH.html#quote)。在项目中，查明[倒霉的星期一发生了什么](../../cybersecurity/module_07_ZH.html#monday)，并把每种攻击变成一个测试。人物和数据都是虚构的，也没有任何脚本会连接别的机器。

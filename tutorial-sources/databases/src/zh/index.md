@@ -13,4 +13,4 @@ lead: 两名工作人员把同一台相机许给了不同的借用人。用 SQLi
 
 下载[七个实验](databases-code.zip)，使用带标准 sqlite3 模块且开启断言的 Python 3.10 或更高版本。在解压目录中运行 `python module_01.py`。表建在内存或临时文件夹中。先预测结果，包括重复项和缺失值，再改动一条假设重新实验。
 
-准备审计时可查阅[速查表](formulas_ZH.html)、[术语表](glossary_ZH.html)和[常见错误](mistakes_ZH.html)。接着学习[分布式系统](../distributed-systems/index_ZH.html)，思考响应丢失会怎样。
+准备审计时可查阅[速查表](formulas_ZH.html)、[术语表](glossary_ZH.html)和[常见错误](mistakes_ZH.html)。接着学习[分布式系统](../distributed-systems/index_ZH.html)，思考响应丢失会怎样。如果借用人姓 O’Neil，又会怎样？答案在[网络安全防御基础模块 4](../cybersecurity/module_04_ZH.html#quote)。

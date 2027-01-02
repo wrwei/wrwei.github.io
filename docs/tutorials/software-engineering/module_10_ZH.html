@@ -1,0 +1,210 @@
+<!doctype html>
+  <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>九百行，看起来不错 · 软件工程</title>
+  <meta name="description" content="一次 900 行的改动，五分钟就批准了。一次小改动却收到三个问题，答案让作者大吃一惊。学会提出这样的问题。">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"><link rel="stylesheet" href="assets/experiments.css"></head>
+  <body data-series="software-engineering" data-lessons="12" data-lesson="10">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/zh/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index_ZH.html">软件工程</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">模块 10 / 12</button>
+  <div class="dropdown-menu"><a href="module_01_ZH.html"><span class="dd-n">1</span>把需求变成验收条件<span class="dd-done" data-lesson="1"></span></a><a href="module_02_ZH.html"><span class="dd-n">2</span>由谁负责维护不变式<span class="dd-done" data-lesson="2"></span></a><a href="module_03_ZH.html"><span class="dd-n">3</span>用独立的判定依据测试<span class="dd-done" data-lesson="3"></span></a><a href="module_04_ZH.html"><span class="dd-n">4</span>旧客户端仍在运行时更改数据格式<span class="dd-done" data-lesson="4"></span></a><a href="module_05_ZH.html"><span class="dd-n">5</span>把重试纳入接口约定<span class="dd-done" data-lesson="5"></span></a><a href="module_06_ZH.html"><span class="dd-n">6</span>发布证据与可靠性预算<span class="dd-done" data-lesson="6"></span></a><a href="module_07_ZH.html"><span class="dd-n">7</span>项目：发布排练室预约服务<span class="dd-done" data-lesson="7"></span></a><a href="module_08_ZH.html"><span class="dd-n">8</span>是哪次改动弄坏的？<span class="dd-done" data-lesson="8"></span></a><a href="module_09_ZH.html"><span class="dd-n">9</span>改变写法，不改变答案<span class="dd-done" data-lesson="9"></span></a><a href="module_10_ZH.html" class="active"><span class="dd-n">10</span>九百行，看起来不错<span class="dd-done" data-lesson="10"></span></a><a href="module_11_ZH.html"><span class="dd-n">11</span>四十个不是你写的软件包<span class="dd-done" data-lesson="11"></span></a><a href="module_12_ZH.html"><span class="dd-n">12</span>糟糕的夜晚过后<span class="dd-done" data-lesson="12"></span></a><div class="dd-sep"></div><a href="formulas_ZH.html">决策规则与发布指标</a><a href="glossary_ZH.html">术语表</a><a href="mistakes_ZH.html">常见错误</a></div></div><a class="lang-switch" href="module_10_EN.html" hreflang="en">English</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">本页内容</div><nav><a href="#purpose"><span class="num">1</span><span class="side-t">第二个人有什么用</span></a><a href="#read"><span class="num">2</span><span class="side-t">读一次小改动</span></a><a href="#words"><span class="num">3</span><span class="side-t">写出有帮助的意见</span></a><a href="#estimate"><span class="num">4</span><span class="side-t">两个人漏掉了多少？</span></a><a href="#exercises"><span class="num">5</span><span class="side-t">练习</span></a><a href="#quiz"><span class="num">6</span><span class="side-t">自测</span></a></nav>
+  <div class="sidebar-label">参考</div><div class="side-links"><a href="formulas_ZH.html">决策规则与发布指标</a><a href="glossary_ZH.html">术语表</a><a href="mistakes_ZH.html">常见错误</a><a href="software-engineering-code.zip">全部 Python 代码（ZIP）</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">软件工程 · 长期维护</div>
+  <h1 class="module-title"><span class="title-n">模块 10</span>九百行，看起来不错</h1>
+  <p class="module-lead">一次 900 行的改动，五分钟就批准了。一次小改动却收到三个问题，答案让作者大吃一惊。学会提出这样的问题。</p><div class="hero-chips"><span class="chip chip-time">75 分钟</span><span class="chip chip-needs">开始之前 模块 3 和模块 9、<a href="../git/lesson_10_ZH.html#what">拉取请求</a></span></div></div><section class="goals"><h2 class="goals-h">在本模块中，你将</h2><ul><li>把一次改动拆开，让别人真的能读懂</li><li>发现改动里缺了什么，并用有帮助的方式说出来</li><li>估计两位评审者漏掉了多少，并说明这种估计什么时候会失灵</li></ul></section>
+  <div class="content"><span class="section-anchor" id="purpose"></span>
+<div class="section-header"><span class="section-num">1</span><h2>第二个人有什么用</h2></div>
+<p>一次改动进入预约服务之前，会由另一个人读一遍。这叫做<strong>代码评审</strong>。它能发现错误，还能做到测试做不到的事：它会问，这次改动是不是个好主意，后来的人能不能看懂，以及作者忘了什么。评审之后，就有两个人知道这部分是怎样工作的。</p>
+<p>如果改动太大，这些就都不会发生。有人一口气给 40 个函数改了名，移动了三个文件，修好了一个故障，又加上了取消功能。没有人能把这些全记在脑子里，所以回答就是“看起来不错”。把它拆开。先改名，这不改变任何答案，可以由机器来核对。然后是修复，连同它的测试。最后是取消功能。这样，评审每一部分时都只需回答一个问题，而且答得出来。<a href="https://doi.org/10.1145/3183519.3183525" target="_blank" rel="noopener">一项关于 Google 代码评审的研究</a>也发现，那里的大多数改动都很小。</p>
+<span class="section-anchor" id="read"></span>
+<div class="section-header"><span class="section-num">2</span><h2>读一次小改动</h2></div>
+<p>下面是第三部分。作者写道：“社团现在可以取消预约了。测试通过。”以评审者的身份读一读。先花三分钟写下你的问题，再往下看。</p>
+<div class="box box-compute"><div class="box-label">动手计算<span class="box-title">改动和它的测试</span></div>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="def cancel(bookings, number, club):
+    for booking in bookings:
+        if booking[&quot;number&quot;] == number:
+            bookings.remove(booking)
+            return &quot;cancelled&quot;
+    return &quot;cancelled&quot;
+
+def test_cancel():
+    bookings = [{&quot;number&quot;: 7, &quot;club&quot;: &quot;choir&quot;}, {&quot;number&quot;: 8, &quot;club&quot;: &quot;jazz&quot;}]
+    assert cancel(bookings, 7, &quot;choir&quot;) == &quot;cancelled&quot;
+    assert bookings == [{&quot;number&quot;: 8, &quot;club&quot;: &quot;jazz&quot;}]
+    return &quot;passes&quot;
+
+print(&quot;the author's test:&quot;, test_cancel())">复制</button></div><pre class="pycode-body"><code><span class="py-kw">def</span> <span class="py-def">cancel</span>(bookings, number, club):
+    <span class="py-kw">for</span> booking <span class="py-kw">in</span> bookings:
+        <span class="py-kw">if</span> booking[<span class="py-str">&quot;number&quot;</span>] == number:
+            bookings.<span class="py-fn">remove</span>(booking)
+            <span class="py-kw">return</span> <span class="py-str">&quot;cancelled&quot;</span>
+    <span class="py-kw">return</span> <span class="py-str">&quot;cancelled&quot;</span>
+
+<span class="py-kw">def</span> <span class="py-def">test_cancel</span>():
+    bookings = [{<span class="py-str">&quot;number&quot;</span>: <span class="py-num">7</span>, <span class="py-str">&quot;club&quot;</span>: <span class="py-str">&quot;choir&quot;</span>}, {<span class="py-str">&quot;number&quot;</span>: <span class="py-num">8</span>, <span class="py-str">&quot;club&quot;</span>: <span class="py-str">&quot;jazz&quot;</span>}]
+    <span class="py-kw">assert</span> <span class="py-fn">cancel</span>(bookings, <span class="py-num">7</span>, <span class="py-str">&quot;choir&quot;</span>) == <span class="py-str">&quot;cancelled&quot;</span>
+    <span class="py-kw">assert</span> bookings == [{<span class="py-str">&quot;number&quot;</span>: <span class="py-num">8</span>, <span class="py-str">&quot;club&quot;</span>: <span class="py-str">&quot;jazz&quot;</span>}]
+    <span class="py-kw">return</span> <span class="py-str">&quot;passes&quot;</span>
+
+<span class="py-bi">print</span>(<span class="py-str">&quot;the author's test:&quot;</span>, <span class="py-fn">test_cancel</span>())</code></pre></div>
+<div class="pyout"><div class="pyout-bar">输出</div><pre class="pyout-body"><code>the author's test: passes</code></pre></div>
+<p>代码很整洁，测试也通过了。现在把你的问题变成调用。</p>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="def fresh():
+    return [{&quot;number&quot;: 7, &quot;club&quot;: &quot;choir&quot;}, {&quot;number&quot;: 8, &quot;club&quot;: &quot;jazz&quot;}]
+
+bookings = fresh()
+print(&quot;the choir cancels the booking of the jazz club:&quot;, cancel(bookings, 8, &quot;choir&quot;), bookings)
+bookings = fresh()
+print(&quot;nobody has number 9:&quot;, cancel(bookings, 9, &quot;choir&quot;), bookings)
+bookings = fresh()
+cancel(bookings, 7, &quot;choir&quot;)
+print(&quot;what is left of booking 7:&quot;, [booking for booking in bookings if booking[&quot;number&quot;] == 7])">复制</button></div><pre class="pycode-body"><code><span class="py-kw">def</span> <span class="py-def">fresh</span>():
+    <span class="py-kw">return</span> [{<span class="py-str">&quot;number&quot;</span>: <span class="py-num">7</span>, <span class="py-str">&quot;club&quot;</span>: <span class="py-str">&quot;choir&quot;</span>}, {<span class="py-str">&quot;number&quot;</span>: <span class="py-num">8</span>, <span class="py-str">&quot;club&quot;</span>: <span class="py-str">&quot;jazz&quot;</span>}]
+
+bookings = <span class="py-fn">fresh</span>()
+<span class="py-bi">print</span>(<span class="py-str">&quot;the choir cancels the booking of the jazz club:&quot;</span>, <span class="py-fn">cancel</span>(bookings, <span class="py-num">8</span>, <span class="py-str">&quot;choir&quot;</span>), bookings)
+bookings = <span class="py-fn">fresh</span>()
+<span class="py-bi">print</span>(<span class="py-str">&quot;nobody has number 9:&quot;</span>, <span class="py-fn">cancel</span>(bookings, <span class="py-num">9</span>, <span class="py-str">&quot;choir&quot;</span>), bookings)
+bookings = <span class="py-fn">fresh</span>()
+<span class="py-fn">cancel</span>(bookings, <span class="py-num">7</span>, <span class="py-str">&quot;choir&quot;</span>)
+<span class="py-bi">print</span>(<span class="py-str">&quot;what is left of booking 7:&quot;</span>, [booking <span class="py-kw">for</span> booking <span class="py-kw">in</span> bookings <span class="py-kw">if</span> booking[<span class="py-str">&quot;number&quot;</span>] == <span class="py-num">7</span>])</code></pre></div>
+<div class="pyout"><div class="pyout-bar">输出</div><pre class="pyout-body"><code>the choir cancels the booking of the jazz club: cancelled [{'number': 7, 'club': 'choir'}]
+nobody has number 9: cancelled [{'number': 7, 'club': 'choir'}, {'number': 8, 'club': 'jazz'}]
+what is left of booking 7: []</code></pre></div>
+</div>
+<p>三个问题，三个意外。</p>
+<ul>
+<li><strong>谁可以取消？</strong> 函数接收了社团的名称，却从来没有用到它。所以任何社团都能取消任何预约。<a href="../cybersecurity/module_05_ZH.html#number">网络安全防御基础模块 5</a> 讲的就是这个漏洞。</li>
+<li><strong>如果没有这条预约呢？</strong> 回答是“cancelled”，其实什么也没有取消。输错编号的社团不会来排练，却还要付房费。</li>
+<li><strong>事后我们还知道什么？</strong> 预约消失得无影无踪。如果社团明天来问，没有人说得出是谁取消的。而且，一旦对错误的编号改为回答“unknown”，在响应丢失后<a href="module_05_ZH.html#receipt">重发请求</a>的社团得到的也会是“unknown”，因为什么都没有留下。</li>
+</ul>
+<p>看看这些错误在哪里。第一个是缺了一行。另外两个就在现有的行里，看上去却毫无问题：一个是第二个 <code>return &quot;cancelled&quot;</code>，一个是 <code>remove</code>。作者的测试能通过，是因为它根本没有问到这些。所以，不要只问每一行对不对，还要问：当某样东西缺失、有误、重复或不被允许时，这次改动应该怎么做。</p>
+<span class="section-anchor" id="words"></span>
+<div class="section-header"><span class="section-num">3</span><h2>写出有帮助的意见</h2></div>
+<p>读到评审意见的，是刚刚完成一项工作的人。这个人接下来该做什么？意见里如果没有说，就没有帮助。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>不要写</th>
+<th>应该写</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>“这不对。”</td>
+<td>“编号为 9 时，它回答‘cancelled’。是不是应该回答‘unknown’？”</td>
+</tr>
+<tr>
+<td>“你怎么没想到权限？”</td>
+<td>“合唱团能取消爵士社的 8 号预约。我觉得这里需要核对是不是同一个社团。”</td>
+</tr>
+<tr>
+<td>“换我就不这么写。”</td>
+<td>“这个循环可以改成字典吗？你愿意就改，现在这样也能用。”</td>
+</tr>
+</tbody>
+</table></div>
+<p>好的意见会举出一个具体情形，并说明是必须修改，还是只是一个想法。它们谈的是代码，从不谈人。如果一切都好，就说说你检查了什么。“我试过错误的编号，也试过别的社团”，比“看起来不错”更有价值。</p>
+<p>空格、命名风格和格式，交给程序去管。每提一次空格，都会分走注意力，而这份注意力本该用来发现缺失的那一行。</p>
+<span class="section-anchor" id="estimate"></span>
+<div class="section-header"><span class="section-num">4</span><h2>两个人漏掉了多少？</h2></div>
+<p>两个人评审同一次大改动，彼此不交谈。Ana 找到 12 个故障，Ben 找到 10 个，其中 8 个是相同的。两人一共找到 14 个。这就是全部了吗？</p>
+<p>生物学里有个老办法。捕一些鱼，做上标记，再放回去。下一次捕捞时，带标记的鱼所占的比例，就能说明湖里有多少鱼。这里，Ana“标记”了 12 个故障。Ben 找到 10 个，其中 8 个带着标记。所以看来 Ana 能找到全部故障的十分之八。如果 12 个是十分之八，那么总共有 15 个，还有一个藏着。</p>
+<div class="math-display"><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mfrac><mrow><mn>12</mn><mo>⋅</mo><mn>10</mn></mrow><mn>8</mn></mfrac><mo>=</mo><mn>15.</mn></mrow><annotation encoding="application/x-tex">\frac{12\cdot10}{8}=15 .
+</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:2.0074em;vertical-align:-0.686em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.3214em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">8</span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">12</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">⋅</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord">10</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.686em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">15.</span></span></span></span></span></div>
+<p>这叫做<strong>捕获再捕获法</strong>，<a href="https://doi.org/10.1016/S0164-1212(03)00090-6" target="_blank" rel="noopener">从 1992 年起就有人研究它在软件上的应用</a>。它假定两个人各自独立工作，而且所有故障都一样容易找到。是这样吗？</p>
+<div class="box box-compute"><div class="box-label">动手计算<span class="box-title">二十个故障，两位互不交谈的评审者</span></div>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="import random
+
+random.seed(1)
+
+def one_review(chances):
+    &quot;&quot;&quot;The numbers of the faults that one person finds. Fault i is found with chances[i].&quot;&quot;&quot;
+    return {i for i in range(len(chances)) if random.random() &lt; chances[i]}
+
+kinds = {&quot;all equally hard&quot;: [0.55]*20, &quot;ten easy, ten hard&quot;: [0.9]*10 + [0.2]*10}
+print(&quot;20 faults              found   estimate&quot;)
+for name, chances in kinds.items():
+    found, estimates = [], []
+    for _ in range(10_000):
+        first, second = one_review(chances), one_review(chances)
+        both = len(first &amp; second)
+        if both &gt; 0:                            # without a common fault there is no estimate
+            found.append(len(first | second))
+            estimates.append(len(first)*len(second)/both)
+    # 6.1f prints a number six characters wide with one decimal.
+    print(f&quot;{name:22}{sum(found)/len(found):6.1f}{sum(estimates)/len(estimates):11.1f}&quot;)">复制</button></div><pre class="pycode-body"><code><span class="py-kw">import</span> random
+
+random.<span class="py-fn">seed</span>(<span class="py-num">1</span>)
+
+<span class="py-kw">def</span> <span class="py-def">one_review</span>(chances):
+    <span class="py-str">&quot;&quot;&quot;The numbers of the faults that one person finds. Fault i is found with chances[i].&quot;&quot;&quot;</span>
+    <span class="py-kw">return</span> {i <span class="py-kw">for</span> i <span class="py-kw">in</span> <span class="py-bi">range</span>(<span class="py-bi">len</span>(chances)) <span class="py-kw">if</span> random.<span class="py-fn">random</span>() &lt; chances[i]}
+
+kinds = {<span class="py-str">&quot;all equally hard&quot;</span>: [<span class="py-num">0.55</span>]*<span class="py-num">20</span>, <span class="py-str">&quot;ten easy, ten hard&quot;</span>: [<span class="py-num">0.9</span>]*<span class="py-num">10</span> + [<span class="py-num">0.2</span>]*<span class="py-num">10</span>}
+<span class="py-bi">print</span>(<span class="py-str">&quot;20 faults              found   estimate&quot;</span>)
+<span class="py-kw">for</span> name, chances <span class="py-kw">in</span> kinds.<span class="py-fn">items</span>():
+    found, estimates = [], []
+    <span class="py-kw">for</span> _ <span class="py-kw">in</span> <span class="py-bi">range</span>(<span class="py-num">10_000</span>):
+        first, second = <span class="py-fn">one_review</span>(chances), <span class="py-fn">one_review</span>(chances)
+        both = <span class="py-bi">len</span>(first &amp; second)
+        <span class="py-kw">if</span> both &gt; <span class="py-num">0</span>:                            <span class="py-com"># without a common fault there is no estimate</span>
+            found.<span class="py-fn">append</span>(<span class="py-bi">len</span>(first | second))
+            estimates.<span class="py-fn">append</span>(<span class="py-bi">len</span>(first)*<span class="py-bi">len</span>(second)/both)
+    <span class="py-com"># 6.1f prints a number six characters wide with one decimal.</span>
+    <span class="py-bi">print</span>(<span class="py-str">f&quot;{name:22}{sum(found)/len(found):6.1f}{sum(estimates)/len(estimates):11.1f}&quot;</span>)</code></pre></div>
+<div class="pyout"><div class="pyout-bar">输出</div><pre class="pyout-body"><code>20 faults              found   estimate
+all equally hard        15.9       21.0
+ten easy, ten hard      13.5       14.3</code></pre></div>
+</div>
+<p>两种情况下，每位评审者平均都找到 11 个故障。如果所有故障一样难找，估计值大致正确。如果有的容易、有的难，估计值是 14，而实际上有 20 个。两位评审者找到的是同样那些容易的故障，所以两份清单十分吻合，而这种吻合看上去就像已经找全了。还有六七个故障藏着，几乎全是难找的。</p>
+<p>如果对两个人来说难找的是同样那些故障，估计值通常偏低。所以，一个很小的数什么也证明不了，只说明容易的故障已经没有了。单独一次估计还要看运气。即使所有故障一样难找，也有大约一半的估计值超过 20。</p>
+<div class="widget-wrap"><div class="widget-label">动手试试</div><div class="widget" data-widget="two-reviewers"></div><div class="widget-caption">
+<p>把难找的故障变得更难找，观察估计值。什么时候它会说故障几乎都找到了，而实际上还剩许多？如果两位评审者都更善于发现难找的故障，会怎样？</p>
+</div></div>
+<p>两个人找不同的东西，比两个人找同样的东西发现得更多。请一个人专看权限，另一个人专看重复的和缺失的输入。但这时就不要用那个公式了。这样分工，就是要让两份清单很少重叠，估计值会因此高得离谱。</p>
+<span class="section-anchor" id="exercises"></span>
+<div class="section-header"><span class="section-num">5</span><h2>练习</h2></div>
+<div class="exercise" id="ex-10-1"><div class="ex-label"><span class="ex-num">练习 10.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">换个说法</span></div>
+<p>改写下面的意见。(a)“你到底测试过没有？”(b)“太复杂了。”(c)“请把名字改好。”</p>
+<details class="solution"><summary>查看解答</summary><div class="details-body">
+<p>(a)“对一条在 48 结束的预约，我得到的是‘invalid’。能把这个情形加进测试吗？”(b)“我读了三遍才看懂那个按天循环的部分。写一个叫 <code>first_free_slot</code> 的函数会不会有帮助？”(c)“我把 <code>n</code> 理解成了社团的数目，其实它是预约编号。叫 <code>number</code> 怎么样？”每个新说法都指明了位置，说出了读者遇到的情况，并给作者留下可以做的事。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-10-2"><div class="ex-label"><span class="ex-num">练习 10.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">六个和九个</span></div>
+<p>一位评审者找到 6 个故障，另一位找到 9 个，其中 3 个相同。估计总数，以及还藏着多少个。如果两人没有共同的故障，公式会给出什么，你又从中得出什么结论？</p>
+<details class="solution"><summary>查看解答<span class="chk" title="课程测试脚本已验证本框中的一项计算">&#10003; 已检验</span></summary><div class="details-body">
+<p>估计值是 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>6</mn><mo>⋅</mo><mn>9</mn><mi mathvariant="normal">/</mi><mn>3</mn><mo>=</mo><mn>18</mn><mo lspace="0em" rspace="0em"><mtext>。</mtext></mo></mrow><annotation encoding="application/x-tex">6\cdot9/3=18\mathclose{\text{。}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">6</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">⋅</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">9/3</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord">18</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">。</span></span></span></span></span></span>两人一共找到 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>6</mn><mo>+</mo><mn>9</mn><mo>−</mo><mn>3</mn><mo>=</mo><mn>12</mn></mrow><annotation encoding="application/x-tex">6+9-3=12</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">6</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">9</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">3</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">12</span></span></span></span> 个，所以大约还有 6 个藏着。如果没有共同的故障，公式要除以零，给不出任何数。也许故障很多，每个人只找到一小部分。也许两个人找的是不同的东西。无论哪种情况，都不能说故障已经找全了。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-10-3"><div class="ex-label"><span class="ex-num">练习 10.3</span><span class="ex-stars" title="2">★★</span><span class="ex-title">两人一起吃了午饭</span></div>
+<p>Ana 和 Ben 在写清单之前谈起了这次改动。Ana 提到两个 Ben 没有看到的故障，Ben 就把它们加了进去。课文中的估计值会怎样变化？软件里的故障变少了吗？</p>
+<details class="solution"><summary>查看解答<span class="chk" title="课程测试脚本已验证本框中的一项计算">&#10003; 已检验</span></summary><div class="details-body">
+<p>Ben 的清单增加到 12 个，共同的部分增加到 10 个。估计值从 15 降到 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>12</mn><mo>⋅</mo><mn>12</mn><mi mathvariant="normal">/</mi><mn>10</mn><mo>=</mo><mn>14.4</mn><mo lspace="0em" rspace="0em"><mtext>，</mtext></mo></mrow><annotation encoding="application/x-tex">12\cdot12/10=14.4\mathclose{\text{，}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">12</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">⋅</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">12/10</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord">14.4</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">，</span></span></span></span></span></span>尽管并没有发现任何新的东西。两人一共仍然找到 14 个故障。软件没有变。估计值靠的是独立性，所以在任何人开口之前，清单就应该定稿。之后再交谈，则是个好主意。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-10-4"><div class="ex-label"><span class="ex-num">练习 10.4</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">评审这段代码</span></div>
+<p>一次改动增加了上限：每个社团最多持有三条预约。写下你会问的问题。</p>
+<pre class="code"><code class="language-text">def may_book(bookings, club):
+    return len([b for b in bookings if b[&quot;club&quot;] == club]) &lt;= 3
+</code></pre>
+<details class="solution"><summary>查看解答<span class="chk" title="课程测试脚本已验证本框中的一项计算">&#10003; 已检验</span></summary><div class="details-body">
+<p>已有三条预约时，函数回答“可以”，于是就有了四条。应该是 <code>&lt; 3</code>。这是现有的行里的错误。再看缺了什么。过去的预约算不算？一年之后，哪个社团都没法再预约了。<code>&quot;Choir&quot;</code> 和 <code>&quot;choir&quot;</code> 是同一个社团吗？而且，同时到达的两个请求都会看到两条预约，所以检查必须<a href="module_02_ZH.html#race">与插入一起进行</a>。测试应该包含两条、三条和四条预约的情形。</p>
+</div></details>
+</div>
+<span class="section-anchor" id="quiz"></span>
+<div class="section-header"><span class="section-num">6</span><h2>自测</h2></div>
+<div class="quiz" data-n="3">
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">1</span><div>一次改动有 900 行，包括改名、一处修复和一项新功能。最有帮助的是什么？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">找一位时间更多的评审者</button></li><li><button type="button" class="quiz-opt" data-i="1">拆成三次单独的改动</button></li><li><button type="button" class="quiz-opt" data-i="2">写一份更长的说明</button></li></ol><div class="quiz-expl" hidden>这样，评审每一部分时都只需回答一个问题，而且答得出来。</div></div>
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">2</span><div>作者的测试通过了。评审者应该先看什么？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">空格和命名</button></li><li><button type="button" class="quiz-opt" data-i="1">看上去不寻常的行</button></li><li><button type="button" class="quiz-opt" data-i="2">缺少的情形，例如错误的、重复的或不被允许的输入</button></li></ol><div class="quiz-expl" hidden><code>cancel</code> 的测试从来没有问过错误的编号、别的社团或重复的请求。</div></div>
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">3</span><div>两位评审者找到的故障几乎相同。你能得出什么结论？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">几乎没有剩下的故障了。</button></li><li><button type="button" class="quiz-opt" data-i="1">对两人来说都容易的故障已经找到了，难的可能还在。</button></li><li><button type="button" class="quiz-opt" data-i="2">其中一人抄了另一人的。</button></li></ol><div class="quiz-expl" hidden>同样的故障可能对两个人都容易，而两个人也可能有同样的盲点。</div></div>
+<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">重新作答</button></div></div>
+</div><section class="done-box" data-lesson="10"><div class="done-q">学完这个模块了吗？</div><button type="button" class="done-btn" data-yes="已完成" data-no="标记为已完成" data-undo="标记为未完成">标记为已完成</button><div class="done-progress" data-label="已完成 {d} / {n} 个模块"></div></section><nav class="module-nav"><a class="mnav prev" href="module_09_ZH.html"><span class="mnav-label">上一模块</span><span class="mnav-title">改变写法，不改变答案</span></a>
+  <a class="mnav next" href="module_11_ZH.html"><span class="mnav-label">下一模块</span><span class="mnav-title">四十个不是你写的软件包</span></a></nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/zh/">教程</a></p></footer>
+  <script src="assets/widgets.js" defer></script><script src="assets/tutorial.js" defer></script>
+  </body></html>

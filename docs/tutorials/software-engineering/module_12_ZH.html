@@ -1,0 +1,223 @@
+<!doctype html>
+  <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>糟糕的夜晚过后 · 软件工程</title>
+  <meta name="description" content="有两个多小时，大多数社团都没法预约。第二天有人问，是谁干的。如果从这个问题开始，人们就不再告诉你发生了什么。">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"><link rel="stylesheet" href="assets/experiments.css"></head>
+  <body data-series="software-engineering" data-lessons="12" data-lesson="12">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/zh/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index_ZH.html">软件工程</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">模块 12 / 12</button>
+  <div class="dropdown-menu"><a href="module_01_ZH.html"><span class="dd-n">1</span>把需求变成验收条件<span class="dd-done" data-lesson="1"></span></a><a href="module_02_ZH.html"><span class="dd-n">2</span>由谁负责维护不变式<span class="dd-done" data-lesson="2"></span></a><a href="module_03_ZH.html"><span class="dd-n">3</span>用独立的判定依据测试<span class="dd-done" data-lesson="3"></span></a><a href="module_04_ZH.html"><span class="dd-n">4</span>旧客户端仍在运行时更改数据格式<span class="dd-done" data-lesson="4"></span></a><a href="module_05_ZH.html"><span class="dd-n">5</span>把重试纳入接口约定<span class="dd-done" data-lesson="5"></span></a><a href="module_06_ZH.html"><span class="dd-n">6</span>发布证据与可靠性预算<span class="dd-done" data-lesson="6"></span></a><a href="module_07_ZH.html"><span class="dd-n">7</span>项目：发布排练室预约服务<span class="dd-done" data-lesson="7"></span></a><a href="module_08_ZH.html"><span class="dd-n">8</span>是哪次改动弄坏的？<span class="dd-done" data-lesson="8"></span></a><a href="module_09_ZH.html"><span class="dd-n">9</span>改变写法，不改变答案<span class="dd-done" data-lesson="9"></span></a><a href="module_10_ZH.html"><span class="dd-n">10</span>九百行，看起来不错<span class="dd-done" data-lesson="10"></span></a><a href="module_11_ZH.html"><span class="dd-n">11</span>四十个不是你写的软件包<span class="dd-done" data-lesson="11"></span></a><a href="module_12_ZH.html" class="active"><span class="dd-n">12</span>糟糕的夜晚过后<span class="dd-done" data-lesson="12"></span></a><div class="dd-sep"></div><a href="formulas_ZH.html">决策规则与发布指标</a><a href="glossary_ZH.html">术语表</a><a href="mistakes_ZH.html">常见错误</a></div></div><a class="lang-switch" href="module_12_EN.html" hreflang="en">English</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">本页内容</div><nav><a href="#friday"><span class="num">1</span><span class="side-t">星期五，晚上六点</span></a><a href="#minutes"><span class="num">2</span><span class="side-t">时间都花在哪里？</span></a><a href="#why"><span class="num">3</span><span class="side-t">当时为什么看上去没问题？</span></a><a href="#actions"><span class="num">4</span><span class="side-t">从愿望清单到改变</span></a><a href="#deliver"><span class="num">5</span><span class="side-t">提交你的复盘</span></a><a href="#exercises"><span class="num">6</span><span class="side-t">练习</span></a><a href="#quiz"><span class="num">7</span><span class="side-t">自测</span></a></nav>
+  <div class="sidebar-label">参考</div><div class="side-links"><a href="formulas_ZH.html">决策规则与发布指标</a><a href="glossary_ZH.html">术语表</a><a href="mistakes_ZH.html">常见错误</a><a href="software-engineering-code.zip">全部 Python 代码（ZIP）</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">软件工程 · 长期维护</div>
+  <h1 class="module-title"><span class="title-n">模块 12</span>糟糕的夜晚过后</h1>
+  <p class="module-lead">有两个多小时，大多数社团都没法预约。第二天有人问，是谁干的。如果从这个问题开始，人们就不再告诉你发生了什么。</p><div class="hero-chips"><span class="chip chip-time">100 分钟</span><span class="chip chip-needs">开始之前 <a href="module_06_ZH.html#indicator">错误预算与分阶段发布</a>、模块 8 和模块 10</span></div></div><section class="goals"><h2 class="goals-h">在本模块中，你将</h2><ul><li>整理出时间线，查明时间都花在哪里</li><li>按照本来能省下多少，比较各种改进</li><li>写一份带来改变而不是追究责任的复盘</li></ul></section>
+  <div class="content"><span class="section-anchor" id="friday"></span>
+<div class="section-header"><span class="section-num">1</span><h2>星期五，晚上六点</h2></div>
+<p>如今，这项服务管理着许多房间。星期五 18:00，新版本对所有人上线，里面有一份新的空闲房间列表。用很少的测试数据时，它很快。用真实数据时，它要花好几秒，于是十个请求中有六个以超时告终。下面是事后从日志和聊天记录中看到的情况。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>时间</th>
+<th>发生了什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>18:00</td>
+<td>新版本对所有社团上线</td>
+</tr>
+<tr>
+<td>18:20</td>
+<td>晚高峰开始，请求开始失败</td>
+</tr>
+<tr>
+<td>19:05</td>
+<td>一个社团发来一条气愤的消息</td>
+</tr>
+<tr>
+<td>19:20</td>
+<td>Mina 读到消息，打开笔记本电脑</td>
+</tr>
+<tr>
+<td>19:50</td>
+<td>Mina 怀疑是数据库的问题，重启了它，没有好转</td>
+</tr>
+<tr>
+<td>20:30</td>
+<td>Mina 比较了开始失败的时间与发布的时间</td>
+</tr>
+<tr>
+<td>20:40</td>
+<td>旧版本恢复运行，一切正常</td>
+</tr>
+</tbody>
+</table></div>
+<p>先写出这样的<strong>时间线</strong>，而且只根据资料来写。聊天记录和日志上有时间。人们记得的事情往往没有时间，还掺进了后来才知道的东西。写下人们当时能看到什么，而不是你今天知道什么。Mina 关于数据库的猜测是错的，但在 19:50 是合理的。</p>
+<span class="section-anchor" id="minutes"></span>
+<div class="section-header"><span class="section-num">2</span><h2>时间都花在哪里？</h2></div>
+<p><strong>服务中断</strong>从 18:20 持续到 20:40，共 140 分钟。把它切成四段。</p>
+<div class="box box-example"><div class="box-label">例 12.1<span class="box-title">140 分钟的四段</span><span class="chk" title="课程测试脚本已验证本框中的一项计算">&#10003; 已检验</span></div>
+<p>45 分钟没有人<strong>注意到</strong>，直到 19:05。又过了 15 分钟才有人<strong>响应</strong>。<strong>查找</strong>用了 70 分钟，直到 20:30，<strong>修复</strong>用了 10 分钟。晚间每分钟有 12 个请求，其中 60% 失败，共有 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>140</mn><mo>⋅</mo><mn>12</mn><mo>⋅</mo><mn>0.6</mn><mo>=</mo><mn>1,008</mn></mrow><annotation encoding="application/x-tex">140\cdot12\cdot0.6=1{,}008</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">140</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">⋅</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">12</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">⋅</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0.6</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.8389em;vertical-align:-0.1944em;"></span><span class="mord">1</span><span class="mord"><span class="mpunct">,</span></span><span class="mord">008</span></span></span></span> 个失败的请求。<a href="module_06_ZH.html#indicator">模块 6</a> 的目标是，每 200 个请求中最多允许一个不合格。一个月有 40,000 个请求，预算就是 200。一个晚上就用掉了预算的五倍。</p>
+</div>
+<p>修复花的时间远比其他几段少。所以，社团最需要的并不是更快的修复。有四个主意可供选择。</p>
+<ul>
+<li><strong>警报</strong>：失败的请求超过 5% 就响。当晚要是有它，5 分钟后就会响，而不必等 45 分钟。</li>
+<li><strong>值班</strong>：星期五晚上有人值班，5 分钟内就有人响应，而不是 15 分钟。</li>
+<li><strong>先回退</strong>：规则是先回退，再查找。如果发布还不到一天，而且旧版本<a href="module_06_ZH.html#ex-6-3">仍能读取数据</a>，就立刻换回去。查找时间因此缩短为 5 分钟。</li>
+<li><strong>分阶段发布</strong>：第一个晚上，只让十分之一的社团使用新版本。</li>
+</ul>
+<p>如果时间只够做一项，你会选哪一项？够做两项呢？</p>
+<div class="box box-compute"><div class="box-label">动手计算<span class="box-title">用别的规则重放那个夜晚</span></div>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="from itertools import combinations
+
+EVENING = {&quot;notice&quot;: 45, &quot;answer&quot;: 15, &quot;search&quot;: 70, &quot;repair&quot;: 10, &quot;share&quot;: 1.0}
+IDEAS = {&quot;alarm&quot;: {&quot;notice&quot;: 5}, &quot;on duty&quot;: {&quot;answer&quot;: 5},
+         &quot;go back first&quot;: {&quot;search&quot;: 5}, &quot;staged release&quot;: {&quot;share&quot;: 0.1}}
+
+def bad_requests(chosen):
+    &quot;&quot;&quot;12 requests a minute, 60% of them fail on the new version.&quot;&quot;&quot;
+    evening = dict(EVENING)
+    for name in chosen:
+        evening.update(IDEAS[name])
+    minutes = sum(evening[part] for part in (&quot;notice&quot;, &quot;answer&quot;, &quot;search&quot;, &quot;repair&quot;))
+    return round(minutes*12*0.6*evening[&quot;share&quot;])
+
+print(f&quot;{'as it was':32}{bad_requests([]):6}&quot;)
+for name in IDEAS:
+    print(f&quot;{name:32}{bad_requests([name]):6}&quot;)
+for pair in combinations(IDEAS, 2):
+    print(f&quot;{' + '.join(pair):32}{bad_requests(pair):6}&quot;)
+print(f&quot;{'all four':32}{bad_requests(IDEAS):6}&quot;)">复制</button></div><pre class="pycode-body"><code><span class="py-kw">from</span> itertools <span class="py-kw">import</span> combinations
+
+EVENING = {<span class="py-str">&quot;notice&quot;</span>: <span class="py-num">45</span>, <span class="py-str">&quot;answer&quot;</span>: <span class="py-num">15</span>, <span class="py-str">&quot;search&quot;</span>: <span class="py-num">70</span>, <span class="py-str">&quot;repair&quot;</span>: <span class="py-num">10</span>, <span class="py-str">&quot;share&quot;</span>: <span class="py-num">1.0</span>}
+IDEAS = {<span class="py-str">&quot;alarm&quot;</span>: {<span class="py-str">&quot;notice&quot;</span>: <span class="py-num">5</span>}, <span class="py-str">&quot;on duty&quot;</span>: {<span class="py-str">&quot;answer&quot;</span>: <span class="py-num">5</span>},
+         <span class="py-str">&quot;go back first&quot;</span>: {<span class="py-str">&quot;search&quot;</span>: <span class="py-num">5</span>}, <span class="py-str">&quot;staged release&quot;</span>: {<span class="py-str">&quot;share&quot;</span>: <span class="py-num">0.1</span>}}
+
+<span class="py-kw">def</span> <span class="py-def">bad_requests</span>(chosen):
+    <span class="py-str">&quot;&quot;&quot;12 requests a minute, 60% of them fail on the new version.&quot;&quot;&quot;</span>
+    evening = <span class="py-bi">dict</span>(EVENING)
+    <span class="py-kw">for</span> name <span class="py-kw">in</span> chosen:
+        evening.<span class="py-fn">update</span>(IDEAS[name])
+    minutes = <span class="py-bi">sum</span>(evening[part] <span class="py-kw">for</span> part <span class="py-kw">in</span> (<span class="py-str">&quot;notice&quot;</span>, <span class="py-str">&quot;answer&quot;</span>, <span class="py-str">&quot;search&quot;</span>, <span class="py-str">&quot;repair&quot;</span>))
+    <span class="py-kw">return</span> <span class="py-bi">round</span>(minutes*<span class="py-num">12</span>*<span class="py-num">0.6</span>*evening[<span class="py-str">&quot;share&quot;</span>])
+
+<span class="py-bi">print</span>(<span class="py-str">f&quot;{'as it was':32}{bad_requests([]):6}&quot;</span>)
+<span class="py-kw">for</span> name <span class="py-kw">in</span> IDEAS:
+    <span class="py-bi">print</span>(<span class="py-str">f&quot;{name:32}{bad_requests([name]):6}&quot;</span>)
+<span class="py-kw">for</span> pair <span class="py-kw">in</span> <span class="py-fn">combinations</span>(IDEAS, <span class="py-num">2</span>):
+    <span class="py-bi">print</span>(<span class="py-str">f&quot;{' + '.join(pair):32}{bad_requests(pair):6}&quot;</span>)
+<span class="py-bi">print</span>(<span class="py-str">f&quot;{'all four':32}{bad_requests(IDEAS):6}&quot;</span>)</code></pre></div>
+<div class="pyout"><div class="pyout-bar">输出</div><pre class="pyout-body"><code>as it was                         1008
+alarm                              720
+on duty                            936
+go back first                      540
+staged release                     101
+alarm + on duty                    648
+alarm + go back first              252
+alarm + staged release              72
+on duty + go back first            468
+on duty + staged release            94
+go back first + staged release      54
+all four                            18</code></pre></div>
+</div>
+<p>如果只做一项，分阶段发布的帮助最大。它没有缩短中断的时间，但受影响的社团少了。也只有它能单独让当晚不超出 200 个的预算。最好的两项是分阶段发布加先回退，只剩 54 个。没有分阶段发布时，最好的两项是警报加先回退，剩下的 252 个仍然太多。</p>
+<p>但要看看这个模型假定了什么。有了分阶段发布，受影响的只有十分之一的社团，也许 19:05 根本不会有人来信。小的中断更难注意到。所以，分阶段发布更加需要警报，而且警报必须把新版本与旧版本相比较。</p>
+<div class="widget-wrap"><div class="widget-label">动手试试</div><div class="widget" data-widget="outage-minutes"></div><div class="widget-caption">
+<p>调整四段时间和使用新版本的社团比例。哪种改变能让当晚回到每月 200 个的预算之内？不靠分阶段发布，有办法吗？（有。注意到、响应和查找各用 5 分钟，修复仍用 10 分钟，中断就只持续 25 分钟，有 180 个失败的请求。所以另外三个主意加在一起就够了。）</p>
+</div></div>
+<span class="section-anchor" id="why"></span>
+<div class="section-header"><span class="section-num">3</span><h2>当时为什么看上去没问题？</h2></div>
+<p>写上“原因：Mina 发布了一个很慢的版本”，很容易，而且也是事实。可是接下来你能改变什么呢？你会要求 Mina 更小心一些，而下一个很慢的版本会来自别人。</p>
+<p>应该问的是：是什么让这个决定在当时看上去没问题。测试通过了，因为测试数据只有 50 条预约，而真实数据有 80,000 条。评审者问过权限，没有问过速度。发布面向所有人，因为没有别的办法。时间选在星期五晚上，因为没有人写下过这是个糟糕的时间。这些事实中，没有哪一件单独造成了这次中断。只要其中一件有所不同，这次中断就不会造成损失，或者会短得多。</p>
+<p>这样的复盘叫做<strong>不追责的复盘</strong>，许多团队把这份文件叫做 <em>postmortem</em>。它并不是说没有人负责，而是说人们可以说出自己做了什么、想了什么。在一个要找人来怪罪的团队里，人们很少开口，你能学到的就只有日志里的内容。<a href="https://sre.google/sre-book/postmortem-culture/" target="_blank" rel="noopener">Google 工程师写的一本关于网站可靠性工程（SRE）的书</a>描述了他们的做法，<a href="../human-factors/index_ZH.html">人因工程</a>则解释了细心的人为什么也会犯错。</p>
+<span class="section-anchor" id="actions"></span>
+<div class="section-header"><span class="section-num">4</span><h2>从愿望清单到改变</h2></div>
+<p>一份以“测试要更仔细”收尾的复盘，什么也没有改变。只有当一个月后有人说得出某一项做了没有，这一项才有用。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>愿望</th>
+<th>改变</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>测试更仔细</td>
+<td>加一个测试：用 80,000 条预约测量空闲房间列表的耗时，始终在同一台电脑上进行，超过 200 毫秒就算失败。Ben，星期三之前</td>
+</tr>
+<tr>
+<td>更早注意到问题</td>
+<td>五分钟内失败超过 5% 就报警，并且我们特意触发它一次。Mina，星期五之前</td>
+</tr>
+<tr>
+<td>发布时小心</td>
+<td>新版本先给十分之一的社团使用一天。Ana，下次发布之前</td>
+</tr>
+<tr>
+<td>反应更快</td>
+<td>墙上贴一页纸，写明怎样回退，并且有两个人试过。Ben，星期一之前</td>
+</tr>
+</tbody>
+</table></div>
+<p>三四项这样的改变就够了。二十项的清单，又成了愿望清单。四周后再看一遍。凡是还没有做的，就决定是现在做、把它改小，还是放弃。</p>
+<span class="section-anchor" id="deliver"></span>
+<div class="section-header"><span class="section-num">5</span><h2>提交你的复盘</h2></div>
+<p>为当时不在场的人，写一份关于这个星期五的复盘，最多一页。其中应包括：</p>
+<ol>
+<li><strong>社团遇到了什么</strong>，要有一个数字；</li>
+<li><strong>时间线</strong>，不带评论；</li>
+<li><strong>是什么让那些决定看上去没问题</strong>，至少三个条件；</li>
+<li><strong>哪些做得好</strong>，因为这些应该保留；</li>
+<li><strong>最多四项改变</strong>，每一项都有负责人、日期和检查的办法。</li>
+</ol>
+<div class="box box-example"><div class="box-label">例 12.2<span class="box-title">可以与你的复盘对照的要点</span></div>
+<ul>
+<li><strong>影响。</strong> 从 18:20 到 20:40，大约 1,000 个请求失败，是每月预算的五倍。</li>
+<li><strong>条件。</strong> 测试数据太少，评审时没有问到速度，一次性向所有人发布，没有警报，也没有关于回退的规则。</li>
+<li><strong>做得好的地方。</strong> 旧版本还在，回退只用了十分钟。日志和聊天记录显示了每件事发生的时间。</li>
+<li><strong>改变。</strong> 首先是用真实规模的数据来测试，以及分阶段发布。有了它们，这次中断本来可以避免，或者不会超出预算。第三是警报，它还能抓住谁也没有想到的问题。</li>
+</ul>
+</div>
+<span class="section-anchor" id="exercises"></span>
+<div class="section-header"><span class="section-num">6</span><h2>练习</h2></div>
+<div class="exercise" id="ex-12-1"><div class="ex-label"><span class="ex-num">练习 12.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">读一条时间线</span></div>
+<p>另一个夜晚。20:00 开始失败，20:04 警报响起，20:10 有人响应，21:40 找到原因，21:45 服务恢复。四段各有多长？你会从哪里着手？</p>
+<details class="solution"><summary>查看解答<span class="chk" title="课程测试脚本已验证本框中的一项计算">&#10003; 已检验</span></summary><div class="details-body">
+<p>注意到用了 4 分钟，响应用了 6 分钟，查找用了 90 分钟，修复用了 5 分钟，共 105 分钟。查找远比其他几段长，所以从这里着手。如果在此之前不久有过发布，“先回退”的规则会有帮助。更好的警报最多只能省下 4 分钟。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-12-2"><div class="ex-label"><span class="ex-num">练习 12.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">两个主意</span></div>
+<p>团队的时间够做两项，而分阶段发布在夏天之前做不出来。哪两项最好，离 200 的预算还差多少？把两项一起省下的，与各自单独省下的作比较，你注意到了什么？</p>
+<details class="solution"><summary>查看解答<span class="chk" title="课程测试脚本已验证本框中的一项计算">&#10003; 已检验</span></summary><div class="details-body">
+<p>有了警报和先回退，剩下 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>5</mn><mo>+</mo><mn>15</mn><mo>+</mo><mn>5</mn><mo>+</mo><mn>10</mn><mo>=</mo><mn>35</mn></mrow><annotation encoding="application/x-tex">5+15+5+10=35</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">5</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">15</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">5</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">10</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">35</span></span></span></span> 分钟，252 个失败的请求，比预算多 52 个。单独来看，警报省下 288 个，先回退省下 468 个，两项一起省下 756 个，恰好是两者之和。各段时间是相加的，所以省下的数目也相加。分阶段发布就不同了。它单独省下 907 个，警报省下 288 个，加起来是 1,195 个，比总数还多。两项一起实际省下 936 个，因为其中一项是相乘的。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-12-3"><div class="ex-label"><span class="ex-num">练习 12.3</span><span class="ex-stars" title="2">★★</span><span class="ex-title">多短才算够短？</span></div>
+<p>所有社团都在使用新版本。从第一次失败到结束，最多可以过几分钟，才能让当晚留在 200 个失败请求的预算之内？这对四段时间意味着什么？</p>
+<details class="solution"><summary>查看解答<span class="chk" title="课程测试脚本已验证本框中的一项计算">&#10003; 已检验</span></summary><div class="details-body">
+<p>每分钟有 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>12</mn><mo>⋅</mo><mn>0.6</mn><mo>=</mo><mn>7.2</mn></mrow><annotation encoding="application/x-tex">12\cdot0.6=7.2</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">12</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">⋅</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0.6</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">7.2</span></span></span></span> 个请求失败。所以最多可以过 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>200</mn><mi mathvariant="normal">/</mi><mn>7.2</mn><mo>≈</mo><mn>27.8</mn></mrow><annotation encoding="application/x-tex">200/7.2\approx27.8</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">200/7.2</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≈</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">27.8</span></span></span></span> 分钟，取整数就是 27 分钟。单是回退就要 10 分钟。在一个星期五的晚上，留给注意到、响应和查找的只有 17 分钟。每一段都必须很快，猜错一次就前功尽弃。所以更好的办法是，让更少的社团碰上新版本。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-12-4"><div class="ex-label"><span class="ex-num">练习 12.4</span><span class="ex-stars" title="2">★★</span><span class="ex-title">改写这句话</span></div>
+<p>草稿里写着：“Mina 错误地重启了数据库，因此损失了 40 分钟。”改写这句话，让团队能从中学到东西。从你的写法中，可以得出什么改变？</p>
+<details class="solution"><summary>查看解答</summary><div class="details-body">
+<p>你得去问 Mina 当时看到了什么。根据得到的回答，也许可以写成这样：“19:50 时，唯一的迹象是响应很慢，而前两次中断的原因都是数据库，所以首先重启了它。发布的时间显示在另一个窗口里，到 20:30 才被注意到。”现在能看出缺的是什么了。一个可能的改变是：显示失败情况的页面，也为每次发布画一条线。这样，不管下一次是谁，第一分钟就能看出其中的联系。</p>
+</div></details>
+</div>
+<span class="section-anchor" id="quiz"></span>
+<div class="section-header"><span class="section-num">7</span><h2>自测</h2></div>
+<div class="quiz" data-n="3">
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">1</span><div>一次服务中断持续了 140 分钟，其中修复用了 10 分钟。由此可知什么？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">修复必须更快。</button></li><li><button type="button" class="quiz-opt" data-i="1">能省下最多时间的，是注意到和查找。</button></li><li><button type="button" class="quiz-opt" data-i="2">修复做得很差。</button></li></ol><div class="quiz-expl" hidden>先看时间花在哪里，再选择要改进什么。</div></div>
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">2</span><div>复盘为什么不问该怪谁？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">因为谁也不用对任何事负责。</button></li><li><button type="button" class="quiz-opt" data-i="1">这样人们才会说出自己看到了什么、想了什么，而条件是可以改变的。</button></li><li><button type="button" class="quiz-opt" data-i="2">因为日志里没有名字。</button></li></ol><div class="quiz-expl" hidden>一个名字只能解释一个夜晚。一个条件还能解释下一个。</div></div>
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">3</span><div>哪一项是有用的改变？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">大家都更重视速度。</button></li><li><button type="button" class="quiz-opt" data-i="1">我们改天应该谈谈警报。</button></li><li><button type="button" class="quiz-opt" data-i="2">有 80,000 条预约时，如果空闲房间列表的耗时超过 200 毫秒，测试就会失败。</button></li></ol><div class="quiz-expl" hidden>一个月后，有人能检查它是否存在。</div></div>
+<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">重新作答</button></div></div>
+</div><section class="done-box" data-lesson="12"><div class="done-q">学完这个模块了吗？</div><button type="button" class="done-btn" data-yes="已完成" data-no="标记为已完成" data-undo="标记为未完成">标记为已完成</button><div class="done-progress" data-label="已完成 {d} / {n} 个模块"></div></section><nav class="module-nav"><a class="mnav prev" href="module_11_ZH.html"><span class="mnav-label">上一模块</span><span class="mnav-title">四十个不是你写的软件包</span></a>
+  </nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/zh/">教程</a></p></footer>
+  <script src="assets/widgets.js" defer></script><script src="assets/tutorial.js" defer></script>
+  </body></html>

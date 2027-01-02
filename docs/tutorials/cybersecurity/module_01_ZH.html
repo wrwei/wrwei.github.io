@@ -1,0 +1,305 @@
+<!doctype html>
+  <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>究竟哪扇门是开着的？ · 网络安全防御基础</title>
+  <meta name="description" content="一家维修咖啡馆有五个小时，可以用来让网站更安全。在最值得做的几件事里，有两件单独去做毫无效果。">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"><link rel="stylesheet" href="assets/experiments.css"></head>
+  <body data-series="cybersecurity" data-lessons="7" data-lesson="1">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/zh/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index_ZH.html">网络安全防御基础</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">模块 1 / 7</button>
+  <div class="dropdown-menu"><a href="module_01_ZH.html" class="active"><span class="dd-n">1</span>究竟哪扇门是开着的？<span class="dd-done" data-lesson="1"></span></a><a href="module_02_ZH.html"><span class="dd-n">2</span>一个密码能撑多久？<span class="dd-done" data-lesson="2"></span></a><a href="module_03_ZH.html"><span class="dd-n">3</span>这条消息是谁发的？<span class="dd-done" data-lesson="3"></span></a><a href="module_04_ZH.html"><span class="dd-n">4</span>一个名字，变成了命令<span class="dd-done" data-lesson="4"></span></a><a href="module_05_ZH.html"><span class="dd-n">5</span>谁可以做什么？<span class="dd-done" data-lesson="5"></span></a><a href="module_06_ZH.html"><span class="dd-n">6</span>哪个警报是真的？<span class="dd-done" data-lesson="6"></span></a><a href="module_07_ZH.html"><span class="dd-n">7</span>项目：咖啡馆倒霉的星期一<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_ZH.html">咖啡馆资料</a><a href="glossary_ZH.html">术语表</a><a href="mistakes_ZH.html">常见错误</a></div></div><a class="lang-switch" href="module_01_EN.html" hreflang="en">English</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">本页内容</div><nav><a href="#assets"><span class="num">1</span><span class="side-t">先想想会失去什么</span></a><a href="#tree"><span class="num">2</span><span class="side-t">画出所有入口</span></a><a href="#measures"><span class="num">3</span><span class="side-t">花掉五个小时</span></a><a href="#together"><span class="num">4</span><span class="side-t">关上最便宜的门，再看一遍</span></a><a href="#estimates"><span class="num">5</span><span class="side-t">问一问哪个猜测最要紧</span></a><a href="#exercises"><span class="num">6</span><span class="side-t">练习</span></a><a href="#quiz"><span class="num">7</span><span class="side-t">自测</span></a></nav>
+  <div class="sidebar-label">参考</div><div class="side-links"><a href="formulas_ZH.html">咖啡馆资料</a><a href="glossary_ZH.html">术语表</a><a href="mistakes_ZH.html">常见错误</a><a href="cybersecurity-code.zip">全部 Python 代码（ZIP）</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">网络安全防御基础 · 有哪些入口</div>
+  <h1 class="module-title"><span class="title-n">模块 1</span>究竟哪扇门是开着的？</h1>
+  <p class="module-lead">一家维修咖啡馆有五个小时，可以用来让网站更安全。在最值得做的几件事里，有两件单独去做毫无效果。</p><div class="hero-chips"><span class="chip chip-time">80 分钟</span><span class="chip chip-needs">开始之前 <a href="../cs/module_03_ZH.html">计算机科学基础模块 3</a> 中的 Python 函数、列表和字典，以及<a href="../cs/module_14_ZH.html#s3">身份验证与权限</a></span></div></div><section class="goals"><h2 class="goals-h">在本模块中，你将</h2><ul><li>说出什么值得保护，以及有哪些入口</li><li>画出攻击树，找到其中最便宜的一条路</li><li>把措施当作一个整体来选，而不是逐项挑选</li></ul></section>
+  <div class="content"><span class="section-anchor" id="assets"></span>
+<div class="section-header"><span class="section-num">1</span><h2>先想想会失去什么</h2></div>
+<p>一家维修咖啡馆每月开放两次。志愿者修理台灯、自行车和烤面包机，访客随意捐款。咖啡馆有一个网站，上面有预约页面和捐款页面，还有一个公用邮箱、一台共用的笔记本电脑，以及十名志愿者的账户。你答应负责它的安全，偶尔抽几个小时来做。</p>
+<p>从哪里开始？不是从工具开始，而是从咖啡馆会失去什么开始。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>对象</th>
+<th>可能出什么事</th>
+<th>失去的是</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>捐款页面上的银行账号</td>
+<td>有人把它改掉，捐款就到了陌生人手里</td>
+<td><strong>完整性</strong></td>
+</tr>
+<tr>
+<td>带有电话号码的访客名单</td>
+<td>有人把它复制走，用来行骗</td>
+<td><strong>机密性</strong></td>
+</tr>
+<tr>
+<td>开放前一天的预约页面</td>
+<td>页面打不开，谁也不知道会来哪些人</td>
+<td><strong>可用性</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p>这是三种不同的损失。完整性是指，数据只由有权修改的人修改。机密性是指，数据只由有权阅读的人阅读。可用性是指，需要的时候它就在那里。一项措施很少能同时照顾到三者。备份能把改掉的页面恢复回来，对被复制走的名单却无能为力。</p>
+<p>谁会这么做？针对小网站的攻击，大多不是冲着某个人来的。程序会拿着常见密码和已知漏洞的清单，把能找到的网站挨个试一遍，哪里最省力就去哪里。攻击者不必攻破你最牢固的那扇门，找到最便宜的那一扇就够了。</p>
+<span class="section-anchor" id="tree"></span>
+<div class="section-header"><span class="section-num">2</span><h2>画出所有入口</h2></div>
+<p>先看银行账号。别人怎样才能改掉它？能想到三种办法。以志愿者的身份登录。或者利用插件里一个已知的漏洞，这个插件是别人写的小程序，捐款页面靠它运行，已经好几年没有更新了。或者控制公用邮箱，让网站把新密码发到那里。</p>
+<p>有些步骤可以互相替代。密码可以猜出来，可以用假消息骗来，也可以在共用的笔记本电脑上找到，只要做到一样就行。另一些步骤必须都做到。有人答对了邮箱的密保问题（“你的第一只宠物叫什么？”），进了邮箱，仍然要再让网站发一个新密码。把这一切画出来，就是<strong>攻击树</strong>。<a href="https://www.schneier.com/academic/archives/1999/12/attack_trees.html" target="_blank" rel="noopener">Bruce Schneier 1999 年的文章</a>让它广为人知。</p>
+<p>在每一步旁边写上攻击者要花几个小时。然后用两条规则，就能算出最便宜的入口。只要做到一样就行的地方，取最便宜的；必须都做到的地方，把它们加起来。</p>
+<div class="box box-example"><div class="box-label">例 1.1<span class="box-title">今天最便宜的入口</span><span class="chk" title="课程测试脚本已验证本框中的一项计算">&#10003; 已检验</span></div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>入口</th>
+<th>步骤与工时</th>
+<th>合计</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>登录</td>
+<td>猜中常见密码 2，或假消息 3，或笔记本电脑 10，然后通过第二因素 0</td>
+<td>2</td>
+</tr>
+<tr>
+<td>插件</td>
+<td>利用已知漏洞 6</td>
+<td>6</td>
+</tr>
+<tr>
+<td>邮箱</td>
+<td>密保问题 4，重设密码 1</td>
+<td>5</td>
+</tr>
+</tbody>
+</table></div>
+<p>第二因素是登录时额外的一项证明，例如手机上的验证码。咖啡馆还没有它，所以这一步不花时间。最便宜的入口只要两个小时。</p>
+</div>
+<span class="section-anchor" id="measures"></span>
+<div class="section-header"><span class="section-num">3</span><h2>花掉五个小时</h2></div>
+<p>你找到了咖啡馆可以做的六件事。这些工时都是估计值，最后我们会再来质疑它们。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>措施</th>
+<th>我们要花</th>
+<th>之后攻击者需要</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>更长的密码</td>
+<td>2 小时</td>
+<td>200 小时才能猜中一个</td>
+</tr>
+<tr>
+<td>第二因素</td>
+<td>3 小时</td>
+<td>20 小时才能绕过</td>
+</tr>
+<tr>
+<td>更新插件</td>
+<td>1 小时</td>
+<td>80 小时才能找到新漏洞</td>
+</tr>
+<tr>
+<td>邮箱取消密保问题</td>
+<td>1 小时</td>
+<td>60 小时才能控制邮箱</td>
+</tr>
+<tr>
+<td>给笔记本电脑加密</td>
+<td>2 小时</td>
+<td>90 小时才能拿到里面的密码</td>
+</tr>
+<tr>
+<td>演练识别假消息</td>
+<td>3 小时</td>
+<td>6 小时才有人上当</td>
+</tr>
+</tbody>
+</table></div>
+<p>咖啡馆能抽出五个小时。你会选哪些措施？先写下来，再运行脚本。</p>
+<div class="box box-compute"><div class="box-label">动手计算<span class="box-title">每项措施单独做和一起做，各有什么效果</span></div>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="from itertools import combinations
+
+def tree(work):
+    &quot;&quot;&quot;All ways to the bank details. &quot;any&quot; needs one of its branches, &quot;all&quot; needs every one.&quot;&quot;&quot;
+    password = (&quot;any&quot;, [(&quot;guess a common password&quot;, work[&quot;guess&quot;]),
+                        (&quot;ask for it in a fake message&quot;, work[&quot;message&quot;]),
+                        (&quot;find it on the shared laptop&quot;, work[&quot;laptop&quot;])])
+    return (&quot;any&quot;, [(&quot;all&quot;, [password, (&quot;pass the second factor&quot;, work[&quot;factor&quot;])]),
+                    (&quot;use the hole in the plug-in&quot;, work[&quot;plug-in&quot;]),
+                    (&quot;all&quot;, [(&quot;answer the recovery questions&quot;, work[&quot;recovery&quot;]),
+                             (&quot;reset the password of the page&quot;, work[&quot;reset&quot;])])])
+
+def cheapest(node):
+    &quot;&quot;&quot;Return the hours of the cheapest way through this part of the tree, and its steps.&quot;&quot;&quot;
+    kind, rest = node
+    if kind == &quot;any&quot;:                           # min compares the hours first
+        return min(cheapest(branch) for branch in rest)
+    if kind == &quot;all&quot;:
+        parts = [cheapest(branch) for branch in rest]
+        return sum(hours for hours, _ in parts), [step for _, steps in parts for step in steps]
+    return rest, [kind]                         # a single step with its hours
+
+TODAY = {&quot;guess&quot;: 2, &quot;message&quot;: 3, &quot;laptop&quot;: 10, &quot;factor&quot;: 0,
+         &quot;plug-in&quot;: 6, &quot;recovery&quot;: 4, &quot;reset&quot;: 1}
+MEASURES = {                                    # our hours, and what the attacker then needs
+    &quot;longer passwords&quot;: (2, {&quot;guess&quot;: 200}),
+    &quot;second factor&quot;: (3, {&quot;factor&quot;: 20}),
+    &quot;update the plug-in&quot;: (1, {&quot;plug-in&quot;: 80}),
+    &quot;no recovery questions&quot;: (1, {&quot;recovery&quot;: 60}),
+    &quot;encrypt the laptop&quot;: (2, {&quot;laptop&quot;: 90}),
+    &quot;practise&quot;: (3, {&quot;message&quot;: 6})}
+
+def after(chosen):
+    work = dict(TODAY)                          # a copy, so that TODAY stays as it is
+    for name in chosen:
+        work.update(MEASURES[name][1])
+    return cheapest(tree(work))
+
+hours, steps = after([])
+print(f&quot;today: {hours} h, {' + '.join(steps)}&quot;)
+for name in MEASURES:
+    print(f&quot;only {name:22} {after([name])[0]:2} h&quot;)">复制</button></div><pre class="pycode-body"><code><span class="py-kw">from</span> itertools <span class="py-kw">import</span> combinations
+
+<span class="py-kw">def</span> <span class="py-def">tree</span>(work):
+    <span class="py-str">&quot;&quot;&quot;All ways to the bank details. &quot;any&quot; needs one of its branches, &quot;all&quot; needs every one.&quot;&quot;&quot;</span>
+    password = (<span class="py-str">&quot;any&quot;</span>, [(<span class="py-str">&quot;guess a common password&quot;</span>, work[<span class="py-str">&quot;guess&quot;</span>]),
+                        (<span class="py-str">&quot;ask for it in a fake message&quot;</span>, work[<span class="py-str">&quot;message&quot;</span>]),
+                        (<span class="py-str">&quot;find it on the shared laptop&quot;</span>, work[<span class="py-str">&quot;laptop&quot;</span>])])
+    <span class="py-kw">return</span> (<span class="py-str">&quot;any&quot;</span>, [(<span class="py-str">&quot;all&quot;</span>, [password, (<span class="py-str">&quot;pass the second factor&quot;</span>, work[<span class="py-str">&quot;factor&quot;</span>])]),
+                    (<span class="py-str">&quot;use the hole in the plug-in&quot;</span>, work[<span class="py-str">&quot;plug-in&quot;</span>]),
+                    (<span class="py-str">&quot;all&quot;</span>, [(<span class="py-str">&quot;answer the recovery questions&quot;</span>, work[<span class="py-str">&quot;recovery&quot;</span>]),
+                             (<span class="py-str">&quot;reset the password of the page&quot;</span>, work[<span class="py-str">&quot;reset&quot;</span>])])])
+
+<span class="py-kw">def</span> <span class="py-def">cheapest</span>(node):
+    <span class="py-str">&quot;&quot;&quot;Return the hours of the cheapest way through this part of the tree, and its steps.&quot;&quot;&quot;</span>
+    kind, rest = node
+    <span class="py-kw">if</span> kind == <span class="py-str">&quot;any&quot;</span>:                           <span class="py-com"># min compares the hours first</span>
+        <span class="py-kw">return</span> <span class="py-bi">min</span>(<span class="py-fn">cheapest</span>(branch) <span class="py-kw">for</span> branch <span class="py-kw">in</span> rest)
+    <span class="py-kw">if</span> kind == <span class="py-str">&quot;all&quot;</span>:
+        parts = [<span class="py-fn">cheapest</span>(branch) <span class="py-kw">for</span> branch <span class="py-kw">in</span> rest]
+        <span class="py-kw">return</span> <span class="py-bi">sum</span>(hours <span class="py-kw">for</span> hours, _ <span class="py-kw">in</span> parts), [step <span class="py-kw">for</span> _, steps <span class="py-kw">in</span> parts <span class="py-kw">for</span> step <span class="py-kw">in</span> steps]
+    <span class="py-kw">return</span> rest, [kind]                         <span class="py-com"># a single step with its hours</span>
+
+TODAY = {<span class="py-str">&quot;guess&quot;</span>: <span class="py-num">2</span>, <span class="py-str">&quot;message&quot;</span>: <span class="py-num">3</span>, <span class="py-str">&quot;laptop&quot;</span>: <span class="py-num">10</span>, <span class="py-str">&quot;factor&quot;</span>: <span class="py-num">0</span>,
+         <span class="py-str">&quot;plug-in&quot;</span>: <span class="py-num">6</span>, <span class="py-str">&quot;recovery&quot;</span>: <span class="py-num">4</span>, <span class="py-str">&quot;reset&quot;</span>: <span class="py-num">1</span>}
+MEASURES = {                                    <span class="py-com"># our hours, and what the attacker then needs</span>
+    <span class="py-str">&quot;longer passwords&quot;</span>: (<span class="py-num">2</span>, {<span class="py-str">&quot;guess&quot;</span>: <span class="py-num">200</span>}),
+    <span class="py-str">&quot;second factor&quot;</span>: (<span class="py-num">3</span>, {<span class="py-str">&quot;factor&quot;</span>: <span class="py-num">20</span>}),
+    <span class="py-str">&quot;update the plug-in&quot;</span>: (<span class="py-num">1</span>, {<span class="py-str">&quot;plug-in&quot;</span>: <span class="py-num">80</span>}),
+    <span class="py-str">&quot;no recovery questions&quot;</span>: (<span class="py-num">1</span>, {<span class="py-str">&quot;recovery&quot;</span>: <span class="py-num">60</span>}),
+    <span class="py-str">&quot;encrypt the laptop&quot;</span>: (<span class="py-num">2</span>, {<span class="py-str">&quot;laptop&quot;</span>: <span class="py-num">90</span>}),
+    <span class="py-str">&quot;practise&quot;</span>: (<span class="py-num">3</span>, {<span class="py-str">&quot;message&quot;</span>: <span class="py-num">6</span>})}
+
+<span class="py-kw">def</span> <span class="py-def">after</span>(chosen):
+    work = <span class="py-bi">dict</span>(TODAY)                          <span class="py-com"># a copy, so that TODAY stays as it is</span>
+    <span class="py-kw">for</span> name <span class="py-kw">in</span> chosen:
+        work.<span class="py-fn">update</span>(MEASURES[name][<span class="py-num">1</span>])
+    <span class="py-kw">return</span> <span class="py-fn">cheapest</span>(<span class="py-fn">tree</span>(work))
+
+hours, steps = <span class="py-fn">after</span>([])
+<span class="py-bi">print</span>(<span class="py-str">f&quot;today: {hours} h, {' + '.join(steps)}&quot;</span>)
+<span class="py-kw">for</span> name <span class="py-kw">in</span> MEASURES:
+    <span class="py-bi">print</span>(<span class="py-str">f&quot;only {name:22} {after([name])[0]:2} h&quot;</span>)</code></pre></div>
+<div class="pyout"><div class="pyout-bar">输出</div><pre class="pyout-body"><code>today: 2 h, guess a common password + pass the second factor
+only longer passwords        3 h
+only second factor           5 h
+only update the plug-in      2 h
+only no recovery questions   2 h
+only encrypt the laptop      2 h
+only practise                2 h</code></pre></div>
+<p>更新插件和取消邮箱的密保问题，看起来都是白费时间。现在把预算之内的每一种措施组合都试一遍。</p>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="def ours(chosen):
+    return sum(MEASURES[name][0] for name in chosen)
+
+sets = [chosen for size in range(7) for chosen in combinations(MEASURES, size)]
+print(len(sets), &quot;sets of measures&quot;)
+for budget in range(8):
+    fitting = [chosen for chosen in sets if ours(chosen) &lt;= budget]
+    best = max(fitting, key=lambda chosen: (after(chosen)[0], -ours(chosen)))
+    print(f&quot;{budget} h: attacker needs {after(best)[0]:2} h   {', '.join(best) or 'nothing'}&quot;)">复制</button></div><pre class="pycode-body"><code><span class="py-kw">def</span> <span class="py-def">ours</span>(chosen):
+    <span class="py-kw">return</span> <span class="py-bi">sum</span>(MEASURES[name][<span class="py-num">0</span>] <span class="py-kw">for</span> name <span class="py-kw">in</span> chosen)
+
+sets = [chosen <span class="py-kw">for</span> size <span class="py-kw">in</span> <span class="py-bi">range</span>(<span class="py-num">7</span>) <span class="py-kw">for</span> chosen <span class="py-kw">in</span> <span class="py-fn">combinations</span>(MEASURES, size)]
+<span class="py-bi">print</span>(<span class="py-bi">len</span>(sets), <span class="py-str">&quot;sets of measures&quot;</span>)
+<span class="py-kw">for</span> budget <span class="py-kw">in</span> <span class="py-bi">range</span>(<span class="py-num">8</span>):
+    fitting = [chosen <span class="py-kw">for</span> chosen <span class="py-kw">in</span> sets <span class="py-kw">if</span> <span class="py-fn">ours</span>(chosen) &lt;= budget]
+    best = <span class="py-bi">max</span>(fitting, key=<span class="py-kw">lambda</span> chosen: (<span class="py-fn">after</span>(chosen)[<span class="py-num">0</span>], -<span class="py-fn">ours</span>(chosen)))
+    <span class="py-bi">print</span>(<span class="py-str">f&quot;{budget} h: attacker needs {after(best)[0]:2} h   {', '.join(best) or 'nothing'}&quot;</span>)</code></pre></div>
+<div class="pyout"><div class="pyout-bar">输出</div><pre class="pyout-body"><code>64 sets of measures
+0 h: attacker needs  2 h   nothing
+1 h: attacker needs  2 h   nothing
+2 h: attacker needs  3 h   longer passwords
+3 h: attacker needs  5 h   second factor
+4 h: attacker needs  6 h   second factor, no recovery questions
+5 h: attacker needs 22 h   second factor, update the plug-in, no recovery questions
+6 h: attacker needs 22 h   second factor, update the plug-in, no recovery questions
+7 h: attacker needs 23 h   longer passwords, second factor, update the plug-in, no recovery questions</code></pre></div>
+</div>
+<span class="section-anchor" id="together"></span>
+<div class="section-header"><span class="section-num">4</span><h2>关上最便宜的门，再看一遍</h2></div>
+<p>单独使用第二因素，代价从 2 小时升到 5 小时。最佳方案中的另外两项措施单独做时毫无变化，因为今天没有攻击者会走那两条路。三项一起做，代价升到 22 小时。所以，要把措施当作一个整体来判断，不要因为某一项单独没有效果就把它扔掉。</p>
+<p>在这里，你不必试遍 64 种组合。关上最便宜的入口，然后再找一次最便宜的。今天最便宜的是猜密码。更长的密码只能关上这一条路，第二因素却能关上拿到密码的全部三条路，所以它排第一。之后最便宜的是邮箱，5 小时；再之后是插件，6 小时。走三步，就得到了五小时内的最佳方案。（这条规则在这里管用，但并不是每次都能找到最佳方案。）</p>
+<div class="widget-wrap"><div class="widget-label">动手试试</div><div class="widget" data-widget="open-doors"></div><div class="widget-caption">
+<p>最多选三项措施，观察五个入口。先选更新插件和取消密保问题，再加上第二因素。换成别的三项，能超过 22 小时吗？（不能。没有第二因素，假消息这条路最多只要 6 小时。有了它，在邮箱和插件都关上之前，邮箱只要 5 小时，插件只要 6 小时。）</p>
+</div></div>
+<p>注意最佳方案里没选哪些措施。谁都不用换更长的密码，也不用演练识别假消息。它们排在后面，而且收效不大。花七个小时，代价升到 23 小时，只比花五个小时多 1 小时。</p>
+<span class="section-anchor" id="estimates"></span>
+<div class="section-header"><span class="section-num">5</span><h2>问一问哪个猜测最要紧</h2></div>
+<p>所有这些工时都是猜的。这不是放弃攻击树的理由，反而提醒我们去问：哪个猜测左右着决定？每次只改一个数，看看你的方案会不会跟着变。</p>
+<p>假设插件的漏洞比我们想的更难利用。只要利用它花不到 22 小时，更新插件就留在方案里。从 22 小时起，更新就没有用了，因为猜中密码再绕过第二因素，反正也只要 22 小时。所以这个数字值得查一查。看看插件的版本，再查<a href="https://nvd.nist.gov/vuln/search" target="_blank" rel="noopener">公开的漏洞清单</a>，十分钟就够了。查不到，并不能证明没有漏洞。</p>
+<p>攻击树也有局限。它只显示有人想到过的路，也没有说损失会有多大。想保护的每样东西，都应该各画一棵。工时也不是唯一的代价。一个要试一百万个网站的程序，几秒钟不成就放弃了；一个怀恨在心的人，却可能花上几个星期。只要情况有变，例如来了新的志愿者、换了新的程序，或者真的遭到攻击，就把这棵树再拿出来看看。</p>
+<span class="section-anchor" id="exercises"></span>
+<div class="section-header"><span class="section-num">6</span><h2>练习</h2></div>
+<div class="exercise" id="ex-1-1"><div class="ex-label"><span class="ex-num">练习 1.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">手算</span></div>
+<p>咖啡馆只做两件事：要求更长的密码，并更新插件。现在最便宜的入口是哪个？这个方案要花我们几小时，换来了什么？</p>
+<details class="solution"><summary>查看解答<span class="chk" title="课程测试脚本已验证本框中的一项计算">&#10003; 已检验</span></summary><div class="details-body">
+<p>猜密码现在要 200 小时，插件要 80 小时。假消息仍然只要 3 小时，邮箱 5 小时。所以最便宜的是假消息，3 小时。这个方案花掉我们 3 小时，只换来 1 小时。单独使用第二因素，花费相同，代价却升到 5 小时。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-1-2"><div class="ex-label"><span class="ex-num">练习 1.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">糟糕的第一步</span></div>
+<p>另一名志愿者先从更长的密码做起，因为大家都在谈它。然后加上第二因素，五个小时就用完了。攻击者现在需要多少时间？为什么比 22 小时少这么多？</p>
+<details class="solution"><summary>查看解答<span class="chk" title="课程测试脚本已验证本框中的一项计算">&#10003; 已检验</span></summary><div class="details-body">
+<p>攻击者需要 5 小时，走的是邮箱。两项措施守的是同一个入口，也就是登录。单靠第二因素就已经能关上它。花在更长密码上的两个小时，本来足够处理邮箱和插件，如今敞开的正是这两扇门。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-1-3"><div class="ex-label"><span class="ex-num">练习 1.3</span><span class="ex-stars" title="2">★★</span><span class="ex-title">演练什么时候有用</span></div>
+<p>九小时以内的最佳方案里，都没有演练识别假消息这一项。到了十小时，它就进入最佳方案，同时选上的还有除笔记本加密以外的所有措施。这时攻击者需要多少时间？解释为什么在这之前，演练在最佳方案中换不来任何好处。</p>
+<details class="solution"><summary>查看解答<span class="chk" title="课程测试脚本已验证本框中的一项计算">&#10003; 已检验</span></summary><div class="details-body">
+<p>有了第二因素，假消息这条路要 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3</mn><mo>+</mo><mn>20</mn><mo>=</mo><mn>23</mn></mrow><annotation encoding="application/x-tex">3+20=23</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">3</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">20</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">23</span></span></span></span> 小时，猜密码要 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mo>+</mo><mn>20</mn><mo>=</mo><mn>22</mn></mrow><annotation encoding="application/x-tex">2+20=22</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">2</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">20</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">22</span></span></span></span> 小时。演练只能提高前一个数。只要短密码还能猜中，最便宜的入口就停在 22 小时。换成更长的密码后，猜密码要 220 小时，假消息成为最便宜的入口，23 小时，演练再把它提高到 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>6</mn><mo>+</mo><mn>20</mn><mo>=</mo><mn>26</mn></mrow><annotation encoding="application/x-tex">6+20=26</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">6</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">20</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">26</span></span></span></span> 小时。这个方案要花 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mo>+</mo><mn>3</mn><mo>+</mo><mn>1</mn><mo>+</mo><mn>1</mn><mo>+</mo><mn>3</mn><mo>=</mo><mn>10</mn></mrow><annotation encoding="application/x-tex">2+3+1+1+3=10</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">2</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">3</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">3</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">10</span></span></span></span> 小时。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-1-4"><div class="ex-label"><span class="ex-num">练习 1.4</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">四小时不够</span></div>
+<p>不列出所有组合，证明任何不超过四小时的方案，都不能让攻击者需要的时间超过 6 小时。</p>
+<details class="solution"><summary>查看解答<span class="chk" title="课程测试脚本已验证本框中的一项计算">&#10003; 已检验</span></summary><div class="details-body">
+<p>要让代价超过 6 小时，每个入口都必须高于 6。插件恰好是 6，所以必须更新，要 1 小时。邮箱是 5，所以必须取消密保问题，要 1 小时。假消息是 3，演练只能把它提高到 6。所以必须有第二因素，要 3 小时。合起来就是 5 小时。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-1-5"><div class="ex-label"><span class="ex-num">练习 1.5</span><span class="ex-stars" title="2">★★</span><span class="ex-title">为预约页面画一棵树</span></div>
+<p>为第一张表的第三行画一棵树：开放前一天，预约页面打不开。至少找出三种可能的原因，其中一种与攻击者无关。你会先关上哪一条？</p>
+<details class="solution"><summary>查看解答</summary><div class="details-body">
+<p>下面是一种答案。有人用大量请求淹没页面。有人以志愿者身份登录，把预约删掉。或者没有人给网站的域名续费，结果它过期了。最后这种根本不需要攻击者，所以代价为零。设置自动续费，一刻钟就能解决。接下来是登录，第二因素已经守住了它。对付大量请求，咖啡馆需要服务器供应商的帮助，而一份打印出来的预约名单，能让当晚照常进行。</p>
+</div></details>
+</div>
+<span class="section-anchor" id="quiz"></span>
+<div class="section-header"><span class="section-num">7</span><h2>自测</h2></div>
+<div class="quiz" data-n="3">
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">1</span><div>一条分支上的三个步骤，攻击者必须全部做到。它的代价怎么算？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">取最便宜的一步。</button></li><li><button type="button" class="quiz-opt" data-i="1">把三步加起来。</button></li><li><button type="button" class="quiz-opt" data-i="2">取最贵的一步。</button></li></ol><div class="quiz-expl" hidden>只有在做到一样就行的地方，才取最便宜的分支。</div></div>
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">2</span><div>一项措施做完之后，最便宜的入口还是一样便宜。由此可知什么？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">它是浪费时间。</button></li><li><button type="button" class="quiz-opt" data-i="1">它仍然可能属于最佳组合。</button></li><li><button type="button" class="quiz-opt" data-i="2">它让攻击更容易了。</button></li></ol><div class="quiz-expl" hidden>更新插件单独做毫无收获；等其他的门都关上之后，它值 16 小时。</div></div>
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">3</span><div>你对其中一个估计没有把握。首先该做什么？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">放弃攻击树，直到所有数值都弄清楚。</button></li><li><button type="button" class="quiz-opt" data-i="1">把每个数的准确值都查出来。</button></li><li><button type="button" class="quiz-opt" data-i="2">看看换成别的值，方案会不会改变。</button></li></ol><div class="quiz-expl" hidden>只有可能改变决定的猜测，才值得花工夫去查清。</div></div>
+<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">重新作答</button></div></div>
+</div><section class="done-box" data-lesson="1"><div class="done-q">学完这个模块了吗？</div><button type="button" class="done-btn" data-yes="已完成" data-no="标记为已完成" data-undo="标记为未完成">标记为已完成</button><div class="done-progress" data-label="已完成 {d} / {n} 个模块"></div></section><nav class="module-nav"><a class="mnav prev" href="index_ZH.html"><span class="mnav-label">全部模块</span><span class="mnav-title">网络安全防御基础</span></a>
+  <a class="mnav next" href="module_02_ZH.html"><span class="mnav-label">下一模块</span><span class="mnav-title">一个密码能撑多久？</span></a></nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/zh/">教程</a></p></footer>
+  <script src="assets/widgets.js" defer></script><script src="assets/tutorial.js" defer></script>
+  </body></html>

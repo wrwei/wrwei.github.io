@@ -28,4 +28,4 @@ lead: 把处理社团观测日志的程序做成别人也能用的命令行工�
 
 想处理数值数据，可以从列表学到 [NumPy 数组](../math/numpy_primer_ZH.html)。学过矩阵乘法后，试着[跟踪四次预测](../math/numpy_batches_ZH.html)，检查两个切片是否共享存储空间。
 
-应该由哪个对象负责检查观测记录是否合规？可以接着学[面向对象设计](../ood/index_ZH.html)。怎样在动手写代码之前约定程序的行为？试试[软件工程](../software-engineering/index_ZH.html)。想跟踪数据到达文件系统之后的去向，可以学习[操作系统](../operating-systems/index_ZH.html)。[计算机科学学习路线](../computer-science/study-path/zh/)介绍了这些课程之间的联系。
+应该由哪个对象负责检查观测记录是否合规？可以接着学[面向对象设计](../ood/index_ZH.html)。怎样在动手写代码之前约定程序的行为？试试[软件工程](../software-engineering/index_ZH.html)，那里还介绍怎样[找出弄坏程序的那次改动](../software-engineering/module_08_ZH.html#bisect)。想跟踪数据到达文件系统之后的去向，可以学习[操作系统](../operating-systems/index_ZH.html)。[计算机科学学习路线](../computer-science/study-path/zh/)介绍了这些课程之间的联系。

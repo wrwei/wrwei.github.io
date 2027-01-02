@@ -827,7 +827,7 @@ lang: zh-CN
 </ul>
 </details>
 <details data-course="software-engineering" data-alias="Software Engineering">
-<summary>软件工程 <span>7</span></summary>
+<summary>软件工程 <span>12</span></summary>
 <ul>
 <li data-alias="Module 1 Turn a request into acceptance criteria" data-headings="What does a booking reserve?|Which response wins?|Make disagreement cheap to find|预约占用了什么？|应优先返回什么？|尽早发现理解差异"><a href="../../software-engineering/module_01_ZH.html"><span>模块 1</span> 把需求变成验收条件</a></li>
 <li data-alias="Module 2 Design the boundary that owns the invariant" data-headings="Where does the rule live?|Trace an interleaving before writing code|Replace the storage implementation|规则放在哪里？|写代码前先跟踪一次交错执行|替换存储实现"><a href="../../software-engineering/module_02_ZH.html"><span>模块 2</span> 由谁负责维护不变式</a></li>
@@ -836,6 +836,11 @@ lang: zh-CN
 <li data-alias="Module 5 A retry is part of the interface" data-headings="What did the timeout reveal?|Specify repeated calls precisely|Review the failure points|超时究竟说明什么？|精确定义重复调用|评审故障发生的位置"><a href="../../software-engineering/module_05_ZH.html"><span>模块 5</span> 把重试纳入接口约定</a></li>
 <li data-alias="Module 6 Release evidence and reliability budgets" data-headings="Before sending any traffic|Define a good event|Stage the release|接收流量之前|定义合格事件|分阶段发布"><a href="../../software-engineering/module_06_ZH.html"><span>模块 6</span> 发布证据与可靠性预算</a></li>
 <li data-alias="Module 7 Project — release a rehearsal-room booking service" data-headings="Design for the scenario you will test|A fault on each side of commit|What would justify a release?|围绕待测情景设计|在提交点两侧注入故障|什么证据足以支持发布？"><a href="../../software-engineering/module_07_ZH.html"><span>模块 7</span> 项目：发布排练室预约服务</a></li>
+<li data-alias="Module 8 Which change broke it?" data-headings="First make it fail every time|Halve the history|When halving goes wrong|先让它每次都失败|把历史对半分|对半分失灵的时候"><a href="../../software-engineering/module_08_ZH.html"><span>模块 8</span> 是哪次改动弄坏的？</a></li>
+<li data-alias="Module 9 Change the shape, keep the answers" data-headings="A function that nobody wants to touch|Record, change, compare|Is it a rule or a mistake?|Small steps, and what to record|没有人愿意碰的函数|记录，改动，比较|是规则还是错误？|小步前进，以及该记录什么"><a href="../../software-engineering/module_09_ZH.html"><span>模块 9</span> 改变写法，不改变答案</a></li>
+<li data-alias="Module 10 Nine hundred lines, looks good" data-headings="What a second person is for|Read a small change|Write so that it helps|How much have two people overlooked?|第二个人有什么用|读一次小改动|写出有帮助的意见|两个人漏掉了多少？"><a href="../../software-engineering/module_10_ZH.html"><span>模块 10</span> 九百行，看起来不错</a></li>
+<li data-alias="Module 11 Forty packages you did not write" data-headings="Nobody has changed anything|What a version number promises|When nothing fits|Write down what you have|Should you add another one?|谁也没有改过什么|版本号承诺了什么|怎么配都不合适的时候|写下你手里有什么|该不该再加一个？"><a href="../../software-engineering/module_11_ZH.html"><span>模块 11</span> 四十个不是你写的软件包</a></li>
+<li data-alias="Module 12 After a bad evening" data-headings="Friday, six o’clock|Where did the minutes go?|Why did it look right?|From a list of wishes to changes|Hand in your review|星期五，晚上六点|时间都花在哪里？|当时为什么看上去没问题？|从愿望清单到改变|提交你的复盘"><a href="../../software-engineering/module_12_ZH.html"><span>模块 12</span> 糟糕的夜晚过后</a></li>
 </ul>
 </details>
 <details data-course="data-structures-algorithms" data-alias="Data Structures and Algorithms">
@@ -1007,6 +1012,18 @@ lang: zh-CN
 <li data-alias="Module 5 Two bookings must move together" data-headings="Whose approval is essential?|Make a vote a durable obligation|Compare two executions side by side|谁的同意不可缺少？|投票带来持久义务|并排比较两次执行"><a href="../../distributed-systems/module_05_ZH.html"><span>模块 5</span> 两项预订必须一起生效</a></li>
 <li data-alias="Module 6 Can replicas merge without a leader?" data-headings="Which increments have we both seen?|One writer per component|What exactly converges?|哪些增量双方都已看见？|每个分量只有一个写入者|究竟什么会收敛？"><a href="../../distributed-systems/module_06_ZH.html"><span>模块 6</span> 副本能否不靠领导者合并？</a></li>
 <li data-alias="Module 7 Project — sell the last ticket while disconnected" data-headings="A convergent mistake|Turn capacity into local rights|Replay a busy afternoon|Deliver an argument and a test|会收敛的错误|把容量分成本地额度|重放一个繁忙的下午|提交论证与测试"><a href="../../distributed-systems/module_07_ZH.html"><span>模块 7</span> 项目：断网时卖出最后一张票</a></li>
+</ul>
+</details>
+<details data-course="cybersecurity" data-alias="Cybersecurity Fundamentals">
+<summary>网络安全防御基础 <span>7</span></summary>
+<ul>
+<li data-alias="Module 1 Which door is really open?" data-headings="Start with what you would lose|Draw the ways in|Spend five hours|Close the cheapest door, then look again|Ask which guess matters|先想想会失去什么|画出所有入口|花掉五个小时|关上最便宜的门，再看一遍|问一问哪个猜测最要紧"><a href="../../cybersecurity/module_01_ZH.html"><span>模块 1</span> 究竟哪扇门是开着的？</a></li>
+<li data-alias="Module 2 How long does a password last?" data-headings="Two places to guess|Never store the password|How long is long enough?|A long password used twice|A code that lasts half a minute|猜密码的两个地方|绝不存放密码本身|多长才够长？|一个长密码，用在两个地方|有效期只有半分钟的验证码"><a href="../../cybersecurity/module_02_ZH.html"><span>模块 2</span> 一个密码能撑多久？</a></li>
+<li data-alias="Module 3 Who sent this message?" data-headings="A message that anybody can write|A secret makes the difference|A secret that only one side has|Whose key is it?|谁都能写的消息|有秘密，就不一样了|只有一方掌握的秘密|这是谁的密钥？"><a href="../../cybersecurity/module_03_ZH.html"><span>模块 3</span> 这条消息是谁发的？</a></li>
+<li data-alias="Module 4 A name that turns into a command" data-headings="O’Neil cannot book|The same fault in four places|Why a list of bad words fails|Let the computer look for the fault|Where data and commands share one channel|O’Neil 没法预约|四个地方，同一种缺陷|为什么危险词清单不管用|让计算机自己去找缺陷|当数据与命令共用一条通道"><a href="../../cybersecurity/module_04_ZH.html"><span>模块 4</span> 一个名字，变成了命令</a></li>
+<li data-alias="Module 5 Who may do what?" data-headings="Change 17 to 18|One rule that says no|How far does one account reach?|Shared secrets grow old|把 17 改成 18|一条说“不”的规则|一个账户能走多远？|共用的秘密会过时"><a href="../../cybersecurity/module_05_ZH.html"><span>模块 5</span> 谁可以做什么？</a></li>
+<li data-alias="Module 6 Which alarm is real?" data-headings="Write down what you will want to know|Three rules for an alarm|Right 95 times out of 100, and mostly wrong|First stop it, then look, then clean|Which backup is clean?|记下你日后想知道的事|三条警报规则|100 次有 95 次对，却大多是误报|先止住，再查看，再清理|哪份备份是干净的？"><a href="../../cybersecurity/module_06_ZH.html"><span>模块 6</span> 哪个警报是真的？</a></li>
+<li data-alias="Module 7 Project — the café’s bad Monday" data-headings="Monday, half past eight|Who has to hear about it?|Every attack becomes a test|What the tests cannot know|Hand in your report|星期一，八点半|应该告诉谁？|每种攻击变成一个测试|测试不可能知道的事|提交你的报告"><a href="../../cybersecurity/module_07_ZH.html"><span>模块 7</span> 项目：咖啡馆倒霉的星期一</a></li>
 </ul>
 </details>
 </section>

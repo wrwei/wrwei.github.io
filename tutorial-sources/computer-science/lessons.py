@@ -22,6 +22,7 @@ COURSES = (
     "databases",
     "computer-networks",
     "distributed-systems",
+    "cybersecurity",
 )
 MARKER = "<!-- course links -->"
 

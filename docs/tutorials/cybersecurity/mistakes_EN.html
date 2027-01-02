@@ -1,0 +1,51 @@
+<!doctype html>
+  <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Common mistakes · Cybersecurity Fundamentals</title>
+  <meta name="description" content="Each heading names a mistake that sounds sensible in a meeting. The text says what is wrong with it.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="cybersecurity" data-lessons="7" class="reference">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index.html">Cybersecurity Fundamentals</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">Reference</button>
+  <div class="dropdown-menu"><a href="module_01_EN.html"><span class="dd-n">1</span>Which door is really open?<span class="dd-done" data-lesson="1"></span></a><a href="module_02_EN.html"><span class="dd-n">2</span>How long does a password last?<span class="dd-done" data-lesson="2"></span></a><a href="module_03_EN.html"><span class="dd-n">3</span>Who sent this message?<span class="dd-done" data-lesson="3"></span></a><a href="module_04_EN.html"><span class="dd-n">4</span>A name that turns into a command<span class="dd-done" data-lesson="4"></span></a><a href="module_05_EN.html"><span class="dd-n">5</span>Who may do what?<span class="dd-done" data-lesson="5"></span></a><a href="module_06_EN.html"><span class="dd-n">6</span>Which alarm is real?<span class="dd-done" data-lesson="6"></span></a><a href="module_07_EN.html"><span class="dd-n">7</span>Project — the café’s bad Monday<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_EN.html">Café sheet</a><a href="glossary_EN.html">Glossary</a><a href="mistakes_EN.html">Common mistakes</a></div></div><a class="lang-switch" href="mistakes_ZH.html" hreflang="zh-CN">中文</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">On this page</div><nav><a href="#ways"><span class="num">1</span><span class="side-t">Ways in</span></a><a href="#passwords"><span class="num">2</span><span class="side-t">Passwords</span></a><a href="#messages"><span class="num">3</span><span class="side-t">Messages</span></a><a href="#commands"><span class="num">4</span><span class="side-t">Data and commands</span></a><a href="#permissions"><span class="num">5</span><span class="side-t">Permissions</span></a><a href="#alarms"><span class="num">6</span><span class="side-t">Alarms and recovery</span></a></nav>
+  <div class="sidebar-label">Reference</div><div class="side-links"><a href="formulas_EN.html">Café sheet</a><a href="glossary_EN.html">Glossary</a><a href="mistakes_EN.html">Common mistakes</a><a href="cybersecurity-code.zip">Python examples (ZIP)</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">Cybersecurity Fundamentals · Reference</div>
+  <h1 class="module-title">Common mistakes</h1>
+  <p class="module-lead">Each heading names a mistake that sounds sensible in a meeting. The text says what is wrong with it.</p></div>
+  <div class="content"><span class="section-anchor" id="ways"></span>
+<div class="section-header"><span class="section-num">1</span><h2>Ways in</h2></div>
+<p><strong>Judging each measure alone.</strong> The update of the plug-in gains nothing by itself. In the best plan for five hours <a href="module_01_EN.html#together">it is one of three</a>.</p>
+<p><strong>A second lock while another door is open.</strong> Longer passwords and a second factor guard the same way in, and <a href="module_01_EN.html#ex-1-2">the mailbox stays open</a>.</p>
+<span class="section-anchor" id="passwords"></span>
+<div class="section-header"><span class="section-num">2</span><h2>Passwords</h2></div>
+<p><strong>“Nobody can undo a hash.”</strong> True, and nobody has to. The thief <a href="module_02_EN.html#hash">hashes likely passwords</a> and compares.</p>
+<p><strong>Trusting length after a leak.</strong> Thirty random letters used in two places last <a href="module_02_EN.html#reuse">one guess</a> once the other place has lost them.</p>
+<p><strong>Believing that a code stops every fake page.</strong> The page can <a href="module_02_EN.html#second">pass the code on</a> in time. The answer of a passkey cannot be passed on, as long as the old password no longer works.</p>
+<span class="section-anchor" id="messages"></span>
+<div class="section-header"><span class="section-num">3</span><h2>Messages</h2></div>
+<p><strong>A hash beside the message as protection.</strong> Whoever changes the one <a href="module_03_EN.html#claim">changes the other</a>.</p>
+<p><strong>“There is a padlock, so it is safe.”</strong> The padlock says <a href="module_03_EN.html#names">whose page it is</a>, and not that its owner is honest.</p>
+<span class="section-anchor" id="commands"></span>
+<div class="section-header"><span class="section-num">4</span><h2>Data and commands</h2></div>
+<p><strong>Removing bad words.</strong> <code>&lt;scr&lt;script&gt;ipt&gt;</code> turns into <code>&lt;script&gt;</code> <a href="module_04_EN.html#filter">when the filter is done</a>. And a filter that removes <code>'</code> changes O’Neil’s name.</p>
+<p><strong>Escaping at the entrance.</strong> Nobody knows there <a href="module_04_EN.html#filter">where the text will go</a>.</p>
+<span class="section-anchor" id="permissions"></span>
+<div class="section-header"><span class="section-num">5</span><h2>Permissions</h2></div>
+<p><strong>Logged in, so allowed.</strong> The old page said yes <a href="module_05_EN.html#deny">3,780 times instead of 360</a>.</p>
+<p><strong>Hiding the button.</strong> The address behind it <a href="module_05_EN.html#ex-5-1">still works</a>.</p>
+<p><strong>Deleting a key from the code.</strong> The history keeps it. <a href="module_05_EN.html#keys">Make a new one</a>.</p>
+<span class="section-anchor" id="alarms"></span>
+<div class="section-header"><span class="section-num">6</span><h2>Alarms and recovery</h2></div>
+<p><strong>“It is right 95 times out of 100.”</strong> And still <a href="module_06_EN.html#base">nine alarms out of ten are false</a>, because honest log-ins are so much more frequent.</p>
+<p><strong>Changing the password and nothing else.</strong> The thief <a href="module_06_EN.html#respond">is still logged in</a>.</p>
+<p><strong>Restoring last night’s copy.</strong> It may contain <a href="module_06_EN.html#backup">what the thief has changed</a>.</p>
+<p><strong>Taking “all tests pass” as the end.</strong> The tests did not notice that <a href="module_07_EN.html#replay">the limit was missing</a>.</p>
+</div><nav class="module-nav"><a class="mnav prev" href="index.html"><span class="mnav-label">All modules</span><span class="mnav-title">Cybersecurity Fundamentals</span></a>
+  </nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">Tutorials</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

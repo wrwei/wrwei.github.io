@@ -14,7 +14,7 @@ import sys
 
 SOURCES = Path(__file__).resolve().parent
 # Courses that start from school mathematics or from nothing at all.
-STARTING_POINTS = {"precalculus", "calculus", "euclidean-geometry", "mathematical-proof", "web-programming", "formal-methods"}
+STARTING_POINTS = {"precalculus", "calculus", "euclidean-geometry", "mathematical-proof", "web-programming", "formal-methods", "git"}
 LINK = re.compile(r"\]\(\.\./([a-z0-9-]+)/(\w+?)(?:_EN|_ZH)?\.html(#[\w-]+)?\)")
 
 
@@ -22,7 +22,7 @@ def opening(text):
     """The overview up to the module list, and the section on who the course is for if there is one."""
     body = text.split("---", 2)[2]
     audience = re.search(r"^## .*\{#audience\}$(.*?)(?=^## |\Z)", body, re.M | re.S)
-    return body.split("<!-- modules")[0] + (audience.group(1) if audience else "")
+    return re.split(r"<!-- (?:modules|lessons)", body)[0] + (audience.group(1) if audience else "")
 
 
 def targets(text, course):

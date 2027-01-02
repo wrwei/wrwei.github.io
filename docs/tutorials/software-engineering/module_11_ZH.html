@@ -1,0 +1,199 @@
+<!doctype html>
+  <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>四十个不是你写的软件包 · 软件工程</title>
+  <meta name="description" content="星期一，预约服务在新服务器上启动不了。你们谁也没有改过一行代码。改代码的是别人，而安装程序没有询问就把新版本取了回来。">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"><link rel="stylesheet" href="assets/experiments.css"></head>
+  <body data-series="software-engineering" data-lessons="12" data-lesson="11">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/zh/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index_ZH.html">软件工程</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">模块 11 / 12</button>
+  <div class="dropdown-menu"><a href="module_01_ZH.html"><span class="dd-n">1</span>把需求变成验收条件<span class="dd-done" data-lesson="1"></span></a><a href="module_02_ZH.html"><span class="dd-n">2</span>由谁负责维护不变式<span class="dd-done" data-lesson="2"></span></a><a href="module_03_ZH.html"><span class="dd-n">3</span>用独立的判定依据测试<span class="dd-done" data-lesson="3"></span></a><a href="module_04_ZH.html"><span class="dd-n">4</span>旧客户端仍在运行时更改数据格式<span class="dd-done" data-lesson="4"></span></a><a href="module_05_ZH.html"><span class="dd-n">5</span>把重试纳入接口约定<span class="dd-done" data-lesson="5"></span></a><a href="module_06_ZH.html"><span class="dd-n">6</span>发布证据与可靠性预算<span class="dd-done" data-lesson="6"></span></a><a href="module_07_ZH.html"><span class="dd-n">7</span>项目：发布排练室预约服务<span class="dd-done" data-lesson="7"></span></a><a href="module_08_ZH.html"><span class="dd-n">8</span>是哪次改动弄坏的？<span class="dd-done" data-lesson="8"></span></a><a href="module_09_ZH.html"><span class="dd-n">9</span>改变写法，不改变答案<span class="dd-done" data-lesson="9"></span></a><a href="module_10_ZH.html"><span class="dd-n">10</span>九百行，看起来不错<span class="dd-done" data-lesson="10"></span></a><a href="module_11_ZH.html" class="active"><span class="dd-n">11</span>四十个不是你写的软件包<span class="dd-done" data-lesson="11"></span></a><a href="module_12_ZH.html"><span class="dd-n">12</span>糟糕的夜晚过后<span class="dd-done" data-lesson="12"></span></a><div class="dd-sep"></div><a href="formulas_ZH.html">决策规则与发布指标</a><a href="glossary_ZH.html">术语表</a><a href="mistakes_ZH.html">常见错误</a></div></div><a class="lang-switch" href="module_11_EN.html" hreflang="en">English</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">本页内容</div><nav><a href="#nobody"><span class="num">1</span><span class="side-t">谁也没有改过什么</span></a><a href="#numbers"><span class="num">2</span><span class="side-t">版本号承诺了什么</span></a><a href="#solve"><span class="num">3</span><span class="side-t">怎么配都不合适的时候</span></a><a href="#lock"><span class="num">4</span><span class="side-t">写下你手里有什么</span></a><a href="#choose"><span class="num">5</span><span class="side-t">该不该再加一个？</span></a><a href="#exercises"><span class="num">6</span><span class="side-t">练习</span></a><a href="#quiz"><span class="num">7</span><span class="side-t">自测</span></a></nav>
+  <div class="sidebar-label">参考</div><div class="side-links"><a href="formulas_ZH.html">决策规则与发布指标</a><a href="glossary_ZH.html">术语表</a><a href="mistakes_ZH.html">常见错误</a><a href="software-engineering-code.zip">全部 Python 代码（ZIP）</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">软件工程 · 长期维护</div>
+  <h1 class="module-title"><span class="title-n">模块 11</span>四十个不是你写的软件包</h1>
+  <p class="module-lead">星期一，预约服务在新服务器上启动不了。你们谁也没有改过一行代码。改代码的是别人，而安装程序没有询问就把新版本取了回来。</p><div class="hero-chips"><span class="chip chip-time">80 分钟</span><span class="chip chip-needs">开始之前 模块 2 和模块 9、Python 字典和元组</span></div></div><section class="goals"><h2 class="goals-h">在本模块中，你将</h2><ul><li>读懂版本号和版本范围，并说出它们承诺了什么</li><li>解释一组软件包为什么可能无解</li><li>用锁定文件固定版本，并有意识地更新</li></ul></section>
+  <div class="content"><span class="section-anchor" id="nobody"></span>
+<div class="section-header"><span class="section-num">1</span><h2>谁也没有改过什么</h2></div>
+<p>预约服务用一个名为 <code>calendar</code> 的软件包来处理星期和节假日，用另一个名为 <code>mailer</code> 的软件包来发送确认邮件。两者都用到第三个软件包 <code>timezone</code>，而团队里没有人听说过它。</p>
+<p>星期五一切正常。星期一，有人架设了一台新服务器，按同一份清单安装，启动时却报错了。清单上写着：<code>calendar</code> 从 2.0 起、低于 3，<code>mailer</code> 从 1.4 起、低于 2。星期日，<code>calendar</code> 发布了 2.2 版，其中有一个被服务调用的函数改了名字。所以，同一份清单在星期一的含义，与星期五已经不同了。</p>
+<p>一个项目很快就会有四十个这样的<strong>依赖</strong>，其中大多数是你的软件包所使用的软件包。它们替你省下了好几年的工作，同时也意味着，有四十群陌生人能改变你的程序。</p>
+<span class="section-anchor" id="numbers"></span>
+<div class="section-header"><span class="section-num">2</span><h2>版本号承诺了什么</h2></div>
+<p>许多软件包遵循<a href="https://semver.org" target="_blank" rel="noopener">语义化版本</a>。一个版本有三个数，例如 2.1.4。</p>
+<ul>
+<li><strong>最后</strong>一个数，在修复问题时增加。</li>
+<li><strong>中间</strong>一个数，在增加新功能时增加，而原有的功能仍然可用。</li>
+<li><strong>第一个</strong>数，在原来可用的东西可能不再可用时增加。</li>
+</ul>
+<p>所以，能用 2.1 运行的程序，用 2.3 也应该能运行，用 3.0 则可能失败。因此人们要求的是一个范围，例如“至少 2.0 且低于 3”。它放修复进来，把大的变化挡在外面。</p>
+<p>第一个数还是 0 的时候，这个承诺尚未生效，每个新版本都可能弄坏某些东西。而且这是人的承诺，不是定律。在我们的故事里，<code>calendar</code> 的作者本应把新版本叫做 3.0。所以，版本范围说的是你希望怎样，你的测试说的才是实际怎样。</p>
+<span class="section-anchor" id="solve"></span>
+<div class="section-header"><span class="section-num">3</span><h2>怎么配都不合适的时候</h2></div>
+<p>每个软件包都带来自己的范围。在 Python 中，大家必须就 <code>timezone</code> 的<strong>同一个</strong>版本达成一致，因为一个程序只能载入一个版本。（有些别的语言允许多个版本并存。）安装程序会寻找一个让大家都满意的选择，而有时根本没有。</p>
+<p>脚本会试遍全部 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3</mn><mo>⋅</mo><mn>2</mn><mo>⋅</mo><mn>3</mn><mo>=</mo><mn>18</mn></mrow><annotation encoding="application/x-tex">3\cdot2\cdot3=18</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">3</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">⋅</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">2</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">⋅</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">3</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">18</span></span></span></span> 种选择，留下满足所有范围的那些。在 Python 中，<code>A | B</code> 把两个字典合并起来，如果某个键两边都有，以 <code>B</code> 为准。</p>
+<div class="box box-compute"><div class="box-label">动手计算<span class="box-title">为每个软件包选一个版本</span></div>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="from itertools import product
+
+# What each version asks of other packages: at least the first version, below the second.
+PACKAGES = {
+    &quot;calendar&quot;: {(2, 0): {&quot;timezone&quot;: ((1, 0), (2, 0))},
+                 (2, 1): {&quot;timezone&quot;: ((2, 0), (3, 0))},
+                 (2, 2): {&quot;timezone&quot;: ((2, 1), (3, 0))}},
+    &quot;mailer&quot;: {(1, 4): {&quot;timezone&quot;: ((1, 0), (2, 0))},
+               (1, 5): {&quot;timezone&quot;: ((1, 3), (3, 0))}},
+    &quot;timezone&quot;: {(1, 3): {}, (2, 0): {}, (2, 1): {}}}
+BOOKING = {&quot;calendar&quot;: ((2, 0), (3, 0)), &quot;mailer&quot;: ((1, 4), (2, 0))}
+
+def solutions(wishes, packages):
+    &quot;&quot;&quot;All choices in which every range is respected, the newest versions last.&quot;&quot;&quot;
+    names, found = list(packages), []
+    for versions in product(*packages.values()):
+        chosen = dict(zip(names, versions))
+        ranges = [wishes] + [packages[name][chosen[name]] for name in names]
+        if all(low &lt;= chosen[name] &lt; high for asks in ranges for name, (low, high) in asks.items()):
+            found.append(chosen)
+    return found
+
+def show(chosen):
+    return &quot;, &quot;.join(f&quot;{name} {a}.{b}&quot; for name, (a, b) in chosen.items())
+
+everything = solutions(BOOKING, PACKAGES)
+print(len(everything), &quot;of 18 choices fit. The newest:&quot;, show(everything[-1]))
+old_mailer = BOOKING | {&quot;mailer&quot;: ((1, 4), (1, 5))}        # 1.5 has a fault, so stay below it
+print(&quot;with mailer below 1.5:&quot;, [show(chosen) for chosen in solutions(old_mailer, PACKAGES)])
+both = old_mailer | {&quot;calendar&quot;: ((2, 1), (3, 0))}         # and we need a function from 2.1
+print(&quot;and calendar from 2.1 on:&quot;, solutions(both, PACKAGES) or &quot;no solution&quot;)">复制</button></div><pre class="pycode-body"><code><span class="py-kw">from</span> itertools <span class="py-kw">import</span> product
+
+<span class="py-com"># What each version asks of other packages: at least the first version, below the second.</span>
+PACKAGES = {
+    <span class="py-str">&quot;calendar&quot;</span>: {(<span class="py-num">2</span>, <span class="py-num">0</span>): {<span class="py-str">&quot;timezone&quot;</span>: ((<span class="py-num">1</span>, <span class="py-num">0</span>), (<span class="py-num">2</span>, <span class="py-num">0</span>))},
+                 (<span class="py-num">2</span>, <span class="py-num">1</span>): {<span class="py-str">&quot;timezone&quot;</span>: ((<span class="py-num">2</span>, <span class="py-num">0</span>), (<span class="py-num">3</span>, <span class="py-num">0</span>))},
+                 (<span class="py-num">2</span>, <span class="py-num">2</span>): {<span class="py-str">&quot;timezone&quot;</span>: ((<span class="py-num">2</span>, <span class="py-num">1</span>), (<span class="py-num">3</span>, <span class="py-num">0</span>))}},
+    <span class="py-str">&quot;mailer&quot;</span>: {(<span class="py-num">1</span>, <span class="py-num">4</span>): {<span class="py-str">&quot;timezone&quot;</span>: ((<span class="py-num">1</span>, <span class="py-num">0</span>), (<span class="py-num">2</span>, <span class="py-num">0</span>))},
+               (<span class="py-num">1</span>, <span class="py-num">5</span>): {<span class="py-str">&quot;timezone&quot;</span>: ((<span class="py-num">1</span>, <span class="py-num">3</span>), (<span class="py-num">3</span>, <span class="py-num">0</span>))}},
+    <span class="py-str">&quot;timezone&quot;</span>: {(<span class="py-num">1</span>, <span class="py-num">3</span>): {}, (<span class="py-num">2</span>, <span class="py-num">0</span>): {}, (<span class="py-num">2</span>, <span class="py-num">1</span>): {}}}
+BOOKING = {<span class="py-str">&quot;calendar&quot;</span>: ((<span class="py-num">2</span>, <span class="py-num">0</span>), (<span class="py-num">3</span>, <span class="py-num">0</span>)), <span class="py-str">&quot;mailer&quot;</span>: ((<span class="py-num">1</span>, <span class="py-num">4</span>), (<span class="py-num">2</span>, <span class="py-num">0</span>))}
+
+<span class="py-kw">def</span> <span class="py-def">solutions</span>(wishes, packages):
+    <span class="py-str">&quot;&quot;&quot;All choices in which every range is respected, the newest versions last.&quot;&quot;&quot;</span>
+    names, found = <span class="py-bi">list</span>(packages), []
+    <span class="py-kw">for</span> versions <span class="py-kw">in</span> <span class="py-fn">product</span>(*packages.<span class="py-fn">values</span>()):
+        chosen = <span class="py-bi">dict</span>(<span class="py-bi">zip</span>(names, versions))
+        ranges = [wishes] + [packages[name][chosen[name]] <span class="py-kw">for</span> name <span class="py-kw">in</span> names]
+        <span class="py-kw">if</span> <span class="py-bi">all</span>(low &lt;= chosen[name] &lt; high <span class="py-kw">for</span> asks <span class="py-kw">in</span> ranges <span class="py-kw">for</span> name, (low, high) <span class="py-kw">in</span> asks.<span class="py-fn">items</span>()):
+            found.<span class="py-fn">append</span>(chosen)
+    <span class="py-kw">return</span> found
+
+<span class="py-kw">def</span> <span class="py-def">show</span>(chosen):
+    <span class="py-kw">return</span> <span class="py-str">&quot;, &quot;</span>.<span class="py-fn">join</span>(<span class="py-str">f&quot;{name} {a}.{b}&quot;</span> <span class="py-kw">for</span> name, (a, b) <span class="py-kw">in</span> chosen.<span class="py-fn">items</span>())
+
+everything = <span class="py-fn">solutions</span>(BOOKING, PACKAGES)
+<span class="py-bi">print</span>(<span class="py-bi">len</span>(everything), <span class="py-str">&quot;of 18 choices fit. The newest:&quot;</span>, <span class="py-fn">show</span>(everything[-<span class="py-num">1</span>]))
+old_mailer = BOOKING | {<span class="py-str">&quot;mailer&quot;</span>: ((<span class="py-num">1</span>, <span class="py-num">4</span>), (<span class="py-num">1</span>, <span class="py-num">5</span>))}        <span class="py-com"># 1.5 has a fault, so stay below it</span>
+<span class="py-bi">print</span>(<span class="py-str">&quot;with mailer below 1.5:&quot;</span>, [<span class="py-fn">show</span>(chosen) <span class="py-kw">for</span> chosen <span class="py-kw">in</span> <span class="py-fn">solutions</span>(old_mailer, PACKAGES)])
+both = old_mailer | {<span class="py-str">&quot;calendar&quot;</span>: ((<span class="py-num">2</span>, <span class="py-num">1</span>), (<span class="py-num">3</span>, <span class="py-num">0</span>))}         <span class="py-com"># and we need a function from 2.1</span>
+<span class="py-bi">print</span>(<span class="py-str">&quot;and calendar from 2.1 on:&quot;</span>, <span class="py-fn">solutions</span>(both, PACKAGES) <span class="py-kw">or</span> <span class="py-str">&quot;no solution&quot;</span>)</code></pre></div>
+<div class="pyout"><div class="pyout-bar">输出</div><pre class="pyout-body"><code>5 of 18 choices fit. The newest: calendar 2.2, mailer 1.5, timezone 2.1
+with mailer below 1.5: ['calendar 2.0, mailer 1.4, timezone 1.3']
+and calendar from 2.1 on: no solution</code></pre></div>
+</div>
+<p>最后一个要求看上去很平常：我们想让一个软件包旧一点，另一个新一点。但旧的 <code>mailer</code> 需要 <code>timezone</code> 1，新的 <code>calendar</code> 需要 <code>timezone</code> 2。两者都没有错，也都没有提到对方。这种形状叫做<strong>菱形依赖</strong>，因为从你的程序到同一个软件包有两条路。</p>
+<p>能怎么办？找一个已经修好故障的 <code>mailer</code> 版本。暂时不用那个新功能。或者去问 <code>mailer</code> 的作者，它能不能与 <code>timezone</code> 2 一起运行。你也可以强迫安装程序忽略某个范围。那样的话，程序也许能启动，等到用上不合适的那部分时才会失败。</p>
+<div class="widget-wrap"><div class="widget-label">动手试试</div><div class="widget" data-widget="diamond"></div><div class="widget-caption">
+<p>自己选择三个版本。18 种选择中，哪些能满足图中的两个范围？把 mailer 设为 1.4，试着用上最新的 calendar。哪两个版本永远无法一起使用？（有五种选择合适。mailer 1.4 与 calendar 2.1 和 2.2 都配不上。）</p>
+</div></div>
+<span class="section-anchor" id="lock"></span>
+<div class="section-header"><span class="section-num">4</span><h2>写下你手里有什么</h2></div>
+<p>版本范围说的是哪些可以接受，没有说你测试过的是哪些。为此还有第二个文件，叫做<strong>锁定文件</strong>。工具会把四十个软件包各自的确切版本写进去，往往还附上内容的<a href="../cybersecurity/module_02_ZH.html#hash">散列</a>，也就是一枚简短的“指纹”。在 Python 中，uv 和 Poetry 会写出这样的文件。如果只用 <code>pip</code>，至少可以在测试之后用 <code>pip freeze &gt; requirements.txt</code> 记下各个版本。凡是按它安装的人，得到的都是同样的软件包，无论是在新服务器上、在你的笔记本电脑上，还是在一年之后。</p>
+<div class="box box-compute"><div class="box-label">动手计算<span class="box-title">同一份清单，不同的两天</span></div>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="from itertools import product
+
+RANGE = ((2, 0), (3, 0))
+PUBLISHED = {&quot;Friday&quot;: [(2, 0), (2, 1)], &quot;Monday&quot;: [(2, 0), (2, 1), (2, 2)]}
+
+def newest(available):
+    low, high = RANGE
+    return max(version for version in available if low &lt;= version &lt; high)
+
+lock = newest(PUBLISHED[&quot;Friday&quot;])              # written on the day the tests passed
+for day, available in PUBLISHED.items():
+    print(f&quot;{day}: from the range {newest(available)}, from the lock file {lock}&quot;)
+
+def month(packages, chance):
+    &quot;&quot;&quot;The probability that at least one package brings an update that breaks something.&quot;&quot;&quot;
+    return 1 - (1 - chance)**packages
+for packages in (5, 40, 200):
+    # .0% prints a share as a percentage without decimals.
+    print(f&quot;{packages:3} packages, 1% each: trouble in {month(packages, 0.01):.0%} of all months&quot;)">复制</button></div><pre class="pycode-body"><code><span class="py-kw">from</span> itertools <span class="py-kw">import</span> product
+
+RANGE = ((<span class="py-num">2</span>, <span class="py-num">0</span>), (<span class="py-num">3</span>, <span class="py-num">0</span>))
+PUBLISHED = {<span class="py-str">&quot;Friday&quot;</span>: [(<span class="py-num">2</span>, <span class="py-num">0</span>), (<span class="py-num">2</span>, <span class="py-num">1</span>)], <span class="py-str">&quot;Monday&quot;</span>: [(<span class="py-num">2</span>, <span class="py-num">0</span>), (<span class="py-num">2</span>, <span class="py-num">1</span>), (<span class="py-num">2</span>, <span class="py-num">2</span>)]}
+
+<span class="py-kw">def</span> <span class="py-def">newest</span>(available):
+    low, high = RANGE
+    <span class="py-kw">return</span> <span class="py-bi">max</span>(version <span class="py-kw">for</span> version <span class="py-kw">in</span> available <span class="py-kw">if</span> low &lt;= version &lt; high)
+
+lock = <span class="py-fn">newest</span>(PUBLISHED[<span class="py-str">&quot;Friday&quot;</span>])              <span class="py-com"># written on the day the tests passed</span>
+<span class="py-kw">for</span> day, available <span class="py-kw">in</span> PUBLISHED.<span class="py-fn">items</span>():
+    <span class="py-bi">print</span>(<span class="py-str">f&quot;{day}: from the range {newest(available)}, from the lock file {lock}&quot;</span>)
+
+<span class="py-kw">def</span> <span class="py-def">month</span>(packages, chance):
+    <span class="py-str">&quot;&quot;&quot;The probability that at least one package brings an update that breaks something.&quot;&quot;&quot;</span>
+    <span class="py-kw">return</span> <span class="py-num">1</span> - (<span class="py-num">1</span> - chance)**packages
+<span class="py-kw">for</span> packages <span class="py-kw">in</span> (<span class="py-num">5</span>, <span class="py-num">40</span>, <span class="py-num">200</span>):
+    <span class="py-com"># .0% prints a share as a percentage without decimals.</span>
+    <span class="py-bi">print</span>(<span class="py-str">f&quot;{packages:3} packages, 1% each: trouble in {month(packages, 0.01):.0%} of all months&quot;</span>)</code></pre></div>
+<div class="pyout"><div class="pyout-bar">输出</div><pre class="pyout-body"><code>Friday: from the range (2, 1), from the lock file (2, 1)
+Monday: from the range (2, 2), from the lock file (2, 1)
+  5 packages, 1% each: trouble in 5% of all months
+ 40 packages, 1% each: trouble in 33% of all months
+200 packages, 1% each: trouble in 87% of all months</code></pre></div>
+</div>
+<p>1% 这个数是虚构的，并且假定各个软件包是否出问题互不相干。单独看，每个软件包都很可靠。可是有了四十个，仍然每三个月就有一个月会出问题。锁定文件并不能防止这一点，它决定的是问题<strong>什么时候</strong>发生。没有它，麻烦出现在有人架设服务器的那一天。有了它，麻烦出现在你更新的时候，手边有时间，也有测试。</p>
+<p>但也不要把锁定文件搁上一年不管。旧版本有<a href="../cybersecurity/module_01_ZH.html#estimates">已知的漏洞</a>，而且一次大跨度的升级比许多次小升级更难。所以，每隔一两周更新一次；如果出了问题，就改为每次只更新一个软件包。运行所有测试，尤其是那些<a href="module_09_ZH.html#record">记录下来的答案</a>。然后像其他改动一样，写好提交信息，保存新的锁定文件。</p>
+<span class="section-anchor" id="choose"></span>
+<div class="section-header"><span class="section-num">5</span><h2>该不该再加一个？</h2></div>
+<p>下一个依赖只是一行字，却可能留上十年。先问四个问题。你需要的那部分，自己写要多久？谁在维护这个软件包，最近一次更改是什么时候？它会带来多少别的软件包？将来你又怎样摆脱它？</p>
+<p>最后一个问题，<a href="module_02_ZH.html#responsibilities">模块 2</a> 已经给出了答案：只在一个地方调用这个软件包，并用你自己的函数把它包起来。这样，即使 <code>calendar</code> 改变或消失，你也只需要改一个文件。</p>
+<span class="section-anchor" id="exercises"></span>
+<div class="section-header"><span class="section-num">6</span><h2>练习</h2></div>
+<div class="exercise" id="ex-11-1"><div class="ex-label"><span class="ex-num">练习 11.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">在范围之内还是之外？</span></div>
+<p>一个程序要求某个软件包从 1.4 起、低于 2。版本 1.3.9、1.4.0、1.10.2 和 2.0.0 中，哪些可以安装？有人把版本当作文本来比较，会出什么问题？</p>
+<details class="solution"><summary>查看解答<span class="chk" title="课程测试脚本已验证本框中的一项计算">&#10003; 已检验</span></summary><div class="details-body">
+<p>可以安装 1.4.0 和 1.10.2。当作文本时，“1.10.2”排在“1.4.0”之前，因为字符 1 排在 4 之前，于是最新的版本会被拒绝。应该像 Python 的元组那样，把各个数逐个比较。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-11-2"><div class="ex-label"><span class="ex-num">练习 11.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">所有的解</span></div>
+<p>手工找出第一个脚本的五个解。从 <code>timezone</code> 开始，因为另外两个都依赖它。为什么这是一个好的起点？</p>
+<details class="solution"><summary>查看解答<span class="chk" title="课程测试脚本已验证本框中的一项计算">&#10003; 已检验</span></summary><div class="details-body">
+<p><code>timezone</code> 为 1.3 时，只有 <code>calendar</code> 2.0 合适，两个 <code>mailer</code> 都可以，共两个解。为 2.0 时，只有 <code>calendar</code> 2.1 和 <code>mailer</code> 1.5 合适，共一个解。为 2.1 时，<code>calendar</code> 2.1 和 2.2 都合适，各配 <code>mailer</code> 1.5，共两个解。这是一个好的起点，因为每选定一个 <code>timezone</code>，就一下子排除了其余的大部分。受到的限制最多的软件包，选择的余地最小。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-11-3"><div class="ex-label"><span class="ex-num">练习 11.3</span><span class="ex-stars" title="2">★★</span><span class="ex-title">一年一次还是每月一次？</span></div>
+<p>四十个软件包中的每一个，在任何一个月发布破坏性更新的概率都是 1%。一个团队每月更新，另一个每年更新一次。平均来说，每个团队一次会碰上多少个破坏性更新？为什么第二个团队并没有省下工作？</p>
+<details class="solution"><summary>查看解答<span class="chk" title="课程测试脚本已验证本框中的一项计算">&#10003; 已检验</span></summary><div class="details-body">
+<p>第一个团队一次碰上 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>40</mn><mo>⋅</mo><mn>0.01</mn><mo>=</mo><mn>0.4</mn></mrow><annotation encoding="application/x-tex">40\cdot0.01=0.4</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">40</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">⋅</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0.01</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0.4</span></span></span></span> 个，所以大多数月份都很平静。第二个团队在一天之内碰上 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>12</mn><mo>⋅</mo><mn>0.4</mn><mo>=</mo><mn>4.8</mn></mrow><annotation encoding="application/x-tex">12\cdot0.4=4.8</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">12</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">⋅</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0.4</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">4.8</span></span></span></span> 个。一年下来，两个团队要处理的数目相同。但五处同时出问题，会互相掩盖，没有人知道哪个软件包造成了哪处失败。第一个团队最多还能提前十一个月得到安全漏洞的修复。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-11-4"><div class="ex-label"><span class="ex-num">练习 11.4</span><span class="ex-stars" title="2">★★</span><span class="ex-title">锁定文件里的陌生人</span></div>
+<p>一位同事更新了一个软件包，把新的锁定文件发给你评审。除了那个软件包之外，还有三个发生了变化，另外多了一个新的。你会问什么，又能自己检查什么？</p>
+<details class="solution"><summary>查看解答</summary><div class="details-body">
+<p>问一问其他变化是不是必要的。它们往往是随更新的软件包一起来的，那就没有问题。查一查新来的那个：由谁发布，从什么时候开始，有什么用。与知名软件包只差一个字母的名称，是一种已知的花招。用新的锁定文件运行测试。还要检查散列是否都在，因为如果某个版本背后的内容被调换，散列会发现。</p>
+</div></details>
+</div>
+<span class="section-anchor" id="quiz"></span>
+<div class="section-header"><span class="section-num">7</span><h2>自测</h2></div>
+<div class="quiz" data-n="3">
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">1</span><div>一个软件包从 2.3.1 变为 3.0.0。它的作者在告诉你什么？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">它有许多新功能。</button></li><li><button type="button" class="quiz-opt" data-i="1">原来可用的东西可能不再可用。</button></li><li><button type="button" class="quiz-opt" data-i="2">旧版本有故障。</button></li></ol><div class="quiz-expl" hidden>第一个数预告的是破坏性的变化。升级之前先读说明。</div></div>
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">2</span><div>锁定文件能做到、而版本范围做不到的是什么？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">它能把故障挡在外面。</button></li><li><button type="button" class="quiz-opt" data-i="1">它确保每个人安装的正是测试过的版本。</button></li><li><button type="button" class="quiz-opt" data-i="2">它会自动更新软件包。</button></li></ol><div class="quiz-expl" hidden>版本范围描述的是哪些可以接受，锁定文件记录的是选定了什么。</div></div>
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">3</span><div>两个软件包需要第三个软件包的不同版本。哪种说法是对的？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">两者之一有故障。</button></li><li><button type="button" class="quiz-opt" data-i="1">安装程序应该取较新的版本。</button></li><li><button type="button" class="quiz-opt" data-i="2">可能没有任何可行的选择，尽管每个软件包本身都没有问题。</button></li></ol><div class="quiz-expl" hidden>冲突出在组合上。</div></div>
+<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">重新作答</button></div></div>
+</div><section class="done-box" data-lesson="11"><div class="done-q">学完这个模块了吗？</div><button type="button" class="done-btn" data-yes="已完成" data-no="标记为已完成" data-undo="标记为未完成">标记为已完成</button><div class="done-progress" data-label="已完成 {d} / {n} 个模块"></div></section><nav class="module-nav"><a class="mnav prev" href="module_10_ZH.html"><span class="mnav-label">上一模块</span><span class="mnav-title">九百行，看起来不错</span></a>
+  <a class="mnav next" href="module_12_ZH.html"><span class="mnav-label">下一模块</span><span class="mnav-title">糟糕的夜晚过后</span></a></nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/zh/">教程</a></p></footer>
+  <script src="assets/widgets.js" defer></script><script src="assets/tutorial.js" defer></script>
+  </body></html>

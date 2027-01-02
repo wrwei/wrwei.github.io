@@ -1,0 +1,251 @@
+<!doctype html>
+  <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Change the shape, keep the answers · Software Engineering</title>
+  <meta name="description" content="Nobody knows all the rules in the price function any more, and the club wants a new discount. Write down what the function does before you touch it.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"><link rel="stylesheet" href="assets/experiments.css"></head>
+  <body data-series="software-engineering" data-lessons="12" data-lesson="9">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index.html">Software Engineering</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">Module 9 of 12</button>
+  <div class="dropdown-menu"><a href="module_01_EN.html"><span class="dd-n">1</span>Turn a request into acceptance criteria<span class="dd-done" data-lesson="1"></span></a><a href="module_02_EN.html"><span class="dd-n">2</span>Design the boundary that owns the invariant<span class="dd-done" data-lesson="2"></span></a><a href="module_03_EN.html"><span class="dd-n">3</span>Tests with an independent oracle<span class="dd-done" data-lesson="3"></span></a><a href="module_04_EN.html"><span class="dd-n">4</span>Change a data format while old clients still run<span class="dd-done" data-lesson="4"></span></a><a href="module_05_EN.html"><span class="dd-n">5</span>A retry is part of the interface<span class="dd-done" data-lesson="5"></span></a><a href="module_06_EN.html"><span class="dd-n">6</span>Release evidence and reliability budgets<span class="dd-done" data-lesson="6"></span></a><a href="module_07_EN.html"><span class="dd-n">7</span>Project — release a rehearsal-room booking service<span class="dd-done" data-lesson="7"></span></a><a href="module_08_EN.html"><span class="dd-n">8</span>Which change broke it?<span class="dd-done" data-lesson="8"></span></a><a href="module_09_EN.html" class="active"><span class="dd-n">9</span>Change the shape, keep the answers<span class="dd-done" data-lesson="9"></span></a><a href="module_10_EN.html"><span class="dd-n">10</span>Nine hundred lines, looks good<span class="dd-done" data-lesson="10"></span></a><a href="module_11_EN.html"><span class="dd-n">11</span>Forty packages you did not write<span class="dd-done" data-lesson="11"></span></a><a href="module_12_EN.html"><span class="dd-n">12</span>After a bad evening<span class="dd-done" data-lesson="12"></span></a><div class="dd-sep"></div><a href="formulas_EN.html">Decision rules and release measures</a><a href="glossary_EN.html">Glossary</a><a href="mistakes_EN.html">Common mistakes</a></div></div><a class="lang-switch" href="module_09_ZH.html" hreflang="zh-CN">中文</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">On this page</div><nav><a href="#old"><span class="num">1</span><span class="side-t">A function that nobody wants to touch</span></a><a href="#record"><span class="num">2</span><span class="side-t">Record, change, compare</span></a><a href="#decide"><span class="num">3</span><span class="side-t">Is it a rule or a mistake?</span></a><a href="#steps"><span class="num">4</span><span class="side-t">Small steps, and what to record</span></a><a href="#exercises"><span class="num">5</span><span class="side-t">Exercises</span></a><a href="#quiz"><span class="num">6</span><span class="side-t">Check yourself</span></a></nav>
+  <div class="sidebar-label">Reference</div><div class="side-links"><a href="formulas_EN.html">Decision rules and release measures</a><a href="glossary_EN.html">Glossary</a><a href="mistakes_EN.html">Common mistakes</a><a href="software-engineering-code.zip">Python examples (ZIP)</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">Software Engineering · Living with the code</div>
+  <h1 class="module-title"><span class="title-n">Module 9</span>Change the shape, keep the answers</h1>
+  <p class="module-lead">Nobody knows all the rules in the price function any more, and the club wants a new discount. Write down what the function does before you touch it.</p><div class="hero-chips"><span class="chip chip-time">80 min</span><span class="chip chip-needs">You need <a href="module_04_EN.html#preserve">the difference between refactoring and a visible change</a>, Python functions</span></div></div><section class="goals"><h2 class="goals-h">In this module you will</h2><ul><li>Record the behaviour of old code with characterisation tests</li><li>Improve code in small steps and compare after each one</li><li>Decide what to do when the old behaviour looks like a mistake</li></ul></section>
+  <div class="content"><span class="section-anchor" id="old"></span>
+<div class="section-header"><span class="section-num">1</span><h2>A function that nobody wants to touch</h2></div>
+<p>A rehearsal room costs 5 euros for half an hour and 8 in the evening. At the weekend everything costs a fifth more. Members pay a tenth less, and there is a minimum price. That is what the club believes. The function that calculates the price has grown over six years, and it consists of two almost equal halves.</p>
+<p>Now young people are to pay half. Where does that go? In both halves? Before the minimum price or after it? And will everything else stay as it is?</p>
+<p>The safest answer is not to change the function in this state. First improve its shape without changing any answer. Module 4 called this <strong>refactoring</strong>. Then add the new rule in one place.</p>
+<p>But how do you know that no answer has changed, if nobody knows the rules? Ask the function itself. Run it on many inputs and keep the answers. A test that compares with such recorded answers is called a <strong>characterisation test</strong>. It does not say what is right. It says what is.</p>
+<span class="section-anchor" id="record"></span>
+<div class="section-header"><span class="section-num">2</span><h2>Record, change, compare</h2></div>
+<p>A booking has 1,176 possible times, 7 days and 2 kinds of customers.</p>
+<div class="box box-example"><div class="box-label">Example 9.1<span class="box-title">Can we try everything?</span><span class="chk" title="The course test script verified a calculation in this box">&#10003; Checked</span></div>
+<p>The start and the end are two different boundaries out of 49, so there are <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mfrac><mrow><mn>49</mn><mo>⋅</mo><mn>48</mn></mrow><mn>2</mn></mfrac><mo>=</mo><mn>1,176</mn></mrow><annotation encoding="application/x-tex">\frac{49\cdot48}2=1{,}176</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1.1901em;vertical-align:-0.345em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.8451em;"><span style="top:-2.655em;"><span class="pstrut" style="height:3em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">2</span></span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.394em;"><span class="pstrut" style="height:3em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">49</span><span class="mbin mtight">⋅</span><span class="mord mtight">48</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.345em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.8389em;vertical-align:-0.1944em;"></span><span class="mord">1</span><span class="mord"><span class="mpunct">,</span></span><span class="mord">176</span></span></span></span> pairs. With 7 days and members or guests that makes <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1,176</mn><mo>⋅</mo><mn>7</mn><mo>⋅</mo><mn>2</mn><mo>=</mo><mn>16,464</mn></mrow><annotation encoding="application/x-tex">1{,}176\cdot7\cdot2=16{,}464</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8389em;vertical-align:-0.1944em;"></span><span class="mord">1</span><span class="mord"><span class="mpunct">,</span></span><span class="mord">176</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">⋅</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">7</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">⋅</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">2</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.8389em;vertical-align:-0.1944em;"></span><span class="mord">16</span><span class="mord"><span class="mpunct">,</span></span><span class="mord">464</span></span></span></span> inputs. A computer runs all of them in a moment.</p>
+</div>
+<p>The script contains the old function with all prices in cents. Below it stands a shorter version in which the two halves have become one. Do they agree?</p>
+<div class="box box-compute"><div class="box-label">Compute it<span class="box-title">Two halves become one</span></div>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="def old_price(start, end, day, member):
+    total = 0
+    if day &lt; 5:
+        for slot in range(start, end):
+            if slot &gt;= 36:
+                total = total + 800
+            else:
+                total = total + 500
+        if member:
+            total = total - total//10
+        if total &lt; 1000:
+            total = 1000
+    else:
+        for slot in range(start, end):
+            if slot &gt; 36:
+                total = total + 960
+            else:
+                total = total + 600
+        if member:
+            total = total - total//10
+        if total &lt; 1200:
+            total = 1200
+    return total
+
+INPUTS = [(start, end, day, member) for start in range(48) for end in range(start + 1, 49)
+          for day in range(7) for member in (False, True)]
+recorded = {one: old_price(*one) for one in INPUTS}
+
+def compare(price):
+    &quot;&quot;&quot;List the inputs for which a new version gives another answer.&quot;&quot;&quot;
+    return [one for one in INPUTS if price(*one) != recorded[one]]
+
+def shorter(start, end, day, member):
+    weekend = day &gt;= 5
+    evening = sum(slot &gt;= 36 for slot in range(start, end))
+    total = 500*(end - start - evening) + 800*evening
+    if weekend:
+        total = total*6//5
+    if member:
+        total -= total//10
+    return max(total, 1200 if weekend else 1000)
+
+different = compare(shorter)
+print(f&quot;{len(INPUTS)} inputs, {len(different)} answers differ&quot;)
+print(&quot;days:&quot;, sorted({day for _, _, day, _ in different}))
+print(&quot;all contain slot 36:&quot;, all(start &lt;= 36 &lt; end for start, end, _, _ in different))
+start, end, day, member = different[0]
+print(f&quot;for example slots {start} to {end} on day {day}:&quot;,
+      old_price(start, end, day, member), &quot;became&quot;, shorter(start, end, day, member))">Copy</button></div><pre class="pycode-body"><code><span class="py-kw">def</span> <span class="py-def">old_price</span>(start, end, day, member):
+    total = <span class="py-num">0</span>
+    <span class="py-kw">if</span> day &lt; <span class="py-num">5</span>:
+        <span class="py-kw">for</span> slot <span class="py-kw">in</span> <span class="py-bi">range</span>(start, end):
+            <span class="py-kw">if</span> slot &gt;= <span class="py-num">36</span>:
+                total = total + <span class="py-num">800</span>
+            <span class="py-kw">else</span>:
+                total = total + <span class="py-num">500</span>
+        <span class="py-kw">if</span> member:
+            total = total - total//<span class="py-num">10</span>
+        <span class="py-kw">if</span> total &lt; <span class="py-num">1000</span>:
+            total = <span class="py-num">1000</span>
+    <span class="py-kw">else</span>:
+        <span class="py-kw">for</span> slot <span class="py-kw">in</span> <span class="py-bi">range</span>(start, end):
+            <span class="py-kw">if</span> slot &gt; <span class="py-num">36</span>:
+                total = total + <span class="py-num">960</span>
+            <span class="py-kw">else</span>:
+                total = total + <span class="py-num">600</span>
+        <span class="py-kw">if</span> member:
+            total = total - total//<span class="py-num">10</span>
+        <span class="py-kw">if</span> total &lt; <span class="py-num">1200</span>:
+            total = <span class="py-num">1200</span>
+    <span class="py-kw">return</span> total
+
+INPUTS = [(start, end, day, member) <span class="py-kw">for</span> start <span class="py-kw">in</span> <span class="py-bi">range</span>(<span class="py-num">48</span>) <span class="py-kw">for</span> end <span class="py-kw">in</span> <span class="py-bi">range</span>(start + <span class="py-num">1</span>, <span class="py-num">49</span>)
+          <span class="py-kw">for</span> day <span class="py-kw">in</span> <span class="py-bi">range</span>(<span class="py-num">7</span>) <span class="py-kw">for</span> member <span class="py-kw">in</span> (<span class="py-kw">False</span>, <span class="py-kw">True</span>)]
+recorded = {one: <span class="py-fn">old_price</span>(*one) <span class="py-kw">for</span> one <span class="py-kw">in</span> INPUTS}
+
+<span class="py-kw">def</span> <span class="py-def">compare</span>(price):
+    <span class="py-str">&quot;&quot;&quot;List the inputs for which a new version gives another answer.&quot;&quot;&quot;</span>
+    <span class="py-kw">return</span> [one <span class="py-kw">for</span> one <span class="py-kw">in</span> INPUTS <span class="py-kw">if</span> <span class="py-fn">price</span>(*one) != recorded[one]]
+
+<span class="py-kw">def</span> <span class="py-def">shorter</span>(start, end, day, member):
+    weekend = day &gt;= <span class="py-num">5</span>
+    evening = <span class="py-bi">sum</span>(slot &gt;= <span class="py-num">36</span> <span class="py-kw">for</span> slot <span class="py-kw">in</span> <span class="py-bi">range</span>(start, end))
+    total = <span class="py-num">500</span>*(end - start - evening) + <span class="py-num">800</span>*evening
+    <span class="py-kw">if</span> weekend:
+        total = total*<span class="py-num">6</span>//<span class="py-num">5</span>
+    <span class="py-kw">if</span> member:
+        total -= total//<span class="py-num">10</span>
+    <span class="py-kw">return</span> <span class="py-bi">max</span>(total, <span class="py-num">1200</span> <span class="py-kw">if</span> weekend <span class="py-kw">else</span> <span class="py-num">1000</span>)
+
+different = <span class="py-fn">compare</span>(shorter)
+<span class="py-bi">print</span>(<span class="py-str">f&quot;{len(INPUTS)} inputs, {len(different)} answers differ&quot;</span>)
+<span class="py-bi">print</span>(<span class="py-str">&quot;days:&quot;</span>, <span class="py-bi">sorted</span>({day <span class="py-kw">for</span> _, _, day, _ <span class="py-kw">in</span> different}))
+<span class="py-bi">print</span>(<span class="py-str">&quot;all contain slot 36:&quot;</span>, <span class="py-bi">all</span>(start &lt;= <span class="py-num">36</span> &lt; end <span class="py-kw">for</span> start, end, _, _ <span class="py-kw">in</span> different))
+start, end, day, member = different[<span class="py-num">0</span>]
+<span class="py-bi">print</span>(<span class="py-str">f&quot;for example slots {start} to {end} on day {day}:&quot;</span>,
+      <span class="py-fn">old_price</span>(start, end, day, member), <span class="py-str">&quot;became&quot;</span>, <span class="py-fn">shorter</span>(start, end, day, member))</code></pre></div>
+<div class="pyout"><div class="pyout-bar">Output</div><pre class="pyout-body"><code>16464 inputs, 1772 answers differ
+days: [5, 6]
+all contain slot 36: True
+for example slots 0 to 37 on day 5: 22200 became 22560</code></pre></div>
+</div>
+<p>The two halves were not equal. During the week the evening begins with slot 36, at 18:00. At the weekend the old code says <code>&gt; 36</code>, and the evening begins half an hour later. Anybody who reads the function quickly misses that one sign. The comparison did not.</p>
+<span class="section-anchor" id="decide"></span>
+<div class="section-header"><span class="section-num">3</span><h2>Is it a rule or a mistake?</h2></div>
+<p>Perhaps somebody mistyped. Perhaps the club agreed years ago that weekends should be cheaper until half past six. The code cannot tell you. So do not repair it in passing. Otherwise 1,772 kinds of bookings get another price, and the message of your change says that nothing has changed.</p>
+<p>Do three things, one after the other.</p>
+<ol>
+<li><strong>Keep the answer and give it a name.</strong> The next version has a line that says when the evening begins, during the week and at the weekend.</li>
+<li><strong>Ask.</strong> Show the club the example from the output. It can decide, and you can write the decision down.</li>
+<li><strong>Change it separately.</strong> If the club wants the same hour every day, this is a small change of its own, with its own test and its own message.</li>
+</ol>
+<p>To save space the next script contains a shorter <code>old_price</code>. It was compared with the long version, and all 16,464 answers are the same. In your own work, save the recorded answers in a file, so that you still have them when the old function is gone.</p>
+<div class="box box-compute"><div class="box-label">Compute it<span class="box-title">The oddity gets a name, and then the discount</span></div>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="def old_price(start, end, day, member):
+    rate, late, least = (500, 800, 1000) if day &lt; 5 else (600, 960, 1200)
+    first = 36 if day &lt; 5 else 37               # the same answers as the long version
+    total = sum(late if slot &gt;= first else rate for slot in range(start, end))
+    return max(total - total//10 if member else total, least)
+
+INPUTS = [(start, end, day, member) for start in range(48) for end in range(start + 1, 49)
+          for day in range(7) for member in (False, True)]
+recorded = {one: old_price(*one) for one in INPUTS}
+
+EVENING = {&quot;week&quot;: 36, &quot;weekend&quot;: 37}           # slot 36 at the weekend: ask the club
+
+def price(start, end, day, member, young=False):
+    weekend = day &gt;= 5
+    first = EVENING[&quot;weekend&quot; if weekend else &quot;week&quot;]
+    evening = sum(slot &gt;= first for slot in range(start, end))
+    total = 500*(end - start - evening) + 800*evening
+    if weekend:
+        total = total*6//5
+    if member:
+        total -= total//10
+    if young:
+        total //= 2
+    return max(total, 1200 if weekend else 1000)
+
+print(&quot;old rules, answers that differ:&quot;, sum(price(*one) != recorded[one] for one in INPUTS))
+print(&quot;20 to 24 on day 0, guest:&quot;, price(20, 24, 0, False), &quot; young:&quot;, price(20, 24, 0, False, True))
+print(&quot;20 to 22 on day 0, guest:&quot;, price(20, 22, 0, False), &quot; young:&quot;, price(20, 22, 0, False, True))">Copy</button></div><pre class="pycode-body"><code><span class="py-kw">def</span> <span class="py-def">old_price</span>(start, end, day, member):
+    rate, late, least = (<span class="py-num">500</span>, <span class="py-num">800</span>, <span class="py-num">1000</span>) <span class="py-kw">if</span> day &lt; <span class="py-num">5</span> <span class="py-kw">else</span> (<span class="py-num">600</span>, <span class="py-num">960</span>, <span class="py-num">1200</span>)
+    first = <span class="py-num">36</span> <span class="py-kw">if</span> day &lt; <span class="py-num">5</span> <span class="py-kw">else</span> <span class="py-num">37</span>               <span class="py-com"># the same answers as the long version</span>
+    total = <span class="py-bi">sum</span>(late <span class="py-kw">if</span> slot &gt;= first <span class="py-kw">else</span> rate <span class="py-kw">for</span> slot <span class="py-kw">in</span> <span class="py-bi">range</span>(start, end))
+    <span class="py-kw">return</span> <span class="py-bi">max</span>(total - total//<span class="py-num">10</span> <span class="py-kw">if</span> member <span class="py-kw">else</span> total, least)
+
+INPUTS = [(start, end, day, member) <span class="py-kw">for</span> start <span class="py-kw">in</span> <span class="py-bi">range</span>(<span class="py-num">48</span>) <span class="py-kw">for</span> end <span class="py-kw">in</span> <span class="py-bi">range</span>(start + <span class="py-num">1</span>, <span class="py-num">49</span>)
+          <span class="py-kw">for</span> day <span class="py-kw">in</span> <span class="py-bi">range</span>(<span class="py-num">7</span>) <span class="py-kw">for</span> member <span class="py-kw">in</span> (<span class="py-kw">False</span>, <span class="py-kw">True</span>)]
+recorded = {one: <span class="py-fn">old_price</span>(*one) <span class="py-kw">for</span> one <span class="py-kw">in</span> INPUTS}
+
+EVENING = {<span class="py-str">&quot;week&quot;</span>: <span class="py-num">36</span>, <span class="py-str">&quot;weekend&quot;</span>: <span class="py-num">37</span>}           <span class="py-com"># slot 36 at the weekend: ask the club</span>
+
+<span class="py-kw">def</span> <span class="py-def">price</span>(start, end, day, member, young=<span class="py-kw">False</span>):
+    weekend = day &gt;= <span class="py-num">5</span>
+    first = EVENING[<span class="py-str">&quot;weekend&quot;</span> <span class="py-kw">if</span> weekend <span class="py-kw">else</span> <span class="py-str">&quot;week&quot;</span>]
+    evening = <span class="py-bi">sum</span>(slot &gt;= first <span class="py-kw">for</span> slot <span class="py-kw">in</span> <span class="py-bi">range</span>(start, end))
+    total = <span class="py-num">500</span>*(end - start - evening) + <span class="py-num">800</span>*evening
+    <span class="py-kw">if</span> weekend:
+        total = total*<span class="py-num">6</span>//<span class="py-num">5</span>
+    <span class="py-kw">if</span> member:
+        total -= total//<span class="py-num">10</span>
+    <span class="py-kw">if</span> young:
+        total //= <span class="py-num">2</span>
+    <span class="py-kw">return</span> <span class="py-bi">max</span>(total, <span class="py-num">1200</span> <span class="py-kw">if</span> weekend <span class="py-kw">else</span> <span class="py-num">1000</span>)
+
+<span class="py-bi">print</span>(<span class="py-str">&quot;old rules, answers that differ:&quot;</span>, <span class="py-bi">sum</span>(<span class="py-fn">price</span>(*one) != recorded[one] <span class="py-kw">for</span> one <span class="py-kw">in</span> INPUTS))
+<span class="py-bi">print</span>(<span class="py-str">&quot;20 to 24 on day 0, guest:&quot;</span>, <span class="py-fn">price</span>(<span class="py-num">20</span>, <span class="py-num">24</span>, <span class="py-num">0</span>, <span class="py-kw">False</span>), <span class="py-str">&quot; young:&quot;</span>, <span class="py-fn">price</span>(<span class="py-num">20</span>, <span class="py-num">24</span>, <span class="py-num">0</span>, <span class="py-kw">False</span>, <span class="py-kw">True</span>))
+<span class="py-bi">print</span>(<span class="py-str">&quot;20 to 22 on day 0, guest:&quot;</span>, <span class="py-fn">price</span>(<span class="py-num">20</span>, <span class="py-num">22</span>, <span class="py-num">0</span>, <span class="py-kw">False</span>), <span class="py-str">&quot; young:&quot;</span>, <span class="py-fn">price</span>(<span class="py-num">20</span>, <span class="py-num">22</span>, <span class="py-num">0</span>, <span class="py-kw">False</span>, <span class="py-kw">True</span>))</code></pre></div>
+<div class="pyout"><div class="pyout-bar">Output</div><pre class="pyout-body"><code>old rules, answers that differ: 0
+20 to 24 on day 0, guest: 2000  young: 1000
+20 to 22 on day 0, guest: 1000  young: 1000</code></pre></div>
+</div>
+<p>With the name in place all 16,464 old answers are the same again. The new rule stands in one place, and it raises a question that the old code would have hidden. For a short rehearsal the young people pay the minimum price, just like everybody else. Is that intended? Ask again.</p>
+<span class="section-anchor" id="steps"></span>
+<div class="section-header"><span class="section-num">4</span><h2>Small steps, and what to record</h2></div>
+<p>It is tempting to rewrite everything at once. Then one comparison fails with 1,772 differences, and you look for the cause in forty new lines. If you change one thing and compare, the cause is in the change you have just made. Save every step as a commit. If you get lost, go back one step and not to the beginning.</p>
+<p>Often you cannot try all inputs. A function may take texts or dates, or it may send letters. Then take a sample, and choose it with care. Random inputs find differences that concern many cases. They hardly ever find a rule that concerns three. So add the boundaries of every comparison in the old code, the smallest and the largest values, and real inputs from the last months.</p>
+<div class="widget-wrap"><div class="widget-label">Try it</div><div class="widget" data-widget="sample-answers"></div><div class="widget-caption">
+<p>Pick a slip that could happen while rewriting. How many of the 16,464 answers does it change? How many random inputs do you need to notice it with a probability of 95%? Which slip needs the most, and which input would show it at once? (The weekend minimum of 11.90 euros needs 186, and half an hour on a Saturday morning shows it at once.) A slip that changes only four answers is not in the list. <a href="#ex-9-3">An exercise</a> is about one.</p>
+</div></div>
+<span class="section-anchor" id="exercises"></span>
+<div class="section-header"><span class="section-num">5</span><h2>Exercises</h2></div>
+<div class="exercise" id="ex-9-1"><div class="ex-label"><span class="ex-num">Exercise 9.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">What the test says</span></div>
+<p>A characterisation test fails after your change. Name three possible reasons. In which of them is the new code right?</p>
+<details class="solution"><summary>Show solution</summary><div class="details-body">
+<p>You made a mistake in the new code. Or the old code contained a mistake that you have repaired without noticing. Or the recorded answers depend on something else, such as today’s date, and would fail without any change. In the second case the new code may be right, and it is still not a refactoring. In the third it may be right as well, and the test needs a fixed date. Separate the repair from the change of shape and ask whoever depends on the answer.</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-9-2"><div class="ex-label"><span class="ex-num">Exercise 9.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">Count the surprise</span></div>
+<p>Check the number 1,772 without the script. How many pairs of start and end contain slot 36? Why are four of the inputs with these pairs missing from the list of differences?</p>
+<details class="solution"><summary>Show solution<span class="chk" title="The course test script verified a calculation in this box">&#10003; Checked</span></summary><div class="details-body">
+<p>The start is one of 0 to 36 and the end one of 37 to 48, which makes <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>37</mn><mo>⋅</mo><mn>12</mn><mo>=</mo><mn>444</mn></mrow><annotation encoding="application/x-tex">37\cdot12=444</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">37</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">⋅</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">12</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">444</span></span></span></span> pairs. With 2 days at the weekend and 2 kinds of customers that is 1,776 inputs. The booking from 36 to 37 costs 600 cents in the old version and 960 in the new one. Both lie below the minimum price of 1,200, so the answer is the same. That concerns 2 days and 2 kinds of customers, and <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1,776</mn><mo>−</mo><mn>4</mn><mo>=</mo><mn>1,772</mn><mo lspace="0em" rspace="0em"><mtext>.</mtext></mo></mrow><annotation encoding="application/x-tex">1{,}776-4=1{,}772\mathclose{\text{.}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8389em;vertical-align:-0.1944em;"></span><span class="mord">1</span><span class="mord"><span class="mpunct">,</span></span><span class="mord">776</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">4</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.8389em;vertical-align:-0.1944em;"></span><span class="mord">1</span><span class="mord"><span class="mpunct">,</span></span><span class="mord">772</span><span class="mclose"><span class="mord text"><span class="mord">.</span></span></span></span></span></span></p>
+</div></details>
+</div>
+<div class="exercise" id="ex-9-3"><div class="ex-label"><span class="ex-num">Exercise 9.3</span><span class="ex-stars" title="2">★★</span><span class="ex-title">A hundred random inputs</span></div>
+<p>Somebody tests the first rewrite with 100 random inputs out of the 16,464. How likely is it that the difference goes unnoticed? What about a slip that changes only 4 of the inputs?</p>
+<details class="solution"><summary>Show solution<span class="chk" title="The course test script verified a calculation in this box">&#10003; Checked</span></summary><div class="details-body">
+<p>One input shows the difference with the probability <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1,772</mn><mi mathvariant="normal">/</mi><mn>16,464</mn><mo>≈</mo><mn>10.8</mn><mi mathvariant="normal">%</mi><mo lspace="0em" rspace="0em"><mtext>.</mtext></mo></mrow><annotation encoding="application/x-tex">1{,}772/16{,}464\approx10.8\%\mathclose{\text{.}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">1</span><span class="mord"><span class="mpunct">,</span></span><span class="mord">772/16</span><span class="mord"><span class="mpunct">,</span></span><span class="mord">464</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≈</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.8056em;vertical-align:-0.0556em;"></span><span class="mord">10.8%</span><span class="mclose"><span class="mord text"><span class="mord">.</span></span></span></span></span></span> All 100 miss it with a probability of about <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mn>0.892</mn><mn>100</mn></msup><mo>≈</mo><mn>0.001</mn><mi mathvariant="normal">%</mi><mo lspace="0em" rspace="0em"><mtext>.</mtext></mo></mrow><annotation encoding="application/x-tex">0.892^{100}\approx0.001\%\mathclose{\text{.}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord">0.89</span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">100</span></span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≈</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.8056em;vertical-align:-0.0556em;"></span><span class="mord">0.001%</span><span class="mclose"><span class="mord text"><span class="mord">.</span></span></span></span></span></span> For a slip with 4 changed inputs it is <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><mn>4</mn><mi mathvariant="normal">/</mi><mn>16,464</mn><msup><mo stretchy="false">)</mo><mn>100</mn></msup><mo>≈</mo><mn>97.6</mn><mi mathvariant="normal">%</mi><mo lspace="0em" rspace="0em"><mtext>.</mtext></mo></mrow><annotation encoding="application/x-tex">(1-4/16{,}464)^{100}\approx97.6\%\mathclose{\text{.}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1.0641em;vertical-align:-0.25em;"></span><span class="mord">4/16</span><span class="mord"><span class="mpunct">,</span></span><span class="mord">464</span><span class="mclose"><span class="mclose">)</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">100</span></span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≈</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.8056em;vertical-align:-0.0556em;"></span><span class="mord">97.6%</span><span class="mclose"><span class="mord text"><span class="mord">.</span></span></span></span></span></span> So many random inputs are good against broad mistakes, and for narrow ones you need the boundaries.</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-9-4"><div class="ex-label"><span class="ex-num">Exercise 9.4</span><span class="ex-stars" title="2">★★</span><span class="ex-title">Before or after the minimum?</span></div>
+<p>In the new function the discount for young people comes before the minimum price. Somebody moves the line behind <code>max(...)</code>. For which bookings does the price of a young guest change during the week? Is this a refactoring?</p>
+<details class="solution"><summary>Show solution<span class="chk" title="The course test script verified a calculation in this box">&#10003; Checked</span></summary><div class="details-body">
+<p>It is no refactoring, because answers change. Before the move a young guest pays <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>max</mi><mo>⁡</mo><mo stretchy="false">(</mo><mi>t</mi><mi mathvariant="normal">/</mi><mn>2</mn><mo separator="true">,</mo><mn>1000</mn><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">\max(t/2,1000)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mop">max</span><span class="mopen">(</span><span class="mord mathnormal">t</span><span class="mord">/2</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">1000</span><span class="mclose">)</span></span></span></span> cents and after it <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>max</mi><mo>⁡</mo><mo stretchy="false">(</mo><mi>t</mi><mo separator="true">,</mo><mn>1000</mn><mo stretchy="false">)</mo><mi mathvariant="normal">/</mi><mn>2</mn><mo lspace="0em" rspace="0em"><mtext>.</mtext></mo></mrow><annotation encoding="application/x-tex">\max(t,1000)/2\mathclose{\text{.}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mop">max</span><span class="mopen">(</span><span class="mord mathnormal">t</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">1000</span><span class="mclose">)</span><span class="mord">/2</span><span class="mclose"><span class="mord text"><span class="mord">.</span></span></span></span></span></span> For <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><mo>≥</mo><mn>2000</mn></mrow><annotation encoding="application/x-tex">t\ge2000</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7719em;vertical-align:-0.136em;"></span><span class="mord mathnormal">t</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≥</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">2000</span></span></span></span> both are <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><mi mathvariant="normal">/</mi><mn>2</mn><mo lspace="0em" rspace="0em"><mtext>.</mtext></mo></mrow><annotation encoding="application/x-tex">t/2\mathclose{\text{.}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal">t</span><span class="mord">/2</span><span class="mclose"><span class="mord text"><span class="mord">.</span></span></span></span></span></span> For a smaller <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi></mrow><annotation encoding="application/x-tex">t</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6151em;"></span><span class="mord mathnormal">t</span></span></span></span> the first is 1,000 and the second is <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>max</mi><mo>⁡</mo><mo stretchy="false">(</mo><mi>t</mi><mo separator="true">,</mo><mn>1000</mn><mo stretchy="false">)</mo><mi mathvariant="normal">/</mi><mn>2</mn><mo lspace="0em" rspace="0em"><mtext>,</mtext></mo></mrow><annotation encoding="application/x-tex">\max(t,1000)/2\mathclose{\text{,}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mop">max</span><span class="mopen">(</span><span class="mord mathnormal">t</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">1000</span><span class="mclose">)</span><span class="mord">/2</span><span class="mclose"><span class="mord text"><span class="mord">,</span></span></span></span></span></span> which is between 500 and 1,000. So all bookings with a full price below 20 euros become cheaper. During the day these are the ones with up to three slots, and in the evening those with up to two.</p>
+</div></details>
+</div>
+<span class="section-anchor" id="quiz"></span>
+<div class="section-header"><span class="section-num">6</span><h2>Check yourself</h2></div>
+<div class="quiz" data-n="3">
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">1</span><div>What does a characterisation test show?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">That the old code is right</button></li><li><button type="button" class="quiz-opt" data-i="1">That the new code answers like the old one on the recorded inputs</button></li><li><button type="button" class="quiz-opt" data-i="2">That the code is easy to read</button></li></ol><div class="quiz-expl" hidden>It records what is, and not what should be.</div></div>
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">2</span><div>While refactoring you find a mistake in the old code. What do you do?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">Repair it in the same change and mention it in passing.</button></li><li><button type="button" class="quiz-opt" data-i="1">Keep the behaviour, give it a name, ask, and repair it in a change of its own.</button></li><li><button type="button" class="quiz-opt" data-i="2">Undo the refactoring.</button></li></ol><div class="quiz-expl" hidden>Otherwise nobody can tell which answers changed on purpose.</div></div>
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">3</span><div>Why compare after every small step?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">A difference then comes from the one thing you have just changed.</button></li><li><button type="button" class="quiz-opt" data-i="1">The comparison becomes faster.</button></li><li><button type="button" class="quiz-opt" data-i="2">More tests are always better.</button></li></ol><div class="quiz-expl" hidden>After forty changed lines you would have to search again.</div></div>
+<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">Try again</button></div></div>
+</div><section class="done-box" data-lesson="9"><div class="done-q">Finished this module?</div><button type="button" class="done-btn" data-yes="Done" data-no="Mark as done" data-undo="Mark as not done">Mark as done</button><div class="done-progress" data-label="{d} of {n} modules done"></div></section><nav class="module-nav"><a class="mnav prev" href="module_08_EN.html"><span class="mnav-label">Previous</span><span class="mnav-title">Which change broke it?</span></a>
+  <a class="mnav next" href="module_10_EN.html"><span class="mnav-label">Next</span><span class="mnav-title">Nine hundred lines, looks good</span></a></nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">Tutorials</a></p></footer>
+  <script src="assets/widgets.js" defer></script><script src="assets/tutorial.js" defer></script>
+  </body></html>

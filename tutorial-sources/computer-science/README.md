@@ -1,6 +1,6 @@
 # Computer Science course map
 
-The original catalogue contained Computer Science Fundamentals (14 modules), Git and GitHub (11 lessons), Object-Oriented Design (9 modules), Formal Methods with Isabelle (14 modules) and an applied model verification project. The numbers below refer to [Computer Science Fundamentals](../cs/plan.json). These fifteen courses extend that foundation. Each has six lessons and a project in English and Simplified Chinese.
+The original catalogue contained Computer Science Fundamentals (14 modules), Git and GitHub (11 lessons), Object-Oriented Design (9 modules), Formal Methods with Isabelle (14 modules) and an applied model verification project. The numbers below refer to [Computer Science Fundamentals](../cs/plan.json). These sixteen courses extend that foundation. Each has six lessons and a project in English and Simplified Chinese. Software Engineering adds five lessons about code that is already in use.
 
 | Course | Starting point in the existing catalogue | What students do next |
 | --- | --- | --- |
@@ -18,13 +18,14 @@ The original catalogue contained Computer Science Fundamentals (14 modules), Git
 | Databases | 12, SQLite | Separate dependencies, compare query plans and protect a lending desk against partial updates. |
 | Computer Networks | 11, a local client and server | Trace forwarding, loss, flow control and a browser's repeated requests for a page. |
 | Distributed Systems | 11–12, requests and transactions | Reason about replicas, agreement and commit, then keep ticket sales within capacity during a partition. |
-| Software Engineering | 14, Git and Object-Oriented Design | Specify acceptance tests, migrate stored data and evaluate a release under faults. |
+| Software Engineering | 14, Git and Object-Oriented Design | Specify acceptance tests, migrate stored data and evaluate a release under faults. Then find the change that broke a running service, review code and write up an outage. |
+| Cybersecurity Fundamentals | 14, logging in and permission checks | Rank the ways into a small website, store passwords, check who sent a message and turn a recorded attack into tests. |
 
 The theory route uses the existing eight [Computability](../computability) modules in Mathematics for machine models, computability and undecidability. The [English](../../docs/tutorials/computer-science/study-path/index.md) and [Chinese](../../docs/tutorials/computer-science/study-path/zh/index.md) guides link to them directly.
 
 ## Edit and rebuild
 
-Run these commands from the repository root with Python 3.12 and Node 22 or later. The site uses the [shared tutorial tools](../maths/README.md). Fourteen of the courses above use the Python standard library. The Web Programming examples run directly in a browser.
+Run these commands from the repository root with Python 3.12 and Node 22 or later. The site uses the [shared tutorial tools](../maths/README.md). Fifteen of the courses above use the Python standard library. The Web Programming examples run directly in a browser.
 
 ```sh
 python -m pip install -r requirements.txt -r tutorial-sources/calculus/tools/requirements.txt
@@ -62,7 +63,7 @@ python -B tutorial-sources/computer-science/lessons.py
 python -B tutorial-sources/lesson_catalogue.py --write docs/tutorials/lessons
 ```
 
-The study guide text above `<!-- course links -->` is hand-written. The lists below it cover all 153 lessons plus three pages of the model verification project. The fifteen newer courses supply their titles and estimated times from Markdown. The other lists use the published page titles, so rebuild any changed course first. The [Fundamentals lab index](../../docs/tutorials/cs/index.html#labs) also contains 14 experiments and a download with all 29 scripts. Commit the rendered pages and code downloads alongside their sources.
+The study guide text above `<!-- course links -->` is hand-written. The lists below it cover all 165 lessons plus three pages of the model verification project. The sixteen newer courses supply their titles and estimated times from Markdown. The other lists use the published page titles, so rebuild any changed course first. The [Fundamentals lab index](../../docs/tutorials/cs/index.html#labs) also contains 14 experiments and a download with all 29 scripts. Commit the rendered pages and code downloads alongside their sources.
 
 ## Check a trusted local build
 

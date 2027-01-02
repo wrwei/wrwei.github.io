@@ -45,9 +45,9 @@ perform each operation. Explore encapsulation, inheritance and polymorphism.
 
 ### Software Engineering
 
-**7 modules** · [English](../software-engineering/index.html) · [中文](../software-engineering/index_ZH.html)
+**12 modules** · [English](../software-engineering/index.html) · [中文](../software-engineering/index_ZH.html)
 
-Turn a booking request into acceptance tests. Plan a data migration and a release, then check how a rehearsal-room booking service handles a crash or a lost reply.
+Turn a booking request into acceptance tests. Plan a data migration and a release, then check how a rehearsal-room booking service handles a crash or a lost reply. In the last part the service is running and other people change it. [Find the one change among 200](../software-engineering/module_08_EN.html#bisect) that broke it, [review a colleague’s code](../software-engineering/module_10_EN.html#read) and [write up a bad evening](../software-engineering/module_12_EN.html#friday) so that the next one is shorter.
 
 ## Algorithms and theory
 
@@ -145,3 +145,11 @@ Follow a packet through links, switches and routers. Account for losses, windows
 **7 modules** · [English](../distributed-systems/index.html) · [中文](../distributed-systems/index_ZH.html)
 
 Reason about missing replies, event order, replica agreement and atomic commit. Divide a ticket allocation between two desks that must keep selling during a network outage without overselling.
+
+## Security
+
+### Cybersecurity Fundamentals
+
+**7 modules** · [English](../cybersecurity/index.html) · [中文](../cybersecurity/index_ZH.html)
+
+Look after the website of a repair café that has ten volunteers and little time. [Spend five hours](../cybersecurity/module_01_EN.html#measures) on the cheapest ways in, [store passwords](../cybersecurity/module_02_EN.html#hash) so that a stolen table says little, and [watch a visitor’s name turn into a command](../cybersecurity/module_04_EN.html#quote). In the project, find out [what happened on a bad Monday](../cybersecurity/module_07_EN.html#monday) and turn every attack into a test. All people and data are invented, and nothing connects to another machine.

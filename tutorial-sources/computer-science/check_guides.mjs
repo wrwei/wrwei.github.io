@@ -7,9 +7,9 @@ import {launch, localTab, origin} from '../maths/local_browser.mjs'
 const site = path.resolve(process.argv[2] || 'site')
 const category = process.argv[3] || 'computer-science'
 const known = ['artificial-intelligence','systems-engineering','computer-science'].includes(category)
-const branches = category === 'artificial-intelligence' ? 6 : 5
+const branches = category === 'systems-engineering' ? 5 : 6
 const problems = branches + 1
-let courseCount = {'computer-science':20, 'systems-engineering':15}[category]
+let courseCount = {'computer-science':21, 'systems-engineering':15}[category]
 assert.ok(known, 'Unknown guide: ' + category)
 let lessons
 const browser = await launch()

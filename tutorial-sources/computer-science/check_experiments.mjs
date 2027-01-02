@@ -482,4 +482,160 @@ check('embedded-systems','night-replay', ({night,who,contact},alt,lang) => {
   return [inMs(latest,lang), inMs(response,lang), report, lost]
 })
 
+// Cybersecurity. Each check solves the same question by another route.
+const closeTo=(shown,value,tolerance)=>{
+  const number=typeof shown==='number'?shown:parseFloat(String(shown).replaceAll(',',''))
+  assert.ok(Math.abs(number-value)<=tolerance,shown+' is not close to '+value)
+}
+check('cybersecurity','open-doors', ({first,second,third},alt,lang) => {
+  // Write out every complete way in instead of walking through the tree.
+  const chosen=[...new Set([first,second,third])], on=name=>chosen.includes(name)
+  const factor=on('factor')?20:0
+  const ways=[on('long')?200:2,on('practise')?6:3,on('laptop')?90:10].map(v=>v+factor).concat(on('plugin')?80:6,on('recovery')?61:5)
+  const least=ways.reduce((a,b)=>b<a?b:a)
+  const names=lang==='en'?['Guess a password','Fake message','Shared laptop','Plug-in','Mailbox']:['猜密码','假消息','共用的笔记本电脑','插件','公用邮箱']
+  const ours=chosen.map(name=>({none:0,long:2,factor:3,plugin:1,recovery:1,laptop:2,practise:3})[name]).reduce((a,b)=>a+b)
+  const hours=lang==='en'?' h':' 小时'
+  assert.ok(alt.includes(String(least)))
+  return [least+hours,names.filter((_,i)=>ways[i]===least).join(lang==='en'?' and ':'、'),ours+hours]
+})
+
+check('cybersecurity','password-time', ({kind,length,place},alt,lang) => {
+  // Exact whole numbers: possibilities / (2 * guesses in an hour) gives hours.
+  const base={letters:26n,any:95n,words:7776n}[kind], count=base**BigInt(length)
+  const inHour={page:100n,plain:36000000000000n,slow:60000000n}[place]
+  const digits=String(count), seconds=Number(count*3600n*1000n/(2n*inHour))/1000, year=31556952
+  const power=v=>{ const [,m,e]=v.match(/^(\d\.\d) × 10([⁰¹²³⁴⁵⁶⁷⁸⁹]+)/); return Number(m)*10**Number([...e].map(c=>'⁰¹²³⁴⁵⁶⁷⁸⁹'.indexOf(c)).join('')) }
+  const unit={second:1,minute:60,hour:3600,day:86400,year:year,秒:1,分钟:60,小时:3600,天:86400,年:year}
+  return [v=>{ closeTo(power(v)/Number(count),1,0.051); assert.ok(alt.includes(v)); assert.ok(digits.length-1===Math.floor(Math.log10(power(v)*1.0001))||digits.startsWith('99')) },v=>{
+    if(seconds<0.999) return assert.ok(/Less than a second|不到一秒/.test(v))
+    const size=Object.entries(unit).filter(([name])=>v.includes(name)).sort((a,b)=>b[0].length-a[0].length)[0][1]
+    const shown=(/×/.test(v)?power(v):Number(v.replaceAll(',','').match(/[\d.]+/)[0]))*size
+    closeTo(shown/seconds,1,0.052)
+  },v=>assert.equal(/Yes|^能$/.test(v),seconds>=year)]
+})
+
+check('cybersecurity','who-sent-it', ({guard,attack},alt,lang) => {
+  // Play the website: what arrives, which codes can the sender make, what has been counted?
+  const KEY=7, plain=text=>[...text].reduce((h,c)=>(h*31+c.charCodeAt())%99991,1), keyed=text=>plain(KEY+text+KEY)
+  const real='803;2', make=guard==='checksum'?plain:keyed
+  const [text,code]={damage:['803;#',make(real)],rewrite:['803;20',plain('803;20')],twice:[real,make(real)],key:['804;99',make('804;99')]}[attack]
+  const counted=new Set(['803'])
+  const fits=guard==='none'||code===make(text)
+  const believed=fits&&!(guard==='memory'&&counted.has(text.split(';')[0]))
+  assert.equal(/believes|相信了/.test(alt),believed)
+  return [v=>assert.equal(/Believes|相信/.test(v),believed),v=>assert.equal(/Yes|是/.test(v),!believed)]
+})
+
+check('cybersecurity','one-field', ({place,name,way},alt,lang) => {
+  // Look for signs with a meaning at the destination, instead of listing the cases.
+  const text={plain:'Mia',neil:"O'Neil",bold:'<b>Mia</b>',path:'../accounts.txt',spaces:'my old lamp'}[name]
+  const special={query:/'/,page:/<[a-z/!]/i,file:/(^|\/)\.\.(\/|$)/,command:/[\s'"<>|;&]/}[place]
+  const changed=way==='joined'&&special.test(text)
+  return [v=>{
+    if(!changed) return assert.ok(/^(Nothing|没有)$/.test(v))
+    const read=v.replaceAll(' ',''); assert.ok(read.length&&special.test(place==='command'&&name==='spaces'?' ':v))
+    assert.ok([...read].every(c=>text.includes(c)))
+  },v=>assert.equal(/Changed|被改变/.test(v),changed)]
+})
+
+check('cybersecurity','blast-radius', ({start,rights,resets,key},alt,lang) => {
+  // Multiply the matrix of doors until nothing new turns up.
+  const names=['volunteer','coordinator','admin','server','mailbox','laptop','today','all','donation','files','backups','letters']
+  const doors={volunteer:['today',...(rights==='all'?['admin']:[])],coordinator:['today','admin'],admin:['all','donation',...(key==='page'?['server']:[])],server:['files','backups'],
+    mailbox:['letters',...(resets==='shared'?['volunteer','coordinator']:[])],laptop:['mailbox']}
+  let row=names.map(name=>name===start)
+  for(let i=0;i<names.length;i++) row=names.map((name,j)=>row[j]||names.some((other,k)=>row[k]&&(doors[other]??[]).includes(name)))
+  const count=row.slice(6).filter(Boolean).length
+  assert.ok(alt.includes(String(count)))
+  return [v=>assert.equal(parseInt(v),count),v=>assert.equal(/Within|够得到/.test(v),row[names.indexOf('donation')])]
+})
+
+check('cybersecurity','alarm-threshold', ({limit,typo,logins},alt) => {
+  // The chance that the first tries all fail, built up one try at a time.
+  let chance=1
+  for(let i=0;i<limit;i++) chance-=chance*(1-typo/100)
+  const wrong=logins*chance, silent=720*limit-720
+  return [v=>/less|不到/.test(v)?assert.ok(wrong<0.01):closeTo(v,wrong,wrong>=10?0.51:wrong>=1?0.051:0.0051),
+    v=>{ assert.equal(Number(v.replaceAll(',','')),silent); assert.ok(alt.includes(v)) },v=>closeTo(v,Math.min(100,silent/100),0.51)]
+})
+
+check('cybersecurity','leave-one-out', ({one,two}) => {
+  // Each attack is stopped by any one of its guards.
+  const gone=new Set([one,two]), guards=[['limit','factor'],['factor'],['owner'],['escape'],['code'],['memory']]
+  gone.delete('none')
+  return [v=>assert.equal(parseInt(v),6-gone.size),String(guards.filter(list=>list.every(name=>gone.has(name))).length)]
+})
+
+// Software Engineering, Part 4. Each check takes another route to the same numbers.
+const sampleTables={}
+const shownAs=(shown,value,tolerance)=>{
+  const number=parseFloat(String(shown).replace('>','').replaceAll(',',''))
+  assert.ok(Math.abs(number-value)<=tolerance,shown+' is not close to '+value)
+}
+check('software-engineering','bisect-history', ({first,rate,runs},alt) => {
+  // Follow the search recursively and multiply in the chance of each answer on the way.
+  const follow=(low,high)=>{
+    if(high===low+1) return [0,1,high]
+    const middle=(low+high)>>1
+    const [tests,chance,end]=middle<first?follow(middle,high):follow(low,middle)
+    let silent=1
+    if(middle>=first) for(let i=0;i<runs;i++) silent*=(100-rate)/100
+    return [tests+1,chance*(middle>=first?1-silent:1),end]
+  }
+  const [tests,chance,end]=follow(0,200)
+  assert.equal(end,first); assert.ok(alt.includes(String(first))&&tests<=8)
+  return [String(tests),String(tests*runs),v=>/^>/.test(v)?assert.ok(chance>=0.9995&&chance<1):shownAs(v,100*chance,0.051)]
+})
+
+check('software-engineering','sample-answers', ({slip,sample},alt) => {
+  // Add up slot by slot, as the old code did, and keep the prices in an array.
+  sampleTables[slip]??=(()=>{
+    let changed=0
+    for(let start=0;start<48;start++) for(let day=0;day<7;day++) for(const member of [0,1]){
+      const weekend=day>4; let old=0, now=0
+      for(let end=start+1;end<=48;end++){
+        const slot=end-1, rate=evening=>(slot>=evening?800:500)*(weekend?1.2:1)
+        old+=rate(weekend?37:36); now+=slip==='night'&&slot===47?0:rate(weekend&&slip!=='weekend'?37:36)
+        const less=v=>member?v-Math.floor(Math.round(v)/10):v, least=weekend?1200:1000
+        const a=Math.max(less(old),least)
+        const b=slip==='order'?less(Math.max(now,least)):slip==='least'?less(now):Math.max(less(now),slip==='cents'&&weekend?1190:least)
+        if(Math.abs(a-b)>1e-6) changed++
+      }
+    }
+    return changed
+  })()
+  const changed=sampleTables[slip], missAll=Math.exp(sample*Math.log(1-changed/16464))
+  if(slip==='weekend') assert.equal(changed,1772)
+  assert.ok(alt.includes(changed.toLocaleString('en-US')))
+  return [changed.toLocaleString('en-US'),v=>/^>/.test(v)?assert.ok(1-missAll>=0.9995):shownAs(v,100-100*missAll,0.051),v=>{
+    const need=Number(v.replaceAll(',','')), miss=1-changed/16464
+    assert.ok(miss**need<=0.05&&miss**(need-1)>0.05)
+  }]
+})
+
+check('software-engineering','two-reviewers', ({hard,pHard,pEasy},alt) => {
+  // Go through the faults one by one.
+  let first=0, common=0, hidden=0
+  for(let i=0;i<20;i++){ const p=(i<hard?pHard:pEasy)/100; first+=p; common+=p*p; hidden+=(1-p)*(1-p) }
+  const estimate=first/(common/first)
+  shownAs(alt.match(/\d+\.\d/)[0],20-hidden,0.0501)
+  return [v=>shownAs(v,hidden,0.0501),v=>shownAs(v,estimate-(20-hidden),0.0501)]
+})
+
+check('software-engineering','diamond', ({calendar,mailer,timezone},alt,lang) => {
+  // The five solutions found by hand in Exercise 11-2.
+  const good=['2.0 1.4 1.3','2.0 1.5 1.3','2.1 1.5 2.0','2.1 1.5 2.1','2.2 1.5 2.1'].includes([calendar,mailer,timezone].join(' '))
+  const calendarFits={'1.3':['2.0'],'2.0':['2.1'],'2.1':['2.1','2.2']}[timezone].includes(calendar), mailerFits=mailer==='1.5'||timezone==='1.3'
+  assert.equal(good,calendarFits&&mailerFits)
+  return [lang==='en'?(good?'Fits':'Does not fit'):(good?'合适':'不合适'),String(2-calendarFits-mailerFits)]
+})
+
+check('software-engineering','outage-minutes', ({notice,answer,search,repair,share},alt) => {
+  // 12 requests a minute, and 6 of 10 fail for the clubs on the new version.
+  const minutes=[notice,answer,search,repair].reduce((a,b)=>a+b), bad=12*minutes*6*share/1000
+  assert.ok(alt.includes(String(minutes)))
+  return [v=>assert.equal(parseInt(v),minutes),v=>shownAs(v,bad,0.5001),v=>shownAs(v,Math.round(bad)/200,0.0501)]
+})
+
 report()

@@ -1,0 +1,199 @@
+<!doctype html>
+  <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Forty packages you did not write · Software Engineering</title>
+  <meta name="description" content="On Monday the booking service does not start on the new server. Nobody has changed a line. Somebody else has, and the installer fetched it without asking.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"><link rel="stylesheet" href="assets/experiments.css"></head>
+  <body data-series="software-engineering" data-lessons="12" data-lesson="11">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index.html">Software Engineering</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">Module 11 of 12</button>
+  <div class="dropdown-menu"><a href="module_01_EN.html"><span class="dd-n">1</span>Turn a request into acceptance criteria<span class="dd-done" data-lesson="1"></span></a><a href="module_02_EN.html"><span class="dd-n">2</span>Design the boundary that owns the invariant<span class="dd-done" data-lesson="2"></span></a><a href="module_03_EN.html"><span class="dd-n">3</span>Tests with an independent oracle<span class="dd-done" data-lesson="3"></span></a><a href="module_04_EN.html"><span class="dd-n">4</span>Change a data format while old clients still run<span class="dd-done" data-lesson="4"></span></a><a href="module_05_EN.html"><span class="dd-n">5</span>A retry is part of the interface<span class="dd-done" data-lesson="5"></span></a><a href="module_06_EN.html"><span class="dd-n">6</span>Release evidence and reliability budgets<span class="dd-done" data-lesson="6"></span></a><a href="module_07_EN.html"><span class="dd-n">7</span>Project — release a rehearsal-room booking service<span class="dd-done" data-lesson="7"></span></a><a href="module_08_EN.html"><span class="dd-n">8</span>Which change broke it?<span class="dd-done" data-lesson="8"></span></a><a href="module_09_EN.html"><span class="dd-n">9</span>Change the shape, keep the answers<span class="dd-done" data-lesson="9"></span></a><a href="module_10_EN.html"><span class="dd-n">10</span>Nine hundred lines, looks good<span class="dd-done" data-lesson="10"></span></a><a href="module_11_EN.html" class="active"><span class="dd-n">11</span>Forty packages you did not write<span class="dd-done" data-lesson="11"></span></a><a href="module_12_EN.html"><span class="dd-n">12</span>After a bad evening<span class="dd-done" data-lesson="12"></span></a><div class="dd-sep"></div><a href="formulas_EN.html">Decision rules and release measures</a><a href="glossary_EN.html">Glossary</a><a href="mistakes_EN.html">Common mistakes</a></div></div><a class="lang-switch" href="module_11_ZH.html" hreflang="zh-CN">中文</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">On this page</div><nav><a href="#nobody"><span class="num">1</span><span class="side-t">Nobody has changed anything</span></a><a href="#numbers"><span class="num">2</span><span class="side-t">What a version number promises</span></a><a href="#solve"><span class="num">3</span><span class="side-t">When nothing fits</span></a><a href="#lock"><span class="num">4</span><span class="side-t">Write down what you have</span></a><a href="#choose"><span class="num">5</span><span class="side-t">Should you add another one?</span></a><a href="#exercises"><span class="num">6</span><span class="side-t">Exercises</span></a><a href="#quiz"><span class="num">7</span><span class="side-t">Check yourself</span></a></nav>
+  <div class="sidebar-label">Reference</div><div class="side-links"><a href="formulas_EN.html">Decision rules and release measures</a><a href="glossary_EN.html">Glossary</a><a href="mistakes_EN.html">Common mistakes</a><a href="software-engineering-code.zip">Python examples (ZIP)</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">Software Engineering · Living with the code</div>
+  <h1 class="module-title"><span class="title-n">Module 11</span>Forty packages you did not write</h1>
+  <p class="module-lead">On Monday the booking service does not start on the new server. Nobody has changed a line. Somebody else has, and the installer fetched it without asking.</p><div class="hero-chips"><span class="chip chip-time">80 min</span><span class="chip chip-needs">You need Modules 2 and 9, Python dictionaries and tuples</span></div></div><section class="goals"><h2 class="goals-h">In this module you will</h2><ul><li>Read a version number and a range, and say what they promise</li><li>Explain why a set of packages can have no solution</li><li>Fix versions with a lock file and update on purpose</li></ul></section>
+  <div class="content"><span class="section-anchor" id="nobody"></span>
+<div class="section-header"><span class="section-num">1</span><h2>Nobody has changed anything</h2></div>
+<p>The booking service uses a package called <code>calendar</code>, which knows about weeks and holidays. It also uses <code>mailer</code>, which sends the confirmations. Both use a third package called <code>timezone</code>, and nobody in the team has ever heard of it.</p>
+<p>On Friday everything ran. On Monday somebody sets up a new server, installs the same list and gets an error at the start. The list says <code>calendar</code> from 2.0 on and below 3, and <code>mailer</code> from 1.4 on and below 2. On Sunday version 2.2 of <code>calendar</code> was published, and in it a function that the service calls has a new name. So the same list means something else on Monday than it did on Friday.</p>
+<p>A project soon has forty such <strong>dependencies</strong>, and most of them are packages that your packages use. They save you years of work. They also mean that forty groups of strangers can change your program.</p>
+<span class="section-anchor" id="numbers"></span>
+<div class="section-header"><span class="section-num">2</span><h2>What a version number promises</h2></div>
+<p>Many packages follow <a href="https://semver.org" target="_blank" rel="noopener">semantic versioning</a>. A version has three numbers, such as 2.1.4.</p>
+<ul>
+<li>The <strong>last</strong> one goes up for repairs.</li>
+<li>The <strong>middle</strong> one goes up for new functions, and the old ones still work.</li>
+<li>The <strong>first</strong> one goes up when something that worked before may stop working.</li>
+</ul>
+<p>So a program that runs with 2.1 should run with 2.3 and may fail with 3.0. That is why people ask for a range, for example “at least 2.0 and below 3”. It lets repairs in and keeps the big changes out.</p>
+<p>While the first number is 0, the promise does not hold yet, and every new version may break something. And it is a promise by people, not a law. In our story the author of <code>calendar</code> should have called the new version 3.0. So the range says what you hope, and your tests say what is true.</p>
+<span class="section-anchor" id="solve"></span>
+<div class="section-header"><span class="section-num">3</span><h2>When nothing fits</h2></div>
+<p>Each package brings its own ranges. In Python all of them have to agree on <strong>one</strong> version of <code>timezone</code>, because a program can load only one. (Some other languages allow several.) The installer searches for a choice that satisfies everybody. Sometimes there is none.</p>
+<p>The script tries all <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3</mn><mo>⋅</mo><mn>2</mn><mo>⋅</mo><mn>3</mn><mo>=</mo><mn>18</mn></mrow><annotation encoding="application/x-tex">3\cdot2\cdot3=18</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">3</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">⋅</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">2</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">⋅</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">3</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">18</span></span></span></span> choices and keeps those in which every range is respected. In Python <code>A | B</code> joins two dictionaries, and <code>B</code> wins if a key is in both.</p>
+<div class="box box-compute"><div class="box-label">Compute it<span class="box-title">Choose one version of each package</span></div>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="from itertools import product
+
+# What each version asks of other packages: at least the first version, below the second.
+PACKAGES = {
+    &quot;calendar&quot;: {(2, 0): {&quot;timezone&quot;: ((1, 0), (2, 0))},
+                 (2, 1): {&quot;timezone&quot;: ((2, 0), (3, 0))},
+                 (2, 2): {&quot;timezone&quot;: ((2, 1), (3, 0))}},
+    &quot;mailer&quot;: {(1, 4): {&quot;timezone&quot;: ((1, 0), (2, 0))},
+               (1, 5): {&quot;timezone&quot;: ((1, 3), (3, 0))}},
+    &quot;timezone&quot;: {(1, 3): {}, (2, 0): {}, (2, 1): {}}}
+BOOKING = {&quot;calendar&quot;: ((2, 0), (3, 0)), &quot;mailer&quot;: ((1, 4), (2, 0))}
+
+def solutions(wishes, packages):
+    &quot;&quot;&quot;All choices in which every range is respected, the newest versions last.&quot;&quot;&quot;
+    names, found = list(packages), []
+    for versions in product(*packages.values()):
+        chosen = dict(zip(names, versions))
+        ranges = [wishes] + [packages[name][chosen[name]] for name in names]
+        if all(low &lt;= chosen[name] &lt; high for asks in ranges for name, (low, high) in asks.items()):
+            found.append(chosen)
+    return found
+
+def show(chosen):
+    return &quot;, &quot;.join(f&quot;{name} {a}.{b}&quot; for name, (a, b) in chosen.items())
+
+everything = solutions(BOOKING, PACKAGES)
+print(len(everything), &quot;of 18 choices fit. The newest:&quot;, show(everything[-1]))
+old_mailer = BOOKING | {&quot;mailer&quot;: ((1, 4), (1, 5))}        # 1.5 has a fault, so stay below it
+print(&quot;with mailer below 1.5:&quot;, [show(chosen) for chosen in solutions(old_mailer, PACKAGES)])
+both = old_mailer | {&quot;calendar&quot;: ((2, 1), (3, 0))}         # and we need a function from 2.1
+print(&quot;and calendar from 2.1 on:&quot;, solutions(both, PACKAGES) or &quot;no solution&quot;)">Copy</button></div><pre class="pycode-body"><code><span class="py-kw">from</span> itertools <span class="py-kw">import</span> product
+
+<span class="py-com"># What each version asks of other packages: at least the first version, below the second.</span>
+PACKAGES = {
+    <span class="py-str">&quot;calendar&quot;</span>: {(<span class="py-num">2</span>, <span class="py-num">0</span>): {<span class="py-str">&quot;timezone&quot;</span>: ((<span class="py-num">1</span>, <span class="py-num">0</span>), (<span class="py-num">2</span>, <span class="py-num">0</span>))},
+                 (<span class="py-num">2</span>, <span class="py-num">1</span>): {<span class="py-str">&quot;timezone&quot;</span>: ((<span class="py-num">2</span>, <span class="py-num">0</span>), (<span class="py-num">3</span>, <span class="py-num">0</span>))},
+                 (<span class="py-num">2</span>, <span class="py-num">2</span>): {<span class="py-str">&quot;timezone&quot;</span>: ((<span class="py-num">2</span>, <span class="py-num">1</span>), (<span class="py-num">3</span>, <span class="py-num">0</span>))}},
+    <span class="py-str">&quot;mailer&quot;</span>: {(<span class="py-num">1</span>, <span class="py-num">4</span>): {<span class="py-str">&quot;timezone&quot;</span>: ((<span class="py-num">1</span>, <span class="py-num">0</span>), (<span class="py-num">2</span>, <span class="py-num">0</span>))},
+               (<span class="py-num">1</span>, <span class="py-num">5</span>): {<span class="py-str">&quot;timezone&quot;</span>: ((<span class="py-num">1</span>, <span class="py-num">3</span>), (<span class="py-num">3</span>, <span class="py-num">0</span>))}},
+    <span class="py-str">&quot;timezone&quot;</span>: {(<span class="py-num">1</span>, <span class="py-num">3</span>): {}, (<span class="py-num">2</span>, <span class="py-num">0</span>): {}, (<span class="py-num">2</span>, <span class="py-num">1</span>): {}}}
+BOOKING = {<span class="py-str">&quot;calendar&quot;</span>: ((<span class="py-num">2</span>, <span class="py-num">0</span>), (<span class="py-num">3</span>, <span class="py-num">0</span>)), <span class="py-str">&quot;mailer&quot;</span>: ((<span class="py-num">1</span>, <span class="py-num">4</span>), (<span class="py-num">2</span>, <span class="py-num">0</span>))}
+
+<span class="py-kw">def</span> <span class="py-def">solutions</span>(wishes, packages):
+    <span class="py-str">&quot;&quot;&quot;All choices in which every range is respected, the newest versions last.&quot;&quot;&quot;</span>
+    names, found = <span class="py-bi">list</span>(packages), []
+    <span class="py-kw">for</span> versions <span class="py-kw">in</span> <span class="py-fn">product</span>(*packages.<span class="py-fn">values</span>()):
+        chosen = <span class="py-bi">dict</span>(<span class="py-bi">zip</span>(names, versions))
+        ranges = [wishes] + [packages[name][chosen[name]] <span class="py-kw">for</span> name <span class="py-kw">in</span> names]
+        <span class="py-kw">if</span> <span class="py-bi">all</span>(low &lt;= chosen[name] &lt; high <span class="py-kw">for</span> asks <span class="py-kw">in</span> ranges <span class="py-kw">for</span> name, (low, high) <span class="py-kw">in</span> asks.<span class="py-fn">items</span>()):
+            found.<span class="py-fn">append</span>(chosen)
+    <span class="py-kw">return</span> found
+
+<span class="py-kw">def</span> <span class="py-def">show</span>(chosen):
+    <span class="py-kw">return</span> <span class="py-str">&quot;, &quot;</span>.<span class="py-fn">join</span>(<span class="py-str">f&quot;{name} {a}.{b}&quot;</span> <span class="py-kw">for</span> name, (a, b) <span class="py-kw">in</span> chosen.<span class="py-fn">items</span>())
+
+everything = <span class="py-fn">solutions</span>(BOOKING, PACKAGES)
+<span class="py-bi">print</span>(<span class="py-bi">len</span>(everything), <span class="py-str">&quot;of 18 choices fit. The newest:&quot;</span>, <span class="py-fn">show</span>(everything[-<span class="py-num">1</span>]))
+old_mailer = BOOKING | {<span class="py-str">&quot;mailer&quot;</span>: ((<span class="py-num">1</span>, <span class="py-num">4</span>), (<span class="py-num">1</span>, <span class="py-num">5</span>))}        <span class="py-com"># 1.5 has a fault, so stay below it</span>
+<span class="py-bi">print</span>(<span class="py-str">&quot;with mailer below 1.5:&quot;</span>, [<span class="py-fn">show</span>(chosen) <span class="py-kw">for</span> chosen <span class="py-kw">in</span> <span class="py-fn">solutions</span>(old_mailer, PACKAGES)])
+both = old_mailer | {<span class="py-str">&quot;calendar&quot;</span>: ((<span class="py-num">2</span>, <span class="py-num">1</span>), (<span class="py-num">3</span>, <span class="py-num">0</span>))}         <span class="py-com"># and we need a function from 2.1</span>
+<span class="py-bi">print</span>(<span class="py-str">&quot;and calendar from 2.1 on:&quot;</span>, <span class="py-fn">solutions</span>(both, PACKAGES) <span class="py-kw">or</span> <span class="py-str">&quot;no solution&quot;</span>)</code></pre></div>
+<div class="pyout"><div class="pyout-bar">Output</div><pre class="pyout-body"><code>5 of 18 choices fit. The newest: calendar 2.2, mailer 1.5, timezone 2.1
+with mailer below 1.5: ['calendar 2.0, mailer 1.4, timezone 1.3']
+and calendar from 2.1 on: no solution</code></pre></div>
+</div>
+<p>The last request looks harmless. We want one package a little older and another a little newer. But the old <code>mailer</code> needs <code>timezone</code> 1 and the new <code>calendar</code> needs <code>timezone</code> 2. Neither of the two is wrong, and neither mentions the other. This shape is called a <strong>diamond</strong>, because two ways lead from your program to the same package.</p>
+<p>What can you do? Look for a version of <code>mailer</code> in which the fault is repaired. Do without the new function for a while. Or ask the authors of <code>mailer</code> whether it also runs with <code>timezone</code> 2. You can also force the installer to ignore a range. Then the program may start, and fail later when it uses the part that does not fit.</p>
+<div class="widget-wrap"><div class="widget-label">Try it</div><div class="widget" data-widget="diamond"></div><div class="widget-caption">
+<p>Choose the three versions yourself. Which of the 18 choices satisfy both ranges in the picture? Set the mailer to 1.4 and try to use the newest calendar. Which two versions can never be used together? (Five choices fit. The mailer 1.4 fits neither calendar 2.1 nor 2.2.)</p>
+</div></div>
+<span class="section-anchor" id="lock"></span>
+<div class="section-header"><span class="section-num">4</span><h2>Write down what you have</h2></div>
+<p>The range says what would be acceptable. It does not say what you have tested. For that there is a second file, the <strong>lock file</strong>. A tool writes into it the exact version of each of the forty packages, often with a <a href="../cybersecurity/module_02_EN.html#hash">hash</a>, a short fingerprint of its content. In Python, uv and Poetry write such a file. With plain <code>pip</code> you can at least record the versions after the tests with <code>pip freeze &gt; requirements.txt</code>. Everybody who installs from it gets the same packages, on the new server, on your laptop and in a year’s time.</p>
+<div class="box box-compute"><div class="box-label">Compute it<span class="box-title">The same list on two days</span></div>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="from itertools import product
+
+RANGE = ((2, 0), (3, 0))
+PUBLISHED = {&quot;Friday&quot;: [(2, 0), (2, 1)], &quot;Monday&quot;: [(2, 0), (2, 1), (2, 2)]}
+
+def newest(available):
+    low, high = RANGE
+    return max(version for version in available if low &lt;= version &lt; high)
+
+lock = newest(PUBLISHED[&quot;Friday&quot;])              # written on the day the tests passed
+for day, available in PUBLISHED.items():
+    print(f&quot;{day}: from the range {newest(available)}, from the lock file {lock}&quot;)
+
+def month(packages, chance):
+    &quot;&quot;&quot;The probability that at least one package brings an update that breaks something.&quot;&quot;&quot;
+    return 1 - (1 - chance)**packages
+for packages in (5, 40, 200):
+    # .0% prints a share as a percentage without decimals.
+    print(f&quot;{packages:3} packages, 1% each: trouble in {month(packages, 0.01):.0%} of all months&quot;)">Copy</button></div><pre class="pycode-body"><code><span class="py-kw">from</span> itertools <span class="py-kw">import</span> product
+
+RANGE = ((<span class="py-num">2</span>, <span class="py-num">0</span>), (<span class="py-num">3</span>, <span class="py-num">0</span>))
+PUBLISHED = {<span class="py-str">&quot;Friday&quot;</span>: [(<span class="py-num">2</span>, <span class="py-num">0</span>), (<span class="py-num">2</span>, <span class="py-num">1</span>)], <span class="py-str">&quot;Monday&quot;</span>: [(<span class="py-num">2</span>, <span class="py-num">0</span>), (<span class="py-num">2</span>, <span class="py-num">1</span>), (<span class="py-num">2</span>, <span class="py-num">2</span>)]}
+
+<span class="py-kw">def</span> <span class="py-def">newest</span>(available):
+    low, high = RANGE
+    <span class="py-kw">return</span> <span class="py-bi">max</span>(version <span class="py-kw">for</span> version <span class="py-kw">in</span> available <span class="py-kw">if</span> low &lt;= version &lt; high)
+
+lock = <span class="py-fn">newest</span>(PUBLISHED[<span class="py-str">&quot;Friday&quot;</span>])              <span class="py-com"># written on the day the tests passed</span>
+<span class="py-kw">for</span> day, available <span class="py-kw">in</span> PUBLISHED.<span class="py-fn">items</span>():
+    <span class="py-bi">print</span>(<span class="py-str">f&quot;{day}: from the range {newest(available)}, from the lock file {lock}&quot;</span>)
+
+<span class="py-kw">def</span> <span class="py-def">month</span>(packages, chance):
+    <span class="py-str">&quot;&quot;&quot;The probability that at least one package brings an update that breaks something.&quot;&quot;&quot;</span>
+    <span class="py-kw">return</span> <span class="py-num">1</span> - (<span class="py-num">1</span> - chance)**packages
+<span class="py-kw">for</span> packages <span class="py-kw">in</span> (<span class="py-num">5</span>, <span class="py-num">40</span>, <span class="py-num">200</span>):
+    <span class="py-com"># .0% prints a share as a percentage without decimals.</span>
+    <span class="py-bi">print</span>(<span class="py-str">f&quot;{packages:3} packages, 1% each: trouble in {month(packages, 0.01):.0%} of all months&quot;</span>)</code></pre></div>
+<div class="pyout"><div class="pyout-bar">Output</div><pre class="pyout-body"><code>Friday: from the range (2, 1), from the lock file (2, 1)
+Monday: from the range (2, 2), from the lock file (2, 1)
+  5 packages, 1% each: trouble in 5% of all months
+ 40 packages, 1% each: trouble in 33% of all months
+200 packages, 1% each: trouble in 87% of all months</code></pre></div>
+</div>
+<p>The 1% is invented, and the packages are assumed to break independently. Each single one is reliable. With forty of them something breaks in every third month all the same. The lock file does not prevent that. It decides <strong>when</strong> it happens. Without it the trouble comes on the day somebody sets up a server. With it the trouble comes when you update, with time and tests at hand.</p>
+<p>But do not leave the lock file alone for a year. Old versions have <a href="../cybersecurity/module_01_EN.html#estimates">known holes</a>, and a large jump is harder than many small ones. So update every week or two, one package at a time if something fails. Run all tests, above all the <a href="module_09_EN.html#record">recorded answers</a>. Then save the new lock file with a message, like any other change.</p>
+<span class="section-anchor" id="choose"></span>
+<div class="section-header"><span class="section-num">5</span><h2>Should you add another one?</h2></div>
+<p>The next dependency is one line, and it may stay for ten years. Ask four questions first. How long would it take to write the part you need? Who looks after the package, and when was it last changed? How many others does it bring along? And how would you get rid of it?</p>
+<p>The last question has an answer from <a href="module_02_EN.html#responsibilities">Module 2</a>. Call the package in one place only, behind a function of your own. Then <code>calendar</code> can change or disappear, and you change one file.</p>
+<span class="section-anchor" id="exercises"></span>
+<div class="section-header"><span class="section-num">6</span><h2>Exercises</h2></div>
+<div class="exercise" id="ex-11-1"><div class="ex-label"><span class="ex-num">Exercise 11.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">Inside or outside?</span></div>
+<p>A program asks for a package from 1.4 on and below 2. Which of the versions 1.3.9, 1.4.0, 1.10.2 and 2.0.0 may be installed? Somebody compares versions as texts. What goes wrong?</p>
+<details class="solution"><summary>Show solution<span class="chk" title="The course test script verified a calculation in this box">&#10003; Checked</span></summary><div class="details-body">
+<p>1.4.0 and 1.10.2 may be installed. As texts, “1.10.2” comes before “1.4.0”, because the character 1 comes before 4. The newest version would be turned away. Compare the numbers one after the other, as tuples do in Python.</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-11-2"><div class="ex-label"><span class="ex-num">Exercise 11.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">All solutions</span></div>
+<p>Find the five solutions of the first script by hand. Start with <code>timezone</code>, because both others depend on it. Why is that a good place to begin?</p>
+<details class="solution"><summary>Show solution<span class="chk" title="The course test script verified a calculation in this box">&#10003; Checked</span></summary><div class="details-body">
+<p>With <code>timezone</code> 1.3 only <code>calendar</code> 2.0 fits, with either <code>mailer</code>. That makes two. With 2.0 only <code>calendar</code> 2.1 and <code>mailer</code> 1.5 fit, which makes one. With 2.1 both <code>calendar</code> 2.1 and 2.2 fit, each with <code>mailer</code> 1.5, which makes two. It is a good start because every choice of <code>timezone</code> rules out most of the rest at once. The package with the most demands on it leaves the least freedom.</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-11-3"><div class="ex-label"><span class="ex-num">Exercise 11.3</span><span class="ex-stars" title="2">★★</span><span class="ex-title">Once a year or every month?</span></div>
+<p>Each of 40 packages publishes a breaking update in any month with a probability of 1%. One team updates every month, another once a year. How many breaking updates meet each team at once, on average? Why does the second team not save any work?</p>
+<details class="solution"><summary>Show solution<span class="chk" title="The course test script verified a calculation in this box">&#10003; Checked</span></summary><div class="details-body">
+<p>The first team meets <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>40</mn><mo>⋅</mo><mn>0.01</mn><mo>=</mo><mn>0.4</mn></mrow><annotation encoding="application/x-tex">40\cdot0.01=0.4</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">40</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">⋅</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0.01</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0.4</span></span></span></span> at a time, so most months are quiet. The second meets <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>12</mn><mo>⋅</mo><mn>0.4</mn><mo>=</mo><mn>4.8</mn></mrow><annotation encoding="application/x-tex">12\cdot0.4=4.8</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">12</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">⋅</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0.4</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">4.8</span></span></span></span> on one day. In a year both deal with the same number. But five breaks at once hide each other, and nobody knows which package caused which failure. The first team also gets repairs for security holes eleven months earlier in the best case.</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-11-4"><div class="ex-label"><span class="ex-num">Exercise 11.4</span><span class="ex-stars" title="2">★★</span><span class="ex-title">The stranger in the lock file</span></div>
+<p>A colleague updates one package and sends you the new lock file for review. Besides that package three others have changed, and one is new. What do you ask, and what can you check yourself?</p>
+<details class="solution"><summary>Show solution</summary><div class="details-body">
+<p>Ask whether the other changes were necessary. Often the updated package brought them, and that is fine. Look up the new one, who publishes it, since when, and what it is for. Names that differ from a well-known package by one letter are a known trick. Run the tests with the new lock file. And check that the hashes are there, because they notice if the content behind a version has been exchanged.</p>
+</div></details>
+</div>
+<span class="section-anchor" id="quiz"></span>
+<div class="section-header"><span class="section-num">7</span><h2>Check yourself</h2></div>
+<div class="quiz" data-n="3">
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">1</span><div>A package goes from 2.3.1 to 3.0.0. What does its author tell you?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">It has many new functions.</button></li><li><button type="button" class="quiz-opt" data-i="1">Something that worked before may stop working.</button></li><li><button type="button" class="quiz-opt" data-i="2">The old version contained a fault.</button></li></ol><div class="quiz-expl" hidden>The first number announces a break. Read the notes before you move.</div></div>
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">2</span><div>What does a lock file do that a range cannot?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">It keeps faults out.</button></li><li><button type="button" class="quiz-opt" data-i="1">It makes sure that everybody installs exactly what was tested.</button></li><li><button type="button" class="quiz-opt" data-i="2">It updates the packages automatically.</button></li></ol><div class="quiz-expl" hidden>A range describes what would be acceptable. The lock file records what was chosen.</div></div>
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">3</span><div>Two packages need different versions of a third one. What is true?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">One of the two has a fault.</button></li><li><button type="button" class="quiz-opt" data-i="1">The installer should take the newer version.</button></li><li><button type="button" class="quiz-opt" data-i="2">There may be no valid choice, although each package is fine by itself.</button></li></ol><div class="quiz-expl" hidden>The conflict belongs to the combination.</div></div>
+<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">Try again</button></div></div>
+</div><section class="done-box" data-lesson="11"><div class="done-q">Finished this module?</div><button type="button" class="done-btn" data-yes="Done" data-no="Mark as done" data-undo="Mark as not done">Mark as done</button><div class="done-progress" data-label="{d} of {n} modules done"></div></section><nav class="module-nav"><a class="mnav prev" href="module_10_EN.html"><span class="mnav-label">Previous</span><span class="mnav-title">Nine hundred lines, looks good</span></a>
+  <a class="mnav next" href="module_12_EN.html"><span class="mnav-label">Next</span><span class="mnav-title">After a bad evening</span></a></nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">Tutorials</a></p></footer>
+  <script src="assets/widgets.js" defer></script><script src="assets/tutorial.js" defer></script>
+  </body></html>

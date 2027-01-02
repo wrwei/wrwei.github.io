@@ -15,6 +15,6 @@ Start by finding where a packet waits and how a router chooses its next hop. Fol
 
 Download the [seven Python scripts](computer-networks-code.zip) and extract them. Run `python module_01.py` with Python 3.10 or later. All examples use the standard library.
 
-The experiments run entirely offline. Each models one specific rule. Predict the effect of losing one message or delaying one event, then edit the trace and test your prediction. Continue with [Distributed Systems](../distributed-systems/index.html) for reasoning about multiple communicating processes.
+The experiments run entirely offline. Each models one specific rule. Predict the effect of losing one message or delaying one event, then edit the trace and test your prediction. Continue with [Distributed Systems](../distributed-systems/index.html) for reasoning about multiple communicating processes. Any computer on the path can read or write a packet, so [Cybersecurity Fundamentals, Module 3](../cybersecurity/module_03_EN.html#claim) asks who sent a message.
 
 See the [formula sheet](formulas_EN.html), [glossary](glossary_EN.html) and [common mistakes](mistakes_EN.html).

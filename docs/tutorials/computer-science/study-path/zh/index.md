@@ -35,7 +35,7 @@ template: formal-methods-zh.html
 
 </details>
 
-用[面向对象设计](../../../ood/index_ZH.html)确定哪个对象负责预约规则。跟随[软件工程](../../../software-engineering/index_ZH.html)课程，从需求出发设计测试，判断能否发布。测试服务重启前后的行为之前，先复习 [SQL 事务](../../../cs/module_12_ZH.html)。
+用[面向对象设计](../../../ood/index_ZH.html)确定哪个对象负责预约规则。跟随[软件工程](../../../software-engineering/index_ZH.html)课程，从需求出发设计测试，判断能否发布。测试服务重启前后的行为之前，先复习 [SQL 事务](../../../cs/module_12_ZH.html)。课程后半部分有一个难题：一个版本正常，另一个版本出错，中间隔着 200 次改动。猜一猜，要测试几次才能[找出弄坏服务的那一次](../../../software-engineering/module_08_ZH.html#bisect)。
 
 ## 怎样衡量问题的难度？
 
@@ -93,9 +93,22 @@ template: formal-methods-zh.html
 
 在[图书目录](../../../cs/module_14_ZH.html#experiment)中比较重试与再次借阅。跟随一次请求复习[网络](../../../cs/module_11_ZH.html)和[数据库基础](../../../cs/module_12_ZH.html)。在[计算机网络](../../../computer-networks/index_ZH.html)中还原网页加载过程，在[数据库](../../../databases/index_ZH.html)中打断一次借出操作。最后在[分布式系统](../../../distributed-systems/index_ZH.html)中结合两方面的知识，设计两个断网后仍能售票的站点。
 
+## 还有谁进得来？
+
+维修咖啡馆的每名志愿者都用了很长的密码，其中两人在一家游泳俱乐部也沿用了自己的密码。俱乐部把会员输入的密码原样存了下来，结果整张表被人复制走了。密码长，能帮上多少忙？
+
+<details class="rw-path-check" markdown="1">
+<summary>数一数要猜几次</summary>
+
+对这两个人来说，一点也帮不上。陌生人什么都不用猜，在咖啡馆的登录页面上试一次就够了。如果每个网站用不同的密码，就能挡住他。第二因素也可以。统计输错密码的次数却没有用，因为根本没有输错过。
+
+</details>
+
+[计算机科学基础模块 14](../../../cs/module_14_ZH.html#s3) 区分了登录与获准做某件事。在[网络安全防御基础](../../../cybersecurity/index_ZH.html)中，你来照看咖啡馆的网站。先[决定五个小时用来做什么](../../../cybersecurity/module_01_ZH.html#measures)，再弄清[一条消息究竟是谁发的](../../../cybersecurity/module_03_ZH.html#claim)，以及[哪个警报值得一看](../../../cybersecurity/module_06_ZH.html#base)。
+
 ## 查找课程模块 {#lessons}
 
-以下 20 个条目涵盖 153 节课和 Isabelle 应用项目的三个页面。想先动手试试，可以在[计算机科学基础的实验列表](../../../cs/index_ZH.html#labs)中选择主题，先预测结果，再改动输入并核对。
+以下 21 个条目涵盖 165 节课和 Isabelle 应用项目的三个页面。想先动手试试，可以在[计算机科学基础的实验列表](../../../cs/index_ZH.html#labs)中选择主题，先预测结果，再改动输入并核对。
 
 <!-- course links -->
 
@@ -187,6 +200,11 @@ template: formal-methods-zh.html
 5. [把重试纳入接口约定](../../../software-engineering/module_05_ZH.html) · 55 分钟
 6. [发布证据与可靠性预算](../../../software-engineering/module_06_ZH.html) · 55 分钟
 7. [项目：发布排练室预约服务](../../../software-engineering/module_07_ZH.html) · 85 分钟
+8. [是哪次改动弄坏的？](../../../software-engineering/module_08_ZH.html) · 75 分钟
+9. [改变写法，不改变答案](../../../software-engineering/module_09_ZH.html) · 80 分钟
+10. [九百行，看起来不错](../../../software-engineering/module_10_ZH.html) · 75 分钟
+11. [四十个不是你写的软件包](../../../software-engineering/module_11_ZH.html) · 80 分钟
+12. [糟糕的夜晚过后](../../../software-engineering/module_12_ZH.html) · 100 分钟
 
 </details>
 
@@ -372,5 +390,18 @@ template: formal-methods-zh.html
 5. [两项预订必须一起生效](../../../distributed-systems/module_05_ZH.html) · 55 分钟
 6. [副本能否不靠领导者合并？](../../../distributed-systems/module_06_ZH.html) · 55 分钟
 7. [项目：断网时卖出最后一张票](../../../distributed-systems/module_07_ZH.html) · 80 分钟
+
+</details>
+
+<details class="rw-path-check" markdown="1">
+<summary>网络安全防御基础</summary>
+
+1. [究竟哪扇门是开着的？](../../../cybersecurity/module_01_ZH.html) · 80 分钟
+2. [一个密码能撑多久？](../../../cybersecurity/module_02_ZH.html) · 85 分钟
+3. [这条消息是谁发的？](../../../cybersecurity/module_03_ZH.html) · 95 分钟
+4. [一个名字，变成了命令](../../../cybersecurity/module_04_ZH.html) · 90 分钟
+5. [谁可以做什么？](../../../cybersecurity/module_05_ZH.html) · 85 分钟
+6. [哪个警报是真的？](../../../cybersecurity/module_06_ZH.html) · 85 分钟
+7. [项目：咖啡馆倒霉的星期一](../../../cybersecurity/module_07_ZH.html) · 150 分钟
 
 </details>

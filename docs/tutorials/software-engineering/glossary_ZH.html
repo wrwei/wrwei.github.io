@@ -5,13 +5,13 @@
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
   <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
-  <body data-series="software-engineering" data-lessons="7" class="reference">
+  <body data-series="software-engineering" data-lessons="12" class="reference">
   <div id="progress-bar"></div>
   <header id="topbar"><a class="brand" href="../../tutorials/zh/">Ran <span>Wei</span></a><span class="sep">/</span>
   <a class="crumb" href="index_ZH.html">软件工程</a>
   <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">参考</button>
-  <div class="dropdown-menu"><a href="module_01_ZH.html"><span class="dd-n">1</span>把需求变成验收条件<span class="dd-done" data-lesson="1"></span></a><a href="module_02_ZH.html"><span class="dd-n">2</span>由谁负责维护不变式<span class="dd-done" data-lesson="2"></span></a><a href="module_03_ZH.html"><span class="dd-n">3</span>用独立的判定依据测试<span class="dd-done" data-lesson="3"></span></a><a href="module_04_ZH.html"><span class="dd-n">4</span>旧客户端仍在运行时更改数据格式<span class="dd-done" data-lesson="4"></span></a><a href="module_05_ZH.html"><span class="dd-n">5</span>把重试纳入接口约定<span class="dd-done" data-lesson="5"></span></a><a href="module_06_ZH.html"><span class="dd-n">6</span>发布证据与可靠性预算<span class="dd-done" data-lesson="6"></span></a><a href="module_07_ZH.html"><span class="dd-n">7</span>项目：发布排练室预约服务<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_ZH.html">决策规则与发布指标</a><a href="glossary_ZH.html">术语表</a><a href="mistakes_ZH.html">常见错误</a></div></div><a class="lang-switch" href="glossary_EN.html" hreflang="en">English</a></header><div id="layout">
-  <aside id="sidebar"><div class="sidebar-label">本页内容</div><nav><a href="#design"><span class="num">1</span><span class="side-t">行为与测试</span></a><a href="#change"><span class="num">2</span><span class="side-t">变更与运行</span></a></nav>
+  <div class="dropdown-menu"><a href="module_01_ZH.html"><span class="dd-n">1</span>把需求变成验收条件<span class="dd-done" data-lesson="1"></span></a><a href="module_02_ZH.html"><span class="dd-n">2</span>由谁负责维护不变式<span class="dd-done" data-lesson="2"></span></a><a href="module_03_ZH.html"><span class="dd-n">3</span>用独立的判定依据测试<span class="dd-done" data-lesson="3"></span></a><a href="module_04_ZH.html"><span class="dd-n">4</span>旧客户端仍在运行时更改数据格式<span class="dd-done" data-lesson="4"></span></a><a href="module_05_ZH.html"><span class="dd-n">5</span>把重试纳入接口约定<span class="dd-done" data-lesson="5"></span></a><a href="module_06_ZH.html"><span class="dd-n">6</span>发布证据与可靠性预算<span class="dd-done" data-lesson="6"></span></a><a href="module_07_ZH.html"><span class="dd-n">7</span>项目：发布排练室预约服务<span class="dd-done" data-lesson="7"></span></a><a href="module_08_ZH.html"><span class="dd-n">8</span>是哪次改动弄坏的？<span class="dd-done" data-lesson="8"></span></a><a href="module_09_ZH.html"><span class="dd-n">9</span>改变写法，不改变答案<span class="dd-done" data-lesson="9"></span></a><a href="module_10_ZH.html"><span class="dd-n">10</span>九百行，看起来不错<span class="dd-done" data-lesson="10"></span></a><a href="module_11_ZH.html"><span class="dd-n">11</span>四十个不是你写的软件包<span class="dd-done" data-lesson="11"></span></a><a href="module_12_ZH.html"><span class="dd-n">12</span>糟糕的夜晚过后<span class="dd-done" data-lesson="12"></span></a><div class="dd-sep"></div><a href="formulas_ZH.html">决策规则与发布指标</a><a href="glossary_ZH.html">术语表</a><a href="mistakes_ZH.html">常见错误</a></div></div><a class="lang-switch" href="glossary_EN.html" hreflang="en">English</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">本页内容</div><nav><a href="#design"><span class="num">1</span><span class="side-t">行为与测试</span></a><a href="#change"><span class="num">2</span><span class="side-t">变更与运行</span></a><a href="#later"><span class="num">3</span><span class="side-t">长期维护</span></a></nav>
   <div class="sidebar-label">参考</div><div class="side-links"><a href="formulas_ZH.html">决策规则与发布指标</a><a href="glossary_ZH.html">术语表</a><a href="mistakes_ZH.html">常见错误</a><a href="software-engineering-code.zip">全部 Python 代码（ZIP）</a></div></aside>
   <main id="main"><div class="module-hero"><div class="series">软件工程 · 参考</div>
   <h1 class="module-title">术语表</h1>
@@ -114,6 +114,79 @@
 <td>Rollback</td>
 <td>回退</td>
 <td>恢复先前的运行状态或版本</td>
+</tr>
+</tbody>
+</table></div>
+<span class="section-anchor" id="later"></span>
+<div class="section-header"><span class="section-num">3</span><h2>长期维护</h2></div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>English</th>
+<th>中文</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Reproduction</td>
+<td>复现</td>
+<td>造出一个每次都失败、能暴露故障的小用例</td>
+</tr>
+<tr>
+<td>Bisection, binary search</td>
+<td>二分查找</td>
+<td>每次测试剩余部分的中间，找出弄坏东西的那次改动</td>
+</tr>
+<tr>
+<td>Flaky test</td>
+<td>不稳定的测试</td>
+<td>什么都没有改，却时而通过、时而失败的测试</td>
+</tr>
+<tr>
+<td>Characterisation test</td>
+<td>特征测试</td>
+<td>与旧代码记录下来的答案作比较，不管那些答案对不对</td>
+</tr>
+<tr>
+<td>Code review</td>
+<td>代码评审</td>
+<td>改动投入使用之前，由另一个人读一遍</td>
+</tr>
+<tr>
+<td>Capture–recapture</td>
+<td>捕获再捕获法</td>
+<td>根据两份独立清单的重叠部分，估计隐藏的故障</td>
+</tr>
+<tr>
+<td>Dependency</td>
+<td>依赖</td>
+<td>你的程序所使用的、别人写的软件包</td>
+</tr>
+<tr>
+<td>Semantic versioning</td>
+<td>语义化版本</td>
+<td>用三个数说明新版本是否可能弄坏东西</td>
+</tr>
+<tr>
+<td>Diamond</td>
+<td>菱形依赖</td>
+<td>两个软件包都需要第三个软件包，而且可能是不同的版本</td>
+</tr>
+<tr>
+<td>Lock file</td>
+<td>锁定文件</td>
+<td>记录测试过的确切版本</td>
+</tr>
+<tr>
+<td>Outage</td>
+<td>服务中断</td>
+<td>用户无法按预期使用服务的一段时间</td>
+</tr>
+<tr>
+<td>Blameless review, postmortem</td>
+<td>不追责的复盘</td>
+<td>问是什么让一个决定看上去没问题，而不问是谁作的决定</td>
 </tr>
 </tbody>
 </table></div>

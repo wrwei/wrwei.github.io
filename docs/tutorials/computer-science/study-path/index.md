@@ -31,7 +31,7 @@ If a booking includes its start and excludes its end, the first occupies slots 8
 
 </details>
 
-Use [Object-Oriented Design](../../ood/index.html) to decide which object owns the booking rule. Work through [Software Engineering](../../software-engineering/index.html) to turn a requirement into tests and a release decision. Review [SQL transactions](../../cs/module_12_EN.html) before testing the service across restarts.
+Use [Object-Oriented Design](../../ood/index.html) to decide which object owns the booking rule. Work through [Software Engineering](../../software-engineering/index.html) to turn a requirement into tests and a release decision. Review [SQL transactions](../../cs/module_12_EN.html) before testing the service across restarts. Later in that course, 200 changes lie between a version that worked and one that does not. Guess how many tests you need to [find the one that broke it](../../software-engineering/module_08_EN.html#bisect).
 
 ## How hard is a problem?
 
@@ -89,9 +89,22 @@ The first request might never have arrived, or the sale might have committed and
 
 In the [library catalogue](../../cs/module_14_EN.html#experiment), compare a retry with a second loan. Follow a request through [networks](../../cs/module_11_EN.html) and [databases](../../cs/module_12_EN.html). In [Computer Networks](../../computer-networks/index.html) reconstruct a page load. In [Databases](../../databases/index.html) interrupt a checkout. Bring the two ideas together in [Distributed Systems](../../distributed-systems/index.html) by designing two ticket desks that can keep selling while disconnected.
 
+## Who else can get in?
+
+Every volunteer at a repair café has a long password. Two of them also use theirs at a swimming club. The club stores its members’ passwords exactly as they were typed, and somebody copies the whole table. How much do the long passwords help?
+
+<details class="rw-path-check" markdown="1">
+<summary>Count the guesses</summary>
+
+For those two, not at all. The stranger has nothing left to guess and needs one try at the café’s login page. A different password for each site would stop this, and so would a second factor. Counting wrong passwords would not, because there are none.
+
+</details>
+
+[Computer Science Fundamentals, Module 14](../../cs/module_14_EN.html#s3) separates logging in from being allowed to do something. In [Cybersecurity Fundamentals](../../cybersecurity/index.html) look after the café’s website. [Choose what to do with five hours](../../cybersecurity/module_01_EN.html#measures), then work out [who really sent a message](../../cybersecurity/module_03_EN.html#claim) and [which alarm deserves a look](../../cybersecurity/module_06_EN.html#base).
+
 ## Find a lesson {#lessons}
 
-The 20 entries below cover 153 lessons and three pages for the applied Isabelle project. For a quick experiment, [choose a topic in Computer Science Fundamentals](../../cs/index.html#labs). Predict what will happen, then change the input and compare.
+The 21 entries below cover 165 lessons and three pages for the applied Isabelle project. For a quick experiment, [choose a topic in Computer Science Fundamentals](../../cs/index.html#labs). Predict what will happen, then change the input and compare.
 
 <!-- course links -->
 
@@ -183,6 +196,11 @@ The 20 entries below cover 153 lessons and three pages for the applied Isabelle 
 5. [A retry is part of the interface](../../software-engineering/module_05_EN.html) · 55 min
 6. [Release evidence and reliability budgets](../../software-engineering/module_06_EN.html) · 55 min
 7. [Project — release a rehearsal-room booking service](../../software-engineering/module_07_EN.html) · 85 min
+8. [Which change broke it?](../../software-engineering/module_08_EN.html) · 75 min
+9. [Change the shape, keep the answers](../../software-engineering/module_09_EN.html) · 80 min
+10. [Nine hundred lines, looks good](../../software-engineering/module_10_EN.html) · 75 min
+11. [Forty packages you did not write](../../software-engineering/module_11_EN.html) · 80 min
+12. [After a bad evening](../../software-engineering/module_12_EN.html) · 100 min
 
 </details>
 
@@ -368,5 +386,18 @@ The 20 entries below cover 153 lessons and three pages for the applied Isabelle 
 5. [Two bookings must move together](../../distributed-systems/module_05_EN.html) · 55 min
 6. [Can replicas merge without a leader?](../../distributed-systems/module_06_EN.html) · 55 min
 7. [Project — sell the last ticket while disconnected](../../distributed-systems/module_07_EN.html) · 80 min
+
+</details>
+
+<details class="rw-path-check" markdown="1">
+<summary>Cybersecurity Fundamentals</summary>
+
+1. [Which door is really open?](../../cybersecurity/module_01_EN.html) · 80 min
+2. [How long does a password last?](../../cybersecurity/module_02_EN.html) · 85 min
+3. [Who sent this message?](../../cybersecurity/module_03_EN.html) · 95 min
+4. [A name that turns into a command](../../cybersecurity/module_04_EN.html) · 90 min
+5. [Who may do what?](../../cybersecurity/module_05_EN.html) · 85 min
+6. [Which alarm is real?](../../cybersecurity/module_06_EN.html) · 85 min
+7. [Project — the café’s bad Monday](../../cybersecurity/module_07_EN.html) · 150 min
 
 </details>

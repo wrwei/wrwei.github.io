@@ -18,3 +18,17 @@ lead: Use the smallest example that exposes the difference between an intended p
 **Issuing a new ID after a timeout.** A new ID describes a fresh attempt. To recover an uncertain decision, retry with the [saved ID and parameters](module_05_EN.html#receipt).
 
 **Counting only received replies.** A service that drops difficult requests could appear excellent. Start the denominator from requests issued and include timeouts as defined in [the release rehearsal](module_06_EN.html#indicator).
+
+## Living with the code {#later}
+
+**Searching before the fault fails every time.** Halving with a case that fails now and then [can end at an innocent change](module_08_EN.html#flaky).
+
+**Repairing while refactoring.** The price of 1,772 kinds of bookings would have changed [without anybody deciding it](module_09_EN.html#decide).
+
+**Reviewing only the case in the author’s test.** All three faults in `cancel` show up [in cases that nobody tried](module_10_EN.html#read).
+
+**Taking equal lists for complete ones.** Two reviewers find [the same easy faults](module_10_EN.html#estimate).
+
+**Installing from a range on the new server.** The range allows versions [that nobody has tested](module_11_EN.html#lock).
+
+**“Be more careful next time.”** Nobody can check in a month [whether that has been done](module_12_EN.html#actions).

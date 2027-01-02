@@ -37,6 +37,10 @@ def lesson_signature(text, lang, name):
     return details
 
 
+# Numbered lessons in the courses that have more than six and a project.
+LENGTHS = {"software-engineering": 12}
+
+
 def check(site, category="computer-science", courses=COURSES, existing=(), *, guide_source=None):
     root = site.resolve()
     base = root / "tutorials"
@@ -89,7 +93,8 @@ def check(site, category="computer-science", courses=COURSES, existing=(), *, gu
             continue
         require(pair["en"].keys() == pair["zh"].keys(), folder, "unpaired Markdown")
         modules = {k for k in pair["en"] if k.startswith("module_")}
-        require(modules == {f"module_{i:02}" for i in range(1, 8)}, folder, "module sequence")
+        count = LENGTHS.get(course, 7)
+        require(modules == {f"module_{i:02}" for i in range(1, count+1)}, folder, "module sequence")
         labs = {"handoff"} if course == "web-programming" else set()
         require(set(pair["en"]) == modules | labs | {"index", "formulas", "mistakes", "glossary"},
                 folder, "missing or unexpected lesson files")
