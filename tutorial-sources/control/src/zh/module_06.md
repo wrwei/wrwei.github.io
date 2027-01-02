@@ -522,7 +522,7 @@ print(f"   the sampled loop e[k+1] = (1 - mu kp h) e[k]: stable for kp < 2/(mu h
 
 ## 本站相关内容 {#elsewhere}
 
-[AI 系统，模块 3](../ai-systems/module_03_ZH.html#queues) 介绍生产者与消费者之间的队列，也就是本课自动扩缩器的被控对象；[AI 系列模块 10](../ai/module_10_ZH.html#s12) 把 Little 定律用于模型服务。[微积分，模块 15](../calculus/module_15_ZH.html#taylor-series) 建立了泰勒级数，时滞的 Padé 近似匹配的正是它。在本系列中，模块 3 建立了闭环并求出它的极点；模块 5 画出伯德图，本课从图上读出穿越频率；模块 7 精确地分析采样回路；模块 9 说明线性二次型调节器（linear quadratic regulator）保证至少 60° 的相位裕度，模块 10 则说明由卡尔曼滤波器（Kalman filter）提供估计的调节器不保证任何裕度（Doyle，1978）；模块 12 在指标迟到的情况下按相位裕度设计自动扩缩器。
+[AI 系统，模块 3](../ai-systems/module_03_ZH.html#queues) 介绍生产者与消费者之间的队列，也就是本课自动扩缩器的被控对象；[AI 系列模块 10](../ai/module_10_ZH.html#s12) 把 Little 定律用于模型服务。[微积分，模块 15](../calculus/module_15_ZH.html#taylor-series) 建立了泰勒级数，时滞的 Padé 近似匹配的正是它。[机器人学，模块 4](../robotics/module_04_ZH.html#swing) 用本课的时滞裕度决定小车应该看多远。在本系列中，模块 3 建立了闭环并求出它的极点；模块 5 画出伯德图，本课从图上读出穿越频率；模块 7 精确地分析采样回路；模块 9 说明线性二次型调节器（linear quadratic regulator）保证至少 60° 的相位裕度，模块 10 则说明由卡尔曼滤波器（Kalman filter）提供估计的调节器不保证任何裕度（Doyle，1978）；模块 12 在指标迟到的情况下按相位裕度设计自动扩缩器。
 
 ## 练习 {#exercises}
 

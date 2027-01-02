@@ -13,7 +13,7 @@ lead: 社区集市的院子湿了，大厅里还是干的。刚才下雨了，�
 
 ## 运行七个实验 {#lab}
 
-解压 [Python 示例](probabilistic-reasoning-code.zip)。使用 Python 3.10 或更高版本运行 `python module_01.py`，保持断言开启。每个脚本都可独立运行，只用标准库。在[模块 5](module_05_ZH.html#rare)中试着换个随机种子。在[结课项目](module_07_ZH.html#brief)中改变一个转移概率，再说明新选择的理由。可随时查阅[速查表](formulas_ZH.html)、[双语术语表](glossary_ZH.html)和[常见错误](mistakes_ZH.html)。
+解压 [Python 示例](probabilistic-reasoning-code.zip)。使用 Python 3.10 或更高版本运行 `python module_01.py`，保持断言开启。每个脚本都可独立运行，只用标准库。在[模块 5](module_05_ZH.html#rare)中试着换个随机种子。在[结课项目](module_07_ZH.html#brief)中改变一个转移概率，再说明新选择的理由。可随时查阅[速查表](formulas_ZH.html)、[双语术语表](glossary_ZH.html)和[常见错误](mistakes_ZH.html)。想把同一种滤波器用在会移动的东西上，可以继续学习[机器人学模块 5](../robotics/module_05_ZH.html#belief)。
 
 ## 延伸阅读 {#reading}
 

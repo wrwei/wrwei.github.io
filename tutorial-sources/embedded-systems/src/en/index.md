@@ -23,5 +23,6 @@ Keep the [timing sheet and formulas](formulas_EN.html), the [glossary](glossary_
 
 - How does a general-purpose system share memory, files and processor time? Continue with [Operating Systems](../operating-systems/index.html) and [Concurrency and Parallel Computing](../concurrency/index.html).
 - How often should a controller look at the process it controls? [Control Theory, Module 7](../control/module_07_EN.html#period) chooses the sample period and shows what sampling costs.
+- What else can such a controller do? [Robotics](../robotics/index.html) sends a small cart through the same greenhouse at night.
 - How do you test a time limit when your clock is uncertain? Try [the 296 ms recording](../systems-integration/module_04_EN.html#clock).
 - What could hurt somebody? Meeting every deadline does not make a system safe. Start with [System Safety and Assurance](../system-safety/index.html).

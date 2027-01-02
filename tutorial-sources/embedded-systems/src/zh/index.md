@@ -23,5 +23,6 @@ lead: 一个温室控制器每隔十分之一秒读一次温度，要在十毫�
 
 - 通用操作系统怎样共享内存、文件和处理器时间？继续学习[操作系统](../operating-systems/index_ZH.html)和[并发与并行计算](../concurrency/index_ZH.html)。
 - 控制器应该隔多久查看一次被控过程？[控制理论模块 7](../control/module_07_ZH.html#period) 讲解如何选择采样周期，以及采样要付出什么代价。
+- 这样的控制器还能做什么？[机器人学](../robotics/index_ZH.html)让一辆小车夜里在同一座温室中行驶。
 - 时钟本身有误差时，怎样检验时限？试试[那段 296 毫秒的录像](../systems-integration/module_04_ZH.html#clock)。
 - 什么情况可能伤到人？满足每个截止期限并不等于系统安全。可以从[系统安全与安全保障](../system-safety/index_ZH.html)学起。

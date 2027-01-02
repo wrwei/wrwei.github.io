@@ -15,4 +15,4 @@ lead: 巡演皮影戏要让放映机在舞台上准时运转。为小车选路�
 
 解压[七个脚本](ai-search-code.zip)，用开启断言的 Python 3.10 或更高版本运行 `python module_01.py`，仅需标准库。每次修改规则前，先预测运行记录从哪一项开始变化。用 [A* 实验](module_03_ZH.html#reopen)单独考察一处变化。
 
-用[速查表](formulas_ZH.html)、[术语表](glossary_ZH.html)和[常见错误](mistakes_ZH.html)审查[最终计划](module_07_ZH.html#project)。若要比较给出结果概率时的另一种情形，可参阅[强化学习](../rl/index_ZH.html)。
+用[速查表](formulas_ZH.html)、[术语表](glossary_ZH.html)和[常见错误](mistakes_ZH.html)审查[最终计划](module_07_ZH.html#project)。若要比较给出结果概率时的另一种情形，可参阅[强化学习](../rl/index_ZH.html)。要为一个占据空间的物体规划路线，可以继续学习[机器人学模块 6](../robotics/module_06_ZH.html#grow)。

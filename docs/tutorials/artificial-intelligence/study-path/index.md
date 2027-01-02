@@ -56,6 +56,8 @@ The delayed return is 3.6 or 2 respectively. Waiting wins in the first case and 
 
 If actions and their effects are given, start with [Search and Planning](../../ai-search/index.html) and try to construct a valid sequence before optimising it. In [Reinforcement Learning](../../rl/index.html), use [value functions](../../rl/module_02_EN.html) to [compare two trained policies under action noise](../../rl/module_06_EN.html#frozen). Then try [planning with a model](../../rl/module_11_EN.html). In [AI Agents](../../agent/index.html), trace a [tool call](../../agent/module_06_EN.html) through to its result, then design an [evaluation](../../agent/module_14_EN.html) that can detect a plausible but incorrect answer.
 
+An agent with wheels has to estimate where it is before it can act. In [Robotics](../../robotics/index.html), the right wheel of a small cart is 1% larger than the left one. Guess how far to the side it ends up after 20 m, then [compare your guess](../../robotics/module_02_EN.html#drift). Later you will [find it again](../../robotics/module_05_EN.html#particles) with five hundred guesses.
+
 ## 4. When do two tiles become one? {#applications}
 
 A camera sees two bright pixels touching at a corner on an otherwise dark mat. A maker says “red red” and the speech recogniser produces the path `R_R`, where the underscore stands for a blank. How many regions will the camera software find? How many words should the decoder write?

@@ -282,4 +282,171 @@ check('recommender-systems','sketch-mix', ({profile,mix,release},alt,lang)=>{
   return [rows[0].id,rows[1].id,rank||(lang==='en'?'Unreleased':'未发布')]
 })
 
+// Robotics. Each check uses another route to the numbers than the experiment does.
+const metres = (v,lang) => v.toFixed(2).replace('-','−')+(lang==='en'?' m':' 米')
+const plain = text => text.replaceAll('−','-')
+// Two routes to one number may fall on different sides of a rounding step.
+const near = (text,values,slack=0.00501) => {
+  const shown = plain(text).match(/-?\d+(\.\d+)?/g).map(Number)
+  assert.equal(shown.length,values.length)
+  shown.forEach((v,i)=>assert.ok(Math.abs(v-values[i])<=slack,text+' should show '+values))
+}
+
+check('robotics','two-frames', ({heading,ahead,left},alt,lang) => {
+  // Polar form: the pot keeps its distance from the cart and the heading adds to its direction.
+  const r=Math.hypot(ahead,left), direction=heading*Math.PI/180+Math.atan2(left,ahead)
+  const pot=[3+r*Math.cos(direction),3+r*Math.sin(direction)], sum=[3+ahead,3+left]
+  near(alt,[3,3,...pot,...sum])
+  return [v=>near(v,pot),v=>near(v,sum),v=>near(v,[2*r*Math.abs(Math.sin(heading*Math.PI/360))])]
+})
+
+check('robotics','drive-square', ({wheel,axle,way},alt,lang) => {
+  // Complex numbers. One side with its corner is a fixed displacement a and a turn u,
+  // so four of them form a geometric sum.
+  const times=([a,b],[c,d])=>[a*c-b*d,a*d+b*c], turnBy=v=>[Math.cos(v),Math.sin(v)]
+  const e=wheel/1000, width=0.4*(1+axle/100), sign=way==='left'?1:-1, half=sign*0.1*Math.PI
+  const chord=(d,turn)=>turnBy(turn/2).map(v=>v*d*(Math.abs(turn)<1e-12?1:Math.sin(turn/2)/(turn/2)))
+  const side=4*e/width, corner=half*(2+e)/width
+  const second=times(turnBy(side),chord(half*e/2,corner)), first=chord(4+2*e,side)
+  const a=[first[0]+second[0],first[1]+second[1]]
+  let z=[0,0]
+  for(let k=3;k>=0;k--){ z=times(z,turnBy(side+corner)); z=[z[0]+a[0],z[1]+a[1]] }
+  const off=(4*(side+corner)-sign*2*Math.PI)*180/Math.PI
+  near(alt,[Math.hypot(...z),off],0.0501)
+  return [v=>near(v,[Math.hypot(...z)]),v=>near(v,[off],0.0501)]
+})
+
+check('robotics','arm-reach', ({out,up,elbow},alt,lang) => {
+  // The elbow is where two circles meet. Heron's formula gives the sine of the bend.
+  const x=out/100, y=up/100, r=Math.hypot(x,y)
+  if(Math.round(out*out+up*up)>4900 || Math.round(out*out+up*up)<100) return ['—','—','—','—']
+  const along=(r*r+0.07)/(2*r), side=Math.sqrt(Math.max(0,0.16-along*along))*(elbow==='low'?1:-1)
+  const ex=(along*x+side*y)/r, ey=(along*y-side*x)/r
+  let bend=Math.atan2(y-ey,x-ex)-Math.atan2(ey,ex)
+  bend=Math.atan2(Math.sin(bend),Math.cos(bend))
+  const half=(0.7+r)/2, area=Math.sqrt(Math.max(0,half*(half-0.4)*(half-0.3)*(half-r)))
+  const speed=area<1e-9?Infinity:r*0.1/(2*area)*180/Math.PI
+  const close=(text,value,slack)=>assert.ok(Math.abs(parseFloat(plain(text))-value)<=slack,text+' is not '+value)
+  const angle=(text,value,slack)=>{ const gap=Math.abs(parseFloat(plain(text))-value*180/Math.PI)%360; assert.ok(Math.min(gap,360-gap)<=slack,text+' is not '+value) }
+  assert.ok(alt.length>10)
+  return [v=>angle(v,Math.atan2(ey,ex),0.0501+(area<1e-4?0.5:0)),
+    v=>angle(v,bend,0.0501+(area<1e-4?0.5:0)),
+    v=>close(v,ey,0.00501+(area<1e-4?0.01:0)),
+    v=>speed>=999.5||area<1e-4?assert.match(v,/1,000/):close(v,speed,0.501)]
+})
+
+check('robotics','look-ahead', ({look,speed,delay},alt,lang) => {
+  // The same rule of steering, written with complex numbers: the target divided by the heading.
+  const at=s=>s<4?[s,0]:[4,s-4], step=speed/100, waiting=Array(delay).fill(0)
+  let z=[0,-0.5], u=[1,0], s=0, room=Infinity, swing=-1
+  for(let n=0;n<Math.ceil(28/step)&&s<22;n++){
+    // Project on each leg of the path, as on any segment, and keep the nearer foot in the window.
+    const feet=[[0,0,1,0,0,4],[4,0,0,1,4,99]].map(([a,b,c,d,from,to])=>
+      Math.min(to,s+1.5,Math.max(from,s,from+(z[0]-a)*c+(z[1]-b)*d))).filter((q,i)=>i?q>=4:s<4)
+    const away=q=>{ const [a,b]=at(q); return Math.hypot(a-z[0],b-z[1]) }
+    s=feet.reduce((a,b)=>away(b)<away(a)?b:a)
+    const g=at(s+look/100), d=[g[0]-z[0],g[1]-z[1]]
+    waiting.push(2*(d[1]*u[0]-d[0]*u[1])/(d[0]**2+d[1]**2))
+    const turn=waiting.shift()*step, c=Math.abs(turn)<1e-12?step:step*Math.sin(turn/2)/(turn/2)
+    const m=[u[0]*Math.cos(turn/2)-u[1]*Math.sin(turn/2),u[1]*Math.cos(turn/2)+u[0]*Math.sin(turn/2)]
+    z=[z[0]+c*m[0],z[1]+c*m[1]]
+    u=[u[0]*Math.cos(turn)-u[1]*Math.sin(turn),u[1]*Math.cos(turn)+u[0]*Math.sin(turn)]
+    // The nearest point of the bench, which fills everything left of 3.5 and above 0.5.
+    room=Math.min(room,Math.hypot(z[0]-Math.min(z[0],3.5),z[1]-Math.max(z[1],0.5)))
+    if(s>20) swing=Math.max(swing,Math.abs(z[0]-4))
+  }
+  const calm=swing>=0&&swing<0.02
+  const limit=speed/10*(delay/10+0.05)*Math.sqrt(2+2*Math.sqrt(2))/Math.atan(Math.sqrt(2+2*Math.sqrt(2)))
+  // The theory holds for small offsets. Well away from the limit the replay must agree with it.
+  if(look/100<0.9*limit) assert.ok(!calm,'should swing')
+  if(look/100>1.3*limit&&look>=40) assert.ok(calm,'should settle')
+  near(alt,[room])
+  return [lang==='en'?(calm?'Yes':'No'):(calm?'能':'不能'),v=>near(v,[room]),v=>near(v,[limit],0.0051)]
+})
+
+check('robotics','aisle-belief', ({step,tags,slip},alt,lang) => {
+  // Sum over all paths with a transition matrix, and divide only once at the end.
+  const cells=[...Array(20).keys()], miss=slip/200
+  const move=(i,j)=>[0,miss,1-2*miss,miss][j-i]??0
+  let mass=cells.map(()=>1)
+  for(let k=1;k<=step;k++){
+    if(k%2===0) mass=cells.map(j=>cells.reduce((sum,i)=>sum+mass[i]*move(i,j),0))
+    else {
+      const sight=k===1?6:k===9?14:null
+      mass=mass.map((v,i)=>v*(sight===null?([6,14].includes(i)?0.1:0.9)
+        :i===sight||tags==='same'&&i===20-sight?0.9:0.1))
+    }
+  }
+  const total=mass.reduce((a,b)=>a+b), share=i=>(100*mass[i]/total).toFixed(1)+'%'
+  const top=Math.max(...mass), best=mass.findIndex(v=>v>=top*(1-1e-12)), truth=6+2*Math.floor(step/2)
+  const place=(best/2).toFixed(1)+(lang==='en'?' m':' 米')
+  assert.ok(alt.includes(place) && alt.includes(share(best)))
+  return [place,share(best),share(truth)]
+})
+
+check('robotics','grown-benches', ({radius,cell,wide},alt,lang) => {
+  // Relax every step until nothing changes, once for each gap with the others closed.
+  const c=Number(cell), nx=8/c, ny=6/c, gaps=[[1,1.5],[2.6,3.3],[4.5,5.5]].slice(0,wide==='open'?3:2)
+  const clear=(x,y,open)=>{
+    if(Math.min(x,y,8-x,6-y)<radius/100-1e-9) return false
+    // The bench row is everything from x = 3.5 to 4.5 that is not an open gap.
+    const solid=[], edges=[0,...open.flat(),6]
+    for(let i=0;i<edges.length;i+=2) solid.push([edges[i],edges[i+1]])
+    return solid.every(([low,high])=>{
+      const px=Math.min(4.5,Math.max(3.5,x)), py=Math.min(high,Math.max(low,y))
+      return Math.hypot(x-px,y-py)>=radius/100-1e-9
+    })
+  }
+  const length=open=>{
+    const ok=Array.from({length:nx*ny},(_,n)=>clear((Math.floor(n/ny)+0.5)*c,(n%ny+0.5)*c,open))
+    const id=(x,y)=>Math.floor(x/c)*ny+Math.floor(y/c), far=Array(nx*ny).fill(Infinity)
+    far[id(7,1.25)]=0
+    for(let changed=true;changed;){
+      changed=false
+      for(const order of [1,-1]) for(let k=0;k<nx*ny;k++){
+        const n=order>0?k:nx*ny-1-k, i=Math.floor(n/ny), j=n%ny
+        if(!ok[n]&&n!==id(1,1.25)) continue
+        for(const [a,b] of [[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]]){
+          const p=i+a, q=j+b
+          if(p<0||q<0||p>=nx||q>=ny) continue
+          const m=p*ny+q
+          if(!ok[m]) continue
+          const d=far[m]+c*Math.hypot(a,b)
+          if(d<far[n]-1e-9){ far[n]=d; changed=true }
+        }
+      }
+    }
+    return far[id(1,1.25)]
+  }
+  const all=length(gaps)
+  const count={0.5:'192',0.25:'768',0.125:'3,072'}[c]
+  if(!Number.isFinite(all)) return [lang==='en'?'No path':'没有路线','—',count]
+  const through=gaps.map(g=>length([g]))
+  assert.ok(alt.includes(all.toFixed(2)))
+  return [metres(all,lang),v=>assert.ok(through[Number(v)-1]<=all+1e-6,'gap '+v+' is not on a shortest path'),count]
+})
+
+check('robotics','stop-in-time', ({speed,react,brake},alt,lang) => {
+  // Braking takes speed/brake seconds at half the speed on average. Find the limit by trying speeds.
+  const need=v=>v*react/10+v/2*(v/(brake/100))
+  const total=need(speed/100)
+  let low=0, high=5
+  for(let i=0;i<50;i++){ const mid=(low+high)/2; if(need(mid)<=1) low=mid; else high=mid }
+  assert.ok(Math.abs(parseFloat(alt.match(/\d+\.\d+/)[0])-total)<=0.00501)
+  return [v=>near(v,[total]),v=>near(v,[1.2-total]),v=>near(v,[low])]
+})
+
+check('robotics','runs-claim', ({runs,failures},alt,lang) => {
+  // Follow the number of failures round by round instead of using binomial coefficients.
+  const atMost=p=>{
+    let law=[1,0,0,0,0]
+    for(let n=0;n<runs;n++) law=law.map((v,k)=>v*(1-p)+(k?law[k-1]*p:0))
+    return law.slice(0,failures+1).reduce((a,b)=>a+b)
+  }
+  return [(100*failures/runs).toFixed(1)+'%',v=>{
+    const top=parseFloat(v)/100
+    assert.ok(atMost(top-0.00051)>0.05&&atMost(top+0.00051)<0.05); assert.ok(alt.includes(v))
+  },(300/runs).toFixed(1)+'%']
+})
+
 report()

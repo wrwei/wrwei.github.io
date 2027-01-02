@@ -83,6 +83,12 @@ Is the shortest route still best when the agent explores? Compare [SARSA and Q-l
 Build agents that call tools, retrieve information and keep track of previous work. Learn how to
 connect services through MCP, coordinate multiple agents, evaluate behaviour and deploy an agent.
 
+### Robotics
+
+**7 modules** · [English](../robotics/index.html) · [中文](../robotics/index_ZH.html)
+
+Send a small cart through a greenhouse to water pots at night. Track its wheels, steer its arm and find it again after somebody has moved it. How many clean nights would prove that it can be left alone?
+
 ## Applications of AI
 
 ### Computer Vision

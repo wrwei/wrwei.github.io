@@ -13,7 +13,7 @@ Keep a separate line in your notes for each question. Which event is hidden? Wha
 
 ## Run the seven labs {#lab}
 
-Extract the [Python examples](probabilistic-reasoning-code.zip). Run `python module_01.py` with Python 3.10 or later, keeping assertions enabled. Each script stands alone and uses the standard library. In [Module 5](module_05_EN.html#rare) try a different seed. In the [final project](module_07_EN.html#brief) change a transition probability and defend your revised choice. Keep the [reference sheet](formulas_EN.html), [bilingual glossary](glossary_EN.html) and [common mistakes](mistakes_EN.html) nearby.
+Extract the [Python examples](probabilistic-reasoning-code.zip). Run `python module_01.py` with Python 3.10 or later, keeping assertions enabled. Each script stands alone and uses the standard library. In [Module 5](module_05_EN.html#rare) try a different seed. In the [final project](module_07_EN.html#brief) change a transition probability and defend your revised choice. Keep the [reference sheet](formulas_EN.html), [bilingual glossary](glossary_EN.html) and [common mistakes](mistakes_EN.html) nearby. To use the same filter on something that moves, continue with [Robotics, Module 5](../robotics/module_05_EN.html#belief).
 
 ## Further reading {#reading}
 

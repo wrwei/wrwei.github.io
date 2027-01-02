@@ -26,6 +26,7 @@ COURSES = (
     ("ai-search", "Search and Planning", "搜索与规划", 7),
     ("rl", "Reinforcement Learning", "强化学习", 12),
     ("agent", "AI Agents", "构建 AI 智能体", 15),
+    ("robotics", "Robotics", "机器人学", 7),
     ("computer-vision", "Computer Vision", "计算机视觉", 7),
     ("speech-recognition", "Speech Recognition", "语音识别", 7),
     ("natural-language-processing", "Natural Language Processing", "自然语言处理", 7),
@@ -38,7 +39,7 @@ COURSES = (
 CORE = (
     "tabular-learning", "unsupervised-learning", "model-evaluation",
     "knowledge-representation", "constraint-solving", "probabilistic-reasoning",
-    "information-retrieval", "ai-search",
+    "information-retrieval", "ai-search", "robotics",
     "computer-vision", "speech-recognition", "natural-language-processing", "recommender-systems",
 )
 LEGACY = {key: n for key, _, _, n in COURSES if key not in CORE}

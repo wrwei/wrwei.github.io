@@ -60,6 +60,8 @@ template: formal-methods-zh.html
 
 若动作和效果已经给定，可先学[搜索与规划](../../../ai-search/index_ZH.html)，先构造可行序列再优化。在[强化学习](../../../rl/index_ZH.html)中，先学习[价值函数](../../../rl/module_02_ZH.html)，再用它[比较两种训练好的策略在动作受噪声影响时的表现](../../../rl/module_06_ZH.html#frozen)，然后尝试[基于模型的规划](../../../rl/module_11_ZH.html)。在[构建 AI 智能体](../../../agent/index_ZH.html)中跟踪一次[工具调用](../../../agent/module_06_ZH.html)直到取得结果，再设计能识别貌似合理的错误回答的[评估](../../../agent/module_14_ZH.html)。
 
+带轮子的智能体，要先估计自己在哪里，才能行动。在[机器人学](../../../robotics/index_ZH.html)中，一辆小车的右轮比左轮大 1%。先猜猜它行驶 20 米后会偏出多远，再[核对你的猜测](../../../robotics/module_02_ZH.html#drift)。之后，你还会用五百个猜测[重新找到它](../../../robotics/module_05_ZH.html#particles)。
+
 ## 4. 两块拼片什么时候会变成一块？ {#applications}
 
 在一张暗色垫子的照片中，只有两个亮像素，且只在角上相接。作者念出“red red”，语音识别器给出的路径是 `R_R`，下划线代表空白符。图像程序会找到几个区域？解码器应写下几个词？
