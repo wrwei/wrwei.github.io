@@ -4,7 +4,7 @@ experiment('sensor-code', {
     {key:'temp',text:t('True temperature','真实温度'),min:-2000,max:5992,step:9,initial:2014,format:v=>(v/100).toFixed(2)+' °C'},
     {key:'bits',text:t('Converter','转换器'),initial:'12',options:[['8',t('8 bits','8 位')],['10',t('10 bits','10 位')],['12',t('12 bits','12 位')]]},
     {key:'wiring',text:t('Wiring','接线'),initial:'sound',options:[
-      ['sound',t('Sound','正常')],['ground',t('Held at 0 V','一直为 0 V')],['top',t('Held at the maximum','一直为最大值')]]}
+      ['sound',t('Sound','正常')],['ground',t('Held at 0 V','一直为 0 伏')],['top',t('Held at the maximum','一直为最大值')]]}
   ],
   draw({temp,bits,wiring},w){
     const {ink,blue,teal,orange,pale,grid,muted}=palette

@@ -32,7 +32,7 @@ In a loop in which every job takes at most one step per pass, with longest steps
 
 Job $j$ needs at most $C_j$ of processor time, and its releases are at least $T_j$ apart. Utilisation is $U=\sum C_j/T_j$.
 
-Take fixed priorities, free pre-emption and one lock with priority inheritance. Let $C$ be the execution time of the job in question and $H$ the set of more urgent jobs. Let $B$ be the longest that a less urgent job works inside the lock, if the job in question or a more urgent one uses it. The worst-case response time is at most the smallest $R$ with
+Take fixed priorities, free pre-emption and one lock with priority inheritance. Let $C$ be the execution time of the job in question and $H$ the set of more urgent jobs. Let $B$ be the longest that a less urgent job works inside the lock, if the job in question or a more urgent one uses it, and zero otherwise. The worst-case response time is at most the smallest $R$ with
 
 $$
 R=C+B+\sum_{j\in H}\left\lceil\frac{R}{T_j}\right\rceil C_j .
@@ -50,7 +50,7 @@ On a 16-bit clock the elapsed time is $(\text{now}-\text{start})\bmod65\,536$ if
 
 ## Buffers {#buffers}
 
-A ring with $N$ slots holds `head - tail` records, and record $i$ uses slot $i\bmod N$. Counters that wrap need $N$ to divide their range, and the number waiting is then the remainder of `head - tail`. One sample every $T$, at most $b$ extra records in a busy spell and writes of at most $s\le T$ except one of at most $W\ge T$ need
+A ring with $N$ slots holds `head - tail` records, and record $i$ uses slot $i\bmod N$. Counters that wrap need $N$ to divide the number of values they can take, and the number waiting is then the remainder of `head - tail` on division by that number. One sample every $T$, at most $b$ extra records in a busy spell and writes of at most $s\le T$ except one of at most $W\ge T$ need
 
 $$
 N=b+\left\lfloor\frac{W}{T}\right\rfloor

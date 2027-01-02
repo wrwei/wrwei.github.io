@@ -14,7 +14,7 @@ goals:
 
 The first version of the logger does its jobs in order. Take a sample, write the record to flash memory, wait until the write has finished, go round again. After ten samples it also sends a report of 16 characters, waiting 2 ms for each. On most days a write takes 20 ms and everything fits. Record 4 meets a slow write of 250 ms.
 
-| From | To | The processor | What is due |
+| From (ms) | To (ms) | The processor | What is due |
 | --- | --- | --- | --- |
 | 400 | 403 | Takes sample 4 | Sample 4 at 400 |
 | 403 | 404 | Starts the write | |
@@ -178,7 +178,7 @@ Add a timeout to Sending if the line can fail. Check that building the text fits
 ::::
 
 :::: exercise Put the timeout to work {#ex-4-4} ★★
-Add the last row of the state table to `stepping` in the script. Let the write of record 4 never finish, with `float("inf")` as its length, and run 40 samples. How many records does the loop count as dropped, and how many wait at the worst moment? What changes without the new row? Would a test of R1 notice?
+Add the last row of the storing job’s table, the timeout, to `stepping` in the script. Let the write of record 4 never finish, with `float("inf")` as its length, and run 40 samples. How many records does the loop count as dropped, and how many wait at the worst moment? What changes without the new row? Would a test of R1 notice?
 ::: solution
 Remember when each write began. If the store is writing and more than 3,000 ms have passed since then, spend 1 ms, add one to the count of dropped records and go back to Idle. The loop drops record 4 just after 3,400 ms. Records 5 to 34 have arrived by then, so 30 are waiting, and after that the queue shrinks. Without the row the job stays in Writing, 35 records are waiting after sample 39 and nobody is told. Every sample starts on time in both versions, so a test of R1 notices nothing.
 ```check

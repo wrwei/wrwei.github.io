@@ -27,7 +27,7 @@ lead: Each of these programs works on a normal day. Look for the trace that woul
 
 **Waiting for a device inside a job.** All other jobs wait too. Start the operation, remember the state and [look again on the next pass](module_04_EN.html#states).
 
-**A state with no way out.** If the flash memory never finishes, a job without a timeout stays in Writing for ever and says nothing. Add the row to the table and test it.
+**A state with no way out.** If the flash memory never finishes, a job without a timeout stays in Writing for ever and says nothing. Add the timeout row to the table and test it.
 
 **Arguing from low utilisation.** At 10% the motor stopped 31 ms after the contact. An average does not limit [a single wait](module_05_EN.html#policies).
 

@@ -5,7 +5,7 @@ experiment('late-samples', {
       ['pause',t('A: pause for 100 ms','A：暂停 100 毫秒')],
       ['until',t('B: until the next release','B：暂停到下次释放')]]},
     {key:'job',text:t('Length of a sample','一次采样的时长'),min:1,max:40,initial:3,format:v=>v+t(' ms',' 毫秒')},
-    {key:'hold',text:t('Hold-up at sample 3','第 3 次采样前被占用'),min:0,max:300,step:10,initial:0,format:v=>v+t(' ms',' 毫秒')}
+    {key:'hold',text:t('Hold-up at sample 3','第 3 次采样前的耽搁'),min:0,max:300,step:10,initial:0,format:v=>v+t(' ms',' 毫秒')}
   ],
   draw({loop,job,hold},w){
     const {ink,teal,orange,muted,grid}=palette

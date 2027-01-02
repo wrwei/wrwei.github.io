@@ -150,7 +150,7 @@ Every limit is a promise with conditions. This one holds if
 
 - there is one processor, pre-emption is possible at any moment and there is only one lock, which uses priority inheritance,
 - each $C$ is an upper limit on the execution time and each $T$ a lower limit on the gap between releases,
-- each deadline is no longer than the period, so one release is finished before the next,
+- each deadline is no longer than the period, so the work of one release is finished before the next release,
 - a job is ready the moment it is released and never pauses in the middle, for example to wait for a device,
 - switching between jobs costs nothing or is included in $C$, and each interrupt handler counts as a most urgent job with its own $C$ and $T$.
 

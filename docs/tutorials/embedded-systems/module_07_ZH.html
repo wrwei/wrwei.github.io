@@ -11,11 +11,11 @@
   <a class="crumb" href="index_ZH.html">嵌入式与实时系统</a>
   <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">模块 7 / 7</button>
   <div class="dropdown-menu"><a href="module_01_ZH.html"><span class="dd-n">1</span>采样怎样才算迟到？<span class="dd-done" data-lesson="1"></span></a><a href="module_02_ZH.html"><span class="dd-n">2</span>码值 1,400 说明什么？<span class="dd-done" data-lesson="2"></span></a><a href="module_03_ZH.html"><span class="dd-n">3</span>到达一次，闭合五次<span class="dd-done" data-lesson="3"></span></a><a href="module_04_ZH.html"><span class="dd-n">4</span>先启动写入，稍后再看<span class="dd-done" data-lesson="4"></span></a><a href="module_05_ZH.html"><span class="dd-n">5</span>只忙一成，仍然迟到<span class="dd-done" data-lesson="5"></span></a><a href="module_06_ZH.html"><span class="dd-n">6</span>多少条记录可以排队？<span class="dd-done" data-lesson="6"></span></a><a href="module_07_ZH.html" class="active"><span class="dd-n">7</span>项目：重放温室里的四个夜晚<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_ZH.html">时序表与公式</a><a href="glossary_ZH.html">术语表</a><a href="mistakes_ZH.html">常见错误</a></div></div><a class="lang-switch" href="module_07_EN.html" hreflang="en">English</a></header><div id="layout">
-  <aside id="sidebar"><div class="sidebar-label">本页内容</div><nav><a href="#brief"><span class="num">1</span><span class="side-t">阅读任务说明</span></a><a href="#replay"><span class="num">2</span><span class="side-t">重放这些夜晚</span></a><a href="#tests"><span class="num">3</span><span class="side-t">这些测试能发现所有缺陷吗？</span></a><a href="#limits"><span class="num">4</span><span class="side-t">重放不能说明什么</span></a><a href="#deliver"><span class="num">5</span><span class="side-t">提交你的推荐</span></a><a href="#exercises"><span class="num">6</span><span class="side-t">练习</span></a><a href="#quiz"><span class="num">7</span><span class="side-t">自测</span></a></nav>
+  <aside id="sidebar"><div class="sidebar-label">本页内容</div><nav><a href="#brief"><span class="num">1</span><span class="side-t">阅读任务说明</span></a><a href="#replay"><span class="num">2</span><span class="side-t">重放这些夜晚</span></a><a href="#tests"><span class="num">3</span><span class="side-t">这些测试能发现所有缺陷吗？</span></a><a href="#limits"><span class="num">4</span><span class="side-t">重放不能说明什么</span></a><a href="#deliver"><span class="num">5</span><span class="side-t">提交你的推荐意见</span></a><a href="#exercises"><span class="num">6</span><span class="side-t">练习</span></a><a href="#quiz"><span class="num">7</span><span class="side-t">自测</span></a></nav>
   <div class="sidebar-label">参考</div><div class="side-links"><a href="formulas_ZH.html">时序表与公式</a><a href="glossary_ZH.html">术语表</a><a href="mistakes_ZH.html">常见错误</a><a href="embedded-systems-code.zip">全部 Python 代码（ZIP）</a></div></aside>
   <main id="main"><div class="module-hero"><div class="series">嵌入式与实时系统 · 过载与证据</div>
   <h1 class="module-title"><span class="title-n">模块 7</span>项目：重放温室里的四个夜晚</h1>
-  <p class="module-lead">两个控制器在正常的夜晚都通过了全部测试。到了糟糕的夜晚，其中一个在触点闭合 136 毫秒后才让电机停下。重放四个夜晚，根据时序轨迹解释每次失败，再找出测试仍会漏掉的缺陷。</p><div class="hero-chips"><span class="chip chip-time">90 分钟</span><span class="chip chip-needs">开始之前 需求 R1 至 R4 与模块 1–6</span></div></div><section class="goals"><h2 class="goals-h">在本模块中，你将</h2><ul><li>预测每个棘手的夜晚会违反哪条需求</li><li>给出能区分有缺陷的控制器与已修复控制器的时序轨迹和测试</li><li>说明在模拟时钟上重放能证明什么、不能证明什么</li></ul></section>
+  <p class="module-lead">两个控制器在正常的夜晚都通过了全部测试。到了糟糕的夜晚，其中一个在触点闭合 136 毫秒后才让电机停下。重放四个夜晚，根据时序轨迹解释每次失败，再找出测试仍会漏掉的缺陷。</p><div class="hero-chips"><span class="chip chip-time">90 分钟</span><span class="chip chip-needs">开始之前 需求 R1 至 R4 与模块 1–6</span></div></div><section class="goals"><h2 class="goals-h">在本模块中，你将</h2><ul><li>预测控制器在每个棘手的夜晚会违反哪条需求</li><li>给出能区分有缺陷的控制器与已修复控制器的时序轨迹和测试</li><li>说明在模拟时钟上重放能证明什么、不能证明什么</li></ul></section>
   <div class="content"><span class="section-anchor" id="brief"></span>
 <div class="section-header"><span class="section-num">1</span><h2>阅读任务说明</h2></div>
 <p>社团手里有控制器的第一版和修复后的版本。单看名字就知道哪个更好，你要做的是拿出证据。哪些测试能区分两者，这些测试又会漏掉哪些缺陷？</p>
@@ -26,7 +26,7 @@
 <th></th>
 <th>有缺陷</th>
 <th>已修复</th>
-<th>相关课程</th>
+<th>相关模块</th>
 </tr>
 </thead>
 <tbody>
@@ -91,7 +91,7 @@
 <p>现在写下你的预测。在每个夜晚，有缺陷的控制器会违反 <a href="module_01_ZH.html#requirement">R1、R2</a>、<a href="module_02_ZH.html#valid">R3</a> 和 <a href="module_06_ZH.html#visible">R4</a> 中的哪几条？</p>
 <span class="section-anchor" id="replay"></span>
 <div class="section-header"><span class="section-num">2</span><h2>重放这些夜晚</h2></div>
-<p>函数 <code>verdict</code> 是<strong>测试判据</strong>，也就是测试中知道正确答案的那一部分。它直接根据当晚的数据算出平均值，从不询问控制器。如果两者使用同一个函数，<a href="../software-engineering/module_03_ZH.html#oracle">就可能在同一个错误上达成一致</a>。</p>
+<p>函数 <code>verdict</code> 是<strong>测试判据</strong>，也就是测试中知道正确答案的那一部分。它直接根据当晚的数据算出平均值，从不询问控制器。如果两者使用同一个函数，<a href="../software-engineering/module_03_ZH.html#oracle">就可能犯同样的错误，结果还彼此吻合</a>。</p>
 <div class="box box-compute"><div class="box-label">动手计算<span class="box-title">两个控制器，四个夜晚</span></div>
 <div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="def steady(k):
     return 1400 + k % 3                       # 20.00 to 20.10 degrees
@@ -285,8 +285,8 @@ repaired
     <span class="py-bi">print</span>(who, <span class="py-fn">replay</span>(NIGHTS[<span class="py-str">&quot;bad sensor&quot;</span>], controller)[<span class="py-str">&quot;report&quot;</span>])</code></pre></div>
 <div class="pyout"><div class="pyout-bar">输出</div><pre class="pyout-body"><code>faulty (9.54, 0)
 repaired (20.05, 3)</code></pre></div>
-<p>整个夜晚，温室都是 20.05 °C。唯一的异样是 9.54 °C 这个平均值，而报告里没有任何解释。</p>
-<p>现在来检验这些测试。每次只把一处缺陷放进已修复的控制器。再让触点在正常夜晚的 100 个位置上依次闭合，以防第一个位置只是碰巧没事。</p>
+<p>整个夜晚，温室都在 20.05 °C 上下。唯一的异样是 9.54 °C 这个平均值，而报告里没有任何解释。</p>
+<p>现在来检验这些测试。每次只把一处缺陷放进已修复的控制器。再让触点在正常夜晚的 100 个不同时刻闭合，各重放一次，以防原来的时刻只是碰巧没事。</p>
 <div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="for fault in FAULTY:
     mutant = dict(REPAIRED)
     mutant[fault] = FAULTY[fault]
@@ -315,12 +315,12 @@ normal night, repaired: R2 broken for 0 of 100 contact times</code></pre></div>
 </div>
 <p>把你的预测与第一段输出对照。每错一处，就在轨迹中找出第一行出乎你意料的事件。</p>
 <div class="widget-wrap"><div class="widget-label">动手试试</div><div class="widget" data-widget="night-replay"></div><div class="widget-caption">
-<p>选择慢写入，在两个控制器之间切换。是什么让电机一直等着？再选正常的夜晚，移动触点。在哪些位置上，明明没有任何异常，有缺陷的控制器却违反了 R2？</p>
+<p>选择慢写入，在两个控制器之间切换。是什么让电机一直等着？再选正常的夜晚，改变触点闭合的时刻。哪些时刻明明没有任何异常，有缺陷的控制器却会违反 R2？</p>
 </div></div>
 <span class="section-anchor" id="tests"></span>
 <div class="section-header"><span class="section-num">3</span><h2>这些测试能发现所有缺陷吗？</h2></div>
-<p>故意带有一处缺陷的控制器称为<a href="../software-engineering/module_03_ZH.html#enumerate">变异体</a>。四个变异体中有两个在每个夜晚都存活了下来。只有四个槽的那个在突发中丢了两条记录，但它计了数，所以满足 R4。还没有哪条需求规定，在负载守约时每条记录都必须保留。不计数的那个从来没有机会露馅，因为 16 个槽在这几个夜晚都没有装满。所以，一个幸存者需要一条新需求，另一个需要一个更棘手的夜晚。练习 3 补上需求，练习 4 补上夜晚。</p>
-<p>最后两行还有另一层警示。即使在正常的夜晚，有缺陷的控制器在 100 个触点时刻中也有 12 个会让电机停得太晚。我们的正常夜晚恰好用了一个无害的时刻。一次重放只检验一种对齐方式。要么逐一扫过各种对齐方式，要么证明一个涵盖所有情形的上界。这两个控制器从不中途打断一个步骤，所以可以套用<a href="module_05_ZH.html#ex-5-5">模块 5 中分段的论证</a>。在已修复的控制器里，<code>stop</code> 最多等待一个 3 毫秒的步骤，所以无论触点何时闭合，电机都在 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3</mn><mo>+</mo><mn>2</mn><mo>=</mo><mn>5</mn></mrow><annotation encoding="application/x-tex">3+2=5</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">3</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">2</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">5</span></span></span></span> 毫秒内断电。在有缺陷的控制器里，那个步骤可能是一次 21 毫秒的写入，电机可能要 23 毫秒才断电。</p>
+<p>故意带有一处缺陷的控制器称为<a href="../software-engineering/module_03_ZH.html#enumerate">变异体</a>。四个变异体中有两个在每个夜晚都存活了下来。只有四个槽的那个在突发中丢了两条记录，但它计了数，所以满足 R4。还没有哪条需求规定：只要到达和写入不超出约定，每条记录都必须保留。不计数的那个从来没有机会暴露，因为 16 个槽在这几个夜晚都没有装满。所以，一个幸存者需要一条新需求，另一个需要一个更棘手的夜晚。练习 3 补上需求，练习 4 补上夜晚。</p>
+<p>脚本输出的最后两行还提醒了另一件事。即使在正常的夜晚，有缺陷的控制器在 100 个触点时刻中也有 12 个会让电机停得太晚。我们的正常夜晚恰好用了一个无害的时刻。一次重放只检验一种对齐方式。要么把各种对齐方式逐一试遍，要么证明一个涵盖所有情形的上界。这两个控制器从不中途打断一个步骤，所以可以套用<a href="module_05_ZH.html#ex-5-5">模块 5 中分段的论证</a>。在已修复的控制器里，<code>stop</code> 最多等待一个 3 毫秒的步骤，所以无论触点何时闭合，电机都在 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3</mn><mo>+</mo><mn>2</mn><mo>=</mo><mn>5</mn></mrow><annotation encoding="application/x-tex">3+2=5</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">3</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">2</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">5</span></span></span></span> 毫秒内断电。在正常的夜晚，有缺陷的控制器可能要先等一次 21 毫秒的写入，电机最多可能要 23 毫秒才断电。</p>
 <span class="section-anchor" id="limits"></span>
 <div class="section-header"><span class="section-num">4</span><h2>重放不能说明什么</h2></div>
 <p>脚本检验的是程序是否符合模型。模型是否描述了真实的温室，是<a href="../systems-simulation/module_04_ZH.html#verify">另一个问题</a>。</p>
@@ -337,8 +337,8 @@ normal night, repaired: R2 broken for 0 of 100 contact times</code></pre></div>
 <td>时间随数据、内存和编译器而变。要测量它们，并论证一个上限</td>
 </tr>
 <tr>
-<td>用时最长就是最坏情况</td>
-<td>某一步提前结束，可能恰好让一个长步骤在触点闭合之前开始。上界涵盖这种情形，只按最长时间重放却发现不了</td>
+<td>每一步都用最长时间就是最坏情况</td>
+<td>某一步提前结束，可能让一个长步骤赶在触点闭合前一刻开始。上界涵盖这种情形，只按最长时间重放却发现不了</td>
 </tr>
 <tr>
 <td>触点只闭合一次，计数器也不回绕</td>
@@ -362,24 +362,24 @@ normal night, repaired: R2 broken for 0 of 100 contact times</code></pre></div>
 </tr>
 </tbody>
 </table></div>
-<p>下一步可以在真实的处理器上运行真实的程序，让它面对模拟的传感器和电机。这就是<strong>硬件在环测试</strong>。给处理器接一根空闲的输出线，让程序在每一步开始时接通它，结束时断开它。<strong>逻辑分析仪</strong>是记录导线何时通断的仪器，它给出的时序轨迹可以与这里的轨迹并排对照。</p>
+<p>下一步可以在真实的处理器上运行真实的程序，让它面对模拟的传感器和电机。这就是<strong>硬件在环测试</strong>。给处理器留一根空闲的输出线，让程序在每一步开始时给它加上电压，结束时撤掉。<strong>逻辑分析仪</strong>是记录导线电压何时变化的仪器，它给出的时序轨迹可以与这里的轨迹并排对照。</p>
 <span class="section-anchor" id="deliver"></span>
-<div class="section-header"><span class="section-num">5</span><h2>提交你的推荐</h2></div>
+<div class="section-header"><span class="section-num">5</span><h2>提交你的推荐意见</h2></div>
 <ol>
-<li><strong>时序轨迹。</strong> 给出两个控制器在突发之夜的轨迹。标出最先不同的一行。解释有缺陷的控制器为什么从第 14 条记录直接跳到第 17 条。</li>
+<li><strong>时序轨迹。</strong> 给出两个控制器在突发那一夜的轨迹。标出最先不同的一行。解释有缺陷的控制器为什么从第 14 条记录直接跳到第 17 条。</li>
 <li><strong>测试表。</strong> 对每个夜晚，写明设置、每条需求的预期结果，以及它要捕捉的缺陷。把练习 3 和练习 4 中的两项测试也列进去。</li>
 <li><strong>一页理由。</strong> 推荐一个控制器。分别说明重放表明了什么、上界保证了什么，以及还要在设备上测量什么。再举出一种你的所有测试都发现不了的缺陷。</li>
 </ol>
 <span class="section-anchor" id="exercises"></span>
 <div class="section-header"><span class="section-num">6</span><h2>练习</h2></div>
 <div class="exercise" id="ex-7-1"><div class="ex-label"><span class="ex-num">练习 7.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">阅读有缺陷的轨迹</span></div>
-<p>在慢写入之夜，有缺陷的控制器把第 11、12 次采样各推迟了多久？哪一次违反了 R1？</p>
+<p>在慢写入那一夜，有缺陷的控制器把第 11、12 次采样各推迟了多久？哪一次违反了 R1？</p>
 <details class="solution"><summary>查看解答<span class="chk" title="课程测试脚本已验证本框中的一项计算">&#10003; 已检验</span></summary><div class="details-body">
 <p>第 11 次采样应在 1,100 开始，实际在 1,256 开始，晚了 156 毫秒。第 12 次应在 1,200 开始，实际在 1,259 开始，晚了 59 毫秒。两次都超过 20 毫秒，都违反 R1。</p>
 </div></details>
 </div>
 <div class="exercise" id="ex-7-2"><div class="ex-label"><span class="ex-num">练习 7.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">解释“十二”这个数</span></div>
-<p>在正常的夜晚，100 个触点时刻中有 12 个会让有缺陷的控制器停得太晚。用各步骤的时长推导出这个数。设 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>c</mi></mrow><annotation encoding="application/x-tex">c</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">c</span></span></span></span> 为从最近一次采样释放到触点闭合的时间。</p>
+<p>在正常的夜晚，有缺陷的控制器在 100 个触点时刻中有 12 个让电机停得太晚。用各步骤的时长推导出这个数。设 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>c</mi></mrow><annotation encoding="application/x-tex">c</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">c</span></span></span></span> 为从最近一次采样释放到触点闭合的时间。</p>
 <details class="solution"><summary>查看解答<span class="chk" title="课程测试脚本已验证本框中的一项计算">&#10003; 已检验</span></summary><div class="details-body">
 <p>采样从 0 到 3，阻塞的写入从 3 到 24。<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>c</mi><mo>≤</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">c\le3</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7719em;vertical-align:-0.136em;"></span><span class="mord mathnormal">c</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≤</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">3</span></span></span></span> 时，触点最晚在 3 就得到处理，写入还没有开始。<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>4</mn><mo>≤</mo><mi>c</mi><mo>≤</mo><mn>24</mn></mrow><annotation encoding="application/x-tex">4\le c\le24</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7804em;vertical-align:-0.136em;"></span><span class="mord">4</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≤</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.7719em;vertical-align:-0.136em;"></span><span class="mord mathnormal">c</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≤</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">24</span></span></span></span> 时必须等到 24，电机在 26 断电。响应时间 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>26</mn><mo>−</mo><mi>c</mi></mrow><annotation encoding="application/x-tex">26-c</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">26</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">c</span></span></span></span> 在 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>c</mi><mo>&lt;</mo><mn>16</mn></mrow><annotation encoding="application/x-tex">c&lt;16</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.5782em;vertical-align:-0.0391em;"></span><span class="mord mathnormal">c</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">&lt;</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">16</span></span></span></span> 时大于 10。于是 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>c</mi><mo>=</mo><mn>4</mn><mo separator="true">,</mo><mo>…</mo><mo separator="true">,</mo><mn>15</mn><mo lspace="0em" rspace="0em"><mtext>，</mtext></mo></mrow><annotation encoding="application/x-tex">c=4,\ldots,15\mathclose{\text{，}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">c</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.8778em;vertical-align:-0.1944em;"></span><span class="mord">4</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="minner">…</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">15</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">，</span></span></span></span></span></span>共十二个值。</p>
 </div></details>
@@ -387,11 +387,11 @@ normal night, repaired: R2 broken for 0 of 100 contact times</code></pre></div>
 <div class="exercise" id="ex-7-3"><div class="ex-label"><span class="ex-num">练习 7.3</span><span class="ex-stars" title="2">★★</span><span class="ex-title">缺少的需求</span></div>
 <p>写出需求 R5，使四个槽的控制器违反它，而已修复的控制器满足它。四个夜晚中哪一个能显出区别？</p>
 <details class="solution"><summary>查看解答</summary><div class="details-body">
-<p>R5：只要自环上次变空以来，到达和写入都守住了模块 6 的约定，就不丢弃任何记录。突发之夜遵守这些约定。四个槽的控制器丢弃两条记录，违反 R5。已修复的控制器一条也没有丢。</p>
+<p>R5：从环上次变空算起，只要到达和写入都守住了模块 6 的约定，就不得丢弃任何记录。突发那一夜遵守这些约定。四个槽的控制器丢弃两条记录，违反 R5。已修复的控制器一条也没有丢。</p>
 </div></details>
 </div>
 <div class="exercise" id="ex-7-4"><div class="ex-label"><span class="ex-num">练习 7.4</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">更棘手的夜晚</span></div>
-<p>设计第五个夜晚，抓住那个不对丢失计数的变异体。让第 4 条记录写 1,500 毫秒，突发仍在 1,040。运行之前，先算出已修复的控制器应该计入多少条丢弃的记录。这个夜晚违反 R5 吗？</p>
+<p>设计第五个夜晚，抓住那个不对丢失计数的变异体。让第 4 条记录写 1,500 毫秒，突发仍在 1,040。运行之前，先算出已修复的控制器应该计入多少条丢弃的记录。这一夜里 R5 被违反了吗？</p>
 <details class="solution"><summary>查看解答<span class="chk" title="课程测试脚本已验证本框中的一项计算">&#10003; 已检验</span></summary><div class="details-body">
 <p>第 4 条记录的写入从 403 开始，到 1,904 结束。这期间到达的有第 5 至 19 次采样，共十五次，再加六个事件。21 条记录争用 16 个槽，所以拒收五条。已修复的控制器计入五条，满足 R4。变异体说不清五条记录的去向，违反 R4。这个数与模块 6 的公式一致，<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>6</mn><mo>+</mo><mo stretchy="false">⌊</mo><mn>1500</mn><mi mathvariant="normal">/</mi><mn>100</mn><mo stretchy="false">⌋</mo><mo>−</mo><mn>16</mn><mo>=</mo><mn>5</mn><mo lspace="0em" rspace="0em"><mtext>。</mtext></mo></mrow><annotation encoding="application/x-tex">6+\lfloor1500/100\rfloor-16=5\mathclose{\text{。}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">6</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">⌊</span><span class="mord">1500/100</span><span class="mclose">⌋</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">16</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord">5</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">。</span></span></span></span></span></span>R5 没有被违反，因为慢写入先打破了约定。</p>
 </div></details>
@@ -399,10 +399,10 @@ normal night, repaired: R2 broken for 0 of 100 contact times</code></pre></div>
 <span class="section-anchor" id="quiz"></span>
 <div class="section-header"><span class="section-num">7</span><h2>自测</h2></div>
 <div class="quiz" data-n="4">
-<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">1</span><div>两个控制器都通过了正常的夜晚。这说明什么？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">有缺陷的控制器没有要紧的缺陷。</button></li><li><button type="button" class="quiz-opt" data-i="1">这个夜晚的触点在 1,740 毫秒闭合，没有出现使两者表现不同的情形。</button></li><li><button type="button" class="quiz-opt" data-i="2">测试判据是错的。</button></li></ol><div class="quiz-expl" hidden>只有让两个程序表现不同，测试才能区分它们。</div></div>
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">1</span><div>两个控制器都通过了正常夜晚的测试。这说明什么？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">有缺陷的控制器没有要紧的缺陷。</button></li><li><button type="button" class="quiz-opt" data-i="1">这个夜晚的触点在 1,740 毫秒闭合，没有出现使两者表现不同的情形。</button></li><li><button type="button" class="quiz-opt" data-i="2">测试判据是错的。</button></li></ol><div class="quiz-expl" hidden>只有让两个程序表现不同，测试才能区分它们。</div></div>
 <div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">2</span><div>测试判据为什么根据当晚的数据计算平均值，而不用控制器的读数？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">否则，控制器检查中的缺陷会同时出现在两边。</button></li><li><button type="button" class="quiz-opt" data-i="1">这样更快。</button></li><li><button type="button" class="quiz-opt" data-i="2">控制器已经把读数丢掉了。</button></li></ol><div class="quiz-expl" hidden>判据若与被测程序共用代码，就可能犯同样的错。</div></div>
 <div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">3</span><div>一个变异体通过了你的全部测试。首先应该得出什么结论？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">这处缺陷不会造成危害。</button></li><li><button type="button" class="quiz-opt" data-i="1">已修复的控制器也有同样的缺陷。</button></li><li><button type="button" class="quiz-opt" data-i="2">可能缺少一项测试或一条需求。</button></li></ol><div class="quiz-expl" hidden>这里一个变异体需要更棘手的夜晚，另一个需要新的需求。</div></div>
-<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">4</span><div>重放支持哪种说法？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">设备上的电机总能在 10 毫秒内停下。</button></li><li><button type="button" class="quiz-opt" data-i="1">在模型中，已修复的控制器在每次重放中都满足 R2。</button></li><li><button type="button" class="quiz-opt" data-i="2">闪存的写入从不超过 250 毫秒。</button></li></ol><div class="quiz-expl" hidden>关于设备的说法，需要对真实时间的测量和上限。</div></div>
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">4</span><div>重放支持哪种说法？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">设备上的电机总能在 10 毫秒内停下。</button></li><li><button type="button" class="quiz-opt" data-i="1">在模型中，已修复的控制器在运行过的每次重放中都满足 R2。</button></li><li><button type="button" class="quiz-opt" data-i="2">闪存的写入从不超过 250 毫秒。</button></li></ol><div class="quiz-expl" hidden>要对设备下结论，必须测量真实的时间，并给出上限。</div></div>
 <div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">重新作答</button></div></div>
 </div><section class="done-box" data-lesson="7"><div class="done-q">学完这个模块了吗？</div><button type="button" class="done-btn" data-yes="已完成" data-no="标记为已完成" data-undo="标记为未完成">标记为已完成</button><div class="done-progress" data-label="已完成 {d} / {n} 个模块"></div></section><nav class="module-nav"><a class="mnav prev" href="module_06_ZH.html"><span class="mnav-label">上一模块</span><span class="mnav-title">多少条记录可以排队？</span></a>
   </nav></main></div>

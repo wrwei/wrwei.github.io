@@ -70,3 +70,10 @@ Test extracted downloads in a clean directory. Review both editions side by side
 The previous strict build checked 2,656 tutorial pages, 114,518 local links and resources and 114 code archives. Shared-renderer browser tests passed 4,492 page checks and 9,016 quiz checks. Those results cover the previous revision. GPU execution, live third-party APIs and 15 Hugging Face-dependent labs still need verification. The overnight audit was targeted and did not repeat a manual line-by-line review of all 105 courses.
 
 After the embedded course, prioritise a cross-subject prerequisite review, robotics, defensive cybersecurity fundamentals and a focused expansion of Software Engineering wherever the existing course leaves gaps.
+
+## Progress since this handover
+
+- **Embedded and Real-Time Systems** is written and published with seven modules in both languages. The catalogue now has 106 courses, 925 finder entries and 20 Computer Science courses.
+- **The cross-subject prerequisite review** is done. Forty overviews and fifty lessons link to the exact section that teaches what they assume, and `python -B tutorial-sources/check_prerequisites.py` keeps it that way. Tuples were assumed by eight lessons and taught nowhere, so Computer Science Fundamentals, Module 3 now covers them.
+- **Still to do** in the order above: robotics, defensive cybersecurity fundamentals and the Software Engineering expansion. A first survey found nothing on the site about wheel or arm kinematics, odometry or configuration space, and nothing about authentication, injection, phishing, least privilege or signatures. Software Engineering says little or nothing about code review, refactoring, debugging, dependencies and incident reviews.
+- On Linux the browser suite reports one 5-pixel overflow on `time-series/glossary_ZH.html` at 390 pixels. It was there before this work and comes from a wide space at the end of a line.

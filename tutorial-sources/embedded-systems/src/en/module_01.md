@@ -48,7 +48,7 @@ Which of the ten samples were late, and by how much? Number them $k=0,1,2,\ldots
 | Jitter | Largest start delay minus smallest | How much does the start delay vary? |
 | Deadline | Latest allowed time for a start or a finish, measured from the release | When does late become wrong? |
 
-Books define jitter in several ways, so say which one you mean. Beware of the second name too. [Operating Systems, Module 2](../operating-systems/module_02_EN.html#measure) uses “response time” for our start delay and “turnaround” for our response time. Texts on real-time systems use the words as we do here.
+Books define jitter in several ways, so say which one you mean. Beware of “response time” too. [Operating Systems, Module 2](../operating-systems/module_02_EN.html#measure) uses “response time” for our start delay and “turnaround” for our response time. Texts on real-time systems use the words as we do here.
 
 Missing a **hard** deadline counts as a failure. After a **soft** deadline the result loses value but is still worth having. The words say what a miss costs, and not how short the deadline is.
 

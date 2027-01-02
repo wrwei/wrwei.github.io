@@ -1,7 +1,7 @@
 <!doctype html>
   <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
   <title>术语表 · 嵌入式与实时系统</title>
-  <meta name="description" content="从释放时刻到写入日志，跟着一个读数走一遍，并区分两个都叫“抖动”却含义不同的词。">
+  <meta name="description" content="从释放时刻到写入日志，跟着一个读数走一遍，并区分两个都叫“抖动”却含义不同的词。链接指向每组词首次出现的地方。">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
   <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
@@ -15,7 +15,7 @@
   <div class="sidebar-label">参考</div><div class="side-links"><a href="formulas_ZH.html">时序表与公式</a><a href="glossary_ZH.html">术语表</a><a href="mistakes_ZH.html">常见错误</a><a href="embedded-systems-code.zip">全部 Python 代码（ZIP）</a></div></aside>
   <main id="main"><div class="module-hero"><div class="series">嵌入式与实时系统 · 参考</div>
   <h1 class="module-title">术语表</h1>
-  <p class="module-lead">从释放时刻到写入日志，跟着一个读数走一遍，并区分两个都叫“抖动”却含义不同的词。</p></div>
+  <p class="module-lead">从释放时刻到写入日志，跟着一个读数走一遍，并区分两个都叫“抖动”却含义不同的词。链接指向每组词首次出现的地方。</p></div>
   <div class="content"><span class="section-anchor" id="time"></span>
 <div class="section-header"><span class="section-num">1</span><h2>时间</h2></div>
 <p>在<a href="module_01_ZH.html#words">同一条时间线</a>上查看释放、开始和完成。</p>
@@ -31,7 +31,7 @@
 <tr>
 <td>Embedded system</td>
 <td>嵌入式系统</td>
-<td>装在其他东西里、负责测量或控制它的计算机</td>
+<td>装在某个东西里面、负责测量或控制这个东西的计算机</td>
 </tr>
 <tr>
 <td>Microcontroller</td>
@@ -46,7 +46,7 @@
 <tr>
 <td>Release</td>
 <td>释放</td>
-<td>任务到期、可以开始执行的时刻</td>
+<td>任务该开始的时刻，从这时起就可以执行</td>
 </tr>
 <tr>
 <td>Sample period</td>
@@ -140,7 +140,7 @@
 <tr>
 <td>Alignment</td>
 <td>对齐方式</td>
-<td>各次查看相对于所查看的事件落在什么位置</td>
+<td>查看、释放或触点闭合等时刻彼此怎样错开</td>
 </tr>
 <tr>
 <td>Interrupt</td>
@@ -219,7 +219,7 @@
 <tr>
 <td>Superloop</td>
 <td>超级循环</td>
-<td>各任务自觉交出处理器的主循环</td>
+<td>各任务主动让出处理器的主循环</td>
 </tr>
 <tr>
 <td>Execution time</td>
@@ -229,7 +229,7 @@
 <tr>
 <td>Utilisation</td>
 <td>利用率</td>
-<td>各任务平均占用处理器时间的比例</td>
+<td>所有任务合起来平均占用处理器时间的比例</td>
 </tr>
 <tr>
 <td>Priority</td>

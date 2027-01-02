@@ -16,7 +16,7 @@ The club has the first version of its controller and a repaired one. The names a
 
 Both controllers read the same sensor, stop the same motor and write to the same flash memory. Whenever the processor is free it takes the most urgent step that is ready, `stop` before `sample` before `store`. Sending the report is left out to keep the traces short. Its average is still worked out for R3.
 
-| | Faulty | Repaired | Lesson |
+| | Faulty | Repaired | Module |
 | --- | --- | --- | --- |
 | Flash write | Waits until it is finished | Starts it and looks again | [Module 4](module_04_EN.html#states) |
 | Reading | Uses it as it comes | Leaves it out if it is invalid | [Module 2](module_02_EN.html#valid) |
@@ -164,7 +164,7 @@ for who, controller in (("faulty", FAULTY), ("repaired", REPAIRED)):
 faulty (9.54, 0)
 repaired (20.05, 3)
 ```
-The greenhouse was at 20.05 °C all night. An average of 9.54 °C is the only sign of trouble, and nothing in the report explains it.
+The greenhouse stayed close to 20.05 °C all night. An average of 9.54 °C is the only sign of trouble, and nothing in the report explains it.
 
 Now test the tests. Put one fault at a time into the repaired controller. Then move the contact over 100 positions on a normal night, in case the first position was lucky.
 
@@ -200,7 +200,7 @@ Choose the slow writer and switch between the controllers. What keeps the motor 
 
 A controller with one deliberate fault is called a [mutant](../software-engineering/module_03_EN.html#enumerate). Two of our four mutants survive every night. The one with four slots loses two records in the burst but counts them, so R4 is met. No requirement says yet that every record must be kept while the workload keeps its promises. The one that does not count never has to, because 16 slots do not fill on any of these nights. So one survivor needs a new requirement and the other a harder night. Exercise 3 supplies the requirement and Exercise 4 the night.
 
-The last two lines carry another warning. Even on a normal night the faulty controller stops the motor late for 12 of 100 contact times. Our normal night happens to use a harmless one. A single replay tests one alignment. Sweep the alignment, or prove a bound that covers them all. These controllers never interrupt a step, so the argument from [the pieces in Module 5](module_05_EN.html#ex-5-5) applies. In the repaired one `stop` waits for at most one step of 3 ms, and the motor is off within $3+2=5$ ms wherever the contact falls. In the faulty one that step can be a write of 21 ms, and the motor may need up to 23.
+The last two lines of the output carry another warning. Even on a normal night the faulty controller stops the motor late for 12 of 100 contact times. Our normal night happens to use a harmless one. A single replay tests one alignment. Sweep the alignment, or prove a bound that covers them all. These controllers never interrupt a step, so the argument from [the pieces in Module 5](module_05_EN.html#ex-5-5) applies. In the repaired one `stop` waits for at most one step of 3 ms, and the motor is off within $3+2=5$ ms wherever the contact falls. In the faulty one, on a normal night, that step can be a write of 21 ms, and the motor may need up to 23.
 
 ```check
 same((3+2,1+20+2),(5,23))

@@ -3,8 +3,8 @@ experiment('lock-trace', {
   controls:[
     {key:'rule',text:t('Scheduling rule','调度规则'),initial:'whole',options:[
       ['whole',t('Run to completion','运行到完成')],
-      ['plain',t('Pre-empt, no inheritance','可抢占，不继承')],
-      ['inherit',t('Pre-empt and inherit','可抢占，可继承')]]},
+      ['plain',t('Pre-empt, no inheritance','可抢占，无继承')],
+      ['inherit',t('Pre-empt and inherit','可抢占，有继承')]]},
     {key:'work',text:t('Calculation in report','report 的计算量'),min:1,max:40,initial:30,format:v=>v+t(' ms',' 毫秒')},
     {key:'lock',text:t('Lock held at its start','开头持锁时长'),min:0,max:20,initial:0,format:v=>v+t(' ms',' 毫秒')}
   ],

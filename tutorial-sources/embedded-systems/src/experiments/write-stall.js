@@ -3,7 +3,7 @@ experiment('write-stall', {
   controls:[
     {key:'slow',text:t('Length of the slow write','慢写入的时长'),min:20,max:400,step:5,initial:250,format:v=>v+t(' ms',' 毫秒')},
     {key:'loop',text:t('Main loop','主循环'),initial:'blocking',options:[
-      ['blocking',t('Waits for each write','等待每次写入完成')],['stepping',t('Takes one step and goes round','每轮只走一步')]]}
+      ['blocking',t('Waits for each write','等待每次写入完成')],['stepping',t('One step per job, then round again','每轮各任务走一步')]]}
   ],
   draw({slow,loop},w){
     const {ink,teal,orange,violet,grid,muted,pale}=palette
@@ -39,7 +39,7 @@ experiment('write-stall', {
     const a=380, b=1000, left=8
     const x=v=>left+(w-2*left)*(Math.max(a,Math.min(b,v))-a)/(b-a)
     const bar=(from,to,y,h,colour)=>to<=a||from>=b?'':rect(x(from),y,Math.max(x(to)-x(from),1.5),h,colour,1)
-    let art=label(2,14,t('From 380 to 1,000 ms','380 至 1000 毫秒'),'start',ink)
+    let art=label(2,14,t('From 380 to 1,000 ms','380 至 1,000 毫秒'),'start',ink)
     for(let k=4;k<10;k++){
       const late=delays[k]>20
       art+=line(x(100*k),24,x(100*k),134,grid)+label(x(100*k),34,k,'middle',late?orange:ink)

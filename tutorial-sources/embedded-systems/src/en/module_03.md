@@ -40,7 +40,7 @@ The first is to make sure before acting. Look every $p$ ms and accept the closur
 
 The second is to act first. The first closed look, or the first edge, is the event. Afterwards the program ignores the input for longer than any bounce lasts. A contact bounces when it opens too, so the program has to do the same after an opening. Otherwise that bounce looks like a new arrival. A polling program can still miss the very first contact, since a look may land in a gap between two bounces. Its first closed look comes less than $L+p$ ms after the first contact, which is the same bound with $m=1$. An interrupt notices the first edge itself.
 
-R2 allows 10 ms, and switching the motor off takes the last 2 ms of it. How the looks line up with the contact is a matter of luck. That is their **alignment**, and a method has to work for all of them. The next script tries four methods on our contact. Two act on the first closed look, one looking every millisecond and the other every 5 ms. The third looks every millisecond and wants five closed looks in a row. The fourth acts on the first closed look and then ignores the contact for 20 ms. Which of them always count one event? Which also stop the motor in time?
+R2 allows 10 ms, and switching the motor off takes the last 2 ms of it. How the looks line up with the contact is a matter of luck. That is their **alignment**, and a method has to work for all of them. The next script tries four methods on our contact. Two act on the first closed look, one looking every millisecond and the other every 5 ms. The third looks every millisecond and wants five closed looks in a row. The fourth also looks every millisecond, acts on the first closed look and then ignores the contact for 20 ms. Which of them always count one event? Which also stop the motor in time?
 
 ::: compute Four methods on the same contact
 ```python
@@ -173,7 +173,7 @@ same((0x00FF,0x0100,(0x01<<8)|0xFF),(255,256,511))
 ```
 :::
 
-A wider counter moves the wrap further away. A 32-bit count of milliseconds wraps after 49.7 days. In 2015 the US aviation authority [ordered operators of the Boeing 787](https://www.federalregister.gov/documents/2015/05/01/2015-10066/airworthiness-directives-the-boeing-company-airplanes) to switch the aircraft’s power off at intervals, because a counter in the generator control units would overflow after 248 days of continuous power. No ordinary test runs that long. Start the clock just before the wrap instead. Linux does this on purpose. Its tick counter [begins five minutes short of the 32-bit wrap](https://github.com/torvalds/linux/blob/v6.12/include/linux/jiffies.h#L316) so that such mistakes show up early.
+A wider counter moves the wrap further away. A 32-bit count of milliseconds wraps after 49.7 days. In 2015 the US Federal Aviation Administration [ordered operators of the Boeing 787](https://www.federalregister.gov/documents/2015/05/01/2015-10066/airworthiness-directives-the-boeing-company-airplanes) to switch the aircraft’s power off at intervals, because a counter in the generator control units would overflow after 248 days of continuous power. No ordinary test runs that long. Start the clock just before the wrap instead. Linux does this on purpose. Its tick counter [begins five minutes short of the 32-bit wrap](https://github.com/torvalds/linux/blob/v6.12/include/linux/jiffies.h#L316) so that such mistakes show up early.
 
 ```check
 rounds(Rational(2**32,1000*86400),'49.7')

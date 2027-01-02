@@ -44,7 +44,7 @@ $$
 N=b+\left\lfloor\frac{W}{T}\right\rfloor
 $$
 
-are waiting. After that, a record leaves every 20 ms and a new sample arrives only every 100 ms, so the number waiting never exceeds $N$ again. If the slow write comes later in the sequence, earlier writes have already taken records out. All this holds for $W\ge T$. With our numbers, $N=6+\lfloor250/100\rfloor=8$.
+are waiting. After that, a record leaves every 20 ms and a new sample arrives only every 100 ms, so the number waiting never exceeds $N$ again. If the slow write comes later in the sequence, earlier writes have already taken records out, so fewer are waiting. All this holds for $W\ge T$. With our numbers, $N=6+\lfloor250/100\rfloor=8$.
 
 ::: example When is the ring empty again?
 The argument allows one burst of six. That is only right if the **busy spell**, the time in which records are always waiting or being written, ends within the second for which the promise holds. Follow it. By 250 ms at most $6+2+1=9$ records have arrived, and writing nine takes $250+8\times20=410$ ms. By then at most $6+4+1=11$ have arrived, and writing eleven takes $250+10\times20=450$ ms. At 450 ms there are still at most eleven. So the ring is empty and the flash memory idle after less than half a second.
@@ -67,7 +67,7 @@ same(spell_,672)
 holds(spell_+20 < 1000)
 ```
 
-Eight slots are enough and none is spare. Choose 16. The other eight are a margin and not part of the proof. A power of two also helps when the counters wrap. When a 16-bit counter goes back from 65,535 to 0, the slot number goes from 15 to 0 as if nothing had happened. The number waiting is then the remainder of `head - tail`, [as with the clock](module_03_EN.html#wrap).
+Eight slots are enough and none is spare. Choose 16. The other eight are a margin and not part of the proof. A power of two also helps when the counters wrap. When a 16-bit counter goes back from 65,535 to 0, the slot number goes from 15 to 0 as if nothing had happened. The number waiting is then the remainder of `head - tail` on division by 65,536, [as with the clock](module_03_EN.html#wrap).
 
 ## When the promise breaks {#overflow}
 

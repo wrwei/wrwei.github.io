@@ -31,7 +31,7 @@
 <span class="section-anchor" id="sharing"></span>
 <div class="section-header"><span class="section-num">3</span><h2>Sharing the processor</h2></div>
 <p><strong>Waiting for a device inside a job.</strong> All other jobs wait too. Start the operation, remember the state and <a href="module_04_EN.html#states">look again on the next pass</a>.</p>
-<p><strong>A state with no way out.</strong> If the flash memory never finishes, a job without a timeout stays in Writing for ever and says nothing. Add the row to the table and test it.</p>
+<p><strong>A state with no way out.</strong> If the flash memory never finishes, a job without a timeout stays in Writing for ever and says nothing. Add the timeout row to the table and test it.</p>
 <p><strong>Arguing from low utilisation.</strong> At 10% the motor stopped 31 ms after the contact. An average does not limit <a href="module_05_EN.html#policies">a single wait</a>.</p>
 <p><strong>Using the longest measured time as the worst case.</strong> It shows that the limit is at least this large. An upper limit <a href="module_05_EN.html#assumptions">needs an argument</a>.</p>
 <p><strong>Expecting priority inheritance to remove the wait.</strong> It removes only the jobs in between. The urgent job still waits for the rest of the locked section, so <a href="module_05_EN.html#policies">keep that section short</a>. With several locks it may <a href="module_05_EN.html#assumptions">wait several times</a>.</p>

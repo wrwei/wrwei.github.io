@@ -35,7 +35,7 @@ Decode [one reading](module_02_EN.html#scale) and count [one arrival](module_03_
 | Accuracy | 准确度 | How close a reading is to the true value |
 | Edge | 边沿 | A change of an input from open to closed or back |
 | Polling | 轮询 | Looking at an input again and again |
-| Alignment | 对齐方式 | Where the looks fall relative to what they look for |
+| Alignment | 对齐方式 | How looks, releases and contact closures fall in time relative to one another |
 | Interrupt | 中断 | A signal that makes the processor leave its current work and run a handler |
 | Interrupt handler | 中断处理程序 | The short function that runs on an interrupt |
 | Flag | 标志 | A variable that says that something has happened |

@@ -22,8 +22,8 @@
 <div class="table-wrap"><table>
 <thead>
 <tr>
-<th>From</th>
-<th>To</th>
+<th>From (ms)</th>
+<th>To (ms)</th>
 <th>The processor</th>
 <th>What is due</th>
 </tr>
@@ -326,7 +326,7 @@ stepping, every slow write from 20 to 400 ms: latest 0</code></pre></div>
 </div></details>
 </div>
 <div class="exercise" id="ex-4-4"><div class="ex-label"><span class="ex-num">Exercise 4.4</span><span class="ex-stars" title="2">★★</span><span class="ex-title">Put the timeout to work</span></div>
-<p>Add the last row of the state table to <code>stepping</code> in the script. Let the write of record 4 never finish, with <code>float(&quot;inf&quot;)</code> as its length, and run 40 samples. How many records does the loop count as dropped, and how many wait at the worst moment? What changes without the new row? Would a test of R1 notice?</p>
+<p>Add the last row of the storing job’s table, the timeout, to <code>stepping</code> in the script. Let the write of record 4 never finish, with <code>float(&quot;inf&quot;)</code> as its length, and run 40 samples. How many records does the loop count as dropped, and how many wait at the worst moment? What changes without the new row? Would a test of R1 notice?</p>
 <details class="solution"><summary>Show solution<span class="chk" title="The course test script verified a calculation in this box">&#10003; Checked</span></summary><div class="details-body">
 <p>Remember when each write began. If the store is writing and more than 3,000 ms have passed since then, spend 1 ms, add one to the count of dropped records and go back to Idle. The loop drops record 4 just after 3,400 ms. Records 5 to 34 have arrived by then, so 30 are waiting, and after that the queue shrinks. Without the row the job stays in Writing, 35 records are waiting after sample 39 and nobody is told. Every sample starts on time in both versions, so a test of R1 notices nothing.</p>
 </div></details>

@@ -24,15 +24,15 @@
 <span class="section-anchor" id="inputs"></span>
 <div class="section-header"><span class="section-num">2</span><h2>输入</h2></div>
 <p><strong>相信两位小数。</strong> 转换器的台阶是 0.05 °C，传感器仍可能差一度。<a href="module_02_ZH.html#scale">分辨率不是准确度</a>。</p>
-<p><strong>读数失败时返回 0。</strong> 零度就是一个冬夜。应不返回数值，而是返回状态和原因。刻度两端各有一个坏读数，就把 20 °C 的一天平均成了 <a href="module_02_ZH.html#valid">30.81 °C</a>。</p>
+<p><strong>读数失败时返回 0。</strong> 冬夜里零度很平常。不要返回数值，要返回状态和原因。刻度两端各有一个坏读数，就把 20 °C 的一天平均成了 <a href="module_02_ZH.html#valid">30.81 °C</a>。</p>
 <p><strong>只检查最后结果是否溢出。</strong> 即使答案放得下，途中的乘积也可能放不下。<a href="module_02_ZH.html#word">先在纸上合并系数</a>。</p>
 <p><strong>以为第一次查看就能看到触点闭合。</strong> 查看的时刻可能落在两次弹跳之间。上界是抖动时长加一个轮询间隔，<a href="module_03_ZH.html#choose">而不是一个轮询间隔</a>。</p>
 <p><strong>忘记触点断开时也会抖动。</strong> 天窗刚离开限位，程序又数到一次到达。<a href="module_03_ZH.html#choose">触点断开之后</a>同样要忽略一段时间的输入。</p>
 <span class="section-anchor" id="sharing"></span>
 <div class="section-header"><span class="section-num">3</span><h2>共享处理器</h2></div>
 <p><strong>在任务内部等待设备。</strong> 其他任务也会跟着等。应启动操作、记住状态，<a href="module_04_ZH.html#states">下一轮再看</a>。</p>
-<p><strong>没有出口的状态。</strong> 闪存若始终不结束，没有超时处理的任务就会永远停在“写入中”，而且一声不吭。把这一行加进状态表，并测试它。</p>
-<p><strong>用低利用率来论证。</strong> 利用率只有 10% 时，电机仍在触点闭合 31 毫秒后才停下。平均值限制不了<a href="module_05_ZH.html#policies">单独一次等待</a>。</p>
+<p><strong>没有出口的状态。</strong> 写入若始终不结束，没有超时处理的任务就会永远停在“写入中”，而且一声不吭。把超时这一行加进状态表，并测试它。</p>
+<p><strong>因为利用率低，就断定不会迟到。</strong> 利用率只有 10% 时，电机仍在触点闭合 31 毫秒后才停下。平均值限制不了<a href="module_05_ZH.html#policies">单独一次等待</a>。</p>
 <p><strong>把测得的最长时间当作最坏情况。</strong> 它只说明上限至少有这么大。上限<a href="module_05_ZH.html#assumptions">需要论证</a>。</p>
 <p><strong>以为优先级继承能消除等待。</strong> 它只排除了插在中间的任务。紧急的任务仍要等持锁段的其余部分结束，所以<a href="module_05_ZH.html#policies">持锁段要短</a>。如果有好几把锁，它还可能<a href="module_05_ZH.html#assumptions">等上好几次</a>。</p>
 <span class="section-anchor" id="evidence"></span>
@@ -40,8 +40,8 @@
 <p><strong>悄悄丢弃记录。</strong> 没有编号的空缺看上去就像一个平静的夜晚。在记录产生时编号，<a href="module_06_ZH.html#visible">并统计丢弃的条数</a>。</p>
 <p><strong>让处理程序和主循环都往环里放记录。</strong> 如果主循环正在填槽时被处理程序打断，就会丢失一条记录。让处理程序只记下事件，<a href="module_06_ZH.html#ring">由主循环生成记录</a>。</p>
 <p><strong>写入太慢时加大缓冲区。</strong> 如果记录到达得比离开快，更大的缓冲区只是更晚装满。<a href="module_06_ZH.html#overflow">要改变的是速率</a>。</p>
-<p><strong>只测试一种对齐方式。</strong> 在正常的夜晚，有缺陷的控制器在 100 个触点时刻中有 88 个能及时停下电机。应<a href="module_07_ZH.html#tests">扫过各种对齐方式</a>，或证明一个涵盖它们的上界。</p>
-<p><strong>把通过的模拟当作对设备的结论。</strong> 重放使用的是你给它的时间。依赖结果之前，<a href="module_07_ZH.html#limits">先测量它们</a>。</p>
+<p><strong>只测试一种对齐方式。</strong> 在正常的夜晚，有缺陷的控制器在 100 个触点时刻中有 88 个能及时停下电机。应<a href="module_07_ZH.html#tests">把各种对齐方式逐一试遍</a>，或证明一个涵盖它们的上界。</p>
+<p><strong>把模拟中的“通过”当作对设备的结论。</strong> 重放使用的是你给它的时间。依赖结果之前，<a href="module_07_ZH.html#limits">先实际测量这些时间</a>。</p>
 </div><nav class="module-nav"><a class="mnav prev" href="index_ZH.html"><span class="mnav-label">全部模块</span><span class="mnav-title">嵌入式与实时系统</span></a>
   </nav></main></div>
   <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/zh/">教程</a></p></footer>
