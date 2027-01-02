@@ -24,7 +24,7 @@ experiment('two-frames', {
     art+=dot(X(pot[0]),Y(pot[1]),6,teal)
     const place=p=>'('+clean(p[0])+', '+clean(p[1])+')'
     const alt=t('The cart is at (3, 3). The pot is at ','小车在 (3, 3)。花盆在 ')+place(pot)+t('. Plain addition gives ','。直接相加得到 ')+place(sum)+t('.','。')
-    const summary=alt+t(' The green dot is the pot and the orange cross is the sum.',' 绿点是花盆，橙色叉号是相加的结果。')
+    const summary=alt+t(' The green dot is the pot and the orange cross is the sum.','绿点是花盆，橙色叉号是相加的结果。')
     return {art,height:size+34,alt,summary,results:[
       [t('Pot on the map','花盆在地图上'),place(pot),teal],
       [t('Plain addition','直接相加'),place(sum),orange],

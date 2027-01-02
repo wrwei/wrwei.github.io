@@ -37,7 +37,7 @@ The question on the greenhouse floor runs the other way. The bench top lies 0.25
 Shoulder, elbow and nozzle form a triangle with sides 0.4, 0.3 and $r$, the distance from the shoulder to the target. The law of cosines gives the bend. With $\beta$ counted from the straight arm it reads
 
 $$
-r^2=0.4^2+0.3^2+2\cdot0.4\cdot0.3\cos\beta,\qquad\text{so}\qquad \cos\beta=\frac{r^2-0.25}{0.24}.
+r^2=0.4^2+0.3^2+2\cdot0.4\cdot0.3\cos\beta\quad\Longrightarrow\quad\cos\beta=\frac{r^2-0.25}{0.24}.
 $$
 
 For our pot $r^2=0.26$, so $\cos\beta\approx0.042$ and $\beta\approx\pm87.6°$. A cosine fits two angles, one with the elbow below the straight line to the target and one above it. For each, turn the shoulder until the nozzle points the right way. To find these angles is called **inverse kinematics**.

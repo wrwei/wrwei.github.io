@@ -98,7 +98,7 @@ rounds(gap_(right_,forgot_),'0.86')
 rounds(gap_(right_,swapped_),'1.97')
 ```
 
-Turning and then shifting is an [affine map](../linear-algebra/module_03_EN.html#affine), and software often stores a pose as one matrix. In three dimensions the headings become rotations, which no longer simply add. [Lie Groups, Module 8](../lie-groups/module_08_EN.html#group) gives the general rule.
+Turning and then shifting is an [affine map](../linear-algebra/module_03_EN.html#affine), and software often stores a pose as one matrix. In three dimensions the headings become rotations, which no longer simply add. [Matrix Lie Groups, Module 8](../lie-groups/module_08_EN.html#group) gives the general rule.
 
 ::: widget name=two-frames
 Turn the cart through a full circle. At which heading does plain addition give the right place? At which is it worst, and how far off is it then? Move the pot and check whether your answer still holds.

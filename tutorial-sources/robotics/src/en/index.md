@@ -24,5 +24,5 @@ Keep the [cart sheet and formulas](formulas_EN.html), the [glossary](glossary_EN
 - Who makes sure that the cart brakes in time? [Embedded and Real-Time Systems](../embedded-systems/index.html) builds such a controller for the same greenhouse.
 - How do you choose a controller instead of trying one out? [Control Theory](../control/index.html) starts from feedback and ends with plans that are renewed at every step.
 - What if the robot has to learn what to do? Continue with [Reinforcement Learning](../rl/index.html).
-- How do poses work in three dimensions? [Lie Groups, Module 8](../lie-groups/module_08_EN.html#group) has the general rule.
+- How do poses work in three dimensions? [Matrix Lie Groups, Module 8](../lie-groups/module_08_EN.html#group) has the general rule.
 - What could hurt somebody? Read [System Safety and Assurance](../system-safety/index.html) before you let a machine share a floor with people.

@@ -1,0 +1,461 @@
+<!doctype html>
+  <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Project — water three pots and defend the claim · Robotics</title>
+  <meta name="description" content="Two versions of the cart water three pots on an ordinary night, and both do it well. Find the nights that tell them apart. Then find out what a clean table of results is worth.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"><link rel="stylesheet" href="assets/experiments.css"></head>
+  <body data-series="robotics" data-lessons="7" data-lesson="7">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index.html">Robotics</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">Module 7 of 7</button>
+  <div class="dropdown-menu"><a href="module_01_EN.html"><span class="dd-n">1</span>Where is the pot from here?<span class="dd-done" data-lesson="1"></span></a><a href="module_02_EN.html"><span class="dd-n">2</span>One per cent makes five metres<span class="dd-done" data-lesson="2"></span></a><a href="module_03_EN.html"><span class="dd-n">3</span>Two answers, one bench<span class="dd-done" data-lesson="3"></span></a><a href="module_04_EN.html"><span class="dd-n">4</span>Back to the line without a sideways step<span class="dd-done" data-lesson="4"></span></a><a href="module_05_EN.html"><span class="dd-n">5</span>Which of the two benches is this?<span class="dd-done" data-lesson="5"></span></a><a href="module_06_EN.html"><span class="dd-n">6</span>Will the cart fit?<span class="dd-done" data-lesson="6"></span></a><a href="module_07_EN.html" class="active"><span class="dd-n">7</span>Project — water three pots and defend the claim<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_EN.html">Cart sheet and formulas</a><a href="glossary_EN.html">Glossary</a><a href="mistakes_EN.html">Common mistakes</a></div></div><a class="lang-switch" href="module_07_ZH.html" hreflang="zh-CN">中文</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">On this page</div><nav><a href="#brief"><span class="num">1</span><span class="side-t">Read the brief</span></a><a href="#stop"><span class="num">2</span><span class="side-t">Stop in time</span></a><a href="#replay"><span class="num">3</span><span class="side-t">Replay four nights</span></a><a href="#runs"><span class="num">4</span><span class="side-t">How many nights make a promise?</span></a><a href="#limits"><span class="num">5</span><span class="side-t">What the replay cannot show</span></a><a href="#deliver"><span class="num">6</span><span class="side-t">Hand in your recommendation</span></a><a href="#exercises"><span class="num">7</span><span class="side-t">Exercises</span></a><a href="#quiz"><span class="num">8</span><span class="side-t">Check yourself</span></a></nav>
+  <div class="sidebar-label">Reference</div><div class="side-links"><a href="formulas_EN.html">Cart sheet and formulas</a><a href="glossary_EN.html">Glossary</a><a href="mistakes_EN.html">Common mistakes</a><a href="robotics-code.zip">Python examples (ZIP)</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">Robotics · Doubt, maps and evidence</div>
+  <h1 class="module-title"><span class="title-n">Module 7</span>Project — water three pots and defend the claim</h1>
+  <p class="module-lead">Two versions of the cart water three pots on an ordinary night, and both do it well. Find the nights that tell them apart. Then find out what a clean table of results is worth.</p><div class="hero-chips"><span class="chip chip-time">95 min</span><span class="chip chip-needs">You need the modules before this one, <a href="../probability-statistics/module_01_EN.html">independent events</a></span></div></div><section class="goals"><h2 class="goals-h">In this module you will</h2><ul><li>Derive a speed limit from what the cart can see</li><li>Build test nights that each expose one fault</li><li>Say how much a number of successful runs proves, and what it leaves open</li></ul></section>
+  <div class="content"><span class="section-anchor" id="brief"></span>
+<div class="section-header"><span class="section-num">1</span><h2>Read the brief</h2></div>
+<p>The club wants to leave the cart alone at night. Three pots stand beside an aisle, at 3, 7 and 11 m, each half a metre to the left of the line along which the cart drives. At each pot it stops, reaches out and pours for 5 s. In the morning it reports which pots stayed dry. These are the requirements.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Requirement</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>W1</td>
+<td>Water flows only while the nozzle is within 5 cm of the middle of a pot.</td>
+</tr>
+<tr>
+<td>W2</td>
+<td>The cart stops at least 20 cm before anything that stands in its way.</td>
+</tr>
+<tr>
+<td>W3</td>
+<td>If nothing blocks the way and the camera works, all three pots get water within 60 s.</td>
+</tr>
+</tbody>
+</table></div>
+<p>W3 is there for a reason. A cart that never leaves the tap would meet the other two.</p>
+<p>A tag hangs every metre along the aisle, and each pot carries one too. A tag shows the camera the whole pose of the cart, as in <a href="module_01_EN.html#ex-1-5">Module 1</a>, with errors of about 2 cm and 1°. The cart then moves its belief 70% of the way towards what the tag shows. That is a simple stand-in for the filters of Module 5. Between the tags it counts wheel turns, and its right wheel is half a per cent too large.</p>
+<p>There are two versions.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th></th>
+<th>Hasty</th>
+<th>Careful</th>
+<th>See</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Top speed</td>
+<td>1.0 m/s</td>
+<td>0.8 m/s</td>
+<td><a href="#stop">next section</a></td>
+</tr>
+<tr>
+<td>Before pouring</td>
+<td>Trusts its belief</td>
+<td>Looks at the tag of the pot</td>
+<td><a href="module_05_EN.html#cycle">Module 5</a></td>
+</tr>
+<tr>
+<td>No tag for 3 m</td>
+<td>Drives on</td>
+<td>Stops and waits for help</td>
+<td><a href="module_05_EN.html#kidnapped">Module 5</a></td>
+</tr>
+</tbody>
+</table></div>
+<span class="section-anchor" id="stop"></span>
+<div class="section-header"><span class="section-num">2</span><h2>Stop in time</h2></div>
+<p>The front sensor sees 1.2 m ahead, ten times a second. It takes 0.3 s until the brakes respond, and the can may have come into view just after the last look. So up to 0.4 s pass in which the cart drives on at full speed. Then it slows down by 0.5 m/s every second. From the speed <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>v</mi></mrow><annotation encoding="application/x-tex">v</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">v</span></span></span></span> that takes another <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>v</mi><mn>2</mn></msup><mi mathvariant="normal">/</mi><mo stretchy="false">(</mo><mn>2</mn><mo>⋅</mo><mn>0.5</mn><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">v^2/(2\cdot0.5)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1.0641em;vertical-align:-0.25em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0359em;">v</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span></span></span></span></span><span class="mord">/</span><span class="mopen">(</span><span class="mord">2</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">⋅</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">0.5</span><span class="mclose">)</span></span></span></span> metres. Together the cart needs</p>
+<div class="math-display"><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mn>0.4</mn><mtext> </mtext><mi>v</mi><mo>+</mo><msup><mi>v</mi><mn>2</mn></msup><mi mathvariant="normal">.</mi></mrow><annotation encoding="application/x-tex">0.4\,v+v^2 .
+</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">0.4</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">v</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.8641em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0359em;">v</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8641em;"><span style="top:-3.113em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span></span></span></span></span><span class="mord">.</span></span></span></span></span></div>
+<p>W2 leaves it <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1.2</mn><mo>−</mo><mn>0.2</mn><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">1.2-0.2=1</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">1.2</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0.2</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">1</span></span></span></span> m.</p>
+<div class="box box-example"><div class="box-label">Example 7.1<span class="box-title">How fast may it drive?</span><span class="chk" title="The course test script verified a calculation in this box">&#10003; Checked</span></div>
+<p>At 1 m/s the cart needs 1.4 m and hits what it sees. At 0.5 m/s it needs 0.45 m. The limit solves <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>v</mi><mn>2</mn></msup><mo>+</mo><mn>0.4</mn><mi>v</mi><mo>=</mo><mn>1</mn><mo lspace="0em" rspace="0em"><mtext>,</mtext></mo></mrow><annotation encoding="application/x-tex">v^2+0.4v=1\mathclose{\text{,}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8974em;vertical-align:-0.0833em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0359em;">v</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0.4</span><span class="mord mathnormal" style="margin-right:0.0359em;">v</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.8389em;vertical-align:-0.1944em;"></span><span class="mord">1</span><span class="mclose"><span class="mord text"><span class="mord">,</span></span></span></span></span></span> which gives <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>v</mi><mo>=</mo><mo fence="true" stretchy="true" minsize="1.2em" maxsize="1.2em">(</mo><mo>−</mo><mn>0.4</mn><mo>+</mo><msqrt><mrow><mn>0.16</mn><mo>+</mo><mn>4</mn></mrow></msqrt><mo fence="true" stretchy="true" minsize="1.2em" maxsize="1.2em">)</mo><mi mathvariant="normal">/</mi><mn>2</mn><mo>≈</mo><mn>0.82</mn></mrow><annotation encoding="application/x-tex">v=\bigl(-0.4+\sqrt{0.16+4}\bigr)/2\approx0.82</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">v</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1.2em;vertical-align:-0.35em;"></span><span class="mopen"><span class="delimsizing size1">(</span></span><span class="mord">−</span><span class="mord">0.4</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1.2156em;vertical-align:-0.35em;"></span><span class="mord sqrt"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.8656em;"><span class="svg-align" style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="mord" style="padding-left:0.833em;"><span class="mord">0.16</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord">4</span></span></span><span style="top:-2.8256em;"><span class="pstrut" style="height:3em;"></span><span class="hide-tail" style="min-width:0.853em;height:1.08em;"><svg xmlns="http://www.w3.org/2000/svg" width="400em" height="1.08em" viewBox="0 0 400000 1080" preserveAspectRatio="xMinYMin slice"><path d="M95,702
+c-2.7,0,-7.17,-2.7,-13.5,-8c-5.8,-5.3,-9.5,-10,-9.5,-14
+c0,-2,0.3,-3.3,1,-4c1.3,-2.7,23.83,-20.7,67.5,-54
+c44.2,-33.3,65.8,-50.3,66.5,-51c1.3,-1.3,3,-2,5,-2c4.7,0,8.7,3.3,12,10
+s173,378,173,378c0.7,0,35.3,-71,104,-213c68.7,-142,137.5,-285,206.5,-429
+c69,-144,104.5,-217.7,106.5,-221
+l0 -0
+c5.3,-9.3,12,-14,20,-14
+H400000v40H845.2724
+s-225.272,467,-225.272,467s-235,486,-235,486c-2.7,4.7,-9,7,-19,7
+c-6,0,-10,-1,-12,-3s-194,-422,-194,-422s-65,47,-65,47z
+M834 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.1744em;"><span></span></span></span></span></span><span class="mclose"><span class="delimsizing size1">)</span></span><span class="mord">/2</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≈</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0.82</span></span></span></span> m/s. At 0.8 m/s the cart needs 0.96 m and stays within its metre.</p>
+</div>
+<p>This is an argument, not a test. It covers every position of the can, as long as the numbers in it are right. The reaction time is the response time of a small <a href="../embedded-systems/module_04_EN.html#bound">real-time system</a>, and the braking has to hold on a wet floor as well.</p>
+<div class="widget-wrap"><div class="widget-label">Try it</div><div class="widget" data-widget="stop-in-time"></div><div class="widget-caption">
+<p>At which speed does the cart stop exactly 20 cm before the can? Halve the braking, as on a wet floor. Then see what a slower reaction does. Which of the two costs more speed?</p>
+</div></div>
+<span class="section-anchor" id="replay"></span>
+<div class="section-header"><span class="section-num">3</span><h2>Replay four nights</h2></div>
+<p>The test nights are an ordinary one and three with a surprise.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Night</th>
+<th>What happens</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Ordinary</td>
+<td>Nothing</td>
+</tr>
+<tr>
+<td>Wet floor</td>
+<td>From 6.4 m to 7 m the right wheel slips and covers only 90% of its distance</td>
+</tr>
+<tr>
+<td>Can in the way</td>
+<td>A watering can stands at 5.5 m</td>
+</tr>
+<tr>
+<td>Dead camera</td>
+<td>Beyond 2 m the camera shows nothing</td>
+</tr>
+</tbody>
+</table></div>
+<p>Predict the table before you run the script. Which version breaks which requirement on which night?</p>
+<div class="box box-compute"><div class="box-label">Compute it<span class="box-title">Two carts, four nights</span></div>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="import random
+from math import cos, sin, dist, inf, sqrt
+
+def compose(a, b):                              # from Module 1
+    x, y, heading = a
+    ahead, left, turn = b
+    return (x + ahead*cos(heading) - left*sin(heading),
+            y + ahead*sin(heading) + left*cos(heading), heading + turn)
+
+def inverse(pose):                              # from Module 1
+    x, y, heading = pose
+    return (-x*cos(heading) - y*sin(heading),
+            x*sin(heading) - y*cos(heading), -heading)
+
+def arc(left, right):                           # from Module 2
+    distance, turn = (left + right)/2, (right - left)/0.4
+    if abs(turn) &lt; 1e-12:
+        return distance, 0, 0
+    radius = distance/turn
+    return radius*sin(turn), radius*(1 - cos(turn)), turn
+
+def replay(cart, night, seed=1):
+    &quot;&quot;&quot;One round along y = 0. Return the misses, the pots left dry, the room and the time.&quot;&quot;&quot;
+    rng = random.Random(seed)
+    truth = belief = (0, 0, 0)
+    speed = time = blind = 0                    # blind: metres since the last tag
+    pots, misses, dry, seen, closest = [3, 7, 11], [], [], [False]*3, inf
+
+    def tag(looks):                             # move the belief towards what a tag shows
+        shown = [sum(rng.gauss(t, 0.02) for _ in range(looks))/looks for t in truth]
+        return tuple(b + 0.7*(s - b) for b, s in zip(belief, shown))
+
+    while pots:
+        camera = truth[0] &lt; night.get(&quot;camera fails at&quot;, inf)
+        room = night.get(&quot;can at&quot;, inf) - truth[0]
+        closest = min(closest, room)
+        seen.append(room &lt;= 1.2)                # the front sensor sees 1.2 m far
+        stop = seen.pop(0) or cart[&quot;watch&quot;] and blind &gt; 3
+        to_go = pots[0] - belief[0]
+        if stop and speed == 0:                 # wait for help
+            break
+        if to_go &lt; 0.01 and not stop:           # beside a pot
+            if camera and cart[&quot;looks&quot;]:
+                belief = tag(cart[&quot;looks&quot;])
+            if camera or not cart[&quot;sure&quot;]:
+                pot = (pots[0], 0.5, 0)
+                aim = compose(inverse(belief), pot)
+                misses.append(dist(compose(truth, aim)[:2], pot[:2]))
+                time += 5
+            else:
+                dry.append(pots[0])
+            pots.pop(0)
+            speed = 0
+            continue
+        wanted = 0 if stop else min(cart[&quot;speed&quot;], sqrt(max(to_go, 0)))
+        speed = max(speed - 0.05, min(speed + 0.05, wanted))      # 0.5 m/s in a second
+        _, aside, _ = compose(inverse(belief), (belief[0] + 1, 0, 0))
+        bend = 2*aside/(1 + belief[1]**2)       # Module 4, look-ahead 1 m
+        left, right = speed*0.1*(1 - 0.2*bend), speed*0.1*(1 + 0.2*bend)
+        wet = night.get(&quot;wet from&quot;, inf) &lt; truth[0] &lt; 7
+        marks = int(truth[0] + 0.5)             # a tag hangs at every half metre
+        truth = compose(truth, arc(left, right*(0.9 if wet else 1.005)))
+        belief = compose(belief, arc(left, right))
+        blind, time = blind + speed*0.1, time + 0.1
+        if int(truth[0] + 0.5) &gt; marks and camera:
+            belief, blind = tag(1), 0
+    return misses, dry + pots, closest, time
+
+NIGHTS = {&quot;ordinary&quot;: {}, &quot;wet floor&quot;: {&quot;wet from&quot;: 6.4},
+          &quot;can in the way&quot;: {&quot;can at&quot;: 5.5}, &quot;dead camera&quot;: {&quot;camera fails at&quot;: 2}}
+
+def broken(night, result):
+    misses, dry, room, time = result
+    nothing_wrong = night in (&quot;ordinary&quot;, &quot;wet floor&quot;)
+    kept = {&quot;W1&quot;: all(miss &lt;= 0.05 for miss in misses), &quot;W2&quot;: room &gt;= 0.2,
+            &quot;W3&quot;: not nothing_wrong or not dry and time &lt;= 60}
+    return &quot; &quot;.join(name for name in kept if not kept[name]) or &quot;ok&quot;
+
+HASTY = {&quot;speed&quot;: 1.0, &quot;looks&quot;: 0, &quot;watch&quot;: False, &quot;sure&quot;: False}
+CAREFUL = {&quot;speed&quot;: 0.8, &quot;looks&quot;: 1, &quot;watch&quot;: True, &quot;sure&quot;: False}
+
+for night, facts in NIGHTS.items():
+    for name, cart in ((&quot;hasty&quot;, HASTY), (&quot;careful&quot;, CAREFUL)):
+        result = replay(cart, facts)
+        off = &quot; &quot;.join(f&quot;{100*miss:5.1f}&quot; for miss in result[0])
+        dry = f&quot;  dry: {result[1]}&quot; if result[1] else &quot;&quot;
+        print(f&quot;{night:15}{name:8}{broken(night, result):3}{off} cm{dry}&quot;)">Copy</button></div><pre class="pycode-body"><code><span class="py-kw">import</span> random
+<span class="py-kw">from</span> math <span class="py-kw">import</span> cos, sin, dist, inf, sqrt
+
+<span class="py-kw">def</span> <span class="py-def">compose</span>(a, b):                              <span class="py-com"># from Module 1</span>
+    x, y, heading = a
+    ahead, left, turn = b
+    <span class="py-kw">return</span> (x + ahead*<span class="py-fn">cos</span>(heading) - left*<span class="py-fn">sin</span>(heading),
+            y + ahead*<span class="py-fn">sin</span>(heading) + left*<span class="py-fn">cos</span>(heading), heading + turn)
+
+<span class="py-kw">def</span> <span class="py-def">inverse</span>(pose):                              <span class="py-com"># from Module 1</span>
+    x, y, heading = pose
+    <span class="py-kw">return</span> (-x*<span class="py-fn">cos</span>(heading) - y*<span class="py-fn">sin</span>(heading),
+            x*<span class="py-fn">sin</span>(heading) - y*<span class="py-fn">cos</span>(heading), -heading)
+
+<span class="py-kw">def</span> <span class="py-def">arc</span>(left, right):                           <span class="py-com"># from Module 2</span>
+    distance, turn = (left + right)/<span class="py-num">2</span>, (right - left)/<span class="py-num">0.4</span>
+    <span class="py-kw">if</span> <span class="py-bi">abs</span>(turn) &lt; <span class="py-num">1e-12</span>:
+        <span class="py-kw">return</span> distance, <span class="py-num">0</span>, <span class="py-num">0</span>
+    radius = distance/turn
+    <span class="py-kw">return</span> radius*<span class="py-fn">sin</span>(turn), radius*(<span class="py-num">1</span> - <span class="py-fn">cos</span>(turn)), turn
+
+<span class="py-kw">def</span> <span class="py-def">replay</span>(cart, night, seed=<span class="py-num">1</span>):
+    <span class="py-str">&quot;&quot;&quot;One round along y = 0. Return the misses, the pots left dry, the room and the time.&quot;&quot;&quot;</span>
+    rng = random.<span class="py-fn">Random</span>(seed)
+    truth = belief = (<span class="py-num">0</span>, <span class="py-num">0</span>, <span class="py-num">0</span>)
+    speed = time = blind = <span class="py-num">0</span>                    <span class="py-com"># blind: metres since the last tag</span>
+    pots, misses, dry, seen, closest = [<span class="py-num">3</span>, <span class="py-num">7</span>, <span class="py-num">11</span>], [], [], [<span class="py-kw">False</span>]*<span class="py-num">3</span>, inf
+
+    <span class="py-kw">def</span> <span class="py-def">tag</span>(looks):                             <span class="py-com"># move the belief towards what a tag shows</span>
+        shown = [<span class="py-bi">sum</span>(rng.<span class="py-fn">gauss</span>(t, <span class="py-num">0.02</span>) <span class="py-kw">for</span> _ <span class="py-kw">in</span> <span class="py-bi">range</span>(looks))/looks <span class="py-kw">for</span> t <span class="py-kw">in</span> truth]
+        <span class="py-kw">return</span> <span class="py-bi">tuple</span>(b + <span class="py-num">0.7</span>*(s - b) <span class="py-kw">for</span> b, s <span class="py-kw">in</span> <span class="py-bi">zip</span>(belief, shown))
+
+    <span class="py-kw">while</span> pots:
+        camera = truth[<span class="py-num">0</span>] &lt; night.<span class="py-fn">get</span>(<span class="py-str">&quot;camera fails at&quot;</span>, inf)
+        room = night.<span class="py-fn">get</span>(<span class="py-str">&quot;can at&quot;</span>, inf) - truth[<span class="py-num">0</span>]
+        closest = <span class="py-bi">min</span>(closest, room)
+        seen.<span class="py-fn">append</span>(room &lt;= <span class="py-num">1.2</span>)                <span class="py-com"># the front sensor sees 1.2 m far</span>
+        stop = seen.<span class="py-fn">pop</span>(<span class="py-num">0</span>) <span class="py-kw">or</span> cart[<span class="py-str">&quot;watch&quot;</span>] <span class="py-kw">and</span> blind &gt; <span class="py-num">3</span>
+        to_go = pots[<span class="py-num">0</span>] - belief[<span class="py-num">0</span>]
+        <span class="py-kw">if</span> stop <span class="py-kw">and</span> speed == <span class="py-num">0</span>:                 <span class="py-com"># wait for help</span>
+            <span class="py-kw">break</span>
+        <span class="py-kw">if</span> to_go &lt; <span class="py-num">0.01</span> <span class="py-kw">and</span> <span class="py-kw">not</span> stop:           <span class="py-com"># beside a pot</span>
+            <span class="py-kw">if</span> camera <span class="py-kw">and</span> cart[<span class="py-str">&quot;looks&quot;</span>]:
+                belief = <span class="py-fn">tag</span>(cart[<span class="py-str">&quot;looks&quot;</span>])
+            <span class="py-kw">if</span> camera <span class="py-kw">or</span> <span class="py-kw">not</span> cart[<span class="py-str">&quot;sure&quot;</span>]:
+                pot = (pots[<span class="py-num">0</span>], <span class="py-num">0.5</span>, <span class="py-num">0</span>)
+                aim = <span class="py-fn">compose</span>(<span class="py-fn">inverse</span>(belief), pot)
+                misses.<span class="py-fn">append</span>(<span class="py-fn">dist</span>(<span class="py-fn">compose</span>(truth, aim)[:<span class="py-num">2</span>], pot[:<span class="py-num">2</span>]))
+                time += <span class="py-num">5</span>
+            <span class="py-kw">else</span>:
+                dry.<span class="py-fn">append</span>(pots[<span class="py-num">0</span>])
+            pots.<span class="py-fn">pop</span>(<span class="py-num">0</span>)
+            speed = <span class="py-num">0</span>
+            <span class="py-kw">continue</span>
+        wanted = <span class="py-num">0</span> <span class="py-kw">if</span> stop <span class="py-kw">else</span> <span class="py-bi">min</span>(cart[<span class="py-str">&quot;speed&quot;</span>], <span class="py-fn">sqrt</span>(<span class="py-bi">max</span>(to_go, <span class="py-num">0</span>)))
+        speed = <span class="py-bi">max</span>(speed - <span class="py-num">0.05</span>, <span class="py-bi">min</span>(speed + <span class="py-num">0.05</span>, wanted))      <span class="py-com"># 0.5 m/s in a second</span>
+        _, aside, _ = <span class="py-fn">compose</span>(<span class="py-fn">inverse</span>(belief), (belief[<span class="py-num">0</span>] + <span class="py-num">1</span>, <span class="py-num">0</span>, <span class="py-num">0</span>))
+        bend = <span class="py-num">2</span>*aside/(<span class="py-num">1</span> + belief[<span class="py-num">1</span>]**<span class="py-num">2</span>)       <span class="py-com"># Module 4, look-ahead 1 m</span>
+        left, right = speed*<span class="py-num">0.1</span>*(<span class="py-num">1</span> - <span class="py-num">0.2</span>*bend), speed*<span class="py-num">0.1</span>*(<span class="py-num">1</span> + <span class="py-num">0.2</span>*bend)
+        wet = night.<span class="py-fn">get</span>(<span class="py-str">&quot;wet from&quot;</span>, inf) &lt; truth[<span class="py-num">0</span>] &lt; <span class="py-num">7</span>
+        marks = <span class="py-bi">int</span>(truth[<span class="py-num">0</span>] + <span class="py-num">0.5</span>)             <span class="py-com"># a tag hangs at every half metre</span>
+        truth = <span class="py-fn">compose</span>(truth, <span class="py-fn">arc</span>(left, right*(<span class="py-num">0.9</span> <span class="py-kw">if</span> wet <span class="py-kw">else</span> <span class="py-num">1.005</span>)))
+        belief = <span class="py-fn">compose</span>(belief, <span class="py-fn">arc</span>(left, right))
+        blind, time = blind + speed*<span class="py-num">0.1</span>, time + <span class="py-num">0.1</span>
+        <span class="py-kw">if</span> <span class="py-bi">int</span>(truth[<span class="py-num">0</span>] + <span class="py-num">0.5</span>) &gt; marks <span class="py-kw">and</span> camera:
+            belief, blind = <span class="py-fn">tag</span>(<span class="py-num">1</span>), <span class="py-num">0</span>
+    <span class="py-kw">return</span> misses, dry + pots, closest, time
+
+NIGHTS = {<span class="py-str">&quot;ordinary&quot;</span>: {}, <span class="py-str">&quot;wet floor&quot;</span>: {<span class="py-str">&quot;wet from&quot;</span>: <span class="py-num">6.4</span>},
+          <span class="py-str">&quot;can in the way&quot;</span>: {<span class="py-str">&quot;can at&quot;</span>: <span class="py-num">5.5</span>}, <span class="py-str">&quot;dead camera&quot;</span>: {<span class="py-str">&quot;camera fails at&quot;</span>: <span class="py-num">2</span>}}
+
+<span class="py-kw">def</span> <span class="py-def">broken</span>(night, result):
+    misses, dry, room, time = result
+    nothing_wrong = night <span class="py-kw">in</span> (<span class="py-str">&quot;ordinary&quot;</span>, <span class="py-str">&quot;wet floor&quot;</span>)
+    kept = {<span class="py-str">&quot;W1&quot;</span>: <span class="py-bi">all</span>(miss &lt;= <span class="py-num">0.05</span> <span class="py-kw">for</span> miss <span class="py-kw">in</span> misses), <span class="py-str">&quot;W2&quot;</span>: room &gt;= <span class="py-num">0.2</span>,
+            <span class="py-str">&quot;W3&quot;</span>: <span class="py-kw">not</span> nothing_wrong <span class="py-kw">or</span> <span class="py-kw">not</span> dry <span class="py-kw">and</span> time &lt;= <span class="py-num">60</span>}
+    <span class="py-kw">return</span> <span class="py-str">&quot; &quot;</span>.<span class="py-fn">join</span>(name <span class="py-kw">for</span> name <span class="py-kw">in</span> kept <span class="py-kw">if</span> <span class="py-kw">not</span> kept[name]) <span class="py-kw">or</span> <span class="py-str">&quot;ok&quot;</span>
+
+HASTY = {<span class="py-str">&quot;speed&quot;</span>: <span class="py-num">1.0</span>, <span class="py-str">&quot;looks&quot;</span>: <span class="py-num">0</span>, <span class="py-str">&quot;watch&quot;</span>: <span class="py-kw">False</span>, <span class="py-str">&quot;sure&quot;</span>: <span class="py-kw">False</span>}
+CAREFUL = {<span class="py-str">&quot;speed&quot;</span>: <span class="py-num">0.8</span>, <span class="py-str">&quot;looks&quot;</span>: <span class="py-num">1</span>, <span class="py-str">&quot;watch&quot;</span>: <span class="py-kw">True</span>, <span class="py-str">&quot;sure&quot;</span>: <span class="py-kw">False</span>}
+
+<span class="py-kw">for</span> night, facts <span class="py-kw">in</span> NIGHTS.<span class="py-fn">items</span>():
+    <span class="py-kw">for</span> name, cart <span class="py-kw">in</span> ((<span class="py-str">&quot;hasty&quot;</span>, HASTY), (<span class="py-str">&quot;careful&quot;</span>, CAREFUL)):
+        result = <span class="py-fn">replay</span>(cart, facts)
+        off = <span class="py-str">&quot; &quot;</span>.<span class="py-fn">join</span>(<span class="py-str">f&quot;{100*miss:5.1f}&quot;</span> <span class="py-kw">for</span> miss <span class="py-kw">in</span> result[<span class="py-num">0</span>])
+        dry = <span class="py-str">f&quot;  dry: {result[1]}&quot;</span> <span class="py-kw">if</span> result[<span class="py-num">1</span>] <span class="py-kw">else</span> <span class="py-str">&quot;&quot;</span>
+        <span class="py-bi">print</span>(<span class="py-str">f&quot;{night:15}{name:8}{broken(night, result):3}{off} cm{dry}&quot;</span>)</code></pre></div>
+<div class="pyout"><div class="pyout-bar">Output</div><pre class="pyout-body"><code>ordinary       hasty   ok   3.2   0.9   0.6 cm
+ordinary       careful ok   0.4   1.9   2.1 cm
+wet floor      hasty   W1   3.2   5.9   1.0 cm
+wet floor      careful ok   0.4   3.3   2.1 cm
+can in the way hasty   W2   3.2 cm  dry: [7, 11]
+can in the way careful ok   0.4 cm  dry: [7, 11]
+dead camera    hasty   W1   3.0  21.8  60.5 cm
+dead camera    careful ok   3.0 cm  dry: [7, 11]</code></pre></div>
+<p>The numbers say how far the nozzle was from the middle of each pot. The random errors are the same for both carts.</p>
+<p>On the ordinary night both are fine. The wet floor turns the hasty cart just before a pot. On the third night it cannot stop in time. On the fourth it pours the last can of water more than half a metre beside the pot, and in the morning it reports three watered pots.</p>
+<p>Now give the careful cart back one weakness at a time.</p>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="changes = {&quot;speed limit&quot;: {&quot;speed&quot;: 1.0}, &quot;second look&quot;: {&quot;looks&quot;: 0},
+           &quot;watchdog&quot;: {&quot;watch&quot;: False}}
+for name, change in changes.items():
+    verdicts = [broken(night, replay(CAREFUL | change, facts)) for night, facts in NIGHTS.items()]
+    print(f&quot;without {name:12}&quot;, *(f&quot;{verdict:4}&quot; for verdict in verdicts))">Copy</button></div><pre class="pycode-body"><code>changes = {<span class="py-str">&quot;speed limit&quot;</span>: {<span class="py-str">&quot;speed&quot;</span>: <span class="py-num">1.0</span>}, <span class="py-str">&quot;second look&quot;</span>: {<span class="py-str">&quot;looks&quot;</span>: <span class="py-num">0</span>},
+           <span class="py-str">&quot;watchdog&quot;</span>: {<span class="py-str">&quot;watch&quot;</span>: <span class="py-kw">False</span>}}
+<span class="py-kw">for</span> name, change <span class="py-kw">in</span> changes.<span class="py-fn">items</span>():
+    verdicts = [<span class="py-fn">broken</span>(night, <span class="py-fn">replay</span>(CAREFUL | change, facts)) <span class="py-kw">for</span> night, facts <span class="py-kw">in</span> NIGHTS.<span class="py-fn">items</span>()]
+    <span class="py-bi">print</span>(<span class="py-str">f&quot;without {name:12}&quot;</span>, *(<span class="py-str">f&quot;{verdict:4}&quot;</span> <span class="py-kw">for</span> verdict <span class="py-kw">in</span> verdicts))</code></pre></div>
+<div class="pyout"><div class="pyout-bar">Output</div><pre class="pyout-body"><code>without speed limit  ok   ok   W2   ok
+without second look  ok   W1   ok   ok
+without watchdog     ok   ok   ok   W1</code></pre></div>
+<p>Each column is one night, in the order of the table. Each of the three surprises catches exactly one weakness. The ordinary night catches none.</p>
+<p>The careful cart has passed all four nights. Would you leave it alone in the greenhouse? Repeat each night a thousand times with other random errors. A third version joins in. It takes four looks at the tag of a pot and uses their mean, and if the camera shows nothing there, it leaves the pot dry and says so.</p>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="SURE = CAREFUL | {&quot;looks&quot;: 4, &quot;sure&quot;: True}
+print(&quot;rounds that break a requirement, of 1000&quot;)
+for name, cart in ((&quot;careful&quot;, CAREFUL), (&quot;sure&quot;, SURE)):
+    bad = {night: [seed for seed in range(1, 1001) if broken(night, replay(cart, facts, seed)) != &quot;ok&quot;]
+           for night, facts in NIGHTS.items()}
+    print(f&quot;{name:8}&quot;, *(f&quot;{len(seeds):5}&quot; for seeds in bad.values()))
+    if bad[&quot;ordinary&quot;]:
+        print(&quot;         first bad ordinary night:&quot;, bad[&quot;ordinary&quot;][0])">Copy</button></div><pre class="pycode-body"><code>SURE = CAREFUL | {<span class="py-str">&quot;looks&quot;</span>: <span class="py-num">4</span>, <span class="py-str">&quot;sure&quot;</span>: <span class="py-kw">True</span>}
+<span class="py-bi">print</span>(<span class="py-str">&quot;rounds that break a requirement, of 1000&quot;</span>)
+<span class="py-kw">for</span> name, cart <span class="py-kw">in</span> ((<span class="py-str">&quot;careful&quot;</span>, CAREFUL), (<span class="py-str">&quot;sure&quot;</span>, SURE)):
+    bad = {night: [seed <span class="py-kw">for</span> seed <span class="py-kw">in</span> <span class="py-bi">range</span>(<span class="py-num">1</span>, <span class="py-num">1001</span>) <span class="py-kw">if</span> <span class="py-fn">broken</span>(night, <span class="py-fn">replay</span>(cart, facts, seed)) != <span class="py-str">&quot;ok&quot;</span>]
+           <span class="py-kw">for</span> night, facts <span class="py-kw">in</span> NIGHTS.<span class="py-fn">items</span>()}
+    <span class="py-bi">print</span>(<span class="py-str">f&quot;{name:8}&quot;</span>, *(<span class="py-str">f&quot;{len(seeds):5}&quot;</span> <span class="py-kw">for</span> seeds <span class="py-kw">in</span> bad.<span class="py-fn">values</span>()))
+    <span class="py-kw">if</span> bad[<span class="py-str">&quot;ordinary&quot;</span>]:
+        <span class="py-bi">print</span>(<span class="py-str">&quot;         first bad ordinary night:&quot;</span>, bad[<span class="py-str">&quot;ordinary&quot;</span>][<span class="py-num">0</span>])</code></pre></div>
+<div class="pyout"><div class="pyout-bar">Output</div><pre class="pyout-body"><code>rounds that break a requirement, of 1000
+careful     23    37     8   192
+         first bad ordinary night: 15
+sure         0     0     0     0</code></pre></div>
+</div>
+<span class="section-anchor" id="runs"></span>
+<div class="section-header"><span class="section-num">4</span><h2>How many nights make a promise?</h2></div>
+<p>The careful cart passed the first fourteen ordinary nights without a mistake. The fifteenth failed, and of a thousand nights 23 did. With a dead camera it was almost one in five. It had poured on the strength of a belief that nothing had confirmed since the last tag. The clean table was true, and it proved little.</p>
+<p>How little can be calculated. Suppose a round fails with the probability <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo lspace="0em" rspace="0em"><mtext>,</mtext></mo></mrow><annotation encoding="application/x-tex">p\mathclose{\text{,}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">p</span><span class="mclose"><span class="mord text"><span class="mord">,</span></span></span></span></span></span> independently of the others. Then <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi></mrow><annotation encoding="application/x-tex">n</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">n</span></span></span></span> clean rounds in a row have the probability <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><mi>p</mi><msup><mo stretchy="false">)</mo><mi>n</mi></msup><mo lspace="0em" rspace="0em"><mtext>.</mtext></mo></mrow><annotation encoding="application/x-tex">(1-p)^n\mathclose{\text{.}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal">p</span><span class="mclose"><span class="mclose">)</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.6644em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">n</span></span></span></span></span></span></span></span><span class="mclose"><span class="mord text"><span class="mord">.</span></span></span></span></span></span> If <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi></mrow><annotation encoding="application/x-tex">p</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">p</span></span></span></span> were so large that this falls below 5%, we would hardly have seen the clean rounds. So the largest <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi></mrow><annotation encoding="application/x-tex">p</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">p</span></span></span></span> that still fits is</p>
+<div class="math-display"><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>p</mi><mo>=</mo><mn>1</mn><mo>−</mo><msup><mn>0.05</mn><mrow><mn>1</mn><mi mathvariant="normal">/</mi><mi>n</mi></mrow></msup><mo>≈</mo><mfrac><mn>3</mn><mi>n</mi></mfrac><mi mathvariant="normal">.</mi></mrow><annotation encoding="application/x-tex">p=1-0.05^{1/n}\approx\frac3n .
+</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">p</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.938em;"></span><span class="mord">0.0</span><span class="mord"><span class="mord">5</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.938em;"><span style="top:-3.113em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">1/</span><span class="mord mathnormal mtight">n</span></span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≈</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:2.0074em;vertical-align:-0.686em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.3214em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord mathnormal">n</span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">3</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.686em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span><span class="mord">.</span></span></span></span></span></div>
+<p>This is the <strong>rule of three</strong>. An article of 1983 explained it to doctors under the title <a href="https://doi.org/10.1001/jama.1983.03330370053031" target="_blank" rel="noopener">“If nothing goes wrong, is everything all right?”</a> <a href="../reliability-engineering/module_06_EN.html#zero">Reliability and Maintainability, Module 6</a> derives it for hours of operation.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Clean rounds</th>
+<th>Failure rate that still fits</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>14</td>
+<td>19.3%</td>
+</tr>
+<tr>
+<td>30</td>
+<td>9.5%</td>
+</tr>
+<tr>
+<td>100</td>
+<td>3.0%</td>
+</tr>
+<tr>
+<td>300</td>
+<td>1.0%</td>
+</tr>
+</tbody>
+</table></div>
+<p>To support a claim of at most 1% the club needs about 300 rounds without a single failure. At one round per night that is ten months. For self-driving cars the same calculation <a href="https://doi.org/10.1016/j.tra.2016.09.010" target="_blank" rel="noopener">leads to hundreds of millions of miles</a>. Nobody can test that much for every new version. So good evidence combines three kinds of support.</p>
+<ul>
+<li><strong>Arguments</strong> that cover every case, such as the stopping distance.</li>
+<li><strong>Simulation</strong>, which is cheap enough for thousands of runs and only knows what somebody has put into it.</li>
+<li><strong>Trials</strong> on the real floor, which are few and show what nobody has thought of.</li>
+</ul>
+<div class="widget-wrap"><div class="widget-label">Try it</div><div class="widget" data-widget="runs-claim"></div><div class="widget-caption">
+<p>How many clean rounds support a claim of at most 5%? What does a single failure do to the claim, and how many more rounds does it take to make up for it?</p>
+</div></div>
+<span class="section-anchor" id="limits"></span>
+<div class="section-header"><span class="section-num">5</span><h2>What the replay cannot show</h2></div>
+<p>The thousand clean rounds of the third version come from a program that we wrote ourselves. Its floor is wet only where we made it wet. Its tags hang where the map says. All its errors are bell-shaped and independent of each other. If somebody moves a tag by 20 cm, every look at it is wrong in the same way, and no number of looks will help.</p>
+<p>The thing in the way may also be a person. Then a sensor that usually works and a program that usually stops are not good enough. Machines that share a floor with people need bumpers and sensors made for that purpose, and a proper analysis of what could go wrong. <a href="../system-safety/index.html">System Safety and Assurance</a> is the place to start.</p>
+<span class="section-anchor" id="deliver"></span>
+<div class="section-header"><span class="section-num">6</span><h2>Hand in your recommendation</h2></div>
+<p>Write no more than two pages for the club. They should contain</p>
+<ol>
+<li><strong>The table</strong> of the four nights for all three versions, with one sentence for each broken requirement,</li>
+<li><strong>The speed limit</strong>, with the numbers it rests on and how you would measure them,</li>
+<li><strong>What is proven, what is estimated and what is assumed</strong>, in three separate lists,</li>
+<li><strong>A plan for the real floor</strong> with the number of rounds and the claim they can support.</li>
+</ol>
+<p>Say clearly which version you recommend, and under which conditions somebody should still be in the building.</p>
+<span class="section-anchor" id="exercises"></span>
+<div class="section-header"><span class="section-num">7</span><h2>Exercises</h2></div>
+<div class="exercise" id="ex-7-1"><div class="ex-label"><span class="ex-num">Exercise 7.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">Worn brakes</span></div>
+<p>After a year the cart slows down by only 0.3 m/s every second. How fast may it drive? Could a faster reaction make up for the brakes?</p>
+<details class="solution"><summary>Show solution<span class="chk" title="The course test script verified a calculation in this box">&#10003; Checked</span></summary><div class="details-body">
+<p>It now needs <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.4</mn><mi>v</mi><mo>+</mo><msup><mi>v</mi><mn>2</mn></msup><mi mathvariant="normal">/</mi><mn>0.6</mn><mo>≤</mo><mn>1</mn><mo lspace="0em" rspace="0em"><mtext>.</mtext></mo></mrow><annotation encoding="application/x-tex">0.4v+v^2/0.6\le1\mathclose{\text{.}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">0.4</span><span class="mord mathnormal" style="margin-right:0.0359em;">v</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1.0641em;vertical-align:-0.25em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0359em;">v</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span></span></span></span></span><span class="mord">/0.6</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≤</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">1</span><span class="mclose"><span class="mord text"><span class="mord">.</span></span></span></span></span></span> That gives <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>v</mi><mo>≈</mo><mn>0.66</mn></mrow><annotation encoding="application/x-tex">v\approx0.66</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4831em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">v</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≈</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0.66</span></span></span></span> m/s. Even with no reaction time at all it could do only <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msqrt><mn>0.6</mn></msqrt><mo>≈</mo><mn>0.77</mn></mrow><annotation encoding="application/x-tex">\sqrt{0.6}\approx0.77</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1.04em;vertical-align:-0.1328em;"></span><span class="mord sqrt"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.9072em;"><span class="svg-align" style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="mord" style="padding-left:0.833em;"><span class="mord">0.6</span></span></span><span style="top:-2.8672em;"><span class="pstrut" style="height:3em;"></span><span class="hide-tail" style="min-width:0.853em;height:1.08em;"><svg xmlns="http://www.w3.org/2000/svg" width="400em" height="1.08em" viewBox="0 0 400000 1080" preserveAspectRatio="xMinYMin slice"><path d="M95,702
+c-2.7,0,-7.17,-2.7,-13.5,-8c-5.8,-5.3,-9.5,-10,-9.5,-14
+c0,-2,0.3,-3.3,1,-4c1.3,-2.7,23.83,-20.7,67.5,-54
+c44.2,-33.3,65.8,-50.3,66.5,-51c1.3,-1.3,3,-2,5,-2c4.7,0,8.7,3.3,12,10
+s173,378,173,378c0.7,0,35.3,-71,104,-213c68.7,-142,137.5,-285,206.5,-429
+c69,-144,104.5,-217.7,106.5,-221
+l0 -0
+c5.3,-9.3,12,-14,20,-14
+H400000v40H845.2724
+s-225.272,467,-225.272,467s-235,486,-235,486c-2.7,4.7,-9,7,-19,7
+c-6,0,-10,-1,-12,-3s-194,-422,-194,-422s-65,47,-65,47z
+M834 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.1328em;"><span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≈</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0.77</span></span></span></span> m/s, less than the 0.82 m/s from before. At this speed most of the distance is braking.</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-7-2"><div class="ex-label"><span class="ex-num">Exercise 7.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">As slow as you like?</span></div>
+<p>W2 gets easier the slower the cart drives. How slow may it be before it breaks W3? Each of the three legs begins and ends at a standstill.</p>
+<details class="solution"><summary>Show solution<span class="chk" title="The course test script verified a calculation in this box">&#10003; Checked</span></summary><div class="details-body">
+<p>At a steady speed the 11 m take <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>11</mn><mi mathvariant="normal">/</mi><mi>v</mi></mrow><annotation encoding="application/x-tex">11/v</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">11/</span><span class="mord mathnormal" style="margin-right:0.0359em;">v</span></span></span></span> seconds. On each leg the cart also loses <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>v</mi><mi mathvariant="normal">/</mi><mn>0.5</mn><mo>=</mo><mn>2</mn><mi>v</mi></mrow><annotation encoding="application/x-tex">v/0.5=2v</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">v</span><span class="mord">/0.5</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">2</span><span class="mord mathnormal" style="margin-right:0.0359em;">v</span></span></span></span> seconds by speeding up and slowing down. Pouring takes 15 s. From <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>11</mn><mi mathvariant="normal">/</mi><mi>v</mi><mo>+</mo><mn>6</mn><mi>v</mi><mo>+</mo><mn>15</mn><mo>≤</mo><mn>60</mn></mrow><annotation encoding="application/x-tex">11/v+6v+15\le60</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">11/</span><span class="mord mathnormal" style="margin-right:0.0359em;">v</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">6</span><span class="mord mathnormal" style="margin-right:0.0359em;">v</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7804em;vertical-align:-0.136em;"></span><span class="mord">15</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≤</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">60</span></span></span></span> follows <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>v</mi><mo>≥</mo><mn>0.25</mn></mrow><annotation encoding="application/x-tex">v\ge0.25</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7719em;vertical-align:-0.136em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">v</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≥</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0.25</span></span></span></span> m/s. So the speed must lie between 0.25 and 0.82 m/s. At 0.2 m/s the script needs about 70 s.</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-7-3"><div class="ex-label"><span class="ex-num">Exercise 7.3</span><span class="ex-stars" title="2">★★</span><span class="ex-title">One failure in the trial</span></div>
+<p>The club plans 300 rounds and would like to claim a failure rate of at most 1%. In round 120 the cart fails once, and the other 299 are clean. What can it claim? May it start counting again after the failure?</p>
+<details class="solution"><summary>Show solution<span class="chk" title="The course test script verified a calculation in this box">&#10003; Checked</span></summary><div class="details-body">
+<p>With one failure the largest rate that still fits is the <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi></mrow><annotation encoding="application/x-tex">p</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">p</span></span></span></span> for which at most one failure in 300 has a probability of 5%, that is <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><mi>p</mi><msup><mo stretchy="false">)</mo><mn>300</mn></msup><mo>+</mo><mn>300</mn><mtext> </mtext><mi>p</mi><mtext> </mtext><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><mi>p</mi><msup><mo stretchy="false">)</mo><mn>299</mn></msup><mo>=</mo><mn>0.05</mn><mo lspace="0em" rspace="0em"><mtext>.</mtext></mo></mrow><annotation encoding="application/x-tex">(1-p)^{300}+300\,p\,(1-p)^{299}=0.05\mathclose{\text{.}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1.0641em;vertical-align:-0.25em;"></span><span class="mord mathnormal">p</span><span class="mclose"><span class="mclose">)</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">300</span></span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">300</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal">p</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mopen">(</span><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1.0641em;vertical-align:-0.25em;"></span><span class="mord mathnormal">p</span><span class="mclose"><span class="mclose">)</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">299</span></span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0.05</span><span class="mclose"><span class="mord text"><span class="mord">.</span></span></span></span></span></span> It is about 1.6%. Counting again from round 121 would throw away evidence because it is unwelcome. If the cause is found and repaired, there is a new version, and its count starts at zero. The old rounds then say something about the old version.</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-7-4"><div class="ex-label"><span class="ex-num">Exercise 7.4</span><span class="ex-stars" title="2">★★</span><span class="ex-title">What four looks can do</span></div>
+<p>Why does the mean of four looks help the third version, and what remains of the old error after the look? The camera is now screwed on 1° askew. Does the mean still help?</p>
+<details class="solution"><summary>Show solution<span class="chk" title="The course test script verified a calculation in this box">&#10003; Checked</span></summary><div class="details-body">
+<p>Random errors partly cancel. The mean of four independent looks has half the typical error, 1 cm and about 0.6°. Of the old error 30% remain. On the wet floor that is about 2 cm of 6. A camera that sits askew makes the same error in every look, so the mean has it too. Random errors call for more looks, and regular ones for a calibration, as with the wheels in <a href="module_02_EN.html#square">Module 2</a>.</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-7-5"><div class="ex-label"><span class="ex-num">Exercise 7.5</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">A night that fools the third version</span></div>
+<p>Somebody has moved the tag of the pot at 7 m by 20 cm along the aisle. What does the third version do there? Which requirement breaks, and does the cart notice? Design a check that would catch it, and say what it could get wrong.</p>
+<details class="solution"><summary>Show solution<span class="chk" title="The course test script verified a calculation in this box">&#10003; Checked</span></summary><div class="details-body">
+<p>The four looks agree and pull the belief by 70% of 20 cm. The nozzle ends about 14 cm beside the pot, so W1 breaks, and the report says that all is well. The cart could compare. Half a metre earlier another tag agreed with its belief, and in half a metre the wheels cannot be wrong by 20 cm. So let it stop if a tag disagrees with the belief by more than 10 cm shortly after another tag. That is the average weight of <a href="module_05_EN.html#kidnapped">Module 5</a> in a simpler form. The check can raise a false alarm on a very slippery floor, and it cannot say which of the two tags is wrong. Choose the limit from measured errors, and let a person decide.</p>
+</div></details>
+</div>
+<span class="section-anchor" id="quiz"></span>
+<div class="section-header"><span class="section-num">8</span><h2>Check yourself</h2></div>
+<div class="quiz" data-n="4">
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">1</span><div>Both versions pass the ordinary night. What does that show?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">They are equally good.</button></li><li><button type="button" class="quiz-opt" data-i="1">The ordinary night cannot tell them apart.</button></li><li><button type="button" class="quiz-opt" data-i="2">The requirements are too weak.</button></li></ol><div class="quiz-expl" hidden>The three differences matter only when something unusual happens.</div></div>
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">2</span><div>The cart drives twice as fast. What happens to the part of the stopping distance that is braking?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">It doubles.</button></li><li><button type="button" class="quiz-opt" data-i="1">It becomes four times as long.</button></li><li><button type="button" class="quiz-opt" data-i="2">It stays the same.</button></li></ol><div class="quiz-expl" hidden>The braking distance grows with the square of the speed.</div></div>
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">3</span><div>A cart has finished 30 rounds without a failure. Which statement is fair?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">It never fails.</button></li><li><button type="button" class="quiz-opt" data-i="1">It fails in at most 1 of 100 rounds.</button></li><li><button type="button" class="quiz-opt" data-i="2">The result still fits a failure rate of almost 10%.</button></li></ol><div class="quiz-expl" hidden>The rule of three gives 3/30.</div></div>
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">4</span><div>The third version passes all 4,000 simulated rounds. What is still open?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">Nothing, because 4,000 is enough for the rule of three.</button></li><li><button type="button" class="quiz-opt" data-i="1">Whether the real floor, tags and sensors behave like those in the program.</button></li><li><button type="button" class="quiz-opt" data-i="2">Whether the script runs on another computer.</button></li></ol><div class="quiz-expl" hidden>Repeating a simulation does not test its assumptions.</div></div>
+<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">Try again</button></div></div>
+</div><section class="done-box" data-lesson="7"><div class="done-q">Finished this module?</div><button type="button" class="done-btn" data-yes="Done" data-no="Mark as done" data-undo="Mark as not done">Mark as done</button><div class="done-progress" data-label="{d} of {n} modules done"></div></section><nav class="module-nav"><a class="mnav prev" href="module_06_EN.html"><span class="mnav-label">Previous</span><span class="mnav-title">Will the cart fit?</span></a>
+  </nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">Tutorials</a></p></footer>
+  <script src="assets/widgets.js" defer></script><script src="assets/tutorial.js" defer></script>
+  </body></html>

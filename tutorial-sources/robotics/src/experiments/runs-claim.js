@@ -26,7 +26,7 @@ experiment('runs-claim', {
     art+=label(X(right),188,t('true failure rate','真实失败率'),'end',muted,11)
     const show=v=>(100*v).toFixed(1)+'%'
     const alt=t('After ','做了 ')+runs+t(' rounds with ',' 轮，其中失败 ')+failures+t(failures===1?' failure, a failure rate of up to ':' failures, a failure rate of up to ',' 次。失败率最高到 ')+show(top)+t(' still fits.',' 都还说得通。')
-    const summary=alt+t(' Higher rates, shaded here, would give such a good result in fewer than 5% of trials.',' 更高的失败率（阴影部分）下，这样好的结果出现的机会不到 5%。')
+    const summary=alt+t(' Higher rates, shaded here, would give such a good result in fewer than 5% of trials.','更高的失败率（阴影部分）下，这样好的结果出现的机会不到 5%。')
     return {art,height:194,alt,summary,results:[
       [t('Observed rate','观察到的失败率'),show(seen),ink],
       [t('Highest rate that still fits','仍说得通的最高失败率'),show(top),orange],

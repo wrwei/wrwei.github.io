@@ -57,7 +57,7 @@ experiment('grown-benches', {
     const show=found?length.toFixed(2)+t(' m',' 米'):t('No path','没有路线')
     const alt=found?t('The path is ','路线长 ')+length.toFixed(2)+t(' m long and uses gap ',' 米，经过缺口 ')+used+t('.','。')
       :t('There is no path on this grid.','在这个网格上没有路线。')
-    const summary=alt+t(' Grey cells are closed to the centre of the cart.',' 灰色格子是小车中心不能进入的地方。')
+    const summary=alt+t(' Grey cells are closed to the centre of the cart.','灰色格子是小车中心不能进入的地方。')
     return {art,height:6*scale+30,alt,summary,results:[
       [t('Length','长度'),show,found?blue:orange],
       [t('Gap used','经过的缺口'),found?used:'—',ink],

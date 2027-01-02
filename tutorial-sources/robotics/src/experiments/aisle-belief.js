@@ -37,7 +37,7 @@ experiment('aisle-belief', {
     for(const m of [0,2,4,6,8,10]) art+=label(Math.max(14,Math.min(w-14,x(2*m))),base+26,m+(m===10?t(' m',' 米'):''),'middle',muted,11)
     const place=i=>(i/2).toFixed(1)+t(' m',' 米'), pct=p=>(100*p).toFixed(1)+'%'
     const alt=what+t('. The most likely place is ','。最可能的位置是 ')+place(best)+t(' with ','，概率为 ')+pct(top)+t('.','。')
-    const summary=alt+t(' The green bar is where the cart really is, and orange marks show the tags.',' 绿色柱是小车的真实位置，橙色标记是标签所在处。')
+    const summary=alt+t(' The green bar is where the cart really is, and orange marks show the tags.','绿色柱是小车的真实位置，橙色标记是标签所在处。')
     return {art,height:168,alt,summary,results:[
       [t('Most likely place','最可能的位置'),place(best),best===truth?teal:orange],
       [t('Its probability','它的概率'),pct(top),ink],

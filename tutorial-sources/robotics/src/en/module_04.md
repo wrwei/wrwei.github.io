@@ -30,7 +30,7 @@ The cart never completes any of these arcs. Each one is replaced after a few cen
 Which arc is it? Ask for the target in the cart frame, with the inverse pose from [Module 1](module_01_EN.html#inverse). It lies $a$ ahead and $b$ to the left. An arc that starts straight ahead has its centre $\rho$ to the left, or to the right if $\rho$ is negative. The target lies on it if its distance from that centre is $|\rho|$.
 
 $$
-a^2+(b-\rho)^2=\rho^2,\qquad\text{so}\qquad a^2+b^2=2\rho\,b .
+a^2+(b-\rho)^2=\rho^2\quad\Longrightarrow\quad a^2+b^2=2\rho\,b .
 $$
 
 The **curvature** $\kappa=1/\rho$ says how sharply the cart turns. It is the turn in radians per metre driven.
@@ -120,7 +120,7 @@ where each dash counts metres, not seconds. This is a [damped oscillation](../co
 The delay changes that. The cart acts on information that is $D$ metres old. Here $D=0.5\cdot(0.3+0.05)=0.175$ m, because each order also stays in force for a tenth of a second, which adds half of that on average. The swinging dies out as long as
 
 $$
-D<0.52\,\ell,\qquad\text{that is}\qquad \ell>1.92\,D .
+D<0.52\,\ell\quad\Longleftrightarrow\quad\ell>1.92\,D .
 $$
 
 For our cart the limit is 0.336 m, between the second and the third row.
@@ -299,11 +299,11 @@ k_ = 2*Rational(1,100)/(1+Rational(1,10000)); rounds(k_,'0.02'); rounds(1/k_,'50
 - [x] It should double as well.
 > The cart drives twice as far on old information, and the limit grows in proportion.
 
-? The cart swings with a look-ahead of 0.3 m. Which change does *not* help?
-- [ ] A shorter delay
-- [x] More orders per second with the same long delay from camera to wheels, and nothing else
-- [ ] A lower speed
-> Faster orders save only half a control period. Most of the delay lies between the picture and the wheels.
+? At 0.5 m/s and ten orders a second, the delay grows from 0.3 to 0.5 s. What is the new limit for the look-ahead distance?
+- [ ] Still 0.34 m, because the speed is the same
+- [x] About 0.53 m
+- [ ] About 0.19 m
+> Now $D=0.5\cdot0.55=0.275$ m, and 1.92 times that is about 0.53 m.
 
 ? The cart comes too close to the bench inside a bend. What is the likely cause?
 - [x] It looks so far ahead that it turns in early.

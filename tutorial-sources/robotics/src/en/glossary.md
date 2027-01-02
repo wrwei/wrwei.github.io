@@ -60,7 +60,7 @@ Keep [several places in mind](module_05_EN.html#belief).
 | --- | --- | --- |
 | Belief | 信念 | A probability for every place where the cart could be |
 | Prediction | 预测 | Moving the belief along with the cart, which spreads it out |
-| Correction | 修正 | Weighing the belief with a measurement, which sharpens it |
+| Correction | 校正 | Weighing the belief with a measurement, which sharpens it |
 | Bayes filter | 贝叶斯滤波器 | Prediction and correction, repeated at every step |
 | Particle | 粒子 | One guess at the complete pose |
 | Particle filter | 粒子滤波器 | A Bayes filter that stores its belief as many guesses |

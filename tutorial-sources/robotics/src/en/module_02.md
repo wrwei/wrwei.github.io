@@ -92,10 +92,10 @@ With the first heading, twice as many steps halve the error. With the middle hea
 
 Now let the right wheel be 1% larger than the program believes. Both encoders count the same ticks, so the program sees a straight line. In truth the right wheel rolls 1% farther, and the cart bends to the left.
 
-After a distance $L$ the heading is off by $\varphi=0.01\,L/w$. The sideways error collects all the headings on the way. While they are small, it is about half the last heading times the distance.
+After a distance $L$ the heading is off by $\varphi=0.01\,L/w$. The sideways error $s$ collects all the headings on the way. While they are small, it is about half the last heading times the distance.
 
 $$
-\text{sideways error}\approx\frac{0.01\,L^2}{2w}.
+s\approx\frac{0.01\,L^2}{2w}.
 $$
 
 At twice the distance it is four times as large. If both wheels were 1% larger, the cart would still drive straight. It would only end up 1% too far on, which is 20 cm after 20 m.

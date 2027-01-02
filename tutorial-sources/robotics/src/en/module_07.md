@@ -188,7 +188,7 @@ without speed limit  ok   ok   W2   ok
 without second look  ok   W1   ok   ok
 without watchdog     ok   ok   ok   W1
 ```
-Each column is one night, in the order of the table. Every weakness is caught by exactly one night, and no night is there for nothing. The ordinary one catches none of them.
+Each column is one night, in the order of the table. Each of the three surprises catches exactly one weakness. The ordinary night catches none.
 
 The careful cart has passed all four nights. Would you leave it alone in the greenhouse? Repeat each night a thousand times with other random errors. A third version joins in. It takes four looks at the tag of a pot and uses their mean, and if the camera shows nothing there, it leaves the pot dry and says so.
 
@@ -220,7 +220,7 @@ $$
 p=1-0.05^{1/n}\approx\frac3n .
 $$
 
-This is the **rule of three**. An article of 1983 explained it to doctors under the title [“If nothing goes wrong, is everything all right?”](https://doi.org/10.1001/jama.1983.03330370053031) [Reliability Engineering, Module 6](../reliability-engineering/module_06_EN.html#zero) derives it for hours of operation.
+This is the **rule of three**. An article of 1983 explained it to doctors under the title [“If nothing goes wrong, is everything all right?”](https://doi.org/10.1001/jama.1983.03330370053031) [Reliability and Maintainability, Module 6](../reliability-engineering/module_06_EN.html#zero) derives it for hours of operation.
 
 | Clean rounds | Failure rate that still fits |
 | --- | --- |

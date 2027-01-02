@@ -1,0 +1,303 @@
+<!doctype html>
+  <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Which of the two benches is this? · Robotics</title>
+  <meta name="description" content="The cart wakes up in the aisle and finds a tag with a number. Two benches carry that number. One look cannot tell them apart. Four metres of driving can.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"><link rel="stylesheet" href="assets/experiments.css"></head>
+  <body data-series="robotics" data-lessons="7" data-lesson="5">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index.html">Robotics</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">Module 5 of 7</button>
+  <div class="dropdown-menu"><a href="module_01_EN.html"><span class="dd-n">1</span>Where is the pot from here?<span class="dd-done" data-lesson="1"></span></a><a href="module_02_EN.html"><span class="dd-n">2</span>One per cent makes five metres<span class="dd-done" data-lesson="2"></span></a><a href="module_03_EN.html"><span class="dd-n">3</span>Two answers, one bench<span class="dd-done" data-lesson="3"></span></a><a href="module_04_EN.html"><span class="dd-n">4</span>Back to the line without a sideways step<span class="dd-done" data-lesson="4"></span></a><a href="module_05_EN.html" class="active"><span class="dd-n">5</span>Which of the two benches is this?<span class="dd-done" data-lesson="5"></span></a><a href="module_06_EN.html"><span class="dd-n">6</span>Will the cart fit?<span class="dd-done" data-lesson="6"></span></a><a href="module_07_EN.html"><span class="dd-n">7</span>Project — water three pots and defend the claim<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_EN.html">Cart sheet and formulas</a><a href="glossary_EN.html">Glossary</a><a href="mistakes_EN.html">Common mistakes</a></div></div><a class="lang-switch" href="module_05_ZH.html" hreflang="zh-CN">中文</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">On this page</div><nav><a href="#belief"><span class="num">1</span><span class="side-t">Believe several places at once</span></a><a href="#cycle"><span class="num">2</span><span class="side-t">Predict, then correct</span></a><a href="#particles"><span class="num">3</span><span class="side-t">Five hundred guesses</span></a><a href="#kidnapped"><span class="num">4</span><span class="side-t">Certain, and wrong</span></a><a href="#exercises"><span class="num">5</span><span class="side-t">Exercises</span></a><a href="#quiz"><span class="num">6</span><span class="side-t">Check yourself</span></a></nav>
+  <div class="sidebar-label">Reference</div><div class="side-links"><a href="formulas_EN.html">Cart sheet and formulas</a><a href="glossary_EN.html">Glossary</a><a href="mistakes_EN.html">Common mistakes</a><a href="robotics-code.zip">Python examples (ZIP)</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">Robotics · Doubt, maps and evidence</div>
+  <h1 class="module-title"><span class="title-n">Module 5</span>Which of the two benches is this?</h1>
+  <p class="module-lead">The cart wakes up in the aisle and finds a tag with a number. Two benches carry that number. One look cannot tell them apart. Four metres of driving can.</p><div class="hero-chips"><span class="chip chip-time">80 min</span><span class="chip chip-needs">You need <a href="../probabilistic-reasoning/module_01_EN.html#update">Bayes’ rule for one report</a>, odometry from Module 2</span></div></div><section class="goals"><h2 class="goals-h">In this module you will</h2><ul><li>Predict where the cart may be and correct the prediction with a sensor</li><li>Track a full pose with a few hundred guesses</li><li>Notice when a confident estimate is wrong, and recover</li></ul></section>
+  <div class="content"><span class="section-anchor" id="belief"></span>
+<div class="section-header"><span class="section-num">1</span><h2>Believe several places at once</h2></div>
+<p>The battery was flat, and somebody has changed it. The cart knows the map of the aisle and has no idea where it stands. Its camera finds a tag. The club once printed the same sheet twice, so that number hangs at 3 m and at 7 m.</p>
+<p>Do not choose yet. Divide the aisle of 10 m into 20 cells of half a metre, and give each cell a probability. At first all have 5%. Together they are the <strong>belief</strong> of the cart.</p>
+<p>The camera is not perfect. In a cell with a tag it reports one in 9 of 10 looks. In a cell without one it still reports one in 1 of 10 looks, perhaps because of a seed packet. After a report, multiply each cell by the probability of that report, then divide by the sum. That is <a href="../probabilistic-reasoning/module_01_EN.html#update">Bayes’ rule</a>, applied to 20 places at once.</p>
+<div class="box box-example"><div class="box-label">Example 5.1<span class="box-title">One look</span><span class="chk" title="The course test script verified a calculation in this box">&#10003; Checked</span></div>
+<p>Two cells get the factor 0.9 and eighteen the factor 0.1. Each cell with a tag ends at <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.9</mn><mi mathvariant="normal">/</mi><mo stretchy="false">(</mo><mn>2</mn><mo>⋅</mo><mn>0.9</mn><mo>+</mo><mn>18</mn><mo>⋅</mo><mn>0.1</mn><mo stretchy="false">)</mo><mo>=</mo><mn>25</mn><mi mathvariant="normal">%</mi><mo lspace="0em" rspace="0em"><mtext>,</mtext></mo></mrow><annotation encoding="application/x-tex">0.9/(2\cdot0.9+18\cdot0.1)=25\%\mathclose{\text{,}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">0.9/</span><span class="mopen">(</span><span class="mord">2</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">⋅</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">0.9</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">18</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">⋅</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">0.1</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.9444em;vertical-align:-0.1944em;"></span><span class="mord">25%</span><span class="mclose"><span class="mord text"><span class="mord">,</span></span></span></span></span></span> and each of the others at 2.8%. Half of the belief lies on the two right answers, and it is split evenly between them.</p>
+</div>
+<p>No camera can do better than 50% for each of the two, because the tags are the same. Something else has to separate them.</p>
+<span class="section-anchor" id="cycle"></span>
+<div class="section-header"><span class="section-num">2</span><h2>Predict, then correct</h2></div>
+<p>The cart drives 1 m to the east and looks again. How should the belief change while it drives? Each cell passes its probability on to the cell 1 m farther. The wheels may slip a little, so let 80% arrive there and 10% in each of the two neighbours. This step is the <strong>prediction</strong>. It spreads the belief out. The next look is the <strong>correction</strong>, which sharpens it again.</p>
+<p>The cart looks five times, a metre apart. It sees a tag, then nothing three times, then a tag. Where is it at the end, and what has become of the other place?</p>
+<div class="box box-compute"><div class="box-label">Compute it<span class="box-title">Five looks and four metres</span></div>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="CELLS = 20                                      # half a metre each
+TAGS = {6, 14}                                  # at 3.0 m and 7.0 m
+
+def normalise(belief):
+    total = sum(belief)
+    return [p/total for p in belief]
+
+def predict(belief, cells):
+    moved = [0]*CELLS
+    for i, p in enumerate(belief):
+        for step, chance in ((cells - 1, 0.1), (cells, 0.8), (cells + 1, 0.1)):
+            if i + step &lt; CELLS:                # the aisle ends at a wall
+                moved[i + step] += p*chance
+    return normalise(moved)
+
+def correct(belief, tag_seen):
+    report = [0.9 if i in TAGS else 0.1 for i in range(CELLS)]
+    return normalise([p*(r if tag_seen else 1 - r) for p, r in zip(belief, report)])
+
+belief = [1/CELLS]*CELLS
+for look, tag_seen in enumerate([True, False, False, False, True]):
+    if look:
+        belief = predict(belief, 2)
+    belief = correct(belief, tag_seen)
+    best = sorted(range(CELLS), key=lambda i: -belief[i])[:3]
+    places = &quot;   &quot;.join(f&quot;{i/2:3.1f} m {belief[i]:4.0%}&quot; for i in best)
+    print(f&quot;look {look + 1}, {'tag' if tag_seen else 'no tag':6}  {places}&quot;)">Copy</button></div><pre class="pycode-body"><code>CELLS = <span class="py-num">20</span>                                      <span class="py-com"># half a metre each</span>
+TAGS = {<span class="py-num">6</span>, <span class="py-num">14</span>}                                  <span class="py-com"># at 3.0 m and 7.0 m</span>
+
+<span class="py-kw">def</span> <span class="py-def">normalise</span>(belief):
+    total = <span class="py-bi">sum</span>(belief)
+    <span class="py-kw">return</span> [p/total <span class="py-kw">for</span> p <span class="py-kw">in</span> belief]
+
+<span class="py-kw">def</span> <span class="py-def">predict</span>(belief, cells):
+    moved = [<span class="py-num">0</span>]*CELLS
+    <span class="py-kw">for</span> i, p <span class="py-kw">in</span> <span class="py-bi">enumerate</span>(belief):
+        <span class="py-kw">for</span> step, chance <span class="py-kw">in</span> ((cells - <span class="py-num">1</span>, <span class="py-num">0.1</span>), (cells, <span class="py-num">0.8</span>), (cells + <span class="py-num">1</span>, <span class="py-num">0.1</span>)):
+            <span class="py-kw">if</span> i + step &lt; CELLS:                <span class="py-com"># the aisle ends at a wall</span>
+                moved[i + step] += p*chance
+    <span class="py-kw">return</span> <span class="py-fn">normalise</span>(moved)
+
+<span class="py-kw">def</span> <span class="py-def">correct</span>(belief, tag_seen):
+    report = [<span class="py-num">0.9</span> <span class="py-kw">if</span> i <span class="py-kw">in</span> TAGS <span class="py-kw">else</span> <span class="py-num">0.1</span> <span class="py-kw">for</span> i <span class="py-kw">in</span> <span class="py-bi">range</span>(CELLS)]
+    <span class="py-kw">return</span> <span class="py-fn">normalise</span>([p*(r <span class="py-kw">if</span> tag_seen <span class="py-kw">else</span> <span class="py-num">1</span> - r) <span class="py-kw">for</span> p, r <span class="py-kw">in</span> <span class="py-bi">zip</span>(belief, report)])
+
+belief = [<span class="py-num">1</span>/CELLS]*CELLS
+<span class="py-kw">for</span> look, tag_seen <span class="py-kw">in</span> <span class="py-bi">enumerate</span>([<span class="py-kw">True</span>, <span class="py-kw">False</span>, <span class="py-kw">False</span>, <span class="py-kw">False</span>, <span class="py-kw">True</span>]):
+    <span class="py-kw">if</span> look:
+        belief = <span class="py-fn">predict</span>(belief, <span class="py-num">2</span>)
+    belief = <span class="py-fn">correct</span>(belief, tag_seen)
+    best = <span class="py-bi">sorted</span>(<span class="py-bi">range</span>(CELLS), key=<span class="py-kw">lambda</span> i: -belief[i])[:<span class="py-num">3</span>]
+    places = <span class="py-str">&quot;   &quot;</span>.<span class="py-fn">join</span>(<span class="py-str">f&quot;{i/2:3.1f} m {belief[i]:4.0%}&quot;</span> <span class="py-kw">for</span> i <span class="py-kw">in</span> best)
+    <span class="py-bi">print</span>(<span class="py-str">f&quot;look {look + 1}, {'tag' if tag_seen else 'no tag':6}  {places}&quot;</span>)</code></pre></div>
+<div class="pyout"><div class="pyout-bar">Output</div><pre class="pyout-body"><code>look 1, tag     3.0 m  25%   7.0 m  25%   0.0 m   3%
+look 2, no tag  4.0 m  23%   8.0 m  23%   3.5 m   6%
+look 3, no tag  5.0 m  22%   9.0 m  22%   5.5 m   8%
+look 4, no tag  6.0 m  30%   6.5 m  14%   5.5 m  13%
+look 5, tag     7.0 m  80%   7.5 m   5%   6.5 m   5%</code></pre></div>
+</div>
+<p>For three looks the two places travel along side by side. Then the one in front runs into the wall. If the cart had started at 7 m, it would now be at 11, and the aisle ends at 10. What is left is 7 m with 80%. The tags never told the benches apart. The movement between the looks did.</p>
+<p>This loop of prediction and correction is a <strong>Bayes filter</strong>. <a href="../probabilistic-reasoning/module_06_EN.html#recursion">Probabilistic Reasoning, Module 6</a> uses it for a gate with two states, and <a href="../control/module_10_EN.html#bayes">the Kalman filter</a> is the version for a bell-shaped belief. A bell has one peak, so it could not have kept two benches in mind.</p>
+<div class="widget-wrap"><div class="widget-label">Try it</div><div class="widget" data-widget="aisle-belief"></div><div class="widget-caption">
+<p>Step through the looks and watch the two peaks. Then let the tags carry different numbers. How much sooner is the cart sure? Set the slip to zero, then to its maximum, and compare the last step.</p>
+</div></div>
+<span class="section-anchor" id="particles"></span>
+<div class="section-header"><span class="section-num">3</span><h2>Five hundred guesses</h2></div>
+<p>On the greenhouse floor the pose has three numbers. Cells of 10 cm and 5° for an area of 10 m by 6 m make <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>100</mn><mo>⋅</mo><mn>60</mn><mo>⋅</mo><mn>72</mn><mo>=</mo><mn>432,000</mn></mrow><annotation encoding="application/x-tex">100\cdot60\cdot72=432{,}000</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">100</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">⋅</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">60</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">⋅</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">72</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.8389em;vertical-align:-0.1944em;"></span><span class="mord">432</span><span class="mord"><span class="mpunct">,</span></span><span class="mord">000</span></span></span></span> of them, and almost all would hold next to nothing.</p>
+<p>So keep only places that are worth a thought. Take 500 complete poses, each a guess, called <strong>particles</strong>. They go through the same loop.</p>
+<ol>
+<li><strong>Predict.</strong> Move every guess by what the wheels report, and add a small random wheel error to each.</li>
+<li><strong>Weigh.</strong> Ask how well each guess explains what the sensors measure. The script multiplies one factor per measured distance, which assumes that <a href="../probabilistic-reasoning/module_02_EN.html#factor">their errors have nothing to do with each other</a>.</li>
+<li><strong>Draw.</strong> Draw 500 new guesses from the old ones in proportion to their weights. Good guesses come up several times, poor ones disappear.</li>
+</ol>
+<p>This is a <a href="https://doi.org/10.1049/ip-f-2.1993.0015" target="_blank" rel="noopener"><strong>particle filter</strong></a>, and it <a href="https://doi.org/10.1109/ROBOT.1999.772544" target="_blank" rel="noopener">came to robots in 1999</a> under the name Monte Carlo localisation. Nav2 <a href="https://github.com/ros-navigation/navigation2/tree/main/nav2_amcl" target="_blank" rel="noopener">uses a version of it</a> to find a robot on a map.</p>
+<p>Try it on the square from Module 2. The right wheel is again 1% larger than the program believes, and after one lap odometry was off by more than a metre. Now a post stands outside each corner. After every step the cart measures its distance to all four posts, with a typical error of 5 cm. How far off will it be at the end of each side?</p>
+<div class="box box-compute"><div class="box-label">Compute it<span class="box-title">The square again, with four posts</span></div>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="import random
+from math import cos, sin, pi, dist, exp
+
+def compose(a, b):                              # from Module 1
+    x, y, heading = a
+    ahead, left, turn = b
+    return (x + ahead*cos(heading) - left*sin(heading),
+            y + ahead*sin(heading) + left*cos(heading), heading + turn)
+
+def arc(left, right):                           # from Module 2
+    distance, turn = (left + right)/2, (right - left)/0.4
+    if abs(turn) &lt; 1e-12:
+        return distance, 0, 0
+    radius = distance/turn
+    return radius*sin(turn), radius*(1 - cos(turn)), turn
+
+POSTS = [(-1, -1), (5, -1), (5, 5), (-1, 5)]
+ERROR = 0.05                                    # metres, for each measured distance
+LAP = ([(0.5, 0.5)]*8 + [(-pi/20, pi/20)]*2)*4  # the 4 m square, as wheel distances
+
+def drive(laps, carried_at=None, rescue=0):
+    truth = wheels_only = (0, 0, 0)
+    guesses = [truth]*500
+    for step, (left, right) in enumerate(LAP*laps, 1):
+        truth = compose(truth, arc(left, 1.01*right))
+        wheels_only = compose(wheels_only, arc(left, right))
+        if step == carried_at:
+            truth = (truth[0] + 2, truth[1] + 1, truth[2])
+        # Predict. Every guess moves with random wheel errors of its own.
+        guesses = [compose(g, arc(random.gauss(left, 0.02*abs(left)),
+                                  random.gauss(right, 0.02*abs(right)))) for g in guesses]
+        # Weigh. How well does each guess explain the four distances?
+        seen = [random.gauss(dist(truth[:2], post), ERROR) for post in POSTS]
+        weights = [exp(-sum((dist(g[:2], post) - d)**2 for post, d in zip(POSTS, seen))
+                       /(2*ERROR**2)) for g in guesses]
+        average = sum(weights)/len(weights)
+        # Draw 500 new guesses. Heavy ones come up often, light ones hardly ever.
+        if average &gt; 0:
+            guesses = random.choices(guesses, weights, k=len(guesses))
+        middle = [sum(g[i] for g in guesses)/len(guesses) for i in (0, 1)]
+        yield step, dist(truth[:2], wheels_only[:2]), dist(truth[:2], middle), average
+        if average &lt; 1e-6:                      # nothing fits, so try new places
+            for i in range(rescue):
+                guesses[i] = (random.uniform(-1, 5), random.uniform(-1, 5), random.uniform(-pi, pi))
+
+random.seed(1)
+print(&quot;       wheels only   with guesses&quot;)
+for step, wheels, guessed, _ in drive(1):
+    if step % 10 == 0:
+        print(f&quot;side {step//10} {wheels:9.2f} m {guessed:11.2f} m&quot;)">Copy</button></div><pre class="pycode-body"><code><span class="py-kw">import</span> random
+<span class="py-kw">from</span> math <span class="py-kw">import</span> cos, sin, pi, dist, exp
+
+<span class="py-kw">def</span> <span class="py-def">compose</span>(a, b):                              <span class="py-com"># from Module 1</span>
+    x, y, heading = a
+    ahead, left, turn = b
+    <span class="py-kw">return</span> (x + ahead*<span class="py-fn">cos</span>(heading) - left*<span class="py-fn">sin</span>(heading),
+            y + ahead*<span class="py-fn">sin</span>(heading) + left*<span class="py-fn">cos</span>(heading), heading + turn)
+
+<span class="py-kw">def</span> <span class="py-def">arc</span>(left, right):                           <span class="py-com"># from Module 2</span>
+    distance, turn = (left + right)/<span class="py-num">2</span>, (right - left)/<span class="py-num">0.4</span>
+    <span class="py-kw">if</span> <span class="py-bi">abs</span>(turn) &lt; <span class="py-num">1e-12</span>:
+        <span class="py-kw">return</span> distance, <span class="py-num">0</span>, <span class="py-num">0</span>
+    radius = distance/turn
+    <span class="py-kw">return</span> radius*<span class="py-fn">sin</span>(turn), radius*(<span class="py-num">1</span> - <span class="py-fn">cos</span>(turn)), turn
+
+POSTS = [(-<span class="py-num">1</span>, -<span class="py-num">1</span>), (<span class="py-num">5</span>, -<span class="py-num">1</span>), (<span class="py-num">5</span>, <span class="py-num">5</span>), (-<span class="py-num">1</span>, <span class="py-num">5</span>)]
+ERROR = <span class="py-num">0.05</span>                                    <span class="py-com"># metres, for each measured distance</span>
+LAP = ([(<span class="py-num">0.5</span>, <span class="py-num">0.5</span>)]*<span class="py-num">8</span> + [(-pi/<span class="py-num">20</span>, pi/<span class="py-num">20</span>)]*<span class="py-num">2</span>)*<span class="py-num">4</span>  <span class="py-com"># the 4 m square, as wheel distances</span>
+
+<span class="py-kw">def</span> <span class="py-def">drive</span>(laps, carried_at=<span class="py-kw">None</span>, rescue=<span class="py-num">0</span>):
+    truth = wheels_only = (<span class="py-num">0</span>, <span class="py-num">0</span>, <span class="py-num">0</span>)
+    guesses = [truth]*<span class="py-num">500</span>
+    <span class="py-kw">for</span> step, (left, right) <span class="py-kw">in</span> <span class="py-bi">enumerate</span>(LAP*laps, <span class="py-num">1</span>):
+        truth = <span class="py-fn">compose</span>(truth, <span class="py-fn">arc</span>(left, <span class="py-num">1.01</span>*right))
+        wheels_only = <span class="py-fn">compose</span>(wheels_only, <span class="py-fn">arc</span>(left, right))
+        <span class="py-kw">if</span> step == carried_at:
+            truth = (truth[<span class="py-num">0</span>] + <span class="py-num">2</span>, truth[<span class="py-num">1</span>] + <span class="py-num">1</span>, truth[<span class="py-num">2</span>])
+        <span class="py-com"># Predict. Every guess moves with random wheel errors of its own.</span>
+        guesses = [<span class="py-fn">compose</span>(g, <span class="py-fn">arc</span>(random.<span class="py-fn">gauss</span>(left, <span class="py-num">0.02</span>*<span class="py-bi">abs</span>(left)),
+                                  random.<span class="py-fn">gauss</span>(right, <span class="py-num">0.02</span>*<span class="py-bi">abs</span>(right)))) <span class="py-kw">for</span> g <span class="py-kw">in</span> guesses]
+        <span class="py-com"># Weigh. How well does each guess explain the four distances?</span>
+        seen = [random.<span class="py-fn">gauss</span>(<span class="py-fn">dist</span>(truth[:<span class="py-num">2</span>], post), ERROR) <span class="py-kw">for</span> post <span class="py-kw">in</span> POSTS]
+        weights = [<span class="py-fn">exp</span>(-<span class="py-bi">sum</span>((<span class="py-fn">dist</span>(g[:<span class="py-num">2</span>], post) - d)**<span class="py-num">2</span> <span class="py-kw">for</span> post, d <span class="py-kw">in</span> <span class="py-bi">zip</span>(POSTS, seen))
+                       /(<span class="py-num">2</span>*ERROR**<span class="py-num">2</span>)) <span class="py-kw">for</span> g <span class="py-kw">in</span> guesses]
+        average = <span class="py-bi">sum</span>(weights)/<span class="py-bi">len</span>(weights)
+        <span class="py-com"># Draw 500 new guesses. Heavy ones come up often, light ones hardly ever.</span>
+        <span class="py-kw">if</span> average &gt; <span class="py-num">0</span>:
+            guesses = random.<span class="py-fn">choices</span>(guesses, weights, k=<span class="py-bi">len</span>(guesses))
+        middle = [<span class="py-bi">sum</span>(g[i] <span class="py-kw">for</span> g <span class="py-kw">in</span> guesses)/<span class="py-bi">len</span>(guesses) <span class="py-kw">for</span> i <span class="py-kw">in</span> (<span class="py-num">0</span>, <span class="py-num">1</span>)]
+        <span class="py-kw">yield</span> step, <span class="py-fn">dist</span>(truth[:<span class="py-num">2</span>], wheels_only[:<span class="py-num">2</span>]), <span class="py-fn">dist</span>(truth[:<span class="py-num">2</span>], middle), average
+        <span class="py-kw">if</span> average &lt; <span class="py-num">1e-6</span>:                      <span class="py-com"># nothing fits, so try new places</span>
+            <span class="py-kw">for</span> i <span class="py-kw">in</span> <span class="py-bi">range</span>(rescue):
+                guesses[i] = (random.<span class="py-fn">uniform</span>(-<span class="py-num">1</span>, <span class="py-num">5</span>), random.<span class="py-fn">uniform</span>(-<span class="py-num">1</span>, <span class="py-num">5</span>), random.<span class="py-fn">uniform</span>(-pi, pi))
+
+random.<span class="py-fn">seed</span>(<span class="py-num">1</span>)
+<span class="py-bi">print</span>(<span class="py-str">&quot;       wheels only   with guesses&quot;</span>)
+<span class="py-kw">for</span> step, wheels, guessed, _ <span class="py-kw">in</span> <span class="py-fn">drive</span>(<span class="py-num">1</span>):
+    <span class="py-kw">if</span> step % <span class="py-num">10</span> == <span class="py-num">0</span>:
+        <span class="py-bi">print</span>(<span class="py-str">f&quot;side {step//10} {wheels:9.2f} m {guessed:11.2f} m&quot;</span>)</code></pre></div>
+<div class="pyout"><div class="pyout-bar">Output</div><pre class="pyout-body"><code>       wheels only   with guesses
+side 1      0.20 m        0.02 m
+side 2      0.64 m        0.02 m
+side 3      1.02 m        0.02 m
+side 4      1.16 m        0.01 m</code></pre></div>
+<p>The wheels alone are 1.16 m off after the lap. With four distances per step the error stays at a few centimetres, although nobody has told the program about the larger wheel.</p>
+<p>Now somebody lifts the cart while it is waiting at step 20 and sets it down 2 m farther east and 1 m farther north. The wheels notice nothing. Will the guesses find it again?</p>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="for rescue in (0, 250):
+    random.seed(1)
+    print(f&quot;{rescue} new guesses after an alarm&quot;)
+    for step, _, error, average in drive(2, carried_at=20, rescue=rescue):
+        if step in (19, 20, 21, 22, 40, 80):
+            print(f&quot;  step {step}  error {error:.2f} m  average weight {average:.0e}&quot;)">Copy</button></div><pre class="pycode-body"><code><span class="py-kw">for</span> rescue <span class="py-kw">in</span> (<span class="py-num">0</span>, <span class="py-num">250</span>):
+    random.<span class="py-fn">seed</span>(<span class="py-num">1</span>)
+    <span class="py-bi">print</span>(<span class="py-str">f&quot;{rescue} new guesses after an alarm&quot;</span>)
+    <span class="py-kw">for</span> step, _, error, average <span class="py-kw">in</span> <span class="py-fn">drive</span>(<span class="py-num">2</span>, carried_at=<span class="py-num">20</span>, rescue=rescue):
+        <span class="py-kw">if</span> step <span class="py-kw">in</span> (<span class="py-num">19</span>, <span class="py-num">20</span>, <span class="py-num">21</span>, <span class="py-num">22</span>, <span class="py-num">40</span>, <span class="py-num">80</span>):
+            <span class="py-bi">print</span>(<span class="py-str">f&quot;  step {step}  error {error:.2f} m  average weight {average:.0e}&quot;</span>)</code></pre></div>
+<div class="pyout"><div class="pyout-bar">Output</div><pre class="pyout-body"><code>0 new guesses after an alarm
+  step 19  error 0.01 m  average weight 1e-01
+  step 20  error 2.23 m  average weight 0e+00
+  step 21  error 2.22 m  average weight 0e+00
+  step 22  error 2.21 m  average weight 0e+00
+  step 40  error 2.95 m  average weight 0e+00
+  step 80  error 0.68 m  average weight 4e-87
+250 new guesses after an alarm
+  step 19  error 0.01 m  average weight 1e-01
+  step 20  error 2.23 m  average weight 0e+00
+  step 21  error 0.39 m  average weight 2e-22
+  step 22  error 0.07 m  average weight 7e-04
+  step 40  error 0.02 m  average weight 3e-03
+  step 80  error 0.03 m  average weight 4e-01</code></pre></div>
+</div>
+<span class="section-anchor" id="kidnapped"></span>
+<div class="section-header"><span class="section-num">4</span><h2>Certain, and wrong</h2></div>
+<p>In the first run the cart is still lost a whole lap later. All 500 guesses were packed tightly around the old place, and no guess was anywhere near the new one. Drawing from them can only repeat them. The cloud stays small, so the program looks sure of itself. It is two metres off.</p>
+<p>The average weight gives it away. Over 20 ordinary runs it never fell below <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mn>10</mn><mrow><mo>−</mo><mn>5</mn></mrow></msup><mo lspace="0em" rspace="0em"><mtext>.</mtext></mo></mrow><annotation encoding="application/x-tex">10^{-5}\mathclose{\text{.}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord">1</span><span class="mord"><span class="mord">0</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">−</span><span class="mord mtight">5</span></span></span></span></span></span></span></span></span><span class="mclose"><span class="mord text"><span class="mord">.</span></span></span></span></span></span> In the step after the move it was so small that the computer rounded it to zero. Nothing the cart believes explains what it sees. The second run uses that as an alarm. When the average falls below <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mn>10</mn><mrow><mo>−</mo><mn>6</mn></mrow></msup><mo lspace="0em" rspace="0em"><mtext>,</mtext></mo></mrow><annotation encoding="application/x-tex">10^{-6}\mathclose{\text{,}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1.0085em;vertical-align:-0.1944em;"></span><span class="mord">1</span><span class="mord"><span class="mord">0</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">−</span><span class="mord mtight">6</span></span></span></span></span></span></span></span></span><span class="mclose"><span class="mord text"><span class="mord">,</span></span></span></span></span></span> it replaces half of the guesses with random poses. One of them lands near enough, and two steps later the error is 7 cm.</p>
+<p>It is not always so quick. Over 20 runs with other random numbers the cart typically needed 19 steps, and 59 in the worst case. Without new guesses 19 of the 20 were still lost at the end.</p>
+<p>Carrying a robot to another place is known as the <strong>kidnapped robot problem</strong>. A <a href="https://doi.org/10.1016/S0004-3702(01)00069-8" target="_blank" rel="noopener">well-tested remedy</a> draws some of the guesses from what the sensors say, whatever the robot believed before. The common idea is to keep guesses in places where the robot does not expect to be.</p>
+<p>Meanwhile the cart should not pour water. An estimate comes with a question attached. Does it explain what the sensors say right now?</p>
+<span class="section-anchor" id="exercises"></span>
+<div class="section-header"><span class="section-num">5</span><h2>Exercises</h2></div>
+<div class="exercise" id="ex-5-1"><div class="ex-label"><span class="ex-num">Exercise 5.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">A better camera</span></div>
+<p>The new camera reports a tag in 99 of 100 looks where there is one and in 1 of 100 where there is none. How sure is the cart after its first look? Where is the limit, however good the camera gets?</p>
+<details class="solution"><summary>Show solution<span class="chk" title="The course test script verified a calculation in this box">&#10003; Checked</span></summary><div class="details-body">
+<p>Each of the two cells has <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.99</mn><mi mathvariant="normal">/</mi><mo stretchy="false">(</mo><mn>2</mn><mo>⋅</mo><mn>0.99</mn><mo>+</mo><mn>18</mn><mo>⋅</mo><mn>0.01</mn><mo stretchy="false">)</mo><mo>≈</mo><mn>45.8</mn><mi mathvariant="normal">%</mi><mo lspace="0em" rspace="0em"><mtext>.</mtext></mo></mrow><annotation encoding="application/x-tex">0.99/(2\cdot0.99+18\cdot0.01)\approx45.8\%\mathclose{\text{.}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">0.99/</span><span class="mopen">(</span><span class="mord">2</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">⋅</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">0.99</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">18</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">⋅</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">0.01</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≈</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.8056em;vertical-align:-0.0556em;"></span><span class="mord">45.8%</span><span class="mclose"><span class="mord text"><span class="mord">.</span></span></span></span></span></span> The limit is 50%. Two places that look the same share the belief equally, and only something that differs between them can separate them.</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-5-2"><div class="ex-label"><span class="ex-num">Exercise 5.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">One long drive</span></div>
+<p>The cart sees a tag, drives exactly 4 m without slipping and without looking, and sees a tag again. Find the probability that it is now at 7 m. Use the camera of the lesson.</p>
+<details class="solution"><summary>Show solution<span class="chk" title="The course test script verified a calculation in this box">&#10003; Checked</span></summary><div class="details-body">
+<p>After the first look the cells at 3 m and 7 m have 25% each and the others 1/36 each. After driving eight cells only the twelve cells from 4 m to 9.5 m can be occupied. The one at 7 m holds 1/4, the other eleven hold 1/36 each. The second look multiplies the first by 0.9 and the others by 0.1. So the probability is <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mfrac><mrow><mn>0.9</mn><mi mathvariant="normal">/</mi><mn>4</mn></mrow><mrow><mn>0.9</mn><mi mathvariant="normal">/</mi><mn>4</mn><mo>+</mo><mn>1.1</mn><mi mathvariant="normal">/</mi><mn>36</mn></mrow></mfrac><mo>=</mo><mfrac><mn>81</mn><mn>92</mn></mfrac><mo>≈</mo><mn>88</mn><mi mathvariant="normal">%</mi><mo lspace="0em" rspace="0em"><mtext>.</mtext></mo></mrow><annotation encoding="application/x-tex">\frac{0.9/4}{0.9/4+1.1/36}=\frac{81}{92}\approx88\%\mathclose{\text{.}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1.53em;vertical-align:-0.52em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.01em;"><span style="top:-2.655em;"><span class="pstrut" style="height:3em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">0.9/4</span><span class="mbin mtight">+</span><span class="mord mtight">1.1/36</span></span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.485em;"><span class="pstrut" style="height:3em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">0.9/4</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.52em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1.1901em;vertical-align:-0.345em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.8451em;"><span style="top:-2.655em;"><span class="pstrut" style="height:3em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">92</span></span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.394em;"><span class="pstrut" style="height:3em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">81</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.345em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≈</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.8056em;vertical-align:-0.0556em;"></span><span class="mord">88%</span><span class="mclose"><span class="mord text"><span class="mord">.</span></span></span></span></span></span> It is higher than in the script, because here the wheels do not slip.</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-5-3"><div class="ex-label"><span class="ex-num">Exercise 5.3</span><span class="ex-stars" title="2">★★</span><span class="ex-title">The mean of two places</span></div>
+<p>Half of the guesses lie at 3 m and half at 7 m. What does the script report as the estimate? What would you report instead?</p>
+<details class="solution"><summary>Show solution<span class="chk" title="The course test script verified a calculation in this box">&#10003; Checked</span></summary><div class="details-body">
+<p>The mean is 5 m, a place where no guess lies and the cart certainly is not. Report the largest group and its share, or say that there are two groups. A planner can then drive in a way that tells them apart, and the arm stays folded. The mean is a good summary only when the belief has a single peak.</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-5-4"><div class="ex-label"><span class="ex-num">Exercise 5.4</span><span class="ex-stars" title="2">★★</span><span class="ex-title">Two posts on one side</span></div>
+<p>Only the posts at (−1, −1) and (5, −1) are left. The cart is at (2, 1). Find another place with the same two distances. What could tell the program which of them is right?</p>
+<details class="solution"><summary>Show solution<span class="chk" title="The course test script verified a calculation in this box">&#10003; Checked</span></summary><div class="details-body">
+<p>Both distances are <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msqrt><mrow><msup><mn>3</mn><mn>2</mn></msup><mo>+</mo><msup><mn>2</mn><mn>2</mn></msup></mrow></msqrt><mo>≈</mo><mn>3.61</mn></mrow><annotation encoding="application/x-tex">\sqrt{3^2+2^2}\approx3.61</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1.04em;vertical-align:-0.1266em;"></span><span class="mord sqrt"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.9134em;"><span class="svg-align" style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="mord" style="padding-left:0.833em;"><span class="mord"><span class="mord">3</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.7401em;"><span style="top:-2.989em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.7401em;"><span style="top:-2.989em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span></span></span></span></span></span></span><span style="top:-2.8734em;"><span class="pstrut" style="height:3em;"></span><span class="hide-tail" style="min-width:0.853em;height:1.08em;"><svg xmlns="http://www.w3.org/2000/svg" width="400em" height="1.08em" viewBox="0 0 400000 1080" preserveAspectRatio="xMinYMin slice"><path d="M95,702
+c-2.7,0,-7.17,-2.7,-13.5,-8c-5.8,-5.3,-9.5,-10,-9.5,-14
+c0,-2,0.3,-3.3,1,-4c1.3,-2.7,23.83,-20.7,67.5,-54
+c44.2,-33.3,65.8,-50.3,66.5,-51c1.3,-1.3,3,-2,5,-2c4.7,0,8.7,3.3,12,10
+s173,378,173,378c0.7,0,35.3,-71,104,-213c68.7,-142,137.5,-285,206.5,-429
+c69,-144,104.5,-217.7,106.5,-221
+l0 -0
+c5.3,-9.3,12,-14,20,-14
+H400000v40H845.2724
+s-225.272,467,-225.272,467s-235,486,-235,486c-2.7,4.7,-9,7,-19,7
+c-6,0,-10,-1,-12,-3s-194,-422,-194,-422s-65,47,-65,47z
+M834 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.1266em;"><span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≈</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">3.61</span></span></span></span> m. The mirror image across the line through the posts has the same ones. That is the point (2, −3). The particles may split into two groups. A third post that is not on the same line separates them, and so does the map if a wall stands at the mirrored place. <a href="../multivariable-analysis/module_08_EN.html#model">Two sensors and one source</a> lead to the same mirror.</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-5-5"><div class="ex-label"><span class="ex-num">Exercise 5.5</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">How many guesses?</span></div>
+<p>Run two laps with 20 guesses and with 500, each with ten different seeds, and note the largest error of each run. Then lift the cart at step 20 and renew half of the guesses after an alarm. Explain why 20 guesses are almost enough in the first case and not in the second.</p>
+<details class="solution"><summary>Show solution<span class="chk" title="The course test script verified a calculation in this box">&#10003; Checked</span></summary><div class="details-body">
+<p>Replace 500 by a parameter. On undisturbed laps the largest error is between 5 and 10 cm with 20 guesses and between 5 and 8 cm with 500. All guesses lie in a small cloud around the cart, and even a few cover it. After an alarm they have to cover the whole floor. Its area is 36 m², and a guess is useful only within about 15 cm. That is a circle of 0.07 m², so about one random place in 500 is near enough, and the heading has to fit as well. With 20 guesses 13 of 20 runs were still lost at the end, with 500 none.</p>
+</div></details>
+</div>
+<span class="section-anchor" id="quiz"></span>
+<div class="section-header"><span class="section-num">6</span><h2>Check yourself</h2></div>
+<div class="quiz" data-n="4">
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">1</span><div>What does driving without looking do to the belief?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">It leaves it unchanged.</button></li><li><button type="button" class="quiz-opt" data-i="1">It shifts it and spreads it out.</button></li><li><button type="button" class="quiz-opt" data-i="2">It makes it sharper.</button></li></ol><div class="quiz-expl" hidden>Every metre adds uncertainty from the wheels. Only a measurement takes some away.</div></div>
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">2</span><div>Two benches carry the same tag. What separates them?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">A camera with fewer mistakes</button></li><li><button type="button" class="quiz-opt" data-i="1">A second look from the same place</button></li><li><button type="button" class="quiz-opt" data-i="2">The movement between two looks, together with the map</button></li></ol><div class="quiz-expl" hidden>The same look from the same place treats both alike. Looks from other places do not.</div></div>
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">3</span><div>All 500 guesses lie within 5 cm of each other. What follows?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">The estimate is right to about 5 cm.</button></li><li><button type="button" class="quiz-opt" data-i="1">The guesses agree. Whether they are right depends on how well they explain the measurements.</button></li><li><button type="button" class="quiz-opt" data-i="2">More guesses are needed.</button></li></ol><div class="quiz-expl" hidden>A cloud can be tight and in the wrong place. Watch the average weight.</div></div>
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">4</span><div>Why does the filter give each guess its own random wheel error?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">So that some guesses follow the true movement, which the program does not know exactly</button></li><li><button type="button" class="quiz-opt" data-i="1">To make the calculation faster</button></li><li><button type="button" class="quiz-opt" data-i="2">To correct the larger wheel</button></li></ol><div class="quiz-expl" hidden>Without it all copies of a guess would stay together, and none could follow an error of the wheels.</div></div>
+<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">Try again</button></div></div>
+</div><section class="done-box" data-lesson="5"><div class="done-q">Finished this module?</div><button type="button" class="done-btn" data-yes="Done" data-no="Mark as done" data-undo="Mark as not done">Mark as done</button><div class="done-progress" data-label="{d} of {n} modules done"></div></section><nav class="module-nav"><a class="mnav prev" href="module_04_EN.html"><span class="mnav-label">Previous</span><span class="mnav-title">Back to the line without a sideways step</span></a>
+  <a class="mnav next" href="module_06_EN.html"><span class="mnav-label">Next</span><span class="mnav-title">Will the cart fit?</span></a></nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">Tutorials</a></p></footer>
+  <script src="assets/widgets.js" defer></script><script src="assets/tutorial.js" defer></script>
+  </body></html>
