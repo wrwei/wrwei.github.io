@@ -51,7 +51,12 @@
 <tr>
 <td>Inverse pose</td>
 <td>逆位姿</td>
-<td>The pose of the outer frame as seen from the inner one</td>
+<td>The same relation from the other side, the outer frame as seen from the inner one</td>
+</tr>
+<tr>
+<td>Tag</td>
+<td>标签</td>
+<td>A printed pattern in a known place, from which the camera can work out where it is</td>
 </tr>
 </tbody>
 </table></div>
@@ -73,9 +78,19 @@
 <td>A sensor that counts how far a wheel has turned</td>
 </tr>
 <tr>
+<td>Tick</td>
+<td>脉冲</td>
+<td>One count of a wheel encoder, the smallest turn it notices</td>
+</tr>
+<tr>
 <td>Differential drive</td>
 <td>差速驱动</td>
-<td>Two driven wheels on one axle that steer by their difference in speed</td>
+<td>Two wheels on a common axis, each with its own motor, that steer by their difference in speed</td>
+</tr>
+<tr>
+<td>Axle</td>
+<td>轮距</td>
+<td>In this course, the distance between the two wheels</td>
 </tr>
 <tr>
 <td>Odometry</td>
@@ -122,6 +137,11 @@
 <td>The rigid part between two joints</td>
 </tr>
 <tr>
+<td>Hand</td>
+<td>手</td>
+<td>The end of the arm, where the nozzle sits</td>
+</tr>
+<tr>
 <td>Forward kinematics</td>
 <td>正运动学</td>
 <td>From the joint angles to the position of the hand</td>
@@ -153,7 +173,7 @@
 <tr>
 <td>Nonholonomic constraint</td>
 <td>非完整约束</td>
-<td>A limit on the possible movements that leaves all places within reach</td>
+<td>A limit on the possible movements that still leaves every pose within reach</td>
 </tr>
 <tr>
 <td>Pure pursuit</td>
@@ -220,6 +240,11 @@
 <td>A Bayes filter that stores its belief as many guesses</td>
 </tr>
 <tr>
+<td>Weight</td>
+<td>权重</td>
+<td>How well a guess explains a measurement, and so how often it is drawn again</td>
+</tr>
+<tr>
 <td>Kidnapped robot problem</td>
 <td>机器人绑架问题</td>
 <td>The robot is moved without noticing and trusts its old place</td>
@@ -252,6 +277,11 @@
 <td>Cell</td>
 <td>格子</td>
 <td>One square of a grid that divides the floor</td>
+</tr>
+<tr>
+<td>A*</td>
+<td>A*</td>
+<td>A search for the shortest path that adds an estimate of the way still to go</td>
 </tr>
 <tr>
 <td>Resolution</td>

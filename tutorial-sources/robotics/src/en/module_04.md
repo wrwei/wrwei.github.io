@@ -12,9 +12,9 @@ goals:
 
 ## What the cart cannot do {#sideways}
 
-The path runs along the aisle. The cart stands half a metre to the left of it and already points the right way. A crane would simply move it to the right. The cart cannot do that. Its wheels roll forwards and backwards and resist sliding sideways.
+The path runs along the aisle, the walkway between the benches. In this lesson we count $x$ and $y$ from the start of the path. The cart stands half a metre to the left of it and already points the right way. A crane would simply move it to the right. The cart cannot do that. Its wheels roll forwards and backwards and resist sliding sideways.
 
-At every moment the cart has two numbers to choose, its speed and how sharply it turns. Its pose has three. It can still reach every pose, as anybody knows who has parked beside a kerb, but not by every route. A limit on the movements that leaves all places within reach is called a **nonholonomic constraint**. A plan that ignores it cannot be driven.
+At every moment the cart has two numbers to choose, its speed and how sharply it turns. Its pose has three. It can still reach every pose, but not by every route. Think of parking a car at the edge of the road. A limit on the movements that leaves all poses within reach is called a **nonholonomic constraint**. A plan that asks for a sideways step cannot be driven.
 
 ## Aim at a point ahead {#pursuit}
 
@@ -27,23 +27,24 @@ Drivers look ahead and steer towards what they see. **Pure pursuit** does the sa
 
 The cart never completes any of these arcs. Each one is replaced after a few centimetres.
 
-Which arc is it? Ask for the target in the cart frame, with the inverse pose from [Module 1](module_01_EN.html#inverse). It lies $a$ ahead and $b$ to the left. An arc that starts straight ahead has its centre $\rho$ to the left, or to the right if $\rho$ is negative. The target lies on it if its distance from that centre is $|\rho|$.
+Which arc is it? Ask for the target in the cart frame, with the inverse pose from [Module 1](module_01_EN.html#inverse). It lies $a$ ahead and $b$ to the left. An arc that starts straight ahead has its centre at $(0,\rho)$, which is to the left, or to the right if $\rho$ is negative. The target lies on it if its distance from that centre is $|\rho|$.
 
 $$
 a^2+(b-\rho)^2=\rho^2\quad\Longrightarrow\quad a^2+b^2=2\rho\,b .
 $$
 
-The **curvature** $\kappa=1/\rho$ says how sharply the cart turns. It is the turn in radians per metre driven.
+The **curvature** $\kappa=1/\rho$ (kappa) says how sharply the cart turns. It is the turn in radians per metre driven.
 
 $$
 \kappa=\frac{2b}{a^2+b^2}.
 $$
 
 ::: example The first arc
-The cart is at (0, 0.5) and faces along the path, which is the line $y=0$. With $\ell=1$ m the target is (1, 0). In the cart frame it is 1 m ahead and 0.5 m to the right, so $b=-0.5$ and $\kappa=-1/1.25=-0.8$. The cart turns to the right on a circle with a radius of 1.25 m. At 0.5 m/s that is a turn of 0.4 rad/s. The wheels are 0.4 m apart, so the left one runs at $0.5\,(1+0.8\cdot0.2)=0.58$ m/s and the right one at 0.42.
+The cart is at (0, 0.5) and faces along the path, which is the line $y=0$. With $\ell=1$ m the target is (1, 0). In the cart frame it is 1 m ahead and 0.5 m to the right, so $b=-0.5$ and $\kappa=-1/1.25=-0.8$. The cart turns to the right on a circle with a radius of 1.25 m. At 0.5 m/s that is a turn of 0.4 radians per second. The wheels are 0.4 m apart. So the left one runs on a circle of 1.45 m instead of 1.25, at $0.5\cdot1.45/1.25=0.58$ m/s. The right one runs on a circle of 1.05 m, at 0.42 m/s.
 ```check
 same(2*Rational(-1,2)/(1+Rational(1,4)),Rational(-8,10))
-same(Rational(1,2)*(1+Rational(8,10)*Rational(2,10)),Rational(58,100)); same(Rational(1,2)*(1-Rational(8,10)*Rational(2,10)),Rational(42,100))
+same(Rational(1,2)*Rational(145,125),Rational(58,100)); same(Rational(1,2)*Rational(105,125),Rational(42,100))
+same(Rational(1,2)*(1+Rational(8,10)*Rational(2,10)),Rational(58,100))
 ```
 :::
 
@@ -77,7 +78,7 @@ def arc(distance, curvature):                   # Module 2, with the curvature g
     return sin(turn)/curvature, (1 - cos(turn))/curvature, turn
 
 def steer(pose, target):
-    ahead, left, _ = compose(inverse(pose), (*target, 0))
+    ahead, left, _ = compose(inverse(pose), (*target, 0))     # the target with a 0 added
     return 2*left/(ahead**2 + left**2)
 
 def follow(look, speed=0.5, delay=3):
@@ -109,15 +110,21 @@ look-ahead  within 3 cm after  swing in the last 2 m
 
 At 0.3 m and below the cart never settles. At 0.4 m it does, at 0.6 m it is back soonest, and from there on a longer look takes longer. Somewhere between 0.3 and 0.4 m there is a limit, and we can calculate it.
 
-Take a small offset $e$ to the left and a small heading $\psi$. The target lies about $\ell$ ahead of the cart and $e+\ell\psi$ to its right. So $\kappa\approx-2(e+\ell\psi)/\ell^2$. For every metre driven, $e$ changes by $\psi$ and $\psi$ by $\kappa$. Together this gives
+The next paragraph uses a little calculus and [Control Theory](../control/module_02_EN.html#responses). You can skip to “The delay changes that”. You need only its result. Without a delay the cart always comes back calmly. It overshoots the line once, by about 4% of the offset, and the distance it needs is proportional to $\ell$.
+
+Here is the reason. The cart is a small distance $e$ to the left of the line and points a small angle $\psi$ (psi) further to the left. Go $\ell$ straight ahead from the cart, and you are about $e+\ell\psi$ to the left of the line. The target is on the line. So it lies about $\ell$ ahead of the cart and $e+\ell\psi$ to its right. Put $a=\ell$ and $b=-(e+\ell\psi)$ into the formula for $\kappa$ and leave out the tiny $b^2$. That gives $\kappa\approx-2(e+\ell\psi)/\ell^2$. Now write $e'$ for the change of $e$ per metre driven. The heading says how fast the cart moves sideways, so $e'=\psi$. The curvature is the turn per metre, so $\psi'=\kappa$. Together
 
 $$
 e''+\frac{2}{\ell}\,e'+\frac{2}{\ell^2}\,e=0 ,
 $$
 
-where each dash counts metres, not seconds. This is a [damped oscillation](../control/module_02_EN.html#responses) with the damping ratio $1/\sqrt2\approx0.71$, whatever the speed and the look-ahead distance are. Without a delay the cart would always come back in the same calm way, over a distance proportional to $\ell$.
+This is a damped oscillation with the damping ratio $1/\sqrt2\approx0.71$, whatever the speed and the look-ahead distance are.
 
-The delay changes that. The cart acts on information that is $D$ metres old. Here $D=0.5\cdot(0.3+0.05)=0.175$ m, because each order also stays in force for a tenth of a second, which adds half of that on average. The swinging dies out as long as
+```check
+rounds(100*exp(-pi),'4.3'); same(solve([2*symbols('z_')*symbols('o_')-2,symbols('o_')**2-2],[symbols('z_'),symbols('o_')],dict=True)[1][symbols('z_')],1/sqrt(2))
+```
+
+**The delay changes that.** The cart acts on information that is $D$ metres old. Here $D=0.5\cdot(0.3+0.05)=0.175$ m, because each order also stays in force for a tenth of a second, which adds half of that on average. The swinging dies out as long as
 
 $$
 D<0.52\,\ell\quad\Longleftrightarrow\quad\ell>1.92\,D .
@@ -144,15 +151,15 @@ holds(sway_(0.66,1.0)[1]>sway_(0.66,1.0)[0]); holds(sway_(0.68,1.0)[1]<sway_(0.6
 ```
 :::
 
-The limit itself is no place to work. Close to it the cart still swings for many metres, and a slightly longer delay would push it over. Look at least three times as far ahead as $D$. Since $D$ grows with the speed, the look-ahead distance has to grow with it. Nav2 can scale the one with the other for the same reason.
+Do not work close to the limit. There the cart still swings for many metres, and a slightly longer delay would push it over. As a rule of thumb, look at least three times as far ahead as $D$. Since $D$ grows with the speed, the look-ahead distance has to grow with it. Nav2 can scale the one with the other, so that the steering stays stable over a range of speeds.
 
 ## Look far, and it cuts the corner {#corner}
 
-The path runs 4 m to the east and then turns north. A bench stands inside the bend, with its corner at (3.5, 0.5). The cart needs 0.3 m of room around its centre. A cart that looks a long way ahead sees the target go round the bend early and starts to turn while it is still beside the bench. How far may it look?
+Picture the path as the lower and the right-hand edge of a sheet of paper. It runs 4 m to the east and then turns north. A bench lies on the sheet. Its corner is at (3.5, 0.5), half a metre from both edges. Treat the cart as a disc with a radius of 0.3 m, which is the room it needs to turn round. A cart that looks a long way ahead sees the target go round the bend early and starts to turn while it is still beside the bench. How far may it look?
 
 ::: compute Round the corner of a bench
 ```python
-from math import cos, sin, dist
+from math import cos, sin, dist, hypot
 
 def compose(a, b):
     x, y, heading = a
@@ -182,11 +189,11 @@ def point(s):
 def nearest_to_bench(look, speed, delay=3):
     pose, orders, s, room = (0, 0, 0), [0]*delay, 0, 99
     while s < 7:
-        s = min((s + 0.01*i for i in range(150)),
+        s = min((s + 0.01*i for i in range(150)),     # the nearest point, looking 1.5 m on
                 key=lambda q: dist(point(q), pose[:2]))
         orders.append(steer(pose, point(s + look)))
         pose = compose(pose, arc(speed*0.1, orders.pop(0)))
-        room = min(room, dist(pose[:2], (3.5, 0.5)))
+        room = min(room, hypot(max(pose[0] - 3.5, 0), max(0.5 - pose[1], 0)))
     return room
 
 print("look-ahead   at 0.5 m/s   at 1 m/s")
@@ -196,18 +203,26 @@ for look in (0.4, 0.8, 1.2, 1.6, 2.0):
 ```
 ```output
 look-ahead   at 0.5 m/s   at 1 m/s
-     0.4 m    0.45 ok     0.15 hit
-     0.8 m    0.50 ok     0.50 ok
+     0.4 m    0.43 ok     0.11 hit
+     0.8 m    0.50 ok     0.36 ok
      1.2 m    0.40 ok     0.48 ok
      1.6 m    0.28 hit    0.36 ok
      2.0 m    0.15 hit    0.23 hit
 ```
-Each number is the smallest distance in metres between the centre of the cart and the corner of the bench.
+Each number is the smallest distance in metres between the centre of the cart and the bench.
 :::
 
 At 2 m the cart cuts the corner. At 1 m/s and 0.4 m it hits the bench for the opposite reason, because it swings.
 
-Keep to at least three times $D$, and the choice at 0.5 m/s runs from 0.53 m to 1.5 m. At 1 m/s it runs from 1.05 m to 1.75 m, and at 2 m/s only 25 cm of it are left. The faster the cart, the narrower the choice. A cart that wants to be quick on the straight has to slow down before the corner.
+The table goes in large steps. Run the script again in steps of 5 cm, and at 2 m/s as well, and compare the result with the rule of thumb.
+
+| Speed | Three times $D$ | Farthest look that clears the bench |
+| --- | --- | --- |
+| 0.5 m/s | 0.53 m | 1.50 m |
+| 1 m/s | 1.05 m | 1.75 m |
+| 2 m/s | 2.10 m | 2.35 m |
+
+The faster the cart, the narrower the choice. A cart that wants to be quick on the straight has to slow down before the corner.
 
 ```check
 def room_(look_, speed_):
@@ -220,7 +235,7 @@ def room_(look_, speed_):
         line_.append(2*(dy_*math.cos(h_)-dx_*math.sin(h_))/(dx_**2+dy_**2)); k_ = line_.pop(0); d_ = 0.1*speed_
         a_, b_ = (d_,0.0) if abs(k_)<1e-12 else (math.sin(k_*d_)/k_,(1-math.cos(k_*d_))/k_)
         x_, y_, h_ = x_+a_*math.cos(h_)-b_*math.sin(h_), y_+a_*math.sin(h_)+b_*math.cos(h_), h_+k_*d_
-        best_ = min(best_,math.dist((x_,y_),(3.5,0.5)))
+        best_ = min(best_,math.hypot(max(x_-3.5,0),max(0.5-y_,0)))
     return best_
 for speed_, top_ in ((0.5,1.5),(1.0,1.75),(2.0,2.35)):
     holds(room_(top_,speed_)>=0.3); holds(room_(top_+0.05,speed_)<0.3)
@@ -228,7 +243,7 @@ same([round(3*v_*0.35,3) for v_ in (0.5,1.0,2.0)],[0.525,1.05,2.1])
 ```
 
 ::: widget name=look-ahead
-Begin at 0.5 m/s and shorten the look-ahead distance until the cart no longer settles. Then raise it until the cart touches the bench. Find a distance that works at 1 m/s. What happens to your choice if the delay grows to 0.5 s?
+Here the cart starts half a metre beside the path, so the limits differ a little from the table. Begin at 0.5 m/s and shorten the look-ahead distance until the cart no longer settles. Then raise it until the cart touches the bench. Find a distance that works at 1 m/s. What happens to your choice if the delay grows to 0.5 s? (At 1 m/s you should find 0.8 to 1.7 m, and with the longer delay 1.4 to 2.1 m.)
 :::
 
 ## Exercises {#exercises}
@@ -246,7 +261,7 @@ same(Rational(2*1,1+1),1); same((Rational(1,2)*Rational(8,10),Rational(1,2)*Rati
 :::: exercise A faster cart {#ex-4-2} ★
 The cart should drive at 1 m/s, with the same delay of 0.3 s and the same ten orders a second. Which look-ahead distance is the limit, and which would you choose? A new camera halves the delay. What changes?
 ::: solution
-$D=1\cdot(0.3+0.05)=0.35$ m. The limit is $1.92\cdot0.35\approx0.67$ m, and three times $D$ is 1.05 m. With a delay of 0.15 s, $D$ is 0.20 m. The limit drops to 0.38 m, and 0.6 m is a comfortable choice. A shorter delay buys a sharper corner or a higher speed.
+$D=1\cdot(0.3+0.05)=0.35$ m. The limit is $1.92\cdot0.35\approx0.67$ m, and three times $D$ is 1.05 m. With a delay of 0.15 s, $D$ is 0.20 m. The limit drops to 0.38 m, and the rule of thumb gives 0.6 m. A shorter delay buys a sharper corner or a higher speed.
 ```check
 rounds(1.9213*0.35,'0.67'); rounds(3*0.35,'1.05'); rounds(1.9213*0.2,'0.38'); rounds(3*0.2,'0.60')
 ```
@@ -266,7 +281,7 @@ rounds(1/1.2,'0.83'); same(1/Rational(2,10),5); rounds(5/(2*pi),'0.80')
 :::: exercise Half a metre to the right {#ex-4-4} ★★
 The cart should end up 0.5 m to the right of where it stands and face the same way. Drive an arc to the right through 45° and then an arc to the left through 45°, both with the same radius $\rho$. Find $\rho$. How much room does the cart need ahead?
 ::: solution
-By [Module 2](module_02_EN.html#arc) each arc moves the cart $\rho(1-\cos45°)$ to the side and $\rho\sin45°$ ahead. The second is the mirror image of the first, so the two add up. From $2\rho(1-\cos45°)=0.5$ follows $\rho\approx0.854$ m. The cart needs $2\rho\sin45°\approx1.21$ m ahead. The sideways step that looked so simple takes more than a metre of aisle.
+By [Module 2](module_02_EN.html#arc) each arc moves the cart $\rho(1-\cos45°)$ to the side and $\rho\sin45°$ ahead. Turn the first arc by half a turn and you get the second. So it adds the same distance ahead and the same distance to the right. From $2\rho(1-\cos45°)=0.5$ follows $\rho\approx0.854$ m. The cart needs $2\rho\sin45°\approx1.21$ m ahead. On arcs alone, the sideways step that looked so simple takes more than a metre of aisle. This cart can also turn on the spot by 90°, drive 0.5 m and turn back. Then it needs no way ahead, only room to turn.
 ```check
 rho_ = Rational(1,2)/(2*(1-cos(pi/4)))
 rounds(rho_,'0.854'); rounds(2*rho_*sin(pi/4),'1.21')
@@ -277,7 +292,7 @@ rounds(rho_,'0.854'); rounds(2*rho_*sin(pi/4),'1.21')
 :::: exercise A target behind the cart {#ex-4-5} ★★★
 Somebody has turned the cart round. The target lies exactly 1 m behind it. Which curvature does the formula give, and what does the cart do? What happens if the target is 1 m behind and 1 cm to the left? Repair the method.
 ::: solution
-For $a=-1$ and $b=0$ the curvature is 0. The cart drives straight on, away from the target. With $b=0.01$ it is about 0.02 per metre, a circle with a radius of 50 m. That circle does lead to the target, after almost a full lap of 314 m. The formula is right about the arc and useless as a plan. So check the sign of $a$ first. If the target is not in front, turn on the spot until it is, and only then follow arcs.
+For $a=-1$ and $b=0$ the curvature is 0. The cart drives straight on, away from the target. With $b=0.01$ it is about 0.02 per metre, a circle with a radius of 50 m. That circle does lead to the target, after almost a full lap of 314 m. The formula is right about the arc and useless as a plan. So check the sign of $a$ first. If the target is not in front, turn on the spot until it is, and only then follow arcs. Driving the arc backwards is another good answer, if the cart can see behind itself.
 ```check
 k_ = 2*Rational(1,100)/(1+Rational(1,10000)); rounds(k_,'0.02'); rounds(1/k_,'50'); rounds(2*pi/k_,'314')
 ```
@@ -305,7 +320,7 @@ k_ = 2*Rational(1,100)/(1+Rational(1,10000)); rounds(k_,'0.02'); rounds(1/k_,'50
 - [ ] About 0.19 m
 > Now $D=0.5\cdot0.55=0.275$ m, and 1.92 times that is about 0.53 m.
 
-? The cart comes too close to the bench inside a bend. What is the likely cause?
+? The cart runs calmly on the straight but comes too close to the bench inside a bend. What is the likely cause?
 - [x] It looks so far ahead that it turns in early.
 - [ ] Its look-ahead distance is too short for its delay.
 - [ ] The formula for the curvature holds only on straight lines.

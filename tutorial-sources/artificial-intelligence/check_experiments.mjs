@@ -360,8 +360,10 @@ check('robotics','look-ahead', ({look,speed,delay},alt,lang) => {
   // The theory holds for small offsets. Well away from the limit the replay must agree with it.
   if(look/100<0.9*limit) assert.ok(!calm,'should swing')
   if(look/100>1.3*limit&&look>=40) assert.ok(calm,'should settle')
-  near(alt,[room])
-  return [lang==='en'?(calm?'Yes':'No'):(calm?'能':'不能'),v=>near(v,[room]),v=>near(v,[limit],0.0051)]
+  near(alt.match(/\d+\.\d+/)[0],[room])
+  return [lang==='en'?(calm?'Yes':'No'):(calm?'能':'不能'),v=>{
+    near(v,[room]); assert.equal(/out of reach|没有碰到/.test(alt),parseFloat(v)>=0.3,'The verdict must fit the number shown')
+  },v=>near(v,[limit],0.0051)]
 })
 
 check('robotics','aisle-belief', ({step,tags,slip},alt,lang) => {
@@ -374,7 +376,7 @@ check('robotics','aisle-belief', ({step,tags,slip},alt,lang) => {
     else {
       const sight=k===1?6:k===9?14:null
       mass=mass.map((v,i)=>v*(sight===null?([6,14].includes(i)?0.1:0.9)
-        :i===sight||tags==='same'&&i===20-sight?0.9:0.1))
+        :i===sight||tags==='same'&&i===20-sight?0.9:tags==='same'?0.1:0.05))
     }
   }
   const total=mass.reduce((a,b)=>a+b), share=i=>(100*mass[i]/total).toFixed(1)+'%'
@@ -388,13 +390,14 @@ check('robotics','grown-benches', ({radius,cell,wide},alt,lang) => {
   // Relax every step until nothing changes, once for each gap with the others closed.
   const c=Number(cell), nx=8/c, ny=6/c, gaps=[[1,1.5],[2.6,3.3],[4.5,5.5]].slice(0,wide==='open'?3:2)
   const clear=(x,y,open)=>{
-    if(Math.min(x,y,8-x,6-y)<radius/100-1e-9) return false
+    const least=Math.max(radius/100-1e-9,0.001)
+    if(Math.min(x,y,8-x,6-y)<least) return false
     // The bench row is everything from x = 3.5 to 4.5 that is not an open gap.
     const solid=[], edges=[0,...open.flat(),6]
     for(let i=0;i<edges.length;i+=2) solid.push([edges[i],edges[i+1]])
     return solid.every(([low,high])=>{
       const px=Math.min(4.5,Math.max(3.5,x)), py=Math.min(high,Math.max(low,y))
-      return Math.hypot(x-px,y-py)>=radius/100-1e-9
+      return Math.hypot(x-px,y-py)>=least
     })
   }
   const length=open=>{
@@ -433,7 +436,12 @@ check('robotics','stop-in-time', ({speed,react,brake},alt,lang) => {
   let low=0, high=5
   for(let i=0;i<50;i++){ const mid=(low+high)/2; if(need(mid)<=1) low=mid; else high=mid }
   assert.ok(Math.abs(parseFloat(alt.match(/\d+\.\d+/)[0])-total)<=0.00501)
-  return [v=>near(v,[total]),v=>near(v,[1.2-total]),v=>near(v,[low])]
+  return [v=>near(v,[total]),v=>{
+    near(v,[1.2-total])
+    const left=parseFloat(v.replace('−','-'))
+    assert.doesNotMatch(v,/−0\.00/); assert.equal(/keeps its distance|保持了距离/.test(alt),left>=0.2,'The verdict must fit the number shown')
+    assert.equal(/hits the can|撞上水壶/.test(alt),left<=0)
+  },v=>near(v,[low])]
 })
 
 check('robotics','runs-claim', ({runs,failures},alt,lang) => {

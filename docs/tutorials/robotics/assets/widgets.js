@@ -108,7 +108,8 @@ experiment('aisle-belief', {
         const look=(k-1)/2, seen=look===0||look===4, here=look===0?first:second
         belief=norm(belief.map((p,i)=>{
           const tag=tags==='same'?i===first||i===second:seen?i===here:i===first||i===second
-          const hit=tag?0.9:0.1
+          // With two different numbers, a false report shows either of them.
+          const hit=tag?0.9:seen&&tags==='own'?0.05:0.1
           return p*(seen?hit:1-hit)
         }))
       }
@@ -125,7 +126,7 @@ experiment('aisle-belief', {
     for(const m of [0,2,4,6,8,10]) art+=label(Math.max(14,Math.min(w-14,x(2*m))),base+26,m+(m===10?t(' m',' 米'):''),'middle',muted,11)
     const place=i=>(i/2).toFixed(1)+t(' m',' 米'), pct=p=>(100*p).toFixed(1)+'%'
     const alt=what+t('. The most likely place is ','。最可能的位置是 ')+place(best)+t(' with ','，概率为 ')+pct(top)+t('.','。')
-    const summary=alt+t(' The green bar is where the cart really is, and orange marks show the tags.',' 绿色柱是小车的真实位置，橙色标记是标签所在处。')
+    const summary=alt+t(' The green bar is where the cart really is, and orange marks show the tags.','绿色柱是小车的真实位置，橙色标记是标签所在处。')
     return {art,height:168,alt,summary,results:[
       [t('Most likely place','最可能的位置'),place(best),best===truth?teal:orange],
       [t('Its probability','它的概率'),pct(top),ink],
@@ -157,7 +158,7 @@ experiment('arm-reach', {
     if(!reachable){
       art+=dot(X(0),Y(0),6,ink)+dot(X(out),Y(up),5,orange)
       alt=t('The point is ','这个点离肩 ')+r.toFixed(2)+t(' m from the shoulder and cannot be reached.',' 米，够不着。')
-      summary=alt+t(' The arm reaches from 0.10 m to 0.70 m.',' 手臂能到达 0.10 米至 0.70 米。')
+      summary=alt+t(' The arm reaches from 0.10 m to 0.70 m.','手臂能到达 0.10 米至 0.70 米。')
       const none='—'
       results=[[t('Shoulder','肩角'),none,ink],[t('Bend','弯折角'),none,ink],[t('Elbow height','肘的高度'),none,ink],[t('Elbow speed for 10 cm/s','每秒 10 厘米所需肘速'),none,ink]]
     } else {
@@ -171,7 +172,7 @@ experiment('arm-reach', {
       const deg=v=>minus((Math.abs(v)<0.00087?0:v*180/Math.PI).toFixed(1))+'°'
       const speed=pull>=1000?t('over 1,000°/s','超过 1,000°/秒'):pull.toFixed(0)+t('°/s','°/秒')
       alt=t('Shoulder ','肩角 ')+deg(shoulder)+t(', bend ','，弯折角 ')+deg(bend)+t(', elbow at height ','，肘的高度 ')+minus(joint[1].toFixed(2))+t(' m.',' 米。')
-      summary=alt+(hit?t(' The elbow is inside the bench.',' 肘陷进了台面。'):t(' The elbow is clear of the bench.',' 肘没有碰到台面。'))+t(' Dashed: the farthest reach.',' 虚线：最远能到达的位置。')
+      summary=alt+(hit?t(' The elbow is inside the bench.','肘陷进了台面。'):t(' The elbow is clear of the bench.','肘没有碰到台面。'))+t(' Dashed: the farthest reach.','虚线：最远能到达的位置。')
       results=[[t('Shoulder','肩角'),deg(shoulder),blue],[t('Bend','弯折角'),deg(bend),violet],
         [t('Elbow height','肘的高度'),minus(joint[1].toFixed(2))+t(' m',' 米'),hit?orange:teal],
         [t('Elbow speed for 10 cm/s','每秒 10 厘米所需肘速'),speed,pull>90?orange:teal]]
@@ -239,7 +240,7 @@ experiment('grown-benches', {
       const x=at(i), y=at(j), beside=Math.max(3.5-x,0,x-4.5)
       return Math.min(x,8-x,y,6-y,...benches.map(([low,high])=>Math.hypot(beside,Math.max(low-y,0,y-high))))
     }
-    const free=Array.from({length:nx},(_,i)=>Array.from({length:ny},(_,j)=>room(i,j)>=radius-1e-9))
+    const free=Array.from({length:nx},(_,i)=>Array.from({length:ny},(_,j)=>room(i,j)>=Math.max(radius-1e-9,0.001)))   // even a point stays out of the wood
     const start=[Math.floor(1/c),Math.floor(1.25/c)], goal=[Math.floor(7/c),Math.floor(1.25/c)], id=(i,j)=>i*ny+j
     // A* with the straight distance as its estimate. A plain scan for the smallest entry is fast enough here.
     const cost=new Map([[id(...start),0]]), before=new Map(), open=new Map([[id(...start),0]]), done=new Set()
@@ -280,7 +281,7 @@ experiment('grown-benches', {
     const show=found?length.toFixed(2)+t(' m',' 米'):t('No path','没有路线')
     const alt=found?t('The path is ','路线长 ')+length.toFixed(2)+t(' m long and uses gap ',' 米，经过缺口 ')+used+t('.','。')
       :t('There is no path on this grid.','在这个网格上没有路线。')
-    const summary=alt+t(' Grey cells are closed to the centre of the cart.',' 灰色格子是小车中心不能进入的地方。')
+    const summary=alt+t(' Grey cells are closed to the centre of the cart.','灰色格子是小车中心不能进入的地方。')
     return {art,height:6*scale+30,alt,summary,results:[
       [t('Length','长度'),show,found?blue:orange],
       [t('Gap used','经过的缺口'),found?used:'—',ink],
@@ -323,12 +324,12 @@ experiment('look-ahead', {
     art+='<g clip-path="url(#look-clip)">'+pathLine(track.map(([a,b])=>[X(a),Y(b)]),settled?blue:orange,2.6)+'</g>'
     art+=dot(X(0),Y(-0.5),5,ink)
     // The dashed circle is the room the cart needs around the corner of the bench.
-    art+='<circle cx="'+X(3.5)+'" cy="'+Y(0.5)+'" r="'+(0.3*scale)+'" fill="none" stroke="'+(room<0.3?orange:teal)+'" stroke-width="2" stroke-dasharray="4 3"/>'
-    const ok=room>=0.3
+    art+='<circle cx="'+X(3.5)+'" cy="'+Y(0.5)+'" r="'+(0.3*scale)+'" fill="none" stroke="'+(Math.round(room*100)<30?orange:teal)+'" stroke-width="2" stroke-dasharray="4 3"/>'
+    const ok=Math.round(room*100)>=30             // judge the number that the reader sees
     const alt=t('The centre of the cart comes as near to the bench as ','小车中心到台子的最近距离为 ')+room.toFixed(2)+t(' m. ',' 米。')
-      +(settled?t('It settles on the line.','它稳定在线上。'):t('It does not settle on the line.','它没有稳定在线上。'))
-    const summary=alt+t(' ','')+(ok?t('The bench is out of reach.','没有碰到台子。'):t('The cart needs 0.3 m and hits the bench.','小车需要 0.3 米，所以会撞上台子。'))
-    return {art,height,alt,summary,results:[
+      +(ok?t('The bench is out of reach. ','没有碰到台子。'):t('The cart needs 0.3 m and hits the bench. ','小车需要 0.3 米，所以会撞上台子。'))
+      +(settled?t('It settles on the line.','它稳定在线上。'):t('It still swings 16 m after the bend.','过弯 16 米之后，它仍在摇摆。'))
+    return {art,height,alt,summary:alt,results:[
       [t('Settles','能否稳定'),settled?t('Yes','能'):t('No','不能'),settled?teal:orange],
       [t('Nearest to the bench','离台子最近'),room.toFixed(2)+t(' m',' 米'),ok?teal:orange],
       [t('Limit in theory','理论下限'),limit.toFixed(2)+t(' m',' 米'),ink]]}
@@ -364,7 +365,7 @@ experiment('runs-claim', {
     art+=label(X(right),188,t('true failure rate','真实失败率'),'end',muted,11)
     const show=v=>(100*v).toFixed(1)+'%'
     const alt=t('After ','做了 ')+runs+t(' rounds with ',' 轮，其中失败 ')+failures+t(failures===1?' failure, a failure rate of up to ':' failures, a failure rate of up to ',' 次。失败率最高到 ')+show(top)+t(' still fits.',' 都还说得通。')
-    const summary=alt+t(' Higher rates, shaded here, would give such a good result in fewer than 5% of trials.',' 更高的失败率（阴影部分）下，这样好的结果出现的机会不到 5%。')
+    const summary=alt+t(' Higher rates, shaded here, would give such a good result in fewer than 5% of trials.','更高的失败率（阴影部分）下，这样好的结果出现的机会不到 5%。')
     return {art,height:194,alt,summary,results:[
       [t('Observed rate','观察到的失败率'),show(seen),ink],
       [t('Highest rate that still fits','仍说得通的最高失败率'),show(top),orange],
@@ -387,13 +388,14 @@ experiment('stop-in-time', {
     const limit=brake*(-react+Math.sqrt(react*react+2*(SIGHT-KEEP)/brake))
     const end=Math.max(1.6,total*1.06), X=v=>8+(w-16)*v/end
     let art=label(8,14,t('From the moment the can comes into view','从水壶进入视野的一刻算起'),'start',ink)
-    art+=rect(X(0),30,X(end)-X(0),26,pale,2)+rect(X(0),30,X(roll)-X(0),26,blue,1)+rect(X(roll),30,X(total)-X(roll),26,room>=KEEP-1e-9?teal:orange,1)
+    art+=rect(X(0),30,X(end)-X(0),26,pale,2)+rect(X(0),30,X(roll)-X(0),26,blue,1)+rect(X(roll),30,X(total)-X(roll),26,Math.round(room*100)>=20?teal:orange,1)
     art+=rect(X(SIGHT)-5,24,10,38,ink,2)+line(X(SIGHT-KEEP),22,X(SIGHT-KEEP),64,orange,2,'4 3')
     for(let m=0;m<=end;m+=end>4?1:0.5) art+=label(Math.max(12,Math.min(w-14,X(m))),82,m+(m===0?t(' m',' 米'):''),'middle',muted,11)
     art+=label(8,104,t('Blue: still at full speed. Then: braking.','蓝色：仍以全速行驶。其后：刹车。'),'start',muted,w<330?10.5:11.5)
-    const ok=room>=KEEP-1e-9, metres=v=>v.toFixed(2).replace('-','−')+t(' m',' 米')
-    const alt=t('The cart needs ','小车需要 ')+metres(total)+t(' to stop: ','才能停下：')+metres(roll)+t(' before the brakes act and ',' 是刹车起作用之前走过的，')+metres(slow)+t(' of braking.',' 是刹车距离。')
-    const summary=alt+t(' ','')+(room<=0?t('It hits the can.','它会撞上水壶。'):ok?t('It keeps its distance.','它保持了距离。'):t('It stops too close.','它停得太近。'))+t(' The dashed line lies 20 cm before the can.',' 虚线在水壶前 20 厘米处。')
+    const ok=Math.round(room*100)>=20, metres=v=>(Math.round(v*100)/100||0).toFixed(2).replace('-','−')+t(' m',' 米')
+    const alt=t('The cart needs ','小车需要 ')+metres(total)+t(' to stop: ','才能停下：')+metres(roll)+t(' before the brakes act and ','是刹车起作用之前走过的，')+metres(slow)+t(' of braking. ','是刹车距离。')
+      +(room<0.005?t('It hits the can.','它会撞上水壶。'):ok?t('It keeps its distance.','它保持了距离。'):t('It stops too close.','它停得太近。'))
+    const summary=alt+t(' The dashed line lies 20 cm before the can.','虚线在水壶前 20 厘米处。')
     return {art,height:112,alt,summary,results:[
       [t('Stopping distance','停车距离'),metres(total),ink],
       [t('Room left','剩余距离'),metres(room),ok?teal:orange],
@@ -428,7 +430,7 @@ experiment('two-frames', {
     art+=dot(X(pot[0]),Y(pot[1]),6,teal)
     const place=p=>'('+clean(p[0])+', '+clean(p[1])+')'
     const alt=t('The cart is at (3, 3). The pot is at ','小车在 (3, 3)。花盆在 ')+place(pot)+t('. Plain addition gives ','。直接相加得到 ')+place(sum)+t('.','。')
-    const summary=alt+t(' The green dot is the pot and the orange cross is the sum.',' 绿点是花盆，橙色叉号是相加的结果。')
+    const summary=alt+t(' The green dot is the pot and the orange cross is the sum.','绿点是花盆，橙色叉号是相加的结果。')
     return {art,height:size+34,alt,summary,results:[
       [t('Pot on the map','花盆在地图上'),place(pot),teal],
       [t('Plain addition','直接相加'),place(sum),orange],

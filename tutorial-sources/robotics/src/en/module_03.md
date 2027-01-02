@@ -12,15 +12,15 @@ goals:
 
 ## From the angles to the nozzle {#forward}
 
-The cart has stopped beside a bench. Its arm turns towards the pots and then moves up and down in one vertical plane. The upper arm is 0.4 m long and the forearm 0.3 m. The nozzle sits at the end of the forearm.
+The cart has stopped beside a bench. Its arm turns towards the pots and then moves up and down in one vertical plane. The arm can turn at two **joints**, the shoulder and the elbow. The stiff parts are called **links**. The upper arm is 0.4 m long and the forearm 0.3 m. The end of a robot arm is often called its hand, and ours is the nozzle. The shoulder sits on the side of the cart, right next to the bench.
 
-Put a frame on the shoulder. The first number says how far out a point lies, the second how far up. Let $\alpha$ be the angle of the upper arm above the horizontal, and $\beta$ the bend at the elbow, counted from the straight arm and positive upwards. To reach the nozzle from the shoulder, turn by $\alpha$, go 0.4 m, turn by $\beta$ and go 0.3 m. Those are two chained poses, as in [Module 1](module_01_EN.html#compose). The nozzle is at
+Put a frame on the shoulder. The first number says how far out a point lies, the second how far up. Let $\alpha$ (alpha) be the angle of the upper arm above the horizontal, and $\beta$ (beta) the bend at the elbow, counted from the straight arm and positive upwards. To reach the nozzle from the shoulder, turn by $\alpha$, go 0.4 m, turn by $\beta$ and go 0.3 m. Those are two chained poses, as in [Module 1](module_01_EN.html#compose). The upper arm points at the angle $\alpha$ and the forearm at $\alpha+\beta$. Add the two arrows, and the nozzle is at
 
 $$
 \bigl(0.4\cos\alpha+0.3\cos(\alpha+\beta),\;\;0.4\sin\alpha+0.3\sin(\alpha+\beta)\bigr).
 $$
 
-This calculation from the joints to the hand is called **forward kinematics**. It always has exactly one answer.
+This calculation from the joints to the hand is called **forward kinematics**. For an arm like this one it always has exactly one answer.
 
 ::: example Thirty up, sixty back
 For $\alpha=30°$ and $\beta=-60°$ the forearm points 30° below the horizontal. The nozzle is at $(0.4\cos30°+0.3\cos30°,\;0.4\sin30°-0.3\sin30°)\approx(0.606,\,0.05)$.
@@ -32,19 +32,23 @@ rounds(hand_(pi/6,-pi/3)[0],'0.606'); rounds(hand_(pi/6,-pi/3)[1],'0.05')
 
 ## From the pot to the angles {#inverse}
 
-The question on the greenhouse floor runs the other way. The bench top lies 0.25 m below the shoulder. The pots on it are 10 cm tall, so their rims are at −0.15. The nozzle should work 5 cm above the rims, at a height of −0.10. One pot is 0.5 m out. Which angles bring the nozzle to (0.5, −0.1)?
+In the greenhouse you have the opposite question. You know the place and want the angles. The bench top lies 0.25 m below the shoulder. The pots on it are 10 cm tall, so their rims are at −0.15. The nozzle should work 5 cm above the rims, at a height of −0.10. One pot is 0.5 m out. Which angles bring the nozzle to (0.5, −0.1)?
 
-Shoulder, elbow and nozzle form a triangle with sides 0.4, 0.3 and $r$, the distance from the shoulder to the target. The law of cosines gives the bend. With $\beta$ counted from the straight arm it reads
+Shoulder, elbow and nozzle form a triangle with sides 0.4, 0.3 and $r$, the distance from the shoulder to the target. The law of cosines gives the bend. You may know it with a minus. There the angle lies inside the triangle, and at the elbow that angle is $180°-\beta$. Since $\cos(180°-\beta)=-\cos\beta$, the minus becomes a plus.
 
 $$
 r^2=0.4^2+0.3^2+2\cdot0.4\cdot0.3\cos\beta\quad\Longrightarrow\quad\cos\beta=\frac{r^2-0.25}{0.24}.
 $$
 
-For our pot $r^2=0.26$, so $\cos\beta\approx0.042$ and $\beta\approx\pm87.6°$. A cosine fits two angles, one with the elbow below the straight line to the target and one above it. For each, turn the shoulder until the nozzle points the right way. To find these angles is called **inverse kinematics**.
+For our pot $r^2=0.26$, so $\cos\beta\approx0.042$ and $\beta\approx\pm87.6°$. A cosine fits two angles. A positive bend lifts the forearm, so the elbow hangs below the straight line to the target. A negative bend puts it above.
+
+Now the shoulder. Look from the shoulder along the upper arm. The nozzle lies $0.4+0.3\cos\beta$ ahead and $0.3\sin\beta$ to the side, so you see it at the angle $\delta=\operatorname{atan2}(0.3\sin\beta,\,0.4+0.3\cos\beta)$ from the upper arm. You see the target at $\operatorname{atan2}(-0.1,\,0.5)\approx-11.3°$ from the horizontal. The shoulder has to make up the difference, $\alpha=-11.3°-\delta$. For $\beta=87.6°$ that gives $\delta\approx36.0°$ and $\alpha\approx-47.3°$. For $\beta=-87.6°$ it gives $\delta\approx-36.0°$ and $\alpha\approx24.7°$. Finding the angles for a given place is called **inverse kinematics**.
 
 ```check
 rounds((Rational(26,100)-Rational(1,4))/Rational(24,100),'0.042')
-rounds(acos((Rational(26,100)-Rational(1,4))/Rational(24,100))*180/pi,'87.6')
+b0_ = acos((Rational(26,100)-Rational(1,4))/Rational(24,100)); d0_ = atan2(0.3*sin(b0_),0.4+0.3*cos(b0_)); t0_ = atan2(-Rational(1,10),Rational(1,2))
+rounds(b0_*180/pi,'87.6'); rounds(d0_*180/pi,'36.0'); rounds(t0_*180/pi,'-11.3')
+rounds((t0_-d0_)*180/pi,'-47.3'); rounds((t0_+d0_)*180/pi,'24.7')
 ```
 
 If the cosine comes out above 1, the target lies more than $0.4+0.3=0.7$ m away. Below −1 it is nearer than $0.4-0.3=0.1$ m. In both cases there is no answer, and the program has to say so.
@@ -112,7 +116,7 @@ def lowest(parts):
     for (a, b), (c, d) in zip(stops, stops[1:]):
         for i in range(101):
             way.append(nozzle(a + (c - a)*i/100, b + (d - b)*i/100))
-    return min(way, key=lambda p: p[1])
+    return min(way, key=lambda p: p[1])         # compare by the height, p[1]
 
 for parts in (1, 2, 4, 8):
     out, up = lowest(parts)
@@ -128,19 +132,19 @@ for parts in (1, 2, 4, 8):
 
 In one sweep the nozzle sinks to −0.171 m, right where the middle pot stands. Its rim is at −0.15. The end points were safe and the movement is not.
 
-The joints moved along a straight line in their own two numbers, and that is a curve for the nozzle. Extra points in between pull the curve straight. With four parts the nozzle stays above −0.11. Each doubling cuts the dip to less than a third.
+Both angles changed evenly, but the nozzle did not move in a straight line. It followed a curve. Extra points in between pull the curve straight. With four parts the nozzle stays above −0.11. Each doubling cuts the dip to less than a third.
 
 ## Where the joints run out of speed {#singular}
 
 A pot stands almost as far out as the arm can reach. The nozzle has to come back towards the shoulder at a steady 10 cm/s. How fast must the elbow turn?
 
-Take the law of cosines again and let time pass. On the left, $r^2$ changes at the rate $2r\dot r$. On the right only $\cos\beta$ changes, at the rate $-\sin\beta\,\dot\beta$. So
+Take the law of cosines again and let time pass. A dot means the change per second. Here $\dot r=-0.1$ m/s, and $\dot\beta$ is the speed of the elbow in radians per second. On the left, $r^2$ changes at the rate $2r\dot r$. On the right only $\cos\beta$ changes, at the rate $-\sin\beta\,\dot\beta$. So
 
 $$
 2r\,\dot r=-0.24\,\sin\beta\;\dot\beta,\qquad \dot\beta=-\frac{r\,\dot r}{0.12\,\sin\beta}.
 $$
 
-Near full stretch $\beta$ is almost zero, and we divide by almost nothing.
+Near full stretch $\beta$ is almost zero, and we divide by almost nothing. Take the nozzle 10 cm short of full stretch, with $r=0.60$ and $\beta=62.7°$. The elbow needs $0.60\cdot0.1/(0.12\cdot0.889)\approx0.56$ radians per second, or 32° per second. Closer to the limit it gets worse.
 
 | Distance short of full stretch | Bend | Speed of the elbow |
 | --- | --- | --- |
@@ -157,12 +161,12 @@ for g_, bend_, speed_ in ((Rational(1,10),'62.7','32'),(Rational(1,20),'44.0','4
     rounds(turn_(g_)[0],bend_); rounds(turn_(g_)[1],speed_)
 ```
 
-At full stretch no speed is enough. Turning either joint then moves the nozzle sideways, never straight in. Such a position is called **singular**. The movements of the two joints become the same movement, and the arm loses a direction. In the language of [determinants](../linear-algebra/module_06_EN.html#determinant) the map from joint speeds to nozzle speeds has the determinant $0.12\sin\beta$, which is zero when the links lie in one line.
+At full stretch no speed is enough. Both joints now push the nozzle the same way, at right angles to the arm. Neither can pull it straight in. Such a position is called **singular**. In the language of [determinants](../linear-algebra/module_06_EN.html#determinant) the map from joint speeds to nozzle speeds has the determinant $0.12\sin\beta$, which is zero when the links lie in one line.
 
-Long before the exact position the motors reach their limits, and the nozzle leaves its path. The remedy is to stay away. Let the cart stop closer to the pot, so that the arm never has to stretch out.
+Long before this position the motors reach their limits, and the nozzle leaves its path. The remedy is to stay away. Let the cart stop closer to the pot, so that the arm never has to stretch out.
 
 ::: widget name=arm-reach
-Keep the height at −0.10 m and move the pot from 0.65 m inwards. From which distance on does the lower elbow hit the bench? Then choose the upper elbow and move out towards the limit. Watch the speed the elbow would need.
+Keep the height at −0.10 m and move the pot from 0.65 m inwards. From which distance on does the lower elbow hit the bench? Then choose the upper elbow and move out towards the limit. Watch the speed the elbow would need. (The lower elbow hits the bench from 0.57 m inwards. The upper one needs 87° per second at 0.68 m and 185° at 0.69 m.)
 :::
 
 ## Exercises {#exercises}
@@ -170,18 +174,18 @@ Keep the height at −0.10 m and move the pot from 0.65 m inwards. From which di
 :::: exercise Straight up, then out {#ex-3-1} ★
 The upper arm points straight up and the forearm straight out. What are $\alpha$ and $\beta$, and where is the nozzle? Find the other pair of angles that reaches the same point.
 ::: solution
-$\alpha=90°$ and $\beta=-90°$. The nozzle is at (0.3, 0.4). The other answer has the bend $+90°$. The target lies at $\operatorname{atan2}(0.4,0.3)\approx53.1°$, and seen from the upper arm the nozzle lies at $\operatorname{atan2}(0.3,0.4)\approx36.9°$. So $\alpha\approx16.3°$.
+$\alpha=90°$ and $\beta=-90°$. The nozzle is at (0.3, 0.4). The other answer has the bend $+90°$. You see the target at $\operatorname{atan2}(0.4,0.3)\approx53.13°$, and seen from the upper arm the nozzle lies at $\delta=\operatorname{atan2}(0.3,0.4)\approx36.87°$. So $\alpha\approx16.26°$.
 ```check
 same((cos(pi/2)*4+3*cos(0),4*sin(pi/2)+3*sin(0)),(3,4))
-rounds(atan2(4,3)*180/pi,'53.1'); rounds(atan2(3,4)*180/pi,'36.9'); rounds((atan2(4,3)-atan2(3,4))*180/pi,'16.3')
+rounds(atan2(4,3)*180/pi,'53.13'); rounds(atan2(3,4)*180/pi,'36.87'); rounds((atan2(4,3)-atan2(3,4))*180/pi,'16.26')
 ```
 :::
 ::::
 
 :::: exercise How many answers? {#ex-3-2} ★
-How many pairs of angles reach the points (0.3, 0.4), (0, 0.7) and (0, 0.05)? Where can a third arm position with the same nozzle point come from if the joints may turn by more than a full circle?
+How many pairs of angles reach the points (0.3, 0.4), (0, 0.7) and (0, 0.05)? If a joint may turn by more than a full circle, are there more pairs?
 ::: solution
-The first point is 0.5 m away, so there are two. The second is at full stretch, where both answers coincide, so there is one. The third is only 5 cm away and cannot be reached, because the forearm is 10 cm shorter than the upper arm. If a joint can turn by more than 360°, adding a full turn gives the same point again. Cables usually decide which of these is allowed.
+The first point is 0.5 m away, so there are two. The second is at full stretch, where both answers coincide, so there is one. The third is only 5 cm away and cannot be reached, because the forearm is 10 cm shorter than the upper arm. If a joint can turn by more than 360°, there are more pairs, because adding a full turn puts the arm in the same place again. Cables usually decide which of them are allowed.
 ```check
 same(sqrt(Rational(9,100)+Rational(16,100)),Rational(1,2))
 same((Rational(49,100)-Rational(1,4))/Rational(24,100),1)
@@ -193,9 +197,11 @@ holds((0.05**2-0.25)/0.24 < -1)
 :::: exercise One degree in each joint {#ex-3-3} ★★
 Each joint may be wrong by up to 1°. How far can the nozzle be off over the pot at (0.5, −0.1)? Which joint matters more?
 ::: solution
-An error in the shoulder turns the whole arm, and the nozzle is $\sqrt{0.26}\approx0.51$ m away from it. One degree moves it by $0.51\cdot\pi/180\approx0.0089$ m. The elbow moves only the forearm, by $0.3\cdot\pi/180\approx0.0052$ m. Together the error is at most about 1.4 cm. The shoulder matters more because more of the arm hangs on it.
+An error in the shoulder turns the whole arm, and the nozzle is $\sqrt{0.26}\approx0.51$ m away from it. One degree moves it by $0.51\cdot\pi/180\approx0.0089$ m. The elbow moves only the forearm, by $0.3\cdot\pi/180\approx0.0052$ m. The two movements do not point the same way, so together they reach about 1.3 cm, a little less than their sum. Here the shoulder matters more, because the nozzle is farther from the shoulder than from the elbow. Over the pot at 0.2 m it is the other way round.
 ```check
-rounds(sqrt(0.26),'0.51'); rounds(sqrt(0.26)*pi/180,'0.0089'); rounds(0.3*pi/180,'0.0052'); rounds(100*(sqrt(0.26)+0.3)*pi/180,'1.4')
+rounds(sqrt(0.26),'0.51'); rounds(sqrt(0.26)*pi/180,'0.0089'); rounds(0.3*pi/180,'0.0052'); a0_, b0_ = (t0_+d0_), -b0_
+far_ = lambda s_, t_: sqrt((hand_(a0_+s_*pi/180,b0_+t_*pi/180)[0]-0.5)**2+(hand_(a0_+s_*pi/180,b0_+t_*pi/180)[1]+0.1)**2)
+rounds(100*max(float(far_(s_,t_)) for s_ in (-1,1) for t_ in (-1,1)),'1.3'); holds(0.3 > sqrt(0.2**2+0.1**2))
 ```
 :::
 ::::
@@ -203,7 +209,7 @@ rounds(sqrt(0.26),'0.51'); rounds(sqrt(0.26)*pi/180,'0.0089'); rounds(0.3*pi/180
 :::: exercise A motor with a limit {#ex-3-4} ★★
 The elbow motor turns at no more than 90°/s. The nozzle must come in at 10 cm/s from any pot. How close to full stretch may a pot be?
 ::: solution
-We need $r\cdot0.1/(0.12\sin\beta)\le\pi/2$. Near the limit $r\approx0.69$, so $\sin\beta\ge0.69\cdot0.1/(0.12\cdot1.571)\approx0.366$ and $\beta\ge21.5°$. Put this into the law of cosines to get $r=\sqrt{0.25+0.24\cos21.5°}\approx0.688$. Pots may be up to 68.8 cm away, which is 1.2 cm short of full stretch. A margin for errors comes on top.
+We need $r\cdot0.1/(0.12\sin\beta)\le\pi/2$. The table gives 45° per second at 5 cm and 98° at 1 cm, so the pot will be a little more than 1 cm short of full stretch. Take $r\approx0.69$. Then $\sin\beta\ge0.69\cdot0.1/(0.12\cdot1.571)\approx0.366$ and $\beta\ge21.5°$. Put this into the law of cosines to get $r=\sqrt{0.25+0.24\cos21.5°}\approx0.688$. Pots may be up to 68.8 cm away, which is 1.2 cm short of full stretch. A margin for errors comes on top.
 ```check
 rounds(0.69*0.1/(0.12*pi/2),'0.366'); rounds(asin(0.69*0.1/(0.12*pi/2))*180/pi,'21.5')
 rounds(sqrt(0.25+0.24*cos(21.5*pi/180)),'0.688')

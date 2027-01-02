@@ -5,11 +5,11 @@ lead: 一辆小车夜里在温室中给花盆浇水。算出它在哪里，控�
 
 ## 小车到底在哪里？ {#start}
 
-温室社团造了一辆小车，夜里给花盆浇水。它数着车轮转过的圈数，以为自己笔直行驶了 20 米，实际上却偏到一侧将近五米。它的手臂有两种姿势能够到同一盆花，其中一种会穿过台面。第一个测试之夜，它给三盆花都浇得分毫不差。如果这样的夜晚有一千个，它会搞砸 23 个。
+温室社团造了一辆小车，夜里给花盆浇水。花盆放在台子上，也就是摆放植物的长桌。它数着车轮转过的圈数，以为自己笔直行驶了 20 米，实际上却偏到一侧将近五米。它的手臂有两种姿势能够到同一盆花，其中一种会穿过台面。第一个测试之夜，它给三盆花都浇得分毫不差。如果这样的夜晚有一千个，它会搞砸 23 个。
 
 在七节课中，你将弄清其中的原因，并造出一个更值得信任的版本。一切都用普通的 Python 模拟，不需要机器人。距离以米为单位，示意图都是从上方看到的地面。每次运行，在任何计算机上都得到同样的结果。最后一课要问：这样的模拟究竟能证明多少？
 
-你需要会用[坐标与距离](../precalculus/module_04_ZH.html#distance)和[正弦与余弦](../precalculus/module_05_ZH.html#unit)，并掌握[计算机科学基础模块 3](../cs/module_03_ZH.html) 中的 Python 函数、列表和元组。模块 5 用到[贝叶斯公式](../probabilistic-reasoning/module_01_ZH.html#update)，模块 6 用到 [A* 搜索](../ai-search/module_03_ZH.html#estimate)。模块 4 有一处计算来自[控制理论](../control/module_06_ZH.html#delay)，可以跳过。
+你需要会用[坐标与距离](../precalculus/module_04_ZH.html#distance)和[正弦与余弦](../precalculus/module_05_ZH.html#unit)，并掌握[计算机科学基础模块 3](../cs/module_03_ZH.html) 中的 Python 函数、列表和元组。后面的脚本还用到字典、集合和 Python 的几种简便写法，注释会说明它们各自的作用。模块 5 用到[贝叶斯公式](../probabilistic-reasoning/module_01_ZH.html#update)，模块 6 用到 [A* 搜索](../ai-search/module_03_ZH.html#estimate)。模块 4 有两段用到[控制理论](../control/module_06_ZH.html#delay)，文中都有标明，可以跳过。
 
 <!-- modules -->
 

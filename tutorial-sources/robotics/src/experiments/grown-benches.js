@@ -16,7 +16,7 @@ experiment('grown-benches', {
       const x=at(i), y=at(j), beside=Math.max(3.5-x,0,x-4.5)
       return Math.min(x,8-x,y,6-y,...benches.map(([low,high])=>Math.hypot(beside,Math.max(low-y,0,y-high))))
     }
-    const free=Array.from({length:nx},(_,i)=>Array.from({length:ny},(_,j)=>room(i,j)>=radius-1e-9))
+    const free=Array.from({length:nx},(_,i)=>Array.from({length:ny},(_,j)=>room(i,j)>=Math.max(radius-1e-9,0.001)))   // even a point stays out of the wood
     const start=[Math.floor(1/c),Math.floor(1.25/c)], goal=[Math.floor(7/c),Math.floor(1.25/c)], id=(i,j)=>i*ny+j
     // A* with the straight distance as its estimate. A plain scan for the smallest entry is fast enough here.
     const cost=new Map([[id(...start),0]]), before=new Map(), open=new Map([[id(...start),0]]), done=new Set()

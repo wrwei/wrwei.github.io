@@ -12,17 +12,17 @@ goals:
 
 ## Count the turns of each wheel {#ticks}
 
-Nobody tells the cart where it is. It can only watch its own wheels. Each of them has a **wheel encoder**, a sensor that gives 400 ticks per turn. The wheels have a diameter of 0.10 m, so one turn covers $0.10\,\pi\approx0.314$ m and one tick 0.785 mm.
+For this lesson, forget the camera. The cart can only watch its own wheels. Each of them has a **wheel encoder**, a sensor that gives 400 short signals, called ticks, per turn. The wheels have a diameter of 0.10 m, so one turn covers $0.10\,\pi\approx0.314$ m and one tick 0.785 mm.
 
 ```check
 rounds(0.1*pi,'0.314'); rounds(1000*0.1*pi/400,'0.785')
 ```
 
-To keep track of a pose by adding up wheel movements is called **odometry**. The cart has one driven wheel on each side and steers by turning one faster than the other. That arrangement is a **differential drive**. What does a pair of wheel distances say about the pose?
+To keep track of a pose by adding up wheel movements is called **odometry**. (Cameras can supply the movements too. That is visual odometry.) The cart has one driven wheel on each side and steers by turning one faster than the other. That arrangement is a **differential drive**. What does a pair of wheel distances say about the pose?
 
 ## Two distances make an arc {#arc}
 
-In a short time the left wheel rolls a distance $l$ and the right wheel $r$. Equal distances mean straight ahead. If they differ, and the wheels do not slip, both wheels run on circles with the same centre. Let the wheels be $w$ apart. Let the cart turn to the left by the angle $\varphi$ while the point halfway between the wheels follows a circle of radius $\rho$. The right wheel is $w/2$ farther out and the left one $w/2$ farther in, so
+In a short time the left wheel rolls a distance $l$ and the right wheel $r$. Suppose that each turns at a steady speed during this time and does not slip. Equal distances then mean straight ahead. If they differ, both wheels run on circles with the same centre. Let the wheels be $w$ apart. Let the cart turn to the left by the angle $\varphi$ (phi) while the point halfway between the wheels follows a circle of radius $\rho$ (rho). The right wheel is $w/2$ farther out and the left one $w/2$ farther in, so
 
 $$
 r=\Bigl(\rho+\frac w2\Bigr)\varphi,\qquad l=\Bigl(\rho-\frac w2\Bigr)\varphi .
@@ -34,10 +34,16 @@ $$
 \varphi=\frac{r-l}{w},\qquad d=\frac{l+r}{2}=\rho\,\varphi .
 $$
 
-The centre of the circle lies $\rho$ to the left of the cart. So in the frame that the cart had before the movement, its new pose is $\bigl(\rho\sin\varphi,\;\rho(1-\cos\varphi),\;\varphi\bigr)$. Chain this to the old pose with `compose` from [Module 1](module_01_EN.html#compose).
+Where does the cart end up? Draw the circle in the frame that the cart had before the movement. Its centre lies $\rho$ to the left, so the cart starts $\rho$ to the right of the centre. Then it goes round by the angle $\varphi$. Now it is $\rho\sin\varphi$ ahead of the centre and $\rho\cos\varphi$ to the right of it. It has moved $\rho-\rho\cos\varphi$ to the left. So in the old frame its new pose is
+
+$$
+\bigl(\rho\sin\varphi,\;\;\rho(1-\cos\varphi),\;\;\varphi\bigr).
+$$
+
+For a quarter turn the sine is 1 and the cosine 0, and the cart ends $\rho$ ahead and $\rho$ to the left, as it should. If $\varphi=0$ there is no circle, and the new pose is simply $(d,0,0)$. Chain it to the old pose with `compose` from [Module 1](module_01_EN.html#compose).
 
 ::: example Round a corner
-The wheels are 0.4 m apart. In a quarter turn to the left with $\rho=0.5$ m the left wheel rolls $0.3\cdot\pi/2\approx0.471$ m and the right wheel $0.7\cdot\pi/2\approx1.100$ m. Backwards, $\varphi=(1.100-0.471)/0.4\approx1.571$, which is $\pi/2$. The cart ends 0.5 m ahead and 0.5 m to the left of where it began, turned by 90°.
+The wheels are 0.4 m apart. In a quarter turn to the left with $\rho=0.5$ m the left wheel rolls $0.3\cdot\pi/2\approx0.471$ m and the right wheel $0.7\cdot\pi/2\approx1.100$ m. Now the other way round. From the two distances we get $\varphi=(1.100-0.471)/0.4\approx1.571$, which is $\pi/2$. The cart ends 0.5 m ahead and 0.5 m to the left of where it began, turned by 90°.
 ```check
 l_, r_ = Rational(3,10)*pi/2, Rational(7,10)*pi/2
 rounds(l_,'0.471'); rounds(r_,'1.100')
@@ -86,21 +92,30 @@ steps   first heading   middle heading
 The columns say how far from the true end point each calculation stops.
 :::
 
-With the first heading, twice as many steps halve the error. With the middle heading they divide it by four. For steps of a few centimetres either method is accurate. What follows is not a matter of arithmetic.
+With the first heading, twice as many steps halve the error. With the middle heading they divide it by four. Real carts update their pose many times a second, and their steps are only millimetres long. At 5 mm per step even the first heading misses this corner by less than 4 mm. So the errors in the next section do not come from the calculation. They come from the wheels.
+
+```check
+def off_(n_):
+    import math
+    d_, t_, x_, y_, h_ = math.pi/4/n_, math.pi/2/n_, 0, 0, 0
+    for _ in range(n_): x_, y_, h_ = x_+d_*math.cos(h_), y_+d_*math.sin(h_), h_+t_
+    return math.hypot(x_-0.5,y_-0.5)
+holds(0.003<off_(157)<0.004); rounds(pi/4/157,'0.005')
+```
 
 ## Small turns, large errors {#drift}
 
 Now let the right wheel be 1% larger than the program believes. Both encoders count the same ticks, so the program sees a straight line. In truth the right wheel rolls 1% farther, and the cart bends to the left.
 
-After a distance $L$ the heading is off by $\varphi=0.01\,L/w$. The sideways error $s$ collects all the headings on the way. While they are small, it is about half the last heading times the distance.
+After 20 m the heading is off by $0.01\cdot20/0.4=0.5$ radians. It grew evenly from zero, so on the way it was 0.25 on average. With a heading error of 0.25 the cart moves about 0.25 m to the side for every metre. Over 20 m that makes 5 m. In general the heading is off by $\varphi=0.01\,L/w$ after the distance $L$, and the sideways error $s$ is about half of that times $L$.
 
 $$
 s\approx\frac{0.01\,L^2}{2w}.
 $$
 
-At twice the distance it is four times as large. If both wheels were 1% larger, the cart would still drive straight. It would only end up 1% too far on, which is 20 cm after 20 m.
+At twice the distance it is four times as large. If both wheels were 1% larger, the cart would still drive straight. It would only stop 1% too far ahead, which is 20 cm after 20 m.
 
-Random errors are less regular. Grains of sand and small slips change each wheel’s distance a little, sometimes up and sometimes down. Let the script add such errors with a standard deviation of 1 mm every 10 cm. How do the two kinds grow between 5 and 20 m?
+Random errors are less regular. Grains of sand and small slips change each wheel’s distance a little, sometimes up and sometimes down. Every 10 cm the script adds such an error to each wheel, typically 1 mm. (In the language of statistics the standard deviation is 1 mm, so about two thirds of the errors are smaller.) How do the two kinds grow between 5 and 20 m?
 
 ::: compute Two kinds of error over the same distances
 ```python
@@ -144,25 +159,27 @@ for metres in (5, 10, 20):
   10 m     1.25 m   14.3°              0.21 m
   20 m     4.92 m   28.6°              0.61 m
 ```
-The last column is the typical sideways error over 400 runs, the root of the mean square.
+The last column is the typical sideways error over 400 runs. The script squares the 400 errors, takes their mean and then the root, so that left and right do not cancel.
 :::
 
-The regular error ends at 4.92 m, close to the 5 m of the formula. The random one is smaller and grows more slowly, by a factor of about 2.8 when the distance doubles. Neither ever stops growing. That is why robot software keeps the position from odometry [in a frame of its own](https://github.com/ros-infrastructure/rep/blob/master/rep-0105.rst), where it may drift without limit. Over the next metre it is smooth and accurate. As a place on the map it slowly becomes useless.
+The regular error ends at 4.92 m, close to the 5 m of the formula. The random one is smaller and grows about threefold when the distance doubles. Random heading errors partly cancel, so after twice the distance the heading is only about 1.4 times as wrong. The sideways error is roughly heading times distance, so it grows by about $1.4\cdot2=2.8$.
+
+In both cases the distance between the true and the believed place grows without limit. This slow departure from the truth is called **drift**. Robot software therefore keeps two frames. One is the map. [The other](https://github.com/ros-infrastructure/rep/blob/master/rep-0105.rst) belongs to the odometry alone, and there the error may grow. Over the next metre odometry is smooth and accurate. As a place on the map it slowly becomes useless.
 
 ```check
 v_ = lambda L_: (1-cos(Rational(1,100)*L_/Rational(4,10)))*(Rational(201,200)*L_)/(Rational(1,100)*L_/Rational(4,10))
 rounds(v_(20),'4.92'); rounds(v_(5),'0.31'); rounds(v_(10),'1.25')
 same(Rational(1,100)*400/Rational(8,10),5)
-rounds(2**1.5,'2.8')
+rounds(sqrt(2),'1.4'); rounds(2**1.5,'2.8')
 ```
 
-Counting turns also fails where the wheels slip. On sandy slopes on Mars the cameras of NASA’s two rovers measured [slip of up to 125%](https://doi.org/10.1002/rob.20184). At more than 100% a rover slides backwards while its wheels turn forwards. What began as an extra for the mission became part of its safety system.
+Counting turns also fails where the wheels slip. Slip is the share of a wheel’s travel that does not move the vehicle. On sandy slopes on Mars the cameras of the rovers Spirit and Opportunity measured [slip of up to 125%](https://doi.org/10.1002/rob.20184). At more than 100% a rover slides backwards while its wheels turn forwards. Watching the ground with the cameras began as an extra for the mission and became part of its safety system.
 
 ## Drive a square both ways {#square}
 
-A regular error can be measured and corrected. For the size of the wheels a straight line will do. Turning on the spot also depends on the distance between them. If the axle is 3% shorter than the program believes, every quarter turn goes about 3% too far.
+A regular error, also called a **systematic** error, can be measured and corrected. That is **calibration**. A straight line is enough to check the wheels. Turning on the spot also depends on the distance $w$ between them, which we call the axle for short. If the axle is 3% shorter than the program believes, every quarter turn goes about 3% too far.
 
-So the club tries both at once. The cart drives a square with sides of 4 m and turns on the spot at each corner. Then somebody measures how far it stops from the start. Suppose the right wheel is 0.5% larger and the axle 3% shorter than the program believes. What will the tape measure show?
+So the club tests straight lines and turns in one run. The cart drives a square with sides of 4 m and turns on the spot at each corner. Then somebody measures how far it stops from the start. Suppose the right wheel is 0.5% larger and the axle 3% shorter than the program believes. What will the tape measure show?
 
 ::: compute Four sides, four corners, two directions
 ```python
@@ -203,22 +220,22 @@ right wheel   axle   clockwise   anticlockwise
 ```
 :::
 
-With both errors present the clockwise square closes to within a centimetre. Somebody who drives only that one sends out a cart that misses by more than a metre on the next job. Each error alone would have been easy to see. Clockwise they cancel. Along each side the cart bends to the left by about 3°, and at each corner it turns about 3° too far to the right. Anticlockwise both go to the left and add up.
+With both errors present the clockwise square closes to about a centimetre. If you drive only that one, you think that the cart is fine. On its next job it may miss by more than a metre. Each error alone would have been easy to see. Clockwise they cancel. Along each side the cart bends to the left by about 3°, and at each corner it turns about 3° too far to the right. Anticlockwise both go to the left and add up.
 
 ```check
 rounds(0.005*4/(0.4*0.97)*180/pi,'3.0'); rounds(90*(1/0.97-1)*(1+0.0025),'2.8')
 ```
 
-This is why [Borenstein and Feng](https://doi.org/10.1109/70.544770) calibrate with squares in both directions. Two results are enough to separate the two errors. In their experiments the correction reduced the systematic part of the error at least tenfold. The random part stays. To remove it, the cart has to look up from its wheels, which it does in [Module 5](module_05_EN.html).
+This is why [Borenstein and Feng](https://doi.org/10.1109/70.544770) calibrate with squares in both directions. Two results are enough to separate the two errors if you note where the cart stops, and not only how far away. The first two rows show almost the same distances, but clockwise those two carts stop on opposite sides of the start. In their experiments the correction reduced the systematic part of the error at least tenfold. The random part stays. To remove it, the cart has to look up from its wheels, which it does in [Module 5](module_05_EN.html).
 
 ::: widget name=drive-square
-Set the right wheel to +0.5% and drive clockwise. Which axle error closes the square? Now change the direction. Is there any pair of errors that both directions miss?
+Set the right wheel to +0.5% and drive clockwise. Which axle error closes the square? Now change the direction. Is there any pair of errors that both directions miss? (You should find that −3% closes the clockwise square to 1 cm and misses by 1.12 m the other way. Only 0% and 0% close both.)
 :::
 
 ## Exercises {#exercises}
 
 :::: exercise From ticks to a pose {#ex-2-1} ★
-The left encoder counts 500 ticks and the right one 600. How far does the middle of the cart move and by how many degrees does it turn? Where is the cart afterwards, seen from where it started?
+Both wheels turn at a steady speed. The left encoder counts 500 ticks and the right one 600. How far does the middle of the cart move and by how many degrees does it turn? Where is the cart afterwards, seen from where it started?
 ::: solution
 One tick is $0.1\pi/400$ m. The wheels roll 0.393 m and 0.471 m, so $d\approx0.432$ m. The turn is $100\cdot\frac{0.1\pi}{400}/0.4=\pi/16$, or 11.25° to the left. With $\rho=d/\varphi=2.2$ m the cart is $2.2\sin11.25°\approx0.429$ m ahead and $2.2\,(1-\cos11.25°)\approx0.042$ m to the left.
 ```check
@@ -243,7 +260,7 @@ same((Rational(2,10)*pi)/tick_,800); rounds(0.2*pi,'0.628')
 :::: exercise Read the error from a straight line {#ex-2-3} ★★
 On a straight run of 5 m the cart ends 20 cm to the left of the line. Estimate which wheel is larger and by how much. How far to the side will it be after 15 m if nobody corrects it?
 ::: solution
-It bends to the left, so the right wheel rolls farther and is the larger one. From $0.20=e\cdot5^2/(2\cdot0.4)$ follows $e=0.0064$, or 0.64%. At three times the distance the sideways error is nine times as large, about 1.8 m. Both rest on the small-angle formula. At 15 m the heading is off by 14°, which is still small enough for it.
+It bends to the left, so the right wheel rolls farther and is the larger one. From $0.20=e\cdot5^2/(2\cdot0.4)$ follows $e=0.0064$, or 0.64%. At three times the distance the sideways error is nine times as large, about 1.8 m. Both answers rest on the small-angle formula and on a cart that was lined up exactly at the start. At 15 m the heading is off by 14°, which is still small enough for it.
 ```check
 same(Rational(2,10)*Rational(8,10)/25,Rational(64,10000)); same(9*Rational(2,10),Rational(9,5))
 rounds(0.0064*15/0.4*180/pi,'13.8')
@@ -253,7 +270,7 @@ rounds((1-cos(0.24))/0.24*15*1.0032,'1.80')
 ::::
 
 :::: exercise Spend the money well {#ex-2-4} ★★
-You can buy one of two sensors. The first measures the distance driven with an error of 0.1% and leaves the heading as it is. The second gives the heading with an error of at most 0.5° and leaves the distance alone. At present both wheels are 1% too large, and the right one is 1% larger than the left one. Which sensor helps more on a run of 20 m?
+You can buy one of two sensors. The first measures the distance driven with an error of 0.1% and leaves the heading as it is. The second gives the heading with an error of at most 0.5° and leaves the distance alone. At present the left wheel is 0.5% too large and the right one 1.5%. Which sensor helps more on a run of 20 m?
 ::: solution
 The distance sensor removes an error of about 20 cm along the line and leaves almost 5 m to the side. The heading sensor keeps the heading within 0.5°, so the sideways error is at most $20\sin0.5°\approx0.17$ m. The 20 cm along the line remain. The heading sensor is far better here. Many carts therefore carry a gyroscope, which measures turning. Its reading drifts too, so its error is not limited for ever.
 ```check

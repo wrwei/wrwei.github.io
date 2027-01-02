@@ -32,12 +32,12 @@ experiment('look-ahead', {
     art+='<g clip-path="url(#look-clip)">'+pathLine(track.map(([a,b])=>[X(a),Y(b)]),settled?blue:orange,2.6)+'</g>'
     art+=dot(X(0),Y(-0.5),5,ink)
     // The dashed circle is the room the cart needs around the corner of the bench.
-    art+='<circle cx="'+X(3.5)+'" cy="'+Y(0.5)+'" r="'+(0.3*scale)+'" fill="none" stroke="'+(room<0.3?orange:teal)+'" stroke-width="2" stroke-dasharray="4 3"/>'
-    const ok=room>=0.3
+    art+='<circle cx="'+X(3.5)+'" cy="'+Y(0.5)+'" r="'+(0.3*scale)+'" fill="none" stroke="'+(Math.round(room*100)<30?orange:teal)+'" stroke-width="2" stroke-dasharray="4 3"/>'
+    const ok=Math.round(room*100)>=30             // judge the number that the reader sees
     const alt=t('The centre of the cart comes as near to the bench as ','小车中心到台子的最近距离为 ')+room.toFixed(2)+t(' m. ',' 米。')
-      +(settled?t('It settles on the line.','它稳定在线上。'):t('It does not settle on the line.','它没有稳定在线上。'))
-    const summary=alt+t(' ','')+(ok?t('The bench is out of reach.','没有碰到台子。'):t('The cart needs 0.3 m and hits the bench.','小车需要 0.3 米，所以会撞上台子。'))
-    return {art,height,alt,summary,results:[
+      +(ok?t('The bench is out of reach. ','没有碰到台子。'):t('The cart needs 0.3 m and hits the bench. ','小车需要 0.3 米，所以会撞上台子。'))
+      +(settled?t('It settles on the line.','它稳定在线上。'):t('It still swings 16 m after the bend.','过弯 16 米之后，它仍在摇摆。'))
+    return {art,height,alt,summary:alt,results:[
       [t('Settles','能否稳定'),settled?t('Yes','能'):t('No','不能'),settled?teal:orange],
       [t('Nearest to the bench','离台子最近'),room.toFixed(2)+t(' m',' 米'),ok?teal:orange],
       [t('Limit in theory','理论下限'),limit.toFixed(2)+t(' m',' 米'),ink]]}

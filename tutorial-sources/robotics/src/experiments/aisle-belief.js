@@ -20,7 +20,8 @@ experiment('aisle-belief', {
         const look=(k-1)/2, seen=look===0||look===4, here=look===0?first:second
         belief=norm(belief.map((p,i)=>{
           const tag=tags==='same'?i===first||i===second:seen?i===here:i===first||i===second
-          const hit=tag?0.9:0.1
+          // With two different numbers, a false report shows either of them.
+          const hit=tag?0.9:seen&&tags==='own'?0.05:0.1
           return p*(seen?hit:1-hit)
         }))
       }

@@ -15,7 +15,7 @@ lead: Each of these programs looks right in a sketch or in a first test. Look fo
 
 **Worrying about the distance and forgetting the heading.** One per cent more on both wheels costs 20 cm after 20 m. One per cent on a single wheel costs [almost 5 m](module_02_EN.html#drift).
 
-**Testing a square in one direction.** Two errors can cancel and close it to within a centimetre. [Drive it the other way too](module_02_EN.html#square).
+**Testing a square in one direction.** Two errors can cancel and close it to about a centimetre. [Drive it the other way too](module_02_EN.html#square).
 
 ## Arm {#arm}
 
@@ -27,15 +27,15 @@ lead: Each of these programs looks right in a sketch or in a first test. Look fo
 
 ## Steering {#steering}
 
-**Keeping the look-ahead distance when the speed doubles.** The delay now costs twice the distance, and the cart [begins to swing](module_04_EN.html#swing).
+**Keeping the look-ahead distance when the speed doubles.** The delay now costs twice the distance, and the cart [may begin to swing](module_04_EN.html#swing).
 
 **Curing the swing with a very long look-ahead distance.** The cart then [cuts the corner](module_04_EN.html#corner) and meets the bench.
 
 ## Belief {#belief}
 
-**Reporting the mean of two groups.** Half the guesses at 3 m and half at 7 m average to 5 m, where [the cart certainly is not](module_05_EN.html#ex-5-3).
+**Reporting the mean of two groups.** Half the guesses at 3 m and half at 7 m average to 5 m, where [no guess lies](module_05_EN.html#ex-5-3).
 
-**Taking agreement for truth.** Five hundred guesses can lie close together and [two metres off](module_05_EN.html#kidnapped). Ask how well they explain the last measurement.
+**Taking agreement for truth.** Five hundred guesses can lie close together and [almost two metres off](module_05_EN.html#kidnapped). Ask how well they explain the last measurement.
 
 ## Maps {#maps}
 

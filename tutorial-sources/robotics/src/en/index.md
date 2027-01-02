@@ -5,11 +5,11 @@ lead: A small cart waters pots in a greenhouse at night. Work out where it is, s
 
 ## Where is the cart, really? {#start}
 
-A greenhouse club builds a small cart that waters pots at night. It counts the turns of its wheels and believes that it has driven 20 m straight ahead. In truth it stands almost five metres to one side. Its arm can reach a pot in two ways, and one of them goes through the bench. It waters three pots perfectly on its first test night. Of a thousand such nights it would spoil 23.
+A greenhouse club builds a small cart that waters pots at night. The pots stand on benches, which are long tables for plants. It counts the turns of its wheels and believes that it has driven 20 m straight ahead. In truth it stands almost five metres to one side. Its arm can reach a pot in two ways, and one of them goes through the bench. It waters three pots perfectly on its first test night. Of a thousand such nights it would spoil 23.
 
 Over seven lessons you will find out why, and build a version that deserves more trust. Everything is simulated in plain Python, so you need no robot. Distances are in metres, and the sketches show the floor from above. Each run gives the same answer on every computer. The last lesson asks how much such a simulation can prove.
 
-You need [coordinates and distances](../precalculus/module_04_EN.html#distance), [sine and cosine](../precalculus/module_05_EN.html#unit), and Python functions, lists and tuples from [Computer Science Fundamentals, Module 3](../cs/module_03_EN.html). Module 5 uses [Bayes’ rule](../probabilistic-reasoning/module_01_EN.html#update) and Module 6 [the A* search](../ai-search/module_03_EN.html#estimate). One calculation in Module 4 comes from [Control Theory](../control/module_06_EN.html#delay), and you can skip it.
+You need [coordinates and distances](../precalculus/module_04_EN.html#distance), [sine and cosine](../precalculus/module_05_EN.html#unit), and Python functions, lists and tuples from [Computer Science Fundamentals, Module 3](../cs/module_03_EN.html). The later scripts also use dictionaries, sets and a few shortcuts of Python, and their comments say what each one does. Module 5 uses [Bayes’ rule](../probabilistic-reasoning/module_01_EN.html#update) and Module 6 [the A* search](../ai-search/module_03_EN.html#estimate). Two passages in Module 4 use [Control Theory](../control/module_06_EN.html#delay). They are marked, and you can skip them.
 
 <!-- modules -->
 

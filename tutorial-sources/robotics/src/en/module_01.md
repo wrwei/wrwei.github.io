@@ -3,7 +3,7 @@ title: Where is the pot from here?
 part: 1
 minutes: 50
 needs: "[distances between points](../precalculus/module_04_EN.html#distance), [sine and cosine](../precalculus/module_05_EN.html#unit), Python functions"
-lead: The camera on the cart finds a pot two metres ahead and half a metre to the left. Add those numbers to the cart’s position and you look for the pot almost three metres from where it stands.
+lead: The camera on the cart finds a pot two metres ahead and half a metre to the left. If you simply add these numbers to the cart’s position, you look in the wrong place. The pot is almost three metres away from there.
 goals:
   - Say which frame a position or a heading belongs to
   - Carry a position through a chain of frames, forwards and backwards
@@ -12,9 +12,9 @@ goals:
 
 ## A position needs a frame {#frames}
 
-The greenhouse club wants its pots watered at night and has built a small cart. Two wheels drive it, one on each side, and a loose castor keeps it level. A camera looks for the pots, and an arm holds a nozzle over them.
+The greenhouse club wants its pots watered at night and has built a small cart. The pots stand on benches, which are long tables for plants. Two wheels drive the cart, one on each side, and a small free wheel, a castor, keeps it level. A camera looks for the pots, and an arm holds a nozzle over them.
 
-The cart stands at (3, 1) on the map. Its camera reports a pot 2 m ahead and 0.5 m to the left. Where is the pot on the map? Write down an answer before you read on.
+The cart stands at (3, 1) on the map. From a picture, its program has worked out that a pot is 2 m ahead of the cart and 0.5 m to its left. Where is the pot on the map? Write down an answer before you read on.
 
 Adding gives (5, 1.5). That would be right if “ahead” meant east. But this cart faces north.
 
@@ -50,7 +50,7 @@ The camera does not sit at the origin of the cart. It is 0.3 m further ahead and
 
 Names keep the order right. Read `map_cart` as “the cart, given in the map frame”. Two poses can be chained when the names next to each other match, as in `map_cart` with `cart_camera`. The outer names tell you what comes out, here `map_camera`.
 
-The next script places one pot in three ways. The last two contain a mistake each. Which of them ends up farther from the right place?
+Now the camera reports another pot, 1.5 m ahead of the camera and 0.4 m to the camera’s left. The next script places this pot in three ways. The last two contain a mistake each. Which of them ends up farther from the right place? A pot has no front. Its third number is 0 only because `compose` wants three numbers, so ignore the heading printed for it.
 
 ::: compute One pot, placed three times
 ```python
@@ -101,21 +101,23 @@ rounds(gap_(right_,swapped_),'1.97')
 Turning and then shifting is an [affine map](../linear-algebra/module_03_EN.html#affine), and software often stores a pose as one matrix. In three dimensions the headings become rotations, which no longer simply add. [Matrix Lie Groups, Module 8](../lie-groups/module_08_EN.html#group) gives the general rule.
 
 ::: widget name=two-frames
-Turn the cart through a full circle. At which heading does plain addition give the right place? At which is it worst, and how far off is it then? Move the pot and check whether your answer still holds.
+Here the cart stands at (3, 3). Turn it through a full circle. At which heading does plain addition give the right place? At which is it worst, and how far off is it then? Move the pot and check whether your answer still holds. (You should find 0° and 180°, where the error is twice the distance to the pot.)
 :::
 
 ## The same question backwards {#inverse}
 
-The tank is empty, and the cart has to go back to the tap at (0, 0). Where is the tap as seen from the cart?
+The tank is empty, and the cart has to go back to the tap at (0, 0), the origin of the map. Where is the tap as seen from the cart?
 
-Now the map has to be given in the cart frame. That pose is the **inverse** of `map_cart`. On the way out you turned and then shifted. On the way back, undo the last step first. Shift back, then turn back.
+Now the map has to be given in the cart frame. That pose is the **inverse** of `map_cart`. On the way out you turned and then shifted. On the way back, undo the last step first. Shift back, which means subtract the cart’s position. From the origin that leaves the arrow $(-x,-y)$. Then turn back, which means turn this arrow by $-\theta$ with the rule from above. Since $\cos(-\theta)=\cos\theta$ and $\sin(-\theta)=-\sin\theta$, you get
 
 $$
-\bigl(-x\cos\theta-y\sin\theta,\;\;x\sin\theta-y\cos\theta,\;\;-\theta\bigr)
+\bigl(-x\cos\theta-y\sin\theta,\;\;x\sin\theta-y\cos\theta,\;\;-\theta\bigr).
 $$
+
+The first two numbers say where the tap is. The third says how the map is turned as seen from the cart. The inverse also swaps the two names. `inverse(map_cart)` is `cart_map`.
 
 ::: example The tap from the cart
-For the pose (3, 1, 90°) this gives (−1, 3, −90°). The tap is one metre behind the cart and three metres to its left. Check it by standing in the cart’s place. You face north. The tap is 3 m to the west, which is on your left, and 1 m to the south, which is behind you.
+For the pose (3, 1, 90°) this gives (−1, 3, −90°). The tap is one metre behind the cart and three metres to its left. Check it by standing in the cart’s place. You face north. The tap is 3 m to the west, which is on your left, and 1 m to the south, which is behind you. East lies to your right, and that is what −90° says.
 ```check
 def back_(p_):
     return (-p_[0]*cos(p_[2])-p_[1]*sin(p_[2]), p_[0]*sin(p_[2])-p_[1]*cos(p_[2]), -p_[2])
@@ -124,7 +126,7 @@ same(put_((3,1,pi/2),back_((3,1,pi/2))),(0,0,0))
 ```
 :::
 
-The inverse also tells the arm where to reach. What the camera saw was given in the camera frame, and those numbers go out of date as soon as the cart moves. The place on the map does not. So store the pot on the map, and ask for it in the cart frame when you need it.
+The inverse also tells the arm where to reach. What the camera saw was given in the camera frame, and those numbers go out of date as soon as the cart moves. The place on the map does not. So store the pot on the map, and ask for it in the cart frame when you need it. The answer is only as good as the cart’s own pose, both when it looked and when it asks. Module 2 shows what that pose is worth after a long drive.
 
 ::: compute Remember on the map, reach from the cart
 ```python
@@ -159,9 +161,9 @@ The pot is now half a metre ahead of the cart and 0.4 m to its left, within reac
 
 ## A full turn changes nothing {#wrap}
 
-The cart faces 350° and should face 10°. Subtract, and you get a turn of −340°, almost a full circle to the right. A turn of 20° to the left does the same. Headings start again after 360, like [a clock that wraps](../embedded-systems/module_03_EN.html#wrap), and the same remedy works. Take the remainder after subtracting, and shift it so that the result lies from −180° up to 180°.
+The cart faces 350° and should face 10°. Subtract, and you get a turn of −340°, almost a full circle to the right. A turn of 20° to the left does the same. Headings start again after 360, like [a clock that wraps](../embedded-systems/module_03_EN.html#wrap), and the same remedy works. Add 180 to −340, which gives −160, and take the remainder on division by 360. In Python `-160 % 360` is 200. Subtract the 180 again and you have 20. The result always lies from −180 up to 180.
 
-Averages suffer in the same way. Three looks at one marker give 358°, 2° and 6°. Their mean is 122°, a direction nobody saw. Average the arrows instead. Add up the sines and the cosines, then ask `atan2` for the direction of the sum. It uses the signs of both, because [one coordinate fits two directions](../precalculus/module_05_EN.html#angles).
+Averages suffer in the same way. Three looks at one sign on the wall give 358°, 2° and 6°. Their mean is 122°, a direction nobody saw. Average the arrows instead. Add up the sines and the cosines, then ask `atan2` for the direction of the sum. It uses the signs of both, because [one coordinate fits two directions](../precalculus/module_05_EN.html#angles).
 
 ::: compute Subtract and average headings
 ```python
@@ -215,7 +217,7 @@ same((6/sqrt(2))**2+(2/sqrt(2))**2,20)
 :::: exercise Two degrees of carelessness {#ex-1-3} ★★
 The camera is screwed on 2° further to the left than the program believes. How far off is a pot that it sees 3 m away? The nozzle may miss by 5 cm at most. Up to which distance can you use the camera?
 ::: solution
-The true pot and the believed pot are both 3 m from the camera, with 2° between them. Their gap is $2\cdot3\cdot\sin1°\approx0.105$ m. In general the gap is $2r\sin1°$, so 5 cm is reached at $r=0.05/(2\sin1°)\approx1.43$ m. An error in an angle grows with the distance. That will matter again in the next module.
+The true pot and the believed pot are both 3 m from the camera, with 2° between them. Cut this thin triangle in half. Each half has a right angle, an angle of 1° and a long side of 3 m. So the gap is $2\cdot3\cdot\sin1°\approx0.105$ m. In general the gap is $2r\sin1°$, so 5 cm is reached at $r=0.05/(2\sin1°)\approx1.43$ m. An error in an angle grows with the distance. That will matter again in the next module.
 ```check
 rounds(6*sin(pi/180),'0.105'); rounds(Rational(5,100)/(2*sin(pi/180)),'1.43')
 ```
@@ -266,7 +268,7 @@ same(put_((2,Rational(5,2),0),(2,half_,pi)),(4,3,pi))
 - [ ] All by the same distance
 > The same angle covers a longer distance farther out.
 
-? Two looks at a marker give 355° and 15°. What should a program report as the mean?
+? Two looks at a sign give 355° and 15°. What should a program report as the mean?
 - [ ] 185°
 - [ ] 170°
 - [x] 5°
