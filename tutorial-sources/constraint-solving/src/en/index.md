@@ -5,7 +5,7 @@ lead: Can the folding tutor teach marbling too? Turn a fictional book arts studi
 
 ## Put a period on each card {#start}
 
-You need finite sets, ordered pairs, comparisons and basic Python functions. For each class write its available periods on a card. Cross out a period only when you can say why it cannot work. Use pencil for trial choices so you can undo them. The online [room experiment](module_05_EN.html#experiment) lets you compare your deductions with two different tests.
+You need [finite sets](../math/module_03_EN.html#s1), [ordered pairs](../math/module_03_EN.html#s3), comparisons and basic [Python functions](../cs/module_03_EN.html#s4). For each class write its available periods on a card. Cross out a period only when you can say why it cannot work. Use pencil for trial choices so you can undo them. The online [room experiment](module_05_EN.html#experiment) lets you compare your deductions with two different tests.
 
 Friday’s classes have a required order. Saturday’s demonstrations are independent. Sunday’s visitors share one room. The final open day adds a gallery. Each change of day resets the rules, so label your cards with the case you are solving. Every session lasts exactly one period in these examples.
 

@@ -2,7 +2,7 @@
 title: Clusters and jobs
 part: 2
 minutes: 95
-needs: this series' Modules 2 and 5; Foundation Models, Module 20; Systems for AI, Modules 7 and 8, help
+needs: this series' Modules 2 and 5; [Foundation Models, Module 20](../llm/module_20_EN.html); [Systems for AI, Modules 7](../ai-systems/module_07_EN.html) and [8](../ai-systems/module_08_EN.html), help
 lead: Launch a run on a cluster with Slurm or Kubernetes, give it the container, network and storage it needs, and keep it running through crashed GPUs, hung collectives and slow nodes.
 goals:
   - Launch a multi-node job with `sbatch` and `srun torchrun`, or with a Kubernetes JobSet, in a container that fixes PyTorch, CUDA and NCCL together, and set the NCCL and PyTorch variables that decide how it communicates and how it fails

@@ -2,7 +2,7 @@
 title: Matrix multiplication
 part: 1
 minutes: 95
-needs: this series’ Modules 1–3. Systems for AI, Module 5 is helpful
+needs: this series’ Modules 1–3. [Systems for AI, Module 5](../ai-systems/module_05_EN.html) is helpful
 lead: Write the tiled matrix product with tl.dot, check its handling of incomplete tiles, and find what limits it, from the arithmetic intensity of a tile and the assignment of tiles to programs to the tensor-core instructions, registers and shared memory the compiler gives it on an A100, an H100 and a B200.
 goals:
   - Write a tiled matmul with `tl.dot` and an fp32 accumulator, mask it for ragged shapes, and test it against PyTorch in fp32 and fp16, using NaN guard regions to detect some masking errors

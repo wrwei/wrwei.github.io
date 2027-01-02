@@ -2,7 +2,7 @@
 title: FlashAttention：反向传播与变体
 part: 2
 minutes: 95
-needs: 本系列模块 3、5 和 7；AI 系统，模块 5，以及基础模型与预训练，模块 17 和 19，会有帮助
+needs: 本系列模块 3、5 和 7；[AI 系统，模块 5](../ai-systems/module_05_ZH.html)，以及[基础模型与预训练，模块 17](../llm/module_17_ZH.html) 和 [19](../llm/module_19_ZH.html)，会有帮助
 lead: 推导注意力梯度，在不保存 T × T 概率矩阵的情况下计算反向传播。比较原子更新和额外遍历两种方案，再为 kernel 加上文档边界、滑动窗口和旋转位置编码。
 goals:
   - 推导 dV、dP、dS、dQ 和 dK，用 D = rowsum(dO ∘ O) 构成 dS，而不必对键再遍历一遍，并说明为什么反向传播重新计算分数而不保存 P：对 124M 模型，P 每个词元每层要占 24,576 字节，而 log-sum-exp 只占 48 字节

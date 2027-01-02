@@ -2,7 +2,7 @@
 title: Digital control
 part: 2
 minutes: 90
-needs: Modules 3 and 6; Linear Algebra, Module 9
+needs: Modules 3 and 6; [Linear Algebra, Module 9](../linear-algebra/module_09_EN.html)
 lead: Turn a continuous design into code that runs every h seconds. Discretise a plant exactly with a zero-order hold and a controller with the bilinear map, read stability inside the unit circle, find the sample period at which a loop goes unstable, and read Kubernetes' autoscaler as the sampled controller it is.
 goals:
   - Discretise a plant exactly for a zero-order hold, as one block matrix exponential that equals `control.c2d`, and a controller by the bilinear (Tustin) map, which changes C and D as well as A and B

@@ -7,7 +7,7 @@ lead: 拼贴画作者口述一排颜色。跟着纸上的计算，看看解码�
 
 每一阶段都有专门设计的小型模拟输入。无须麦克风、网络连接或训练好的模型，就能核对每个数值。目标是理解识别器可能怎样漏词。实验没有用真实语音训练识别器。两版采用相同的英文颜色词，方便核对词数。
 
-先掌握 Python 列表与基础概率。模块 2 的变换可复习[傅里叶分析](../fourier-analysis/index_ZH.html)，模块 4 的隐藏状态可参考[概率推理](../probabilistic-reasoning/index_ZH.html)。[循环网络一课](../ai/module_04_ZH.html)介绍了一种学习时序特征的方法。
+先掌握 [Python 列表](../cs/module_03_ZH.html#s3)与[基础概率](../math/module_21_ZH.html#start)。模块 2 的变换可复习[傅里叶分析](../fourier-analysis/index_ZH.html)，模块 4 的隐藏状态可参考[概率推理](../probabilistic-reasoning/index_ZH.html)。[循环网络一课](../ai/module_04_ZH.html)介绍了一种学习时序特征的方法。
 
 <!-- modules -->
 

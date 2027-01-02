@@ -2,7 +2,7 @@
 title: 从控制到语言模型与智能体
 part: 4
 minutes: 90
-needs: 模块 9 和 10；AI 系列模块 9
+needs: 模块 9 和 10；[AI 系列模块 9](../ai/module_09_ZH.html)
 lead: 从 AI 系列模块 9 的后训练方法出发，探讨模仿学习、离线学习以及多轮交互中智能体的信用分配。
 goals:
   - 把使用 PPO 的 RLHF、best-of-n、GRPO 和 DPO 对应到本系列的思想上

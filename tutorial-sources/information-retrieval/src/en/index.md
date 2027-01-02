@@ -5,7 +5,7 @@ lead: A radio producer needs an owl call in the rain. Two words bring back a tec
 
 ## Six descriptions you can index by hand {#start}
 
-You need sets, fractions, logarithms and Python dictionaries. Review the dot product in [Linear Algebra](../linear-algebra/index.html) for Module 3. The fictional archive has six English descriptions, reproduced in both editions so you can check the same token positions. Listening judgements are supplied. No audio files or trained models are needed.
+You need [sets](../math/module_03_EN.html#s1), fractions, [logarithms](../precalculus/module_07_EN.html#log) and [Python dictionaries](../cs/module_03_EN.html#s3). Review the [dot product](../linear-algebra/module_01_EN.html#dot) for Module 3. The fictional archive has six English descriptions, reproduced in both editions so you can check the same token positions. Listening judgements are supplied. No audio files or trained models are needed.
 
 <!-- modules -->
 

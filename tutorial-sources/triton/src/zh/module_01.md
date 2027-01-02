@@ -2,7 +2,7 @@
 title: 第一个 kernel
 part: 1
 minutes: 90
-needs: Python 和 PyTorch；AI 系统，模块 4 和 5 会有帮助
+needs: Python 和 PyTorch；[AI 系统，模块 4](../ai-systems/module_04_ZH.html) 和 [5](../ai-systems/module_05_ZH.html) 会有帮助
 lead: 编写 Triton kernel，在网格上启动多个程序，在 CPU 上对照 PyTorch 验证结果，再通过离线编译和字节计数预估 GPU 上的性能瓶颈。
 goals:
   - 把 kernel 写成由程序组成的网格，每个程序根据偏移和掩码加载一块数据，块大小是 `tl.constexpr`；用 `triton.cdiv` 或启动参数的函数给出网格来启动它

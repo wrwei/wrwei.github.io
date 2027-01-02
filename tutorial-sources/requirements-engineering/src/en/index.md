@@ -5,7 +5,7 @@ lead: A student presents a card at a recording kit locker. How quickly should th
 
 ## From a conversation to an acceptance decision {#start}
 
-Begin with percentages and basic Python collections. [Systems Thinking and Life Cycles](../systems-thinking/index.html) introduces the university's wider lending service. Here we focus on collection at one staffed location. Interview the people involved, walk through a stalled attempt and write obligations that survive a change of design. The times, targets and records are invented for this course.
+Begin with percentages and basic [Python collections](../cs/module_03_EN.html#s3). [Systems Thinking and Life Cycles](../systems-thinking/index.html) introduces the university's wider lending service. Here we focus on collection at one staffed location. Interview the people involved, walk through a stalled attempt and write obligations that survive a change of design. The times, targets and records are invented for this course.
 
 <!-- modules -->
 

@@ -5,7 +5,7 @@ lead: Follow a program from logic gates to a running pipeline. Predict when doub
 
 ## Where to start {#start}
 
-Start after [Computer Science Fundamentals, Module 9](../cs/module_09_EN.html). You need binary place value, Python loops and lists. Build a byte adder and an instruction interpreter, then model the cost of executing instructions on a pipelined processor with a cache.
+Start after [Computer Science Fundamentals, Module 9](../cs/module_09_EN.html). You need [binary place value](../cs/module_02_EN.html#s1), Python [loops](../cs/module_03_EN.html#s2) and [lists](../cs/module_03_EN.html#s3). Build a byte adder and an instruction interpreter, then model the cost of executing instructions on a pipelined processor with a cache.
 
 The machines are deliberately small. Distinguish what the instruction set guarantees from what our chosen implementation costs. The project tests this distinction on two scans of the same image.
 

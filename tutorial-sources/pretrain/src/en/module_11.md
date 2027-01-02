@@ -2,7 +2,7 @@
 title: Evaluating and releasing
 part: 3
 minutes: 90
-needs: Foundation Models Modules 8, 10 and 13; this series' Modules 2, 4 and 9
+needs: [Foundation Models Modules 8](../llm/module_08_EN.html), [10](../llm/module_10_EN.html) and [13](../llm/module_13_EN.html); this series' Modules 2, 4 and 9
 lead: Score a base model the way lm-evaluation-harness and OLMES score it, check the scores for contamination and the run against a law fitted to its own shorter runs, and release the weights in the format other people's code loads.
 goals:
   - Score multiple-choice tasks as lm-evaluation-harness 0.4.13 and OLMES do, in cloze or lettered form, with a stated normalisation and an interval: on a 1,000-item OLMES sample a score near 30% has a nominal 95% margin of about ±2.8 points

@@ -9,7 +9,7 @@ lead: 学习为软件服务和物理设备设计反馈回路，在纠正模型�
 
 课程结合计算系统和物理系统的例子，既包括服务队列、CPU 温度和自动扩缩器，也包括定速巡航、直流电机，以及强化学习中称为 CartPole 的小车倒立摆。每个经过检验的例子都在普通计算机上用 Python 运行，使用 NumPy、SciPy 和 python-control，并且每个库函数的结果都会再从基本原理算一遍。每个模块都有数值经过检验的例题、三道附答案的练习和一个简短的自测。
 
-你需要导数和简单的微分方程（[微积分](../calculus/index_ZH.html)，模块 1 到 13），以及矩阵和特征值（[线性代数](../linear-algebra/index_ZH.html)，模块 1 到 9），或者[面向计算机科学与人工智能的数学基础](../math/index_ZH.html)中模块 9 到 17 的同等内容。控制理论所需的复数知识在模块 3 中讲授。
+你需要[导数](../calculus/module_04_ZH.html#derivative)和[简单的微分方程](../calculus/module_13_ZH.html#linear)（[微积分](../calculus/index_ZH.html)，模块 1 到 13），以及矩阵和[特征值](../linear-algebra/module_09_ZH.html#eigenpairs)（[线性代数](../linear-algebra/index_ZH.html)，模块 1 到 9），或者[面向计算机科学与人工智能的数学基础](../math/index_ZH.html)中模块 9 到 17 的同等内容。控制理论所需的复数知识在模块 3 中讲授。
 
 <!-- modules -->
 

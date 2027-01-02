@@ -5,7 +5,7 @@ lead: A class needs working recording kits at nine. Follow a kit through collect
 
 ## Start with the class {#start}
 
-Bring fractions, simple equations and enough Python to follow a loop. No modelling language is required. Draw the service twice, first from the supplier's seat and then from the lecturer's. Investigate a standstill, delayed feedback and a purchase decision before running a four-day pilot. Each lesson states its own fleet size and assumptions. All numbers describe a fictional university.
+Bring fractions, [simple equations](../precalculus/module_01_EN.html#domain) and enough Python to follow [a loop](../cs/module_03_EN.html#s2). No modelling language is required. Draw the service twice, first from the supplier's seat and then from the lecturer's. Investigate a standstill, delayed feedback and a purchase decision before running a four-day pilot. Each lesson states its own fleet size and assumptions. All numbers describe a fictional university.
 
 <!-- modules -->
 

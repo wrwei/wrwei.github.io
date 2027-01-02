@@ -2,7 +2,7 @@
 title: "综合项目：一个更快的 124M 模型"
 part: 3
 minutes: 95
-needs: 本系列模块 5 到 10；预训练实战，模块 3 和 12
+needs: 本系列模块 5 到 10；[预训练实战，模块 3](../pretrain/module_03_ZH.html) 和 [12](../pretrain/module_12_ZH.html)
 lead: 用一个开关把本系列的 kernel 放进预训练实战的 124M 模型，从每个算子到三个训练步逐级检验替换前后的结果，并在租用 H100 之前，根据屋顶线模型估算它的得失。
 goals:
   - 把每对 kernel 注册为一个 `torch.library.custom_op`，带有 fake 实现、可追踪的反向传播规则，并在自动混合精度会做转换的地方带有自动混合精度规则，全部置于一个保留每个参数名字的 `use_triton` 开关之后，使 `torch.compile` 把模型追踪成一张图，检查点也能加载进任一版本

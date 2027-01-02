@@ -2,7 +2,7 @@
 title: From control to language models and agents
 part: 4
 minutes: 90
-needs: Modules 9 and 10; AI Module 9
+needs: Modules 9 and 10; [AI Module 9](../ai/module_09_EN.html)
 lead: Connect the post-training methods of AI Module 9 to imitation, learning from fixed data and credit assignment in multi-turn agents.
 goals:
   - Map RLHF with PPO, best-of-n, GRPO and DPO onto the ideas of this series

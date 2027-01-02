@@ -2,7 +2,7 @@
 title: The modern decoder, trained
 part: 1
 minutes: 90
-needs: This series' Modules 1–3; Foundation Models Modules 11 and 17
+needs: This series' Modules 1–3; [Foundation Models Modules 11](../llm/module_11_EN.html) and [17](../llm/module_17_EN.html)
 lead: Train the project's model as the modern decoder, with a learning rate carried from a narrow sweep by μP, a warmup–stable–decay schedule, clipping, the z-loss, and the numbers that say a run is healthy.
 goals:
   - Configure the series' 124M decoder from Foundation Models' modern block, and say what each part costs or saves

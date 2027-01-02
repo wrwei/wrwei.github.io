@@ -5,7 +5,7 @@ lead: A digital sky show can be ready for the next visitor yet fail the one who 
 
 ## Follow the gallery log {#start}
 
-Start with fractions, conditional probability, exponentials and basic Python. The lessons explain the derivatives used in the survival and availability models. Count interrupted shows, decide which failures a spare can mask, time the full restoration and design a bid under a shared file risk.
+Start with fractions, [conditional probability](../math/module_21_EN.html#s3), [exponentials](../precalculus/module_07_EN.html#powers) and basic [Python](../cs/module_03_EN.html#s2). The lessons explain the derivatives used in the survival and availability models. Count interrupted shows, decide which failures a spare can mask, time the full restoration and design a bid under a shared file risk.
 
 <!-- modules -->
 

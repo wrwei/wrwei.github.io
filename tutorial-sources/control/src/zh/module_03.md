@@ -2,7 +2,7 @@
 title: 传递函数与极点
 part: 1
 minutes: 90
-needs: 模块 1 和 2；微积分，模块 13；线性代数，模块 9
+needs: 模块 1 和 2；[微积分，模块 13](../calculus/module_13_ZH.html)；[线性代数，模块 9](../linear-algebra/module_09_ZH.html)
 lead: 把线性模型变成传递函数，从极点在复平面上的位置读出系统的行为，并只凭一个多项式的系数判断回路是否稳定。
 goals:
   - 进行复数运算，并从极点在 s 平面上的位置读出它的衰减速率和频率

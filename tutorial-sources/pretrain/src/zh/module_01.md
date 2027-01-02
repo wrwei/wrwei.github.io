@@ -2,7 +2,7 @@
 title: 从 NumPy 到 PyTorch
 part: 1
 minutes: 90
-needs: 基础模型与预训练，模块 4 和 5；Python
+needs: [基础模型与预训练，模块 4](../llm/module_04_ZH.html) 和 [5](../llm/module_05_ZH.html)；Python
 lead: 将小型 NumPy 解码器移植到 PyTorch，核对损失、梯度和训练曲线，进而决定哪些权重要衰减，学习怎样复现实验。
 goals:
   - 分别在初始化时和训练 1,000 步后，将两种 PyTorch 实现与 NumPy 实现对照，核对留出集上每个词元 2.479 比特的损失

@@ -5,7 +5,7 @@ lead: Two gates count two visitors as one. A transfer waits forever. A fast work
 
 ## What to know first {#start}
 
-You should be familiar with Python lists and functions, basic graphs and the [introduction to operating systems](../cs/module_10_EN.html). A useful habit for this course is to keep separate columns for shared state, private values and what a client has observed. Try the gate simulator before reading its complete list of histories.
+You should be familiar with Python [lists](../cs/module_03_EN.html#s3) and [functions](../cs/module_03_EN.html#s4), [basic graphs](../graph-theory/module_01_EN.html#layers) and the [introduction to operating systems](../cs/module_10_EN.html). A useful habit for this course is to keep separate columns for shared state, private values and what a client has observed. Try the gate simulator before reading its complete list of histories.
 
 <!-- modules -->
 

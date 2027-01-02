@@ -2,7 +2,7 @@
 title: Beyond text and beyond the transformer
 part: 5
 minutes: 85
-needs: Modules 4 and 6; contrastive learning helps (Maths for AI and LLMs, Module 11)
+needs: Modules 4 and 6; contrastive learning helps ([Maths for AI and LLMs, Module 11](../ai-maths/module_11_EN.html))
 lead: See how the same recipe extends to images and speech, and to experts and recurrences.
 goals:
   - Explain contrastive image–text pretraining (CLIP) and how a vision–language model connects an image encoder to a language model

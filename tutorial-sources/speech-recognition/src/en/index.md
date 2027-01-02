@@ -7,7 +7,7 @@ lead: A mosaic maker dictates a row of colours. A decoder drops one of two repea
 
 Each stage has its own small, synthetic inputs. You can check every value without a microphone, network connection or trained model. The aim is to understand how a recogniser could lose a word. The examples do not train a recogniser on real speech. Both editions use the same English colour words so the token counts agree.
 
-Start with Python lists and basic probability. For the transform in Module 2 review [Fourier Analysis](../fourier-analysis/index.html). For the hidden states in Module 4 try [Probabilistic Reasoning](../probabilistic-reasoning/index.html). The lesson on [recurrent networks](../ai/module_04_EN.html) explains one way to learn features over time.
+Start with [Python lists](../cs/module_03_EN.html#s3) and [basic probability](../math/module_21_EN.html#start). For the transform in Module 2 review [Fourier Analysis](../fourier-analysis/index.html). For the hidden states in Module 4 try [Probabilistic Reasoning](../probabilistic-reasoning/index.html). The lesson on [recurrent networks](../ai/module_04_EN.html) explains one way to learn features over time.
 
 <!-- modules -->
 

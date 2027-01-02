@@ -7,7 +7,7 @@ lead: 版画工作室想重新使用一个水槽。从一张草图出发，分�
 
 一个 120 升的水槽每分钟注入 6 升清水。20 分钟后，每一滴水都换过了吗？现在先选一个答案。学完前三课，你应该能画出两种会得出不同答案的装置，并分别推导预测。
 
-需要用到代数、对数以及[微积分中的导数和积分](../calculus/index_ZH.html)。[微分方程](../differential-equations/index_ZH.html)介绍更广泛的连续模型。这里从进出水槽的染料收支推导所需的具体方程。所有读数都是为这个案例设计的模拟数据。
+需要用到[代数](../precalculus/module_01_ZH.html#domain)、[对数](../precalculus/module_07_ZH.html#log)以及[微积分中的导数和积分](../calculus/index_ZH.html)。[微分方程](../differential-equations/index_ZH.html)介绍更广泛的连续模型。这里从进出水槽的染料收支推导所需的具体方程。所有读数都是为这个案例设计的模拟数据。
 
 <!-- modules -->
 

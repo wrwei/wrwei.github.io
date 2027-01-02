@@ -2,7 +2,7 @@
 title: 集群与作业
 part: 2
 minutes: 95
-needs: 本系列模块 2 和 5；基础模型与预训练，模块 20；AI 系统，模块 7 和 8 会有帮助
+needs: 本系列模块 2 和 5；[基础模型与预训练，模块 20](../llm/module_20_ZH.html)；[AI 系统，模块 7](../ai-systems/module_07_ZH.html) 和 [8](../ai-systems/module_08_ZH.html) 会有帮助
 lead: 用 Slurm 或 Kubernetes 在集群上启动一次运行，为它提供所需的容器、网络和存储，并让它在 GPU 崩溃、集合通信挂起和节点变慢时继续运行下去。
 goals:
   - 用 `sbatch` 和 `srun torchrun`，或者用 Kubernetes 的 JobSet，在一个把 PyTorch、CUDA 和 NCCL 一并固定下来的容器中启动多节点作业，并设置决定作业如何通信、如何失败的 NCCL 和 PyTorch 变量

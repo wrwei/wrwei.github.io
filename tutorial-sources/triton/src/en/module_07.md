@@ -2,7 +2,7 @@
 title: "FlashAttention: the forward pass"
 part: 2
 minutes: 95
-needs: this series' Modules 2–4; Systems for AI, Module 5, helps
+needs: this series' Modules 2–4; [Systems for AI, Module 5](../ai-systems/module_05_EN.html), helps
 lead: Stream blocks of keys and values past a block of queries with the online softmax, keep one rescaled accumulator and divide it once, skip what a causal mask hides, share key-value heads by index, and count what never writing the score matrix saves.
 goals:
   - Write FlashAttention-2's forward pass with one program per block of queries and head, an online softmax over blocks of keys whose output accumulator is multiplied by $e^{m_{\rm old}-m_{\rm new}}$ (not by its inverse, as the paper's Algorithm 1 prints it) and divided by $\ell$ once at the end, and the log-sum-exp $L=m+\ln\ell$ saved for the backward pass

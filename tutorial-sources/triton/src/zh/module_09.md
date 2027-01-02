@@ -2,7 +2,7 @@
 title: 在 GPU 上测量 kernel
 part: 3
 minutes: 90
-needs: 本系列模块 1 到 8；AI 系统，模块 6
+needs: 本系列模块 1 到 8；[AI 系统，模块 6](../ai-systems/module_06_ZH.html)
 lead: 像 Triton 的 do_bench 那样为 kernel 计时，并知道它的每一步防范的是什么；对照 A100、H100 和 B200 的屋顶线，解读第 1 和第 2 部分每个 kernel 的结果；用 Proton 和 Nsight Compute 找出时间花在哪里；并算清楚自动调优的代价。
 goals:
   - 用 `triton.testing.do_bench` 为 kernel 计时，并知道 Triton 3.9.0 做了什么：在任何计时之前先调用一次，编译就藏在这次调用里；预热和重复次数以毫秒给出；每次计时运行之前写入 256 MiB 数据以冲刷 L2，按 H100 峰值带宽估算需 80.1 µs，它决定短小的 kernel 能运行多少次，没有它，至多 440 万个元素的 fp32 加法就可能在 L2 仍然是热的时候被计时

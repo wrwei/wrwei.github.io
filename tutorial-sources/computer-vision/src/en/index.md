@@ -7,7 +7,7 @@ lead: A mosaic workshop photographs leftover glass tiles on a dark mat. Turn sma
 
 A camera measures light. The workshop wants locations, areas and a count of individual pieces. Work from pixel coordinates to two detectors, then compare their assumptions with what the staff actually need. Each image, annotation and correction cost is synthetic. No camera, dataset download or trained model is needed.
 
-You need fractions, sets and basic Python loops, lists and tuples. For the neural-network perspective, see [AI Module 3 on convolutional networks](../ai/module_03_EN.html). Here you will trace errors in the input grid, the output geometry and the evaluation, including cases where the foreground is perfect and the object count is wrong.
+You need fractions, [sets](../math/module_03_EN.html#s1) and basic Python [loops](../cs/module_03_EN.html#s2), [lists and tuples](../cs/module_03_EN.html#s3). For the neural-network perspective, see [AI Module 3 on convolutional networks](../ai/module_03_EN.html). Here you will trace errors in the input grid, the output geometry and the evaluation, including cases where the foreground is perfect and the object count is wrong.
 
 <!-- modules -->
 

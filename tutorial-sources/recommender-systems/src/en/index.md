@@ -5,7 +5,7 @@ lead: A neighbourhood sketch club has two places on its Friday home page. Choose
 
 ## Draw the first grid {#start}
 
-Start with sets, fractions, square roots and Python dictionaries. For Module 3 review [vectors and dot products](../linear-algebra/module_01_EN.html) and the idea of a slope. Module 6 uses simple conditional expectations. The examples use a fictional club and synthetic actions. No account or downloaded dataset is needed.
+Start with [sets](../math/module_03_EN.html#s1), fractions, square roots and [Python dictionaries](../cs/module_03_EN.html#s3). For Module 3 review [vectors and dot products](../linear-algebra/module_01_EN.html) and the idea of a slope. Module 6 uses simple conditional expectations. The examples use a fictional club and synthetic actions. No account or downloaded dataset is needed.
 
 Draw nine rows for members and six columns for cards. Mark a cell each time a member saves a new prompt. The same grid can drive a popularity list, item neighbours and a factor model. A seventh card with no marks will test all three methods. Keep a note of what is known at the moment each list is produced.
 

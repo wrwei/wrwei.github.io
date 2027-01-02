@@ -5,7 +5,7 @@ lead: 图书馆想把棘手的查书请求转到人工柜台。两套系统的�
 
 ## 从决策开始 {#before}
 
-需要分数、基础概率和简单的 Python 列表知识。计数与条件概率可复习[概率论与数理统计](../probability-statistics/index_ZH.html)。所有记录均为模拟数据。不同批次各有指定用途，请记录哪些数据仍可用于独立评估。
+需要分数、[基础概率](../math/module_21_ZH.html#start)和简单的 [Python 列表](../cs/module_03_ZH.html#s3)知识。计数与条件概率可复习[概率论与数理统计](../probability-statistics/index_ZH.html)。所有记录均为模拟数据。不同批次各有指定用途，请记录哪些数据仍可用于独立评估。
 
 <!-- modules -->
 

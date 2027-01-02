@@ -5,7 +5,7 @@ lead: 社区集市的院子湿了，大厅里还是干的。刚才下雨了，�
 
 ## 从一个十分钟时段开始 {#start}
 
-需要分数、简单代数和 Python 循环、列表、字典的基础。可以先复习[概率论与数理统计](../probability-statistics/index_ZH.html)。本课的概率、观测和损失都来自一个虚构的集市。我们从已知的局部概率表出发，推断隐藏事件。若想学习怎样从数据中推断未知参数，可以参考[贝叶斯统计](../bayesian-statistics/index_ZH.html)。
+需要分数、[简单代数](../precalculus/module_01_ZH.html#domain)和 Python [循环](../cs/module_03_ZH.html#s2)、[列表、字典](../cs/module_03_ZH.html#s3)的基础。可以先复习[概率论与数理统计](../probability-statistics/index_ZH.html)。本课的概率、观测和损失都来自一个虚构的集市。我们从已知的局部概率表出发，推断隐藏事件。若想学习怎样从数据中推断未知参数，可以参考[贝叶斯统计](../bayesian-statistics/index_ZH.html)。
 
 每个问题单独记一行。哪个事件尚未查明？实际观察到了什么？还要对哪些变量求和？在[院子实验](module_03_ZH.html#lab)中，每次揭示一条观测前，先预测答案会怎样变化。
 

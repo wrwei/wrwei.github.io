@@ -2,7 +2,7 @@
 title: Making one device fast
 part: 1
 minutes: 90
-needs: this series' Modules 1 and 2; Systems for AI, Modules 4–6, help
+needs: this series' Modules 1 and 2; [Systems for AI, Modules 4](../ai-systems/module_04_EN.html)–[6](../ai-systems/module_06_EN.html), help
 lead: Measure where a training step's time and memory go, count the FLOPs behind MFU honestly, and pull the levers that make one device fast, from bf16 and fused kernels to gradient accumulation and activation checkpointing.
 goals:
   - Compute throughput and MFU under a stated FLOP convention, $6N_{\rm mm}+12LdT$ here. The same published GPT-2 step gives 42.5% to 49.0% MFU under different counts

@@ -2,7 +2,7 @@
 title: The transformer as a language model
 part: 2
 minutes: 85
-needs: Module 1; a small neural network (AI Module 2); softmax attention helps (AI Module 6)
+needs: Module 1; a small neural network ([AI Module 2](../ai/module_02_EN.html)); softmax attention helps ([AI Module 6](../ai/module_06_EN.html))
 lead: Run a decoder by hand, and count what it costs.
 goals:
   - Trace one token through the embeddings, causal attention, the MLP and the residual stream

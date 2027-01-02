@@ -5,7 +5,7 @@ lead: A class returns six cameras to an equipment desk. Use simulation to decide
 
 ## Keep a run log {#start}
 
-Bring Python loops, averages and elementary probability. For each model, sketch the boundary, initial state, events, stopping rule and output units. The traces and timing studies are fictional. Begin with a hand calculation, compare it with an executable model and finish with a proposal for a field trial. [Mathematical Modelling](../mathematical-modelling/index.html) develops continuous balances and [Stochastic Processes](../stochastic-processes/index.html) develops probability models over time.
+Bring [Python loops](../cs/module_03_EN.html#s2), averages and [elementary probability](../math/module_21_EN.html#start). For each model, sketch the boundary, initial state, events, stopping rule and output units. The traces and timing studies are fictional. Begin with a hand calculation, compare it with an executable model and finish with a proposal for a field trial. [Mathematical Modelling](../mathematical-modelling/index.html) develops continuous balances and [Stochastic Processes](../stochastic-processes/index.html) develops probability models over time.
 
 <!-- modules -->
 

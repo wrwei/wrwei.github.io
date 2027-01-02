@@ -5,7 +5,7 @@ lead: A library wants to route tricky requests to a staffed desk. Two systems ha
 
 ## Start with a decision {#before}
 
-You need fractions, basic probability and simple Python lists. Review [Probability and Mathematical Statistics](../probability-statistics/index.html) for counting and conditional probability. All records are synthetic. The examples use several distinct batches, each with a stated role. Keep a note of which data may still be used for independent evaluation.
+You need fractions, [basic probability](../math/module_21_EN.html#start) and simple [Python lists](../cs/module_03_EN.html#s3). Review [Probability and Mathematical Statistics](../probability-statistics/index.html) for counting and conditional probability. All records are synthetic. The examples use several distinct batches, each with a stated role. Keep a note of which data may still be used for independent evaluation.
 
 <!-- modules -->
 

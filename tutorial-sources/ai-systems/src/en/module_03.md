@@ -2,7 +2,7 @@
 title: Queues, pipelines and backpressure
 part: 1
 minutes: 80
-needs: Module 1; Little's law (AI Module 10, "Measuring latency")
+needs: Module 1; Little's law ([AI Module 10](../ai/module_10_EN.html), "Measuring latency")
 lead: Overlap work on different items with bounded queues, and size the input pipeline that feeds a GPU.
 goals:
   - Build a producer–consumer pipeline with a bounded queue, and explain backpressure

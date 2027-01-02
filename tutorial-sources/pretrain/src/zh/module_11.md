@@ -2,7 +2,7 @@
 title: 评估与发布
 part: 3
 minutes: 90
-needs: 基础模型与预训练，模块 8、10 和 13；本系列模块 2、4 和 9
+needs: [基础模型与预训练，模块 8](../llm/module_08_ZH.html)、[10](../llm/module_10_ZH.html) 和 [13](../llm/module_13_ZH.html)；本系列模块 2、4 和 9
 lead: 按 lm-evaluation-harness 和 OLMES 的规则给基座模型打分，检查数据污染，用短程训练拟合的定律核对最终损失，再把权重导出为其他程序可直接加载的格式。
 goals:
   - 像 lm-evaluation-harness 0.4.13 和 OLMES 那样，以完形填空格式或字母选项格式给多项选择任务打分，写明归一化方式并给出区间：在 OLMES 抽取的 1,000 道题上，30% 左右的得分对应的名义 95% 误差范围约为 ±2.8 个百分点

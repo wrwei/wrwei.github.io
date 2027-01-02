@@ -2,7 +2,7 @@
 title: 缩放定律
 part: 4
 minutes: 90
-needs: 模块 1 和 4；最小二乘法（线性代数，模块 8）
+needs: 模块 1 和 4；最小二乘法（[线性代数，模块 8](../linear-algebra/module_08_ZH.html)）
 lead: 读懂缩放定律，在参数和词元之间分配训练预算，并了解这类定律是怎样拟合出来的。
 goals:
   - 在双对数坐标上读懂幂律，以及定律 $L(N,D)=E+A/N^\alpha+B/D^\beta$

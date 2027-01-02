@@ -5,7 +5,7 @@ lead: 艺术节通票把交通运营方、票务平台和剧院联系起来。�
 
 ## 从独立决策开始 {#scope}
 
-复习[系统架构与接口](../systems-architecture/index_ZH.html)、集合和简单不等式。每家虚构的运营单位都能自行改变服务。画出各方依赖关系，逐步给每条连线加上假设。将你划定的边界与 [SEBoK 对体系的介绍](https://sebokwiki.org/wiki/Systems_of_Systems_%28SoS%29)对照。
+复习[系统架构与接口](../systems-architecture/index_ZH.html)、[集合](../math/module_03_ZH.html#s1)和[简单不等式](../precalculus/module_01_ZH.html#sign)。每家虚构的运营单位都能自行改变服务。画出各方依赖关系，逐步给每条连线加上假设。将你划定的边界与 [SEBoK 对体系的介绍](https://sebokwiki.org/wiki/Systems_of_Systems_%28SoS%29)对照。
 
 <!-- modules -->
 

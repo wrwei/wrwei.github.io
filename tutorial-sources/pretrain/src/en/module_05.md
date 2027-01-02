@@ -2,7 +2,7 @@
 title: Data parallelism
 part: 2
 minutes: 90
-needs: this series' Modules 1–4; Systems for AI, Module 7
+needs: this series' Modules 1–4; [Systems for AI, Module 7](../ai-systems/module_07_EN.html)
 lead: Split each batch across devices, measure DDP's gradient exchange, and check a distributed run against one process.
 goals:
   - Start processes with `torch.distributed`, use its collectives and cost each in bytes per rank; a ring all-reduce sends $2(W-1)/W$ of the buffer from each rank, 865 MB per GPU per step for the 124M model's float32 gradients on 8 GPUs

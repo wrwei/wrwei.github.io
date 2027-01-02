@@ -15,7 +15,7 @@
   <div class="sidebar-label">参考</div><div class="side-links"><a href="formulas_ZH.html">公式表</a><a href="glossary_ZH.html">术语表</a><a href="mistakes_ZH.html">常见错误</a><a href="llm-code.zip">全部 Python 代码（ZIP）</a></div></aside>
   <main id="main"><div class="module-hero"><div class="series">基础模型与预训练 · 使用与理解基础模型</div>
   <h1 class="module-title"><span class="title-n">模块 14</span>适配基础模型</h1>
-  <p class="module-lead">通过提示、微调、低秩更新或蒸馏，让预训练模型适应新的工作。</p><div class="hero-chips"><span class="chip chip-time">85 分钟</span><span class="chip chip-needs">开始之前 模块 2、5 和 12；了解 AI 系列模块 9 会有帮助</span></div></div><section class="goals"><h2 class="goals-h">在本模块中，你将</h2><ul><li>比较上下文学习、全量微调和 LoRA：在一个 4,096 × 4,096 的矩阵上，秩为 8 的 LoRA 训练 65,536 个新的数，是矩阵所含数目的 0.39%</li><li>用某个温度下的软目标蒸馏模型（Hinton 等，2015）</li><li>解释继续预训练中的遗忘，以及回放如何限制遗忘</li></ul></section>
+  <p class="module-lead">通过提示、微调、低秩更新或蒸馏，让预训练模型适应新的工作。</p><div class="hero-chips"><span class="chip chip-time">85 分钟</span><span class="chip chip-needs">开始之前 模块 2、5 和 12；了解 <a href="../ai/module_09_ZH.html">AI 系列模块 9</a> 会有帮助</span></div></div><section class="goals"><h2 class="goals-h">在本模块中，你将</h2><ul><li>比较上下文学习、全量微调和 LoRA：在一个 4,096 × 4,096 的矩阵上，秩为 8 的 LoRA 训练 65,536 个新的数，是矩阵所含数目的 0.39%</li><li>用某个温度下的软目标蒸馏模型（Hinton 等，2015）</li><li>解释继续预训练中的遗忘，以及回放如何限制遗忘</li></ul></section>
   <div class="content"><span class="section-anchor" id="prompting"></span>
 <div class="section-header"><span class="section-num">1</span><h2>提示还是训练</h2></div>
 <p>模块 2 列举了使用预训练模型的三种方式：冻结它的特征，在上面训练一个探针；对整个模型做微调；或者对它进行提示。提示不改变任何权重。除了几个示例，它不需要训练数据，一个模型就能服务所有任务；但每个请求都要带上说明和示例，而且模型的表现只能达到提示词所能激发的程度。<strong>全量微调</strong>（full fine-tuning）在任务的示例上更新每一个权重。它能改善那些用提示词很难引导出来的行为。除了数据，还要为每个任务保存一份完整的模型副本。按模块 12 的混合精度 AdamW 配置，训练时模型与优化器的状态合计每个参数约占 16 字节。</p>

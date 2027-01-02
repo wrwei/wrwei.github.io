@@ -2,7 +2,7 @@
 title: 通过分块和融合实现快速内核
 part: 2
 minutes: 90
-needs: 模块 4和在线 softmax（AI 系列模块 6，“FlashAttention 和在线 softmax”）
+needs: 模块 4 和在线 softmax（[AI 系列模块 6](../ai/module_06_ZH.html)，“FlashAttention 和在线 softmax”）
 lead: 少搬运字节。借助共享内存对矩阵乘积分块，融合逐元素运算，并计算 FlashAttention 节省了多少。
 goals:
   - 计算矩阵乘积在分块和不分块时的内存流量

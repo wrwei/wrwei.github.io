@@ -7,7 +7,7 @@ lead: A botanic garden answers questions in English and Chinese. Can a program h
 
 Write down the requested action and underline the name in `Where is Open Lawn?`. Now try `Is Open Lawn open?` and `露天草坪几点开放？`. The same place can take several forms, and the same word can play two roles. You will train a small classifier, decode a sequence of labels and test a complete suggestion system. All names, scores and messages are fictional.
 
-Bring Python strings, sets and loops, fractions and basic conditional probability. The [probability update](../probabilistic-reasoning/module_01_EN.html#update) is useful for Module 3. Both editions keep the original strings so you can compare offsets and run identical experiments. The examples explain the relevant words as they arise.
+Bring [Python strings](../practical-python/module_01_EN.html#record), sets and [loops](../cs/module_03_EN.html#s2), fractions and basic [conditional probability](../math/module_21_EN.html#s3). The [probability update](../probabilistic-reasoning/module_01_EN.html#update) is useful for Module 3. Both editions keep the original strings so you can compare offsets and run identical experiments. The examples explain the relevant words as they arise.
 
 <!-- modules -->
 

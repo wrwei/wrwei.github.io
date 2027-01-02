@@ -2,7 +2,7 @@
 title: Where pretraining data comes from
 part: 3
 minutes: 80
-needs: Module 1; logistic regression helps (AI Module 1)
+needs: Module 1; logistic regression helps ([AI Module 1](../ai/module_01_EN.html))
 lead: Follow web text from a crawl to a training set, and see what each filter changes.
 goals:
   - Describe extraction, language identification and heuristic filters

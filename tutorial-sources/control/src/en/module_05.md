@@ -2,7 +2,7 @@
 title: Frequency response
 part: 2
 minutes: 90
-needs: Module 3 (complex numbers, transfer functions, poles); Maths for AI and LLMs, Module 16, helps
+needs: Module 3 (complex numbers, transfer functions, poles); [Maths for AI and LLMs, Module 16](../ai-maths/module_16_EN.html), helps
 lead: A stable linear time-invariant system scales and phase-shifts a sinusoidal input in steady state. One complex number gives both changes. Read that number at every frequency, sketch it by hand from the poles and zeros, and use it to say how fast a system is and what it filters out.
 goals:
   - Predict a stable system's steady answer to a sinusoid from $G(j\omega)$ and confirm it by simulation; a CPU package whose power swings by ±20 W every 60 s swings by ±3.22 K, 9.59 s behind the power

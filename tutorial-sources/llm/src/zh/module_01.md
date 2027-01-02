@@ -2,7 +2,7 @@
 title: 预测下一个词元
 part: 1
 minutes: 80
-needs: 概率与对数（AI 与大语言模型的数学基础，模块 1 到 3）
+needs: 概率与对数（[AI 与大语言模型的数学基础，模块 1](../ai-maths/module_01_ZH.html) 到 [3](../ai-maths/module_03_ZH.html)）
 lead: 用预测效果衡量语言模型，算出期望损失的理论下限。
 goals:
   - 计算交叉熵、困惑度和每字节比特数，并在它们之间换算

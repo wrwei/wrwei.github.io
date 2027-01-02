@@ -5,7 +5,7 @@ lead: 电台制作人需要一段雨中的猫头鹰叫声。输入两个词，�
 
 ## 六条能手工建索引的描述 {#start}
 
-需要集合、分数、对数和 Python 字典知识。模块 3 的点积可复习[线性代数](../linear-algebra/index_ZH.html)。虚构的档案库含六条英文描述，两版都保留原文，便于核对相同的词项位置。已给出试听判断，无需音频文件或训练好的模型。
+需要[集合](../math/module_03_ZH.html#s1)、分数、[对数](../precalculus/module_07_ZH.html#log)和 [Python 字典](../cs/module_03_ZH.html#s3)知识。学习模块 3 前，可复习[点积](../linear-algebra/module_01_ZH.html#dot)。虚构的档案库含六条英文描述，两版都保留原文，便于核对相同的词项位置。已给出试听判断，无需音频文件或训练好的模型。
 
 <!-- modules -->
 

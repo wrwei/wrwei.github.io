@@ -2,7 +2,7 @@
 title: FlashAttention：前向传播
 part: 2
 minutes: 95
-needs: 本系列模块 2 到 4；AI 系统，模块 5 会有帮助
+needs: 本系列模块 2 到 4；[AI 系统，模块 5](../ai-systems/module_05_ZH.html) 会有帮助
 lead: 用在线 softmax 让一块块键和值流过一个查询块，只保留一个经过重新缩放的累加器并只做一次除法，跳过因果掩码遮住的部分，按索引共享键值头，并算清楚从不写出分数矩阵能省下什么。
 goals:
   - 写出 FlashAttention-2 的前向传播：每个查询块和每个头对应一个程序，在各个键块上做在线 softmax，输出累加器乘以 $e^{m_{\rm old}-m_{\rm new}}$（而不是像论文的算法 1 所印的那样乘以它的倒数），最后只除以 $\ell$ 一次，并为反向传播保存 log-sum-exp $L=m+\ln\ell$

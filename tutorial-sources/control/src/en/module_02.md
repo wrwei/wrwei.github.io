@@ -2,7 +2,7 @@
 title: Dynamic models
 part: 1
 minutes: 90
-needs: Module 1; matrices and eigenvalues (Linear Algebra, Module 9); Taylor polynomials (Calculus, Module 15) help
+needs: Module 1; matrices and eigenvalues ([Linear Algebra, Module 9](../linear-algebra/module_09_EN.html)); Taylor polynomials ([Calculus, Module 15](../calculus/module_15_EN.html)) help
 lead: Describe a system with differential equations, difference equations and state-space models. Test the accuracy of a linear approximation and predict a step response from a few parameters.
 goals:
   - Write the series' plants as differential equations, as difference equations and in state-space form, and step them exactly with the input held over each sample

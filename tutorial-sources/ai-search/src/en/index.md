@@ -5,7 +5,7 @@ lead: A travelling shadow show needs a working projector on stage. Find a route,
 
 ## Start with a rehearsal {#start}
 
-You need sets, simple inequalities and Python loops, tuples and dictionaries. [Graph theory](../graph-theory/module_01_EN.html) supplies the language of paths and edges. Each room fits on a card. Keep separate cards for two visits whenever what the cart can do next depends on how it got there.
+You need [sets](../math/module_03_EN.html#s1), [simple inequalities](../precalculus/module_01_EN.html#sign) and Python [loops](../cs/module_03_EN.html#s2), [tuples and dictionaries](../cs/module_03_EN.html#s3). [Graph theory](../graph-theory/module_01_EN.html) supplies the language of paths and edges. Each room fits on a card. Keep separate cards for two visits whenever what the cart can do next depends on how it got there.
 
 The rehearsal counts actions. The main hall measures minutes. First trace the search on a fixed map. Then derive a lower bound, generate new states from action rules and finally plan around a hidden slide. All rules and timings describe a fictional show.
 

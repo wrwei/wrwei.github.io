@@ -5,7 +5,7 @@ lead: How long will a new print job take? Turn a games club's six recorded jobs 
 
 ## Start with a prediction contract {#path}
 
-Bring fractions, basic algebra and enough Python to follow functions, lists and loops. We will build each learner from its defining rule. The club, its jobs and its later batches are fictional. Small tables let you check every prediction by hand. The first five lessons use the same six outcomes. The last two deliberately remove one file size.
+Bring fractions, [basic algebra](../precalculus/module_01_EN.html#domain) and enough Python to follow [functions](../cs/module_03_EN.html#s4), [lists](../cs/module_03_EN.html#s3) and [loops](../cs/module_03_EN.html#s2). We will build each learner from its defining rule. The club, its jobs and its later batches are fictional. Small tables let you check every prediction by hand. The first five lessons use the same six outcomes. The last two deliberately remove one file size.
 
 <!-- modules -->
 

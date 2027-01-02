@@ -2,7 +2,7 @@
 title: 训练一个微型语言模型
 part: 2
 minutes: 90
-needs: 模块 4；softmax 交叉熵的梯度（AI 系列模块 2）；梯度与 Adam（AI 与大语言模型的数学基础，模块 5 和 6）
+needs: 模块 4；softmax 交叉熵的梯度（[AI 系列模块 2](../ai/module_02_ZH.html)）；梯度与 Adam（[AI 与大语言模型的数学基础，模块 5](../ai-maths/module_05_ZH.html) 和 [6](../ai-maths/module_06_ZH.html)）
 lead: 在合成语言上训练一个小模型，看着它的损失逼近熵下限。
 goals:
   - 写出训练循环，包括由序列组成的 batch、错开一位的目标和 AdamW

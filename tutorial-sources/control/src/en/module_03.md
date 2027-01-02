@@ -2,7 +2,7 @@
 title: Transfer functions and poles
 part: 1
 minutes: 90
-needs: Modules 1 and 2; Calculus, Module 13; Linear Algebra, Module 9
+needs: Modules 1 and 2; [Calculus, Module 13](../calculus/module_13_EN.html); [Linear Algebra, Module 9](../linear-algebra/module_09_EN.html)
 lead: Turn a linear model into a transfer function, read how it behaves from where its poles lie in the complex plane, and decide whether a loop is stable from the coefficients of one polynomial.
 goals:
   - Calculate with complex numbers and read a pole's decay rate and frequency from its position in the s-plane

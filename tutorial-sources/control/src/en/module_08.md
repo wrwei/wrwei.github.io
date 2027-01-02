@@ -2,7 +2,7 @@
 title: State feedback and observers
 part: 2
 minutes: 90
-needs: Modules 2, 3 and 7; Linear Algebra, Module 9
+needs: Modules 2, 3 and 7; [Linear Algebra, Module 9](../linear-algebra/module_09_EN.html)
 lead: Feed back the whole state and you can put a loop's poles wherever the plant allows; measure only part of it and an observer rebuilds the rest. Test what the plant allows by two ranks, place poles by Ackermann's formula, estimate the state with an observer, and balance Gymnasium's CartPole, finding the angle where the linear design gives out.
 goals:
   - Decide controllability and observability from the ranks of `ctrb` and `obsv`, and say what a rank deficit puts out of reach, such as the temperature difference of two CPUs under one power command

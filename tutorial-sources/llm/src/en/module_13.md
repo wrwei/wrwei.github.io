@@ -2,7 +2,7 @@
 title: Evaluating a base model
 part: 5
 minutes: 80
-needs: Modules 1 and 5; standard errors and paired comparisons (Maths for AI and LLMs, Module 18)
+needs: Modules 1 and 5; standard errors and paired comparisons ([Maths for AI and LLMs, Module 18](../ai-maths/module_18_EN.html))
 lead: Measure what a base model can do, and how sure you can be of the number.
 goals:
   - Score multiple-choice questions by log-likelihood, with and without length normalisation

@@ -2,7 +2,7 @@
 title: "Capstone: designing an autoscaler"
 part: 3
 minutes: 95
-needs: Modules 4, 6, 10 and 11; Linear Algebra, Module 8
+needs: Modules 4, 6, 10 and 11; [Linear Algebra, Module 8](../linear-algebra/module_08_EN.html)
 lead: Estimate a service model from its logs. Design a PI controller for a target phase margin, apply a Kalman filter to the load and use model predictive control to enforce replica limits. Compare the designs with a model of Kubernetes' autoscaling rule on identical traffic.
 goals:
   - Identify a service's rate and dead time from a step test by least squares, 10.00 requests per second per replica and 31 s from request to service, and count the loop's delay

@@ -2,7 +2,7 @@
 title: The linear quadratic regulator
 part: 3
 minutes: 90
-needs: Modules 6, 7 and 8; Reinforcement Learning, Modules 2 and 3, help
+needs: Modules 6, 7 and 8; [Reinforcement Learning, Modules 2](../rl/module_02_EN.html) and [3](../rl/module_03_EN.html), help
 lead: State what a good response costs as a quadratic, get the best linear feedback from a Riccati equation that dynamic programming derives, and use the guarantees that come with it, including its place as the benchmark for learned controllers.
 goals:
   - Derive the Riccati recursion by dynamic programming and run it as value iteration; for x[k+1] = x[k] + u[k] with unit weights it climbs through ratios of Fibonacci numbers to the golden ratio, 1.618

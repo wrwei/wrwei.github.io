@@ -2,7 +2,7 @@
 title: Pretrain once, adapt many times
 part: 1
 minutes: 80
-needs: Module 1; the singular value decomposition helps (Linear Algebra, Module 11)
+needs: Module 1; the singular value decomposition helps ([Linear Algebra, Module 11](../linear-algebra/module_11_EN.html))
 lead: Follow the idea that made foundation models, from word vectors to GPT-3, and see what it promises and risks.
 goals:
   - Explain transfer from a pretrained model, and the difference between features, fine-tuning and prompting

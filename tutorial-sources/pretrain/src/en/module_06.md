@@ -2,7 +2,7 @@
 title: "Sharding: ZeRO and FSDP"
 part: 2
 minutes: 90
-needs: Module 5 of this series; Foundation Models Module 12
+needs: Module 5 of this series; [Foundation Models Module 12](../llm/module_12_EN.html)
 lead: Shard the training state across data-parallel ranks with FSDP2, measure what each rank holds and sends, and save a sharded checkpoint that resumes on a different number of ranks.
 goals:
   - Divide mixed-precision AdamW's 16 bytes per parameter by ZeRO's three stages and measure DDP, ZeRO-1 and FSDP2; on one 8-GPU node the 1B model's training state falls from 17.15 GB to 2.14 GB per GPU, while its estimated 49.4 GB of activations and logits stay

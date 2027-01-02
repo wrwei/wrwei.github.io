@@ -2,7 +2,7 @@
 title: Data for one machine
 part: 1
 minutes: 90
-needs: Foundation Models and Pre-training, Modules 1, 3 and 19; this series' Module 1
+needs: [Foundation Models and Pre-training, Modules 1](../llm/module_01_EN.html), [3](../llm/module_03_EN.html) and [19](../llm/module_19_EN.html); this series' Module 1
 lead: Turn a web corpus into tokens on disk once, hold out whole documents, and read training batches back so that a resumed run sees exactly the batches it would have.
 goals:
   - Train a byte-level BPE tokenizer with Hugging Face `tokenizers` 0.23.3, and store a corpus once as memory-mapped `uint16` tokens with end-of-text separators

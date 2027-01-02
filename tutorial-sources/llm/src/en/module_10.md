@@ -2,7 +2,7 @@
 title: Scaling laws
 part: 4
 minutes: 90
-needs: Modules 1 and 4; least squares (Linear Algebra, Module 8)
+needs: Modules 1 and 4; least squares ([Linear Algebra, Module 8](../linear-algebra/module_08_EN.html))
 lead: Read a scaling law, split a training budget between parameters and tokens, and see how such laws are fitted.
 goals:
   - Read a power law on log–log axes, and the law $L(N,D)=E+A/N^\alpha+B/D^\beta$

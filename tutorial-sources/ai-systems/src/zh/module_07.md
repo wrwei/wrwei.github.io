@@ -2,7 +2,7 @@
 title: 通信的代价
 part: 3
 minutes: 85
-needs: 模块 3；环形 all-reduce（AI 系列模块 8，“数据并行、ZeRO 和 FSDP”）
+needs: 模块 3；环形 all-reduce（[AI 系列模块 8](../ai/module_08_ZH.html)，“数据并行、ZeRO 和 FSDP”）
 lead: 用延迟和带宽估算集合通信的时间，比较不同的算法和链路。
 goals:
   - 定义广播、归约、all-reduce、all-gather、reduce-scatter 和 all-to-all

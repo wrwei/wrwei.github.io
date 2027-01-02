@@ -2,7 +2,7 @@
 title: 分片：ZeRO 与 FSDP
 part: 2
 minutes: 90
-needs: 本系列模块 5；基础模型与预训练，模块 12
+needs: 本系列模块 5；[基础模型与预训练，模块 12](../llm/module_12_ZH.html)
 lead: 用 FSDP2 把训练状态分片到各个数据并行的 rank 上，测量每个 rank 持有什么、发送什么，并保存一个分片检查点，在不同数目的 rank 上恢复它。
 goals:
   - 按 ZeRO 的三个阶段分摊混合精度 AdamW 每个参数的 16 字节，并测量 DDP、ZeRO-1 和 FSDP2；在一个 8 GPU 的节点上，1B 模型的训练状态从每块 GPU 17.15 GB 降到 2.14 GB，而估算的 49.4 GB 激活值和 logits原封不动

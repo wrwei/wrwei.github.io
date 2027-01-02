@@ -2,7 +2,7 @@
 title: From NumPy to PyTorch
 part: 1
 minutes: 90
-needs: Foundation Models and Pre-training, Modules 4 and 5; Python
+needs: [Foundation Models and Pre-training, Modules 4](../llm/module_04_EN.html) and [5](../llm/module_05_EN.html); Python
 lead: Port a small NumPy decoder to PyTorch and test its loss, gradients and training curve. Then choose which weights to decay and how to reproduce the run.
 goals:
   - Compare two PyTorch implementations with NumPy at initialisation and after 1,000 steps, including the held-out loss of 2.479 bits per token

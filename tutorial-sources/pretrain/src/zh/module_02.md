@@ -2,7 +2,7 @@
 title: 单台机器上的数据
 part: 1
 minutes: 90
-needs: 基础模型与预训练，模块 1、3 和 19；本系列模块 1
+needs: [基础模型与预训练，模块 1](../llm/module_01_ZH.html)、[3](../llm/module_03_ZH.html) 和 [19](../llm/module_19_ZH.html)；本系列模块 1
 lead: 把网页语料一次性转成磁盘上的词元，整篇留出文档，并把训练 batch 读回来，使恢复的训练看到的 batch 与原本会看到的完全相同。
 goals:
   - 用 Hugging Face `tokenizers` 0.23.3 训练一个字节级 BPE 分词器，并把语料一次性存成内存映射的 `uint16` 词元，文档之间用文本结束词元分隔

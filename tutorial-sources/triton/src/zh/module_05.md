@@ -2,7 +2,7 @@
 title: 反向传播与自动求导
 part: 2
 minutes: 90
-needs: 模块 1 和 2；预训练实战，模块 3 会有帮助
+needs: 模块 1 和 2；[预训练实战，模块 3](../pretrain/module_03_ZH.html) 会有帮助
 lead: 把 Triton kernel 接入 PyTorch 的自动求导。决定前向传播保留什么，推导并编写 RMSNorm 和 SwiGLU 的反向传播，用原子操作或分两个阶段对权重的梯度按行求和，并用 gradcheck 检验各个梯度。
 goals:
   - 把一个前向 kernel 和一个反向 kernel 包装在 `torch.autograd.Function` 中：用 `ctx.save_for_backward` 保存张量，每个输入返回一个梯度（其余返回 None），根据 `ctx.needs_input_grad` 跳过冻结增益的梯度，并把传入的梯度变成连续的；然后在 float64 下用 `gradcheck` 测试它，并知道它运行了什么、默认参数为什么不适合 float32

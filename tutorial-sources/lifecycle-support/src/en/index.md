@@ -5,7 +5,7 @@ lead: A museum buys six audio guides. What must be ready before the first loan, 
 
 ## Follow a unit into service {#scope}
 
-Bring basic probability, averages and the idea of a [system boundary](../systems-thinking/index.html). Build a support file that links configurations, demand, repair times and the withdrawal decision. The examples use synthetic records. The four-unit examples use four core players from the larger fleet.
+Bring [basic probability](../math/module_21_EN.html#start), averages and the idea of a [system boundary](../systems-thinking/module_02_EN.html#context). Build a support file that links configurations, demand, repair times and the withdrawal decision. The examples use synthetic records. The four-unit examples use four core players from the larger fleet.
 
 <!-- modules -->
 

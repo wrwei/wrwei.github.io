@@ -2,7 +2,7 @@
 title: The cost of communication
 part: 3
 minutes: 85
-needs: Module 3; the ring all-reduce (AI Module 8, "Data parallelism, ZeRO and FSDP")
+needs: Module 3; the ring all-reduce ([AI Module 8](../ai/module_08_EN.html), "Data parallelism, ZeRO and FSDP")
 lead: Estimate collective communication time from latency and bandwidth, and compare algorithms and links.
 goals:
   - Define broadcast, reduce, all-reduce, all-gather, reduce-scatter and all-to-all

@@ -2,7 +2,7 @@
 title: 编译器把它变成了什么
 part: 1
 minutes: 90
-needs: 本系列模块 1 和 2；AI 系统，模块 4
+needs: 本系列模块 1 和 2；[AI 系统，模块 4](../ai-systems/module_04_ZH.html)
 lead: 跟随一个 kernel，从 Python 出发，经过 Triton 的各级中间语言，直到 PTX 和机器码；读懂每个阶段做出的决定，并把编译器报告的寄存器和共享内存换算成 A100 和 H100 上的占用率。
 goals:
   - 跟随一个 kernel 经过 Triton IR、Triton GPU IR、LLVM IR、PTX 和 cubin；读懂布局，说出哪个线程持有哪个元素，以及一次加载为什么变成了一条 16 字节的指令或四条 4 字节的指令

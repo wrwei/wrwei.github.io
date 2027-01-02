@@ -2,7 +2,7 @@
 title: Anatomy of a training step
 part: 3
 minutes: 100
-needs: Modules 4 to 7; memory accounting and parallel layouts (AI Module 8, "Memory accounting" and "Tensor, pipeline and context parallelism")
+needs: Modules 4 to 7; memory accounting and parallel layouts ([AI Module 8](../ai/module_08_EN.html), "Memory accounting" and "Tensor, pipeline and context parallelism")
 lead: Put compute, memory, communication, overlap and idle time together, and predict the step time of a parallel layout.
 goals:
   - Estimate a step's compute time from its FLOPs and an achievable rate

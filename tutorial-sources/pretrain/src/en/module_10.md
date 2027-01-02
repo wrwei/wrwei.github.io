@@ -2,7 +2,7 @@
 title: Running and steering it
 part: 3
 minutes: 90
-needs: This series' Modules 2, 4 and 9; Foundation Models Modules 12 and 20
+needs: This series' Modules 2, 4 and 9; [Foundation Models Modules 12](../llm/module_12_EN.html) and [20](../llm/module_20_EN.html)
 lead: Launch the planned run and keep it on course, from what to log and how to catch and roll back a spike to the changes made in flight, a batch-size ramp, a new mixture, an anneal and a checkpoint average.
 goals:
   - Log the numbers that steer a run, each data source's loss, the gradient norm, the update ratio, the largest attention logit and the output's log Z, and say what each one points at and what it costs to log

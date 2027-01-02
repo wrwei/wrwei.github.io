@@ -2,7 +2,7 @@
 title: Low precision and new hardware
 part: 3
 minutes: 90
-needs: this series' Modules 1–4; Maths for AI and LLMs, Module 19, help
+needs: this series' Modules 1–4; [Maths for AI and LLMs, Module 19](../ai-maths/module_19_EN.html), help
 lead: Multiply FP8 matrices with their scales applied where they belong, use the MX formats through tl.dot_scaled, read what an H100 and a B200 make of both, and test low-precision kernels without trusting the interpreter's bf16 arithmetic or its conversions to bf16 and FP8, which are wrong.
 goals:
   - Quantise a matrix to FP8 with one scale per tensor, per row, per 1 × 128 tile and 128 × 128 block, or per 32 elements (MXFP8), and apply each scale where it belongs; on synthetic activations with outliers modelled on LLaMA2-7B, one scale per tensor leaves 22.8% of the entries below E4M3's normal range, 1 × 128 tiles 0.01%

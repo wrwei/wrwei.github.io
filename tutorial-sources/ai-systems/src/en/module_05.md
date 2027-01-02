@@ -2,7 +2,7 @@
 title: Fast kernels through tiling and fusion
 part: 2
 minutes: 90
-needs: Module 4 and the online softmax (AI Module 6, "FlashAttention and the online softmax")
+needs: Module 4 and the online softmax ([AI Module 6](../ai/module_06_EN.html), "FlashAttention and the online softmax")
 lead: Move fewer bytes. Tile a matrix product through shared memory, fuse elementwise operations, and count what FlashAttention saves.
 goals:
   - Count the memory traffic of a matrix product with and without tiling

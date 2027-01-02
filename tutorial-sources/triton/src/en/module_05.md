@@ -2,7 +2,7 @@
 title: Backward passes and autograd
 part: 2
 minutes: 90
-needs: Modules 1 and 2; Pretraining in Practice, Module 3, helps
+needs: Modules 1 and 2; [Pretraining in Practice, Module 3](../pretrain/module_03_EN.html), helps
 lead: Put Triton kernels behind PyTorch's autograd. Decide what the forward pass keeps, derive and write the backward passes of RMSNorm and SwiGLU, sum a weight's gradient over rows with atomics or in two stages, and test the gradients with gradcheck.
 goals:
   - Wrap a forward and a backward kernel in `torch.autograd.Function`, saving tensors with `ctx.save_for_backward`, returning one gradient per input (None for the rest), skipping a frozen gain's gradient by `ctx.needs_input_grad` and making incoming gradients contiguous; then test it with `gradcheck` in float64, and know what that runs and why the defaults are unreliable in float32

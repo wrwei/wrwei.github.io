@@ -5,7 +5,7 @@ lead: 两个闸口漏记了一位访客，转账一直在等待，先完成的�
 
 ## 学习准备 {#start}
 
-需要掌握 Python 列表和函数、[操作系统入门](../cs/module_10_ZH.html)与图的基础知识。学习时建议分栏记录共享状态、私有值和用户已观察到的结果。先试闸口模拟器，再读完整的历史清单。
+需要掌握 Python [列表](../cs/module_03_ZH.html#s3)和[函数](../cs/module_03_ZH.html#s4)、[图](../graph-theory/module_01_ZH.html#layers)的基础知识与[操作系统入门](../cs/module_10_ZH.html)。学习时建议分栏记录共享状态、私有值和用户已观察到的结果。先试闸口模拟器，再读完整的历史清单。
 
 <!-- modules -->
 

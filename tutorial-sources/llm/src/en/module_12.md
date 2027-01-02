@@ -2,7 +2,7 @@
 title: Stability, precision and the cost of a run
 part: 4
 minutes: 85
-needs: Modules 5 and 11; number formats help (Maths for AI and LLMs, Module 19)
+needs: Modules 5 and 11; number formats help ([Maths for AI and LLMs, Module 19](../ai-maths/module_19_EN.html))
 lead: Keep a long run from diverging, and work out what it costs in memory, time and energy.
 goals:
   - Explain loss spikes and how gradient clipping, the z-loss and QK-norm address different risks

@@ -2,7 +2,7 @@
 title: Why feedback
 part: 1
 minutes: 90
-needs: Python and NumPy; derivatives and first-order differential equations (Calculus, Module 13)
+needs: Python and NumPy; derivatives and first-order differential equations ([Calculus, Module 13](../calculus/module_13_EN.html))
 lead: See how feedback reduces the effects of disturbances and model errors, balances an unstable system and can itself become unstable. Simulate the loop in a few lines of NumPy.
 goals:
   - Draw a loop as a block diagram, name its signals, and tell an open loop from a closed one

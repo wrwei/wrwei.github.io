@@ -2,7 +2,7 @@
 title: Planning a run
 part: 3
 minutes: 90
-needs: Foundation Models Modules 10, 12 and 20; this series' Module 4 helps
+needs: [Foundation Models Modules 10](../llm/module_10_EN.html), [12](../llm/module_12_EN.html) and [20](../llm/module_20_EN.html); this series' Module 4 helps
 lead: Turn a budget into a plan for a pretraining run, from the model and its tokens to memory, layout, time, money, checkpoints, evaluations and risks, worked for a 124M and a 1B model.
 goals:
   - Estimate how many tokens a budget can buy, and when to train a smaller model for longer. Under the assumptions here, eight H100s can train a 1B model on about 200 billion tokens in a week

@@ -2,7 +2,7 @@
 title: Training a tiny language model
 part: 2
 minutes: 90
-needs: Module 4; the gradient of softmax cross-entropy (AI Module 2); gradients and Adam (Maths for AI and LLMs, Modules 5 and 6)
+needs: Module 4; the gradient of softmax cross-entropy ([AI Module 2](../ai/module_02_EN.html)); gradients and Adam ([Maths for AI and LLMs, Modules 5](../ai-maths/module_05_EN.html) and [6](../ai-maths/module_06_EN.html))
 lead: Train a small model on the synthetic language and watch its loss approach the floor.
 goals:
   - Write the training loop, with batches of sequences, shifted targets and AdamW

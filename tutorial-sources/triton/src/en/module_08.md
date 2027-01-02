@@ -2,7 +2,7 @@
 title: "FlashAttention: the backward pass and variants"
 part: 2
 minutes: 95
-needs: this series' Modules 3, 5 and 7; Systems for AI, Module 5, and Foundation Models, Modules 17 and 19, help
+needs: this series' Modules 3, 5 and 7; [Systems for AI, Module 5](../ai-systems/module_05_EN.html), and [Foundation Models, Modules 17](../llm/module_17_EN.html) and [19](../llm/module_19_EN.html), help
 lead: Derive attention gradients without saving a T × T probability matrix. Compare atomic updates with a second pass, then add document boundaries, sliding windows and RoPE to the kernels.
 goals:
   - Derive dV, dP, dS, dQ and dK, form dS with D = rowsum(dO ∘ O) without a second pass over the keys, and say why the backward pass recomputes the scores instead of keeping P, which for the 124M model would take 24,576 bytes per token and layer against 48 for the log-sum-exp

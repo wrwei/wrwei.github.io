@@ -2,7 +2,7 @@
 title: What the compiler makes of it
 part: 1
 minutes: 90
-needs: this series' Modules 1 and 2; Systems for AI, Module 4
+needs: this series' Modules 1 and 2; [Systems for AI, Module 4](../ai-systems/module_04_EN.html)
 lead: Follow a kernel from Python through Triton's intermediate languages to PTX and machine code, read what each stage decided, and turn the registers and shared memory it reports into occupancy on an A100 and an H100.
 goals:
   - Follow a kernel through Triton IR, Triton GPU IR, LLVM IR, PTX and the cubin, and read a layout to say which thread holds which element and why a load became one 16-byte instruction or four 4-byte ones

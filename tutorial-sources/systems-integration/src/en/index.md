@@ -5,7 +5,7 @@ lead: A poetry club’s captions arrive on time, yet the audience confuses two s
 
 ## Follow a cue through the room {#start}
 
-Start with simple requirements, fractions and the ability to read a Python loop. Trace a volunteer’s tap through a relay to a visible line. Plan which parts to connect first, make a duplicate delivery expose a defect and decide when timing evidence is too weak. Finish with a recommendation that accounts for what visitors actually understood.
+Start with [simple requirements](../requirements-engineering/module_03_EN.html#obligations), fractions and the ability to read a [Python loop](../cs/module_03_EN.html#s2). Trace a volunteer’s tap through a relay to a visible line. Plan which parts to connect first, make a duplicate delivery expose a defect and decide when timing evidence is too weak. Finish with a recommendation that accounts for what visitors actually understood.
 
 <!-- modules -->
 

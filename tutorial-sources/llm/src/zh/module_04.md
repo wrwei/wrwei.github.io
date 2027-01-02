@@ -2,7 +2,7 @@
 title: 作为语言模型的 Transformer
 part: 2
 minutes: 85
-needs: 模块 1；小型神经网络（AI 系列模块 2）；了解 softmax 注意力会有帮助（AI 系列模块 6）
+needs: 模块 1；小型神经网络（[AI 系列模块 2](../ai/module_02_ZH.html)）；了解 softmax 注意力会有帮助（[AI 系列模块 6](../ai/module_06_ZH.html)）
 lead: 手工运行一个解码器，并算出它的开销。
 goals:
   - 跟踪一个词元依次经过嵌入、因果注意力、MLP 和残差流的过程

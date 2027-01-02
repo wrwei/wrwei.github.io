@@ -2,7 +2,7 @@
 title: A first kernel
 part: 1
 minutes: 90
-needs: Python and PyTorch; Systems for AI, Modules 4 and 5, help
+needs: Python and PyTorch; [Systems for AI, Modules 4](../ai-systems/module_04_EN.html) and [5](../ai-systems/module_05_EN.html), help
 lead: Write a Triton kernel, launch a grid of programs, compare it with PyTorch on the CPU and use offline compilation and byte counts to predict bottlenecks on a GPU.
 goals:
   - Write a kernel as a grid of programs, each using offsets and a mask to load a block of values, with its block size a `tl.constexpr`, and launch it with a grid from `triton.cdiv` or from a function of the launch's arguments

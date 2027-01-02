@@ -5,7 +5,7 @@ lead: A library machine reports a successful return. A visitor is still holding 
 
 ## Observe before redesigning {#start}
 
-Start with the [systems boundary](../systems-thinking/index.html) and basic fractions. Use each lesson to add one page to a trial plan. Keep separate columns for the person, equipment and organisation. All the records are synthetic. A calculation about a group of ten describes those ten cases.
+Start with the [system boundary](../systems-thinking/module_02_EN.html#context) and basic fractions. Use each lesson to add one page to a trial plan. Keep separate columns for the person, equipment and organisation. All the records are synthetic. A calculation about a group of ten describes those ten cases.
 
 <!-- modules -->
 

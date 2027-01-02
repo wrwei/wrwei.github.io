@@ -2,7 +2,7 @@
 title: PyTorch 中的 kernel
 part: 3
 minutes: 90
-needs: 本系列模块 1、2 和 5；预训练实战，模块 3
+needs: 本系列模块 1、2 和 5；[预训练实战，模块 3](../pretrain/module_03_ZH.html)
 lead: 把 Triton kernel 变成 PyTorch 能理解的算子：torch.compile 能不带图中断地捕获它，自动求导能对它求导，fake 实现为追踪描述它，opcheck 能测试它；然后管好跨越边界的东西，从步长和数据类型，到每次调用都可能变的大小，并看看 Inductor 怎样处理你自己写的 kernel。
 goals:
   - 用 `torch.library.custom_op`、`register_fake` 和 `register_autograd` 注册一个 kernel，并把它的反向启动作为第二个算子，使 `torch.compile` 在 `fullgraph=True` 下把它捕获进一张没有中断的图，而模块 5 中包住同一次启动的普通 `autograd.Function` 在这里会在 Dynamo 内部失败；并知道在 GPU 上什么时候 `triton_op` 加 `wrap_triton` 是更好的选择，以及那时 Inductor 看到什么

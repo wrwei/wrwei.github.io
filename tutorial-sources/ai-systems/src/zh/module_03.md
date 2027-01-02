@@ -2,7 +2,7 @@
 title: 队列、流水线与背压
 part: 1
 minutes: 80
-needs: 模块 1；Little 定律（AI 系列模块 10，“测量时延”）
+needs: 模块 1；Little 定律（[AI 系列模块 10](../ai/module_10_ZH.html)，“测量时延”）
 lead: 用有界队列让各阶段同时处理不同的数据项，并估算为 GPU 供给数据所需的加载能力。
 goals:
   - 用有界队列构建一条生产者–消费者流水线，并解释背压

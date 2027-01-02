@@ -5,7 +5,7 @@ lead: Which journeys should a cargo-bike workshop replay? Use a fictional lendin
 
 ## Make a choice without target labels {#start}
 
-Bring basic Python, coordinates, means and square roots. The projection lesson also uses dot products. Each lesson supplies its own small sample from Quay Cycle Library. Start by defining a useful distance. Compare centre-based groups with a hierarchy and a density rule. Check what a projection conceals, audit a partition, then prepare a recommendation using later rides as a separate test.
+Bring basic [Python](../cs/module_03_EN.html#s2), [coordinates](../precalculus/module_04_EN.html#distance), means and square roots. The projection lesson also uses [dot products](../linear-algebra/module_01_EN.html#dot). Each lesson supplies its own small sample from Quay Cycle Library. Start by defining a useful distance. Compare centre-based groups with a hierarchy and a density rule. Check what a projection conceals, audit a partition, then prepare a recommendation using later rides as a separate test.
 
 <!-- modules -->
 

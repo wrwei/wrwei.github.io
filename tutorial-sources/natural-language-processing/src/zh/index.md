@@ -7,7 +7,7 @@ lead: 一座植物园要用中英文回答游客提问。程序能不能标出�
 
 读 `Where is Open Lawn?`，写下所需操作并给地名画线。再试 `Is Open Lawn open?` 和 `露天草坪几点开放？`。同一地点有不同写法，同一个词也能承担不同作用。你将训练一个小型分类器，为标签序列解码，再测试完整的建议系统。地名、分数和消息均为虚构。
 
-需要掌握 Python 字符串、集合和循环，以及分数和条件概率基础。模块 3 可参考[概率更新](../probabilistic-reasoning/module_01_ZH.html#update)。两个版本都保留了原始消息，便于逐项核对偏移量，运行相同的实验。例子会随文解释关键词。
+需要掌握 [Python 字符串](../practical-python/module_01_ZH.html#record)、集合和[循环](../cs/module_03_ZH.html#s2)，以及分数和[条件概率](../math/module_21_ZH.html#s3)基础。模块 3 可参考[概率更新](../probabilistic-reasoning/module_01_ZH.html#update)。两个版本都保留了原始消息，便于逐项核对偏移量，运行相同的实验。例子会随文解释关键词。
 
 <!-- modules -->
 

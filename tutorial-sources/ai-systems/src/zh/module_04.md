@@ -2,7 +2,7 @@
 title: GPU 如何运行一个内核
 part: 2
 minutes: 90
-needs: 模块 1 和屋顶线模型（AI 系列模块 10 或 AI 与大语言模型的数学基础模块 20）
+needs: 模块 1 和屋顶线模型（[AI 系列模块 10](../ai/module_10_ZH.html) 或 [AI 与大语言模型的数学基础，模块 20](../ai-maths/module_20_ZH.html)）
 lead: 跟随一个内核，走过 GPU 的流式多处理器、线程束和各级内存。
 goals:
   - 描述流式多处理器、线程束、线程块、寄存器、共享内存和张量核心

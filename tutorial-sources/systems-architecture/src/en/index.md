@@ -5,7 +5,7 @@ lead: Six kiosks share a booking service. Decide where the release decision belo
 
 ## Follow a single presentation {#start}
 
-Start with basic sets, fractions and Python dictionaries. [Requirements Engineering](../requirements-engineering/index.html) explains the recording kit service and its acceptance goals. Here the system boundary runs from reader registration to a complete direction on screen. We explore one proposed design with an internal 1,600 ms deadline. All timings, payloads and loads are teaching assumptions.
+Start with basic [sets](../math/module_03_EN.html#s1), fractions and [Python dictionaries](../cs/module_03_EN.html#s3). [Requirements Engineering](../requirements-engineering/index.html) explains the recording kit service and its acceptance goals. Here the system boundary runs from reader registration to a complete direction on screen. We explore one proposed design with an internal 1,600 ms deadline. All timings, payloads and loads are teaching assumptions.
 
 <!-- modules -->
 

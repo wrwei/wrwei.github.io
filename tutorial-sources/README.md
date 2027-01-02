@@ -6,6 +6,10 @@ Both directory pages support direct links such as `/tutorials/zh/#web-programmin
 
 The [English](../docs/tutorials/lessons/index.md) and [Chinese](../docs/tutorials/lessons/zh/index.md) lesson finders are generated. Their course lists and links work without JavaScript. The interactive filter searches titles, section headings in the static lessons and the [mathematics topic map](maths/make_topics.py). A URL such as `/tutorials/lessons/?subject=computer-science&lesson=iterator` shares a filtered view. Switching language preserves the search.
 
+## Say what to study first
+
+An overview names what the learner needs before its module list and links each topic to the section that teaches it, such as `[sets](../math/module_03_EN.html#s1)`. Link to the lesson rather than to the front page of a course. If a lesson’s `needs` line names a lesson of another course, link that too. Both editions must point to the same places. `check_prerequisites.py` checks this and refuses two courses that ask for each other. Courses that start from school mathematics or from nothing are listed there as starting points.
+
 ## Refresh after editing a course
 
 1. Rebuild the course pages from their sources. Refresh the subject’s study path if its lesson list is generated. See [Mathematics](maths/README.md), [Computer Science](computer-science/README.md), [Systems Engineering](systems-engineering/README.md) and [Artificial Intelligence](artificial-intelligence/README.md).
@@ -15,6 +19,7 @@ The [English](../docs/tutorials/lessons/index.md) and [Chinese](../docs/tutorial
 ```sh
 python -B tutorial-sources/lesson_catalogue.py --write docs/tutorials/lessons
 python -B tutorial-sources/lesson_catalogue.py --check docs/tutorials/lessons
+python -B tutorial-sources/check_prerequisites.py
 python -m mkdocs build --strict
 python -B tutorial-sources/check_tutorial_links.py site
 node tutorial-sources/check_directory.mjs site

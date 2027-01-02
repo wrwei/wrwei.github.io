@@ -9,7 +9,7 @@ Feedback runs much of the software you already operate: an autoscaler adds repli
 
 Computing systems and physical systems run side by side: a service queue, a CPU's temperature and an autoscaler beside cruise control, a DC motor and the inverted pendulum on a cart that reinforcement learning calls CartPole. Every checked example runs on an ordinary computer in Python with NumPy, SciPy and python-control, and every library result is also worked out from first principles. Each module has worked examples whose numbers are checked, three exercises with solutions and a short self-check.
 
-You need derivatives and simple differential equations ([Calculus](../calculus/index.html), Modules 1 to 13) and matrices with their eigenvalues ([Linear Algebra](../linear-algebra/index.html), Modules 1 to 9), or the same ground in [Mathematical Foundations](../math/index.html), Modules 9 to 17. Module 3 teaches the complex numbers control needs.
+You need [derivatives](../calculus/module_04_EN.html#derivative) and [simple differential equations](../calculus/module_13_EN.html#linear) ([Calculus](../calculus/index.html), Modules 1 to 13) and matrices with their [eigenvalues](../linear-algebra/module_09_EN.html#eigenpairs) ([Linear Algebra](../linear-algebra/index.html), Modules 1 to 9), or the same ground in [Mathematical Foundations](../math/index.html), Modules 9 to 17. Module 3 teaches the complex numbers control needs.
 
 <!-- modules -->
 

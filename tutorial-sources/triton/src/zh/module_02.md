@@ -2,7 +2,7 @@
 title: 归约：softmax 与归一化
 part: 1
 minutes: 90
-needs: 模块 1；AI 系统，模块 5 会有帮助
+needs: 模块 1；[AI 系统，模块 5](../ai-systems/module_05_ZH.html) 会有帮助
 lead: 让每个程序负责一整行，用 `tl.max` 和 `tl.sum` 归约它，写出 Transformer 运行的 softmax、RMSNorm 和 LayerNorm；然后算清楚为何按逻辑读写量估算，融合后只需搬运 PyTorch eager 模式下逐算子实现同一 softmax 所需字节数的约四分之一，并读懂编译器为归约生成的 warp 洗牌。
 goals:
   - 编写每个程序一行的数值稳定的 softmax，用各个归约所忽略的值填充被屏蔽的通道（最大值用 −inf，求和用 0），并用运行最大值和经过重新缩放的运行和，分段流式处理比一个块更长的行，例如 124M 模型的 50,304 个 logits

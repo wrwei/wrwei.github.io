@@ -2,7 +2,7 @@
 title: How a GPU runs a kernel
 part: 2
 minutes: 90
-needs: Module 1 and the roofline (AI Module 10 or Maths for AI 20)
+needs: Module 1 and the roofline ([AI Module 10](../ai/module_10_EN.html) or [Maths for AI and LLMs, Module 20](../ai-maths/module_20_EN.html))
 lead: Follow a kernel through a GPU's streaming multiprocessors, warps and memories.
 goals:
   - Describe streaming multiprocessors, warps, blocks, registers, shared memory and tensor cores

@@ -15,7 +15,7 @@
   <div class="sidebar-label">参考</div><div class="side-links"><a href="formulas_ZH.html">公式表</a><a href="glossary_ZH.html">术语表</a><a href="mistakes_ZH.html">常见错误</a><a href="ai-systems-code.zip">全部 Python 代码（ZIP）</a></div></aside>
   <main id="main"><div class="module-hero"><div class="series">AI 系统 · 通信与完整的训练步</div>
   <h1 class="module-title"><span class="title-n">模块 7</span>通信的代价</h1>
-  <p class="module-lead">用延迟和带宽估算集合通信的时间，比较不同的算法和链路。</p><div class="hero-chips"><span class="chip chip-time">85 分钟</span><span class="chip chip-needs">开始之前 模块 3；环形 all-reduce（AI 系列模块 8，“数据并行、ZeRO 和 FSDP”）</span></div></div><section class="goals"><h2 class="goals-h">在本模块中，你将</h2><ul><li>定义广播、归约、all-reduce、all-gather、reduce-scatter 和 all-to-all</li><li>把一次传输的代价估算为 α + n/β，并比较环形和树形 all-reduce</li><li>比较 PCIe、NVLink 和 InfiniBand，并估算分层 all-reduce 的代价</li></ul></section>
+  <p class="module-lead">用延迟和带宽估算集合通信的时间，比较不同的算法和链路。</p><div class="hero-chips"><span class="chip chip-time">85 分钟</span><span class="chip chip-needs">开始之前 模块 3；环形 all-reduce（<a href="../ai/module_08_ZH.html">AI 系列模块 8</a>，“数据并行、ZeRO 和 FSDP”）</span></div></div><section class="goals"><h2 class="goals-h">在本模块中，你将</h2><ul><li>定义广播、归约、all-reduce、all-gather、reduce-scatter 和 all-to-all</li><li>把一次传输的代价估算为 α + n/β，并比较环形和树形 all-reduce</li><li>比较 PCIe、NVLink 和 InfiniBand，并估算分层 all-reduce 的代价</li></ul></section>
   <div class="content"><span class="section-anchor" id="collectives"></span>
 <div class="section-header"><span class="section-num">1</span><h2>集合通信</h2></div>
 <p>多块 GPU 训练同一个模型时，会按几种标准模式交换数据，称为<strong>集合通信</strong>（collective）。<strong>Rank</strong> 是通信组内参与者的编号。这里每块 GPU 对应一个进程，也用 rank 指代相应的进程。各进程必须按相同顺序调用集合通信，缓冲区大小与数据类型也要匹配。下面以逐元素求和为例说明归约，归约也可以用逐元素取最大值等运算。</p>

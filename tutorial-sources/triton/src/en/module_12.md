@@ -2,7 +2,7 @@
 title: "Capstone: a faster 124M model"
 part: 3
 minutes: 95
-needs: this series' Modules 5–10; Pretraining in Practice, Modules 3 and 12
+needs: this series' Modules 5–10; [Pretraining in Practice, Modules 3](../pretrain/module_03_EN.html) and [12](../pretrain/module_12_EN.html)
 lead: Put the series' kernels into Pretraining in Practice's 124M model behind one switch, test the swap from each operator up to three training steps, and estimate the trade-offs with a roofline model on an H100 before renting one.
 goals:
   - Register each kernel pair as a `torch.library.custom_op` with a fake implementation, a traceable backward rule and an autocast rule where autocast would cast, behind a `use_triton` switch that keeps every parameter's name, so that `torch.compile` traces the model as one graph and a checkpoint loads into either version

@@ -5,7 +5,7 @@ lead: A print room can extend its desk, install lockers or split the service. Wh
 
 ## Start with an order form {#start}
 
-Bring basic algebra, percentages and Python loops. All prices, trials and panel judgements are invented. Record a provisional choice after each lesson. Did it change because the feasible set changed, a forecast changed, or someone valued the same outcome differently? [System Architecture and Interfaces](../systems-architecture/index.html) develops the alternatives that enter such a study.
+Bring [basic algebra](../precalculus/module_01_EN.html#domain), percentages and [Python loops](../cs/module_03_EN.html#s2). All prices, trials and panel judgements are invented. Record a provisional choice after each lesson. Did it change because the feasible set changed, a forecast changed, or someone valued the same outcome differently? [System Architecture and Interfaces](../systems-architecture/index.html) develops the alternatives that enter such a study.
 
 <!-- modules -->
 

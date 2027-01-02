@@ -2,7 +2,7 @@
 title: A fused cross-entropy
 part: 2
 minutes: 90
-needs: Modules 2 and 5; Pretraining in Practice, Module 12, helps
+needs: Modules 2 and 5; [Pretraining in Practice, Module 12](../pretrain/module_12_EN.html), helps
 lead: Trace a language model’s loss through memory. Compute cross-entropy, z-loss and their gradient in one kernel with two passes over each row. Reuse the logits’ storage and then chunk the output layer so the full matrix need never exist.
 goals:
   - Count what an eager loss holds and when it peaks; Pretraining in Practice's loss with the z-loss keeps about 10V bytes per token in this setup from the forward pass to the backward pass and peaks at 22V when the log-sum-exp's backward pass makes three fp32 temporaries, 72.5 GB for the 124M model's micro-batch of 65,536 tokens

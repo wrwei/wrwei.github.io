@@ -2,7 +2,7 @@
 title: Tensor, pipeline and context parallelism
 part: 2
 minutes: 95
-needs: this series' Modules 5 and 6; Foundation Models, Modules 12 and 19; Systems for AI, Modules 7 and 8, help
+needs: this series' Modules 5 and 6; [Foundation Models, Modules 12](../llm/module_12_EN.html) and [19](../llm/module_19_EN.html); [Systems for AI, Modules 7](../ai-systems/module_07_EN.html) and [8](../ai-systems/module_08_EN.html), help
 lead: Split a layer, the stack of layers and the sequence across devices, check each split against the unsplit model, and compose them into a layout for thousands of GPUs.
 goals:
   - Split a block's matrices by columns and rows with PyTorch's DTensor plans, count its four all-reduces per micro-batch, and say why tensor parallelism stays inside a node

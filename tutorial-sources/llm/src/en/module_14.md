@@ -2,7 +2,7 @@
 title: Adapting a foundation model
 part: 5
 minutes: 85
-needs: Modules 2, 5 and 12; AI Module 9 helps
+needs: Modules 2, 5 and 12; [AI Module 9](../ai/module_09_EN.html) helps
 lead: Fit a pretrained model to new work by prompting, fine-tuning, low-rank updates or distillation.
 goals:
   - Compare in-context learning, full fine-tuning and LoRA: rank 8 on a 4,096 × 4,096 matrix trains 65,536 new numbers, 0.39% as many as the matrix holds

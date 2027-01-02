@@ -7,7 +7,7 @@ lead: From a force balance to a computed orbit, learn how to build a mechanical 
 
 A pendulum moves fastest at the bottom of its swing. A planet moves fastest at its closest approach to the Sun. Both statements follow from energy, but predicting how long the bodies spend at each position takes more work. This course develops the tools to answer both questions.
 
-Review gradients and integrals in [Calculus](../calculus/index.html), vectors and matrices in [Linear Algebra](../linear-algebra/index.html) and initial value problems in [Differential Equations](../differential-equations/index.html). We use idealised Newtonian systems with constant masses. Each derivation states the assumptions that make it applicable.
+Review [gradients](../calculus/module_17_EN.html#gradient), [integrals](../calculus/module_09_EN.html#definite-integral), [vectors](../linear-algebra/module_01_EN.html#vectors), [matrices](../linear-algebra/module_03_EN.html#maps) and [initial value problems](../differential-equations/module_01_EN.html#initial). We use idealised Newtonian systems with constant masses. Each derivation states the assumptions that make it applicable.
 
 Modules 1–4 develop force, energy and momentum methods and derive the Kepler orbit. Modules 5–6 handle constraints and rigid bodies. Modules 7–8 connect Hamiltonian dynamics to algorithms and return to the Kepler orbit for a computational project. The [Python examples](classical-mechanics-code.zip) use only the standard library. Each lesson includes solved exercises and a quiz.
 

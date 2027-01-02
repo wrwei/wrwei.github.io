@@ -7,7 +7,7 @@ lead: Two prints share a title. A studio has no address on file. A curator has p
 
 “Who made Dawn?” sounds like a request for one name. At the fictional River Gate Print Museum, answering it means identifying a particular print, checking several slips and leaving room for missing evidence. You will turn the same slips into rules and explanations for an illustrated guide. Each lesson specifies which facts and rules to use.
 
-You need sets and Python loops, tuples and dictionaries. For a refresher see [sets and functions](../math/module_03_EN.html). The lessons introduce logical notation as needed. Try the [possible-worlds experiment](module_02_EN.html#entailment) before implementing the rule engine. Keep a sheet with separate columns for the recorded claims, their logical consequences and the editor's decisions.
+You need [sets](../math/module_03_EN.html#s1), [functions](../math/module_03_EN.html#s6) and Python [loops](../cs/module_03_EN.html#s2), [tuples and dictionaries](../cs/module_03_EN.html#s3). The lessons introduce logical notation as needed. Try the [possible-worlds experiment](module_02_EN.html#entailment) before implementing the rule engine. Keep a sheet with separate columns for the recorded claims, their logical consequences and the editor's decisions.
 
 <!-- modules -->
 

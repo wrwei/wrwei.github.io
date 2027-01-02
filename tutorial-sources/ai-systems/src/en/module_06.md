@@ -2,7 +2,7 @@
 title: Measuring performance honestly
 part: 2
 minutes: 75
-needs: Module 5 and standard errors (Maths for AI 18)
+needs: Module 5 and standard errors ([Maths for AI and LLMs, Module 18](../ai-maths/module_18_EN.html))
 lead: Time code so that the numbers mean something, and turn a step time into model FLOPs utilisation.
 goals:
   - Avoid three common timing errors (no warm-up, no synchronisation of asynchronous GPU work, single runs)

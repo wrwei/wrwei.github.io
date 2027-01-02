@@ -7,7 +7,7 @@ lead: A puzzle club wants a fresh board for every player without losing the last
 
 The only stakes in this fictional exercise are lost patterns and missed turns. Learn to trace a loss back to a hazardous state, follow a failure forwards through a system and find harmful interactions even when individual parts behave as intended. Build a short assurance case and challenge it with executable traces.
 
-Start with sets, Boolean logic, conditional probability and Python loops. The examples concern a tabletop model only. They do not assess real equipment or establish compliance.
+Start with [sets](../math/module_03_EN.html#s1), [Boolean logic](../math/module_02_EN.html#s1), [conditional probability](../math/module_21_EN.html#s3) and [Python loops](../cs/module_03_EN.html#s2). The examples concern a tabletop model only. They do not assess real equipment or establish compliance.
 
 <!-- modules -->
 

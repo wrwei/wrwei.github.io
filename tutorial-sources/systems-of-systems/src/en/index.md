@@ -5,7 +5,7 @@ lead: A festival pass links transport operators, a ticket exchange and a theatre
 
 ## Start with independent decisions {#scope}
 
-Review [System Architecture and Interfaces](../systems-architecture/index.html), sets and simple inequalities. Each fictional operator can change its own service. Keep a diagram of who depends on whom and add an assumption to each link as you go. Compare your boundary with the [SEBoK account of systems of systems](https://sebokwiki.org/wiki/Systems_of_Systems_%28SoS%29).
+Review [System Architecture and Interfaces](../systems-architecture/index.html), [sets](../math/module_03_EN.html#s1) and [simple inequalities](../precalculus/module_01_EN.html#sign). Each fictional operator can change its own service. Keep a diagram of who depends on whom and add an assumption to each link as you go. Compare your boundary with the [SEBoK account of systems of systems](https://sebokwiki.org/wiki/Systems_of_Systems_%28SoS%29).
 
 <!-- modules -->
 

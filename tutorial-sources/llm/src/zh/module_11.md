@@ -2,7 +2,7 @@
 title: 大规模训练中的优化
 part: 4
 minutes: 100
-needs: 模块 5 和 10；Adam 与 mini-batch（AI 与大语言模型的数学基础，模块 6）
+needs: 模块 5 和 10；Adam 与 mini-batch（[AI 与大语言模型的数学基础，模块 6](../ai-maths/module_06_ZH.html)）
 lead: 选择在模型变大时依然有效的学习率、学习率调度、batch 大小和优化器。
 goals:
   - 解释预热、余弦衰减和预热-稳定-衰减调度，以及衰减为何有助于降低最终损失

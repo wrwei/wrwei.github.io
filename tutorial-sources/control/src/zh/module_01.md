@@ -2,7 +2,7 @@
 title: 为什么需要反馈
 part: 1
 minutes: 90
-needs: Python 和 NumPy；导数与一阶微分方程（微积分，模块 13）
+needs: Python 和 NumPy；导数与一阶微分方程（[微积分，模块 13](../calculus/module_13_ZH.html)）
 lead: 用几行 NumPy 代码仿真闭环系统，考察反馈如何减弱扰动与模型误差的影响、稳定原本不稳定的系统，以及这样做的代价。
 goals:
   - 把回路画成方框图，标出其中的信号，分清开环和闭环

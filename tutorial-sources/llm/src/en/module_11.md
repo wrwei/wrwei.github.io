@@ -2,7 +2,7 @@
 title: Optimisation at scale
 part: 4
 minutes: 100
-needs: Modules 5 and 10; Adam and mini-batches (Maths for AI and LLMs, Module 6)
+needs: Modules 5 and 10; Adam and mini-batches ([Maths for AI and LLMs, Module 6](../ai-maths/module_06_EN.html))
 lead: Choose a learning rate, a schedule, a batch size and an optimiser that still work when the model grows.
 goals:
   - Explain warmup, cosine decay and warmup–stable–decay schedules, and why decay can lower the final loss

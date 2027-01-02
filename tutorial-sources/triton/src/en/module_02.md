@@ -2,7 +2,7 @@
 title: "Reductions: softmax and normalisation"
 part: 1
 minutes: 90
-needs: Module 1; Systems for AI, Module 5, helps
+needs: Module 1; [Systems for AI, Module 5](../ai-systems/module_05_EN.html), helps
 lead: Give each program a whole row, reduce it with `tl.max` and `tl.sum`, and write the softmax, RMSNorm and LayerNorm a transformer runs; then count why one fused pass moves about a quarter of the logical bytes of the same softmax written as eager PyTorch operators, and read the warp shuffles the compiler makes of a reduction.
 goals:
   - Write a numerically stable softmax with one row per program, fill masked lanes with what each reduction ignores (−inf for a maximum, 0 for a sum), and stream rows longer than a block, such as the 124M model's 50,304 logits, with a running maximum and a rescaled running sum

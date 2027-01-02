@@ -2,7 +2,7 @@
 title: Measuring a kernel on a GPU
 part: 3
 minutes: 90
-needs: this series' Modules 1–8; Systems for AI, Module 6
+needs: this series' Modules 1–8; [Systems for AI, Module 6](../ai-systems/module_06_EN.html)
 lead: Time a kernel as Triton's do_bench does and know what each of its steps guards against, read the result against the roofline of an A100, an H100 and a B200 for every kernel of Parts 1 and 2, find where the time goes with Proton and Nsight Compute, and count what autotuning costs.
 goals:
   - Time a kernel with `triton.testing.do_bench` knowing what Triton 3.9.0 does: one call before any timing, where compilation hides; warm-up and repetitions given in milliseconds; and a 256 MiB L2 flush before every timed run, an estimated 80.1 µs at peak H100 bandwidth, which decides how many runs a short kernel gets and without which an fp32 add of up to 4.4 million elements could be timed from a warm L2

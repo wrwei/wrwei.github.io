@@ -2,7 +2,7 @@
 title: 张量、流水线与上下文并行
 part: 2
 minutes: 95
-needs: 本系列模块 5 和 6；基础模型与预训练，模块 12 和 19；了解 AI 系统，模块 7 和 8 的内容会有帮助
+needs: 本系列模块 5 和 6；[基础模型与预训练，模块 12](../llm/module_12_ZH.html) 和 [19](../llm/module_19_ZH.html)；了解 [AI 系统，模块 7](../ai-systems/module_07_ZH.html) 和 [8](../ai-systems/module_08_ZH.html) 的内容会有帮助
 lead: 把一层、层的堆叠和序列分到多个设备上，逐一对照未拆分的模型检查每种拆分，再把它们组合成适用于数千块 GPU 的并行布局。
 goals:
   - 用 PyTorch 的 DTensor 计划按列和按行拆分一个块的矩阵，数出每个微批量的四次 all-reduce，并说明为什么张量并行留在节点内部

@@ -2,7 +2,7 @@
 title: Kernels inside PyTorch
 part: 3
 minutes: 90
-needs: this series' Modules 1, 2 and 5; Pretraining in Practice, Module 3
+needs: this series' Modules 1, 2 and 5; [Pretraining in Practice, Module 3](../pretrain/module_03_EN.html)
 lead: Turn a Triton kernel into an operator that PyTorch understands, one that torch.compile captures without a graph break, autograd differentiates, a fake implementation describes for tracing and opcheck tests; then manage what crosses the boundary, from strides and dtypes to sizes that change between calls, and see what Inductor does with a kernel of your own.
 goals:
   - Register a kernel with `torch.library.custom_op`, `register_fake` and `register_autograd`, its backward launch as a second operator, so that `torch.compile` with `fullgraph=True` captures it in one graph with no break, where Module 5's plain `autograd.Function` around the same launch fails inside Dynamo here; and know when `triton_op` with `wrap_triton` is the better choice on a GPU and what Inductor then sees

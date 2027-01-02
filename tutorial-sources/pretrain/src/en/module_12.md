@@ -2,7 +2,7 @@
 title: "Capstone: a 124M model from budget to model card"
 part: 3
 minutes: 95
-needs: This series' Modules 1–11; Foundation Models Modules 13 and 20
+needs: This series' Modules 1–11; [Foundation Models Modules 13](../llm/module_13_EN.html) and [20](../llm/module_20_EN.html)
 lead: Turn the 124M plan into scripts for an eight-GPU node. Rehearse the shared training and recovery logic on a CPU, check the first hundred steps against the budget and trace each model-card metric back to the run.
 goals:
   - Turn Module 9's plan into a data step, a job script and a training script for one node of eight H100s, and estimate its cost under Module 9's assumptions: 19,073 steps of 524,288 tokens, about 46 minutes and USD 15 at USD 2.50 per GPU-hour

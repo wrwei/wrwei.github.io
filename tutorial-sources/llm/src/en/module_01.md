@@ -2,7 +2,7 @@
 title: Predicting the next token
 part: 1
 minutes: 80
-needs: Probability and logarithms (Maths for AI and LLMs, Modules 1 to 3)
+needs: Probability and logarithms ([Maths for AI and LLMs, Modules 1](../ai-maths/module_01_EN.html) to [3](../ai-maths/module_03_EN.html))
 lead: Measure a language model by its predictions and find the lowest expected loss possible.
 goals:
   - Compute cross-entropy, perplexity and bits per byte, and convert between them

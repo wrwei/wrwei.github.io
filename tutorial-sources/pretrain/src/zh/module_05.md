@@ -2,7 +2,7 @@
 title: 数据并行
 part: 2
 minutes: 90
-needs: 本系列模块 1 到 4；AI 系统，模块 7
+needs: 本系列模块 1 到 4；[AI 系统，模块 7](../ai-systems/module_07_ZH.html)
 lead: 将每个批次分给多台设备，测量 DDP 交换梯度的通信量，并将分布式训练结果与单进程基准对照。
 goals:
   - 用 `torch.distributed` 启动进程，使用它的集合通信，并按每个 rank 发送的字节数估算每种集合通信的代价；环形 all-reduce 从每个 rank 发出缓冲区的 $2(W-1)/W$，在 8 块 GPU 上，124M 模型的 float32 梯度每步每块 GPU 要发送 865 MB

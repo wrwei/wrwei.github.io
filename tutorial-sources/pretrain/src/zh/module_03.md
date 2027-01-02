@@ -2,7 +2,7 @@
 title: 让单个设备跑得快
 part: 1
 minutes: 90
-needs: 本系列模块 1 和 2；了解 AI 系统，模块 4 到 6 的内容会有帮助
+needs: 本系列模块 1 和 2；了解 [AI 系统，模块 4](../ai-systems/module_04_ZH.html) 到 [6](../ai-systems/module_06_ZH.html) 的内容会有帮助
 lead: 测量一个训练步的时间和内存花在哪里，如实统计 MFU 背后的 FLOPs，并动用让单个设备变快的各种手段：从 bf16 和融合 kernel，到梯度累积和激活检查点。
 goals:
   - 在明确浮点运算统计口径后计算吞吐量和 MFU。本课采用 $6N_{\rm mm}+12LdT$。同一个已发表的 GPT-2 训练步，按不同口径计算的 MFU 从 42.5% 到 49.0% 不等
