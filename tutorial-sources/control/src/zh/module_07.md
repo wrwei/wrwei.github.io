@@ -729,7 +729,9 @@ holds(Rational(90, 150)/Rational(7, 10) < Rational(9, 10))
 
 ## 本站相关内容 {#elsewhere}
 
-[微积分，模块 13](../calculus/module_13_ZH.html#linear) 求解了一阶线性方程，它在一个周期内的解就是零阶保持离散化；[其中关于欧拉方法的一节](../calculus/module_13_ZH.html#euler)所走的那一步，对积分器来说在零阶保持下是精确的。[线性代数，模块 9](../linear-algebra/module_09_ZH.html#diagonalisation) 把矩阵对角化，这把 $e^{Ah}$ 变成对角线上的 $e^{\lambda h}$。[AI 与大语言模型的数学基础，模块 17](../ai-maths/module_17_ZH.html#products) 说明了为什么谱半径决定线性递推是增长还是衰减，这正是本课的离散稳定性判据；[该系列的模块 16](../ai-maths/module_16_ZH.html#fourier) 介绍离散傅里叶变换，混叠就存在于这个频率视角中。[AI 系统，模块 3](../ai-systems/module_03_ZH.html#queues) 讨论自动扩缩器所控制的队列。在本系列中，模块 3 介绍了拉普拉斯变换，它的离散对应物就是 $z$ 变换；模块 4 设计了 PI 自动扩缩器；模块 6 度量了时滞造成的相位损失；[模块 8](module_08_ZH.html#cartpole) 以 Gymnasium 的采样周期 0.02 s 运行控制器；模块 11 把 副本数限制作为约束纳入模型预测控制；模块 12 在同一个测试平台上把 HPA 与经过设计的控制器作比较。
+[微积分，模块 13](../calculus/module_13_ZH.html#linear) 求解了一阶线性方程，它在一个周期内的解就是零阶保持离散化；[其中关于欧拉方法的一节](../calculus/module_13_ZH.html#euler)所走的那一步，对积分器来说在零阶保持下是精确的。[线性代数，模块 9](../linear-algebra/module_09_ZH.html#diagonalisation) 把矩阵对角化，这把 $e^{Ah}$ 变成对角线上的 $e^{\lambda h}$。[AI 与大语言模型的数学基础，模块 17](../ai-maths/module_17_ZH.html#products) 说明了为什么谱半径决定线性递推是增长还是衰减，这正是本课的离散稳定性判据；[该系列的模块 16](../ai-maths/module_16_ZH.html#fourier) 介绍离散傅里叶变换，混叠就存在于这个频率视角中。[AI 系统，模块 3](../ai-systems/module_03_ZH.html#queues) 讨论自动扩缩器所控制的队列。在本系列中，模块 3 介绍了拉普拉斯变换，它的离散对应物就是 $z$ 变换；模块 4 设计了 PI 自动扩缩器；模块 6 度量了时滞造成的相位损失；[模块 8](module_08_ZH.html#cartpole) 以 Gymnasium 的采样周期 0.02 s 运行控制器；模块 11 把副本数限制作为约束纳入模型预测控制；模块 12 在同一个测试平台上把 HPA 与经过设计的控制器作比较。
+
+本课假定每次采样都准时进行。[嵌入式与实时系统，模块 1](../embedded-systems/module_01_ZH.html#requirement) 把这个假定写成一条需求，[该课程的模块 5](../embedded-systems/module_05_ZH.html#bound) 则算出采样最多会晚多久。
 
 ## 练习 {#exercises}
 

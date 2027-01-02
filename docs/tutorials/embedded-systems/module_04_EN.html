@@ -1,0 +1,352 @@
+<!doctype html>
+  <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Start the write, then look again · Embedded and Real-Time Systems</title>
+  <meta name="description" content="One flash write takes 250 ms. A loop that waits for it starts two samples late. Split the waiting out of the job and let a state machine remember where each job stopped.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"><link rel="stylesheet" href="assets/experiments.css"></head>
+  <body data-series="embedded-systems" data-lessons="7" data-lesson="4">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index.html">Embedded and Real-Time Systems</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">Module 4 of 7</button>
+  <div class="dropdown-menu"><a href="module_01_EN.html"><span class="dd-n">1</span>When is a sample late?<span class="dd-done" data-lesson="1"></span></a><a href="module_02_EN.html"><span class="dd-n">2</span>What does code 1,400 mean?<span class="dd-done" data-lesson="2"></span></a><a href="module_03_EN.html"><span class="dd-n">3</span>One arrival, five closures<span class="dd-done" data-lesson="3"></span></a><a href="module_04_EN.html" class="active"><span class="dd-n">4</span>Start the write, then look again<span class="dd-done" data-lesson="4"></span></a><a href="module_05_EN.html"><span class="dd-n">5</span>One tenth busy, and still late<span class="dd-done" data-lesson="5"></span></a><a href="module_06_EN.html"><span class="dd-n">6</span>How many records can wait?<span class="dd-done" data-lesson="6"></span></a><a href="module_07_EN.html"><span class="dd-n">7</span>Project — replay four nights in the greenhouse<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_EN.html">Timing sheet and formulas</a><a href="glossary_EN.html">Glossary</a><a href="mistakes_EN.html">Common mistakes</a></div></div><a class="lang-switch" href="module_04_ZH.html" hreflang="zh-CN">中文</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">On this page</div><nav><a href="#blocking"><span class="num">1</span><span class="side-t">Follow one slow write</span></a><a href="#states"><span class="num">2</span><span class="side-t">Give each job a state</span></a><a href="#bound"><span class="num">3</span><span class="side-t">How long can one pass take?</span></a><a href="#exercises"><span class="num">4</span><span class="side-t">Exercises</span></a><a href="#quiz"><span class="num">5</span><span class="side-t">Check yourself</span></a></nav>
+  <div class="sidebar-label">Reference</div><div class="side-links"><a href="formulas_EN.html">Timing sheet and formulas</a><a href="glossary_EN.html">Glossary</a><a href="mistakes_EN.html">Common mistakes</a><a href="embedded-systems-code.zip">Python examples (ZIP)</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">Embedded and Real-Time Systems · Sharing one processor</div>
+  <h1 class="module-title"><span class="title-n">Module 4</span>Start the write, then look again</h1>
+  <p class="module-lead">One flash write takes 250 ms. A loop that waits for it starts two samples late. Split the waiting out of the job and let a state machine remember where each job stopped.</p><div class="hero-chips"><span class="chip chip-time">65 min</span><span class="chip chip-needs">You need the four jobs and requirement R1 from Module 1</span></div></div><section class="goals"><h2 class="goals-h">In this module you will</h2><ul><li>Trace how a blocking call delays jobs that have nothing to do with it</li><li>Write a state table for storing and reporting, including a timeout</li><li>Bound the delay of every job from the longest pass of the loop</li></ul></section>
+  <div class="content"><span class="section-anchor" id="blocking"></span>
+<div class="section-header"><span class="section-num">1</span><h2>Follow one slow write</h2></div>
+<p>The first version of the logger does its jobs in order. Take a sample, write the record to flash memory, wait until the write has finished, go round again. After ten samples it also sends a report of 16 characters, waiting 2 ms for each. On most days a write takes 20 ms and everything fits. Record 4 meets a slow write of 250 ms.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>From</th>
+<th>To</th>
+<th>The processor</th>
+<th>What is due</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>400</td>
+<td>403</td>
+<td>Takes sample 4</td>
+<td>Sample 4 at 400</td>
+</tr>
+<tr>
+<td>403</td>
+<td>404</td>
+<td>Starts the write</td>
+<td></td>
+</tr>
+<tr>
+<td>404</td>
+<td>654</td>
+<td>Waits for the flash memory</td>
+<td>Sample 5 at 500, sample 6 at 600</td>
+</tr>
+<tr>
+<td>654</td>
+<td>655</td>
+<td>Finishes the write</td>
+<td></td>
+</tr>
+<tr>
+<td>655</td>
+<td>680</td>
+<td>Takes and writes sample 5</td>
+<td>It is 155 ms late</td>
+</tr>
+<tr>
+<td>680</td>
+<td>705</td>
+<td>Takes and writes sample 6</td>
+<td>It is 80 ms late</td>
+</tr>
+</tbody>
+</table></div>
+<p>Between 404 and 654 the processor does nothing useful. The flash memory works on its own. A <strong>blocking</strong> call returns only when the operation is complete, so every other job waits with it. A <strong>non-blocking</strong> call starts the operation and returns at once. The program has to ask later whether it has finished.</p>
+<p>Under an operating system a blocking call need not hold up everybody, because <a href="../operating-systems/module_01_EN.html#states">another thread can run meanwhile</a>. Here there is one loop and no scheduler, so nobody else gets a turn.</p>
+<p>Slow writes are real. The Linux driver for memory cards <a href="https://github.com/torvalds/linux/blob/v6.12/drivers/mmc/core/core.c#L692" target="_blank" rel="noopener">waits up to three seconds</a> for a write to an SD card. Its comment quotes a specification that advises more than 500 ms even if the card claims 250 ms, and adds that 300 ms had proved too short for some cards.</p>
+<span class="section-anchor" id="states"></span>
+<div class="section-header"><span class="section-num">2</span><h2>Give each job a state</h2></div>
+<p>If a job cannot wait, it has to remember where it was. Write down its <strong>states</strong>, what it looks for in each one and what it does next. This is a <strong>state machine</strong>, and each row of its table is one <strong>step</strong>. Here is the one for storing.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>State</th>
+<th>It sees</th>
+<th>It does</th>
+<th>Next state</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Idle</td>
+<td>No record waiting</td>
+<td>Nothing</td>
+<td>Idle</td>
+</tr>
+<tr>
+<td>Idle</td>
+<td>A record waiting</td>
+<td>Hands it to the flash memory</td>
+<td>Writing</td>
+</tr>
+<tr>
+<td>Writing</td>
+<td>Busy for at most 3,000 ms</td>
+<td>Nothing</td>
+<td>Writing</td>
+</tr>
+<tr>
+<td>Writing</td>
+<td>Flash memory finished</td>
+<td>Checks the result</td>
+<td>Idle</td>
+</tr>
+<tr>
+<td>Writing</td>
+<td>Busy for more than 3,000 ms</td>
+<td>Counts the record as dropped and resets the flash memory</td>
+<td>Idle</td>
+</tr>
+</tbody>
+</table></div>
+<p>Each step takes at most 1 ms. The last row is a <strong>timeout</strong>, with the three seconds of the Linux driver. Without it a broken memory would leave the job in Writing for ever, and nobody would be told. Measure the 3,000 ms with the <a href="module_03_EN.html#wrap">elapsed-time test</a>, because this clock wraps.</p>
+<p>The main loop now goes round without stopping. One trip round is a <strong>pass</strong>, and in each pass every job may take one step. The state has to survive until the next pass, so keep it in a variable that outlives the step. A Python generator <a href="../practical-python/module_03_EN.html#yield">remembers its place</a> in the same way. To prove that a state machine can never reach a bad state, see <a href="../formal-methods/module_13_EN.html#machines">Formal Methods, Module 13</a>.</p>
+<p>The next script sends the same twelve samples through both loops. To stay short it leaves out <code>stop</code>, the check of the result and the timeout. Which samples will break R1 in the waiting loop if the slow write takes 120 ms?</p>
+<div class="box box-compute"><div class="box-label">Compute it<span class="box-title">The same night with a waiting loop and a stepping loop</span></div>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="def blocking(slow):
+    now, starts = 0, []
+    for k in range(12):
+        now = max(now, 100 * k)                  # wait for the release
+        starts.append(now)
+        now += 3                                 # take the sample
+        now += 1 + (slow if k == 4 else 20) + 1  # start the write, wait, finish
+        if k == 9:
+            now += 16 * 2                        # send 16 characters one by one
+    return starts
+
+def stepping(slow):
+    now = due = 0
+    starts, waiting, written = [], 0, 0
+    store, flash_ready = &quot;idle&quot;, 0
+    unsent, line_ready = 0, 0
+    while len(starts) &lt; 12:
+        begin = now
+        if now &gt;= due:                             # sampling step
+            starts.append(now)
+            due, waiting = due + 100, waiting + 1
+            if len(starts) == 10:
+                unsent = 16                        # a report is due
+            now += 3
+        if store == &quot;idle&quot; and waiting:            # storing step
+            now += 1
+            store, flash_ready = &quot;writing&quot;, now + (slow if written == 4 else 20)
+            waiting, written = waiting - 1, written + 1
+        elif store == &quot;writing&quot; and now &gt;= flash_ready:
+            now += 1
+            store = &quot;idle&quot;
+        if unsent and now &gt;= line_ready:           # reporting step
+            unsent, line_ready = unsent - 1, now + 2
+            now += 1
+        now = max(now, begin + 1)                  # nothing to do for 1 ms
+    return starts
+
+def delays(starts):
+    return [start - 100 * k for k, start in enumerate(starts)]
+
+for slow in (20, 120, 250):
+    for loop in (blocking, stepping):
+        late = delays(loop(slow))
+        broken = [k for k, d in enumerate(late) if d &gt; 20]
+        print(slow, loop.__name__, &quot;latest&quot;, max(late), &quot;breaks R1 at&quot;, broken)
+
+worst = max(max(delays(stepping(slow))) for slow in range(20, 401))
+print(&quot;stepping, every slow write from 20 to 400 ms: latest&quot;, worst)">Copy</button></div><pre class="pycode-body"><code><span class="py-kw">def</span> <span class="py-def">blocking</span>(slow):
+    now, starts = <span class="py-num">0</span>, []
+    <span class="py-kw">for</span> k <span class="py-kw">in</span> <span class="py-bi">range</span>(<span class="py-num">12</span>):
+        now = <span class="py-bi">max</span>(now, <span class="py-num">100</span> * k)                  <span class="py-com"># wait for the release</span>
+        starts.<span class="py-fn">append</span>(now)
+        now += <span class="py-num">3</span>                                 <span class="py-com"># take the sample</span>
+        now += <span class="py-num">1</span> + (slow <span class="py-kw">if</span> k == <span class="py-num">4</span> <span class="py-kw">else</span> <span class="py-num">20</span>) + <span class="py-num">1</span>  <span class="py-com"># start the write, wait, finish</span>
+        <span class="py-kw">if</span> k == <span class="py-num">9</span>:
+            now += <span class="py-num">16</span> * <span class="py-num">2</span>                        <span class="py-com"># send 16 characters one by one</span>
+    <span class="py-kw">return</span> starts
+
+<span class="py-kw">def</span> <span class="py-def">stepping</span>(slow):
+    now = due = <span class="py-num">0</span>
+    starts, waiting, written = [], <span class="py-num">0</span>, <span class="py-num">0</span>
+    store, flash_ready = <span class="py-str">&quot;idle&quot;</span>, <span class="py-num">0</span>
+    unsent, line_ready = <span class="py-num">0</span>, <span class="py-num">0</span>
+    <span class="py-kw">while</span> <span class="py-bi">len</span>(starts) &lt; <span class="py-num">12</span>:
+        begin = now
+        <span class="py-kw">if</span> now &gt;= due:                             <span class="py-com"># sampling step</span>
+            starts.<span class="py-fn">append</span>(now)
+            due, waiting = due + <span class="py-num">100</span>, waiting + <span class="py-num">1</span>
+            <span class="py-kw">if</span> <span class="py-bi">len</span>(starts) == <span class="py-num">10</span>:
+                unsent = <span class="py-num">16</span>                        <span class="py-com"># a report is due</span>
+            now += <span class="py-num">3</span>
+        <span class="py-kw">if</span> store == <span class="py-str">&quot;idle&quot;</span> <span class="py-kw">and</span> waiting:            <span class="py-com"># storing step</span>
+            now += <span class="py-num">1</span>
+            store, flash_ready = <span class="py-str">&quot;writing&quot;</span>, now + (slow <span class="py-kw">if</span> written == <span class="py-num">4</span> <span class="py-kw">else</span> <span class="py-num">20</span>)
+            waiting, written = waiting - <span class="py-num">1</span>, written + <span class="py-num">1</span>
+        <span class="py-kw">elif</span> store == <span class="py-str">&quot;writing&quot;</span> <span class="py-kw">and</span> now &gt;= flash_ready:
+            now += <span class="py-num">1</span>
+            store = <span class="py-str">&quot;idle&quot;</span>
+        <span class="py-kw">if</span> unsent <span class="py-kw">and</span> now &gt;= line_ready:           <span class="py-com"># reporting step</span>
+            unsent, line_ready = unsent - <span class="py-num">1</span>, now + <span class="py-num">2</span>
+            now += <span class="py-num">1</span>
+        now = <span class="py-bi">max</span>(now, begin + <span class="py-num">1</span>)                  <span class="py-com"># nothing to do for 1 ms</span>
+    <span class="py-kw">return</span> starts
+
+<span class="py-kw">def</span> <span class="py-def">delays</span>(starts):
+    <span class="py-kw">return</span> [start - <span class="py-num">100</span> * k <span class="py-kw">for</span> k, start <span class="py-kw">in</span> <span class="py-bi">enumerate</span>(starts)]
+
+<span class="py-kw">for</span> slow <span class="py-kw">in</span> (<span class="py-num">20</span>, <span class="py-num">120</span>, <span class="py-num">250</span>):
+    <span class="py-kw">for</span> loop <span class="py-kw">in</span> (blocking, stepping):
+        late = <span class="py-fn">delays</span>(<span class="py-fn">loop</span>(slow))
+        broken = [k <span class="py-kw">for</span> k, d <span class="py-kw">in</span> <span class="py-bi">enumerate</span>(late) <span class="py-kw">if</span> d &gt; <span class="py-num">20</span>]
+        <span class="py-bi">print</span>(slow, loop.__name__, <span class="py-str">&quot;latest&quot;</span>, <span class="py-bi">max</span>(late), <span class="py-str">&quot;breaks R1 at&quot;</span>, broken)
+
+worst = <span class="py-bi">max</span>(<span class="py-bi">max</span>(<span class="py-fn">delays</span>(<span class="py-fn">stepping</span>(slow))) <span class="py-kw">for</span> slow <span class="py-kw">in</span> <span class="py-bi">range</span>(<span class="py-num">20</span>, <span class="py-num">401</span>))
+<span class="py-bi">print</span>(<span class="py-str">&quot;stepping, every slow write from 20 to 400 ms: latest&quot;</span>, worst)</code></pre></div>
+<div class="pyout"><div class="pyout-bar">Output</div><pre class="pyout-body"><code>20 blocking latest 0 breaks R1 at []
+20 stepping latest 0 breaks R1 at []
+120 blocking latest 25 breaks R1 at [5]
+120 stepping latest 0 breaks R1 at []
+250 blocking latest 155 breaks R1 at [5, 6]
+250 stepping latest 0 breaks R1 at []
+stepping, every slow write from 20 to 400 ms: latest 0</code></pre></div>
+<p>With ordinary writes the two loops behave alike, so a test on a good day cannot tell them apart. With one slow write the waiting loop breaks R1. The stepping loop starts every sample on time for every write length tried. It has the same amount of work to do. It has only stopped standing still.</p>
+</div>
+<div class="widget-wrap"><div class="widget-label">Try it</div><div class="widget" data-widget="write-stall"></div><div class="widget-caption">
+<p>Set the slow write to 20 ms and lengthen it until the waiting loop first breaks R1. Switch to the stepping loop and try the longest write. The records still have to go somewhere. How many are waiting at the worst moment?</p>
+</div></div>
+<span class="section-anchor" id="bound"></span>
+<div class="section-header"><span class="section-num">3</span><h2>How long can one pass take?</h2></div>
+<p>A trace shows what happened on one night. We want a promise about what could happen on any night. Let the steps of the jobs take at most <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>c</mi><mn>1</mn></msub><mo separator="true">,</mo><mo>…</mo><mo separator="true">,</mo><msub><mi>c</mi><mi>n</mi></msub></mrow><annotation encoding="application/x-tex">c_1,\ldots,c_n</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord"><span class="mord mathnormal">c</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">1</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="minner">…</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord mathnormal">c</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">n</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span> and let <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi></mrow><annotation encoding="application/x-tex">P</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">P</span></span></span></span> be their sum, the longest pass. Suppose job <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>i</mi></mrow><annotation encoding="application/x-tex">i</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6595em;"></span><span class="mord mathnormal">i</span></span></span></span> becomes ready just after the loop has passed it. Before the loop comes back, every other job takes at most one step. So job <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>i</mi></mrow><annotation encoding="application/x-tex">i</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6595em;"></span><span class="mord mathnormal">i</span></span></span></span> starts after at most <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo>−</mo><msub><mi>c</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">P-c_i</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7667em;vertical-align:-0.0833em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">P</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.5806em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal">c</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span> and has finished its step within <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo lspace="0em" rspace="0em"><mtext>.</mtext></mo></mrow><annotation encoding="application/x-tex">P\mathclose{\text{.}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">P</span><span class="mclose"><span class="mord text"><span class="mord">.</span></span></span></span></span></span></p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Job</th>
+<th>Longest step</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>stop</code></td>
+<td>2 ms</td>
+</tr>
+<tr>
+<td><code>sample</code></td>
+<td>3 ms</td>
+</tr>
+<tr>
+<td><code>store</code></td>
+<td>1 ms</td>
+</tr>
+<tr>
+<td><code>report</code></td>
+<td>1 ms</td>
+</tr>
+<tr>
+<td>Whole pass</td>
+<td>7 ms</td>
+</tr>
+</tbody>
+</table></div>
+<p>A sample starts at most <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>7</mn><mo>−</mo><mn>3</mn><mo>=</mo><mn>4</mn></mrow><annotation encoding="application/x-tex">7-3=4</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">7</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">3</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">4</span></span></span></span> ms after its release, well within the 20 ms of R1. The handler from <a href="module_03_EN.html#choose">Module 3</a> sets the end-stop flag when the contact first closes, so the motor is off at most 7 ms later, within the 10 ms of R2. One look at the contact per pass would not be enough. If that look fell into the last gap of the bounce, the motor could run for almost <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3.4</mn><mo>+</mo><mn>7</mn><mo>=</mo><mn>10.4</mn></mrow><annotation encoding="application/x-tex">3.4+7=10.4</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">3.4</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">7</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">10.4</span></span></span></span> ms.</p>
+<p>The argument needs four things. Every step has a known upper limit, a look that finds nothing to do takes next to no time, each job takes at most one step per pass and nothing else uses the processor. An interrupt handler uses it too, so add the time of every interrupt that can occur during a pass.</p>
+<p>A loop like this is often called a <strong>superloop</strong>. Its jobs give up the processor of their own accord, so one long step spoils the promise for all of them. Suppose somebody adds a 30 ms calculation to the report. You can cut it into small steps by hand, as in the last exercise. Or you can let a scheduler take the processor away from a job in the middle, which is the subject of the next module.</p>
+<span class="section-anchor" id="exercises"></span>
+<div class="section-header"><span class="section-num">4</span><h2>Exercises</h2></div>
+<div class="exercise" id="ex-4-1"><div class="ex-label"><span class="ex-num">Exercise 4.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">One more job</span></div>
+<p>The club adds a display whose step takes 6 ms. Which of R1 and R2 does the pass bound still promise?</p>
+<details class="solution"><summary>Show solution<span class="chk" title="The course test script verified a calculation in this box">&#10003; Checked</span></summary><div class="details-body">
+<p>The pass grows to 13 ms. A sample starts at most <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>13</mn><mo>−</mo><mn>3</mn><mo>=</mo><mn>10</mn></mrow><annotation encoding="application/x-tex">13-3=10</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">13</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">3</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">10</span></span></span></span> ms late, so R1 still holds. The motor is off within 13 ms, and R2 allows 10. The bound no longer promises R2. Split the display step in two and the pass is back to 10 ms, with nothing to spare for interrupt handlers.</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-4-2"><div class="ex-label"><span class="ex-num">Exercise 4.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">The longest write that goes unnoticed</span></div>
+<p>For which lengths of the slow write does the blocking loop still meet R1? Use your answer to design a test that separates the two loops.</p>
+<details class="solution"><summary>Show solution<span class="chk" title="The course test script verified a calculation in this box">&#10003; Checked</span></summary><div class="details-body">
+<p>Sample 4 ends at 403. The write begins at 404 and takes <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>w</mi></mrow><annotation encoding="application/x-tex">w</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.0269em;">w</span></span></span></span> ms. The processor finishes it at <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>405</mn><mo>+</mo><mi>w</mi><mo lspace="0em" rspace="0em"><mtext>.</mtext></mo></mrow><annotation encoding="application/x-tex">405+w\mathclose{\text{.}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">405</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.0269em;">w</span><span class="mclose"><span class="mord text"><span class="mord">.</span></span></span></span></span></span> Sample 5 is due at 500 and may start until 520. So the loop meets R1 for <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>w</mi><mo>≤</mo><mn>115</mn><mo lspace="0em" rspace="0em"><mtext>.</mtext></mo></mrow><annotation encoding="application/x-tex">w\le115\mathclose{\text{.}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7719em;vertical-align:-0.136em;"></span><span class="mord mathnormal" style="margin-right:0.0269em;">w</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≤</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">115</span><span class="mclose"><span class="mord text"><span class="mord">.</span></span></span></span></span></span> A test has to use a longer write, say 120 ms, and check that sample 5 starts by 520. A write of 115 ms or less lets the waiting loop pass.</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-4-3"><div class="ex-label"><span class="ex-num">Exercise 4.3</span><span class="ex-stars" title="2">★★</span><span class="ex-title">A state table for the report</span></div>
+<p>Write the table for the report job. It starts when ten new samples are ready and sends 16 characters over a line that takes 2 ms for each.</p>
+<details class="solution"><summary>Show solution</summary><div class="details-body">
+<p>Two states are enough, with a count of characters still to send.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>State</th>
+<th>It sees</th>
+<th>It does</th>
+<th>Next state</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Idle</td>
+<td>Fewer than ten new samples</td>
+<td>Nothing</td>
+<td>Idle</td>
+</tr>
+<tr>
+<td>Idle</td>
+<td>Ten new samples</td>
+<td>Builds the text, sets the count to 16</td>
+<td>Sending</td>
+</tr>
+<tr>
+<td>Sending</td>
+<td>Line busy</td>
+<td>Nothing</td>
+<td>Sending</td>
+</tr>
+<tr>
+<td>Sending</td>
+<td>Line free, count above 0</td>
+<td>Hands over one character, lowers the count</td>
+<td>Sending</td>
+</tr>
+<tr>
+<td>Sending</td>
+<td>Line free, count 0</td>
+<td>Nothing</td>
+<td>Idle</td>
+</tr>
+</tbody>
+</table></div>
+<p>Add a timeout to Sending if the line can fail. Check that building the text fits in one step.</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-4-4"><div class="ex-label"><span class="ex-num">Exercise 4.4</span><span class="ex-stars" title="2">★★</span><span class="ex-title">Put the timeout to work</span></div>
+<p>Add the last row of the state table to <code>stepping</code> in the script. Let the write of record 4 never finish, with <code>float(&quot;inf&quot;)</code> as its length, and run 40 samples. How many records does the loop count as dropped, and how many wait at the worst moment? What changes without the new row? Would a test of R1 notice?</p>
+<details class="solution"><summary>Show solution<span class="chk" title="The course test script verified a calculation in this box">&#10003; Checked</span></summary><div class="details-body">
+<p>Remember when each write began. If the store is writing and more than 3,000 ms have passed since then, spend 1 ms, add one to the count of dropped records and go back to Idle. The loop drops record 4 just after 3,400 ms. Records 5 to 34 have arrived by then, so 30 are waiting, and after that the queue shrinks. Without the row the job stays in Writing, 35 records are waiting after sample 39 and nobody is told. Every sample starts on time in both versions, so a test of R1 notices nothing.</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-4-5"><div class="ex-label"><span class="ex-num">Exercise 4.5</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">Cut up a long calculation</span></div>
+<p>The report now needs 30 ms of calculation. You cut it into pieces of at most <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi></mrow><annotation encoding="application/x-tex">d</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal">d</span></span></span></span> ms, one per pass, in place of the 1 ms report step. Find the largest whole <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi></mrow><annotation encoding="application/x-tex">d</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal">d</span></span></span></span> for which the pass bound still promises R2. How long can the calculation take from start to finish?</p>
+<details class="solution"><summary>Show solution<span class="chk" title="The course test script verified a calculation in this box">&#10003; Checked</span></summary><div class="details-body">
+<p>The pass is <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mo>+</mo><mn>3</mn><mo>+</mo><mn>1</mn><mo>+</mo><mi>d</mi><mo>=</mo><mn>6</mn><mo>+</mo><mi>d</mi></mrow><annotation encoding="application/x-tex">2+3+1+d=6+d</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">2</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">3</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal">d</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">6</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal">d</span></span></span></span> ms, which must not exceed 10. So <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mo>≤</mo><mn>4</mn><mo lspace="0em" rspace="0em"><mtext>.</mtext></mo></mrow><annotation encoding="application/x-tex">d\le4\mathclose{\text{.}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8304em;vertical-align:-0.136em;"></span><span class="mord mathnormal">d</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≤</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">4</span><span class="mclose"><span class="mord text"><span class="mord">.</span></span></span></span></span></span> Thirty milliseconds need <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">⌈</mo><mn>30</mn><mi mathvariant="normal">/</mi><mn>4</mn><mo stretchy="false">⌉</mo><mo>=</mo><mn>8</mn></mrow><annotation encoding="application/x-tex">\lceil30/4\rceil=8</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">⌈</span><span class="mord">30/4</span><span class="mclose">⌉</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">8</span></span></span></span> pieces and so at most 8 passes of 10 ms, or 80 ms. The same work takes longer to finish, and every other job keeps its promise. Handlers need time too, so <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mo>=</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">d=3</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal">d</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">3</span></span></span></span> would be wiser.</p>
+</div></details>
+</div>
+<span class="section-anchor" id="quiz"></span>
+<div class="section-header"><span class="section-num">5</span><h2>Check yourself</h2></div>
+<div class="quiz" data-n="4">
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">1</span><div>What does the processor do between 404 and 654 ms in the blocking loop?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">It writes the record to flash memory.</button></li><li><button type="button" class="quiz-opt" data-i="1">It waits while the flash memory works.</button></li><li><button type="button" class="quiz-opt" data-i="2">It takes samples 5 and 6.</button></li></ol><div class="quiz-expl" hidden>The device does the writing. The program only asks whether it has finished.</div></div>
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">2</span><div>Why does the storing job need a timeout?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">To make the writes faster</button></li><li><button type="button" class="quiz-opt" data-i="1">To keep the records in order</button></li><li><button type="button" class="quiz-opt" data-i="2">To leave the Writing state if the flash memory never finishes</button></li></ol><div class="quiz-expl" hidden>Without it the job would wait for ever and report nothing.</div></div>
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">3</span><div>The pass takes at most 7 ms. What is the longest that <code>store</code> can wait before its step starts?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">6 ms</button></li><li><button type="button" class="quiz-opt" data-i="1">7 ms</button></li><li><button type="button" class="quiz-opt" data-i="2">1 ms</button></li></ol><div class="quiz-expl" hidden>The other three steps take <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mo>+</mo><mn>3</mn><mo>+</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">2+3+1</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">2</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">3</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">1</span></span></span></span> ms.</div></div>
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">4</span><div>What does the stepping loop save?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">Processor time spent on the jobs</button></li><li><button type="button" class="quiz-opt" data-i="1">Time spent standing still</button></li><li><button type="button" class="quiz-opt" data-i="2">Time the flash memory needs</button></li></ol><div class="quiz-expl" hidden>The jobs and the device need as long as before.</div></div>
+<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">Try again</button></div></div>
+</div><section class="done-box" data-lesson="4"><div class="done-q">Finished this module?</div><button type="button" class="done-btn" data-yes="Done" data-no="Mark as done" data-undo="Mark as not done">Mark as done</button><div class="done-progress" data-label="{d} of {n} modules done"></div></section><nav class="module-nav"><a class="mnav prev" href="module_03_EN.html"><span class="mnav-label">Previous</span><span class="mnav-title">One arrival, five closures</span></a>
+  <a class="mnav next" href="module_05_EN.html"><span class="mnav-label">Next</span><span class="mnav-title">One tenth busy, and still late</span></a></nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">Tutorials</a></p></footer>
+  <script src="assets/widgets.js" defer></script><script src="assets/tutorial.js" defer></script>
+  </body></html>

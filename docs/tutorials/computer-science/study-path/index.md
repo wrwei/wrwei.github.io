@@ -74,6 +74,8 @@ Both workers read 0 before either writes. Each computes 1 and stores 1. A lock a
 
 [Replay three schedules](../../cs/module_10_EN.html#experiment) and trace the two saved values. Review [binary representation](../../cs/module_02_EN.html), [instructions](../../cs/module_09_EN.html) and [processes](../../cs/module_10_EN.html). Follow an instruction through [Computer Architecture](../../computer-architecture/index.html), simulate a scheduler in [Operating Systems](../../operating-systems/index.html), then use [Concurrency and Parallel Computing](../../concurrency/index.html) to filter frames in parallel and preserve their order.
 
+What if the right answer can come too late? In [Embedded and Real-Time Systems](../../embedded-systems/index.html) a processor has nothing to do for nine tenths of the time and still stops a motor 21 ms after its deadline. [Trace the three jobs](../../embedded-systems/module_05_EN.html#policies) to find out which rule is to blame.
+
 ## What happens when a reply goes missing?
 
 A customer submits a ticket request. The screen times out. Is it safe to submit the same details under a new request number?
@@ -89,7 +91,7 @@ In the [library catalogue](../../cs/module_14_EN.html#experiment), compare a ret
 
 ## Find a lesson {#lessons}
 
-The 19 entries below cover 146 lessons and three pages for the applied Isabelle project. For a quick experiment, [choose a topic in Computer Science Fundamentals](../../cs/index.html#labs). Predict what will happen, then change the input and compare.
+The 20 entries below cover 153 lessons and three pages for the applied Isabelle project. For a quick experiment, [choose a topic in Computer Science Fundamentals](../../cs/index.html#labs). Predict what will happen, then change the input and compare.
 
 <!-- course links -->
 
@@ -314,6 +316,19 @@ The 19 entries below cover 146 lessons and three pages for the applied Isabelle 
 5. [A counter that retries](../../concurrency/module_05_EN.html) · 55 min
 6. [How much work can overlap?](../../concurrency/module_06_EN.html) · 60 min
 7. [Project — pack frames without losing their order](../../concurrency/module_07_EN.html) · 75 min
+
+</details>
+
+<details class="rw-path-check" markdown="1">
+<summary>Embedded and Real-Time Systems</summary>
+
+1. [When is a sample late?](../../embedded-systems/module_01_EN.html) · 55 min
+2. [What does code 1,400 mean?](../../embedded-systems/module_02_EN.html) · 60 min
+3. [One arrival, five closures](../../embedded-systems/module_03_EN.html) · 70 min
+4. [Start the write, then look again](../../embedded-systems/module_04_EN.html) · 65 min
+5. [One tenth busy, and still late](../../embedded-systems/module_05_EN.html) · 75 min
+6. [How many records can wait?](../../embedded-systems/module_06_EN.html) · 70 min
+7. [Project — replay four nights in the greenhouse](../../embedded-systems/module_07_EN.html) · 90 min
 
 </details>
 

@@ -1,0 +1,49 @@
+<!doctype html>
+  <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Common mistakes · Embedded and Real-Time Systems</title>
+  <meta name="description" content="Each of these programs works on a normal day. Look for the trace that would show the difference.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="embedded-systems" data-lessons="7" class="reference">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index.html">Embedded and Real-Time Systems</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">Reference</button>
+  <div class="dropdown-menu"><a href="module_01_EN.html"><span class="dd-n">1</span>When is a sample late?<span class="dd-done" data-lesson="1"></span></a><a href="module_02_EN.html"><span class="dd-n">2</span>What does code 1,400 mean?<span class="dd-done" data-lesson="2"></span></a><a href="module_03_EN.html"><span class="dd-n">3</span>One arrival, five closures<span class="dd-done" data-lesson="3"></span></a><a href="module_04_EN.html"><span class="dd-n">4</span>Start the write, then look again<span class="dd-done" data-lesson="4"></span></a><a href="module_05_EN.html"><span class="dd-n">5</span>One tenth busy, and still late<span class="dd-done" data-lesson="5"></span></a><a href="module_06_EN.html"><span class="dd-n">6</span>How many records can wait?<span class="dd-done" data-lesson="6"></span></a><a href="module_07_EN.html"><span class="dd-n">7</span>Project — replay four nights in the greenhouse<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_EN.html">Timing sheet and formulas</a><a href="glossary_EN.html">Glossary</a><a href="mistakes_EN.html">Common mistakes</a></div></div><a class="lang-switch" href="mistakes_ZH.html" hreflang="zh-CN">中文</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">On this page</div><nav><a href="#time"><span class="num">1</span><span class="side-t">Time</span></a><a href="#inputs"><span class="num">2</span><span class="side-t">Inputs</span></a><a href="#sharing"><span class="num">3</span><span class="side-t">Sharing the processor</span></a><a href="#evidence"><span class="num">4</span><span class="side-t">Overload and evidence</span></a></nav>
+  <div class="sidebar-label">Reference</div><div class="side-links"><a href="formulas_EN.html">Timing sheet and formulas</a><a href="glossary_EN.html">Glossary</a><a href="mistakes_EN.html">Common mistakes</a><a href="embedded-systems-code.zip">Python examples (ZIP)</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">Embedded and Real-Time Systems · Reference</div>
+  <h1 class="module-title">Common mistakes</h1>
+  <p class="module-lead">Each of these programs works on a normal day. Look for the trace that would show the difference.</p></div>
+  <div class="content"><span class="section-anchor" id="time"></span>
+<div class="section-header"><span class="section-num">1</span><h2>Time</h2></div>
+<p><strong>“Ten samples a second” as a requirement.</strong> The second at the start of <a href="module_01_EN.html#logger">Module 1</a> has ten samples and a gap of 290 ms. Name the first event, the second event, the limit, the unit and the clock.</p>
+<p><strong>Pausing for the period after each job.</strong> The work is added to every period. With a 3 ms job the log loses 1,048 samples an hour. <a href="module_01_EN.html#drift">Wait until the next release</a>.</p>
+<p><strong>Testing <code>now &gt;= start + 1000</code> on a clock that wraps.</strong> It passes every test that does not cross the wrap. Subtract first, take the remainder, then compare. <a href="module_03_EN.html#wrap">Start the clock just before the wrap</a> in at least one test.</p>
+<span class="section-anchor" id="inputs"></span>
+<div class="section-header"><span class="section-num">2</span><h2>Inputs</h2></div>
+<p><strong>Trusting two decimal places.</strong> The step of the converter is 0.05 °C. The sensor may still be a degree out. <a href="module_02_EN.html#scale">Resolution is not accuracy</a>.</p>
+<p><strong>Returning 0 for a failed reading.</strong> Zero is a winter night. Return no value, a status and the reason. One broken reading at each end of the scale gave an average of <a href="module_02_EN.html#valid">30.81 °C</a> on a 20 °C day.</p>
+<p><strong>Checking only the final result for overflow.</strong> The product on the way may not fit, even if the answer does. <a href="module_02_EN.html#word">Work out the combined factor on paper</a>.</p>
+<p><strong>Assuming that the first look sees a closed contact.</strong> A look can land in the gap between two bounces. The limit is the length of the bounce plus one polling period, <a href="module_03_EN.html#choose">not one polling period</a>.</p>
+<p><strong>Forgetting that a contact also bounces when it opens.</strong> The vent moves away and the program counts another arrival. Ignore the input after <a href="module_03_EN.html#choose">an opening too</a>.</p>
+<span class="section-anchor" id="sharing"></span>
+<div class="section-header"><span class="section-num">3</span><h2>Sharing the processor</h2></div>
+<p><strong>Waiting for a device inside a job.</strong> All other jobs wait too. Start the operation, remember the state and <a href="module_04_EN.html#states">look again on the next pass</a>.</p>
+<p><strong>A state with no way out.</strong> If the flash memory never finishes, a job without a timeout stays in Writing for ever and says nothing. Add the row to the table and test it.</p>
+<p><strong>Arguing from low utilisation.</strong> At 10% the motor stopped 31 ms after the contact. An average does not limit <a href="module_05_EN.html#policies">a single wait</a>.</p>
+<p><strong>Using the longest measured time as the worst case.</strong> It shows that the limit is at least this large. An upper limit <a href="module_05_EN.html#assumptions">needs an argument</a>.</p>
+<p><strong>Expecting priority inheritance to remove the wait.</strong> It removes only the jobs in between. The urgent job still waits for the rest of the locked section, so <a href="module_05_EN.html#policies">keep that section short</a>. With several locks it may <a href="module_05_EN.html#assumptions">wait several times</a>.</p>
+<span class="section-anchor" id="evidence"></span>
+<div class="section-header"><span class="section-num">4</span><h2>Overload and evidence</h2></div>
+<p><strong>Dropping records in silence.</strong> A gap without a number looks like a quiet night. Number each record when it is made and <a href="module_06_EN.html#visible">count what you drop</a>.</p>
+<p><strong>Letting a handler and the main loop both put records in.</strong> If the handler breaks in while the loop is filling a slot, one record is lost. Let the handler note the event and <a href="module_06_EN.html#ring">the loop make the record</a>.</p>
+<p><strong>Making the buffer bigger when the writer is too slow.</strong> If records arrive faster than they leave, a bigger buffer fills later. <a href="module_06_EN.html#overflow">Change the rates</a>.</p>
+<p><strong>Testing one alignment.</strong> The faulty controller stops the motor in time for 88 of 100 contact times on a normal night. <a href="module_07_EN.html#tests">Sweep the alignment</a> or prove a limit that covers it.</p>
+<p><strong>Reading a passing simulation as a statement about the device.</strong> The replay uses the times you gave it. <a href="module_07_EN.html#limits">Measure them</a> before you rely on the result.</p>
+</div><nav class="module-nav"><a class="mnav prev" href="index.html"><span class="mnav-label">All modules</span><span class="mnav-title">Embedded and Real-Time Systems</span></a>
+  </nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">Tutorials</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

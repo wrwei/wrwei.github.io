@@ -361,4 +361,125 @@ check('web-programming','station-totals', ({minutes,to},alt) => {
   return [75, minutes ? 2 : 0, transfer ? 2 : 0]
 })
 
+// The greenhouse experiments replay events millisecond by millisecond. Each
+// oracle below reasons about intervals, runs or counts instead of replaying them.
+const inMs = (v,lang) => v+(lang==='en'?' ms':' 毫秒')
+
+check('embedded-systems','late-samples', ({loop,job,hold},alt,lang) => {
+  // Loop A adds the job to every period. In loop B a start waits for its own
+  // release or for the backlog that began when sample 3 was held up.
+  const starts = Array.from({length:10}, (_,k) => {
+    const held = k<3 ? 0 : hold
+    if (loop === 'pause') return k*(100+job)+held
+    return k<3 ? 100*k : Math.max(100*k, 300+hold+(k-3)*job)
+  })
+  const numbers = alt.match(/\d+/g).map(Number)
+  assert.deepEqual(numbers, starts)
+  const delays = starts.map((s,k) => s-100*k)
+  return [starts.filter(s => s<1000).length, inMs(Math.max(...delays),lang), delays.filter(d => d<=20).length]
+})
+
+check('embedded-systems','sensor-code', ({temp,bits,wiring},alt,lang) => {
+  // Convert as a successive-approximation converter does, one bit at a time.
+  let code = 0
+  for (let bit=2**(Number(bits)-1); bit>=1; bit/=2) {
+    const trial = code+bit
+    if (wiring === 'top' || wiring === 'sound' && trial*20480 <= (temp+5000)*2**bits) code = trial
+  }
+  const cents = code*(20480/2**bits)-5000
+  const degrees = v => (v/100).toFixed(2)+' °C'
+  const ends = [0,2**bits-1].includes(code)
+  const plausible = cents >= -1000 && cents <= 5000
+  const words = lang === 'en' ? ['Stuck','Out of range','Accepted'] : ['卡在端点','超出范围','接受']
+  assert.ok(alt.includes(degrees(temp)) && alt.includes(degrees(cents)))
+  if (wiring === 'sound') assert.ok(cents <= temp && temp-cents < 20480/2**bits)
+  return [code, degrees(cents), degrees(cents-temp), words[ends ? 0 : plausible ? 2 : 1]]
+})
+
+check('embedded-systems','contact-bounce', ({p,m,phase},alt,lang) => {
+  // Write the looks as a string of 0s and 1s. An event is a maximal run of at
+  // least m ones, decided at its m-th look.
+  const closed = '11111'+'0000'+'11111'+'00000'+'11'+'00000'+'1111'+'0000'+'1'.repeat(966)
+  const decisions = first => {
+    let looks = ''
+    for (let t=first; t<1000; t+=10*p) looks += closed[t]
+    return [...looks.matchAll(new RegExp('1{'+m+',}','g'))].map(run => first+(run.index+m-1)*10*p)
+  }
+  const mine = decisions(p*phase)
+  const every = Array.from({length:10*p}, (_,i) => decisions(i))
+  const tenths = v => inMs((v/10).toFixed(1),lang)
+  const counts = [1,2,3,4,5].filter(n => every.some(d => d.length === n))
+  const worst = Math.max(...every.map(d => d[0]+20))
+  assert.ok(worst < 34+10*p*m+20, 'The bound in the lesson')
+  assert.ok(alt.includes(tenths(mine[0]+20)))
+  return [mine.length, tenths(mine[0]+20), counts.join(lang === 'en' ? ' or ' : ' 或 '), tenths(worst)]
+})
+
+check('embedded-systems','clock-wrap', ({start,ms,rule},alt,lang) => {
+  // Only the start at 65,000 reaches the wrap, 536 ms later.
+  const wraps = start === '65000' && ms >= 536
+  const shown = wraps ? ms-536 : Number(start)+ms
+  let fires = ms >= 1000
+  if (start === '65000' && rule === 'widened') fires = false
+  if (start === '65000' && rule === 'wrapped') fires = ms < 536 || ms >= 1000
+  const words = lang === 'en' ? ['No','Yes'] : ['否','是']
+  const comma = shown >= 1000 ? Math.floor(shown/1000)+','+String(shown%1000).padStart(3,'0') : String(shown)
+  assert.ok(alt.includes(comma))
+  return [comma, words[Number(fires)], words[Number(fires === (ms >= 1000))]]
+})
+
+check('embedded-systems','write-stall', ({slow,loop},alt,lang) => {
+  // After the slow write the waiting loop works through a backlog in cycles of 25 ms.
+  const starts = Array.from({length:10}, (_,k) =>
+    loop === 'blocking' && k>4 ? Math.max(100*k, 405+slow+25*(k-5)) : 100*k)
+  assert.deepEqual(alt.match(/\d+/g).map(Number), [4,9,...starts.slice(4),404,404+slow])
+  const late = starts.map((s,k) => s-100*k)
+  const broken = late.flatMap((d,k) => d>20 ? [k] : [])
+  const queued = loop === 'blocking' ? 0 : Math.floor((404+slow)/100)-4
+  return [inMs(Math.max(...late),lang), broken.join(', ') || (lang === 'en' ? 'None' : '无'), queued]
+})
+
+check('embedded-systems','lock-trace', ({rule,work,lock},alt,lang) => {
+  // Three jobs of 2, 3 and `work` ms, released at 1, 2 and 0.
+  const held = Math.min(lock,work)
+  const rest = done => done < work ? work+5 : done     // report ends last unless it was finished already
+  let response
+  if (rule === 'whole') response = [work+1,work+3,work]
+  else if (held < 2) response = [2,4,rest(1)]
+  else if (held === 2) response = [3,5,rest(2)]
+  else if (rule === 'inherit') response = [held+1,held+3,rest(held)]
+  else response = [held+4,3,held < work ? work+5 : held+3]
+  assert.deepEqual(alt.match(/\d+/g).map(Number), response)
+  return response.map(v => inMs(v,lang))
+})
+
+check('embedded-systems','buffer-stall', ({slow,burst,slots,keep},alt,lang) => {
+  // Count what arrives after record 0 and no later than the end of its write.
+  const size = Number(slots)
+  const demand = burst+Math.floor(slow/100)
+  const dropped = Math.max(0,demand-size)
+  const most = Math.max(1,Math.min(size,demand))
+  assert.deepEqual(alt.match(/\d+/g).map(Number), [most,size,dropped])
+  const first = keep === 'oldest' ? size+1 : 1
+  const gap = !dropped ? (lang === 'en' ? 'None' : '无') : dropped === 1 ? String(first) : first+'–'+(first+dropped-1)
+  return [most,dropped,gap]
+})
+
+check('embedded-systems','night-replay', ({night,who,contact},alt,lang) => {
+  // Time from a sample's release to the motor stop, by the step that is in the way.
+  let response = {1:4,2:3}[contact] ?? 2
+  let latest = {0:2,99:1}[contact] ?? 0
+  let report = night === 'sensor' ? '20.05 °C, 3' : '20.05 °C, 0'
+  let lost = 0
+  if (who === 'faulty') {
+    if (contact >= 4 && contact < 24) response = 26-contact      // a 20 ms write has begun
+    if (night === 'slow') [response,latest] = [156-contact,156]  // the 250 ms write
+    if (night === 'burst') [latest,lost] = [6,2]                 // writes back to back, four slots for six
+    if (night === 'sensor') report = '9.54 °C, 0'
+  }
+  const broken = [latest>20 && 'R1', response>10 && 'R2', who === 'faulty' && night === 'sensor' && 'R3', lost>0 && 'R4'].filter(Boolean)
+  assert.deepEqual(alt.match(/R\d/g) ?? [], broken)
+  return [inMs(latest,lang), inMs(response,lang), report, lost]
+})
+
 report()

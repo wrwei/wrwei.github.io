@@ -1,0 +1,344 @@
+<!doctype html>
+  <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>术语表 · 嵌入式与实时系统</title>
+  <meta name="description" content="从释放时刻到写入日志，跟着一个读数走一遍，并区分两个都叫“抖动”却含义不同的词。">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="embedded-systems" data-lessons="7" class="reference">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/zh/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index_ZH.html">嵌入式与实时系统</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">参考</button>
+  <div class="dropdown-menu"><a href="module_01_ZH.html"><span class="dd-n">1</span>采样怎样才算迟到？<span class="dd-done" data-lesson="1"></span></a><a href="module_02_ZH.html"><span class="dd-n">2</span>码值 1,400 说明什么？<span class="dd-done" data-lesson="2"></span></a><a href="module_03_ZH.html"><span class="dd-n">3</span>到达一次，闭合五次<span class="dd-done" data-lesson="3"></span></a><a href="module_04_ZH.html"><span class="dd-n">4</span>先启动写入，稍后再看<span class="dd-done" data-lesson="4"></span></a><a href="module_05_ZH.html"><span class="dd-n">5</span>只忙一成，仍然迟到<span class="dd-done" data-lesson="5"></span></a><a href="module_06_ZH.html"><span class="dd-n">6</span>多少条记录可以排队？<span class="dd-done" data-lesson="6"></span></a><a href="module_07_ZH.html"><span class="dd-n">7</span>项目：重放温室里的四个夜晚<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_ZH.html">时序表与公式</a><a href="glossary_ZH.html">术语表</a><a href="mistakes_ZH.html">常见错误</a></div></div><a class="lang-switch" href="glossary_EN.html" hreflang="en">English</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">本页内容</div><nav><a href="#time"><span class="num">1</span><span class="side-t">时间</span></a><a href="#inputs"><span class="num">2</span><span class="side-t">外部世界</span></a><a href="#sharing"><span class="num">3</span><span class="side-t">共享处理器</span></a><a href="#evidence"><span class="num">4</span><span class="side-t">过载与证据</span></a></nav>
+  <div class="sidebar-label">参考</div><div class="side-links"><a href="formulas_ZH.html">时序表与公式</a><a href="glossary_ZH.html">术语表</a><a href="mistakes_ZH.html">常见错误</a><a href="embedded-systems-code.zip">全部 Python 代码（ZIP）</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">嵌入式与实时系统 · 参考</div>
+  <h1 class="module-title">术语表</h1>
+  <p class="module-lead">从释放时刻到写入日志，跟着一个读数走一遍，并区分两个都叫“抖动”却含义不同的词。</p></div>
+  <div class="content"><span class="section-anchor" id="time"></span>
+<div class="section-header"><span class="section-num">1</span><h2>时间</h2></div>
+<p>在<a href="module_01_ZH.html#words">同一条时间线</a>上查看释放、开始和完成。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>English</th>
+<th>中文</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Embedded system</td>
+<td>嵌入式系统</td>
+<td>装在其他东西里、负责测量或控制它的计算机</td>
+</tr>
+<tr>
+<td>Microcontroller</td>
+<td>微控制器</td>
+<td>做在一块芯片上的完整小型计算机</td>
+</tr>
+<tr>
+<td>Real-time system</td>
+<td>实时系统</td>
+<td>正确的答案来得太晚也不算数的系统</td>
+</tr>
+<tr>
+<td>Release</td>
+<td>释放</td>
+<td>任务到期、可以开始执行的时刻</td>
+</tr>
+<tr>
+<td>Sample period</td>
+<td>采样周期</td>
+<td>计划中相邻两次采样的间隔，本课程为 100 毫秒</td>
+</tr>
+<tr>
+<td>Start delay</td>
+<td>启动延迟</td>
+<td>开始时刻减释放时刻</td>
+</tr>
+<tr>
+<td>Response time</td>
+<td>响应时间</td>
+<td>完成时刻减释放时刻</td>
+</tr>
+<tr>
+<td>Deadline</td>
+<td>截止期限</td>
+<td>从释放算起，允许开始或完成的最晚时间</td>
+</tr>
+<tr>
+<td>Hard deadline</td>
+<td>硬截止期限</td>
+<td>错过即视为失败的截止期限</td>
+</tr>
+<tr>
+<td>Jitter</td>
+<td>时间抖动</td>
+<td>启动延迟的变化幅度，与触点抖动不是一回事</td>
+</tr>
+<tr>
+<td>Drift</td>
+<td>漂移</td>
+<td>同方向的小误差不断累积</td>
+</tr>
+<tr>
+<td>Device time</td>
+<td>设备时间</td>
+<td>闪存之类的设备忙碌的时长</td>
+</tr>
+</tbody>
+</table></div>
+<span class="section-anchor" id="inputs"></span>
+<div class="section-header"><span class="section-num">2</span><h2>外部世界</h2></div>
+<p>解读<a href="module_02_ZH.html#scale">一个读数</a>，再数清<a href="module_03_ZH.html#bounce">一次到达</a>。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>English</th>
+<th>中文</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Analogue-to-digital converter (ADC)</td>
+<td>模数转换器</td>
+<td>把电压变成整数的器件</td>
+</tr>
+<tr>
+<td>Code</td>
+<td>码值</td>
+<td>转换器返回的整数</td>
+</tr>
+<tr>
+<td>Quantisation</td>
+<td>量化</td>
+<td>用一个码值代替一段数值</td>
+</tr>
+<tr>
+<td>Resolution</td>
+<td>分辨率</td>
+<td>转换器一个台阶的宽度</td>
+</tr>
+<tr>
+<td>Accuracy</td>
+<td>准确度</td>
+<td>读数与真值的接近程度</td>
+</tr>
+<tr>
+<td>Edge</td>
+<td>边沿</td>
+<td>输入从断开变为闭合，或反过来</td>
+</tr>
+<tr>
+<td>Polling</td>
+<td>轮询</td>
+<td>反复查看一个输入</td>
+</tr>
+<tr>
+<td>Alignment</td>
+<td>对齐方式</td>
+<td>各次查看相对于所查看的事件落在什么位置</td>
+</tr>
+<tr>
+<td>Interrupt</td>
+<td>中断</td>
+<td>让处理器放下当前工作、转去运行处理程序的信号</td>
+</tr>
+<tr>
+<td>Interrupt handler</td>
+<td>中断处理程序</td>
+<td>发生中断时运行的简短函数</td>
+</tr>
+<tr>
+<td>Flag</td>
+<td>标志</td>
+<td>表示某件事已经发生的变量</td>
+</tr>
+<tr>
+<td>Torn read</td>
+<td>撕裂读取</td>
+<td>在数值变化时分几次读取，得到一半旧、一半新的结果</td>
+</tr>
+<tr>
+<td>Contact bounce</td>
+<td>触点抖动</td>
+<td>触点相碰时多次断开又闭合</td>
+</tr>
+<tr>
+<td>Debouncing</td>
+<td>消抖</td>
+<td>把抖动触点的多个边沿合并成一个事件</td>
+</tr>
+<tr>
+<td>Counter wrap</td>
+<td>计数器回绕</td>
+<td>计数器到达最大值后回到零</td>
+</tr>
+</tbody>
+</table></div>
+<span class="section-anchor" id="sharing"></span>
+<div class="section-header"><span class="section-num">3</span><h2>共享处理器</h2></div>
+<p>比较<a href="module_04_ZH.html#blocking">一次慢写入</a>和<a href="module_05_ZH.html#policies">五种调度规则</a>。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>English</th>
+<th>中文</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Blocking call</td>
+<td>阻塞调用</td>
+<td>操作完成后才返回的调用</td>
+</tr>
+<tr>
+<td>State machine</td>
+<td>状态机</td>
+<td>一组状态、在各状态下查看的内容以及接下来的动作</td>
+</tr>
+<tr>
+<td>Step</td>
+<td>步骤</td>
+<td>状态表的一行，一小段从不等待的工作</td>
+</tr>
+<tr>
+<td>Timeout</td>
+<td>超时</td>
+<td>等待的上限，超过后改做别的事</td>
+</tr>
+<tr>
+<td>Pass</td>
+<td>一轮循环</td>
+<td>主循环转一圈，每个任务最多走一步</td>
+</tr>
+<tr>
+<td>Superloop</td>
+<td>超级循环</td>
+<td>各任务自觉交出处理器的主循环</td>
+</tr>
+<tr>
+<td>Execution time</td>
+<td>执行时间</td>
+<td>任务所需的处理器时间，本课程中总是指上限</td>
+</tr>
+<tr>
+<td>Utilisation</td>
+<td>利用率</td>
+<td>各任务平均占用处理器时间的比例</td>
+</tr>
+<tr>
+<td>Priority</td>
+<td>优先级</td>
+<td>决定哪个就绪任务运行的次序</td>
+</tr>
+<tr>
+<td>Pre-emption</td>
+<td>抢占</td>
+<td>在任务完成之前夺走处理器</td>
+</tr>
+<tr>
+<td>Run to completion</td>
+<td>运行到完成</td>
+<td>已开始的任务不会被其他任务打断的规则</td>
+</tr>
+<tr>
+<td>Priority inversion</td>
+<td>优先级反转</td>
+<td>紧急的任务等待不那么紧急的任务</td>
+</tr>
+<tr>
+<td>Priority inheritance</td>
+<td>优先级继承</td>
+<td>让持锁者以等待该锁的最紧急任务的优先级运行</td>
+</tr>
+<tr>
+<td>Response-time analysis</td>
+<td>响应时间分析</td>
+<td>用迭代计算响应时间的上界</td>
+</tr>
+<tr>
+<td>Earliest deadline first</td>
+<td>最早截止期限优先</td>
+<td>总是运行截止期限最近的任务的规则</td>
+</tr>
+</tbody>
+</table></div>
+<span class="section-anchor" id="evidence"></span>
+<div class="section-header"><span class="section-num">4</span><h2>过载与证据</h2></div>
+<p>推导<a href="module_06_ZH.html#size">环的大小</a>，再问<a href="module_07_ZH.html#limits">重放能说明什么</a>。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>English</th>
+<th>中文</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Event record</td>
+<td>事件记录</td>
+<td>记下触点报告的某件事，例如天窗到达限位</td>
+</tr>
+<tr>
+<td>Ring buffer</td>
+<td>环形缓冲区</td>
+<td>循环使用的定长列表，两端各有一个计数器</td>
+</tr>
+<tr>
+<td>Producer</td>
+<td>生产者</td>
+<td>程序中向缓冲区放入记录的部分</td>
+</tr>
+<tr>
+<td>Consumer</td>
+<td>消费者</td>
+<td>程序中从缓冲区取出记录的部分</td>
+</tr>
+<tr>
+<td>Burst</td>
+<td>突发</td>
+<td>短时间内大量到达</td>
+</tr>
+<tr>
+<td>Busy spell</td>
+<td>忙碌期</td>
+<td>始终有记录在等待或正在写入的一段时间</td>
+</tr>
+<tr>
+<td>Sequence number</td>
+<td>序号</td>
+<td>记录产生时就分配的编号</td>
+</tr>
+<tr>
+<td>Timing trace</td>
+<td>时序轨迹</td>
+<td>一串事件及其发生时刻</td>
+</tr>
+<tr>
+<td>Test oracle</td>
+<td>测试判据</td>
+<td>预期结果的来源</td>
+</tr>
+<tr>
+<td>Mutant</td>
+<td>变异体</td>
+<td>故意带有一处缺陷、用来检验测试的程序</td>
+</tr>
+<tr>
+<td>Hardware-in-the-loop test</td>
+<td>硬件在环测试</td>
+<td>在真实处理器上运行真实程序，面对模拟的环境</td>
+</tr>
+</tbody>
+</table></div>
+</div><nav class="module-nav"><a class="mnav prev" href="index_ZH.html"><span class="mnav-label">全部模块</span><span class="mnav-title">嵌入式与实时系统</span></a>
+  </nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/zh/">教程</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

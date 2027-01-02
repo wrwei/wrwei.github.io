@@ -117,6 +117,12 @@ template: formal-methods-zh.html
 
 找出丢失的更新，检查队列操作是否遵守实时先后关系，比较不同的并行调度方案。利用前缀和滤掉损坏的视频帧，保持其余帧的顺序。
 
+### 嵌入式与实时系统
+
+**7 个模块** · [English](../../embedded-systems/index.html) · [中文](../../embedded-systems/index_ZH.html)
+
+编写一个模拟的温室控制器，每秒采样十次，并在十毫秒内停下电机。[在触点闭合五次时只计一次到达](../../embedded-systems/module_03_ZH.html#choose)，弄清[九成时间都空闲的处理器](../../embedded-systems/module_05_ZH.html#policies)为什么仍会超时，再[重放四个夜晚](../../embedded-systems/module_07_ZH.html#replay)，看看哪些缺陷逃过了测试。全程不需要硬件。
+
 ## 数据与网络
 
 ### 数据库

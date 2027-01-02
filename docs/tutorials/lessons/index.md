@@ -961,6 +961,18 @@ Open a course to browse its lessons. Search titles, sections and maths topics in
 <li data-alias="模块 7 项目：并行压紧帧并保持次序" data-headings="Keep the order clients can see|Assign a destination to every survivor|Test the handover between phases|Which phase sets the limit?|保持用户能观察到的顺序|给每个保留项分配位置|检验阶段间的交接|哪个阶段限制了速度？"><a href="../concurrency/module_07_EN.html"><span>Module 7</span> Project — pack frames without losing their order</a></li>
 </ul>
 </details>
+<details data-course="embedded-systems" data-alias="嵌入式与实时系统">
+<summary>Embedded and Real-Time Systems <span>7</span></summary>
+<ul>
+<li data-alias="模块 1 采样怎样才算迟到？" data-headings="A second that looks right|Release, start, finish and deadline|An average hides the gap|Wait until, rather than wait for|Write a requirement that can fail|看上去没有问题的一秒|释放、开始、完成与截止期限|平均值掩盖了间隔|等到某个时刻，而不是等上一段时间|写出可能失败的需求"><a href="../embedded-systems/module_01_EN.html"><span>Module 1</span> When is a sample late?</a></li>
+<li data-alias="模块 2 码值 1,400 说明什么？" data-headings="From warmth to a whole number|Check every intermediate value for overflow|Refuse what cannot be true|从冷暖到整数|检查每个中间值是否溢出|拒绝不可能为真的读数"><a href="../embedded-systems/module_02_EN.html"><span>Module 2</span> What does code 1,400 mean?</a></li>
+<li data-alias="模块 3 到达一次，闭合五次" data-headings="Metal contacts bounce|Keep looking, or be told|Make sure first, or act first?|A clock that goes back to zero|金属触点会弹跳|不断去看，还是等待通知|先确认，还是先行动？|会归零的时钟"><a href="../embedded-systems/module_03_EN.html"><span>Module 3</span> One arrival, five closures</a></li>
+<li data-alias="模块 4 先启动写入，稍后再看" data-headings="Follow one slow write|Give each job a state|How long can one pass take?|跟踪一次慢写入|给每个任务一个状态|一轮最多要多久？"><a href="../embedded-systems/module_04_EN.html"><span>Module 4</span> Start the write, then look again</a></li>
+<li data-alias="模块 5 只忙一成，仍然迟到" data-headings="A low average is no promise|Who gets the processor?|A limit for every alignment|What the limit assumes|平均值低不等于保证|处理器归谁？|对所有对齐方式都成立的上界|上界所依赖的假设"><a href="../embedded-systems/module_05_EN.html"><span>Module 5</span> One tenth busy, and still late</a></li>
+<li data-alias="模块 6 多少条记录可以排队？" data-headings="A ring with two counters|Derive the size|When the promise breaks|Make the loss visible|两个计数器构成的环|推导大小|约定被打破时|让丢失看得见"><a href="../embedded-systems/module_06_EN.html"><span>Module 6</span> How many records can wait?</a></li>
+<li data-alias="模块 7 项目：重放温室里的四个夜晚" data-headings="Read the brief|Replay the nights|Would these tests catch every fault?|What the replay cannot show|Hand in your recommendation|阅读任务说明|重放这些夜晚|这些测试能发现所有缺陷吗？|重放不能说明什么|提交你的推荐"><a href="../embedded-systems/module_07_EN.html"><span>Module 7</span> Project — replay four nights in the greenhouse</a></li>
+</ul>
+</details>
 <details data-course="databases" data-alias="数据库">
 <summary>Databases <span>7</span></summary>
 <ul>

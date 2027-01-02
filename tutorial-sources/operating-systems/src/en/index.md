@@ -15,6 +15,6 @@ The first two lessons ask who can run. Next, study how a waiting thread wakes, h
 
 Download the [seven Python scripts](operating-systems-code.zip) and extract them. Run `python module_01.py` with Python 3.10 or later. All examples use the standard library.
 
-Each script models a policy in memory. Mark events on paper and predict the first step at which changing one rule could affect the trace. For a closer study of coordination, continue with [Concurrency and Parallel Computing](../concurrency/index.html).
+Each script models a policy in memory. Mark events on paper and predict the first step at which changing one rule could affect the trace. For a closer study of coordination, continue with [Concurrency and Parallel Computing](../concurrency/index.html). When a correct result can also come too late, continue with [Embedded and Real-Time Systems](../embedded-systems/index.html).
 
 See the [formula sheet](formulas_EN.html), [glossary](glossary_EN.html) and [common mistakes](mistakes_EN.html).

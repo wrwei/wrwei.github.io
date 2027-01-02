@@ -1,0 +1,411 @@
+<!doctype html>
+  <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Project — replay four nights in the greenhouse · Embedded and Real-Time Systems</title>
+  <meta name="description" content="Two controllers pass every test on a normal night. On a bad night one of them stops the motor 136 ms after the contact closes. Replay four nights, explain each failure from its timing trace and find the faults that your tests would still miss.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"><link rel="stylesheet" href="assets/experiments.css"></head>
+  <body data-series="embedded-systems" data-lessons="7" data-lesson="7">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index.html">Embedded and Real-Time Systems</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">Module 7 of 7</button>
+  <div class="dropdown-menu"><a href="module_01_EN.html"><span class="dd-n">1</span>When is a sample late?<span class="dd-done" data-lesson="1"></span></a><a href="module_02_EN.html"><span class="dd-n">2</span>What does code 1,400 mean?<span class="dd-done" data-lesson="2"></span></a><a href="module_03_EN.html"><span class="dd-n">3</span>One arrival, five closures<span class="dd-done" data-lesson="3"></span></a><a href="module_04_EN.html"><span class="dd-n">4</span>Start the write, then look again<span class="dd-done" data-lesson="4"></span></a><a href="module_05_EN.html"><span class="dd-n">5</span>One tenth busy, and still late<span class="dd-done" data-lesson="5"></span></a><a href="module_06_EN.html"><span class="dd-n">6</span>How many records can wait?<span class="dd-done" data-lesson="6"></span></a><a href="module_07_EN.html" class="active"><span class="dd-n">7</span>Project — replay four nights in the greenhouse<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_EN.html">Timing sheet and formulas</a><a href="glossary_EN.html">Glossary</a><a href="mistakes_EN.html">Common mistakes</a></div></div><a class="lang-switch" href="module_07_ZH.html" hreflang="zh-CN">中文</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">On this page</div><nav><a href="#brief"><span class="num">1</span><span class="side-t">Read the brief</span></a><a href="#replay"><span class="num">2</span><span class="side-t">Replay the nights</span></a><a href="#tests"><span class="num">3</span><span class="side-t">Would these tests catch every fault?</span></a><a href="#limits"><span class="num">4</span><span class="side-t">What the replay cannot show</span></a><a href="#deliver"><span class="num">5</span><span class="side-t">Hand in your recommendation</span></a><a href="#exercises"><span class="num">6</span><span class="side-t">Exercises</span></a><a href="#quiz"><span class="num">7</span><span class="side-t">Check yourself</span></a></nav>
+  <div class="sidebar-label">Reference</div><div class="side-links"><a href="formulas_EN.html">Timing sheet and formulas</a><a href="glossary_EN.html">Glossary</a><a href="mistakes_EN.html">Common mistakes</a><a href="embedded-systems-code.zip">Python examples (ZIP)</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">Embedded and Real-Time Systems · Overload and evidence</div>
+  <h1 class="module-title"><span class="title-n">Module 7</span>Project — replay four nights in the greenhouse</h1>
+  <p class="module-lead">Two controllers pass every test on a normal night. On a bad night one of them stops the motor 136 ms after the contact closes. Replay four nights, explain each failure from its timing trace and find the faults that your tests would still miss.</p><div class="hero-chips"><span class="chip chip-time">90 min</span><span class="chip chip-needs">You need requirements R1 to R4 and Modules 1–6</span></div></div><section class="goals"><h2 class="goals-h">In this module you will</h2><ul><li>Predict which requirement each difficult night will break</li><li>Produce timing traces and tests that tell a faulty controller from a repaired one</li><li>Say what a replay on a simulated clock can and cannot establish</li></ul></section>
+  <div class="content"><span class="section-anchor" id="brief"></span>
+<div class="section-header"><span class="section-num">1</span><h2>Read the brief</h2></div>
+<p>The club has the first version of its controller and a repaired one. The names already say which is better. Your job is the evidence. Which tests tell the two apart, and which faults would those tests miss?</p>
+<p>Both controllers read the same sensor, stop the same motor and write to the same flash memory. Whenever the processor is free it takes the most urgent step that is ready, <code>stop</code> before <code>sample</code> before <code>store</code>. Sending the report is left out to keep the traces short. Its average is still worked out for R3.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th></th>
+<th>Faulty</th>
+<th>Repaired</th>
+<th>Lesson</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Flash write</td>
+<td>Waits until it is finished</td>
+<td>Starts it and looks again</td>
+<td><a href="module_04_EN.html#states">Module 4</a></td>
+</tr>
+<tr>
+<td>Reading</td>
+<td>Uses it as it comes</td>
+<td>Leaves it out if it is invalid</td>
+<td><a href="module_02_EN.html#valid">Module 2</a></td>
+</tr>
+<tr>
+<td>Ring buffer</td>
+<td>4 slots</td>
+<td>16 slots</td>
+<td><a href="module_06_EN.html#size">Module 6</a></td>
+</tr>
+<tr>
+<td>Full ring</td>
+<td>Loses the record in silence</td>
+<td>Counts the record it refuses</td>
+<td><a href="module_06_EN.html#visible">Module 6</a></td>
+</tr>
+</tbody>
+</table></div>
+<p>Each replay lasts two seconds, so there are twenty samples.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Night</th>
+<th>What happens</th>
+<th>End-stop contact closes at</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Normal</td>
+<td>Every write takes 20 ms</td>
+<td>1,740 ms</td>
+</tr>
+<tr>
+<td>Burst</td>
+<td>Six events come at 1,040 ms</td>
+<td>1,740 ms</td>
+</tr>
+<tr>
+<td>Slow writer</td>
+<td>Record 10 takes 250 ms to write</td>
+<td>1,120 ms</td>
+</tr>
+<tr>
+<td>Bad sensor</td>
+<td>Samples 12 to 14 return code 0</td>
+<td>1,740 ms</td>
+</tr>
+</tbody>
+</table></div>
+<p>Write down your predictions now. For each night, which of <a href="module_01_EN.html#requirement">R1, R2</a>, <a href="module_02_EN.html#valid">R3</a> and <a href="module_06_EN.html#visible">R4</a> will the faulty controller break?</p>
+<span class="section-anchor" id="replay"></span>
+<div class="section-header"><span class="section-num">2</span><h2>Replay the nights</h2></div>
+<p>The function <code>verdict</code> is the <strong>test oracle</strong>, the part of a test that knows the right answer. It works out the average from the night itself and never asks the controller. If both used the same function, <a href="../software-engineering/module_03_EN.html#oracle">they could agree on the same mistake</a>.</p>
+<div class="box box-compute"><div class="box-label">Compute it<span class="box-title">Two controllers, four nights</span></div>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="def steady(k):
+    return 1400 + k % 3                       # 20.00 to 20.10 degrees
+
+def loose(k):
+    return 0 if 12 &lt;= k &lt; 15 else steady(k)   # a loose wire for three samples
+
+NIGHTS = {                    # sensor, contact closes, six events at, slow writes
+    &quot;normal&quot;: (steady, 1740, None, {}),
+    &quot;burst&quot;: (steady, 1740, 1040, {}),
+    &quot;slow writer&quot;: (steady, 1120, None, {10: 250}),
+    &quot;bad sensor&quot;: (loose, 1740, None, {}),
+}
+FAULTY = {&quot;waits&quot;: True, &quot;checks&quot;: False, &quot;slots&quot;: 4, &quot;counts&quot;: False}
+REPAIRED = {&quot;waits&quot;: False, &quot;checks&quot;: True, &quot;slots&quot;: 16, &quot;counts&quot;: True}
+
+def replay(night, controller):
+    code, contact, burst, slow = night
+    ring, stored, starts, used, log = [], [], [], [], []
+    made = dropped = noted = done_at = free_at = 0
+    motor_off = writing = None
+    for now in range(2000):
+        if now == burst:
+            noted = 6                         # the handler only notes the events
+        if now &lt; free_at:
+            continue                          # a step is still running
+        new, noted = noted, 0                 # the loop makes their records
+        if motor_off is None and now &gt;= contact:
+            free_at = motor_off = now + 2
+            log.append((now, &quot;stop the motor&quot;))
+        elif now &gt;= 100 * len(starts):
+            value = 5 * code(len(starts)) - 5000
+            log.append((now, f&quot;take sample {len(starts)}&quot;))
+            starts.append(now)
+            if not controller[&quot;checks&quot;] or -1000 &lt;= value &lt;= 5000:
+                used.append(value)
+            new += 1
+            free_at = now + 3
+        elif writing is not None and now &gt;= done_at:
+            stored.append(writing)
+            writing, free_at = None, now + 1
+        elif writing is None and ring:
+            writing = ring.pop(0)
+            log.append((now, f&quot;start writing record {writing}&quot;))
+            done_at = now + 1 + slow.get(writing, 20)
+            free_at = done_at if controller[&quot;waits&quot;] else now + 1
+        for _ in range(new):
+            if len(ring) &lt; controller[&quot;slots&quot;]:
+                ring.append(made)
+            elif controller[&quot;counts&quot;]:
+                dropped += 1
+            made += 1
+    in_hand = len(ring) + (writing is not None)
+    return {
+        &quot;starts&quot;: starts, &quot;motor off&quot;: motor_off, &quot;stored&quot;: stored, &quot;log&quot;: log,
+        &quot;report&quot;: (round(sum(used) / len(used) / 100, 2), len(starts) - len(used)),
+        &quot;dropped&quot;: dropped, &quot;unexplained&quot;: made - len(stored) - in_hand - dropped,
+    }
+
+def verdict(night, controller):
+    code, contact, _, _ = night
+    result = replay(night, controller)
+    starts, stored = result[&quot;starts&quot;], result[&quot;stored&quot;]
+    motor_off = result[&quot;motor off&quot;]
+    truth = [code(k) / 20 - 50 for k in range(20)]
+    valid = [t for t in truth if -10 &lt;= t &lt;= 50]
+    report = round(sum(valid) / len(valid), 2), 20 - len(valid)
+    on_time = all(0 &lt;= s - 100 * k &lt;= 20 for k, s in enumerate(starts))
+    met = {
+        &quot;R1&quot;: len(starts) == 20 and on_time,
+        &quot;R2&quot;: motor_off is not None and motor_off - contact &lt;= 10,
+        &quot;R3&quot;: result[&quot;report&quot;] == report,
+        &quot;R4&quot;: result[&quot;unexplained&quot;] == 0 and stored == sorted(stored),
+    }
+    return &quot; &quot;.join(rule for rule, ok in met.items() if not ok) or &quot;pass&quot;
+
+for name, night in NIGHTS.items():
+    faulty, repaired = verdict(night, FAULTY), verdict(night, REPAIRED)
+    print(f&quot;{name:12} faulty: {faulty:6} repaired: {repaired}&quot;)">Copy</button></div><pre class="pycode-body"><code><span class="py-kw">def</span> <span class="py-def">steady</span>(k):
+    <span class="py-kw">return</span> <span class="py-num">1400</span> + k % <span class="py-num">3</span>                       <span class="py-com"># 20.00 to 20.10 degrees</span>
+
+<span class="py-kw">def</span> <span class="py-def">loose</span>(k):
+    <span class="py-kw">return</span> <span class="py-num">0</span> <span class="py-kw">if</span> <span class="py-num">12</span> &lt;= k &lt; <span class="py-num">15</span> <span class="py-kw">else</span> <span class="py-fn">steady</span>(k)   <span class="py-com"># a loose wire for three samples</span>
+
+NIGHTS = {                    <span class="py-com"># sensor, contact closes, six events at, slow writes</span>
+    <span class="py-str">&quot;normal&quot;</span>: (steady, <span class="py-num">1740</span>, <span class="py-kw">None</span>, {}),
+    <span class="py-str">&quot;burst&quot;</span>: (steady, <span class="py-num">1740</span>, <span class="py-num">1040</span>, {}),
+    <span class="py-str">&quot;slow writer&quot;</span>: (steady, <span class="py-num">1120</span>, <span class="py-kw">None</span>, {<span class="py-num">10</span>: <span class="py-num">250</span>}),
+    <span class="py-str">&quot;bad sensor&quot;</span>: (loose, <span class="py-num">1740</span>, <span class="py-kw">None</span>, {}),
+}
+FAULTY = {<span class="py-str">&quot;waits&quot;</span>: <span class="py-kw">True</span>, <span class="py-str">&quot;checks&quot;</span>: <span class="py-kw">False</span>, <span class="py-str">&quot;slots&quot;</span>: <span class="py-num">4</span>, <span class="py-str">&quot;counts&quot;</span>: <span class="py-kw">False</span>}
+REPAIRED = {<span class="py-str">&quot;waits&quot;</span>: <span class="py-kw">False</span>, <span class="py-str">&quot;checks&quot;</span>: <span class="py-kw">True</span>, <span class="py-str">&quot;slots&quot;</span>: <span class="py-num">16</span>, <span class="py-str">&quot;counts&quot;</span>: <span class="py-kw">True</span>}
+
+<span class="py-kw">def</span> <span class="py-def">replay</span>(night, controller):
+    code, contact, burst, slow = night
+    ring, stored, starts, used, log = [], [], [], [], []
+    made = dropped = noted = done_at = free_at = <span class="py-num">0</span>
+    motor_off = writing = <span class="py-kw">None</span>
+    <span class="py-kw">for</span> now <span class="py-kw">in</span> <span class="py-bi">range</span>(<span class="py-num">2000</span>):
+        <span class="py-kw">if</span> now == burst:
+            noted = <span class="py-num">6</span>                         <span class="py-com"># the handler only notes the events</span>
+        <span class="py-kw">if</span> now &lt; free_at:
+            <span class="py-kw">continue</span>                          <span class="py-com"># a step is still running</span>
+        new, noted = noted, <span class="py-num">0</span>                 <span class="py-com"># the loop makes their records</span>
+        <span class="py-kw">if</span> motor_off <span class="py-kw">is</span> <span class="py-kw">None</span> <span class="py-kw">and</span> now &gt;= contact:
+            free_at = motor_off = now + <span class="py-num">2</span>
+            log.<span class="py-fn">append</span>((now, <span class="py-str">&quot;stop the motor&quot;</span>))
+        <span class="py-kw">elif</span> now &gt;= <span class="py-num">100</span> * <span class="py-bi">len</span>(starts):
+            value = <span class="py-num">5</span> * <span class="py-fn">code</span>(<span class="py-bi">len</span>(starts)) - <span class="py-num">5000</span>
+            log.<span class="py-fn">append</span>((now, <span class="py-str">f&quot;take sample {len(starts)}&quot;</span>))
+            starts.<span class="py-fn">append</span>(now)
+            <span class="py-kw">if</span> <span class="py-kw">not</span> controller[<span class="py-str">&quot;checks&quot;</span>] <span class="py-kw">or</span> -<span class="py-num">1000</span> &lt;= value &lt;= <span class="py-num">5000</span>:
+                used.<span class="py-fn">append</span>(value)
+            new += <span class="py-num">1</span>
+            free_at = now + <span class="py-num">3</span>
+        <span class="py-kw">elif</span> writing <span class="py-kw">is</span> <span class="py-kw">not</span> <span class="py-kw">None</span> <span class="py-kw">and</span> now &gt;= done_at:
+            stored.<span class="py-fn">append</span>(writing)
+            writing, free_at = <span class="py-kw">None</span>, now + <span class="py-num">1</span>
+        <span class="py-kw">elif</span> writing <span class="py-kw">is</span> <span class="py-kw">None</span> <span class="py-kw">and</span> ring:
+            writing = ring.<span class="py-fn">pop</span>(<span class="py-num">0</span>)
+            log.<span class="py-fn">append</span>((now, <span class="py-str">f&quot;start writing record {writing}&quot;</span>))
+            done_at = now + <span class="py-num">1</span> + slow.<span class="py-fn">get</span>(writing, <span class="py-num">20</span>)
+            free_at = done_at <span class="py-kw">if</span> controller[<span class="py-str">&quot;waits&quot;</span>] <span class="py-kw">else</span> now + <span class="py-num">1</span>
+        <span class="py-kw">for</span> _ <span class="py-kw">in</span> <span class="py-bi">range</span>(new):
+            <span class="py-kw">if</span> <span class="py-bi">len</span>(ring) &lt; controller[<span class="py-str">&quot;slots&quot;</span>]:
+                ring.<span class="py-fn">append</span>(made)
+            <span class="py-kw">elif</span> controller[<span class="py-str">&quot;counts&quot;</span>]:
+                dropped += <span class="py-num">1</span>
+            made += <span class="py-num">1</span>
+    in_hand = <span class="py-bi">len</span>(ring) + (writing <span class="py-kw">is</span> <span class="py-kw">not</span> <span class="py-kw">None</span>)
+    <span class="py-kw">return</span> {
+        <span class="py-str">&quot;starts&quot;</span>: starts, <span class="py-str">&quot;motor off&quot;</span>: motor_off, <span class="py-str">&quot;stored&quot;</span>: stored, <span class="py-str">&quot;log&quot;</span>: log,
+        <span class="py-str">&quot;report&quot;</span>: (<span class="py-bi">round</span>(<span class="py-bi">sum</span>(used) / <span class="py-bi">len</span>(used) / <span class="py-num">100</span>, <span class="py-num">2</span>), <span class="py-bi">len</span>(starts) - <span class="py-bi">len</span>(used)),
+        <span class="py-str">&quot;dropped&quot;</span>: dropped, <span class="py-str">&quot;unexplained&quot;</span>: made - <span class="py-bi">len</span>(stored) - in_hand - dropped,
+    }
+
+<span class="py-kw">def</span> <span class="py-def">verdict</span>(night, controller):
+    code, contact, _, _ = night
+    result = <span class="py-fn">replay</span>(night, controller)
+    starts, stored = result[<span class="py-str">&quot;starts&quot;</span>], result[<span class="py-str">&quot;stored&quot;</span>]
+    motor_off = result[<span class="py-str">&quot;motor off&quot;</span>]
+    truth = [<span class="py-fn">code</span>(k) / <span class="py-num">20</span> - <span class="py-num">50</span> <span class="py-kw">for</span> k <span class="py-kw">in</span> <span class="py-bi">range</span>(<span class="py-num">20</span>)]
+    valid = [t <span class="py-kw">for</span> t <span class="py-kw">in</span> truth <span class="py-kw">if</span> -<span class="py-num">10</span> &lt;= t &lt;= <span class="py-num">50</span>]
+    report = <span class="py-bi">round</span>(<span class="py-bi">sum</span>(valid) / <span class="py-bi">len</span>(valid), <span class="py-num">2</span>), <span class="py-num">20</span> - <span class="py-bi">len</span>(valid)
+    on_time = <span class="py-bi">all</span>(<span class="py-num">0</span> &lt;= s - <span class="py-num">100</span> * k &lt;= <span class="py-num">20</span> <span class="py-kw">for</span> k, s <span class="py-kw">in</span> <span class="py-bi">enumerate</span>(starts))
+    met = {
+        <span class="py-str">&quot;R1&quot;</span>: <span class="py-bi">len</span>(starts) == <span class="py-num">20</span> <span class="py-kw">and</span> on_time,
+        <span class="py-str">&quot;R2&quot;</span>: motor_off <span class="py-kw">is</span> <span class="py-kw">not</span> <span class="py-kw">None</span> <span class="py-kw">and</span> motor_off - contact &lt;= <span class="py-num">10</span>,
+        <span class="py-str">&quot;R3&quot;</span>: result[<span class="py-str">&quot;report&quot;</span>] == report,
+        <span class="py-str">&quot;R4&quot;</span>: result[<span class="py-str">&quot;unexplained&quot;</span>] == <span class="py-num">0</span> <span class="py-kw">and</span> stored == <span class="py-bi">sorted</span>(stored),
+    }
+    <span class="py-kw">return</span> <span class="py-str">&quot; &quot;</span>.<span class="py-fn">join</span>(rule <span class="py-kw">for</span> rule, ok <span class="py-kw">in</span> met.<span class="py-fn">items</span>() <span class="py-kw">if</span> <span class="py-kw">not</span> ok) <span class="py-kw">or</span> <span class="py-str">&quot;pass&quot;</span>
+
+<span class="py-kw">for</span> name, night <span class="py-kw">in</span> NIGHTS.<span class="py-fn">items</span>():
+    faulty, repaired = <span class="py-fn">verdict</span>(night, FAULTY), <span class="py-fn">verdict</span>(night, REPAIRED)
+    <span class="py-bi">print</span>(<span class="py-str">f&quot;{name:12} faulty: {faulty:6} repaired: {repaired}&quot;</span>)</code></pre></div>
+<div class="pyout"><div class="pyout-bar">Output</div><pre class="pyout-body"><code>normal       faulty: pass   repaired: pass
+burst        faulty: R4     repaired: pass
+slow writer  faulty: R1 R2  repaired: pass
+bad sensor   faulty: R3     repaired: pass</code></pre></div>
+<p>A normal night cannot tell the two controllers apart. Each of the other nights breaks a different requirement of the faulty one. Print what both controllers do around the slow write.</p>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="for who, controller in ((&quot;faulty&quot;, FAULTY), (&quot;repaired&quot;, REPAIRED)):
+    print(who)
+    for now, event in replay(NIGHTS[&quot;slow writer&quot;], controller)[&quot;log&quot;]:
+        if 1000 &lt;= now &lt; 1290:
+            print(&quot;   &quot;, now, event)">Copy</button></div><pre class="pycode-body"><code><span class="py-kw">for</span> who, controller <span class="py-kw">in</span> ((<span class="py-str">&quot;faulty&quot;</span>, FAULTY), (<span class="py-str">&quot;repaired&quot;</span>, REPAIRED)):
+    <span class="py-bi">print</span>(who)
+    <span class="py-kw">for</span> now, event <span class="py-kw">in</span> <span class="py-fn">replay</span>(NIGHTS[<span class="py-str">&quot;slow writer&quot;</span>], controller)[<span class="py-str">&quot;log&quot;</span>]:
+        <span class="py-kw">if</span> <span class="py-num">1000</span> &lt;= now &lt; <span class="py-num">1290</span>:
+            <span class="py-bi">print</span>(<span class="py-str">&quot;   &quot;</span>, now, event)</code></pre></div>
+<div class="pyout"><div class="pyout-bar">Output</div><pre class="pyout-body"><code>faulty
+    1000 take sample 10
+    1003 start writing record 10
+    1254 stop the motor
+    1256 take sample 11
+    1259 take sample 12
+    1263 start writing record 11
+    1285 start writing record 12
+repaired
+    1000 take sample 10
+    1003 start writing record 10
+    1100 take sample 11
+    1120 stop the motor
+    1200 take sample 12
+    1255 start writing record 11
+    1277 start writing record 12</code></pre></div>
+<p>Both start the slow write at 1,003 ms. After that the faulty controller does nothing until 1,254. The contact closed at 1,120, so its motor is off 136 ms later instead of 2.</p>
+<p>On the night with the bad sensor no step is late and no record is lost. Look at the average each controller works out and at how many readings it says it left out.</p>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="for who, controller in ((&quot;faulty&quot;, FAULTY), (&quot;repaired&quot;, REPAIRED)):
+    print(who, replay(NIGHTS[&quot;bad sensor&quot;], controller)[&quot;report&quot;])">Copy</button></div><pre class="pycode-body"><code><span class="py-kw">for</span> who, controller <span class="py-kw">in</span> ((<span class="py-str">&quot;faulty&quot;</span>, FAULTY), (<span class="py-str">&quot;repaired&quot;</span>, REPAIRED)):
+    <span class="py-bi">print</span>(who, <span class="py-fn">replay</span>(NIGHTS[<span class="py-str">&quot;bad sensor&quot;</span>], controller)[<span class="py-str">&quot;report&quot;</span>])</code></pre></div>
+<div class="pyout"><div class="pyout-bar">Output</div><pre class="pyout-body"><code>faulty (9.54, 0)
+repaired (20.05, 3)</code></pre></div>
+<p>The greenhouse was at 20.05 °C all night. An average of 9.54 °C is the only sign of trouble, and nothing in the report explains it.</p>
+<p>Now test the tests. Put one fault at a time into the repaired controller. Then move the contact over 100 positions on a normal night, in case the first position was lucky.</p>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="for fault in FAULTY:
+    mutant = dict(REPAIRED)
+    mutant[fault] = FAULTY[fault]
+    caught = [name for name in NIGHTS if verdict(NIGHTS[name], mutant) != &quot;pass&quot;]
+    print(f&quot;only {fault}={FAULTY[fault]}: caught by {caught or 'no night'}&quot;)
+
+for who, controller in ((&quot;faulty&quot;, FAULTY), (&quot;repaired&quot;, REPAIRED)):
+    late = sum(&quot;R2&quot; in verdict((steady, contact, None, {}), controller)
+               for contact in range(1700, 1800))
+    print(f&quot;normal night, {who}: R2 broken for {late} of 100 contact times&quot;)">Copy</button></div><pre class="pycode-body"><code><span class="py-kw">for</span> fault <span class="py-kw">in</span> FAULTY:
+    mutant = <span class="py-bi">dict</span>(REPAIRED)
+    mutant[fault] = FAULTY[fault]
+    caught = [name <span class="py-kw">for</span> name <span class="py-kw">in</span> NIGHTS <span class="py-kw">if</span> <span class="py-fn">verdict</span>(NIGHTS[name], mutant) != <span class="py-str">&quot;pass&quot;</span>]
+    <span class="py-bi">print</span>(<span class="py-str">f&quot;only {fault}={FAULTY[fault]}: caught by {caught or 'no night'}&quot;</span>)
+
+<span class="py-kw">for</span> who, controller <span class="py-kw">in</span> ((<span class="py-str">&quot;faulty&quot;</span>, FAULTY), (<span class="py-str">&quot;repaired&quot;</span>, REPAIRED)):
+    late = <span class="py-bi">sum</span>(<span class="py-str">&quot;R2&quot;</span> <span class="py-kw">in</span> <span class="py-fn">verdict</span>((steady, contact, <span class="py-kw">None</span>, {}), controller)
+               <span class="py-kw">for</span> contact <span class="py-kw">in</span> <span class="py-bi">range</span>(<span class="py-num">1700</span>, <span class="py-num">1800</span>))
+    <span class="py-bi">print</span>(<span class="py-str">f&quot;normal night, {who}: R2 broken for {late} of 100 contact times&quot;</span>)</code></pre></div>
+<div class="pyout"><div class="pyout-bar">Output</div><pre class="pyout-body"><code>only waits=True: caught by ['slow writer']
+only checks=False: caught by ['bad sensor']
+only slots=4: caught by no night
+only counts=False: caught by no night
+normal night, faulty: R2 broken for 12 of 100 contact times
+normal night, repaired: R2 broken for 0 of 100 contact times</code></pre></div>
+</div>
+<p>Compare your predictions with the first output. For each one that was wrong, find the first line of a trace that you did not expect.</p>
+<div class="widget-wrap"><div class="widget-label">Try it</div><div class="widget" data-widget="night-replay"></div><div class="widget-caption">
+<p>Choose the slow writer and switch between the controllers. What keeps the motor waiting? Then choose the normal night and move the contact. For which positions does the faulty controller break R2 although nothing unusual happens?</p>
+</div></div>
+<span class="section-anchor" id="tests"></span>
+<div class="section-header"><span class="section-num">3</span><h2>Would these tests catch every fault?</h2></div>
+<p>A controller with one deliberate fault is called a <a href="../software-engineering/module_03_EN.html#enumerate">mutant</a>. Two of our four mutants survive every night. The one with four slots loses two records in the burst but counts them, so R4 is met. No requirement says yet that every record must be kept while the workload keeps its promises. The one that does not count never has to, because 16 slots do not fill on any of these nights. So one survivor needs a new requirement and the other a harder night. Exercise 3 supplies the requirement and Exercise 4 the night.</p>
+<p>The last two lines carry another warning. Even on a normal night the faulty controller stops the motor late for 12 of 100 contact times. Our normal night happens to use a harmless one. A single replay tests one alignment. Sweep the alignment, or prove a bound that covers them all. These controllers never interrupt a step, so the argument from <a href="module_05_EN.html#ex-5-5">the pieces in Module 5</a> applies. In the repaired one <code>stop</code> waits for at most one step of 3 ms, and the motor is off within <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3</mn><mo>+</mo><mn>2</mn><mo>=</mo><mn>5</mn></mrow><annotation encoding="application/x-tex">3+2=5</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">3</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">2</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">5</span></span></span></span> ms wherever the contact falls. In the faulty one that step can be a write of 21 ms, and the motor may need up to 23.</p>
+<span class="section-anchor" id="limits"></span>
+<div class="section-header"><span class="section-num">4</span><h2>What the replay cannot show</h2></div>
+<p>The script checks the program against the model. Whether the model describes the real greenhouse is <a href="../systems-simulation/module_04_EN.html#verify">a separate question</a>.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>The replay assumes</th>
+<th>On the device</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Every step takes exactly the time in the script</td>
+<td>Times vary with the data, the memory and the compiler. Measure them and defend an upper limit</td>
+</tr>
+<tr>
+<td>The longest times are the worst case</td>
+<td>A step that ends early can let a long one start just before the contact closes. A bound covers that, a replay of the longest times does not</td>
+</tr>
+<tr>
+<td>The contact closes once, and no counter wraps</td>
+<td>The contact bounces, and the clock wraps every 65.5 s. The tests from <a href="module_03_EN.html#wrap">Module 3</a> still have to be run on this controller</td>
+</tr>
+<tr>
+<td>Interrupts, event records and switching between steps cost nothing</td>
+<td>They take time, and some code has to switch interrupts off</td>
+</tr>
+<tr>
+<td>One perfect clock</td>
+<td>The logger’s clock drifts, and your measuring instrument has <a href="../systems-integration/module_04_EN.html#clock">an error of its own</a></td>
+</tr>
+<tr>
+<td>The flash memory finishes in the end</td>
+<td>It can fail. The timeout in Module 4 has not been tested here</td>
+</tr>
+<tr>
+<td>Python runs the logic</td>
+<td>The device runs other code, which needs the same tests</td>
+</tr>
+</tbody>
+</table></div>
+<p>A next step is to run the real program on the real processor against simulated sensors and motors. That is a <strong>hardware-in-the-loop test</strong>. Give the processor a spare output wire, and let the program switch it on at the start of each step and off at the end. A <strong>logic analyser</strong>, an instrument that records when wires switch, then produces a timing trace that you can lay beside this one.</p>
+<span class="section-anchor" id="deliver"></span>
+<div class="section-header"><span class="section-num">5</span><h2>Hand in your recommendation</h2></div>
+<ol>
+<li><strong>A timing trace</strong> of the burst night for both controllers. Mark the first line that differs. Explain why the faulty controller goes from record 14 straight to record 17.</li>
+<li><strong>A table of tests.</strong> For each night give the setting, the expected result for each requirement and the fault it is meant to catch. Include the two tests from exercises 3 and 4.</li>
+<li><strong>A page of reasons.</strong> Recommend a controller. Separate what the replay shows, what the bound promises and what you would still measure on the device. Name one fault that none of your tests would find.</li>
+</ol>
+<span class="section-anchor" id="exercises"></span>
+<div class="section-header"><span class="section-num">6</span><h2>Exercises</h2></div>
+<div class="exercise" id="ex-7-1"><div class="ex-label"><span class="ex-num">Exercise 7.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">Read the faulty trace</span></div>
+<p>On the night of the slow writer, how late do samples 11 and 12 start in the faulty controller? Which of them breaks R1?</p>
+<details class="solution"><summary>Show solution<span class="chk" title="The course test script verified a calculation in this box">&#10003; Checked</span></summary><div class="details-body">
+<p>Sample 11 was due at 1,100 and starts at 1,256, which is 156 ms late. Sample 12 was due at 1,200 and starts at 1,259, 59 ms late. Both exceed the limit of 20 ms and break R1.</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-7-2"><div class="ex-label"><span class="ex-num">Exercise 7.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">Explain the number twelve</span></div>
+<p>On a normal night the faulty controller stops the motor late for 12 of 100 contact times. Derive this number from the durations. Let <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>c</mi></mrow><annotation encoding="application/x-tex">c</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">c</span></span></span></span> be the time from the last sample’s release to the contact.</p>
+<details class="solution"><summary>Show solution<span class="chk" title="The course test script verified a calculation in this box">&#10003; Checked</span></summary><div class="details-body">
+<p>The sample runs from 0 to 3 and the blocking write from 3 to 24. A contact at <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>c</mi><mo>≤</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">c\le3</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7719em;vertical-align:-0.136em;"></span><span class="mord mathnormal">c</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≤</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">3</span></span></span></span> is served by 3, before the write starts. A contact with <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>4</mn><mo>≤</mo><mi>c</mi><mo>≤</mo><mn>24</mn></mrow><annotation encoding="application/x-tex">4\le c\le24</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7804em;vertical-align:-0.136em;"></span><span class="mord">4</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≤</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.7719em;vertical-align:-0.136em;"></span><span class="mord mathnormal">c</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≤</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">24</span></span></span></span> has to wait until 24, and the motor is off at 26. The response time <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>26</mn><mo>−</mo><mi>c</mi></mrow><annotation encoding="application/x-tex">26-c</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">26</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">c</span></span></span></span> is more than 10 when <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>c</mi><mo>&lt;</mo><mn>16</mn><mo lspace="0em" rspace="0em"><mtext>.</mtext></mo></mrow><annotation encoding="application/x-tex">c&lt;16\mathclose{\text{.}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.5782em;vertical-align:-0.0391em;"></span><span class="mord mathnormal">c</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">&lt;</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">16</span><span class="mclose"><span class="mord text"><span class="mord">.</span></span></span></span></span></span> That leaves <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>c</mi><mo>=</mo><mn>4</mn><mo separator="true">,</mo><mo>…</mo><mo separator="true">,</mo><mn>15</mn><mo lspace="0em" rspace="0em"><mtext>,</mtext></mo></mrow><annotation encoding="application/x-tex">c=4,\ldots,15\mathclose{\text{,}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">c</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.8389em;vertical-align:-0.1944em;"></span><span class="mord">4</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="minner">…</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">15</span><span class="mclose"><span class="mord text"><span class="mord">,</span></span></span></span></span></span> which are twelve values.</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-7-3"><div class="ex-label"><span class="ex-num">Exercise 7.3</span><span class="ex-stars" title="2">★★</span><span class="ex-title">The missing requirement</span></div>
+<p>Write a requirement R5 that the controller with four slots breaks and the repaired one meets. Which of the four nights shows the difference?</p>
+<details class="solution"><summary>Show solution</summary><div class="details-body">
+<p>R5: As long as arrivals and writes have kept the promises of Module 6 since the ring was last empty, no record is dropped. The burst night keeps those promises. The controller with four slots drops two records and breaks R5. The repaired one drops none.</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-7-4"><div class="ex-label"><span class="ex-num">Exercise 7.4</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">A harder night</span></div>
+<p>Design a fifth night that catches the mutant that does not count its losses. Let record 4 take 1,500 ms and keep the burst at 1,040. Work out how many records the repaired controller should count as dropped before you run it. Does this night break R5?</p>
+<details class="solution"><summary>Show solution<span class="chk" title="The course test script verified a calculation in this box">&#10003; Checked</span></summary><div class="details-body">
+<p>The write of record 4 starts at 403 and ends at 1,904. Meanwhile samples 5 to 19 arrive, fifteen of them, and six events. That makes 21 records for 16 slots, so five are refused. The repaired controller counts five and meets R4. The mutant cannot account for five records and breaks it. The number agrees with the formula in Module 6, <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>6</mn><mo>+</mo><mo stretchy="false">⌊</mo><mn>1500</mn><mi mathvariant="normal">/</mi><mn>100</mn><mo stretchy="false">⌋</mo><mo>−</mo><mn>16</mn><mo>=</mo><mn>5</mn><mo lspace="0em" rspace="0em"><mtext>.</mtext></mo></mrow><annotation encoding="application/x-tex">6+\lfloor1500/100\rfloor-16=5\mathclose{\text{.}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">6</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">⌊</span><span class="mord">1500/100</span><span class="mclose">⌋</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">16</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">5</span><span class="mclose"><span class="mord text"><span class="mord">.</span></span></span></span></span></span> R5 is not broken, because the slow write broke its promise first.</p>
+</div></details>
+</div>
+<span class="section-anchor" id="quiz"></span>
+<div class="section-header"><span class="section-num">7</span><h2>Check yourself</h2></div>
+<div class="quiz" data-n="4">
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">1</span><div>Both controllers pass the normal night. What does that show?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">The faulty controller has no faults that matter.</button></li><li><button type="button" class="quiz-opt" data-i="1">This night, with its contact at 1,740 ms, contains no situation in which they differ.</button></li><li><button type="button" class="quiz-opt" data-i="2">The test oracle is wrong.</button></li></ol><div class="quiz-expl" hidden>A test separates two programs only if it makes them behave differently.</div></div>
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">2</span><div>Why does the oracle compute the average from the night rather than from the controller’s readings?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">A fault in the controller’s check would otherwise appear on both sides.</button></li><li><button type="button" class="quiz-opt" data-i="1">It is faster.</button></li><li><button type="button" class="quiz-opt" data-i="2">The controller has already thrown its readings away.</button></li></ol><div class="quiz-expl" hidden>An oracle that shares the code under test can share its mistakes.</div></div>
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">3</span><div>A mutant survives all your tests. What should you conclude first?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">The fault cannot do any harm.</button></li><li><button type="button" class="quiz-opt" data-i="1">The repaired controller has the same fault.</button></li><li><button type="button" class="quiz-opt" data-i="2">A test or a requirement may be missing.</button></li></ol><div class="quiz-expl" hidden>Here one mutant needed a harder night and the other a new requirement.</div></div>
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">4</span><div>Which claim does the replay support?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">The motor on the device always stops within 10 ms.</button></li><li><button type="button" class="quiz-opt" data-i="1">In the model, the repaired controller met R2 in every replay that was run.</button></li><li><button type="button" class="quiz-opt" data-i="2">The flash memory never takes longer than 250 ms.</button></li></ol><div class="quiz-expl" hidden>Claims about the device need measurements and limits on the real times.</div></div>
+<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">Try again</button></div></div>
+</div><section class="done-box" data-lesson="7"><div class="done-q">Finished this module?</div><button type="button" class="done-btn" data-yes="Done" data-no="Mark as done" data-undo="Mark as not done">Mark as done</button><div class="done-progress" data-label="{d} of {n} modules done"></div></section><nav class="module-nav"><a class="mnav prev" href="module_06_EN.html"><span class="mnav-label">Previous</span><span class="mnav-title">How many records can wait?</span></a>
+  </nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">Tutorials</a></p></footer>
+  <script src="assets/widgets.js" defer></script><script src="assets/tutorial.js" defer></script>
+  </body></html>

@@ -11,6 +11,6 @@ lead: 两个闸口漏记了一位访客，转账一直在等待，先完成的�
 
 ## 计时之前先预测 {#run}
 
-解压 [Python 示例](concurrency-code.zip)，使用 Python 3.10 或更高版本运行 `python module_01.py`。多数实验显式控制调度。模块 3、7 使用真实线程。无论哪个线程先完成，都要检查结果是否符合约定。有关计时与缓存，参见[计算机体系结构](../computer-architecture/index_ZH.html)。
+解压 [Python 示例](concurrency-code.zip)，使用 Python 3.10 或更高版本运行 `python module_01.py`。多数实验显式控制调度。模块 3、7 使用真实线程。无论哪个线程先完成，都要检查结果是否符合约定。有关计时与缓存，参见[计算机体系结构](../computer-architecture/index_ZH.html)。如果生产者不能停下来等待空位，参见“嵌入式与实时系统”中的[环形缓冲区](../embedded-systems/module_06_ZH.html#ring)。
 
 用[速查表](formulas_ZH.html)查阅界限，用[术语表](glossary_ZH.html)核对概念，再用[常见错误](mistakes_ZH.html)检验修复方案。

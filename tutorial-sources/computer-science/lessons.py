@@ -18,6 +18,7 @@ COURSES = (
     "computer-architecture",
     "operating-systems",
     "concurrency",
+    "embedded-systems",
     "databases",
     "computer-networks",
     "distributed-systems",

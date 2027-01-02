@@ -1,0 +1,352 @@
+<!doctype html>
+  <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>先启动写入，稍后再看 · 嵌入式与实时系统</title>
+  <meta name="description" content="一次闪存写入用了 250 毫秒。等它写完的循环会让两次采样迟到。把等待从任务中拆出来，用状态机记住每个任务停在哪里。">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"><link rel="stylesheet" href="assets/experiments.css"></head>
+  <body data-series="embedded-systems" data-lessons="7" data-lesson="4">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/zh/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index_ZH.html">嵌入式与实时系统</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">模块 4 / 7</button>
+  <div class="dropdown-menu"><a href="module_01_ZH.html"><span class="dd-n">1</span>采样怎样才算迟到？<span class="dd-done" data-lesson="1"></span></a><a href="module_02_ZH.html"><span class="dd-n">2</span>码值 1,400 说明什么？<span class="dd-done" data-lesson="2"></span></a><a href="module_03_ZH.html"><span class="dd-n">3</span>到达一次，闭合五次<span class="dd-done" data-lesson="3"></span></a><a href="module_04_ZH.html" class="active"><span class="dd-n">4</span>先启动写入，稍后再看<span class="dd-done" data-lesson="4"></span></a><a href="module_05_ZH.html"><span class="dd-n">5</span>只忙一成，仍然迟到<span class="dd-done" data-lesson="5"></span></a><a href="module_06_ZH.html"><span class="dd-n">6</span>多少条记录可以排队？<span class="dd-done" data-lesson="6"></span></a><a href="module_07_ZH.html"><span class="dd-n">7</span>项目：重放温室里的四个夜晚<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_ZH.html">时序表与公式</a><a href="glossary_ZH.html">术语表</a><a href="mistakes_ZH.html">常见错误</a></div></div><a class="lang-switch" href="module_04_EN.html" hreflang="en">English</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">本页内容</div><nav><a href="#blocking"><span class="num">1</span><span class="side-t">跟踪一次慢写入</span></a><a href="#states"><span class="num">2</span><span class="side-t">给每个任务一个状态</span></a><a href="#bound"><span class="num">3</span><span class="side-t">一轮最多要多久？</span></a><a href="#exercises"><span class="num">4</span><span class="side-t">练习</span></a><a href="#quiz"><span class="num">5</span><span class="side-t">自测</span></a></nav>
+  <div class="sidebar-label">参考</div><div class="side-links"><a href="formulas_ZH.html">时序表与公式</a><a href="glossary_ZH.html">术语表</a><a href="mistakes_ZH.html">常见错误</a><a href="embedded-systems-code.zip">全部 Python 代码（ZIP）</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">嵌入式与实时系统 · 共享一个处理器</div>
+  <h1 class="module-title"><span class="title-n">模块 4</span>先启动写入，稍后再看</h1>
+  <p class="module-lead">一次闪存写入用了 250 毫秒。等它写完的循环会让两次采样迟到。把等待从任务中拆出来，用状态机记住每个任务停在哪里。</p><div class="hero-chips"><span class="chip chip-time">65 分钟</span><span class="chip chip-needs">开始之前 模块 1 的四个任务和需求 R1</span></div></div><section class="goals"><h2 class="goals-h">在本模块中，你将</h2><ul><li>跟踪一次阻塞调用怎样拖累与它无关的任务</li><li>为存储和报告写出状态表，并包含超时处理</li><li>根据循环最长的一轮给出每个任务延迟的上界</li></ul></section>
+  <div class="content"><span class="section-anchor" id="blocking"></span>
+<div class="section-header"><span class="section-num">1</span><h2>跟踪一次慢写入</h2></div>
+<p>记录器的第一版按顺序完成各项任务。采一次样，把记录写入闪存，等写入结束，再从头开始。每采样十次，它还要发送一份 16 个字符的报告，每个字符等待 2 毫秒。大多数日子里，一次写入用 20 毫秒，时间绰绰有余。第 4 条记录却碰上了一次 250 毫秒的慢写入。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>从</th>
+<th>到</th>
+<th>处理器</th>
+<th>到期的任务</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>400</td>
+<td>403</td>
+<td>进行第 4 次采样</td>
+<td>400 时第 4 次采样</td>
+</tr>
+<tr>
+<td>403</td>
+<td>404</td>
+<td>启动写入</td>
+<td></td>
+</tr>
+<tr>
+<td>404</td>
+<td>654</td>
+<td>等待闪存</td>
+<td>500 时第 5 次采样，600 时第 6 次采样</td>
+</tr>
+<tr>
+<td>654</td>
+<td>655</td>
+<td>为写入收尾</td>
+<td></td>
+</tr>
+<tr>
+<td>655</td>
+<td>680</td>
+<td>进行第 5 次采样并写入</td>
+<td>晚了 155 毫秒</td>
+</tr>
+<tr>
+<td>680</td>
+<td>705</td>
+<td>进行第 6 次采样并写入</td>
+<td>晚了 80 毫秒</td>
+</tr>
+</tbody>
+</table></div>
+<p>从 404 到 654，处理器没有做任何有用的事。闪存自己就能工作。<strong>阻塞</strong>调用要等操作完成才返回，于是其他任务也跟着等。<strong>非阻塞</strong>调用启动操作后立即返回，程序必须稍后再问是否已经完成。</p>
+<p>有操作系统时，阻塞调用不一定会耽误别人，因为<a href="../operating-systems/module_01_ZH.html#states">另一个线程可以趁这段时间运行</a>。这里只有一个循环，没有调度器，别的任务都轮不上。</p>
+<p>慢写入确实存在。Linux 的存储卡驱动对 SD 卡的一次写入<a href="https://github.com/torvalds/linux/blob/v6.12/drivers/mmc/core/core.c#L692" target="_blank" rel="noopener">最多等待三秒</a>。代码注释引用了一份规范的建议：即使卡声称最长 250 毫秒，也应等待 500 毫秒以上。注释还说，对某些卡来说 300 毫秒已被证明不够。</p>
+<span class="section-anchor" id="states"></span>
+<div class="section-header"><span class="section-num">2</span><h2>给每个任务一个状态</h2></div>
+<p>任务既然不能等待，就必须记住自己进行到哪里。写出它的各个<strong>状态</strong>、在每个状态下查看什么，以及接下来做什么。这就是<strong>状态机</strong>，表中的每一行是一个<strong>步骤</strong>。下面是存储任务的状态机。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>状态</th>
+<th>看到</th>
+<th>动作</th>
+<th>下一状态</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>空闲</td>
+<td>没有记录等待</td>
+<td>无</td>
+<td>空闲</td>
+</tr>
+<tr>
+<td>空闲</td>
+<td>有记录等待</td>
+<td>把它交给闪存</td>
+<td>写入中</td>
+</tr>
+<tr>
+<td>写入中</td>
+<td>忙了不超过 3,000 毫秒</td>
+<td>无</td>
+<td>写入中</td>
+</tr>
+<tr>
+<td>写入中</td>
+<td>闪存已完成</td>
+<td>检查结果</td>
+<td>空闲</td>
+</tr>
+<tr>
+<td>写入中</td>
+<td>忙了超过 3,000 毫秒</td>
+<td>把这条记录计入丢弃数，并复位闪存</td>
+<td>空闲</td>
+</tr>
+</tbody>
+</table></div>
+<p>每个步骤最多用 1 毫秒。最后一行是<strong>超时</strong>处理，时限取自 Linux 驱动的三秒。没有它，闪存一旦损坏，任务就会永远停在“写入中”，而且没有人会知道。测量这 3,000 毫秒要用<a href="module_03_ZH.html#wrap">经过时间的判断方法</a>，因为这个时钟会回绕。</p>
+<p>主循环现在一圈接一圈地运行，从不停顿。转一圈称为<strong>一轮</strong>，每轮中每个任务都可以走一步。状态必须保留到下一轮，所以要存放在步骤结束后依然存在的变量中。Python 生成器也以同样的方式<a href="../practical-python/module_03_ZH.html#yield">记住自己的位置</a>。如果想证明状态机永远到不了坏状态，参见<a href="../formal-methods/module_13_ZH.html#machines">形式化方法模块 13</a>。</p>
+<p>下面的脚本让两种循环处理同样的十二次采样。为了简短，它省去了 <code>stop</code>、结果检查和超时处理。如果慢写入用 120 毫秒，等待的循环里哪些采样会违反 R1？</p>
+<div class="box box-compute"><div class="box-label">动手计算<span class="box-title">同一个夜晚，等待的循环与分步的循环</span></div>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="def blocking(slow):
+    now, starts = 0, []
+    for k in range(12):
+        now = max(now, 100 * k)                  # wait for the release
+        starts.append(now)
+        now += 3                                 # take the sample
+        now += 1 + (slow if k == 4 else 20) + 1  # start the write, wait, finish
+        if k == 9:
+            now += 16 * 2                        # send 16 characters one by one
+    return starts
+
+def stepping(slow):
+    now = due = 0
+    starts, waiting, written = [], 0, 0
+    store, flash_ready = &quot;idle&quot;, 0
+    unsent, line_ready = 0, 0
+    while len(starts) &lt; 12:
+        begin = now
+        if now &gt;= due:                             # sampling step
+            starts.append(now)
+            due, waiting = due + 100, waiting + 1
+            if len(starts) == 10:
+                unsent = 16                        # a report is due
+            now += 3
+        if store == &quot;idle&quot; and waiting:            # storing step
+            now += 1
+            store, flash_ready = &quot;writing&quot;, now + (slow if written == 4 else 20)
+            waiting, written = waiting - 1, written + 1
+        elif store == &quot;writing&quot; and now &gt;= flash_ready:
+            now += 1
+            store = &quot;idle&quot;
+        if unsent and now &gt;= line_ready:           # reporting step
+            unsent, line_ready = unsent - 1, now + 2
+            now += 1
+        now = max(now, begin + 1)                  # nothing to do for 1 ms
+    return starts
+
+def delays(starts):
+    return [start - 100 * k for k, start in enumerate(starts)]
+
+for slow in (20, 120, 250):
+    for loop in (blocking, stepping):
+        late = delays(loop(slow))
+        broken = [k for k, d in enumerate(late) if d &gt; 20]
+        print(slow, loop.__name__, &quot;latest&quot;, max(late), &quot;breaks R1 at&quot;, broken)
+
+worst = max(max(delays(stepping(slow))) for slow in range(20, 401))
+print(&quot;stepping, every slow write from 20 to 400 ms: latest&quot;, worst)">复制</button></div><pre class="pycode-body"><code><span class="py-kw">def</span> <span class="py-def">blocking</span>(slow):
+    now, starts = <span class="py-num">0</span>, []
+    <span class="py-kw">for</span> k <span class="py-kw">in</span> <span class="py-bi">range</span>(<span class="py-num">12</span>):
+        now = <span class="py-bi">max</span>(now, <span class="py-num">100</span> * k)                  <span class="py-com"># wait for the release</span>
+        starts.<span class="py-fn">append</span>(now)
+        now += <span class="py-num">3</span>                                 <span class="py-com"># take the sample</span>
+        now += <span class="py-num">1</span> + (slow <span class="py-kw">if</span> k == <span class="py-num">4</span> <span class="py-kw">else</span> <span class="py-num">20</span>) + <span class="py-num">1</span>  <span class="py-com"># start the write, wait, finish</span>
+        <span class="py-kw">if</span> k == <span class="py-num">9</span>:
+            now += <span class="py-num">16</span> * <span class="py-num">2</span>                        <span class="py-com"># send 16 characters one by one</span>
+    <span class="py-kw">return</span> starts
+
+<span class="py-kw">def</span> <span class="py-def">stepping</span>(slow):
+    now = due = <span class="py-num">0</span>
+    starts, waiting, written = [], <span class="py-num">0</span>, <span class="py-num">0</span>
+    store, flash_ready = <span class="py-str">&quot;idle&quot;</span>, <span class="py-num">0</span>
+    unsent, line_ready = <span class="py-num">0</span>, <span class="py-num">0</span>
+    <span class="py-kw">while</span> <span class="py-bi">len</span>(starts) &lt; <span class="py-num">12</span>:
+        begin = now
+        <span class="py-kw">if</span> now &gt;= due:                             <span class="py-com"># sampling step</span>
+            starts.<span class="py-fn">append</span>(now)
+            due, waiting = due + <span class="py-num">100</span>, waiting + <span class="py-num">1</span>
+            <span class="py-kw">if</span> <span class="py-bi">len</span>(starts) == <span class="py-num">10</span>:
+                unsent = <span class="py-num">16</span>                        <span class="py-com"># a report is due</span>
+            now += <span class="py-num">3</span>
+        <span class="py-kw">if</span> store == <span class="py-str">&quot;idle&quot;</span> <span class="py-kw">and</span> waiting:            <span class="py-com"># storing step</span>
+            now += <span class="py-num">1</span>
+            store, flash_ready = <span class="py-str">&quot;writing&quot;</span>, now + (slow <span class="py-kw">if</span> written == <span class="py-num">4</span> <span class="py-kw">else</span> <span class="py-num">20</span>)
+            waiting, written = waiting - <span class="py-num">1</span>, written + <span class="py-num">1</span>
+        <span class="py-kw">elif</span> store == <span class="py-str">&quot;writing&quot;</span> <span class="py-kw">and</span> now &gt;= flash_ready:
+            now += <span class="py-num">1</span>
+            store = <span class="py-str">&quot;idle&quot;</span>
+        <span class="py-kw">if</span> unsent <span class="py-kw">and</span> now &gt;= line_ready:           <span class="py-com"># reporting step</span>
+            unsent, line_ready = unsent - <span class="py-num">1</span>, now + <span class="py-num">2</span>
+            now += <span class="py-num">1</span>
+        now = <span class="py-bi">max</span>(now, begin + <span class="py-num">1</span>)                  <span class="py-com"># nothing to do for 1 ms</span>
+    <span class="py-kw">return</span> starts
+
+<span class="py-kw">def</span> <span class="py-def">delays</span>(starts):
+    <span class="py-kw">return</span> [start - <span class="py-num">100</span> * k <span class="py-kw">for</span> k, start <span class="py-kw">in</span> <span class="py-bi">enumerate</span>(starts)]
+
+<span class="py-kw">for</span> slow <span class="py-kw">in</span> (<span class="py-num">20</span>, <span class="py-num">120</span>, <span class="py-num">250</span>):
+    <span class="py-kw">for</span> loop <span class="py-kw">in</span> (blocking, stepping):
+        late = <span class="py-fn">delays</span>(<span class="py-fn">loop</span>(slow))
+        broken = [k <span class="py-kw">for</span> k, d <span class="py-kw">in</span> <span class="py-bi">enumerate</span>(late) <span class="py-kw">if</span> d &gt; <span class="py-num">20</span>]
+        <span class="py-bi">print</span>(slow, loop.__name__, <span class="py-str">&quot;latest&quot;</span>, <span class="py-bi">max</span>(late), <span class="py-str">&quot;breaks R1 at&quot;</span>, broken)
+
+worst = <span class="py-bi">max</span>(<span class="py-bi">max</span>(<span class="py-fn">delays</span>(<span class="py-fn">stepping</span>(slow))) <span class="py-kw">for</span> slow <span class="py-kw">in</span> <span class="py-bi">range</span>(<span class="py-num">20</span>, <span class="py-num">401</span>))
+<span class="py-bi">print</span>(<span class="py-str">&quot;stepping, every slow write from 20 to 400 ms: latest&quot;</span>, worst)</code></pre></div>
+<div class="pyout"><div class="pyout-bar">输出</div><pre class="pyout-body"><code>20 blocking latest 0 breaks R1 at []
+20 stepping latest 0 breaks R1 at []
+120 blocking latest 25 breaks R1 at [5]
+120 stepping latest 0 breaks R1 at []
+250 blocking latest 155 breaks R1 at [5, 6]
+250 stepping latest 0 breaks R1 at []
+stepping, every slow write from 20 to 400 ms: latest 0</code></pre></div>
+<p>写入时长正常时，两种循环表现相同，所以在顺利的日子里测试无法区分它们。只要有一次慢写入，等待的循环就会违反 R1。在试过的所有写入时长下，分步的循环都准时开始每次采样。它要做的工作一样多，只是不再站着空等。</p>
+</div>
+<div class="widget-wrap"><div class="widget-label">动手试试</div><div class="widget" data-widget="write-stall"></div><div class="widget-caption">
+<p>先把慢写入设为 20 毫秒，再逐步加长，直到等待的循环开始违反 R1。再换成分步的循环，试试最长的写入。记录总得有地方放。最多的时候有多少条在等待？</p>
+</div></div>
+<span class="section-anchor" id="bound"></span>
+<div class="section-header"><span class="section-num">3</span><h2>一轮最多要多久？</h2></div>
+<p>轨迹说明的是某一夜发生了什么。我们想要的是对任何一夜都成立的保证。设各任务的一步最多用 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>c</mi><mn>1</mn></msub><mo separator="true">,</mo><mo>…</mo><mo separator="true">,</mo><msub><mi>c</mi><mi>n</mi></msub><mo lspace="0em" rspace="0em"><mtext>，</mtext></mo></mrow><annotation encoding="application/x-tex">c_1,\ldots,c_n\mathclose{\text{，}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8778em;vertical-align:-0.1944em;"></span><span class="mord"><span class="mord mathnormal">c</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">1</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="minner">…</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord mathnormal">c</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">n</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">，</span></span></span></span></span></span>总和为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo lspace="0em" rspace="0em"><mtext>，</mtext></mo></mrow><annotation encoding="application/x-tex">P\mathclose{\text{，}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">P</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">，</span></span></span></span></span></span>也就是最长的一轮。假设循环刚经过任务 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>i</mi><mo lspace="0em" rspace="0em"><mtext>，</mtext></mo></mrow><annotation encoding="application/x-tex">i\mathclose{\text{，}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal">i</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">，</span></span></span></span></span></span>它就变为就绪。在循环回来之前，其他每个任务最多走一步。所以任务 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>i</mi></mrow><annotation encoding="application/x-tex">i</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6595em;"></span><span class="mord mathnormal">i</span></span></span></span> 最多等 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo>−</mo><msub><mi>c</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">P-c_i</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7667em;vertical-align:-0.0833em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">P</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.5806em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal">c</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span> 就会开始，并在 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi></mrow><annotation encoding="application/x-tex">P</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">P</span></span></span></span> 之内走完这一步。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>任务</th>
+<th>最长的一步</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>stop</code></td>
+<td>2 毫秒</td>
+</tr>
+<tr>
+<td><code>sample</code></td>
+<td>3 毫秒</td>
+</tr>
+<tr>
+<td><code>store</code></td>
+<td>1 毫秒</td>
+</tr>
+<tr>
+<td><code>report</code></td>
+<td>1 毫秒</td>
+</tr>
+<tr>
+<td>整整一轮</td>
+<td>7 毫秒</td>
+</tr>
+</tbody>
+</table></div>
+<p>采样最多在释放后 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>7</mn><mo>−</mo><mn>3</mn><mo>=</mo><mn>4</mn></mrow><annotation encoding="application/x-tex">7-3=4</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">7</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">3</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">4</span></span></span></span> 毫秒开始，远在 R1 允许的 20 毫秒之内。<a href="module_03_ZH.html#choose">模块 3</a> 的处理程序在触点首次闭合时就设置限位标志，所以电机最多 7 毫秒后断电，也在 R2 的 10 毫秒之内。如果改为每轮查看一次触点，就不够快了。万一那次查看落在抖动的最后一个间隙里，电机可能要将近 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3.4</mn><mo>+</mo><mn>7</mn><mo>=</mo><mn>10.4</mn></mrow><annotation encoding="application/x-tex">3.4+7=10.4</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">3.4</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">7</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">10.4</span></span></span></span> 毫秒才断电。</p>
+<p>这个论证需要四个条件：每一步都有已知的上限，没事可做时看一眼几乎不花时间，每个任务每轮最多走一步，并且没有别的东西占用处理器。中断处理程序也要占用处理器，所以要把一轮中可能发生的所有中断的时间都加进去。</p>
+<p>这样的循环常称为<strong>超级循环</strong>。各任务自觉地交出处理器，所以只要有一步太长，对所有任务的保证就都落空。假如有人给报告加上了 30 毫秒的计算，你可以像最后一道练习那样，手工把它切成小步，也可以让调度器中途把处理器从任务手中收回，那是下一课的主题。</p>
+<span class="section-anchor" id="exercises"></span>
+<div class="section-header"><span class="section-num">4</span><h2>练习</h2></div>
+<div class="exercise" id="ex-4-1"><div class="ex-label"><span class="ex-num">练习 4.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">再加一个任务</span></div>
+<p>社团加装了一块显示屏，每步要用 6 毫秒。这个上界还能保证 R1 和 R2 中的哪些？</p>
+<details class="solution"><summary>查看解答<span class="chk" title="课程测试脚本已验证本框中的一项计算">&#10003; 已检验</span></summary><div class="details-body">
+<p>一轮增加到 13 毫秒。采样最多晚 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>13</mn><mo>−</mo><mn>3</mn><mo>=</mo><mn>10</mn></mrow><annotation encoding="application/x-tex">13-3=10</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">13</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">3</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">10</span></span></span></span> 毫秒开始，R1 仍然成立。电机在 13 毫秒内断电，而 R2 只允许 10 毫秒，所以这个上界不再能保证 R2。把显示的一步拆成两步，一轮就回到 10 毫秒，但没有给中断处理程序留下任何余地。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-4-2"><div class="ex-label"><span class="ex-num">练习 4.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">能蒙混过关的最长写入</span></div>
+<p>慢写入多长时，阻塞的循环仍能满足 R1？用你的答案设计一项能区分两种循环的测试。</p>
+<details class="solution"><summary>查看解答<span class="chk" title="课程测试脚本已验证本框中的一项计算">&#10003; 已检验</span></summary><div class="details-body">
+<p>第 4 次采样在 403 结束。写入从 404 开始，持续 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>w</mi></mrow><annotation encoding="application/x-tex">w</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.0269em;">w</span></span></span></span> 毫秒。处理器在 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>405</mn><mo>+</mo><mi>w</mi></mrow><annotation encoding="application/x-tex">405+w</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">405</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.0269em;">w</span></span></span></span> 为它收尾完毕。第 5 次采样应在 500 开始，最晚可以到 520。所以 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>w</mi><mo>≤</mo><mn>115</mn></mrow><annotation encoding="application/x-tex">w\le115</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7719em;vertical-align:-0.136em;"></span><span class="mord mathnormal" style="margin-right:0.0269em;">w</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≤</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">115</span></span></span></span> 时循环满足 R1。测试必须使用更长的写入，例如 120 毫秒，并检查第 5 次采样是否在 520 之前开始。写入不超过 115 毫秒时，等待的循环就能通过。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-4-3"><div class="ex-label"><span class="ex-num">练习 4.3</span><span class="ex-stars" title="2">★★</span><span class="ex-title">报告任务的状态表</span></div>
+<p>写出报告任务的状态表。有十个新样本时它开始工作，通过每个字符需要 2 毫秒的线路发送 16 个字符。</p>
+<details class="solution"><summary>查看解答</summary><div class="details-body">
+<p>两个状态就够了，再加一个待发送字符的计数。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>状态</th>
+<th>看到</th>
+<th>动作</th>
+<th>下一状态</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>空闲</td>
+<td>新样本不足十个</td>
+<td>无</td>
+<td>空闲</td>
+</tr>
+<tr>
+<td>空闲</td>
+<td>有十个新样本</td>
+<td>生成文本，计数设为 16</td>
+<td>发送中</td>
+</tr>
+<tr>
+<td>发送中</td>
+<td>线路忙</td>
+<td>无</td>
+<td>发送中</td>
+</tr>
+<tr>
+<td>发送中</td>
+<td>线路空闲，计数大于 0</td>
+<td>交出一个字符，计数减一</td>
+<td>发送中</td>
+</tr>
+<tr>
+<td>发送中</td>
+<td>线路空闲，计数为 0</td>
+<td>无</td>
+<td>空闲</td>
+</tr>
+</tbody>
+</table></div>
+<p>如果线路可能出故障，就给“发送中”加上超时处理。还要检查生成文本能否在一步之内完成。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-4-4"><div class="ex-label"><span class="ex-num">练习 4.4</span><span class="ex-stars" title="2">★★</span><span class="ex-title">让超时派上用场</span></div>
+<p>把状态表的最后一行加进脚本里的 <code>stepping</code>。让第 4 条记录的写入永远不结束，时长设为 <code>float(&quot;inf&quot;)</code>，并运行 40 次采样。循环把几条记录计为丢弃？最糟的时刻有多少条在等待？没有新加的这一行会怎样？针对 R1 的测试能发现问题吗？</p>
+<details class="solution"><summary>查看解答<span class="chk" title="课程测试脚本已验证本框中的一项计算">&#10003; 已检验</span></summary><div class="details-body">
+<p>记住每次写入从何时开始。如果正在写入，而且已经过去 3,000 毫秒以上，就花 1 毫秒把丢弃数加一，并回到空闲状态。3,400 毫秒刚过，循环就丢弃第 4 条记录。这时第 5 至 34 条记录已经到达，所以有 30 条在等待，此后队伍逐渐变短。没有这一行，任务就一直停在“写入中”，第 39 次采样之后有 35 条记录在等待，却没有人知道。两个版本都准时开始每次采样，所以针对 R1 的测试什么也发现不了。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-4-5"><div class="ex-label"><span class="ex-num">练习 4.5</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">切分一段长计算</span></div>
+<p>报告现在需要 30 毫秒的计算。把它切成每段最多 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi></mrow><annotation encoding="application/x-tex">d</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal">d</span></span></span></span> 毫秒，每轮一段，代替原来 1 毫秒的报告步骤。求使这个上界仍能保证 R2 的最大整数 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mo lspace="0em" rspace="0em"><mtext>。</mtext></mo></mrow><annotation encoding="application/x-tex">d\mathclose{\text{。}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal">d</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">。</span></span></span></span></span></span>计算从开始到结束最多要多久？</p>
+<details class="solution"><summary>查看解答<span class="chk" title="课程测试脚本已验证本框中的一项计算">&#10003; 已检验</span></summary><div class="details-body">
+<p>一轮为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mo>+</mo><mn>3</mn><mo>+</mo><mn>1</mn><mo>+</mo><mi>d</mi><mo>=</mo><mn>6</mn><mo>+</mo><mi>d</mi></mrow><annotation encoding="application/x-tex">2+3+1+d=6+d</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">2</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">3</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal">d</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">6</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal">d</span></span></span></span> 毫秒，不得超过 10。所以 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mo>≤</mo><mn>4</mn><mo lspace="0em" rspace="0em"><mtext>。</mtext></mo></mrow><annotation encoding="application/x-tex">d\le4\mathclose{\text{。}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8304em;vertical-align:-0.136em;"></span><span class="mord mathnormal">d</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≤</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord">4</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">。</span></span></span></span></span></span>30 毫秒需要 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">⌈</mo><mn>30</mn><mi mathvariant="normal">/</mi><mn>4</mn><mo stretchy="false">⌉</mo><mo>=</mo><mn>8</mn></mrow><annotation encoding="application/x-tex">\lceil30/4\rceil=8</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">⌈</span><span class="mord">30/4</span><span class="mclose">⌉</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">8</span></span></span></span> 段，也就是最多 8 轮，每轮 10 毫秒，共 80 毫秒。同样的工作要更久才能完成，但其他任务的保证都还在。中断处理程序也需要时间，所以取 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mo>=</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">d=3</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal">d</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">3</span></span></span></span> 更稳妥。</p>
+</div></details>
+</div>
+<span class="section-anchor" id="quiz"></span>
+<div class="section-header"><span class="section-num">5</span><h2>自测</h2></div>
+<div class="quiz" data-n="4">
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">1</span><div>在阻塞的循环中，处理器从 404 到 654 毫秒在做什么？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">把记录写入闪存。</button></li><li><button type="button" class="quiz-opt" data-i="1">在闪存工作时等待。</button></li><li><button type="button" class="quiz-opt" data-i="2">进行第 5、6 次采样。</button></li></ol><div class="quiz-expl" hidden>写入由设备完成，程序只是询问它是否已经结束。</div></div>
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">2</span><div>存储任务为什么需要超时处理？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">让写入更快</button></li><li><button type="button" class="quiz-opt" data-i="1">保持记录的顺序</button></li><li><button type="button" class="quiz-opt" data-i="2">在闪存始终不结束时离开“写入中”状态</button></li></ol><div class="quiz-expl" hidden>没有它，任务会永远等下去，而且什么也不报告。</div></div>
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">3</span><div>一轮最多 7 毫秒。<code>store</code> 在它的一步开始前最多要等多久？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">6 毫秒</button></li><li><button type="button" class="quiz-opt" data-i="1">7 毫秒</button></li><li><button type="button" class="quiz-opt" data-i="2">1 毫秒</button></li></ol><div class="quiz-expl" hidden>其他三步要用 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mo>+</mo><mn>3</mn><mo>+</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">2+3+1</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">2</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">3</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">1</span></span></span></span> 毫秒。</div></div>
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">4</span><div>分步的循环省下了什么？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">各任务占用的处理器时间</button></li><li><button type="button" class="quiz-opt" data-i="1">站着空等的时间</button></li><li><button type="button" class="quiz-opt" data-i="2">闪存所需的时间</button></li></ol><div class="quiz-expl" hidden>各任务和设备需要的时间与从前一样。</div></div>
+<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">重新作答</button></div></div>
+</div><section class="done-box" data-lesson="4"><div class="done-q">学完这个模块了吗？</div><button type="button" class="done-btn" data-yes="已完成" data-no="标记为已完成" data-undo="标记为未完成">标记为已完成</button><div class="done-progress" data-label="已完成 {d} / {n} 个模块"></div></section><nav class="module-nav"><a class="mnav prev" href="module_03_ZH.html"><span class="mnav-label">上一模块</span><span class="mnav-title">到达一次，闭合五次</span></a>
+  <a class="mnav next" href="module_05_ZH.html"><span class="mnav-label">下一模块</span><span class="mnav-title">只忙一成，仍然迟到</span></a></nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/zh/">教程</a></p></footer>
+  <script src="assets/widgets.js" defer></script><script src="assets/tutorial.js" defer></script>
+  </body></html>

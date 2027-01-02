@@ -152,7 +152,7 @@ try {
   }
 
   const courses = menus.en.flatMap(s => s.outline.filter(row => row[0] === 'H3'))
-  assert.equal(courses.length, 105)
+  assert.equal(courses.length, 106)
   const entries = menus.en.flatMap(s => s.entries)
   assert.equal(entries.length, courses.length + subjects.length + 1, 'Expected four study paths and the topic map')
   const mirror = menu => menu.map(s => s.entries.map(([id, , en, zh]) => [id, en, zh]))

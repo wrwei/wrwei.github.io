@@ -15,6 +15,6 @@ lead: 内核如何共享处理器、内存和持久存储？跟踪一次缓慢�
 
 下载[七份 Python 脚本](operating-systems-code.zip)并解压，用 Python 3.10 或更新版本执行 `python module_01.py`。示例只用标准库。
 
-每份脚本都在内存中模拟一种策略。先在纸上标出各个事件，预测改变一条规则最早会在哪一步影响轨迹。若想深入学习协调机制，可继续学习[并发与并行计算](../concurrency/index_ZH.html)。
+每份脚本都在内存中模拟一种策略。先在纸上标出各个事件，预测改变一条规则最早会在哪一步影响轨迹。若想深入学习协调机制，可继续学习[并发与并行计算](../concurrency/index_ZH.html)。如果结果正确但来得太晚也算失败，可以接着学习[嵌入式与实时系统](../embedded-systems/index_ZH.html)。
 
 还可查阅[公式表](formulas_ZH.html)、[术语表](glossary_ZH.html)和[常见错误](mistakes_ZH.html)。

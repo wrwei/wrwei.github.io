@@ -120,6 +120,12 @@ Explore how processes share a core, how virtual addresses reach memory and how f
 
 Find a lost update, check whether a queue respects real time and compare parallel schedules. Use prefix sums to filter damaged video frames while preserving the order of the rest.
 
+### Embedded and Real-Time Systems
+
+**7 modules** · [English](../embedded-systems/index.html) · [中文](../embedded-systems/index_ZH.html)
+
+Build a simulated greenhouse controller that takes ten readings a second and has ten milliseconds to stop a motor. [Count one arrival where a contact closes five times](../embedded-systems/module_03_EN.html#choose), find out how a processor that is [idle nine tenths of the time](../embedded-systems/module_05_EN.html#policies) still runs late, and [replay four nights](../embedded-systems/module_07_EN.html#replay) to see which faults your tests miss. You need no hardware.
+
 ## Data and networks
 
 ### Databases

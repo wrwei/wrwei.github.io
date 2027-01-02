@@ -78,6 +78,8 @@ template: formal-methods-zh.html
 
 [重放三种调度顺序](../../../cs/module_10_ZH.html#experiment)，跟踪两个线程各自保存的读数。复习[二进制表示](../../../cs/module_02_ZH.html)、[指令](../../../cs/module_09_ZH.html)和[进程](../../../cs/module_10_ZH.html)。在[计算机体系结构](../../../computer-architecture/index_ZH.html)中跟踪一条指令的执行，在[操作系统](../../../operating-systems/index_ZH.html)中模拟调度器，再通过[并发与并行计算](../../../concurrency/index_ZH.html)学习如何并行筛选视频帧并保持原有顺序。
 
+如果结果正确却来得太晚，该怎么办？在[嵌入式与实时系统](../../../embedded-systems/index_ZH.html)中，处理器九成时间都闲着，电机却比截止期限晚停了 21 毫秒。[跟踪三个任务的执行过程](../../../embedded-systems/module_05_ZH.html#policies)，找出问题出在哪条调度规则上。
+
 ## 应答丢失后怎么办？
 
 顾客提交购票请求，屏幕显示超时。换个请求编号，重新提交相同的购票信息，安全吗？
@@ -93,7 +95,7 @@ template: formal-methods-zh.html
 
 ## 查找课程模块 {#lessons}
 
-以下 19 个条目涵盖 146 节课和 Isabelle 应用项目的三个页面。想先动手试试，可以在[计算机科学基础的实验列表](../../../cs/index_ZH.html#labs)中选择主题，先预测结果，再改动输入并核对。
+以下 20 个条目涵盖 153 节课和 Isabelle 应用项目的三个页面。想先动手试试，可以在[计算机科学基础的实验列表](../../../cs/index_ZH.html#labs)中选择主题，先预测结果，再改动输入并核对。
 
 <!-- course links -->
 
@@ -318,6 +320,19 @@ template: formal-methods-zh.html
 5. [受干扰就重试的计数器](../../../concurrency/module_05_ZH.html) · 55 分钟
 6. [多少工作可以重叠执行？](../../../concurrency/module_06_ZH.html) · 60 分钟
 7. [项目：并行压紧帧并保持次序](../../../concurrency/module_07_ZH.html) · 75 分钟
+
+</details>
+
+<details class="rw-path-check" markdown="1">
+<summary>嵌入式与实时系统</summary>
+
+1. [采样怎样才算迟到？](../../../embedded-systems/module_01_ZH.html) · 55 分钟
+2. [码值 1,400 说明什么？](../../../embedded-systems/module_02_ZH.html) · 60 分钟
+3. [到达一次，闭合五次](../../../embedded-systems/module_03_ZH.html) · 70 分钟
+4. [先启动写入，稍后再看](../../../embedded-systems/module_04_ZH.html) · 65 分钟
+5. [只忙一成，仍然迟到](../../../embedded-systems/module_05_ZH.html) · 75 分钟
+6. [多少条记录可以排队？](../../../embedded-systems/module_06_ZH.html) · 70 分钟
+7. [项目：重放温室里的四个夜晚](../../../embedded-systems/module_07_ZH.html) · 90 分钟
 
 </details>
 
