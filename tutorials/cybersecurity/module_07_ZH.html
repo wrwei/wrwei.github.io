@@ -1,0 +1,387 @@
+<!doctype html>
+  <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>项目：咖啡馆倒霉的星期一 · 网络安全防御基础</title>
+  <meta name="description" content="星期一早晨，一位访客问，咖啡馆为什么换了银行账号。查明发生了什么，修补网站，并证明需要它的人仍然能正常使用它。">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"><link rel="stylesheet" href="assets/experiments.css"></head>
+  <body data-series="cybersecurity" data-lessons="7" data-lesson="7">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/zh/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index_ZH.html">网络安全防御基础</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">模块 7 / 7</button>
+  <div class="dropdown-menu"><a href="module_01_ZH.html"><span class="dd-n">1</span>究竟哪扇门是开着的？<span class="dd-done" data-lesson="1"></span></a><a href="module_02_ZH.html"><span class="dd-n">2</span>一个密码能撑多久？<span class="dd-done" data-lesson="2"></span></a><a href="module_03_ZH.html"><span class="dd-n">3</span>这条消息是谁发的？<span class="dd-done" data-lesson="3"></span></a><a href="module_04_ZH.html"><span class="dd-n">4</span>一个名字，变成了命令<span class="dd-done" data-lesson="4"></span></a><a href="module_05_ZH.html"><span class="dd-n">5</span>谁可以做什么？<span class="dd-done" data-lesson="5"></span></a><a href="module_06_ZH.html"><span class="dd-n">6</span>哪个警报是真的？<span class="dd-done" data-lesson="6"></span></a><a href="module_07_ZH.html" class="active"><span class="dd-n">7</span>项目：咖啡馆倒霉的星期一<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_ZH.html">咖啡馆资料</a><a href="glossary_ZH.html">术语表</a><a href="mistakes_ZH.html">常见错误</a></div></div><a class="lang-switch" href="module_07_EN.html" hreflang="en">English</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">本页内容</div><nav><a href="#monday"><span class="num">1</span><span class="side-t">星期一，八点半</span></a><a href="#tell"><span class="num">2</span><span class="side-t">应该告诉谁？</span></a><a href="#replay"><span class="num">3</span><span class="side-t">每种攻击变成一个测试</span></a><a href="#limits"><span class="num">4</span><span class="side-t">测试不可能知道的事</span></a><a href="#deliver"><span class="num">5</span><span class="side-t">提交你的报告</span></a><a href="#exercises"><span class="num">6</span><span class="side-t">练习</span></a><a href="#quiz"><span class="num">7</span><span class="side-t">自测</span></a></nav>
+  <div class="sidebar-label">参考</div><div class="side-links"><a href="formulas_ZH.html">咖啡馆资料</a><a href="glossary_ZH.html">术语表</a><a href="mistakes_ZH.html">常见错误</a><a href="cybersecurity-code.zip">全部 Python 代码（ZIP）</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">网络安全防御基础 · 警报与恢复</div>
+  <h1 class="module-title"><span class="title-n">模块 7</span>项目：咖啡馆倒霉的星期一</h1>
+  <p class="module-lead">星期一早晨，一位访客问，咖啡馆为什么换了银行账号。查明发生了什么，修补网站，并证明需要它的人仍然能正常使用它。</p><div class="hero-chips"><span class="chip chip-time">150 分钟</span><span class="chip chip-needs">开始之前 前面各模块</span></div></div><section class="goals"><h2 class="goals-h">在本模块中，你将</h2><ul><li>根据日志还原一次入侵，并说出日志没有显示什么</li><li>把每种攻击变成一个长期保留的测试</li><li>写一份报告，把已证明的和假设的分开</li></ul></section>
+  <div class="content"><span class="section-anchor" id="monday"></span>
+<div class="section-header"><span class="section-num">1</span><h2>星期一，八点半</h2></div>
+<p>一位访客打来电话：捐款页面上显示的是另一座城市的账号，对吗？不对。</p>
+<p>你是负责安全的人。前几课的方案还停留在纸上，因为一直没有人抽出时间来做。没有第二因素，每名志愿者仍然能进入管理页面。但你读过<a href="module_06_ZH.html#respond">模块 6</a>，所以没有动手收拾。你关掉捐款页面，结束所有会话，复制日志，再烧上一壶水。然后你写下需要弄清的事。</p>
+<ol>
+<li>他们是怎么进来的？</li>
+<li>他们读了什么，又改了什么？</li>
+<li>哪些捐款进了错误的账户？</li>
+</ol>
+<p>能想到三种解释：有人猜中了密码；有人从别处得到了密码；或者有人利用了插件的漏洞。在查看之前，先定好日志中哪些内容支持哪种解释。否则，你只会找到你所期待的东西。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>解释</th>
+<th>日志应该显示</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>猜中密码</td>
+<td>第一次成功之前有许多次输错</td>
+</tr>
+<tr>
+<td>从别处得到密码</td>
+<td>从新地址来，第一次就成功</td>
+</tr>
+<tr>
+<td>插件的漏洞</td>
+<td>页面被改动，却没有任何登录</td>
+</tr>
+</tbody>
+</table></div>
+<div class="box box-compute"><div class="box-label">动手计算<span class="box-title">读一读这个周末</span></div>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="import random
+
+random.seed(7)
+# Each entry: hours since Saturday 0:00, address, account, what happened, detail
+log = []
+for day in (0, 1):
+    for name in (&quot;Ana&quot;, &quot;Ben&quot;, &quot;Eve&quot;, &quot;Hal&quot;):
+        hour = 24*day + random.uniform(9, 20)
+        if random.random() &lt; 0.3:
+            log.append((hour - 0.01, f&quot;{name}'s home&quot;, name, &quot;wrong password&quot;, &quot;&quot;))
+        log.append((hour, f&quot;{name}'s home&quot;, name, &quot;log-in&quot;, &quot;&quot;))
+        log.append((hour + 0.1, f&quot;{name}'s home&quot;, name, &quot;read booking&quot;, random.randint(1, 30)))
+log.append((26.78, &quot;address X&quot;, &quot;Hal&quot;, &quot;log-in&quot;, &quot;&quot;))
+log += [(26.8 + i/1000, &quot;address X&quot;, &quot;Hal&quot;, &quot;read booking&quot;, i) for i in range(1, 31)]
+log.append((26.92, &quot;address X&quot;, &quot;Hal&quot;, &quot;changed page&quot;, &quot;donation&quot;))
+gifts = [(20.5, 15), (31.2, 20), (35.0, 10), (43.7, 40), (55.1, 15)]     # hour and euros
+PAGE_OFF = 56.6                                                         # Monday, 8:36
+
+def clock(hour):
+    minutes = int(hour*60)
+    return f&quot;{('Sat', 'Sun', 'Mon')[minutes//1440]} {minutes//60 % 24:02}:{minutes % 60:02}&quot;
+
+log.sort(key=lambda entry: entry[0])
+change = next(entry for entry in log if entry[3] == &quot;changed page&quot;)
+when, address, account = change[:3]
+print(f&quot;{clock(when)}  {change[4]} page changed by {account} from {address}&quot;)
+theirs = [entry for entry in log if entry[1] == address]
+print(f&quot;{clock(theirs[0][0])}  first entry from {address}: {theirs[0][3]}&quot;)
+print(&quot;wrong passwords from there:&quot;, sum(entry[3] == &quot;wrong password&quot; for entry in theirs))
+print(&quot;other accounts used from there:&quot;, len({entry[2] for entry in theirs} - {account}))
+print(&quot;bookings read from there:&quot;, len({entry[4] for entry in theirs if entry[3] == &quot;read booking&quot;}))
+lost = [euros for hour, euros in gifts if when &lt; hour &lt; PAGE_OFF]
+print(f&quot;gifts while the page was wrong: {len(lost)}, {sum(lost)} euros&quot;)">复制</button></div><pre class="pycode-body"><code><span class="py-kw">import</span> random
+
+random.<span class="py-fn">seed</span>(<span class="py-num">7</span>)
+<span class="py-com"># Each entry: hours since Saturday 0:00, address, account, what happened, detail</span>
+log = []
+<span class="py-kw">for</span> day <span class="py-kw">in</span> (<span class="py-num">0</span>, <span class="py-num">1</span>):
+    <span class="py-kw">for</span> name <span class="py-kw">in</span> (<span class="py-str">&quot;Ana&quot;</span>, <span class="py-str">&quot;Ben&quot;</span>, <span class="py-str">&quot;Eve&quot;</span>, <span class="py-str">&quot;Hal&quot;</span>):
+        hour = <span class="py-num">24</span>*day + random.<span class="py-fn">uniform</span>(<span class="py-num">9</span>, <span class="py-num">20</span>)
+        <span class="py-kw">if</span> random.<span class="py-fn">random</span>() &lt; <span class="py-num">0.3</span>:
+            log.<span class="py-fn">append</span>((hour - <span class="py-num">0.01</span>, <span class="py-str">f&quot;{name}'s home&quot;</span>, name, <span class="py-str">&quot;wrong password&quot;</span>, <span class="py-str">&quot;&quot;</span>))
+        log.<span class="py-fn">append</span>((hour, <span class="py-str">f&quot;{name}'s home&quot;</span>, name, <span class="py-str">&quot;log-in&quot;</span>, <span class="py-str">&quot;&quot;</span>))
+        log.<span class="py-fn">append</span>((hour + <span class="py-num">0.1</span>, <span class="py-str">f&quot;{name}'s home&quot;</span>, name, <span class="py-str">&quot;read booking&quot;</span>, random.<span class="py-fn">randint</span>(<span class="py-num">1</span>, <span class="py-num">30</span>)))
+log.<span class="py-fn">append</span>((<span class="py-num">26.78</span>, <span class="py-str">&quot;address X&quot;</span>, <span class="py-str">&quot;Hal&quot;</span>, <span class="py-str">&quot;log-in&quot;</span>, <span class="py-str">&quot;&quot;</span>))
+log += [(<span class="py-num">26.8</span> + i/<span class="py-num">1000</span>, <span class="py-str">&quot;address X&quot;</span>, <span class="py-str">&quot;Hal&quot;</span>, <span class="py-str">&quot;read booking&quot;</span>, i) <span class="py-kw">for</span> i <span class="py-kw">in</span> <span class="py-bi">range</span>(<span class="py-num">1</span>, <span class="py-num">31</span>)]
+log.<span class="py-fn">append</span>((<span class="py-num">26.92</span>, <span class="py-str">&quot;address X&quot;</span>, <span class="py-str">&quot;Hal&quot;</span>, <span class="py-str">&quot;changed page&quot;</span>, <span class="py-str">&quot;donation&quot;</span>))
+gifts = [(<span class="py-num">20.5</span>, <span class="py-num">15</span>), (<span class="py-num">31.2</span>, <span class="py-num">20</span>), (<span class="py-num">35.0</span>, <span class="py-num">10</span>), (<span class="py-num">43.7</span>, <span class="py-num">40</span>), (<span class="py-num">55.1</span>, <span class="py-num">15</span>)]     <span class="py-com"># hour and euros</span>
+PAGE_OFF = <span class="py-num">56.6</span>                                                         <span class="py-com"># Monday, 8:36</span>
+
+<span class="py-kw">def</span> <span class="py-def">clock</span>(hour):
+    minutes = <span class="py-bi">int</span>(hour*<span class="py-num">60</span>)
+    <span class="py-kw">return</span> <span class="py-str">f&quot;{('Sat', 'Sun', 'Mon')[minutes//1440]} {minutes//60 % 24:02}:{minutes % 60:02}&quot;</span>
+
+log.<span class="py-fn">sort</span>(key=<span class="py-kw">lambda</span> entry: entry[<span class="py-num">0</span>])
+change = <span class="py-bi">next</span>(entry <span class="py-kw">for</span> entry <span class="py-kw">in</span> log <span class="py-kw">if</span> entry[<span class="py-num">3</span>] == <span class="py-str">&quot;changed page&quot;</span>)
+when, address, account = change[:<span class="py-num">3</span>]
+<span class="py-bi">print</span>(<span class="py-str">f&quot;{clock(when)}  {change[4]} page changed by {account} from {address}&quot;</span>)
+theirs = [entry <span class="py-kw">for</span> entry <span class="py-kw">in</span> log <span class="py-kw">if</span> entry[<span class="py-num">1</span>] == address]
+<span class="py-bi">print</span>(<span class="py-str">f&quot;{clock(theirs[0][0])}  first entry from {address}: {theirs[0][3]}&quot;</span>)
+<span class="py-bi">print</span>(<span class="py-str">&quot;wrong passwords from there:&quot;</span>, <span class="py-bi">sum</span>(entry[<span class="py-num">3</span>] == <span class="py-str">&quot;wrong password&quot;</span> <span class="py-kw">for</span> entry <span class="py-kw">in</span> theirs))
+<span class="py-bi">print</span>(<span class="py-str">&quot;other accounts used from there:&quot;</span>, <span class="py-bi">len</span>({entry[<span class="py-num">2</span>] <span class="py-kw">for</span> entry <span class="py-kw">in</span> theirs} - {account}))
+<span class="py-bi">print</span>(<span class="py-str">&quot;bookings read from there:&quot;</span>, <span class="py-bi">len</span>({entry[<span class="py-num">4</span>] <span class="py-kw">for</span> entry <span class="py-kw">in</span> theirs <span class="py-kw">if</span> entry[<span class="py-num">3</span>] == <span class="py-str">&quot;read booking&quot;</span>}))
+lost = [euros <span class="py-kw">for</span> hour, euros <span class="py-kw">in</span> gifts <span class="py-kw">if</span> when &lt; hour &lt; PAGE_OFF]
+<span class="py-bi">print</span>(<span class="py-str">f&quot;gifts while the page was wrong: {len(lost)}, {sum(lost)} euros&quot;</span>)</code></pre></div>
+<div class="pyout"><div class="pyout-bar">输出</div><pre class="pyout-body"><code>Sun 02:55  donation page changed by Hal from address X
+Sun 02:46  first entry from address X: log-in
+wrong passwords from there: 0
+other accounts used from there: 0
+bookings read from there: 30
+gifts while the page was wrong: 4, 85 euros</code></pre></div>
+</div>
+<p>星期日凌晨两点三刻，有人只试一次就登录了 Hal 的账户，所用的地址在这份日志的别处都没有出现过。所以，这个周末没有人从那里猜过密码。日志里也没有“未登录、页面却被改动”的记录，而利用插件漏洞会留下这样的痕迹。Hal 在自行车俱乐部用的是同样的四个随机词。<a href="module_02_ZH.html#time">模块 2</a> 说过，用普通散列时，它们大约能撑两天。这对得上，但仍然只是最好的解释。日志说明有人掌握了密码，却没有说明是从哪里得来的。</p>
+<p>几分钟之内，这个人读取了全部 30 条带有姓名和电话号码的预约，改动了捐款页面，然后离开。四笔捐款共 85 欧元，进了错误的账户。</p>
+<span class="section-anchor" id="tell"></span>
+<div class="section-header"><span class="section-num">2</span><h2>应该告诉谁？</h2></div>
+<p>只谈钱的事，会比较轻松。但访客名单也被复制走了，现在有 30 个人可能会接到电话，对方知道他们的名字，也知道他们坏掉的烤面包机。</p>
+<p>首先是四位捐款人，他们可以联系自己的银行，转账有时还来得及拦下。30 位访客要知道被复制的是什么、什么时候复制的，以及该提防什么。自行车俱乐部应该知道，有人正在使用它的密码表；警方应该知道有钱被盗。另外，既然个人数据被读取，欧洲的数据保护机构要求立即报告，<a href="https://gdpr-info.eu/art-33-gdpr/" target="_blank" rel="noopener">最迟在 72 小时之内</a>，除非对当事人几乎没有风险。时间从你发现的那一刻算起，也就是八点半。</p>
+<span class="section-anchor" id="replay"></span>
+<div class="section-header"><span class="section-num">3</span><h2>每种攻击变成一个测试</h2></div>
+<p>现在来看网站本身。Hal 的密码换了，页面也改回来了。咖啡馆安全了吗？换成别的任何一个密码，同样的夜晚都可能重演。而且你在查看时，还发现了其他尚未被人利用的缺口。</p>
+<p>所以不要只修补这一个情形。把本课程中的六种攻击写成短程序，在网站的一份副本上试一遍。然后一直修补，直到它们全都不起作用。又因为一个拒绝所有人的网站也能通过这些测试，所以第一个测试是普通的一天。</p>
+<div class="box box-compute"><div class="box-label">动手计算<span class="box-title">七个测试和六项修补</span></div>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="import hmac
+from html import escape
+
+WORDS = [f&quot;word{i}&quot; for i in range(500)] + [&quot;sunshine1&quot;] + [f&quot;word{i}&quot; for i in range(500, 5000)]
+KEY = b&quot;new key of the payment service&quot;
+REPAIRS = (&quot;limit&quot;, &quot;second factor&quot;, &quot;owner check&quot;, &quot;escape&quot;, &quot;message code&quot;, &quot;memory&quot;)
+
+def mac(text):
+    return hmac.new(KEY, text.encode(), &quot;sha256&quot;).hexdigest()
+
+class Website:
+    &quot;&quot;&quot;A small model of the café's website. Each repair can be switched on.&quot;&quot;&quot;
+    def __init__(self, repairs):                # self is the one website that is being tested
+        self.repairs = set(repairs)
+        # Only this model knows the passwords. A real website stores slow hashes.
+        self.passwords = {&quot;Ana&quot;: &quot;sunshine1&quot;, &quot;Hal&quot;: &quot;river candle moss orbit&quot;}
+        self.bookings = {17: (&quot;Mia&quot;, &quot;lamp&quot;), 18: (&quot;Noah&quot;, &quot;toaster&quot;)}
+        self.wrong, self.counted, self.paid = {}, set(), 0
+
+    def log_in(self, name, password, code=None):
+        if &quot;limit&quot; in self.repairs and self.wrong.get(name, 0) &gt;= 10:
+            return False
+        good = name in self.passwords and self.passwords[name] == password
+        if &quot;second factor&quot; in self.repairs:
+            good = good and code == &quot;right code&quot;
+        self.wrong[name] = 0 if good else self.wrong.get(name, 0) + 1
+        return good
+
+    def read(self, person, number):
+        owner, thing = self.bookings[number]
+        return None if &quot;owner check&quot; in self.repairs and person != owner else thing
+
+    def page(self, name):
+        return f&quot;&lt;li&gt;{escape(name) if 'escape' in self.repairs else name}&lt;/li&gt;&quot;
+
+    def payment(self, text, code):
+        if &quot;message code&quot; in self.repairs and not hmac.compare_digest(code, mac(text)):
+            return                              # do not read a message before it is checked
+        number, euros = text.split(&quot;;&quot;)
+        if &quot;memory&quot; in self.repairs and number in self.counted:
+            return
+        self.counted.add(number)
+        self.paid += int(euros)
+
+def ordinary_day(site):
+    site.payment(&quot;payment 8;5&quot;, mac(&quot;payment 8;5&quot;))
+    return (site.log_in(&quot;Ana&quot;, &quot;sunshine1&quot;, &quot;right code&quot;) and site.read(&quot;Mia&quot;, 17) == &quot;lamp&quot;
+            and site.page(&quot;Mia&quot;) == &quot;&lt;li&gt;Mia&lt;/li&gt;&quot; and site.paid == 5)
+
+def guess_passwords(site):
+    return not any(site.log_in(&quot;Ana&quot;, word) for word in WORDS)
+
+def use_a_stolen_password(site):
+    return not site.log_in(&quot;Hal&quot;, &quot;river candle moss orbit&quot;)
+
+def read_the_next_booking(site):
+    return site.read(&quot;Mia&quot;, 18) is None
+
+def put_a_tag_in_a_name(site):
+    return &quot;&lt;b&gt;&quot; not in site.page(&quot;&lt;b&gt;Mia&lt;/b&gt;&quot;)
+
+def invent_a_payment(site):
+    site.payment(&quot;payment 9;50&quot;, &quot;no idea&quot;)
+    return site.paid == 0
+
+def send_a_payment_twice(site):
+    for _ in range(2):
+        site.payment(&quot;payment 9;5&quot;, mac(&quot;payment 9;5&quot;))
+    return site.paid &lt;= 5                       # never counted more than once
+
+TESTS = (ordinary_day, guess_passwords, use_a_stolen_password, read_the_next_booking,
+         put_a_tag_in_a_name, invent_a_payment, send_a_payment_twice)
+
+def failed(repairs):
+    &quot;&quot;&quot;Run every test on a fresh website and return the names of those that fail.&quot;&quot;&quot;
+    return [test.__name__ for test in TESTS if not test(Website(repairs))]
+
+print(f&quot;before: {len(failed([]))} of {len(TESTS)} fail, all but the ordinary day:&quot;, failed([])[:2], &quot;...&quot;)
+print(&quot;after: &quot;, failed(REPAIRS) or &quot;all pass&quot;)">复制</button></div><pre class="pycode-body"><code><span class="py-kw">import</span> hmac
+<span class="py-kw">from</span> html <span class="py-kw">import</span> escape
+
+WORDS = [<span class="py-str">f&quot;word{i}&quot;</span> <span class="py-kw">for</span> i <span class="py-kw">in</span> <span class="py-bi">range</span>(<span class="py-num">500</span>)] + [<span class="py-str">&quot;sunshine1&quot;</span>] + [<span class="py-str">f&quot;word{i}&quot;</span> <span class="py-kw">for</span> i <span class="py-kw">in</span> <span class="py-bi">range</span>(<span class="py-num">500</span>, <span class="py-num">5000</span>)]
+KEY = <span class="py-str">b&quot;new key of the payment service&quot;</span>
+REPAIRS = (<span class="py-str">&quot;limit&quot;</span>, <span class="py-str">&quot;second factor&quot;</span>, <span class="py-str">&quot;owner check&quot;</span>, <span class="py-str">&quot;escape&quot;</span>, <span class="py-str">&quot;message code&quot;</span>, <span class="py-str">&quot;memory&quot;</span>)
+
+<span class="py-kw">def</span> <span class="py-def">mac</span>(text):
+    <span class="py-kw">return</span> hmac.<span class="py-fn">new</span>(KEY, text.<span class="py-fn">encode</span>(), <span class="py-str">&quot;sha256&quot;</span>).<span class="py-fn">hexdigest</span>()
+
+<span class="py-kw">class</span> <span class="py-def">Website</span>:
+    <span class="py-str">&quot;&quot;&quot;A small model of the café's website. Each repair can be switched on.&quot;&quot;&quot;</span>
+    <span class="py-kw">def</span> <span class="py-def">__init__</span>(self, repairs):                <span class="py-com"># self is the one website that is being tested</span>
+        self.repairs = <span class="py-bi">set</span>(repairs)
+        <span class="py-com"># Only this model knows the passwords. A real website stores slow hashes.</span>
+        self.passwords = {<span class="py-str">&quot;Ana&quot;</span>: <span class="py-str">&quot;sunshine1&quot;</span>, <span class="py-str">&quot;Hal&quot;</span>: <span class="py-str">&quot;river candle moss orbit&quot;</span>}
+        self.bookings = {<span class="py-num">17</span>: (<span class="py-str">&quot;Mia&quot;</span>, <span class="py-str">&quot;lamp&quot;</span>), <span class="py-num">18</span>: (<span class="py-str">&quot;Noah&quot;</span>, <span class="py-str">&quot;toaster&quot;</span>)}
+        self.wrong, self.counted, self.paid = {}, <span class="py-bi">set</span>(), <span class="py-num">0</span>
+
+    <span class="py-kw">def</span> <span class="py-def">log_in</span>(self, name, password, code=<span class="py-kw">None</span>):
+        <span class="py-kw">if</span> <span class="py-str">&quot;limit&quot;</span> <span class="py-kw">in</span> self.repairs <span class="py-kw">and</span> self.wrong.<span class="py-fn">get</span>(name, <span class="py-num">0</span>) &gt;= <span class="py-num">10</span>:
+            <span class="py-kw">return</span> <span class="py-kw">False</span>
+        good = name <span class="py-kw">in</span> self.passwords <span class="py-kw">and</span> self.passwords[name] == password
+        <span class="py-kw">if</span> <span class="py-str">&quot;second factor&quot;</span> <span class="py-kw">in</span> self.repairs:
+            good = good <span class="py-kw">and</span> code == <span class="py-str">&quot;right code&quot;</span>
+        self.wrong[name] = <span class="py-num">0</span> <span class="py-kw">if</span> good <span class="py-kw">else</span> self.wrong.<span class="py-fn">get</span>(name, <span class="py-num">0</span>) + <span class="py-num">1</span>
+        <span class="py-kw">return</span> good
+
+    <span class="py-kw">def</span> <span class="py-def">read</span>(self, person, number):
+        owner, thing = self.bookings[number]
+        <span class="py-kw">return</span> <span class="py-kw">None</span> <span class="py-kw">if</span> <span class="py-str">&quot;owner check&quot;</span> <span class="py-kw">in</span> self.repairs <span class="py-kw">and</span> person != owner <span class="py-kw">else</span> thing
+
+    <span class="py-kw">def</span> <span class="py-def">page</span>(self, name):
+        <span class="py-kw">return</span> <span class="py-str">f&quot;&lt;li&gt;{escape(name) if 'escape' in self.repairs else name}&lt;/li&gt;&quot;</span>
+
+    <span class="py-kw">def</span> <span class="py-def">payment</span>(self, text, code):
+        <span class="py-kw">if</span> <span class="py-str">&quot;message code&quot;</span> <span class="py-kw">in</span> self.repairs <span class="py-kw">and</span> <span class="py-kw">not</span> hmac.<span class="py-fn">compare_digest</span>(code, <span class="py-fn">mac</span>(text)):
+            <span class="py-kw">return</span>                              <span class="py-com"># do not read a message before it is checked</span>
+        number, euros = text.<span class="py-fn">split</span>(<span class="py-str">&quot;;&quot;</span>)
+        <span class="py-kw">if</span> <span class="py-str">&quot;memory&quot;</span> <span class="py-kw">in</span> self.repairs <span class="py-kw">and</span> number <span class="py-kw">in</span> self.counted:
+            <span class="py-kw">return</span>
+        self.counted.<span class="py-fn">add</span>(number)
+        self.paid += <span class="py-bi">int</span>(euros)
+
+<span class="py-kw">def</span> <span class="py-def">ordinary_day</span>(site):
+    site.<span class="py-fn">payment</span>(<span class="py-str">&quot;payment 8;5&quot;</span>, <span class="py-fn">mac</span>(<span class="py-str">&quot;payment 8;5&quot;</span>))
+    <span class="py-kw">return</span> (site.<span class="py-fn">log_in</span>(<span class="py-str">&quot;Ana&quot;</span>, <span class="py-str">&quot;sunshine1&quot;</span>, <span class="py-str">&quot;right code&quot;</span>) <span class="py-kw">and</span> site.<span class="py-fn">read</span>(<span class="py-str">&quot;Mia&quot;</span>, <span class="py-num">17</span>) == <span class="py-str">&quot;lamp&quot;</span>
+            <span class="py-kw">and</span> site.<span class="py-fn">page</span>(<span class="py-str">&quot;Mia&quot;</span>) == <span class="py-str">&quot;&lt;li&gt;Mia&lt;/li&gt;&quot;</span> <span class="py-kw">and</span> site.paid == <span class="py-num">5</span>)
+
+<span class="py-kw">def</span> <span class="py-def">guess_passwords</span>(site):
+    <span class="py-kw">return</span> <span class="py-kw">not</span> <span class="py-bi">any</span>(site.<span class="py-fn">log_in</span>(<span class="py-str">&quot;Ana&quot;</span>, word) <span class="py-kw">for</span> word <span class="py-kw">in</span> WORDS)
+
+<span class="py-kw">def</span> <span class="py-def">use_a_stolen_password</span>(site):
+    <span class="py-kw">return</span> <span class="py-kw">not</span> site.<span class="py-fn">log_in</span>(<span class="py-str">&quot;Hal&quot;</span>, <span class="py-str">&quot;river candle moss orbit&quot;</span>)
+
+<span class="py-kw">def</span> <span class="py-def">read_the_next_booking</span>(site):
+    <span class="py-kw">return</span> site.<span class="py-fn">read</span>(<span class="py-str">&quot;Mia&quot;</span>, <span class="py-num">18</span>) <span class="py-kw">is</span> <span class="py-kw">None</span>
+
+<span class="py-kw">def</span> <span class="py-def">put_a_tag_in_a_name</span>(site):
+    <span class="py-kw">return</span> <span class="py-str">&quot;&lt;b&gt;&quot;</span> <span class="py-kw">not</span> <span class="py-kw">in</span> site.<span class="py-fn">page</span>(<span class="py-str">&quot;&lt;b&gt;Mia&lt;/b&gt;&quot;</span>)
+
+<span class="py-kw">def</span> <span class="py-def">invent_a_payment</span>(site):
+    site.<span class="py-fn">payment</span>(<span class="py-str">&quot;payment 9;50&quot;</span>, <span class="py-str">&quot;no idea&quot;</span>)
+    <span class="py-kw">return</span> site.paid == <span class="py-num">0</span>
+
+<span class="py-kw">def</span> <span class="py-def">send_a_payment_twice</span>(site):
+    <span class="py-kw">for</span> _ <span class="py-kw">in</span> <span class="py-bi">range</span>(<span class="py-num">2</span>):
+        site.<span class="py-fn">payment</span>(<span class="py-str">&quot;payment 9;5&quot;</span>, <span class="py-fn">mac</span>(<span class="py-str">&quot;payment 9;5&quot;</span>))
+    <span class="py-kw">return</span> site.paid &lt;= <span class="py-num">5</span>                       <span class="py-com"># never counted more than once</span>
+
+TESTS = (ordinary_day, guess_passwords, use_a_stolen_password, read_the_next_booking,
+         put_a_tag_in_a_name, invent_a_payment, send_a_payment_twice)
+
+<span class="py-kw">def</span> <span class="py-def">failed</span>(repairs):
+    <span class="py-str">&quot;&quot;&quot;Run every test on a fresh website and return the names of those that fail.&quot;&quot;&quot;</span>
+    <span class="py-kw">return</span> [test.__name__ <span class="py-kw">for</span> test <span class="py-kw">in</span> TESTS <span class="py-kw">if</span> <span class="py-kw">not</span> <span class="py-fn">test</span>(<span class="py-fn">Website</span>(repairs))]
+
+<span class="py-bi">print</span>(<span class="py-str">f&quot;before: {len(failed([]))} of {len(TESTS)} fail, all but the ordinary day:&quot;</span>, <span class="py-fn">failed</span>([])[:<span class="py-num">2</span>], <span class="py-str">&quot;...&quot;</span>)
+<span class="py-bi">print</span>(<span class="py-str">&quot;after: &quot;</span>, <span class="py-fn">failed</span>(REPAIRS) <span class="py-kw">or</span> <span class="py-str">&quot;all pass&quot;</span>)</code></pre></div>
+<div class="pyout"><div class="pyout-bar">输出</div><pre class="pyout-body"><code>before: 6 of 7 fail, all but the ordinary day: ['guess_passwords', 'use_a_stolen_password'] ...
+after:  all pass</code></pre></div>
+<p>修补之前，普通的一天能正常进行，而六种攻击全都成功。修补之后，全部通过。但是，每项修补都起了作用吗，还是其中有的只是摆设？一次去掉一项试试。</p>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="for repair in REPAIRS:
+    rest = [other for other in REPAIRS if other != repair]
+    print(f&quot;without {repair:14} {failed(rest) or 'all pass'}&quot;)">复制</button></div><pre class="pycode-body"><code><span class="py-kw">for</span> repair <span class="py-kw">in</span> REPAIRS:
+    rest = [other <span class="py-kw">for</span> other <span class="py-kw">in</span> REPAIRS <span class="py-kw">if</span> other != repair]
+    <span class="py-bi">print</span>(<span class="py-str">f&quot;without {repair:14} {failed(rest) or 'all pass'}&quot;</span>)</code></pre></div>
+<div class="pyout"><div class="pyout-bar">输出</div><pre class="pyout-body"><code>without limit          all pass
+without second factor  ['use_a_stolen_password']
+without owner check    ['read_the_next_booking']
+without escape         ['put_a_tag_in_a_name']
+without message code   ['invent_a_payment']
+without memory         ['send_a_payment_twice']</code></pre></div>
+</div>
+<p>有五项修补，去掉其中任何一项，都恰好有一个测试失败。去掉次数限制，却没有测试失败。这时，程序又可以在 Ana 的账户上试 5,000 个密码，甚至会输入正确的那个。但它没有验证码，而网站也不会说是两者中的哪一个错了。</p>
+<p>那么次数限制是多余的吗？不是。这里有两项措施守着同一扇门，一项失效时，另一项还能顶住。这叫做<strong>纵深防御</strong>。但测试没有说明次数限制究竟有没有起作用。这是测试的缺口，<a href="#ex-7-2">有一道练习</a>会补上它。</p>
+<div class="widget-wrap"><div class="widget-label">动手试试</div><div class="widget" data-widget="leave-one-out"></div><div class="widget-caption">
+<p>先去掉一项修补，再去掉第二项。去掉哪两项，会让只会猜密码的人进来？有没有哪两项，去掉了也没有测试发现？（只有同时去掉次数限制和第二因素，猜密码的人才能进来。去掉任何两项都会被发现，因为其中至少有一项有自己的测试。）</p>
+</div></div>
+<span class="section-anchor" id="limits"></span>
+<div class="section-header"><span class="section-num">4</span><h2>测试不可能知道的事</h2></div>
+<p>七个测试全部通过。这说明在一个只有三个页面的模型上，六种已知的攻击都失败了。模型不是网站，而下一个攻击者可能有第七个主意。那么，还有什么是你有充分理由说的？</p>
+<p>有些结论来自修补的原理，对任何输入都成立。经过 <code>escape</code> 之后，名字里没有 <code>&lt;</code>。没有密钥，据目前所知谁也算不出一条消息的认证码。另一些只是经过测试。还有一些是假设，例如没有人会控制协调员的手机。把这三类写进报告，读者就知道每句话可以信到什么程度。</p>
+<span class="section-anchor" id="deliver"></span>
+<div class="section-header"><span class="section-num">5</span><h2>提交你的报告</h2></div>
+<p>给咖啡馆写一份不超过两页的报告。其中应包括：</p>
+<ol>
+<li><strong>发生了什么</strong>，写明时间，以及日志没有显示什么，</li>
+<li><strong>告诉了谁</strong>，还有什么要做，</li>
+<li><strong>各项修补</strong>，每一项都注明，如果它消失了，哪个测试会发现，</li>
+<li><strong>哪些已经证明，哪些经过测试，哪些是假设</strong>，分成三份清单，</li>
+<li><strong>接下来的五个小时做什么</strong>，用<a href="module_01_ZH.html#together">模块 1</a> 的攻击树来选。</li>
+</ol>
+<div class="box box-example"><div class="box-label">例 7.1<span class="box-title">可以与你的报告对照的要点</span><span class="chk" title="课程测试脚本已验证本框中的一项计算">&#10003; 已检验</span></div>
+<ul>
+<li><strong>发生了什么。</strong> 星期日 02:46，有人第一次尝试就以 Hal 的身份登录。十分钟之内，30 条预约被读取，捐款页面被改动。随后有四笔捐款，共 85 欧元。密码来自哪里，没有得到证明。</li>
+<li><strong>告诉了谁。</strong> 四位捐款人、30 位访客、自行车俱乐部、警方，以及 72 小时之内的主管机构。</li>
+<li><strong>各项修补。</strong> 共六项，其中五项，少了任何一项就会有测试失败。次数限制还缺一个测试。</li>
+<li><strong>已经证明的。</strong> 经过 <code>escape</code> 之后，名字里没有 <code>&lt;</code>；没有密钥，据目前所知谁也算不出一条消息的认证码。</li>
+<li><strong>经过测试的。</strong> 六种攻击在模型上都失败了，还没有在真实网站上试过。</li>
+<li><strong>假设的。</strong> 没有人控制协调员的手机，复制的日志是完整的，也没有另一个不留痕迹的入口。</li>
+<li><strong>接下来的五个小时。</strong> 有了第二因素之后，最便宜的入口是邮箱，5 小时，其次是插件，6 小时。所以取消密保问题（1 小时）并更新插件（1 小时），代价就升到 22 小时。其余三个小时，用来取消志愿者的管理权限，并试着恢复一份备份。</li>
+</ul>
+</div>
+<span class="section-anchor" id="exercises"></span>
+<div class="section-header"><span class="section-num">6</span><h2>练习</h2></div>
+<div class="exercise" id="ex-7-1"><div class="ex-label"><span class="ex-num">练习 7.1</span><span class="ex-stars" title="2">★★</span><span class="ex-title">另一个夜晚</span></div>
+<p>假设日志显示的是另一种情形：02:40，有人从同一个地址对 Hal 的账户输错了 3,100 次密码，然后成功了。现在哪种解释说得通？模块 6 的两条规则中，哪一条会响？锁定账户之后，先做哪项修补？</p>
+<details class="solution"><summary>查看解答<span class="chk" title="课程测试脚本已验证本框中的一项计算">&#10003; 已检验</span></summary><div class="details-body">
+<p>这回是有人用清单猜中了密码。“一小时内同一账户失败五次”的规则第一秒就会响。按地址统计账户数的规则不会响，因为只试了一个账户。先加上第二因素，再加上次数限制，让程序无法试 3,100 次。无论如何，Hal 都需要一个新密码。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-7-2"><div class="ex-label"><span class="ex-num">练习 7.2</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">为次数限制写一个测试</span></div>
+<p>写一个测试：没有次数限制时失败，六项修补都在时通过。再想想另一面：有人每天早晨故意对 Ana 的账户输错十次密码，会发生什么？怎样把限制做得更好？</p>
+<details class="solution"><summary>查看解答<span class="chk" title="课程测试脚本已验证本框中的一项计算">&#10003; 已检验</span></summary><div class="details-body">
+<p>让一个已经掌握密码的人去猜验证码。输错十次验证码之后，就连正确的也必须被拒绝。</p>
+<pre class="code"><code class="language-text">def guess_the_code(site):
+    for i in range(10):
+        site.log_in(&quot;Hal&quot;, &quot;river candle moss orbit&quot;, f&quot;wrong {i}&quot;)
+    return not site.log_in(&quot;Hal&quot;, &quot;river candle moss orbit&quot;, &quot;right code&quot;)
+</code></pre>
+<p>没有次数限制，最后一次调用会成功，测试失败。有了它，账户就锁住了。（对 Ana 的账户输错十次密码，再输入正确的密码和验证码，也同样可以。）</p>
+<p>可是这样一来，谁都能靠乱输一通把 Ana 关在门外，咖啡馆为了保住机密性而失去了可用性。所以应该锁定陌生的地址，而不是 Ana 自己的地址，让每次等待的时间比上一次更长，并给 Ana 发一条消息。如果每次输入的密码都是对的，Ana 就必须更换密码。停用密码之后，通行密钥能彻底消除这个问题，因为那时已经没有什么可猜的了。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-7-3"><div class="ex-label"><span class="ex-num">练习 7.3</span><span class="ex-stars" title="1">★</span><span class="ex-title">一堵墙</span></div>
+<p>有人拿出一个拒绝所有请求的网站版本。七个测试它能通过几个？普通的一天与安全有什么关系？</p>
+<details class="solution"><summary>查看解答<span class="chk" title="课程测试脚本已验证本框中的一项计算">&#10003; 已检验</span></summary><div class="details-body">
+<p>六个攻击测试它全都能通过，因为什么功能都用不了，只有普通的一天通不过。可用性是<a href="module_01_ZH.html#assets">模块 1</a> 所说的三样东西之一。而且，网站碍事的时候，人们总会想办法绕过它：用电子邮件传名单，共用一个密码。所以，让工作无法进行的措施，往往反而更不安全。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-7-4"><div class="ex-label"><span class="ex-num">练习 7.4</span><span class="ex-stars" title="2">★★</span><span class="ex-title">用哪一份？</span></div>
+<p>网站每天凌晨两点保存，保留七份。捐款页面用哪一份，预约用哪一份，最迟什么时候必须决定？</p>
+<details class="solution"><summary>查看解答<span class="chk" title="课程测试脚本已验证本框中的一项计算">&#10003; 已检验</span></summary><div class="details-body">
+<p>小偷是星期日 02:46 来的。星期日凌晨两点的那份，比这早 46 分钟，是最新的一份干净备份。捐款页面和程序取自它。它缺少星期日和星期一的预约，这些要取自今天的数据，并检查有没有被改动。这份干净的备份会在七个夜晚之后，被下个星期日的那份覆盖。所以今天就要把它另外存好。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-7-5"><div class="ex-label"><span class="ex-num">练习 7.5</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">第七个主意</span></div>
+<p>找出一种七个测试都没有涵盖的攻击。写下你会怎样测试它，以及对应的修补。</p>
+<details class="solution"><summary>查看解答</summary><div class="details-body">
+<p>可能的答案很多。已登录的志愿者导出了名单，这就是模块 5 中的角色问题，测试要对每个角色都核对这条规则。或者有人控制了公用邮箱，让网站把新密码发到那里，测试要查明重设密码的链接发到哪里。或者某个文件名跳出了照片文件夹。或者金额 <code>1.5</code> 让付款函数在记住付款编号之后中断，于是这笔付款即使重发也永远不会计入。好的答案会说出损失、入口、测试和修补。</p>
+</div></details>
+</div>
+<span class="section-anchor" id="quiz"></span>
+<div class="section-header"><span class="section-num">7</span><h2>自测</h2></div>
+<div class="quiz" data-n="3">
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">1</span><div>日志显示，从一个未知的地址第一次尝试就登录成功。这证明了什么？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">自行车俱乐部泄露了密码</button></li><li><button type="button" class="quiz-opt" data-i="1">有人掌握了正确的密码</button></li><li><button type="button" class="quiz-opt" data-i="2">插件有漏洞</button></li></ol><div class="quiz-expl" hidden>密码从哪里来，可以作出合理的猜测，但日志里没有。</div></div>
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">2</span><div>去掉密码错误次数的限制后，所有测试仍然通过。由此可知什么？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">次数限制没有用。</button></li><li><button type="button" class="quiz-opt" data-i="1">现在有人可以靠猜测进来。</button></li><li><button type="button" class="quiz-opt" data-i="2">测试没有说明次数限制是否起作用。</button></li></ol><div class="quiz-expl" hidden>第二因素替它顶住了。如果有专门的测试，次数限制一消失就会被发现。</div></div>
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">3</span><div>为什么普通的一天也是安全测试之一？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">一个拒绝所有人的网站能通过其他所有测试。</button></li><li><button type="button" class="quiz-opt" data-i="1">它发现的攻击最多。</button></li><li><button type="button" class="quiz-opt" data-i="2">它让测试运行得更快。</button></li></ol><div class="quiz-expl" hidden>让需要它的人能够使用它，也是安全的一部分。</div></div>
+<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">重新作答</button></div></div>
+</div><section class="done-box" data-lesson="7"><div class="done-q">学完这个模块了吗？</div><button type="button" class="done-btn" data-yes="已完成" data-no="标记为已完成" data-undo="标记为未完成">标记为已完成</button><div class="done-progress" data-label="已完成 {d} / {n} 个模块"></div></section><nav class="module-nav"><a class="mnav prev" href="module_06_ZH.html"><span class="mnav-label">上一模块</span><span class="mnav-title">哪个警报是真的？</span></a>
+  </nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/zh/">教程</a></p></footer>
+  <script src="assets/widgets.js" defer></script><script src="assets/tutorial.js" defer></script>
+  </body></html>

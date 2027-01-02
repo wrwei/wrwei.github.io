@@ -2528,6 +2528,8 @@
       
         
       
+        
+      
     
     
     
@@ -3409,6 +3411,73 @@
     </li>
   
 
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+    
+    
+    
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_5_8" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../../cybersecurity/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Security
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_4_5_8_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4_5_8">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Security
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
               
             
           </ul>
@@ -5379,6 +5448,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#_7" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        还有谁进得来？
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#lessons" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -5430,7 +5510,7 @@
 <summary>检验边界情形</summary>
 <p>如果预约包含开始时刻且不含结束时刻，前一个占用第 8、9 两个时段，后一个占用第 10、11 两个时段。两份预约都能接受。如果要求中间空出一个时段打扫，答案就变了。把两种解释分别写成测试用例，再向管理者确认要采用哪条规则。</p>
 </details>
-<p>用<a href="../../../ood/index_ZH.html">面向对象设计</a>确定哪个对象负责预约规则。跟随<a href="../../../software-engineering/index_ZH.html">软件工程</a>课程，从需求出发设计测试，判断能否发布。测试服务重启前后的行为之前，先复习 <a href="../../../cs/module_12_ZH.html">SQL 事务</a>。</p>
+<p>用<a href="../../../ood/index_ZH.html">面向对象设计</a>确定哪个对象负责预约规则。跟随<a href="../../../software-engineering/index_ZH.html">软件工程</a>课程，从需求出发设计测试，判断能否发布。测试服务重启前后的行为之前，先复习 <a href="../../../cs/module_12_ZH.html">SQL 事务</a>。课程后半部分有一个难题：一个版本正常，另一个版本出错，中间隔着 200 次改动。猜一猜，要测试几次才能<a href="../../../software-engineering/module_08_ZH.html#bisect">找出弄坏服务的那一次</a>。</p>
 <h2 id="_3">怎样衡量问题的难度？<a class="headerlink" href="#_3" title="Permanent link">&para;</a></h2>
 <p>同一会场的两场报告分别从时刻 0 到 2、从 2 到 4，价值各为 4。第三场从 0 到 4，价值为 7。假设场次之间无需预留时间，先选价值最高的一场能得到最优解吗？</p>
 <details class="rw-path-check">
@@ -5464,8 +5544,15 @@
 <p>第一次请求可能根本没有送达，也可能已经售票成功，只是应答丢了。换个编号就可能多买一张票。重试时沿用原编号，前提是服务会检查编号是否用过，并在同一原子操作中完成售票、保存编号、请求内容与处理结果。这种保护仅在服务还保留请求记录时有效。</p>
 </details>
 <p>在<a href="../../../cs/module_14_ZH.html#experiment">图书目录</a>中比较重试与再次借阅。跟随一次请求复习<a href="../../../cs/module_11_ZH.html">网络</a>和<a href="../../../cs/module_12_ZH.html">数据库基础</a>。在<a href="../../../computer-networks/index_ZH.html">计算机网络</a>中还原网页加载过程，在<a href="../../../databases/index_ZH.html">数据库</a>中打断一次借出操作。最后在<a href="../../../distributed-systems/index_ZH.html">分布式系统</a>中结合两方面的知识，设计两个断网后仍能售票的站点。</p>
+<h2 id="_7">还有谁进得来？<a class="headerlink" href="#_7" title="Permanent link">&para;</a></h2>
+<p>维修咖啡馆的每名志愿者都用了很长的密码，其中两人在一家游泳俱乐部也沿用了自己的密码。俱乐部把会员输入的密码原样存了下来，结果整张表被人复制走了。密码长，能帮上多少忙？</p>
+<details class="rw-path-check">
+<summary>数一数要猜几次</summary>
+<p>对这两个人来说，一点也帮不上。陌生人什么都不用猜，在咖啡馆的登录页面上试一次就够了。如果每个网站用不同的密码，就能挡住他。第二因素也可以。统计输错密码的次数却没有用，因为根本没有输错过。</p>
+</details>
+<p><a href="../../../cs/module_14_ZH.html#s3">计算机科学基础模块 14</a> 区分了登录与获准做某件事。在<a href="../../../cybersecurity/index_ZH.html">网络安全防御基础</a>中，你来照看咖啡馆的网站。先<a href="../../../cybersecurity/module_01_ZH.html#measures">决定五个小时用来做什么</a>，再弄清<a href="../../../cybersecurity/module_03_ZH.html#claim">一条消息究竟是谁发的</a>，以及<a href="../../../cybersecurity/module_06_ZH.html#base">哪个警报值得一看</a>。</p>
 <h2 id="lessons">查找课程模块<a class="headerlink" href="#lessons" title="Permanent link">&para;</a></h2>
-<p>以下 20 个条目涵盖 153 节课和 Isabelle 应用项目的三个页面。想先动手试试，可以在<a href="../../../cs/index_ZH.html#labs">计算机科学基础的实验列表</a>中选择主题，先预测结果，再改动输入并核对。</p>
+<p>以下 21 个条目涵盖 165 节课和 Isabelle 应用项目的三个页面。想先动手试试，可以在<a href="../../../cs/index_ZH.html#labs">计算机科学基础的实验列表</a>中选择主题，先预测结果，再改动输入并核对。</p>
 <!-- course links -->
 
 <details class="rw-path-check">
@@ -5551,6 +5638,11 @@
 <li><a href="../../../software-engineering/module_05_ZH.html">把重试纳入接口约定</a> · 55 分钟</li>
 <li><a href="../../../software-engineering/module_06_ZH.html">发布证据与可靠性预算</a> · 55 分钟</li>
 <li><a href="../../../software-engineering/module_07_ZH.html">项目：发布排练室预约服务</a> · 85 分钟</li>
+<li><a href="../../../software-engineering/module_08_ZH.html">是哪次改动弄坏的？</a> · 75 分钟</li>
+<li><a href="../../../software-engineering/module_09_ZH.html">改变写法，不改变答案</a> · 80 分钟</li>
+<li><a href="../../../software-engineering/module_10_ZH.html">九百行，看起来不错</a> · 75 分钟</li>
+<li><a href="../../../software-engineering/module_11_ZH.html">四十个不是你写的软件包</a> · 80 分钟</li>
+<li><a href="../../../software-engineering/module_12_ZH.html">糟糕的夜晚过后</a> · 100 分钟</li>
 </ol>
 </details>
 <details class="rw-path-check">
@@ -5722,6 +5814,18 @@
 <li><a href="../../../distributed-systems/module_05_ZH.html">两项预订必须一起生效</a> · 55 分钟</li>
 <li><a href="../../../distributed-systems/module_06_ZH.html">副本能否不靠领导者合并？</a> · 55 分钟</li>
 <li><a href="../../../distributed-systems/module_07_ZH.html">项目：断网时卖出最后一张票</a> · 80 分钟</li>
+</ol>
+</details>
+<details class="rw-path-check">
+<summary>网络安全防御基础</summary>
+<ol>
+<li><a href="../../../cybersecurity/module_01_ZH.html">究竟哪扇门是开着的？</a> · 80 分钟</li>
+<li><a href="../../../cybersecurity/module_02_ZH.html">一个密码能撑多久？</a> · 85 分钟</li>
+<li><a href="../../../cybersecurity/module_03_ZH.html">这条消息是谁发的？</a> · 95 分钟</li>
+<li><a href="../../../cybersecurity/module_04_ZH.html">一个名字，变成了命令</a> · 90 分钟</li>
+<li><a href="../../../cybersecurity/module_05_ZH.html">谁可以做什么？</a> · 85 分钟</li>
+<li><a href="../../../cybersecurity/module_06_ZH.html">哪个警报是真的？</a> · 85 分钟</li>
+<li><a href="../../../cybersecurity/module_07_ZH.html">项目：咖啡馆倒霉的星期一</a> · 150 分钟</li>
 </ol>
 </details>
 

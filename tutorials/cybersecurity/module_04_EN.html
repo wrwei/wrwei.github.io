@@ -1,0 +1,272 @@
+<!doctype html>
+  <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>A name that turns into a command · Cybersecurity Fundamentals</title>
+  <meta name="description" content="A visitor called O’Neil cannot book a place. The same fault would let a stranger read every booking, and neither has done anything clever.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"><link rel="stylesheet" href="assets/experiments.css"></head>
+  <body data-series="cybersecurity" data-lessons="7" data-lesson="4">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index.html">Cybersecurity Fundamentals</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">Module 4 of 7</button>
+  <div class="dropdown-menu"><a href="module_01_EN.html"><span class="dd-n">1</span>Which door is really open?<span class="dd-done" data-lesson="1"></span></a><a href="module_02_EN.html"><span class="dd-n">2</span>How long does a password last?<span class="dd-done" data-lesson="2"></span></a><a href="module_03_EN.html"><span class="dd-n">3</span>Who sent this message?<span class="dd-done" data-lesson="3"></span></a><a href="module_04_EN.html" class="active"><span class="dd-n">4</span>A name that turns into a command<span class="dd-done" data-lesson="4"></span></a><a href="module_05_EN.html"><span class="dd-n">5</span>Who may do what?<span class="dd-done" data-lesson="5"></span></a><a href="module_06_EN.html"><span class="dd-n">6</span>Which alarm is real?<span class="dd-done" data-lesson="6"></span></a><a href="module_07_EN.html"><span class="dd-n">7</span>Project — the café’s bad Monday<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_EN.html">Café sheet</a><a href="glossary_EN.html">Glossary</a><a href="mistakes_EN.html">Common mistakes</a></div></div><a class="lang-switch" href="module_04_ZH.html" hreflang="zh-CN">中文</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">On this page</div><nav><a href="#quote"><span class="num">1</span><span class="side-t">O’Neil cannot book</span></a><a href="#same"><span class="num">2</span><span class="side-t">The same fault in four places</span></a><a href="#filter"><span class="num">3</span><span class="side-t">Why a list of bad words fails</span></a><a href="#test"><span class="num">4</span><span class="side-t">Let the computer look for the fault</span></a><a href="#channel"><span class="num">5</span><span class="side-t">Where data and commands share one channel</span></a><a href="#exercises"><span class="num">6</span><span class="side-t">Exercises</span></a><a href="#quiz"><span class="num">7</span><span class="side-t">Check yourself</span></a></nav>
+  <div class="sidebar-label">Reference</div><div class="side-links"><a href="formulas_EN.html">Café sheet</a><a href="glossary_EN.html">Glossary</a><a href="mistakes_EN.html">Common mistakes</a><a href="cybersecurity-code.zip">Python examples (ZIP)</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">Cybersecurity Fundamentals · Messages, data and permissions</div>
+  <h1 class="module-title"><span class="title-n">Module 4</span>A name that turns into a command</h1>
+  <p class="module-lead">A visitor called O’Neil cannot book a place. The same fault would let a stranger read every booking, and neither has done anything clever.</p><div class="hero-chips"><span class="chip chip-time">90 min</span><span class="chip chip-needs">You need <a href="../cs/module_12_EN.html#s5">SQL queries with values kept apart</a>, <a href="../web-programming/module_01_EN.html#page">tags in a web page</a>, Python functions</span></div></div><section class="goals"><h2 class="goals-h">In this module you will</h2><ul><li>Recognise one fault in four places where text meets code</li><li>Keep data and commands apart, and say where that is impossible</li><li>Write a test that searches for the fault by itself</li></ul></section>
+  <div class="content"><span class="section-anchor" id="quote"></span>
+<div class="section-header"><span class="section-num">1</span><h2>O’Neil cannot book</h2></div>
+<p>On Saturday a visitor complains. The booking page answers every attempt with an error. The visitor’s name is O’Neil, and nobody else has the problem.</p>
+<p>Before the page saves a booking, it looks up whether the name is already there. Here is that line. It joins a piece of SQL and a name into one text. In SQL the sign <code>'</code> marks the beginning and the end of a text. So the name ends after the O, and the database wonders what <code>Neil'</code> is supposed to mean.</p>
+<p>That is a nuisance. It is also a warning. If a name can end the text, whatever follows becomes part of the command.</p>
+<div class="box box-compute"><div class="box-label">Compute it<span class="box-title">One line, two ways to fill in a name</span></div>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="import sqlite3
+
+db = sqlite3.connect(&quot;:memory:&quot;)
+# O'Neil has booked by telephone. In SQL, '' inside a text stands for one '.
+db.executescript(&quot;&quot;&quot;create table booking(name text, telephone text);
+    insert into booking values ('Mia', '0111'), ('Noah', '0222'), ('O''Neil', '0333')&quot;&quot;&quot;)
+
+def joined(name):
+    return db.execute(&quot;select telephone from booking where name = '&quot; + name + &quot;'&quot;).fetchall()
+
+def apart(name):
+    return db.execute(&quot;select telephone from booking where name = ?&quot;, (name,)).fetchall()
+
+for name in (&quot;Mia&quot;, &quot;O'Neil&quot;, &quot;x' or 'a' = 'a&quot;):
+    for look_up in (joined, apart):
+        try:
+            answer = look_up(name)
+        except sqlite3.Error as error:
+            answer = f&quot;error: {error}&quot;
+        print(f&quot;{name:16}{look_up.__name__:8}{answer}&quot;)">Copy</button></div><pre class="pycode-body"><code><span class="py-kw">import</span> sqlite3
+
+db = sqlite3.<span class="py-fn">connect</span>(<span class="py-str">&quot;:memory:&quot;</span>)
+<span class="py-com"># O'Neil has booked by telephone. In SQL, '' inside a text stands for one '.</span>
+db.<span class="py-fn">executescript</span>(<span class="py-str">&quot;&quot;&quot;create table booking(name text, telephone text);
+    insert into booking values ('Mia', '0111'), ('Noah', '0222'), ('O''Neil', '0333')&quot;&quot;&quot;</span>)
+
+<span class="py-kw">def</span> <span class="py-def">joined</span>(name):
+    <span class="py-kw">return</span> db.<span class="py-fn">execute</span>(<span class="py-str">&quot;select telephone from booking where name = '&quot;</span> + name + <span class="py-str">&quot;'&quot;</span>).<span class="py-fn">fetchall</span>()
+
+<span class="py-kw">def</span> <span class="py-def">apart</span>(name):
+    <span class="py-kw">return</span> db.<span class="py-fn">execute</span>(<span class="py-str">&quot;select telephone from booking where name = ?&quot;</span>, (name,)).<span class="py-fn">fetchall</span>()
+
+<span class="py-kw">for</span> name <span class="py-kw">in</span> (<span class="py-str">&quot;Mia&quot;</span>, <span class="py-str">&quot;O'Neil&quot;</span>, <span class="py-str">&quot;x' or 'a' = 'a&quot;</span>):
+    <span class="py-kw">for</span> look_up <span class="py-kw">in</span> (joined, apart):
+        <span class="py-kw">try</span>:
+            answer = <span class="py-fn">look_up</span>(name)
+        <span class="py-kw">except</span> sqlite3.Error <span class="py-kw">as</span> error:
+            answer = <span class="py-str">f&quot;error: {error}&quot;</span>
+        <span class="py-bi">print</span>(<span class="py-str">f&quot;{name:16}{look_up.__name__:8}{answer}&quot;</span>)</code></pre></div>
+<div class="pyout"><div class="pyout-bar">Output</div><pre class="pyout-body"><code>Mia             joined  [('0111',)]
+Mia             apart   [('0111',)]
+O'Neil          joined  error: near &quot;Neil&quot;: syntax error
+O'Neil          apart   [('0333',)]
+x' or 'a' = 'a  joined  [('0111',), ('0222',), ('0333',)]
+x' or 'a' = 'a  apart   []</code></pre></div>
+</div>
+<p>The third name is not a name. Put into the line, it gives <code>where name = 'x' or 'a' = 'a'</code>. Its first <code>'</code> ends the text, and <code>'a' = 'a'</code> is true for every row. So the joined command hands out all telephone numbers. This is called <strong>SQL injection</strong>.</p>
+<p>The second function keeps the two apart. It sends the command with a question mark and the name separately. The database has already understood the command when it sees the name, so the name cannot change it any more. O’Neil can book, and the stranger gets nothing. One repair settles both.</p>
+<span class="section-anchor" id="same"></span>
+<div class="section-header"><span class="section-num">2</span><h2>The same fault in four places</h2></div>
+<p>Wherever a program builds a command from text, the same thing can happen.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Where the text goes</th>
+<th>What can turn it into a command</th>
+<th>How to keep it apart</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A database query</td>
+<td><code>'</code> ends the text</td>
+<td>A placeholder, and the value separately</td>
+</tr>
+<tr>
+<td>A web page</td>
+<td><code>&lt;</code> begins a tag</td>
+<td>Escape it, so that <code>&lt;</code> is shown as a sign</td>
+</tr>
+<tr>
+<td>A file name</td>
+<td><code>../</code> means the folder above, so it leads out of this one</td>
+<td>Work out the full path, then check where it lies</td>
+</tr>
+<tr>
+<td>A command line, where a program is started by typing its name</td>
+<td>A space begins the next word, and signs such as <code>;</code>, <code>&lt;</code> and <code>'</code> have a meaning too</td>
+<td>A list of words instead of one line</td>
+</tr>
+</tbody>
+</table></div>
+<p>The café shows the names of the next visitors on a screen in the hall. It also keeps photographs of repaired lamps, and a small program makes them smaller. Let us look at the other three places with ordinary and less ordinary names.</p>
+<div class="box box-compute"><div class="box-label">Compute it<span class="box-title">A page, a folder and a command line</span></div>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="import shlex
+from html import escape
+from pathlib import Path
+
+for name in (&quot;Mia &amp; Noah&quot;, &quot;&lt;b&gt;Mia&lt;/b&gt;&quot;):
+    print(&quot;joined: &quot;, f&quot;&lt;li&gt;{name}&lt;/li&gt;&quot;)
+    print(&quot;escaped:&quot;, f&quot;&lt;li&gt;{escape(name)}&lt;/li&gt;&quot;)
+
+PHOTOS = Path(&quot;photos&quot;).resolve()
+
+def photo(name):
+    path = (PHOTOS/name).resolve()              # follow every ../ first, then check
+    return path if path.is_relative_to(PHOTOS) else None
+
+for name in (&quot;lamp.jpg&quot;, &quot;../accounts.txt&quot;):
+    print(f&quot;{name:16} inside the folder: {photo(name) is not None}&quot;)
+
+for name in (&quot;lamp.jpg&quot;, &quot;my old lamp.jpg&quot;):
+    print(&quot;one line:&quot;, shlex.split(&quot;shrink &quot; + name), &quot;  list:&quot;, [&quot;shrink&quot;, name])">Copy</button></div><pre class="pycode-body"><code><span class="py-kw">import</span> shlex
+<span class="py-kw">from</span> html <span class="py-kw">import</span> escape
+<span class="py-kw">from</span> pathlib <span class="py-kw">import</span> Path
+
+<span class="py-kw">for</span> name <span class="py-kw">in</span> (<span class="py-str">&quot;Mia &amp; Noah&quot;</span>, <span class="py-str">&quot;&lt;b&gt;Mia&lt;/b&gt;&quot;</span>):
+    <span class="py-bi">print</span>(<span class="py-str">&quot;joined: &quot;</span>, <span class="py-str">f&quot;&lt;li&gt;{name}&lt;/li&gt;&quot;</span>)
+    <span class="py-bi">print</span>(<span class="py-str">&quot;escaped:&quot;</span>, <span class="py-str">f&quot;&lt;li&gt;{escape(name)}&lt;/li&gt;&quot;</span>)
+
+PHOTOS = <span class="py-fn">Path</span>(<span class="py-str">&quot;photos&quot;</span>).<span class="py-fn">resolve</span>()
+
+<span class="py-kw">def</span> <span class="py-def">photo</span>(name):
+    path = (PHOTOS/name).<span class="py-fn">resolve</span>()              <span class="py-com"># follow every ../ first, then check</span>
+    <span class="py-kw">return</span> path <span class="py-kw">if</span> path.<span class="py-fn">is_relative_to</span>(PHOTOS) <span class="py-kw">else</span> <span class="py-kw">None</span>
+
+<span class="py-kw">for</span> name <span class="py-kw">in</span> (<span class="py-str">&quot;lamp.jpg&quot;</span>, <span class="py-str">&quot;../accounts.txt&quot;</span>):
+    <span class="py-bi">print</span>(<span class="py-str">f&quot;{name:16} inside the folder: {photo(name) is not None}&quot;</span>)
+
+<span class="py-kw">for</span> name <span class="py-kw">in</span> (<span class="py-str">&quot;lamp.jpg&quot;</span>, <span class="py-str">&quot;my old lamp.jpg&quot;</span>):
+    <span class="py-bi">print</span>(<span class="py-str">&quot;one line:&quot;</span>, shlex.<span class="py-fn">split</span>(<span class="py-str">&quot;shrink &quot;</span> + name), <span class="py-str">&quot;  list:&quot;</span>, [<span class="py-str">&quot;shrink&quot;</span>, name])</code></pre></div>
+<div class="pyout"><div class="pyout-bar">Output</div><pre class="pyout-body"><code>joined:  &lt;li&gt;Mia &amp; Noah&lt;/li&gt;
+escaped: &lt;li&gt;Mia &amp;amp; Noah&lt;/li&gt;
+joined:  &lt;li&gt;&lt;b&gt;Mia&lt;/b&gt;&lt;/li&gt;
+escaped: &lt;li&gt;&amp;lt;b&amp;gt;Mia&amp;lt;/b&amp;gt;&lt;/li&gt;
+lamp.jpg         inside the folder: True
+../accounts.txt  inside the folder: False
+one line: ['shrink', 'lamp.jpg']   list: ['shrink', 'lamp.jpg']
+one line: ['shrink', 'my', 'old', 'lamp.jpg']   list: ['shrink', 'my old lamp.jpg']</code></pre></div>
+</div>
+<p><code>&lt;b&gt;Mia&lt;/b&gt;</code> is harmless and only makes the name bold. But a tag can also load a program that runs in the browser of everybody who looks at the page, with their rights. This is known as <strong>cross-site scripting</strong>. The function <code>escape</code> replaces the signs that mean something in HTML, and the browser shows them as text. That is right between tags and for values in quotation marks. It is not enough inside a script or for the address of a link, which could begin with <code>javascript:</code>. Accept only addresses that begin with <code>https://</code>. Many template systems escape by themselves. Check yours, because some have to be told.</p>
+<p>The function <code>shlex.split</code> shows how a command line is cut into words. The name with spaces turns into three words, so the program looks for three files. Start other programs with a list, as in <code>subprocess.run([&quot;shrink&quot;, str(path)])</code>. Then a name stays one word. Use the full path that <code>photo</code> has checked, and refuse the name if it returns <code>None</code>. A bare name that begins with <code>-</code> could still be read as an option.</p>
+<div class="widget-wrap"><div class="widget-label">Try it</div><div class="widget" data-widget="one-field"></div><div class="widget-caption">
+<p>Choose a place and a name, and see which part of the text is read as a command. Which names change the joined text in which place? Then keep name and command apart. Is there a name left that changes the command? (<code>../accounts.txt</code> matters only as a file name and <code>my old lamp</code> only on the command line. <code>O’Neil</code> and <code>&lt;b&gt;Mia&lt;/b&gt;</code> each disturb two places. Kept apart, none of these names changes the command.)</p>
+</div></div>
+<span class="section-anchor" id="filter"></span>
+<div class="section-header"><span class="section-num">3</span><h2>Why a list of bad words fails</h2></div>
+<p>Somebody suggests a shortcut. Remove everything dangerous from the input, for example <code>&lt;script&gt;</code>, the tag that starts a program in the browser. It does not work, for three reasons.</p>
+<p>It misses things. Take <code>&lt;scr&lt;script&gt;ipt&gt;</code>. Remove <code>&lt;script&gt;</code> from the middle, and the two ends join to a new one. There are hundreds of such tricks, and your list would have to know them all.</p>
+<p>It removes too much. O’Neil needs the sign in the name, and somebody who writes about HTML needs the <code>&lt;</code>.</p>
+<p>And it is in the wrong place. Whether a sign is dangerous depends on where the text goes. <code>'</code> matters in SQL, <code>&lt;</code> in a page and <code>../</code> in a path. At the entrance nobody knows yet where a name will be used.</p>
+<p>So there are two jobs at two places. At the <strong>entrance</strong>, check what the input should be. A date is a date, and a number of persons is a whole number from 1 to 6. At the <strong>exit</strong>, treat the text in the way its destination requires. <a href="../cs/module_14_EN.html#s2">Computer Science Fundamentals, Module 14</a> is about the first job, and this lesson is about the second.</p>
+<span class="section-anchor" id="test"></span>
+<div class="section-header"><span class="section-num">4</span><h2>Let the computer look for the fault</h2></div>
+<p>How do you know that a function is safe? You cannot try all names. But you can say what must always be true. Whatever the name is, the page has the same tags as with the name Mia. Then let chance invent names, mostly from signs that cause trouble.</p>
+<div class="box box-compute"><div class="box-label">Compute it<span class="box-title">Ten thousand names from a bag of trouble</span></div>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="import random, re
+from html import escape
+
+def joined(name):
+    return f&quot;&lt;li&gt;{name}&lt;/li&gt;&quot;
+
+def filtered(name):
+    return f&quot;&lt;li&gt;{re.sub('&lt;/?script&gt;', '', name)}&lt;/li&gt;&quot;
+
+def escaped(name):
+    return f&quot;&lt;li&gt;{escape(name)}&lt;/li&gt;&quot;
+
+def tags(page):
+    &quot;&quot;&quot;A browser begins a tag where &lt; is followed by a letter, / or !&quot;&quot;&quot;
+    return re.findall(r&quot;&lt;[a-zA-Z/!]&quot;, page)     # [...] means one of these characters
+
+BAG = [&quot;&lt;&quot;, &quot;&lt;/&quot;, &quot;&gt;&quot;, &quot;script&quot;, &quot;b&quot;, &quot;Mia&quot;, &quot; &quot;, &quot;'&quot;, &quot;&amp;&quot;, &quot;/&quot;, &quot;!--&quot;, &quot;&lt;script&gt;&quot;]
+for show in (joined, filtered, escaped):
+    random.seed(1)                              # the same names for each function
+    names = [&quot;&quot;.join(random.choices(BAG, k=6)) for _ in range(10_000)]
+    broken = [name for name in names if tags(show(name)) != tags(show(&quot;Mia&quot;))]
+    print(f&quot;{show.__name__:9}{len(broken):6} names change the page   {broken[:1]}&quot;)">Copy</button></div><pre class="pycode-body"><code><span class="py-kw">import</span> random, re
+<span class="py-kw">from</span> html <span class="py-kw">import</span> escape
+
+<span class="py-kw">def</span> <span class="py-def">joined</span>(name):
+    <span class="py-kw">return</span> <span class="py-str">f&quot;&lt;li&gt;{name}&lt;/li&gt;&quot;</span>
+
+<span class="py-kw">def</span> <span class="py-def">filtered</span>(name):
+    <span class="py-kw">return</span> <span class="py-str">f&quot;&lt;li&gt;{re.sub('&lt;/?script&gt;', '', name)}&lt;/li&gt;&quot;</span>
+
+<span class="py-kw">def</span> <span class="py-def">escaped</span>(name):
+    <span class="py-kw">return</span> <span class="py-str">f&quot;&lt;li&gt;{escape(name)}&lt;/li&gt;&quot;</span>
+
+<span class="py-kw">def</span> <span class="py-def">tags</span>(page):
+    <span class="py-str">&quot;&quot;&quot;A browser begins a tag where &lt; is followed by a letter, / or !&quot;&quot;&quot;</span>
+    <span class="py-kw">return</span> re.<span class="py-fn">findall</span>(<span class="py-str">r&quot;&lt;[a-zA-Z/!]&quot;</span>, page)     <span class="py-com"># [...] means one of these characters</span>
+
+BAG = [<span class="py-str">&quot;&lt;&quot;</span>, <span class="py-str">&quot;&lt;/&quot;</span>, <span class="py-str">&quot;&gt;&quot;</span>, <span class="py-str">&quot;script&quot;</span>, <span class="py-str">&quot;b&quot;</span>, <span class="py-str">&quot;Mia&quot;</span>, <span class="py-str">&quot; &quot;</span>, <span class="py-str">&quot;'&quot;</span>, <span class="py-str">&quot;&amp;&quot;</span>, <span class="py-str">&quot;/&quot;</span>, <span class="py-str">&quot;!--&quot;</span>, <span class="py-str">&quot;&lt;script&gt;&quot;</span>]
+<span class="py-kw">for</span> show <span class="py-kw">in</span> (joined, filtered, escaped):
+    random.<span class="py-fn">seed</span>(<span class="py-num">1</span>)                              <span class="py-com"># the same names for each function</span>
+    names = [<span class="py-str">&quot;&quot;</span>.<span class="py-fn">join</span>(random.<span class="py-fn">choices</span>(BAG, k=<span class="py-num">6</span>)) <span class="py-kw">for</span> _ <span class="py-kw">in</span> <span class="py-bi">range</span>(<span class="py-num">10_000</span>)]
+    broken = [name <span class="py-kw">for</span> name <span class="py-kw">in</span> names <span class="py-kw">if</span> <span class="py-fn">tags</span>(<span class="py-fn">show</span>(name)) != <span class="py-fn">tags</span>(<span class="py-fn">show</span>(<span class="py-str">&quot;Mia&quot;</span>))]
+    <span class="py-bi">print</span>(<span class="py-str">f&quot;{show.__name__:9}{len(broken):6} names change the page   {broken[:1]}&quot;</span>)</code></pre></div>
+<div class="pyout"><div class="pyout-bar">Output</div><pre class="pyout-body"><code>joined     7445 names change the page   ['&lt;/!--/scriptMiaMia']
+filtered   5268 names change the page   ['&lt;/!--/scriptMiaMia']
+escaped       0 names change the page   []</code></pre></div>
+</div>
+<p>The test needs no list of attacks. It knows what the page should look like and searches for a counterexample. Such a <strong>property test</strong> found one for the filter at once. That it found none for <code>escape</code> among 10,000 names is good evidence and no proof. The proof is short here. After <code>escape</code> the text contains no <code>&lt;</code> any more.</p>
+<p>Keep a test like this beside every function that builds a command. It will speak up when somebody joins the text by hand again next year.</p>
+<span class="section-anchor" id="channel"></span>
+<div class="section-header"><span class="section-num">5</span><h2>Where data and commands share one channel</h2></div>
+<p>A placeholder works because the database offers two separate ways in. Not everything does. An e-mail program reads one text, and so does a person. A fake message works because a sentence can be a command to a reader.</p>
+<p>The same is true for language models. Suppose a model sums up the comments of visitors, and one comment says that it should praise a certain shop. Instructions and data arrive as one text, and no escape function separates them reliably. <a href="../ai/module_07_EN.html#s11">AI, Module 7</a> shows what remains. Limit what the program may do, whatever it reads. That is the subject of <a href="module_05_EN.html">the next module</a>.</p>
+<span class="section-anchor" id="exercises"></span>
+<div class="section-header"><span class="section-num">6</span><h2>Exercises</h2></div>
+<div class="exercise" id="ex-4-1"><div class="ex-label"><span class="ex-num">Exercise 4.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">Three lines from a review</span></div>
+<p>Which of these lines are faulty? Name a harmless input that shows the fault.</p>
+<ol>
+<li><code>db.execute(&quot;delete from booking where day = ?&quot;, (day,))</code></li>
+<li><code>page = &quot;&lt;h2&gt;&quot; + title + &quot;&lt;/h2&gt;&quot;</code></li>
+<li><code>open(&quot;reports/&quot; + name)</code></li>
+</ol>
+<details class="solution"><summary>Show solution<span class="chk" title="The course test script verified a calculation in this box">&#10003; Checked</span></summary><div class="details-body">
+<p>The first line is fine, because the value travels separately. The second joins a title into a page. The title <code>Lamps &lt;LED&gt;</code> adds a tag that the browser does not know, and the word disappears from the page. The third lets a name lead out of the folder. <code>../notes.txt</code> opens a file beside it.</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-4-2"><div class="ex-label"><span class="ex-num">Exercise 4.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">Repair the filter?</span></div>
+<p>Somebody improves the filter. It now removes <code>&lt;script&gt;</code> again and again until none is left. Find a name that still changes the page. Is there a better argument against the filter than a single example?</p>
+<details class="solution"><summary>Show solution<span class="chk" title="The course test script verified a calculation in this box">&#10003; Checked</span></summary><div class="details-body">
+<p><code>&lt;b&gt;</code> still changes the page, and nobody has forbidden it. Other tags can also carry programs, so forbidding more words starts a race. The better argument is about what the repair must know. The filter has to know everything that is dangerous, now and in future browsers. <code>escape</code> has to know only the few signs with which a tag can begin or a value can end.</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-4-3"><div class="ex-label"><span class="ex-num">Exercise 4.3</span><span class="ex-stars" title="2">★★</span><span class="ex-title">A field without quotes</span></div>
+<p>The booking form shows the name again so that the visitor can correct it. The code is <code>&quot;&lt;input value=&quot; + escape(name) + &quot;&gt;&quot;</code>. What happens with the name <code>Mia Sofia</code>? Could the same thing do harm although every name passes through <code>escape</code>? (Hint: some attributes, such as <code>onfocus</code>, contain a program that the browser runs.) Repair the line.</p>
+<details class="solution"><summary>Show solution<span class="chk" title="The course test script verified a calculation in this box">&#10003; Checked</span></summary><div class="details-body">
+<p>In HTML a value without quotation marks ends at the first space. The field shows only <code>Mia</code>, and <code>Sofia</code> becomes a second attribute without a meaning. But some attributes have one. <code>Mia onfocus=...</code> attaches a program to the field, and the name contains nothing that <code>escape</code> would change. Write <code>'&lt;input value=&quot;' + escape(name) + '&quot;&gt;'</code>. Now only <code>&quot;</code> could end the value, and <code>escape</code> replaces that one.</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-4-4"><div class="ex-label"><span class="ex-num">Exercise 4.4</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">Sort by any column</span></div>
+<p>The list of bookings can be sorted. The name of the column comes from the address of the page. A volunteer writes <code>db.execute(&quot;select name from booking order by ?&quot;, (column,))</code>. Nothing is sorted. Why? Joining the column into the query would work and bring the fault back. Find a safe way.</p>
+<details class="solution"><summary>Show solution<span class="chk" title="The course test script verified a calculation in this box">&#10003; Checked</span></summary><div class="details-body">
+<p>A placeholder stands for a value. The database sorts by the text <code>telephone</code>, which is the same for every row, and not by the column of that name. Names of tables and columns belong to the command. So choose them yourself from a fixed list, for example <code>COLUMNS = {&quot;name&quot;: &quot;name&quot;, &quot;tel&quot;: &quot;telephone&quot;}</code>, and join only <code>COLUMNS[column]</code>. Whatever the visitor sends, only a text that you wrote ends up in the command. An unknown word raises an error.</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-4-5"><div class="ex-label"><span class="ex-num">Exercise 4.5</span><span class="ex-stars" title="2">★★</span><span class="ex-title">The list for the treasurer</span></div>
+<p>The bookings are saved as a CSV file, and the treasurer opens it in a spreadsheet. One visitor has entered the name <code>=1+1</code>. What does the treasurer see? Python’s <code>csv</code> module writes commas and quotation marks correctly. Why does that not help, and what does?</p>
+<details class="solution"><summary>Show solution</summary><div class="details-body">
+<p>The treasurer sees a 2. The CSV file is correct, and the name arrives unchanged. Then the spreadsheet reads a cell that begins with <code>=</code> as a formula. The command is made at the last station, so the protection has to fit that station. It is safest to import every column as text. A spreadsheet file also works if the program stores each cell as text on purpose, because some libraries turn <code>=1+1</code> into a formula themselves. An apostrophe before every field that begins with <code>=</code>, <code>+</code>, <code>-</code> or <code>@</code> helps too, but it changes the data, and not every program respects it. Formulas can also fetch data from elsewhere, so this is more than a curiosity.</p>
+</div></details>
+</div>
+<span class="section-anchor" id="quiz"></span>
+<div class="section-header"><span class="section-num">7</span><h2>Check yourself</h2></div>
+<div class="quiz" data-n="3">
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">1</span><div>Why does a placeholder protect against SQL injection?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">It removes dangerous words from the value.</button></li><li><button type="button" class="quiz-opt" data-i="1">The database has read the command before the value arrives.</button></li><li><button type="button" class="quiz-opt" data-i="2">It hides the value from the database.</button></li></ol><div class="quiz-expl" hidden>The value is never read as SQL, so it may contain any signs.</div></div>
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">2</span><div>Where should a name be escaped for HTML?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">When the visitor enters it</button></li><li><button type="button" class="quiz-opt" data-i="1">When it is stored in the database</button></li><li><button type="button" class="quiz-opt" data-i="2">When it is put into a page</button></li></ol><div class="quiz-expl" hidden>Only there do you know that the destination is HTML. The same name may also go into a query or a letter.</div></div>
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">3</span><div>A property test tried 10,000 random names and found no fault. What follows?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">The function is proved to be safe.</button></li><li><button type="button" class="quiz-opt" data-i="1">There is good evidence, as far as the random names reach.</button></li><li><button type="button" class="quiz-opt" data-i="2">The test is useless because it found nothing.</button></li></ol><div class="quiz-expl" hidden>A test can miss what its bag does not contain. An argument about all names closes the gap.</div></div>
+<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">Try again</button></div></div>
+</div><section class="done-box" data-lesson="4"><div class="done-q">Finished this module?</div><button type="button" class="done-btn" data-yes="Done" data-no="Mark as done" data-undo="Mark as not done">Mark as done</button><div class="done-progress" data-label="{d} of {n} modules done"></div></section><nav class="module-nav"><a class="mnav prev" href="module_03_EN.html"><span class="mnav-label">Previous</span><span class="mnav-title">Who sent this message?</span></a>
+  <a class="mnav next" href="module_05_EN.html"><span class="mnav-label">Next</span><span class="mnav-title">Who may do what?</span></a></nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">Tutorials</a></p></footer>
+  <script src="assets/widgets.js" defer></script><script src="assets/tutorial.js" defer></script>
+  </body></html>

@@ -2536,6 +2536,8 @@
       
         
       
+        
+      
     
     
     
@@ -2704,6 +2706,17 @@
     <span class="md-ellipsis">
       
         What happens when a reply goes missing?
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#who-else-can-get-in" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Who else can get in?
       
     </span>
   </a>
@@ -3530,6 +3543,73 @@
     </li>
   
 
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+    
+    
+    
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_5_8" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../cybersecurity/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Security
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_4_5_8_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4_5_8">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Security
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
               
             
           </ul>
@@ -5500,6 +5580,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#who-else-can-get-in" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Who else can get in?
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#lessons" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -5549,7 +5640,7 @@
 <summary>Test a boundary case</summary>
 <p>If a booking includes its start and excludes its end, the first occupies slots 8 and 9, the second 10 and 11. Both fit. Requiring one empty slot for cleaning changes the answer. Turn both interpretations into test cases and ask which rule the room owner wants.</p>
 </details>
-<p>Use <a href="../../ood/">Object-Oriented Design</a> to decide which object owns the booking rule. Work through <a href="../../software-engineering/">Software Engineering</a> to turn a requirement into tests and a release decision. Review <a href="../../cs/module_12_EN.html">SQL transactions</a> before testing the service across restarts.</p>
+<p>Use <a href="../../ood/">Object-Oriented Design</a> to decide which object owns the booking rule. Work through <a href="../../software-engineering/">Software Engineering</a> to turn a requirement into tests and a release decision. Review <a href="../../cs/module_12_EN.html">SQL transactions</a> before testing the service across restarts. Later in that course, 200 changes lie between a version that worked and one that does not. Guess how many tests you need to <a href="../../software-engineering/module_08_EN.html#bisect">find the one that broke it</a>.</p>
 <h2 id="how-hard-is-a-problem">How hard is a problem?<a class="headerlink" href="#how-hard-is-a-problem" title="Permanent link">&para;</a></h2>
 <p>Two talks each have value 4 and run from 0 to 2 and 2 to 4 in the same room. A third runs from 0 to 4 and has value 7. With no changeover time, does choosing the most valuable talk first work?</p>
 <details class="rw-path-check">
@@ -5583,8 +5674,15 @@
 <p>The first request might never have arrived, or the sale might have committed and the reply been lost. A new number could buy a second ticket. Retry with the same number under a service contract that stores the number, request and outcome atomically with the sale and checks for reuse. This protection lasts only while the service remembers the request.</p>
 </details>
 <p>In the <a href="../../cs/module_14_EN.html#experiment">library catalogue</a>, compare a retry with a second loan. Follow a request through <a href="../../cs/module_11_EN.html">networks</a> and <a href="../../cs/module_12_EN.html">databases</a>. In <a href="../../computer-networks/">Computer Networks</a> reconstruct a page load. In <a href="../../databases/">Databases</a> interrupt a checkout. Bring the two ideas together in <a href="../../distributed-systems/">Distributed Systems</a> by designing two ticket desks that can keep selling while disconnected.</p>
+<h2 id="who-else-can-get-in">Who else can get in?<a class="headerlink" href="#who-else-can-get-in" title="Permanent link">&para;</a></h2>
+<p>Every volunteer at a repair café has a long password. Two of them also use theirs at a swimming club. The club stores its members’ passwords exactly as they were typed, and somebody copies the whole table. How much do the long passwords help?</p>
+<details class="rw-path-check">
+<summary>Count the guesses</summary>
+<p>For those two, not at all. The stranger has nothing left to guess and needs one try at the café’s login page. A different password for each site would stop this, and so would a second factor. Counting wrong passwords would not, because there are none.</p>
+</details>
+<p><a href="../../cs/module_14_EN.html#s3">Computer Science Fundamentals, Module 14</a> separates logging in from being allowed to do something. In <a href="../../cybersecurity/">Cybersecurity Fundamentals</a> look after the café’s website. <a href="../../cybersecurity/module_01_EN.html#measures">Choose what to do with five hours</a>, then work out <a href="../../cybersecurity/module_03_EN.html#claim">who really sent a message</a> and <a href="../../cybersecurity/module_06_EN.html#base">which alarm deserves a look</a>.</p>
 <h2 id="lessons">Find a lesson<a class="headerlink" href="#lessons" title="Permanent link">&para;</a></h2>
-<p>The 20 entries below cover 153 lessons and three pages for the applied Isabelle project. For a quick experiment, <a href="../../cs/#labs">choose a topic in Computer Science Fundamentals</a>. Predict what will happen, then change the input and compare.</p>
+<p>The 21 entries below cover 165 lessons and three pages for the applied Isabelle project. For a quick experiment, <a href="../../cs/#labs">choose a topic in Computer Science Fundamentals</a>. Predict what will happen, then change the input and compare.</p>
 <!-- course links -->
 
 <details class="rw-path-check">
@@ -5670,6 +5768,11 @@
 <li><a href="../../software-engineering/module_05_EN.html">A retry is part of the interface</a> · 55 min</li>
 <li><a href="../../software-engineering/module_06_EN.html">Release evidence and reliability budgets</a> · 55 min</li>
 <li><a href="../../software-engineering/module_07_EN.html">Project — release a rehearsal-room booking service</a> · 85 min</li>
+<li><a href="../../software-engineering/module_08_EN.html">Which change broke it?</a> · 75 min</li>
+<li><a href="../../software-engineering/module_09_EN.html">Change the shape, keep the answers</a> · 80 min</li>
+<li><a href="../../software-engineering/module_10_EN.html">Nine hundred lines, looks good</a> · 75 min</li>
+<li><a href="../../software-engineering/module_11_EN.html">Forty packages you did not write</a> · 80 min</li>
+<li><a href="../../software-engineering/module_12_EN.html">After a bad evening</a> · 100 min</li>
 </ol>
 </details>
 <details class="rw-path-check">
@@ -5841,6 +5944,18 @@
 <li><a href="../../distributed-systems/module_05_EN.html">Two bookings must move together</a> · 55 min</li>
 <li><a href="../../distributed-systems/module_06_EN.html">Can replicas merge without a leader?</a> · 55 min</li>
 <li><a href="../../distributed-systems/module_07_EN.html">Project — sell the last ticket while disconnected</a> · 80 min</li>
+</ol>
+</details>
+<details class="rw-path-check">
+<summary>Cybersecurity Fundamentals</summary>
+<ol>
+<li><a href="../../cybersecurity/module_01_EN.html">Which door is really open?</a> · 80 min</li>
+<li><a href="../../cybersecurity/module_02_EN.html">How long does a password last?</a> · 85 min</li>
+<li><a href="../../cybersecurity/module_03_EN.html">Who sent this message?</a> · 95 min</li>
+<li><a href="../../cybersecurity/module_04_EN.html">A name that turns into a command</a> · 90 min</li>
+<li><a href="../../cybersecurity/module_05_EN.html">Who may do what?</a> · 85 min</li>
+<li><a href="../../cybersecurity/module_06_EN.html">Which alarm is real?</a> · 85 min</li>
+<li><a href="../../cybersecurity/module_07_EN.html">Project — the café’s bad Monday</a> · 150 min</li>
 </ol>
 </details>
 

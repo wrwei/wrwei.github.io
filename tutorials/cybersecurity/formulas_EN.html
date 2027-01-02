@@ -1,0 +1,172 @@
+<!doctype html>
+  <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Café sheet · Cybersecurity Fundamentals</title>
+  <meta name="description" content="The numbers of the café and the rules of the course on one page. All numbers are invented for the lessons, unless a source is given there.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="cybersecurity" data-lessons="7" class="reference">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index.html">Cybersecurity Fundamentals</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">Reference</button>
+  <div class="dropdown-menu"><a href="module_01_EN.html"><span class="dd-n">1</span>Which door is really open?<span class="dd-done" data-lesson="1"></span></a><a href="module_02_EN.html"><span class="dd-n">2</span>How long does a password last?<span class="dd-done" data-lesson="2"></span></a><a href="module_03_EN.html"><span class="dd-n">3</span>Who sent this message?<span class="dd-done" data-lesson="3"></span></a><a href="module_04_EN.html"><span class="dd-n">4</span>A name that turns into a command<span class="dd-done" data-lesson="4"></span></a><a href="module_05_EN.html"><span class="dd-n">5</span>Who may do what?<span class="dd-done" data-lesson="5"></span></a><a href="module_06_EN.html"><span class="dd-n">6</span>Which alarm is real?<span class="dd-done" data-lesson="6"></span></a><a href="module_07_EN.html"><span class="dd-n">7</span>Project — the café’s bad Monday<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_EN.html">Café sheet</a><a href="glossary_EN.html">Glossary</a><a href="mistakes_EN.html">Common mistakes</a></div></div><a class="lang-switch" href="formulas_ZH.html" hreflang="zh-CN">中文</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">On this page</div><nav><a href="#cafe"><span class="num">1</span><span class="side-t">The café</span></a><a href="#ways"><span class="num">2</span><span class="side-t">Ways in</span></a><a href="#passwords"><span class="num">3</span><span class="side-t">Passwords</span></a><a href="#messages"><span class="num">4</span><span class="side-t">Messages</span></a><a href="#exits"><span class="num">5</span><span class="side-t">Text on its way out</span></a><a href="#permissions"><span class="num">6</span><span class="side-t">Permissions</span></a><a href="#alarms"><span class="num">7</span><span class="side-t">Alarms</span></a><a href="#respond"><span class="num">8</span><span class="side-t">After a break-in</span></a></nav>
+  <div class="sidebar-label">Reference</div><div class="side-links"><a href="formulas_EN.html">Café sheet</a><a href="glossary_EN.html">Glossary</a><a href="mistakes_EN.html">Common mistakes</a><a href="cybersecurity-code.zip">Python examples (ZIP)</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">Cybersecurity Fundamentals · Reference</div>
+  <h1 class="module-title">Café sheet</h1>
+  <p class="module-lead">The numbers of the café and the rules of the course on one page. All numbers are invented for the lessons, unless a source is given there.</p></div>
+  <div class="content"><span class="section-anchor" id="cafe"></span>
+<div class="section-header"><span class="section-num">1</span><h2>The café</h2></div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>What</th>
+<th>Value used in the course</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>People</td>
+<td>10 volunteers, 2 coordinators, 30 visitors with one booking each</td>
+</tr>
+<tr>
+<td>Guesses at the log-in page</td>
+<td>100 an hour for each account</td>
+</tr>
+<tr>
+<td>Guesses with a stolen table</td>
+<td>10 billion a second with a plain hash, about 17,000 with the slow one</td>
+</tr>
+<tr>
+<td>Slow hash</td>
+<td>PBKDF2 with SHA-256 and 600,000 rounds</td>
+</tr>
+<tr>
+<td>Log-ins</td>
+<td>400 a month</td>
+</tr>
+<tr>
+<td>Backups</td>
+<td>Every night, seven copies kept</td>
+</tr>
+</tbody>
+</table></div>
+<span class="section-anchor" id="ways"></span>
+<div class="section-header"><span class="section-num">2</span><h2>Ways in</h2></div>
+<ul>
+<li>Where one branch is enough, take the cheapest. Where all are needed, <a href="module_01_EN.html#tree">add them up</a>.</li>
+<li>Close the cheapest way, then <a href="module_01_EN.html#together">look for the cheapest again</a>.</li>
+<li>A measure that gains nothing alone may still belong to the best plan.</li>
+</ul>
+<span class="section-anchor" id="passwords"></span>
+<div class="section-header"><span class="section-num">3</span><h2>Passwords</h2></div>
+<p>With <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi></mrow><annotation encoding="application/x-tex">N</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.109em;">N</span></span></span></span> equally likely passwords and <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi></mrow><annotation encoding="application/x-tex">r</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.0278em;">r</span></span></span></span> guesses a second, one is found after <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi><mi mathvariant="normal">/</mi><mo stretchy="false">(</mo><mn>2</mn><mi>r</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">N/(2r)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.109em;">N</span><span class="mord">/</span><span class="mopen">(</span><span class="mord">2</span><span class="mord mathnormal" style="margin-right:0.0278em;">r</span><span class="mclose">)</span></span></span></span> seconds on average. Random letters give <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi><mo>=</mo><msup><mn>26</mn><mi>n</mi></msup></mrow><annotation encoding="application/x-tex">N=26^n</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.109em;">N</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6644em;"></span><span class="mord">2</span><span class="mord"><span class="mord">6</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.6644em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">n</span></span></span></span></span></span></span></span></span></span></span> and random words from the list <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi><mo>=</mo><msup><mn>7776</mn><mi>n</mi></msup><mo lspace="0em" rspace="0em"><mtext>.</mtext></mo></mrow><annotation encoding="application/x-tex">N=7776^n\mathclose{\text{.}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.109em;">N</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6644em;"></span><span class="mord">777</span><span class="mord"><span class="mord">6</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.6644em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">n</span></span></span></span></span></span></span></span><span class="mclose"><span class="mord text"><span class="mord">.</span></span></span></span></span></span> People do not choose at random, so <a href="module_02_EN.html#time">the formula flatters them</a>.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Situation</th>
+<th>What to do</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Storing passwords</td>
+<td>A salt for each person and a slow hash, from a tested library</td>
+</tr>
+<tr>
+<td>Only a password at log-in</td>
+<td>At least 15 characters</td>
+</tr>
+<tr>
+<td>Password and second factor</td>
+<td>At least 8 characters</td>
+</tr>
+<tr>
+<td>Signs that somebody else has it</td>
+<td>Change it at once. Otherwise no regular changes</td>
+</tr>
+</tbody>
+</table></div>
+<span class="section-anchor" id="messages"></span>
+<div class="section-header"><span class="section-num">4</span><h2>Messages</h2></div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>You want to</th>
+<th>Use</th>
+<th>It fails if</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Find accidental damage</td>
+<td><a href="module_03_EN.html#claim">Checksum</a></td>
+<td>Somebody changes the text on purpose</td>
+</tr>
+<tr>
+<td>Know that the other side wrote it</td>
+<td><a href="module_03_EN.html#mac">MAC</a> and a memory for numbers</td>
+<td>The shared key gets out</td>
+</tr>
+<tr>
+<td>Let everybody check who wrote it</td>
+<td><a href="module_03_EN.html#sign">Signature</a></td>
+<td>The private key gets out</td>
+</tr>
+<tr>
+<td>Know whose page this is</td>
+<td><a href="module_03_EN.html#names">Certificate</a></td>
+<td>You do not read the name</td>
+</tr>
+</tbody>
+</table></div>
+<span class="section-anchor" id="exits"></span>
+<div class="section-header"><span class="section-num">5</span><h2>Text on its way out</h2></div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Destination</th>
+<th><a href="module_04_EN.html#same">Keep it apart</a> with</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Database query</td>
+<td>A placeholder. Names of columns from your own list</td>
+</tr>
+<tr>
+<td>Web page</td>
+<td><code>escape</code>, and quotation marks around values. Link addresses only if they begin with <code>https://</code></td>
+</tr>
+<tr>
+<td>File name</td>
+<td>The full path first, then a check that it lies in the folder</td>
+</tr>
+<tr>
+<td>Command line</td>
+<td>A list of words, never one line, and no name that begins with <code>-</code></td>
+</tr>
+<tr>
+<td>Language model</td>
+<td>No safe way, so limit what it may do</td>
+</tr>
+</tbody>
+</table></div>
+<span class="section-anchor" id="permissions"></span>
+<div class="section-header"><span class="section-num">6</span><h2>Permissions</h2></div>
+<p>Ask for the person, the action and the object, <a href="module_05_EN.html#deny">every time and on the server</a>. No line in the table means no. For every account, work out <a href="module_05_EN.html#reach">what it reaches</a> through others.</p>
+<span class="section-anchor" id="alarms"></span>
+<div class="section-header"><span class="section-num">7</span><h2>Alarms</h2></div>
+<p>If a share <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>b</mi></mrow><annotation encoding="application/x-tex">b</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal">b</span></span></span></span> of all events is an attack, and the alarm notices a share <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>h</mi></mrow><annotation encoding="application/x-tex">h</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal">h</span></span></span></span> of the attacks and a share <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi></mrow><annotation encoding="application/x-tex">f</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.1076em;">f</span></span></span></span> of the others, then the share of real alarms is</p>
+<div class="math-display"><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mfrac><mrow><mi>h</mi><mi>b</mi></mrow><mrow><mi>h</mi><mi>b</mi><mo>+</mo><mi>f</mi><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><mi>b</mi><mo stretchy="false">)</mo></mrow></mfrac><mi mathvariant="normal">.</mi></mrow><annotation encoding="application/x-tex">\frac{hb}{hb+f(1-b)}.
+</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:2.3074em;vertical-align:-0.936em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.3714em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord mathnormal">hb</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord mathnormal" style="margin-right:0.1076em;">f</span><span class="mopen">(</span><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord mathnormal">b</span><span class="mclose">)</span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord mathnormal">hb</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.936em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span><span class="mord">.</span></span></span></span></span></div>
+<p>A limit of <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi></mrow><annotation encoding="application/x-tex">n</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">n</span></span></span></span> failures an hour leaves <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">n-1</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6667em;vertical-align:-0.0833em;"></span><span class="mord mathnormal">n</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">1</span></span></span></span> silent tries an hour. <a href="module_06_EN.html#base">Both sides in one picture</a>.</p>
+<span class="section-anchor" id="respond"></span>
+<div class="section-header"><span class="section-num">8</span><h2>After a break-in</h2></div>
+<p>Stop it. Keep the evidence. Find the way in and everything that was reached. Close the way in. Restore from a copy that is older than the break-in. Tell those affected. <a href="module_06_EN.html#respond">Why in this order?</a></p>
+</div><nav class="module-nav"><a class="mnav prev" href="index.html"><span class="mnav-label">All modules</span><span class="mnav-title">Cybersecurity Fundamentals</span></a>
+  </nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">Tutorials</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

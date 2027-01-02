@@ -1,0 +1,183 @@
+<!doctype html>
+  <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>是哪次改动弄坏的？ · 软件工程</title>
+  <meta name="description" content="上个月，预约服务还接受排练到午夜的预约，今天却拒绝了。这中间有 200 次改动，只要测试八次，就能找出是哪一次造成的。">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"><link rel="stylesheet" href="assets/experiments.css"></head>
+  <body data-series="software-engineering" data-lessons="12" data-lesson="8">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/zh/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index_ZH.html">软件工程</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">模块 8 / 12</button>
+  <div class="dropdown-menu"><a href="module_01_ZH.html"><span class="dd-n">1</span>把需求变成验收条件<span class="dd-done" data-lesson="1"></span></a><a href="module_02_ZH.html"><span class="dd-n">2</span>由谁负责维护不变式<span class="dd-done" data-lesson="2"></span></a><a href="module_03_ZH.html"><span class="dd-n">3</span>用独立的判定依据测试<span class="dd-done" data-lesson="3"></span></a><a href="module_04_ZH.html"><span class="dd-n">4</span>旧客户端仍在运行时更改数据格式<span class="dd-done" data-lesson="4"></span></a><a href="module_05_ZH.html"><span class="dd-n">5</span>把重试纳入接口约定<span class="dd-done" data-lesson="5"></span></a><a href="module_06_ZH.html"><span class="dd-n">6</span>发布证据与可靠性预算<span class="dd-done" data-lesson="6"></span></a><a href="module_07_ZH.html"><span class="dd-n">7</span>项目：发布排练室预约服务<span class="dd-done" data-lesson="7"></span></a><a href="module_08_ZH.html" class="active"><span class="dd-n">8</span>是哪次改动弄坏的？<span class="dd-done" data-lesson="8"></span></a><a href="module_09_ZH.html"><span class="dd-n">9</span>改变写法，不改变答案<span class="dd-done" data-lesson="9"></span></a><a href="module_10_ZH.html"><span class="dd-n">10</span>九百行，看起来不错<span class="dd-done" data-lesson="10"></span></a><a href="module_11_ZH.html"><span class="dd-n">11</span>四十个不是你写的软件包<span class="dd-done" data-lesson="11"></span></a><a href="module_12_ZH.html"><span class="dd-n">12</span>糟糕的夜晚过后<span class="dd-done" data-lesson="12"></span></a><div class="dd-sep"></div><a href="formulas_ZH.html">决策规则与发布指标</a><a href="glossary_ZH.html">术语表</a><a href="mistakes_ZH.html">常见错误</a></div></div><a class="lang-switch" href="module_08_EN.html" hreflang="en">English</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">本页内容</div><nav><a href="#reproduce"><span class="num">1</span><span class="side-t">先让它每次都失败</span></a><a href="#bisect"><span class="num">2</span><span class="side-t">把历史对半分</span></a><a href="#flaky"><span class="num">3</span><span class="side-t">对半分失灵的时候</span></a><a href="#exercises"><span class="num">4</span><span class="side-t">练习</span></a><a href="#quiz"><span class="num">5</span><span class="side-t">自测</span></a></nav>
+  <div class="sidebar-label">参考</div><div class="side-links"><a href="formulas_ZH.html">决策规则与发布指标</a><a href="glossary_ZH.html">术语表</a><a href="mistakes_ZH.html">常见错误</a><a href="software-engineering-code.zip">全部 Python 代码（ZIP）</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">软件工程 · 长期维护</div>
+  <h1 class="module-title"><span class="title-n">模块 8</span>是哪次改动弄坏的？</h1>
+  <p class="module-lead">上个月，预约服务还接受排练到午夜的预约，今天却拒绝了。这中间有 200 次改动，只要测试八次，就能找出是哪一次造成的。</p><div class="hero-chips"><span class="chip chip-time">75 分钟</span><span class="chip chip-needs">开始之前 模块 1 和模块 3、<a href="../git/lesson_04_ZH.html">提交</a>、<a href="../cs/module_05_ZH.html#s2">二分查找</a></span></div></div><section class="goals"><h2 class="goals-h">在本模块中，你将</h2><ul><li>把一条投诉变成一个每次都会失败的小用例</li><li>用对半分的办法，找出引入故障的那次改动</li><li>说明对半分什么时候会给出错误的答案，以及怎样防范</li></ul></section>
+  <div class="content"><span class="section-anchor" id="reproduce"></span>
+<div class="section-header"><span class="section-num">1</span><h2>先让它每次都失败</h2></div>
+<p>一个社团来信说，预约页面“又坏了”，并附上了一整天的请求。其中两个返回“busy”，这没有问题，还有一个返回“invalid”。你现在就可以开始读代码。但你不知道该找什么，改完之后也不知道到底有没有改好。</p>
+<p>所以，先把故障<strong>复现</strong>出来：造一个每次运行都会失败的用例。写下输入是什么、本来应该发生什么、实际发生了什么。然后把用例变小。拿掉一部分，再运行一次。如果仍然失败，说明拿掉的部分与故障无关；如果通过了，就把它放回去，再试下一部分。</p>
+<div class="box box-compute"><div class="box-label">动手计算<span class="box-title">缩小一条投诉</span></div>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="def service(requests):
+    &quot;&quot;&quot;The current version. Returns the answer to each request of one day.&quot;&quot;&quot;
+    taken, answers = [], []
+    for start, end in requests:
+        if not 0 &lt;= start &lt; end &lt; 48:
+            answers.append(&quot;invalid&quot;)
+        elif any(max(start, a) &lt; min(end, b) for a, b in taken):
+            answers.append(&quot;busy&quot;)
+        else:
+            taken.append((start, end))
+            answers.append(&quot;accepted&quot;)
+    return answers
+
+def fails(requests):
+    &quot;&quot;&quot;Somebody gets &quot;invalid&quot; for a request that rule R1 from Module 1 allows.&quot;&quot;&quot;
+    return any(answer == &quot;invalid&quot; and 0 &lt;= start &lt; end &lt;= 48
+               for (start, end), answer in zip(requests, service(requests)))
+
+complaint = [(30, 34), (20, 24), (34, 38), (33, 35), (38, 42), (24, 30), (42, 48), (41, 43)]
+case, tries = complaint, 0
+for request in complaint:
+    smaller = [other for other in case if other != request]
+    tries += 1
+    if fails(smaller):
+        case = smaller
+print(f&quot;{len(complaint)} requests, {tries} tries, left: {case}&quot;)     # f&quot;{x}&quot; puts the value of x into a text
+print(&quot;expected: accepted   got:&quot;, service(case)[0])">复制</button></div><pre class="pycode-body"><code><span class="py-kw">def</span> <span class="py-def">service</span>(requests):
+    <span class="py-str">&quot;&quot;&quot;The current version. Returns the answer to each request of one day.&quot;&quot;&quot;</span>
+    taken, answers = [], []
+    <span class="py-kw">for</span> start, end <span class="py-kw">in</span> requests:
+        <span class="py-kw">if</span> <span class="py-kw">not</span> <span class="py-num">0</span> &lt;= start &lt; end &lt; <span class="py-num">48</span>:
+            answers.<span class="py-fn">append</span>(<span class="py-str">&quot;invalid&quot;</span>)
+        <span class="py-kw">elif</span> <span class="py-bi">any</span>(<span class="py-bi">max</span>(start, a) &lt; <span class="py-bi">min</span>(end, b) <span class="py-kw">for</span> a, b <span class="py-kw">in</span> taken):
+            answers.<span class="py-fn">append</span>(<span class="py-str">&quot;busy&quot;</span>)
+        <span class="py-kw">else</span>:
+            taken.<span class="py-fn">append</span>((start, end))
+            answers.<span class="py-fn">append</span>(<span class="py-str">&quot;accepted&quot;</span>)
+    <span class="py-kw">return</span> answers
+
+<span class="py-kw">def</span> <span class="py-def">fails</span>(requests):
+    <span class="py-str">&quot;&quot;&quot;Somebody gets &quot;invalid&quot; for a request that rule R1 from Module 1 allows.&quot;&quot;&quot;</span>
+    <span class="py-kw">return</span> <span class="py-bi">any</span>(answer == <span class="py-str">&quot;invalid&quot;</span> <span class="py-kw">and</span> <span class="py-num">0</span> &lt;= start &lt; end &lt;= <span class="py-num">48</span>
+               <span class="py-kw">for</span> (start, end), answer <span class="py-kw">in</span> <span class="py-bi">zip</span>(requests, <span class="py-fn">service</span>(requests)))
+
+complaint = [(<span class="py-num">30</span>, <span class="py-num">34</span>), (<span class="py-num">20</span>, <span class="py-num">24</span>), (<span class="py-num">34</span>, <span class="py-num">38</span>), (<span class="py-num">33</span>, <span class="py-num">35</span>), (<span class="py-num">38</span>, <span class="py-num">42</span>), (<span class="py-num">24</span>, <span class="py-num">30</span>), (<span class="py-num">42</span>, <span class="py-num">48</span>), (<span class="py-num">41</span>, <span class="py-num">43</span>)]
+<span class="py-kw">case</span>, tries = complaint, <span class="py-num">0</span>
+<span class="py-kw">for</span> request <span class="py-kw">in</span> complaint:
+    smaller = [other <span class="py-kw">for</span> other <span class="py-kw">in</span> <span class="py-kw">case</span> <span class="py-kw">if</span> other != request]
+    tries += <span class="py-num">1</span>
+    <span class="py-kw">if</span> <span class="py-fn">fails</span>(smaller):
+        <span class="py-kw">case</span> = smaller
+<span class="py-bi">print</span>(<span class="py-str">f&quot;{len(complaint)} requests, {tries} tries, left: {case}&quot;</span>)     <span class="py-com"># f&quot;{x}&quot; puts the value of x into a text</span>
+<span class="py-bi">print</span>(<span class="py-str">&quot;expected: accepted   got:&quot;</span>, <span class="py-fn">service</span>(<span class="py-kw">case</span>)[<span class="py-num">0</span>])</code></pre></div>
+<div class="pyout"><div class="pyout-bar">输出</div><pre class="pyout-body"><code>8 requests, 8 tries, left: [(42, 48)]
+expected: accepted   got: invalid</code></pre></div>
+</div>
+<p>只剩下一个请求，它直接指向故障：在边界 48（也就是午夜）结束的排练被拒绝了，而规则 R1 是允许的。另外七个请求都是干扰。</p>
+<p>把这个用例留作测试。今天它会失败，修好之后必须通过。它会一直留在测试集里，这样故障再回来时就会被发现。</p>
+<span class="section-anchor" id="bisect"></span>
+<div class="section-header"><span class="section-num">2</span><h2>把历史对半分</h2></div>
+<p>比较式 <code>end &lt; 48</code> 看起来有问题，你可以马上改掉。但有人这样写，总有原因，也许同一次改动还动了别的地方。所以，先问问历史：故障是什么时候引入的？</p>
+<p>版本 0 来自上个月，接受这个请求。版本 200 是今天的，拒绝它。测试中间的那个版本。如果版本 100 是好的，故障就是在它之后引入的；如果它是坏的，故障就是在它这里或更早引入的。无论哪种情况，都有一半版本可以排除。这就是<a href="../cs/module_05_ZH.html#s2">二分查找</a>。</p>
+<div class="box box-example"><div class="box-label">例 8.1<span class="box-title">要测试几次？</span><span class="chk" title="课程测试脚本已验证本框中的一项计算">&#10003; 已检验</span></div>
+<p>每次测试都把仍有嫌疑的改动减少一半。从 200 开始，依次最多剩下 100、50、25、13、7、4、2 和 1。一共是 8 次测试，因为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mn>2</mn><mn>7</mn></msup><mo>=</mo><mn>128</mn><mo>&lt;</mo><mn>200</mn><mo>≤</mo><mn>256</mn><mo>=</mo><msup><mn>2</mn><mn>8</mn></msup><mo lspace="0em" rspace="0em"><mtext>。</mtext></mo></mrow><annotation encoding="application/x-tex">2^7=128&lt;200\le256=2^8\mathclose{\text{。}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">7</span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6835em;vertical-align:-0.0391em;"></span><span class="mord">128</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">&lt;</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.7804em;vertical-align:-0.136em;"></span><span class="mord">200</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≤</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">256</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">8</span></span></span></span></span></span></span></span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">。</span></span></span></span></span></span>对 100,000 次改动，17 次测试就够了。</p>
+</div>
+<div class="box box-compute"><div class="box-label">动手计算<span class="box-title">找出第一个有故障的版本</span></div>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="FIRST_BAD = 137                                 # known to this model and not to the search
+
+def accepts_midnight(version):
+    &quot;&quot;&quot;Build the version and run the small case. Here the model just knows the answer.&quot;&quot;&quot;
+    return version &lt; FIRST_BAD
+
+good, bad, tested = 0, 200, []
+while bad - good &gt; 1:
+    middle = (good + bad)//2
+    tested.append(middle)
+    if accepts_midnight(middle):
+        good = middle
+    else:
+        bad = middle
+print(&quot;tested:&quot;, tested)
+print(f&quot;version {good} is good, version {bad} is bad, {len(tested)} tests&quot;)">复制</button></div><pre class="pycode-body"><code>FIRST_BAD = <span class="py-num">137</span>                                 <span class="py-com"># known to this model and not to the search</span>
+
+<span class="py-kw">def</span> <span class="py-def">accepts_midnight</span>(version):
+    <span class="py-str">&quot;&quot;&quot;Build the version and run the small case. Here the model just knows the answer.&quot;&quot;&quot;</span>
+    <span class="py-kw">return</span> version &lt; FIRST_BAD
+
+good, bad, tested = <span class="py-num">0</span>, <span class="py-num">200</span>, []
+<span class="py-kw">while</span> bad - good &gt; <span class="py-num">1</span>:
+    middle = (good + bad)//<span class="py-num">2</span>
+    tested.<span class="py-fn">append</span>(middle)
+    <span class="py-kw">if</span> <span class="py-fn">accepts_midnight</span>(middle):
+        good = middle
+    <span class="py-kw">else</span>:
+        bad = middle
+<span class="py-bi">print</span>(<span class="py-str">&quot;tested:&quot;</span>, tested)
+<span class="py-bi">print</span>(<span class="py-str">f&quot;version {good} is good, version {bad} is bad, {len(tested)} tests&quot;</span>)</code></pre></div>
+<div class="pyout"><div class="pyout-bar">输出</div><pre class="pyout-body"><code>tested: [100, 150, 125, 137, 131, 134, 135, 136]
+version 136 is good, version 137 is bad, 8 tests</code></pre></div>
+</div>
+<p>这个循环始终守住一条承诺：<code>good</code> 是测试过并且通过的版本，<code>bad</code> 是测试过并且失败的版本。当两者相邻时，造成故障的就是它们之间的那次改动。</p>
+<p>Git 的 <a href="https://git-scm.com/docs/git-bisect" target="_blank" rel="noopener"><code>git bisect</code></a> 可以替你完成这项工作。把小用例写进项目之外的文件 <code>small_case.py</code>，因为旧版本里没有它；用例失败时，要让这个脚本报错退出。文件开头写上 <code>import sys</code> 和 <code>sys.path.insert(0, &quot;.&quot;)</code>，这样它导入的就是当前文件夹里的版本。这里的 <code>v1.0</code> 代表好的版本。</p>
+<pre class="code"><code class="language-text">git bisect start
+git bisect bad
+git bisect good v1.0
+git bisect run python ../small_case.py
+git bisect reset
+</code></pre>
+<p>现在读一读那次改动。它的标题是“拒绝跨到第二天的预约”。有人想禁止超过午夜的预约，把本该写的 <code>&lt;=</code> 写成了 <code>&lt;</code>。知道了这一点，你就能修好它，而不会让旧问题回来。为两种情形各写一个测试：一个请求在 48 结束，另一个在 49 结束。</p>
+<span class="section-anchor" id="flaky"></span>
+<div class="section-header"><span class="section-num">3</span><h2>对半分失灵的时候</h2></div>
+<p>对半分依赖两件事：从好到坏只变化一次，而且每次测试说的都是真话。这两件事都不一定成立。</p>
+<p>如果一个故障出现过，被修好，后来又回来了，搜索仍然会停在某次“由好变坏”的改动上，但可能不是第一次。<a href="#ex-8-2">有一道练习</a>会说明这一点。测试结果错误，危害更大。</p>
+<p>有些版本根本没法测试，因为它们连启动都做不到。跳过这样的版本，改测相邻的版本。还有些故障只是偶尔出现，例如两个请求恰好同时到达的时候。什么都没有改，却时而通过、时而失败的测试，叫做<strong>不稳定的测试</strong>。这时，有故障的版本可能碰巧通过。搜索会把它当作好的，于是扔掉更早的版本，而故障恰恰是在那里引入的。搜索最后停在一次无辜的改动上，而且没有任何警告。</p>
+<div class="box box-example"><div class="box-label">例 8.2<span class="box-title">十次里只出现三次的故障</span><span class="chk" title="课程测试脚本已验证本框中的一项计算">&#10003; 已检验</span></div>
+<p>假设有故障的版本只在 30% 的运行中失败。运行一次，有 70% 的概率漏掉故障。把用例运行若干次，只有全部通过才把这个版本算作好的。如果各次运行互相独立，有故障的版本连过 13 次的概率仍有 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mn>0.7</mn><mn>13</mn></msup><mo>≈</mo><mn>1</mn><mi mathvariant="normal">%</mi><mo lspace="0em" rspace="0em"><mtext>。</mtext></mo></mrow><annotation encoding="application/x-tex">0.7^{13}\approx1\%\mathclose{\text{。}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord">0.</span><span class="mord"><span class="mord">7</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">13</span></span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≈</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.8056em;vertical-align:-0.0556em;"></span><span class="mord">1%</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">。</span></span></span></span></span></span>8 次测试中的每一次都可能这样出错，加起来最多约 8%。所以整个搜索正确的概率至少是 92%。</p>
+</div>
+<p>以上这些，都要求好的版本从不失败。如果你的用例也可能因为网络中断而失败，那么运行的次数越多，情况越糟。这时要看错误信息，只统计你要找的那种失败。</p>
+<p>开始搜索之前，先多次运行最新的版本，弄清它失败的频率。搜索结束之后，再核对结果：从今天的版本中撤掉那次改动，看故障是否消失。核对时运行的次数，要与搜索中每个版本运行的次数一样多，因为对这样的故障来说，通过一次什么也证明不了。</p>
+<div class="widget-wrap"><div class="widget-label">动手试试</div><div class="widget" data-widget="bisect-history"></div><div class="widget-caption">
+<p>如果故障每次运行都会出现，搜索停在哪里？把比例降到 30%，每次测试只运行一次。再增加运行次数。要运行多少次，搜索才能十次中有九次正确？（对版本 137 来说，运行九次就够了。只有测到有故障的版本时才可能出错，而途中只有两个这样的版本。）</p>
+</div></div>
+<span class="section-anchor" id="exercises"></span>
+<div class="section-header"><span class="section-num">4</span><h2>练习</h2></div>
+<div class="exercise" id="ex-8-1"><div class="ex-label"><span class="ex-num">练习 8.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">手算</span></div>
+<p>从好的版本 0 到有故障的版本 30，共有 30 次改动。故障是在版本 11 引入的。写出依次测试的版本，每次都取中间，并向下取整。如果从头开始逐个查找，需要测试几次？</p>
+<details class="solution"><summary>查看解答<span class="chk" title="课程测试脚本已验证本框中的一项计算">&#10003; 已检验</span></summary><div class="details-body">
+<p>依次测试 15（坏）、7（好）、11（坏）、9（好）和 10（好）。这时 10 是好的，11 是坏的，共测试 5 次。从头逐个查找，要测试版本 1 到 11，共 11 次。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-8-2"><div class="ex-label"><span class="ex-num">练习 8.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">变化了两次</span></div>
+<p>故障在版本 40 引入，在版本 90 被无意中修好，又在版本 150 回来。版本 0 是好的，版本 200 是坏的。搜索停在哪里？这个答案错了吗？</p>
+<details class="solution"><summary>查看解答<span class="chk" title="课程测试脚本已验证本框中的一项计算">&#10003; 已检验</span></summary><div class="details-body">
+<p>版本 100 是好的，150 是坏的，125、137、143、146、148 和 149 都是好的。搜索停在版本 150。那次改动确实把故障带了回来，所以答案有用。但它没有告诉你版本 40 的事。搜索总能找到一处由好变坏的地方，却不一定是第一处。读一读那次改动，并问一问，同样的错误以前是不是也有过。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-8-3"><div class="ex-label"><span class="ex-num">练习 8.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">一条投诉，两个故障</span></div>
+<p>另一条投诉由请求 A、B、C 和 D 组成。只要 A 和 B 都在，用例就会失败；只要 C 和 D 都在，用例也会失败。用第一个脚本的方法来处理。最后剩下什么？它是不是最小的用例，能不能暴露出两个故障？</p>
+<details class="solution"><summary>查看解答<span class="chk" title="课程测试脚本已验证本框中的一项计算">&#10003; 已检验</span></summary><div class="details-body">
+<p>去掉 A，C 和 D 仍会失败，所以 A 出局。去掉 B，仍会失败，所以 B 出局。去掉 C 或 D，就不再失败，所以两者都留下。剩下的是 C 和 D。在这里，用例不可能更小了，因为任何单个请求都不会失败。它只暴露出两个故障中的一个。修好这一个，再运行整条投诉，另一个故障就会显现。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-8-4"><div class="ex-label"><span class="ex-num">练习 8.4</span><span class="ex-stars" title="2">★★</span><span class="ex-title">十个无法启动的版本</span></div>
+<p>搜索已经把范围缩小到版本 120（好）与 140（坏）之间。版本 125 到 134 无法启动，因为有一段时间缺了一个文件。搜索还能查明什么？什么会有帮助？</p>
+<details class="solution"><summary>查看解答<span class="chk" title="课程测试脚本已验证本框中的一项计算">&#10003; 已检验</span></summary><div class="details-body">
+<p>121 到 124 以及 135 到 139 可以测试。如果 124 是好的，135 是坏的，那么故障是在版本 125 到 135 中的某一个引入的，再怎么测试也说不出是哪一个。剩下十一次改动要读，比 200 次好多了。测试时把缺少的文件补进这些版本，会有帮助。如果历史中的每个版本至少都能启动，对后来的人也有帮助。</p>
+</div></details>
+</div>
+<span class="section-anchor" id="quiz"></span>
+<div class="section-header"><span class="section-num">5</span><h2>自测</h2></div>
+<div class="quiz" data-n="3">
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">1</span><div>为什么要先缩小失败的用例，再去找原因？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">最小的用例能暴露程序里的所有故障。</button></li><li><button type="button" class="quiz-opt" data-i="1">剩下的部分指向故障，之后的每次测试也更简单。</button></li><li><button type="button" class="quiz-opt" data-i="2">测试集里不允许有很长的用例。</button></li></ol><div class="quiz-expl" hidden>那条投诉的八个请求中，要紧的只有一个。</div></div>
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">2</span><div>一段历史有 1,000 次改动。对半分最多需要测试几次？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">10</button></li><li><button type="button" class="quiz-opt" data-i="1">500</button></li><li><button type="button" class="quiz-opt" data-i="2">32</button></li></ol><div class="quiz-expl" hidden><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mn>2</mn><mn>10</mn></msup><mo>=</mo><mn>1,024</mn></mrow><annotation encoding="application/x-tex">2^{10}=1{,}024</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">10</span></span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.8389em;vertical-align:-0.1944em;"></span><span class="mord">1</span><span class="mord"><span class="mpunct">,</span></span><span class="mord">024</span></span></span></span> 是第一个达到 1,000 的 2 的幂。</div></div>
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">3</span><div>故障十次运行只出现一次，而每个版本你只测试一次。可能发生什么？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">搜索时间更长，但会停在正确的改动上。</button></li><li><button type="button" class="quiz-opt" data-i="1">有故障的版本通过了，搜索停在错误的改动上。</button></li><li><button type="button" class="quiz-opt" data-i="2">好的版本失败了，搜索就此中止。</button></li></ol><div class="quiz-expl" hidden>一次碰巧的通过会把搜索引向错误的那一半。应该重复每次测试，或者找出一个每次都失败的用例。</div></div>
+<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">重新作答</button></div></div>
+</div><section class="done-box" data-lesson="8"><div class="done-q">学完这个模块了吗？</div><button type="button" class="done-btn" data-yes="已完成" data-no="标记为已完成" data-undo="标记为未完成">标记为已完成</button><div class="done-progress" data-label="已完成 {d} / {n} 个模块"></div></section><nav class="module-nav"><a class="mnav prev" href="module_07_ZH.html"><span class="mnav-label">上一模块</span><span class="mnav-title">项目：发布排练室预约服务</span></a>
+  <a class="mnav next" href="module_09_ZH.html"><span class="mnav-label">下一模块</span><span class="mnav-title">改变写法，不改变答案</span></a></nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/zh/">教程</a></p></footer>
+  <script src="assets/widgets.js" defer></script><script src="assets/tutorial.js" defer></script>
+  </body></html>

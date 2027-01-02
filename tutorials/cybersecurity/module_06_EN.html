@@ -1,0 +1,211 @@
+<!doctype html>
+  <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Which alarm is real? · Cybersecurity Fundamentals</title>
+  <meta name="description" content="The café gets an alarm for every wrong password. After two weeks nobody reads them any more. On one of those nights somebody tried ten accounts, one after the other.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"><link rel="stylesheet" href="assets/experiments.css"></head>
+  <body data-series="cybersecurity" data-lessons="7" data-lesson="6">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index.html">Cybersecurity Fundamentals</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">Module 6 of 7</button>
+  <div class="dropdown-menu"><a href="module_01_EN.html"><span class="dd-n">1</span>Which door is really open?<span class="dd-done" data-lesson="1"></span></a><a href="module_02_EN.html"><span class="dd-n">2</span>How long does a password last?<span class="dd-done" data-lesson="2"></span></a><a href="module_03_EN.html"><span class="dd-n">3</span>Who sent this message?<span class="dd-done" data-lesson="3"></span></a><a href="module_04_EN.html"><span class="dd-n">4</span>A name that turns into a command<span class="dd-done" data-lesson="4"></span></a><a href="module_05_EN.html"><span class="dd-n">5</span>Who may do what?<span class="dd-done" data-lesson="5"></span></a><a href="module_06_EN.html" class="active"><span class="dd-n">6</span>Which alarm is real?<span class="dd-done" data-lesson="6"></span></a><a href="module_07_EN.html"><span class="dd-n">7</span>Project — the café’s bad Monday<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_EN.html">Café sheet</a><a href="glossary_EN.html">Glossary</a><a href="mistakes_EN.html">Common mistakes</a></div></div><a class="lang-switch" href="module_06_ZH.html" hreflang="zh-CN">中文</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">On this page</div><nav><a href="#log"><span class="num">1</span><span class="side-t">Write down what you will want to know</span></a><a href="#rules"><span class="num">2</span><span class="side-t">Three rules for an alarm</span></a><a href="#base"><span class="num">3</span><span class="side-t">Right 95 times out of 100, and mostly wrong</span></a><a href="#respond"><span class="num">4</span><span class="side-t">First stop it, then look, then clean</span></a><a href="#backup"><span class="num">5</span><span class="side-t">Which backup is clean?</span></a><a href="#exercises"><span class="num">6</span><span class="side-t">Exercises</span></a><a href="#quiz"><span class="num">7</span><span class="side-t">Check yourself</span></a></nav>
+  <div class="sidebar-label">Reference</div><div class="side-links"><a href="formulas_EN.html">Café sheet</a><a href="glossary_EN.html">Glossary</a><a href="mistakes_EN.html">Common mistakes</a><a href="cybersecurity-code.zip">Python examples (ZIP)</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">Cybersecurity Fundamentals · Alarms and recovery</div>
+  <h1 class="module-title"><span class="title-n">Module 6</span>Which alarm is real?</h1>
+  <p class="module-lead">The café gets an alarm for every wrong password. After two weeks nobody reads them any more. On one of those nights somebody tried ten accounts, one after the other.</p><div class="hero-chips"><span class="chip chip-time">85 min</span><span class="chip chip-needs">You need <a href="../probabilistic-reasoning/module_01_EN.html#update">Bayes’ rule</a>, Python lists and dictionaries</span></div></div><section class="goals"><h2 class="goals-h">In this module you will</h2><ul><li>Write log entries that answer questions later</li><li>Calculate how many alarms are real, and choose a rule that people will still read</li><li>Put the steps after a break-in in the right order, and find a clean backup</li></ul></section>
+  <div class="content"><span class="section-anchor" id="log"></span>
+<div class="section-header"><span class="section-num">1</span><h2>Write down what you will want to know</h2></div>
+<p>The website writes a line in a <strong>log</strong> whenever somebody logs in or fails to. Each line has the time, the account, the address the request came from and the result.</p>
+<p>What should never stand there is the password that was typed. A person who mistypes often gets most of it right, and some people type the password into the field for the name. A log full of almost correct passwords helps every thief who reads it.</p>
+<p>Two more things make a log useful. All clocks have to agree, or nobody can put the events in order. And a copy has to go to another place at once, where the website can add lines but not change any. Whoever takes over the website would otherwise erase the traces first.</p>
+<span class="section-anchor" id="rules"></span>
+<div class="section-header"><span class="section-num">2</span><h2>Three rules for an alarm</h2></div>
+<p>A volunteer set up an alarm for every wrong password. There were two or three a day, almost always somebody who had mistyped. So the alarms went into a folder that nobody opened.</p>
+<p>Let us look at two weeks. Ten volunteers log in once or twice a day, and about one attempt in seven goes wrong. In the sixth night somebody tries 80 passwords for Ana’s account. In the tenth night somebody else tries one common password on every account. That second attack is called <strong>password spraying</strong>. Which rule notices what?</p>
+<div class="box box-compute"><div class="box-label">Compute it<span class="box-title">Two weeks of log entries</span></div>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="import random
+from collections import Counter
+
+random.seed(1)
+NAMES = [&quot;Ana&quot;, &quot;Ben&quot;, &quot;Cem&quot;, &quot;Dot&quot;, &quot;Eve&quot;, &quot;Finn&quot;, &quot;Gul&quot;, &quot;Hal&quot;, &quot;Ivy&quot;, &quot;Jan&quot;]
+failures = []                                   # (hour, account, address)
+log_ins = 0
+for day in range(14):
+    for name in NAMES:
+        for _ in range(random.choice([1, 1, 2])):
+            hour = 24*day + random.randrange(8, 22)
+            while random.random() &lt; 0.15:       # mistyped, try again
+                failures.append((hour, name, name + &quot;'s address&quot;))
+            log_ins += 1
+honest = len(failures)
+failures += [(24*5 + 2, &quot;Ana&quot;, &quot;address X&quot;)]*80             # sixth night, 2 a.m.
+failures += [(24*9 + 3, name, &quot;address Y&quot;) for name in NAMES]   # tenth night, 3 a.m.
+print(f&quot;{log_ins} log-ins, {honest} honest mistakes, {len(failures) - honest} failures by attackers&quot;)
+
+def one_account(limit):
+    &quot;&quot;&quot;Hours in which one account had at least this many failures.&quot;&quot;&quot;
+    counts = Counter((hour, name) for hour, name, _ in failures)
+    return [key for key, count in counts.items() if count &gt;= limit]
+
+def one_address(limit):
+    &quot;&quot;&quot;Hours in which one address failed with at least this many different accounts.&quot;&quot;&quot;
+    counts = Counter((hour, address) for hour, name, address in set(failures))
+    return [key for key, count in counts.items() if count &gt;= limit]
+
+print(&quot;every failure:&quot;, len(failures), &quot;alarms&quot;)
+print(&quot;5 failures of one account in an hour:&quot;, one_account(5))
+print(&quot;5 accounts from one address in an hour:&quot;, one_address(5))">Copy</button></div><pre class="pycode-body"><code><span class="py-kw">import</span> random
+<span class="py-kw">from</span> collections <span class="py-kw">import</span> Counter
+
+random.<span class="py-fn">seed</span>(<span class="py-num">1</span>)
+NAMES = [<span class="py-str">&quot;Ana&quot;</span>, <span class="py-str">&quot;Ben&quot;</span>, <span class="py-str">&quot;Cem&quot;</span>, <span class="py-str">&quot;Dot&quot;</span>, <span class="py-str">&quot;Eve&quot;</span>, <span class="py-str">&quot;Finn&quot;</span>, <span class="py-str">&quot;Gul&quot;</span>, <span class="py-str">&quot;Hal&quot;</span>, <span class="py-str">&quot;Ivy&quot;</span>, <span class="py-str">&quot;Jan&quot;</span>]
+failures = []                                   <span class="py-com"># (hour, account, address)</span>
+log_ins = <span class="py-num">0</span>
+<span class="py-kw">for</span> day <span class="py-kw">in</span> <span class="py-bi">range</span>(<span class="py-num">14</span>):
+    <span class="py-kw">for</span> name <span class="py-kw">in</span> NAMES:
+        <span class="py-kw">for</span> _ <span class="py-kw">in</span> <span class="py-bi">range</span>(random.<span class="py-fn">choice</span>([<span class="py-num">1</span>, <span class="py-num">1</span>, <span class="py-num">2</span>])):
+            hour = <span class="py-num">24</span>*day + random.<span class="py-fn">randrange</span>(<span class="py-num">8</span>, <span class="py-num">22</span>)
+            <span class="py-kw">while</span> random.<span class="py-fn">random</span>() &lt; <span class="py-num">0.15</span>:       <span class="py-com"># mistyped, try again</span>
+                failures.<span class="py-fn">append</span>((hour, name, name + <span class="py-str">&quot;'s address&quot;</span>))
+            log_ins += <span class="py-num">1</span>
+honest = <span class="py-bi">len</span>(failures)
+failures += [(<span class="py-num">24</span>*<span class="py-num">5</span> + <span class="py-num">2</span>, <span class="py-str">&quot;Ana&quot;</span>, <span class="py-str">&quot;address X&quot;</span>)]*<span class="py-num">80</span>             <span class="py-com"># sixth night, 2 a.m.</span>
+failures += [(<span class="py-num">24</span>*<span class="py-num">9</span> + <span class="py-num">3</span>, name, <span class="py-str">&quot;address Y&quot;</span>) <span class="py-kw">for</span> name <span class="py-kw">in</span> NAMES]   <span class="py-com"># tenth night, 3 a.m.</span>
+<span class="py-bi">print</span>(<span class="py-str">f&quot;{log_ins} log-ins, {honest} honest mistakes, {len(failures) - honest} failures by attackers&quot;</span>)
+
+<span class="py-kw">def</span> <span class="py-def">one_account</span>(limit):
+    <span class="py-str">&quot;&quot;&quot;Hours in which one account had at least this many failures.&quot;&quot;&quot;</span>
+    counts = <span class="py-fn">Counter</span>((hour, name) <span class="py-kw">for</span> hour, name, _ <span class="py-kw">in</span> failures)
+    <span class="py-kw">return</span> [key <span class="py-kw">for</span> key, count <span class="py-kw">in</span> counts.<span class="py-fn">items</span>() <span class="py-kw">if</span> count &gt;= limit]
+
+<span class="py-kw">def</span> <span class="py-def">one_address</span>(limit):
+    <span class="py-str">&quot;&quot;&quot;Hours in which one address failed with at least this many different accounts.&quot;&quot;&quot;</span>
+    counts = <span class="py-fn">Counter</span>((hour, address) <span class="py-kw">for</span> hour, name, address <span class="py-kw">in</span> <span class="py-bi">set</span>(failures))
+    <span class="py-kw">return</span> [key <span class="py-kw">for</span> key, count <span class="py-kw">in</span> counts.<span class="py-fn">items</span>() <span class="py-kw">if</span> count &gt;= limit]
+
+<span class="py-bi">print</span>(<span class="py-str">&quot;every failure:&quot;</span>, <span class="py-bi">len</span>(failures), <span class="py-str">&quot;alarms&quot;</span>)
+<span class="py-bi">print</span>(<span class="py-str">&quot;5 failures of one account in an hour:&quot;</span>, <span class="py-fn">one_account</span>(<span class="py-num">5</span>))
+<span class="py-bi">print</span>(<span class="py-str">&quot;5 accounts from one address in an hour:&quot;</span>, <span class="py-fn">one_address</span>(<span class="py-num">5</span>))</code></pre></div>
+<div class="pyout"><div class="pyout-bar">Output</div><pre class="pyout-body"><code>186 log-ins, 32 honest mistakes, 90 failures by attackers
+every failure: 122 alarms
+5 failures of one account in an hour: [(122, 'Ana')]
+5 accounts from one address in an hour: [(219, 'address Y')]</code></pre></div>
+</div>
+<p>The first rule rang 122 times, and nobody heard it. The second rule rings once and catches the night of the 80 passwords. It misses the other night, because every account failed only once. The third rule catches exactly that one. Together the two rules ring twice in two weeks, and both times something is wrong.</p>
+<p>(Somebody with many addresses would slip past the third rule. So also count how many accounts fail in an hour altogether.)</p>
+<p>All three rules read the same log. An alarm is a request for somebody’s time, and that time is the scarcest thing the café has.</p>
+<span class="section-anchor" id="base"></span>
+<div class="section-header"><span class="section-num">3</span><h2>Right 95 times out of 100, and mostly wrong</h2></div>
+<p>Here is another idea. Most volunteers log in from the same places. So ring when somebody logs in from a new one. The seller says that it rings for 95% of the log-ins by thieves and for only 5% of the honest ones. That sounds excellent.</p>
+<div class="box box-example"><div class="box-label">Example 6.1<span class="box-title">How many of these alarms are real?</span><span class="chk" title="The course test script verified a calculation in this box">&#10003; Checked</span></div>
+<p>In a month there are 400 log-ins. Suppose 2 of them are by a thief. The alarm notices <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.95</mn><mo>⋅</mo><mn>2</mn><mo>=</mo><mn>1.9</mn></mrow><annotation encoding="application/x-tex">0.95\cdot2=1.9</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0.95</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">⋅</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">2</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">1.9</span></span></span></span> of those. It also rings for <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.05</mn><mo>⋅</mo><mn>398</mn><mo>=</mo><mn>19.9</mn></mrow><annotation encoding="application/x-tex">0.05\cdot398=19.9</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0.05</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">⋅</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">398</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">19.9</span></span></span></span> honest log-ins, because people travel and buy new telephones. So about 22 alarms ring, and only <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1.9</mn><mi mathvariant="normal">/</mi><mn>21.8</mn><mo>≈</mo><mn>9</mn><mi mathvariant="normal">%</mi></mrow><annotation encoding="application/x-tex">1.9/21.8\approx9\%</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">1.9/21.8</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≈</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.8056em;vertical-align:-0.0556em;"></span><span class="mord">9%</span></span></span></span> of them are real.</p>
+</div>
+<p>Honest log-ins are two hundred times as frequent as thefts. So 5% of the many outweigh 95% of the few. How frequent something is before any alarm rings is called its <strong>base rate</strong>. <a href="../probabilistic-reasoning/module_01_EN.html#update">Bayes’ rule</a> is the same calculation as a formula. Many alarms end in an unread folder because nobody did it beforehand.</p>
+<p>What can you do? First, join two signs. Ring only if the address is new <strong>and</strong> it is between midnight and six in the morning. Suppose that still rings for 80% of the log-ins by thieves and for 0.3% of the honest ones. Then 1.6 real alarms stand against 1.2 false ones, and more than half are real. Second, make the check cheap. Send the volunteer a message that says “Was this you, at 3 a.m. from a new place?” Put no link into it, because thieves send such messages too. The owner of the account answers in five seconds what you could not find out in an hour.</p>
+<div class="widget-wrap"><div class="widget-label">Try it</div><div class="widget" data-widget="alarm-threshold"></div><div class="widget-caption">
+<p>After how many failures in an hour should the alarm ring? Move the limit and watch both curves. What does a patient attacker do who knows the limit? (No limit is perfect. Three gives about one false alarm a month. The attacker makes one try less than the limit, every hour. With a limit of 5 that makes 2,880 tries a month, more than a quarter of the 10,000 common passwords.)</p>
+</div></div>
+<p>So every limit leaves a gap below it. A second rule with a limit per day closes most of it, and a second factor makes the guessed password worthless.</p>
+<span class="section-anchor" id="respond"></span>
+<div class="section-header"><span class="section-num">4</span><h2>First stop it, then look, then clean</h2></div>
+<p>One morning the third rule has rung, and one of the ten attempts was right. Ivy’s account was open from 3 a.m. What do you do first? In the excitement people begin to tidy up. They delete strange files, restore the website and change Ivy’s password. An hour later the thief is back, and nobody can say how.</p>
+<p>Keep to this order.</p>
+<ol>
+<li><strong>Stop it.</strong> Block Ivy’s account and end all open sessions. A new password alone is not enough, because whoever is logged in often stays logged in. (A <strong>session</strong> is the time between logging in and logging out.)</li>
+<li><strong>Keep the evidence.</strong> Copy the logs and the changed files before anybody touches them.</li>
+<li><strong>Find the way in and everything that was reached.</strong> The blast radius from <a href="module_05_EN.html#reach">Module 5</a> tells you where to look.</li>
+<li><strong>Close the way in.</strong> Otherwise the next steps are in vain.</li>
+<li><strong>Restore.</strong> Bring back clean data, and change every secret that could have been read.</li>
+<li><strong>Tell those who are affected, and write down what you learned.</strong> Do not wait with this until the other steps are done. If personal data was read, changed or lost, European law wants a report to the authority without delay, at the latest <a href="https://gdpr-info.eu/art-33-gdpr/" target="_blank" rel="noopener">72 hours</a> after you found out. Details may follow later. Only if there is hardly any risk to people is no report needed.</li>
+</ol>
+<p>Before all this comes a step for quiet days. Write down who decides, whom to call and where the backups are, and print it. <a href="https://csrc.nist.gov/pubs/sp/800/61/r3/final" target="_blank" rel="noopener">The American institute NIST</a> publishes recommendations for such a plan.</p>
+<span class="section-anchor" id="backup"></span>
+<div class="section-header"><span class="section-num">5</span><h2>Which backup is clean?</h2></div>
+<p>The website is saved every night, and seven copies are kept. Suppose the logs show that a thief changed the bank details twelve days ago. Then all seven copies contain the wrong details.</p>
+<p>So it matters not only how often you save but also how far back the copies go. Keep a few older ones too, and let them lie further apart. The script compares four plans on a day when each of them has just made a copy. What is the age of the youngest copy that is older than the break-in?</p>
+<div class="box box-compute"><div class="box-label">Compute it<span class="box-title">How far back do the copies go?</span></div>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="PLANS = {&quot;7 daily&quot;: [(1, 7)], &quot;30 daily&quot;: [(1, 30)],
+         &quot;7 daily, 4 weekly&quot;: [(1, 7), (7, 4)],
+         &quot;7 daily, 4 weekly, 6 monthly&quot;: [(1, 7), (7, 4), (30, 6)]}
+
+def ages(plan):
+    &quot;&quot;&quot;The ages of the copies in days. (7, 4) means every 7 days, and 4 of them are kept.&quot;&quot;&quot;
+    return sorted({every*i for every, kept in plan for i in range(kept)})
+
+print(&quot;break-in noticed after       2 days  12 days  40 days  100 days&quot;)
+for name, plan in PLANS.items():
+    row = []
+    for days in (2, 12, 40, 100):
+        clean = [age for age in ages(plan) if age &gt; days]
+        row.append(f&quot;{clean[0]} days&quot; if clean else &quot;none&quot;)
+    print(f&quot;{name:28}{row[0]:&gt;7}{row[1]:&gt;9}{row[2]:&gt;9}{row[3]:&gt;10}   {len(ages(plan))} copies&quot;)">Copy</button></div><pre class="pycode-body"><code>PLANS = {<span class="py-str">&quot;7 daily&quot;</span>: [(<span class="py-num">1</span>, <span class="py-num">7</span>)], <span class="py-str">&quot;30 daily&quot;</span>: [(<span class="py-num">1</span>, <span class="py-num">30</span>)],
+         <span class="py-str">&quot;7 daily, 4 weekly&quot;</span>: [(<span class="py-num">1</span>, <span class="py-num">7</span>), (<span class="py-num">7</span>, <span class="py-num">4</span>)],
+         <span class="py-str">&quot;7 daily, 4 weekly, 6 monthly&quot;</span>: [(<span class="py-num">1</span>, <span class="py-num">7</span>), (<span class="py-num">7</span>, <span class="py-num">4</span>), (<span class="py-num">30</span>, <span class="py-num">6</span>)]}
+
+<span class="py-kw">def</span> <span class="py-def">ages</span>(plan):
+    <span class="py-str">&quot;&quot;&quot;The ages of the copies in days. (7, 4) means every 7 days, and 4 of them are kept.&quot;&quot;&quot;</span>
+    <span class="py-kw">return</span> <span class="py-bi">sorted</span>({every*i <span class="py-kw">for</span> every, kept <span class="py-kw">in</span> plan <span class="py-kw">for</span> i <span class="py-kw">in</span> <span class="py-bi">range</span>(kept)})
+
+<span class="py-bi">print</span>(<span class="py-str">&quot;break-in noticed after       2 days  12 days  40 days  100 days&quot;</span>)
+<span class="py-kw">for</span> name, plan <span class="py-kw">in</span> PLANS.<span class="py-fn">items</span>():
+    row = []
+    <span class="py-kw">for</span> days <span class="py-kw">in</span> (<span class="py-num">2</span>, <span class="py-num">12</span>, <span class="py-num">40</span>, <span class="py-num">100</span>):
+        clean = [age <span class="py-kw">for</span> age <span class="py-kw">in</span> <span class="py-fn">ages</span>(plan) <span class="py-kw">if</span> age &gt; days]
+        row.<span class="py-fn">append</span>(<span class="py-str">f&quot;{clean[0]} days&quot;</span> <span class="py-kw">if</span> clean <span class="py-kw">else</span> <span class="py-str">&quot;none&quot;</span>)
+    <span class="py-bi">print</span>(<span class="py-str">f&quot;{name:28}{row[0]:&gt;7}{row[1]:&gt;9}{row[2]:&gt;9}{row[3]:&gt;10}   {len(ages(plan))} copies&quot;</span>)</code></pre></div>
+<div class="pyout"><div class="pyout-bar">Output</div><pre class="pyout-body"><code>break-in noticed after       2 days  12 days  40 days  100 days
+7 daily                      3 days     none     none      none   7 copies
+30 daily                     3 days  13 days     none      none   30 copies
+7 daily, 4 weekly            3 days  14 days     none      none   10 copies
+7 daily, 4 weekly, 6 monthly 3 days  14 days  60 days  120 days   15 copies</code></pre></div>
+</div>
+<p>Last night’s copy counts as daily, weekly and monthly, so the last plan keeps 15 copies and not 17. They reach back five months, and thirty daily ones only one month. The price is that an old copy lacks the changes since then. So do not restore everything from it. Take the bank details and the program from the clean copy, and the bookings from today’s copy after checking them.</p>
+<p>Where should the copies be? Advice for small organisations often says <a href="https://www.cisa.gov/back-business-data" target="_blank" rel="noopener">3-2-1</a>. Keep three copies, the original among them, on two kinds of storage, one of them somewhere else. And make sure that the account that runs the website cannot delete them. Otherwise a thief deletes the website and its backups with the same key.</p>
+<p>One question is left. Has anybody ever restored one? A backup that was never tried is a hope. Twice a year bring one back on an empty computer, look at ten bookings and note how long it took.</p>
+<span class="section-anchor" id="exercises"></span>
+<div class="section-header"><span class="section-num">6</span><h2>Exercises</h2></div>
+<div class="exercise" id="ex-6-1"><div class="ex-label"><span class="ex-num">Exercise 6.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">A quieter café</span></div>
+<p>In December there are only 100 log-ins, and one is by a thief. The alarm for new places works as in the example. What share of its alarms is real? Why is it larger than before?</p>
+<details class="solution"><summary>Show solution<span class="chk" title="The course test script verified a calculation in this box">&#10003; Checked</span></summary><div class="details-body">
+<p>It notices <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.95</mn></mrow><annotation encoding="application/x-tex">0.95</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0.95</span></span></span></span> thefts and rings for <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.05</mn><mo>⋅</mo><mn>99</mn><mo>=</mo><mn>4.95</mn></mrow><annotation encoding="application/x-tex">0.05\cdot99=4.95</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0.05</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">⋅</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">99</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">4.95</span></span></span></span> honest log-ins. So <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.95</mn><mi mathvariant="normal">/</mi><mn>5.9</mn><mo>≈</mo><mn>16</mn><mi mathvariant="normal">%</mi></mrow><annotation encoding="application/x-tex">0.95/5.9\approx16\%</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">0.95/5.9</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≈</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.8056em;vertical-align:-0.0556em;"></span><span class="mord">16%</span></span></span></span> are real. The alarm is the same. But one theft in 100 log-ins is twice as frequent as two in 400, and the share of real alarms almost doubles.</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-6-2"><div class="ex-label"><span class="ex-num">Exercise 6.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">Below the limit</span></div>
+<p>An attacker knows the rule with five failures per account and hour and wants to try 10,000 common passwords on one account. How long does it take if the alarm must never ring? Add a limit of 20 failures a day. How long does it take now, and what does that mean together with a second factor?</p>
+<details class="solution"><summary>Show solution<span class="chk" title="The course test script verified a calculation in this box">&#10003; Checked</span></summary><div class="details-body">
+<p>At four an hour it takes 2,500 hours, about 104 days. With 19 a day it takes 527 days. That is slower but not impossible, and there are ten accounts that can be tried side by side. So rules for alarms slow an attacker down and make noise. The second factor makes the result useless. Each measure covers what the other leaves open.</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-6-3"><div class="ex-label"><span class="ex-num">Exercise 6.3</span><span class="ex-stars" title="1">★</span><span class="ex-title">In the right order</span></div>
+<p>Somebody has written down what was done after a break-in. Put it into a better order and say what went wrong. “I restored the website from last night’s copy, then I changed Ivy’s password, then I deleted the strange files, and in the evening I wanted to look at the logs.”</p>
+<details class="solution"><summary>Show solution</summary><div class="details-body">
+<p>First block the account and end the sessions. Then copy logs, strange files and the changed pages. Then find out when the thief came in, because only that tells which copy is clean. Then close the way in, restore and change the secrets. Last night’s copy may already have contained the changes. The deleted files were evidence. And the restored website had the same hole as before, so the evening logs probably show the next visit.</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-6-4"><div class="ex-label"><span class="ex-num">Exercise 6.4</span><span class="ex-stars" title="2">★★</span><span class="ex-title">Fewer copies, longer memory</span></div>
+<p>The café has room for ten copies and wants to find a clean one even if a break-in is noticed after 60 days. If it is noticed within 5 days, at most one day of changes before the break-in may be lost. Find a plan and check it.</p>
+<details class="solution"><summary>Show solution<span class="chk" title="The course test script verified a calculation in this box">&#10003; Checked</span></summary><div class="details-body">
+<p>Seven daily copies and three more at 30, 60 and 90 days are enough. They have the ages 0 to 6, 30, 60 and 90, which makes ten. Noticed after 5 days, the copy that is 6 days old is clean and only one day older than the break-in. Noticed after 60 days, the copy from day 90 is clean. Once a month a new old copy is set aside, and the oldest may go only when the new one has left the seven daily ones. The gap is between 6 and 30 days. If the break-in is noticed after 10 days, the clean copy is 30 days old, and 20 days of changes before the break-in are missing. Whether that is acceptable is for the café to decide.</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-6-5"><div class="ex-label"><span class="ex-num">Exercise 6.5</span><span class="ex-stars" title="2">★★</span><span class="ex-title">Two disks</span></div>
+<p>A backup disk fails in 5% of all restores, for whatever reason. The café keeps two disks. How likely is it that both fail? Both lie in the drawer beside the server. What does that do to your result?</p>
+<details class="solution"><summary>Show solution<span class="chk" title="The course test script verified a calculation in this box">&#10003; Checked</span></summary><div class="details-body">
+<p>If the failures have nothing to do with each other, both fail with <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mn>0.05</mn><mn>2</mn></msup><mo>=</mo><mn>0.25</mn><mi mathvariant="normal">%</mi><mo lspace="0em" rspace="0em"><mtext>.</mtext></mo></mrow><annotation encoding="application/x-tex">0.05^2=0.25\%\mathclose{\text{.}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord">0.0</span><span class="mord"><span class="mord">5</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.8056em;vertical-align:-0.0556em;"></span><span class="mord">0.25%</span><span class="mclose"><span class="mord text"><span class="mord">.</span></span></span></span></span></span> But a fire, a burst pipe or a thief takes both at once, and so does a fault in the program that writes them. Then the probability is that of the common cause, and the second disk adds almost nothing. That is why one copy should be somewhere else and on another kind of storage. <a href="../reliability-engineering/module_03_EN.html">Reliability and Maintainability</a> treats such common causes.</p>
+</div></details>
+</div>
+<span class="section-anchor" id="quiz"></span>
+<div class="section-header"><span class="section-num">7</span><h2>Check yourself</h2></div>
+<div class="quiz" data-n="3">
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">1</span><div>One common password is tried once on each of ten accounts. Which rule notices it?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">Five failures of one account in an hour</button></li><li><button type="button" class="quiz-opt" data-i="1">Five accounts from one address in an hour</button></li><li><button type="button" class="quiz-opt" data-i="2">Neither, because each account failed only once</button></li></ol><div class="quiz-expl" hidden>Count what the attack repeats. Here that is the address, not the account.</div></div>
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">2</span><div>An alarm rings for 95% of the log-ins by thieves and for 5% of the honest ones. Most of its alarms are false. Why?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">There are far more honest log-ins than thefts.</button></li><li><button type="button" class="quiz-opt" data-i="1">The alarm is broken.</button></li><li><button type="button" class="quiz-opt" data-i="2">Thieves hide better than the seller thought.</button></li></ol><div class="quiz-expl" hidden>A small share of very many can be more than a large share of very few.</div></div>
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">3</span><div>You find a stranger logged in as Ivy. What comes first?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">Delete what the stranger has changed.</button></li><li><button type="button" class="quiz-opt" data-i="1">Restore last night’s backup.</button></li><li><button type="button" class="quiz-opt" data-i="2">Block the account and end its open sessions.</button></li></ol><div class="quiz-expl" hidden>Stop the damage, then keep the evidence. Cleaning up comes after you know the way in.</div></div>
+<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">Try again</button></div></div>
+</div><section class="done-box" data-lesson="6"><div class="done-q">Finished this module?</div><button type="button" class="done-btn" data-yes="Done" data-no="Mark as done" data-undo="Mark as not done">Mark as done</button><div class="done-progress" data-label="{d} of {n} modules done"></div></section><nav class="module-nav"><a class="mnav prev" href="module_05_EN.html"><span class="mnav-label">Previous</span><span class="mnav-title">Who may do what?</span></a>
+  <a class="mnav next" href="module_07_EN.html"><span class="mnav-label">Next</span><span class="mnav-title">Project — the café’s bad Monday</span></a></nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">Tutorials</a></p></footer>
+  <script src="assets/widgets.js" defer></script><script src="assets/tutorial.js" defer></script>
+  </body></html>

@@ -1,0 +1,211 @@
+<!doctype html>
+  <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>哪个警报是真的？ · 网络安全防御基础</title>
+  <meta name="description" content="每有人输错一次密码，咖啡馆就收到一个警报。两周之后，再也没有人看了。而就在其中一个夜晚，有人把十个账户挨个试了一遍。">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"><link rel="stylesheet" href="assets/experiments.css"></head>
+  <body data-series="cybersecurity" data-lessons="7" data-lesson="6">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/zh/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index_ZH.html">网络安全防御基础</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">模块 6 / 7</button>
+  <div class="dropdown-menu"><a href="module_01_ZH.html"><span class="dd-n">1</span>究竟哪扇门是开着的？<span class="dd-done" data-lesson="1"></span></a><a href="module_02_ZH.html"><span class="dd-n">2</span>一个密码能撑多久？<span class="dd-done" data-lesson="2"></span></a><a href="module_03_ZH.html"><span class="dd-n">3</span>这条消息是谁发的？<span class="dd-done" data-lesson="3"></span></a><a href="module_04_ZH.html"><span class="dd-n">4</span>一个名字，变成了命令<span class="dd-done" data-lesson="4"></span></a><a href="module_05_ZH.html"><span class="dd-n">5</span>谁可以做什么？<span class="dd-done" data-lesson="5"></span></a><a href="module_06_ZH.html" class="active"><span class="dd-n">6</span>哪个警报是真的？<span class="dd-done" data-lesson="6"></span></a><a href="module_07_ZH.html"><span class="dd-n">7</span>项目：咖啡馆倒霉的星期一<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_ZH.html">咖啡馆资料</a><a href="glossary_ZH.html">术语表</a><a href="mistakes_ZH.html">常见错误</a></div></div><a class="lang-switch" href="module_06_EN.html" hreflang="en">English</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">本页内容</div><nav><a href="#log"><span class="num">1</span><span class="side-t">记下你日后想知道的事</span></a><a href="#rules"><span class="num">2</span><span class="side-t">三条警报规则</span></a><a href="#base"><span class="num">3</span><span class="side-t">100 次有 95 次对，却大多是误报</span></a><a href="#respond"><span class="num">4</span><span class="side-t">先止住，再查看，再清理</span></a><a href="#backup"><span class="num">5</span><span class="side-t">哪份备份是干净的？</span></a><a href="#exercises"><span class="num">6</span><span class="side-t">练习</span></a><a href="#quiz"><span class="num">7</span><span class="side-t">自测</span></a></nav>
+  <div class="sidebar-label">参考</div><div class="side-links"><a href="formulas_ZH.html">咖啡馆资料</a><a href="glossary_ZH.html">术语表</a><a href="mistakes_ZH.html">常见错误</a><a href="cybersecurity-code.zip">全部 Python 代码（ZIP）</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">网络安全防御基础 · 警报与恢复</div>
+  <h1 class="module-title"><span class="title-n">模块 6</span>哪个警报是真的？</h1>
+  <p class="module-lead">每有人输错一次密码，咖啡馆就收到一个警报。两周之后，再也没有人看了。而就在其中一个夜晚，有人把十个账户挨个试了一遍。</p><div class="hero-chips"><span class="chip chip-time">85 分钟</span><span class="chip chip-needs">开始之前 <a href="../probabilistic-reasoning/module_01_ZH.html#update">贝叶斯公式</a>、Python 列表和字典</span></div></div><section class="goals"><h2 class="goals-h">在本模块中，你将</h2><ul><li>写出日后能回答问题的日志</li><li>算出警报中有多少是真的，并选一条人们仍愿意看的规则</li><li>把遭到入侵之后的步骤排好次序，并找出干净的备份</li></ul></section>
+  <div class="content"><span class="section-anchor" id="log"></span>
+<div class="section-header"><span class="section-num">1</span><h2>记下你日后想知道的事</h2></div>
+<p>每当有人登录成功或失败，网站就在<strong>日志</strong>里写一行。每行包含时间、账户、请求来自的地址，以及结果。</p>
+<p>绝不该出现在日志里的，是所输入的密码。输错的人，往往大部分都输对了，还有人会把密码输进用户名那一栏。一份写满“差一点就对”的密码的日志，会帮到每个读到它的小偷。</p>
+<p>日志要有用，还得做到两件事。所有时钟必须一致，否则没有人能排出事情的先后。另外，每一行都要立刻复制到别处，网站在那里只能添加，不能改动。否则，控制了网站的人会先抹掉痕迹。</p>
+<span class="section-anchor" id="rules"></span>
+<div class="section-header"><span class="section-num">2</span><h2>三条警报规则</h2></div>
+<p>一名志愿者设了一条规则：每输错一次密码就报警。每天有两三次，几乎都是有人手滑。于是警报都进了一个没有人打开的文件夹。</p>
+<p>我们来看两周的情形。十名志愿者每天登录一两次，大约每七次尝试有一次输错。第六个夜晚，有人用 80 个密码去试 Ana 的账户。第十个夜晚，另一个人用同一个常见密码把每个账户都试了一次。这第二种攻击叫做<strong>密码喷洒</strong>。哪条规则能发现什么？</p>
+<div class="box box-compute"><div class="box-label">动手计算<span class="box-title">两周的日志</span></div>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="import random
+from collections import Counter
+
+random.seed(1)
+NAMES = [&quot;Ana&quot;, &quot;Ben&quot;, &quot;Cem&quot;, &quot;Dot&quot;, &quot;Eve&quot;, &quot;Finn&quot;, &quot;Gul&quot;, &quot;Hal&quot;, &quot;Ivy&quot;, &quot;Jan&quot;]
+failures = []                                   # (hour, account, address)
+log_ins = 0
+for day in range(14):
+    for name in NAMES:
+        for _ in range(random.choice([1, 1, 2])):
+            hour = 24*day + random.randrange(8, 22)
+            while random.random() &lt; 0.15:       # mistyped, try again
+                failures.append((hour, name, name + &quot;'s address&quot;))
+            log_ins += 1
+honest = len(failures)
+failures += [(24*5 + 2, &quot;Ana&quot;, &quot;address X&quot;)]*80             # sixth night, 2 a.m.
+failures += [(24*9 + 3, name, &quot;address Y&quot;) for name in NAMES]   # tenth night, 3 a.m.
+print(f&quot;{log_ins} log-ins, {honest} honest mistakes, {len(failures) - honest} failures by attackers&quot;)
+
+def one_account(limit):
+    &quot;&quot;&quot;Hours in which one account had at least this many failures.&quot;&quot;&quot;
+    counts = Counter((hour, name) for hour, name, _ in failures)
+    return [key for key, count in counts.items() if count &gt;= limit]
+
+def one_address(limit):
+    &quot;&quot;&quot;Hours in which one address failed with at least this many different accounts.&quot;&quot;&quot;
+    counts = Counter((hour, address) for hour, name, address in set(failures))
+    return [key for key, count in counts.items() if count &gt;= limit]
+
+print(&quot;every failure:&quot;, len(failures), &quot;alarms&quot;)
+print(&quot;5 failures of one account in an hour:&quot;, one_account(5))
+print(&quot;5 accounts from one address in an hour:&quot;, one_address(5))">复制</button></div><pre class="pycode-body"><code><span class="py-kw">import</span> random
+<span class="py-kw">from</span> collections <span class="py-kw">import</span> Counter
+
+random.<span class="py-fn">seed</span>(<span class="py-num">1</span>)
+NAMES = [<span class="py-str">&quot;Ana&quot;</span>, <span class="py-str">&quot;Ben&quot;</span>, <span class="py-str">&quot;Cem&quot;</span>, <span class="py-str">&quot;Dot&quot;</span>, <span class="py-str">&quot;Eve&quot;</span>, <span class="py-str">&quot;Finn&quot;</span>, <span class="py-str">&quot;Gul&quot;</span>, <span class="py-str">&quot;Hal&quot;</span>, <span class="py-str">&quot;Ivy&quot;</span>, <span class="py-str">&quot;Jan&quot;</span>]
+failures = []                                   <span class="py-com"># (hour, account, address)</span>
+log_ins = <span class="py-num">0</span>
+<span class="py-kw">for</span> day <span class="py-kw">in</span> <span class="py-bi">range</span>(<span class="py-num">14</span>):
+    <span class="py-kw">for</span> name <span class="py-kw">in</span> NAMES:
+        <span class="py-kw">for</span> _ <span class="py-kw">in</span> <span class="py-bi">range</span>(random.<span class="py-fn">choice</span>([<span class="py-num">1</span>, <span class="py-num">1</span>, <span class="py-num">2</span>])):
+            hour = <span class="py-num">24</span>*day + random.<span class="py-fn">randrange</span>(<span class="py-num">8</span>, <span class="py-num">22</span>)
+            <span class="py-kw">while</span> random.<span class="py-fn">random</span>() &lt; <span class="py-num">0.15</span>:       <span class="py-com"># mistyped, try again</span>
+                failures.<span class="py-fn">append</span>((hour, name, name + <span class="py-str">&quot;'s address&quot;</span>))
+            log_ins += <span class="py-num">1</span>
+honest = <span class="py-bi">len</span>(failures)
+failures += [(<span class="py-num">24</span>*<span class="py-num">5</span> + <span class="py-num">2</span>, <span class="py-str">&quot;Ana&quot;</span>, <span class="py-str">&quot;address X&quot;</span>)]*<span class="py-num">80</span>             <span class="py-com"># sixth night, 2 a.m.</span>
+failures += [(<span class="py-num">24</span>*<span class="py-num">9</span> + <span class="py-num">3</span>, name, <span class="py-str">&quot;address Y&quot;</span>) <span class="py-kw">for</span> name <span class="py-kw">in</span> NAMES]   <span class="py-com"># tenth night, 3 a.m.</span>
+<span class="py-bi">print</span>(<span class="py-str">f&quot;{log_ins} log-ins, {honest} honest mistakes, {len(failures) - honest} failures by attackers&quot;</span>)
+
+<span class="py-kw">def</span> <span class="py-def">one_account</span>(limit):
+    <span class="py-str">&quot;&quot;&quot;Hours in which one account had at least this many failures.&quot;&quot;&quot;</span>
+    counts = <span class="py-fn">Counter</span>((hour, name) <span class="py-kw">for</span> hour, name, _ <span class="py-kw">in</span> failures)
+    <span class="py-kw">return</span> [key <span class="py-kw">for</span> key, count <span class="py-kw">in</span> counts.<span class="py-fn">items</span>() <span class="py-kw">if</span> count &gt;= limit]
+
+<span class="py-kw">def</span> <span class="py-def">one_address</span>(limit):
+    <span class="py-str">&quot;&quot;&quot;Hours in which one address failed with at least this many different accounts.&quot;&quot;&quot;</span>
+    counts = <span class="py-fn">Counter</span>((hour, address) <span class="py-kw">for</span> hour, name, address <span class="py-kw">in</span> <span class="py-bi">set</span>(failures))
+    <span class="py-kw">return</span> [key <span class="py-kw">for</span> key, count <span class="py-kw">in</span> counts.<span class="py-fn">items</span>() <span class="py-kw">if</span> count &gt;= limit]
+
+<span class="py-bi">print</span>(<span class="py-str">&quot;every failure:&quot;</span>, <span class="py-bi">len</span>(failures), <span class="py-str">&quot;alarms&quot;</span>)
+<span class="py-bi">print</span>(<span class="py-str">&quot;5 failures of one account in an hour:&quot;</span>, <span class="py-fn">one_account</span>(<span class="py-num">5</span>))
+<span class="py-bi">print</span>(<span class="py-str">&quot;5 accounts from one address in an hour:&quot;</span>, <span class="py-fn">one_address</span>(<span class="py-num">5</span>))</code></pre></div>
+<div class="pyout"><div class="pyout-bar">输出</div><pre class="pyout-body"><code>186 log-ins, 32 honest mistakes, 90 failures by attackers
+every failure: 122 alarms
+5 failures of one account in an hour: [(122, 'Ana')]
+5 accounts from one address in an hour: [(219, 'address Y')]</code></pre></div>
+</div>
+<p>第一条规则响了 122 次，没有人听见。第二条规则响了一次，抓住了试 80 个密码的那个夜晚。它漏掉了另一个夜晚，因为每个账户只失败了一次。第三条规则恰好抓住了那一夜。两条规则合在一起，两周只响两次，而且两次都确实有问题。</p>
+<p>（手里有许多地址的人，能躲过第三条规则。所以还要数一数，一小时内总共有多少个账户登录失败。）</p>
+<p>三条规则读的是同一份日志。警报就是在向人索取时间，而时间是咖啡馆最缺的东西。</p>
+<span class="section-anchor" id="base"></span>
+<div class="section-header"><span class="section-num">3</span><h2>100 次有 95 次对，却大多是误报</h2></div>
+<p>还有一个主意。多数志愿者总是从同样的地方登录，那么有人从新地方登录时就报警。卖家说，小偷的登录有 95% 会触发警报，正常登录只有 5% 会触发。听起来好极了。</p>
+<div class="box box-example"><div class="box-label">例 6.1<span class="box-title">这些警报中有多少是真的？</span><span class="chk" title="课程测试脚本已验证本框中的一项计算">&#10003; 已检验</span></div>
+<p>一个月有 400 次登录，假设其中 2 次是小偷。警报能发现其中的 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.95</mn><mo>⋅</mo><mn>2</mn><mo>=</mo><mn>1.9</mn></mrow><annotation encoding="application/x-tex">0.95\cdot2=1.9</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0.95</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">⋅</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">2</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">1.9</span></span></span></span> 次。正常登录中也有 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.05</mn><mo>⋅</mo><mn>398</mn><mo>=</mo><mn>19.9</mn></mrow><annotation encoding="application/x-tex">0.05\cdot398=19.9</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0.05</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">⋅</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">398</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">19.9</span></span></span></span> 次会触发，因为人们会旅行，也会换新手机。所以大约会响 22 次，其中只有 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1.9</mn><mi mathvariant="normal">/</mi><mn>21.8</mn><mo>≈</mo><mn>9</mn><mi mathvariant="normal">%</mi></mrow><annotation encoding="application/x-tex">1.9/21.8\approx9\%</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">1.9/21.8</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≈</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.8056em;vertical-align:-0.0556em;"></span><span class="mord">9%</span></span></span></span> 是真的。</p>
+</div>
+<p>正常登录的次数大约是盗用的两百倍，所以数量多的一方的 5%，超过了数量少的一方的 95%。在警报响起之前，一件事本来有多常见，叫做它的<strong>基础比率</strong>。<a href="../probabilistic-reasoning/module_01_ZH.html#update">贝叶斯公式</a>就是把同样的计算写成公式。许多警报最后进了没人看的文件夹，就是因为事先没有人算过。</p>
+<p>能做些什么？第一，把两个迹象合起来：只有地址是新的，<strong>并且</strong>时间在午夜到早晨六点之间，才报警。假设小偷的登录仍有 80% 会触发，而正常登录只有 0.3%。那么真警报 1.6 个，误报 1.2 个，超过一半是真的。第二，让核实变得省事。给那名志愿者发一条消息：“凌晨三点从新地点登录的，是你吗？”里面不要放链接，因为小偷也会发这样的消息。你花一个小时也查不清的事，账户的主人五秒钟就能回答。</p>
+<div class="widget-wrap"><div class="widget-label">动手试试</div><div class="widget" data-widget="alarm-threshold"></div><div class="widget-caption">
+<p>一小时内失败几次，警报才该响？移动界限，观察两条曲线。一个耐心的攻击者如果知道界限，会怎么做？（没有完美的界限。设为三次，每月大约误报一次。攻击者每小时只试到比界限少一次。界限为 5 时，每月就能试 2,880 次，超过 10,000 个常见密码的四分之一。）</p>
+</div></div>
+<p>所以，每个界限下面都会留下缺口。再加一条按天计算的界限，能补上大部分缺口；而有了第二因素，猜中密码也没有用。</p>
+<span class="section-anchor" id="respond"></span>
+<div class="section-header"><span class="section-num">4</span><h2>先止住，再查看，再清理</h2></div>
+<p>一天早晨，第三条规则响过，而且十次尝试中有一次是对的。从凌晨三点起，Ivy 的账户就敞开着。你首先做什么？人一着急，就会开始收拾：删掉陌生的文件，恢复网站，更换 Ivy 的密码。一小时之后，小偷又回来了，却没有人说得清是怎么进来的。</p>
+<p>请按这个次序来。</p>
+<ol>
+<li><strong>止住它。</strong> 锁定 Ivy 的账户，结束所有打开的会话。只换密码不够，因为已经登录的人往往仍然保持登录。（<strong>会话</strong>就是从登录到退出之间的这段时间。）</li>
+<li><strong>保留证据。</strong> 趁还没有人动过，先复制日志和被改动的文件。</li>
+<li><strong>找出入口，以及被够到的一切。</strong> <a href="module_05_ZH.html#reach">模块 5</a> 中的影响范围会告诉你该往哪里看。</li>
+<li><strong>关上入口。</strong> 否则后面的步骤都是白费。</li>
+<li><strong>恢复。</strong> 取回干净的数据，并更换所有可能被读到的秘密。</li>
+<li><strong>告诉受影响的人，并写下学到的东西。</strong> 不要等其他步骤都做完才做这一步。如果个人数据被读取、改动或丢失，欧洲法律要求立即向主管机构报告，最迟在发现后 <a href="https://gdpr-info.eu/art-33-gdpr/" target="_blank" rel="noopener">72 小时</a>之内，细节可以后补。只有在对人几乎没有风险时，才不需要报告。</li>
+</ol>
+<p>在这一切之前，还有一步要在平静的日子里做：写下由谁决定、给谁打电话、备份在哪里，并把它打印出来。<a href="https://csrc.nist.gov/pubs/sp/800/61/r3/final" target="_blank" rel="noopener">美国标准机构 NIST</a> 发布了关于这种计划的建议。</p>
+<span class="section-anchor" id="backup"></span>
+<div class="section-header"><span class="section-num">5</span><h2>哪份备份是干净的？</h2></div>
+<p>网站每晚保存一次，保留七份。假设日志显示，小偷在十二天前改掉了银行账号。那么七份里全是错误的账号。</p>
+<p>所以，要紧的不只是多久保存一次，还有备份能追溯到多久以前。还要留几份更旧的，彼此间隔可以大一些。脚本比较四种方案，时间取在每种方案都刚做完备份的那一天。在早于入侵的备份中，最新的一份有多旧？</p>
+<div class="box box-compute"><div class="box-label">动手计算<span class="box-title">备份能追溯多远？</span></div>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="PLANS = {&quot;7 daily&quot;: [(1, 7)], &quot;30 daily&quot;: [(1, 30)],
+         &quot;7 daily, 4 weekly&quot;: [(1, 7), (7, 4)],
+         &quot;7 daily, 4 weekly, 6 monthly&quot;: [(1, 7), (7, 4), (30, 6)]}
+
+def ages(plan):
+    &quot;&quot;&quot;The ages of the copies in days. (7, 4) means every 7 days, and 4 of them are kept.&quot;&quot;&quot;
+    return sorted({every*i for every, kept in plan for i in range(kept)})
+
+print(&quot;break-in noticed after       2 days  12 days  40 days  100 days&quot;)
+for name, plan in PLANS.items():
+    row = []
+    for days in (2, 12, 40, 100):
+        clean = [age for age in ages(plan) if age &gt; days]
+        row.append(f&quot;{clean[0]} days&quot; if clean else &quot;none&quot;)
+    print(f&quot;{name:28}{row[0]:&gt;7}{row[1]:&gt;9}{row[2]:&gt;9}{row[3]:&gt;10}   {len(ages(plan))} copies&quot;)">复制</button></div><pre class="pycode-body"><code>PLANS = {<span class="py-str">&quot;7 daily&quot;</span>: [(<span class="py-num">1</span>, <span class="py-num">7</span>)], <span class="py-str">&quot;30 daily&quot;</span>: [(<span class="py-num">1</span>, <span class="py-num">30</span>)],
+         <span class="py-str">&quot;7 daily, 4 weekly&quot;</span>: [(<span class="py-num">1</span>, <span class="py-num">7</span>), (<span class="py-num">7</span>, <span class="py-num">4</span>)],
+         <span class="py-str">&quot;7 daily, 4 weekly, 6 monthly&quot;</span>: [(<span class="py-num">1</span>, <span class="py-num">7</span>), (<span class="py-num">7</span>, <span class="py-num">4</span>), (<span class="py-num">30</span>, <span class="py-num">6</span>)]}
+
+<span class="py-kw">def</span> <span class="py-def">ages</span>(plan):
+    <span class="py-str">&quot;&quot;&quot;The ages of the copies in days. (7, 4) means every 7 days, and 4 of them are kept.&quot;&quot;&quot;</span>
+    <span class="py-kw">return</span> <span class="py-bi">sorted</span>({every*i <span class="py-kw">for</span> every, kept <span class="py-kw">in</span> plan <span class="py-kw">for</span> i <span class="py-kw">in</span> <span class="py-bi">range</span>(kept)})
+
+<span class="py-bi">print</span>(<span class="py-str">&quot;break-in noticed after       2 days  12 days  40 days  100 days&quot;</span>)
+<span class="py-kw">for</span> name, plan <span class="py-kw">in</span> PLANS.<span class="py-fn">items</span>():
+    row = []
+    <span class="py-kw">for</span> days <span class="py-kw">in</span> (<span class="py-num">2</span>, <span class="py-num">12</span>, <span class="py-num">40</span>, <span class="py-num">100</span>):
+        clean = [age <span class="py-kw">for</span> age <span class="py-kw">in</span> <span class="py-fn">ages</span>(plan) <span class="py-kw">if</span> age &gt; days]
+        row.<span class="py-fn">append</span>(<span class="py-str">f&quot;{clean[0]} days&quot;</span> <span class="py-kw">if</span> clean <span class="py-kw">else</span> <span class="py-str">&quot;none&quot;</span>)
+    <span class="py-bi">print</span>(<span class="py-str">f&quot;{name:28}{row[0]:&gt;7}{row[1]:&gt;9}{row[2]:&gt;9}{row[3]:&gt;10}   {len(ages(plan))} copies&quot;</span>)</code></pre></div>
+<div class="pyout"><div class="pyout-bar">输出</div><pre class="pyout-body"><code>break-in noticed after       2 days  12 days  40 days  100 days
+7 daily                      3 days     none     none      none   7 copies
+30 daily                     3 days  13 days     none      none   30 copies
+7 daily, 4 weekly            3 days  14 days     none      none   10 copies
+7 daily, 4 weekly, 6 monthly 3 days  14 days  60 days  120 days   15 copies</code></pre></div>
+</div>
+<p>昨晚的备份同时算作每日、每周和每月的备份，所以最后一种方案保留的是 15 份，而不是 17 份。它们能追溯五个月，而三十份每日备份只能追溯一个月。代价是，旧备份里缺少此后的改动。所以不要什么都从它恢复：银行账号和程序取自干净的备份，预约则取自今天的备份，用之前先检查。</p>
+<p>备份应该放在哪里？给小型组织的建议常说 <a href="https://www.cisa.gov/back-business-data" target="_blank" rel="noopener">3-2-1</a>：连原件在内保留三份，用两种存储介质，其中一份放在别处。还要确保运行网站的账户不能删除备份。否则，小偷用同一把密钥就能把网站和备份一起删掉。</p>
+<p>还剩一个问题：有人真的恢复过吗？从未试着恢复过的备份，只能算是一种指望。每年两次，在一台空电脑上恢复一份，看十条预约，并记下花了多长时间。</p>
+<span class="section-anchor" id="exercises"></span>
+<div class="section-header"><span class="section-num">6</span><h2>练习</h2></div>
+<div class="exercise" id="ex-6-1"><div class="ex-label"><span class="ex-num">练习 6.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">更冷清的咖啡馆</span></div>
+<p>十二月只有 100 次登录，其中一次是小偷。针对新地点的警报，效果与例题中相同。它的警报中有多大比例是真的？为什么比之前高？</p>
+<details class="solution"><summary>查看解答<span class="chk" title="课程测试脚本已验证本框中的一项计算">&#10003; 已检验</span></summary><div class="details-body">
+<p>它能发现 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.95</mn></mrow><annotation encoding="application/x-tex">0.95</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0.95</span></span></span></span> 次盗用，并对 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.05</mn><mo>⋅</mo><mn>99</mn><mo>=</mo><mn>4.95</mn></mrow><annotation encoding="application/x-tex">0.05\cdot99=4.95</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0.05</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">⋅</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">99</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">4.95</span></span></span></span> 次正常登录误报。所以有 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.95</mn><mi mathvariant="normal">/</mi><mn>5.9</mn><mo>≈</mo><mn>16</mn><mi mathvariant="normal">%</mi></mrow><annotation encoding="application/x-tex">0.95/5.9\approx16\%</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">0.95/5.9</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≈</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.8056em;vertical-align:-0.0556em;"></span><span class="mord">16%</span></span></span></span> 是真的。警报还是同一个。但 100 次登录中有一次盗用，是 400 次中有两次的两倍，于是真警报的比例也几乎翻倍。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-6-2"><div class="ex-label"><span class="ex-num">练习 6.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">躲在界限以下</span></div>
+<p>攻击者知道“每个账户每小时失败五次就报警”这条规则，想用 10,000 个常见密码去试一个账户。如果绝不能触发警报，需要多长时间？再加上每天失败 20 次的界限，又需要多长时间？与第二因素放在一起看，这说明什么？</p>
+<details class="solution"><summary>查看解答<span class="chk" title="课程测试脚本已验证本框中的一项计算">&#10003; 已检验</span></summary><div class="details-body">
+<p>每小时试四次，需要 2,500 小时，大约 104 天。每天试 19 次，需要 527 天。这更慢了，但并非不可能，何况有十个账户可以同时试。所以，警报规则能拖慢攻击者，并让攻击发出动静；第二因素则让结果毫无用处。一项措施留下的缺口，由另一项来补。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-6-3"><div class="ex-label"><span class="ex-num">练习 6.3</span><span class="ex-stars" title="1">★</span><span class="ex-title">正确的次序</span></div>
+<p>有人写下了入侵之后所做的事。把它排成更好的次序，并说出哪里出了问题。“我用昨晚的备份恢复了网站，然后更换了 Ivy 的密码，又删掉了陌生的文件，打算晚上再看日志。”</p>
+<details class="solution"><summary>查看解答</summary><div class="details-body">
+<p>先锁定账户，结束会话。然后复制日志、陌生的文件和被改动的页面。接着查明小偷是什么时候进来的，因为只有知道这一点，才能判断哪份备份是干净的。之后关上入口，恢复数据，并更换各种秘密。昨晚的备份可能已经包含了那些改动。被删掉的文件是证据。而恢复后的网站有着同样的漏洞，所以晚上的日志里，大概已经有了下一次来访。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-6-4"><div class="ex-label"><span class="ex-num">练习 6.4</span><span class="ex-stars" title="2">★★</span><span class="ex-title">份数更少，记得更久</span></div>
+<p>咖啡馆只放得下十份备份，希望即使 60 天之后才发现入侵，也能找到一份干净的。如果在 5 天之内发现，入侵之前的改动最多只能丢失一天。找出一个方案，并检查它。</p>
+<details class="solution"><summary>查看解答<span class="chk" title="课程测试脚本已验证本框中的一项计算">&#10003; 已检验</span></summary><div class="details-body">
+<p>七份每日备份，再加上 30、60 和 90 天的各一份，就够了。它们的天数是 0 到 6、30、60 和 90，共十份。5 天后发现时，6 天前的那份是干净的，只比入侵早一天。60 天后发现时，90 天前的那份是干净的。每个月另外留存一份备份，要等它退出七份每日备份之后，才能删掉最旧的那份。缺口在 6 天与 30 天之间。如果 10 天后才发现，干净的备份是 30 天前的，入侵之前 20 天的改动就没有了。这是否可以接受，由咖啡馆来决定。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-6-5"><div class="ex-label"><span class="ex-num">练习 6.5</span><span class="ex-stars" title="2">★★</span><span class="ex-title">两块硬盘</span></div>
+<p>一块备份硬盘，在恢复时有 5% 的可能因各种原因失败。咖啡馆有两块。两块都失败的可能性有多大？两块都放在服务器旁边的抽屉里，这对你的结果有什么影响？</p>
+<details class="solution"><summary>查看解答<span class="chk" title="课程测试脚本已验证本框中的一项计算">&#10003; 已检验</span></summary><div class="details-body">
+<p>如果两次失败互不相干，两块都失败的概率是 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mn>0.05</mn><mn>2</mn></msup><mo>=</mo><mn>0.25</mn><mi mathvariant="normal">%</mi><mo lspace="0em" rspace="0em"><mtext>。</mtext></mo></mrow><annotation encoding="application/x-tex">0.05^2=0.25\%\mathclose{\text{。}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord">0.0</span><span class="mord"><span class="mord">5</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.8056em;vertical-align:-0.0556em;"></span><span class="mord">0.25%</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">。</span></span></span></span></span></span>但一场火灾、一根爆裂的水管或一个小偷，会同时毁掉或带走两块，写入备份的程序出了错也会如此。这时的概率就是那个共同原因的概率，第二块硬盘几乎不起作用。所以，应该有一份放在别处，并且用另一种存储介质。<a href="../reliability-engineering/module_03_ZH.html">可靠性与维修性</a>会讨论这样的共同原因。</p>
+</div></details>
+</div>
+<span class="section-anchor" id="quiz"></span>
+<div class="section-header"><span class="section-num">7</span><h2>自测</h2></div>
+<div class="quiz" data-n="3">
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">1</span><div>同一个常见密码，在十个账户上各试了一次。哪条规则能发现？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">一小时内同一账户失败五次</button></li><li><button type="button" class="quiz-opt" data-i="1">一小时内同一地址涉及五个账户</button></li><li><button type="button" class="quiz-opt" data-i="2">都发现不了，因为每个账户只失败了一次</button></li></ol><div class="quiz-expl" hidden>要数的是攻击中重复出现的东西。这里是地址，不是账户。</div></div>
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">2</span><div>小偷的登录有 95% 会触发警报，正常登录有 5% 会触发。大多数警报却是误报，为什么？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">正常登录远比盗用多。</button></li><li><button type="button" class="quiz-opt" data-i="1">警报坏了。</button></li><li><button type="button" class="quiz-opt" data-i="2">小偷比卖家想的更会隐藏。</button></li></ol><div class="quiz-expl" hidden>总数很大时的一小部分，可能比总数很小时的一大部分还要多。</div></div>
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">3</span><div>你发现有陌生人以 Ivy 的身份登录着。首先做什么？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">删掉陌生人改动过的东西。</button></li><li><button type="button" class="quiz-opt" data-i="1">恢复昨晚的备份。</button></li><li><button type="button" class="quiz-opt" data-i="2">锁定账户，结束它打开的会话。</button></li></ol><div class="quiz-expl" hidden>先止损，再保留证据。弄清入口之后，才轮到清理。</div></div>
+<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">重新作答</button></div></div>
+</div><section class="done-box" data-lesson="6"><div class="done-q">学完这个模块了吗？</div><button type="button" class="done-btn" data-yes="已完成" data-no="标记为已完成" data-undo="标记为未完成">标记为已完成</button><div class="done-progress" data-label="已完成 {d} / {n} 个模块"></div></section><nav class="module-nav"><a class="mnav prev" href="module_05_ZH.html"><span class="mnav-label">上一模块</span><span class="mnav-title">谁可以做什么？</span></a>
+  <a class="mnav next" href="module_07_ZH.html"><span class="mnav-label">下一模块</span><span class="mnav-title">项目：咖啡馆倒霉的星期一</span></a></nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/zh/">教程</a></p></footer>
+  <script src="assets/widgets.js" defer></script><script src="assets/tutorial.js" defer></script>
+  </body></html>

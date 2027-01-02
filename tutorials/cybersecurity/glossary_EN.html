@@ -1,0 +1,287 @@
+<!doctype html>
+  <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Glossary · Cybersecurity Fundamentals</title>
+  <meta name="description" content="The words of the course in the order in which they appear. The links lead to the place where each group is first used.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="cybersecurity" data-lessons="7" class="reference">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index.html">Cybersecurity Fundamentals</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">Reference</button>
+  <div class="dropdown-menu"><a href="module_01_EN.html"><span class="dd-n">1</span>Which door is really open?<span class="dd-done" data-lesson="1"></span></a><a href="module_02_EN.html"><span class="dd-n">2</span>How long does a password last?<span class="dd-done" data-lesson="2"></span></a><a href="module_03_EN.html"><span class="dd-n">3</span>Who sent this message?<span class="dd-done" data-lesson="3"></span></a><a href="module_04_EN.html"><span class="dd-n">4</span>A name that turns into a command<span class="dd-done" data-lesson="4"></span></a><a href="module_05_EN.html"><span class="dd-n">5</span>Who may do what?<span class="dd-done" data-lesson="5"></span></a><a href="module_06_EN.html"><span class="dd-n">6</span>Which alarm is real?<span class="dd-done" data-lesson="6"></span></a><a href="module_07_EN.html"><span class="dd-n">7</span>Project — the café’s bad Monday<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_EN.html">Café sheet</a><a href="glossary_EN.html">Glossary</a><a href="mistakes_EN.html">Common mistakes</a></div></div><a class="lang-switch" href="glossary_ZH.html" hreflang="zh-CN">中文</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">On this page</div><nav><a href="#ways"><span class="num">1</span><span class="side-t">Ways in</span></a><a href="#passwords"><span class="num">2</span><span class="side-t">Passwords</span></a><a href="#messages"><span class="num">3</span><span class="side-t">Messages</span></a><a href="#commands"><span class="num">4</span><span class="side-t">Data and commands</span></a><a href="#permissions"><span class="num">5</span><span class="side-t">Permissions</span></a><a href="#alarms"><span class="num">6</span><span class="side-t">Alarms and recovery</span></a></nav>
+  <div class="sidebar-label">Reference</div><div class="side-links"><a href="formulas_EN.html">Café sheet</a><a href="glossary_EN.html">Glossary</a><a href="mistakes_EN.html">Common mistakes</a><a href="cybersecurity-code.zip">Python examples (ZIP)</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">Cybersecurity Fundamentals · Reference</div>
+  <h1 class="module-title">Glossary</h1>
+  <p class="module-lead">The words of the course in the order in which they appear. The links lead to the place where each group is first used.</p></div>
+  <div class="content"><span class="section-anchor" id="ways"></span>
+<div class="section-header"><span class="section-num">1</span><h2>Ways in</h2></div>
+<p>Start with <a href="module_01_EN.html#assets">what you would lose</a>.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>English</th>
+<th>中文</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Integrity</td>
+<td>完整性</td>
+<td>Data is changed only by those who may change it</td>
+</tr>
+<tr>
+<td>Confidentiality</td>
+<td>机密性</td>
+<td>Data is read only by those who may read it</td>
+</tr>
+<tr>
+<td>Availability</td>
+<td>可用性</td>
+<td>A service is there when it is needed</td>
+</tr>
+<tr>
+<td>Attack tree</td>
+<td>攻击树</td>
+<td>A drawing of all ways to one goal, with “any of these” and “all of these”</td>
+</tr>
+<tr>
+<td>Plug-in</td>
+<td>插件</td>
+<td>A small program from somebody else that runs inside the website</td>
+</tr>
+</tbody>
+</table></div>
+<span class="section-anchor" id="passwords"></span>
+<div class="section-header"><span class="section-num">2</span><h2>Passwords</h2></div>
+<p>See what <a href="module_02_EN.html#hash">a stolen table</a> gives away.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>English</th>
+<th>中文</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Hash function</td>
+<td>散列函数</td>
+<td>Turns any text into a fixed number of bits, with no practical way back</td>
+</tr>
+<tr>
+<td>Salt</td>
+<td>盐</td>
+<td>A random text for each person that is mixed into the hash</td>
+</tr>
+<tr>
+<td>Slow hash</td>
+<td>慢速散列</td>
+<td>A hash that repeats its work many times, so that each guess is expensive</td>
+</tr>
+<tr>
+<td>Credential stuffing</td>
+<td>撞库</td>
+<td>Trying passwords stolen from one site at another</td>
+</tr>
+<tr>
+<td>Password manager</td>
+<td>密码管理器</td>
+<td>A program that invents and remembers a different password for each site</td>
+</tr>
+<tr>
+<td>Second factor</td>
+<td>第二因素</td>
+<td>A further proof at log-in, such as a code from a telephone</td>
+</tr>
+<tr>
+<td>Phishing</td>
+<td>网络钓鱼</td>
+<td>A fake message or page that asks for secrets</td>
+</tr>
+</tbody>
+</table></div>
+<span class="section-anchor" id="messages"></span>
+<div class="section-header"><span class="section-num">3</span><h2>Messages</h2></div>
+<p>Find out <a href="module_03_EN.html#mac">who wrote it</a>.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>English</th>
+<th>中文</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Checksum</td>
+<td>校验和</td>
+<td>A hash that finds accidental damage and no attack</td>
+</tr>
+<tr>
+<td>Message authentication code, MAC</td>
+<td>消息认证码</td>
+<td>A hash with a shared secret key</td>
+</tr>
+<tr>
+<td>Replay</td>
+<td>重放</td>
+<td>Sending a genuine message again</td>
+</tr>
+<tr>
+<td>Digital signature</td>
+<td>数字签名</td>
+<td>Made with a private key, checked by anybody with the public key</td>
+</tr>
+<tr>
+<td>Certificate</td>
+<td>证书</td>
+<td>A signed statement that a public key belongs to a name</td>
+</tr>
+<tr>
+<td>Padlock</td>
+<td>小锁图标</td>
+<td>Shows that the connection leads to the owner of the name in the address bar</td>
+</tr>
+<tr>
+<td>Passkey</td>
+<td>通行密钥</td>
+<td>A pair of keys for one website that signs the name of the page as well</td>
+</tr>
+</tbody>
+</table></div>
+<span class="section-anchor" id="commands"></span>
+<div class="section-header"><span class="section-num">4</span><h2>Data and commands</h2></div>
+<p>Watch <a href="module_04_EN.html#quote">a name end a command</a>.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>English</th>
+<th>中文</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Injection</td>
+<td>注入</td>
+<td>Text that was meant as data is read as a command</td>
+</tr>
+<tr>
+<td>Placeholder</td>
+<td>占位符</td>
+<td>A mark in a query for a value that is sent separately</td>
+</tr>
+<tr>
+<td>Cross-site scripting</td>
+<td>跨站脚本</td>
+<td>Text from one visitor runs as a program in the browser of another</td>
+</tr>
+<tr>
+<td>Escape</td>
+<td>转义</td>
+<td>Replace signs that have a meaning at the destination</td>
+</tr>
+<tr>
+<td>Property test</td>
+<td>性质测试</td>
+<td>Checks a statement about all inputs on many random ones</td>
+</tr>
+</tbody>
+</table></div>
+<span class="section-anchor" id="permissions"></span>
+<div class="section-header"><span class="section-num">5</span><h2>Permissions</h2></div>
+<p>Ask <a href="module_05_EN.html#deny">every time</a>.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>English</th>
+<th>中文</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Authentication</td>
+<td>身份验证</td>
+<td>Finding out who somebody is</td>
+</tr>
+<tr>
+<td>Authorisation</td>
+<td>授权</td>
+<td>Deciding what somebody may do</td>
+</tr>
+<tr>
+<td>Deny by default</td>
+<td>默认拒绝</td>
+<td>No, unless a rule says yes</td>
+</tr>
+<tr>
+<td>Least privilege</td>
+<td>最小权限</td>
+<td>Only the rights that the work needs</td>
+</tr>
+<tr>
+<td>Session</td>
+<td>会话</td>
+<td>The time between logging in and logging out</td>
+</tr>
+<tr>
+<td>Blast radius</td>
+<td>影响范围</td>
+<td>Everything that can be reached from one stolen account</td>
+</tr>
+</tbody>
+</table></div>
+<span class="section-anchor" id="alarms"></span>
+<div class="section-header"><span class="section-num">6</span><h2>Alarms and recovery</h2></div>
+<p>Choose alarms that <a href="module_06_EN.html#base">people still read</a>.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>English</th>
+<th>中文</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Log</td>
+<td>日志</td>
+<td>Entries that say who did what, when and from where</td>
+</tr>
+<tr>
+<td>Password spraying</td>
+<td>密码喷洒</td>
+<td>One common password tried on many accounts</td>
+</tr>
+<tr>
+<td>False alarm</td>
+<td>误报</td>
+<td>An alarm without an attack</td>
+</tr>
+<tr>
+<td>Base rate</td>
+<td>基础比率</td>
+<td>How frequent something is before any alarm is considered</td>
+</tr>
+<tr>
+<td>Backup</td>
+<td>备份</td>
+<td>A copy kept elsewhere from which data can be restored</td>
+</tr>
+<tr>
+<td>Defence in depth</td>
+<td>纵深防御</td>
+<td>Several measures, so that one holds if another fails</td>
+</tr>
+</tbody>
+</table></div>
+</div><nav class="module-nav"><a class="mnav prev" href="index.html"><span class="mnav-label">All modules</span><span class="mnav-title">Cybersecurity Fundamentals</span></a>
+  </nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">Tutorials</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

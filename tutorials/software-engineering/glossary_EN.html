@@ -5,13 +5,13 @@
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
   <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
-  <body data-series="software-engineering" data-lessons="7" class="reference">
+  <body data-series="software-engineering" data-lessons="12" class="reference">
   <div id="progress-bar"></div>
   <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
   <a class="crumb" href="index.html">Software Engineering</a>
   <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">Reference</button>
-  <div class="dropdown-menu"><a href="module_01_EN.html"><span class="dd-n">1</span>Turn a request into acceptance criteria<span class="dd-done" data-lesson="1"></span></a><a href="module_02_EN.html"><span class="dd-n">2</span>Design the boundary that owns the invariant<span class="dd-done" data-lesson="2"></span></a><a href="module_03_EN.html"><span class="dd-n">3</span>Tests with an independent oracle<span class="dd-done" data-lesson="3"></span></a><a href="module_04_EN.html"><span class="dd-n">4</span>Change a data format while old clients still run<span class="dd-done" data-lesson="4"></span></a><a href="module_05_EN.html"><span class="dd-n">5</span>A retry is part of the interface<span class="dd-done" data-lesson="5"></span></a><a href="module_06_EN.html"><span class="dd-n">6</span>Release evidence and reliability budgets<span class="dd-done" data-lesson="6"></span></a><a href="module_07_EN.html"><span class="dd-n">7</span>Project — release a rehearsal-room booking service<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_EN.html">Decision rules and release measures</a><a href="glossary_EN.html">Glossary</a><a href="mistakes_EN.html">Common mistakes</a></div></div><a class="lang-switch" href="glossary_ZH.html" hreflang="zh-CN">中文</a></header><div id="layout">
-  <aside id="sidebar"><div class="sidebar-label">On this page</div><nav><a href="#design"><span class="num">1</span><span class="side-t">Behaviour and testing</span></a><a href="#change"><span class="num">2</span><span class="side-t">Changes and operation</span></a></nav>
+  <div class="dropdown-menu"><a href="module_01_EN.html"><span class="dd-n">1</span>Turn a request into acceptance criteria<span class="dd-done" data-lesson="1"></span></a><a href="module_02_EN.html"><span class="dd-n">2</span>Design the boundary that owns the invariant<span class="dd-done" data-lesson="2"></span></a><a href="module_03_EN.html"><span class="dd-n">3</span>Tests with an independent oracle<span class="dd-done" data-lesson="3"></span></a><a href="module_04_EN.html"><span class="dd-n">4</span>Change a data format while old clients still run<span class="dd-done" data-lesson="4"></span></a><a href="module_05_EN.html"><span class="dd-n">5</span>A retry is part of the interface<span class="dd-done" data-lesson="5"></span></a><a href="module_06_EN.html"><span class="dd-n">6</span>Release evidence and reliability budgets<span class="dd-done" data-lesson="6"></span></a><a href="module_07_EN.html"><span class="dd-n">7</span>Project — release a rehearsal-room booking service<span class="dd-done" data-lesson="7"></span></a><a href="module_08_EN.html"><span class="dd-n">8</span>Which change broke it?<span class="dd-done" data-lesson="8"></span></a><a href="module_09_EN.html"><span class="dd-n">9</span>Change the shape, keep the answers<span class="dd-done" data-lesson="9"></span></a><a href="module_10_EN.html"><span class="dd-n">10</span>Nine hundred lines, looks good<span class="dd-done" data-lesson="10"></span></a><a href="module_11_EN.html"><span class="dd-n">11</span>Forty packages you did not write<span class="dd-done" data-lesson="11"></span></a><a href="module_12_EN.html"><span class="dd-n">12</span>After a bad evening<span class="dd-done" data-lesson="12"></span></a><div class="dd-sep"></div><a href="formulas_EN.html">Decision rules and release measures</a><a href="glossary_EN.html">Glossary</a><a href="mistakes_EN.html">Common mistakes</a></div></div><a class="lang-switch" href="glossary_ZH.html" hreflang="zh-CN">中文</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">On this page</div><nav><a href="#design"><span class="num">1</span><span class="side-t">Behaviour and testing</span></a><a href="#change"><span class="num">2</span><span class="side-t">Changes and operation</span></a><a href="#later"><span class="num">3</span><span class="side-t">Living with the code</span></a></nav>
   <div class="sidebar-label">Reference</div><div class="side-links"><a href="formulas_EN.html">Decision rules and release measures</a><a href="glossary_EN.html">Glossary</a><a href="mistakes_EN.html">Common mistakes</a><a href="software-engineering-code.zip">Python examples (ZIP)</a></div></aside>
   <main id="main"><div class="module-hero"><div class="series">Software Engineering · Reference</div>
   <h1 class="module-title">Glossary</h1>
@@ -114,6 +114,79 @@
 <td>Rollback</td>
 <td>回退</td>
 <td>Restoration of an earlier operational state or version</td>
+</tr>
+</tbody>
+</table></div>
+<span class="section-anchor" id="later"></span>
+<div class="section-header"><span class="section-num">3</span><h2>Living with the code</h2></div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>English</th>
+<th>中文</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Reproduction</td>
+<td>复现</td>
+<td>A small case that fails every time and shows the fault</td>
+</tr>
+<tr>
+<td>Bisection, binary search</td>
+<td>二分查找</td>
+<td>Finding the change that broke something by testing the middle of what is left</td>
+</tr>
+<tr>
+<td>Flaky test</td>
+<td>不稳定的测试</td>
+<td>A test that sometimes fails although nothing has changed</td>
+</tr>
+<tr>
+<td>Characterisation test</td>
+<td>特征测试</td>
+<td>Compares with recorded answers of the old code, whether they are right or not</td>
+</tr>
+<tr>
+<td>Code review</td>
+<td>代码评审</td>
+<td>Somebody else reads a change before it is used</td>
+</tr>
+<tr>
+<td>Capture–recapture</td>
+<td>捕获再捕获法</td>
+<td>Estimates hidden faults from the overlap of two independent lists</td>
+</tr>
+<tr>
+<td>Dependency</td>
+<td>依赖</td>
+<td>A package by somebody else that your program uses</td>
+</tr>
+<tr>
+<td>Semantic versioning</td>
+<td>语义化版本</td>
+<td>Three numbers that say whether a new version may break something</td>
+</tr>
+<tr>
+<td>Diamond</td>
+<td>菱形依赖</td>
+<td>Two packages need the same third one, perhaps in different versions</td>
+</tr>
+<tr>
+<td>Lock file</td>
+<td>锁定文件</td>
+<td>Records the exact versions that were tested</td>
+</tr>
+<tr>
+<td>Outage</td>
+<td>服务中断</td>
+<td>A time in which users cannot use the service as intended</td>
+</tr>
+<tr>
+<td>Blameless review, postmortem</td>
+<td>不追责的复盘</td>
+<td>Asks what made a decision look right, and not who made it</td>
 </tr>
 </tbody>
 </table></div>

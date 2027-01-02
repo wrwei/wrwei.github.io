@@ -1,0 +1,253 @@
+<!doctype html>
+  <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>一个密码能撑多久？ · 网络安全防御基础</title>
+  <meta name="description" content="附近一家自行车俱乐部丢了密码表。表里的六个密码，有四个立刻就能读出来。我们有两名志愿者也是那里的会员。">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"><link rel="stylesheet" href="assets/experiments.css"></head>
+  <body data-series="cybersecurity" data-lessons="7" data-lesson="2">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/zh/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index_ZH.html">网络安全防御基础</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">模块 2 / 7</button>
+  <div class="dropdown-menu"><a href="module_01_ZH.html"><span class="dd-n">1</span>究竟哪扇门是开着的？<span class="dd-done" data-lesson="1"></span></a><a href="module_02_ZH.html" class="active"><span class="dd-n">2</span>一个密码能撑多久？<span class="dd-done" data-lesson="2"></span></a><a href="module_03_ZH.html"><span class="dd-n">3</span>这条消息是谁发的？<span class="dd-done" data-lesson="3"></span></a><a href="module_04_ZH.html"><span class="dd-n">4</span>一个名字，变成了命令<span class="dd-done" data-lesson="4"></span></a><a href="module_05_ZH.html"><span class="dd-n">5</span>谁可以做什么？<span class="dd-done" data-lesson="5"></span></a><a href="module_06_ZH.html"><span class="dd-n">6</span>哪个警报是真的？<span class="dd-done" data-lesson="6"></span></a><a href="module_07_ZH.html"><span class="dd-n">7</span>项目：咖啡馆倒霉的星期一<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_ZH.html">咖啡馆资料</a><a href="glossary_ZH.html">术语表</a><a href="mistakes_ZH.html">常见错误</a></div></div><a class="lang-switch" href="module_02_EN.html" hreflang="en">English</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">本页内容</div><nav><a href="#places"><span class="num">1</span><span class="side-t">猜密码的两个地方</span></a><a href="#hash"><span class="num">2</span><span class="side-t">绝不存放密码本身</span></a><a href="#time"><span class="num">3</span><span class="side-t">多长才够长？</span></a><a href="#reuse"><span class="num">4</span><span class="side-t">一个长密码，用在两个地方</span></a><a href="#second"><span class="num">5</span><span class="side-t">有效期只有半分钟的验证码</span></a><a href="#exercises"><span class="num">6</span><span class="side-t">练习</span></a><a href="#quiz"><span class="num">7</span><span class="side-t">自测</span></a></nav>
+  <div class="sidebar-label">参考</div><div class="side-links"><a href="formulas_ZH.html">咖啡馆资料</a><a href="glossary_ZH.html">术语表</a><a href="mistakes_ZH.html">常见错误</a><a href="cybersecurity-code.zip">全部 Python 代码（ZIP）</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">网络安全防御基础 · 有哪些入口</div>
+  <h1 class="module-title"><span class="title-n">模块 2</span>一个密码能撑多久？</h1>
+  <p class="module-lead">附近一家自行车俱乐部丢了密码表。表里的六个密码，有四个立刻就能读出来。我们有两名志愿者也是那里的会员。</p><div class="hero-chips"><span class="chip chip-time">85 分钟</span><span class="chip chip-needs">开始之前 模块 1、<a href="../precalculus/module_07_ZH.html#powers">幂</a>、<a href="../cs/module_03_ZH.html">计算机科学基础模块 3</a> 中的 Python 字典</span></div></div><section class="goals"><h2 class="goals-h">在本模块中，你将</h2><ul><li>区分在登录页面上猜密码和拿着偷来的表猜密码</li><li>用合适的方式存放密码，使偷来的表泄露得尽量少</li><li>说明第二因素能挡住什么，又挡不住什么</li></ul></section>
+  <div class="content"><span class="section-anchor" id="places"></span>
+<div class="section-header"><span class="section-num">1</span><h2>猜密码的两个地方</h2></div>
+<p>Ana 是我们的志愿者。有人想得到 Ana 的密码，可以在两个地方猜。</p>
+<p>在<strong>登录页面</strong>上，每次猜测都要经过我们的服务器。我们可以计数，也可以让它慢下来，例如每个账户每小时最多 100 次。在那里猜密码，需要耐心。</p>
+<p>拿着<strong>偷来的表</strong>，就没有人计数了。服务器用来核对密码的东西，小偷手里有一份，可以在自己家的电脑上慢慢试。如果那张表做得马虎，一块好的显卡每秒能试<a href="https://hashcat.net/forum/post-56468.html" target="_blank" rel="noopener">大约两百亿次</a>。这一课按每秒一百亿次计算。</p>
+<p>两者相差 3,600 亿倍。所以同一个密码，在前一种情况下可能够用，在后一种情况下却一文不值。</p>
+<span class="section-anchor" id="hash"></span>
+<div class="section-header"><span class="section-num">2</span><h2>绝不存放密码本身</h2></div>
+<p>服务器不需要知道密码。它可以为每个密码存一枚“指纹”。SHA-256 之类的<strong>散列函数</strong>（也叫哈希函数），能把任何文本变成 256 个比特。同样的文本总是得到同样的比特。文本稍有改动，就有大约一半的比特会变，而且没有人知道怎样切实可行地从比特倒推出文本。登录时，服务器计算所输入内容的散列，再与存着的那个比较。</p>
+<p>自行车俱乐部正是这样做的，却还是丢了四个密码。怎么回事？</p>
+<div class="box box-compute"><div class="box-label">动手计算<span class="box-title">读一张偷来的表</span></div>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="import hashlib
+
+def quick(password):
+    return hashlib.sha256(password.encode()).hexdigest()
+
+# All people and passwords are made up. The thief sees only the names and the hashes.
+stolen = {name: quick(password) for name, password in (
+    (&quot;Ana&quot;, &quot;sunshine1&quot;), (&quot;Kim&quot;, &quot;qwerty123&quot;), (&quot;Leo&quot;, &quot;sunshine1&quot;),
+    (&quot;Pia&quot;, &quot;T7#pLw9!xQ&quot;), (&quot;Hal&quot;, &quot;river candle moss orbit&quot;), (&quot;Tom&quot;, &quot;repaircafe&quot;))}
+for name, code in stolen.items():
+    print(f&quot;{name:5}{code[:16]}...&quot;)
+
+words = [&quot;123456&quot;, &quot;password&quot;, &quot;qwerty123&quot;, &quot;sunshine1&quot;, &quot;iloveyou&quot;, &quot;repaircafe&quot;]
+known = {quick(word): word for word in words}
+found = {name: known[code] for name, code in stolen.items() if code in known}
+print(len(words), &quot;hashes calculated, found:&quot;, found)">复制</button></div><pre class="pycode-body"><code><span class="py-kw">import</span> hashlib
+
+<span class="py-kw">def</span> <span class="py-def">quick</span>(password):
+    <span class="py-kw">return</span> hashlib.<span class="py-fn">sha256</span>(password.<span class="py-fn">encode</span>()).<span class="py-fn">hexdigest</span>()
+
+<span class="py-com"># All people and passwords are made up. The thief sees only the names and the hashes.</span>
+stolen = {name: <span class="py-fn">quick</span>(password) <span class="py-kw">for</span> name, password <span class="py-kw">in</span> (
+    (<span class="py-str">&quot;Ana&quot;</span>, <span class="py-str">&quot;sunshine1&quot;</span>), (<span class="py-str">&quot;Kim&quot;</span>, <span class="py-str">&quot;qwerty123&quot;</span>), (<span class="py-str">&quot;Leo&quot;</span>, <span class="py-str">&quot;sunshine1&quot;</span>),
+    (<span class="py-str">&quot;Pia&quot;</span>, <span class="py-str">&quot;T7#pLw9!xQ&quot;</span>), (<span class="py-str">&quot;Hal&quot;</span>, <span class="py-str">&quot;river candle moss orbit&quot;</span>), (<span class="py-str">&quot;Tom&quot;</span>, <span class="py-str">&quot;repaircafe&quot;</span>))}
+<span class="py-kw">for</span> name, code <span class="py-kw">in</span> stolen.<span class="py-fn">items</span>():
+    <span class="py-bi">print</span>(<span class="py-str">f&quot;{name:5}{code[:16]}...&quot;</span>)
+
+words = [<span class="py-str">&quot;123456&quot;</span>, <span class="py-str">&quot;password&quot;</span>, <span class="py-str">&quot;qwerty123&quot;</span>, <span class="py-str">&quot;sunshine1&quot;</span>, <span class="py-str">&quot;iloveyou&quot;</span>, <span class="py-str">&quot;repaircafe&quot;</span>]
+known = {<span class="py-fn">quick</span>(word): word <span class="py-kw">for</span> word <span class="py-kw">in</span> words}
+found = {name: known[code] <span class="py-kw">for</span> name, code <span class="py-kw">in</span> stolen.<span class="py-fn">items</span>() <span class="py-kw">if</span> code <span class="py-kw">in</span> known}
+<span class="py-bi">print</span>(<span class="py-bi">len</span>(words), <span class="py-str">&quot;hashes calculated, found:&quot;</span>, found)</code></pre></div>
+<div class="pyout"><div class="pyout-bar">输出</div><pre class="pyout-body"><code>Ana  284fff3bd254b48c...
+Kim  daaad6e5604e8e17...
+Leo  284fff3bd254b48c...
+Pia  fd97acd213a1c32c...
+Hal  85ce02f0cf46d45e...
+Tom  f0e188d06408e873...
+6 hashes calculated, found: {'Ana': 'sunshine1', 'Kim': 'qwerty123', 'Leo': 'sunshine1', 'Tom': 'repaircafe'}</code></pre></div>
+<p>没有人从散列倒推出密码。小偷是正着走的：从一份常见密码的清单算出它们的散列，再去表里查。Ana 和 Leo 的散列甚至完全相同，所以从表上就能看出两人用的是同一个密码。</p>
+<p>有两处改动能让这件事变难。第一，给每个人加一份<strong>盐</strong>，也就是与散列存在一起、并混入散列的一段随机文本。这样，相同的密码会得到不同的散列，事先算好的清单也就没用了，每个词都得针对每个人重新试一遍。第二，使用<strong>故意很慢</strong>的散列。下面的函数会把自己的工作重复 600,000 次。</p>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="import secrets
+from hmac import compare_digest
+
+ROUNDS = 600_000
+
+def store(password):
+    salt = secrets.token_bytes(16)
+    return salt, ROUNDS, hashlib.pbkdf2_hmac(&quot;sha256&quot;, password.encode(), salt, ROUNDS)
+
+def check(password, entry):
+    salt, rounds, code = entry                  # keep the rounds too, they will grow over the years
+    # compare_digest takes equally long for every wrong hash, see Module 3
+    return compare_digest(code, hashlib.pbkdf2_hmac(&quot;sha256&quot;, password.encode(), salt, rounds))
+
+ana, leo = store(&quot;sunshine1&quot;), store(&quot;sunshine1&quot;)
+print(&quot;same password, same hash:&quot;, ana[2] == leo[2])
+print(&quot;right and wrong password:&quot;, check(&quot;sunshine1&quot;, ana), check(&quot;sunshine2&quot;, ana))
+print(f&quot;work for {len(words)} words and {len(stolen)} people&quot;)
+print(f&quot;  plain hash     {len(words):&gt;12,}&quot;)
+print(f&quot;  with salt      {len(words)*len(stolen):&gt;12,}&quot;)
+print(f&quot;  salt and slow  {len(words)*len(stolen)*ROUNDS:&gt;12,}&quot;)">复制</button></div><pre class="pycode-body"><code><span class="py-kw">import</span> secrets
+<span class="py-kw">from</span> hmac <span class="py-kw">import</span> compare_digest
+
+ROUNDS = <span class="py-num">600_000</span>
+
+<span class="py-kw">def</span> <span class="py-def">store</span>(password):
+    salt = secrets.<span class="py-fn">token_bytes</span>(<span class="py-num">16</span>)
+    <span class="py-kw">return</span> salt, ROUNDS, hashlib.<span class="py-fn">pbkdf2_hmac</span>(<span class="py-str">&quot;sha256&quot;</span>, password.<span class="py-fn">encode</span>(), salt, ROUNDS)
+
+<span class="py-kw">def</span> <span class="py-def">check</span>(password, entry):
+    salt, rounds, code = entry                  <span class="py-com"># keep the rounds too, they will grow over the years</span>
+    <span class="py-com"># compare_digest takes equally long for every wrong hash, see Module 3</span>
+    <span class="py-kw">return</span> <span class="py-fn">compare_digest</span>(code, hashlib.<span class="py-fn">pbkdf2_hmac</span>(<span class="py-str">&quot;sha256&quot;</span>, password.<span class="py-fn">encode</span>(), salt, rounds))
+
+ana, leo = <span class="py-fn">store</span>(<span class="py-str">&quot;sunshine1&quot;</span>), <span class="py-fn">store</span>(<span class="py-str">&quot;sunshine1&quot;</span>)
+<span class="py-bi">print</span>(<span class="py-str">&quot;same password, same hash:&quot;</span>, ana[<span class="py-num">2</span>] == leo[<span class="py-num">2</span>])
+<span class="py-bi">print</span>(<span class="py-str">&quot;right and wrong password:&quot;</span>, <span class="py-fn">check</span>(<span class="py-str">&quot;sunshine1&quot;</span>, ana), <span class="py-fn">check</span>(<span class="py-str">&quot;sunshine2&quot;</span>, ana))
+<span class="py-bi">print</span>(<span class="py-str">f&quot;work for {len(words)} words and {len(stolen)} people&quot;</span>)
+<span class="py-bi">print</span>(<span class="py-str">f&quot;  plain hash     {len(words):&gt;12,}&quot;</span>)
+<span class="py-bi">print</span>(<span class="py-str">f&quot;  with salt      {len(words)*len(stolen):&gt;12,}&quot;</span>)
+<span class="py-bi">print</span>(<span class="py-str">f&quot;  salt and slow  {len(words)*len(stolen)*ROUNDS:&gt;12,}&quot;</span>)</code></pre></div>
+<div class="pyout"><div class="pyout-bar">输出</div><pre class="pyout-body"><code>same password, same hash: False
+right and wrong password: True False
+work for 6 words and 6 people
+  plain hash                6
+  with salt                36
+  salt and slow    21,600,000</code></pre></div>
+</div>
+<p>一次登录，慢速散列只让我们的服务器多花零点几秒。小偷却要为每一次猜测付出这个代价。600,000 这个数来自 <a href="https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html" target="_blank" rel="noopener">OWASP 关于存放密码的建议</a>。它的首选是名为 Argon2id 的函数，这个函数还需要大量内存，更难用显卡加速。Python 标准库里没有它，但有第二选择 <code>hashlib.scrypt</code>。在真实项目中，请使用经过检验的登录库，不要自己写。</p>
+<span class="section-anchor" id="time"></span>
+<div class="section-header"><span class="section-num">3</span><h2>多长才够长？</h2></div>
+<p>假设密码是从 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi></mrow><annotation encoding="application/x-tex">N</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.109em;">N</span></span></span></span> 种可能中随机抽取的。平均来说，试到一半就会猜中。每秒猜 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi></mrow><annotation encoding="application/x-tex">r</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.0278em;">r</span></span></span></span> 次，需要 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi><mi mathvariant="normal">/</mi><mo stretchy="false">(</mo><mn>2</mn><mi>r</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">N/(2r)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.109em;">N</span><span class="mord">/</span><span class="mopen">(</span><span class="mord">2</span><span class="mord mathnormal" style="margin-right:0.0278em;">r</span><span class="mclose">)</span></span></span></span> 秒。</p>
+<div class="box box-example"><div class="box-label">例 2.1<span class="box-title">三种猜法</span><span class="chk" title="课程测试脚本已验证本框中的一项计算">&#10003; 已检验</span></div>
+<p>八个随机小写字母有 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mn>26</mn><mn>8</mn></msup><mo>≈</mo><mn>2.1</mn><mo>⋅</mo><msup><mn>10</mn><mn>11</mn></msup></mrow><annotation encoding="application/x-tex">26^8\approx2.1\cdot10^{11}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord">2</span><span class="mord"><span class="mord">6</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">8</span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≈</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">2.1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">⋅</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord">1</span><span class="mord"><span class="mord">0</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">11</span></span></span></span></span></span></span></span></span></span></span></span> 种可能。如果偷来的表用的是普通散列，大约 10 秒就会被猜出。慢速散列每秒只允许 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mn>10</mn><mn>10</mn></msup><mi mathvariant="normal">/</mi><mn>600,000</mn><mo>≈</mo><mn>17,000</mn></mrow><annotation encoding="application/x-tex">10^{10}/600{,}000\approx17{,}000</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1.0641em;vertical-align:-0.25em;"></span><span class="mord">1</span><span class="mord"><span class="mord">0</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">10</span></span></span></span></span></span></span></span></span><span class="mord">/600</span><span class="mord"><span class="mpunct">,</span></span><span class="mord">000</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≈</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.8389em;vertical-align:-0.1944em;"></span><span class="mord">17</span><span class="mord"><span class="mpunct">,</span></span><span class="mord">000</span></span></span></span> 次猜测，10 秒就变成了 73 天。（每一轮的花费比一次普通散列略多，所以实际时间还要更长。）在登录页面上，则要 120,000 年。</p>
+</div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>密码</th>
+<th>登录页面</th>
+<th>被偷，普通散列</th>
+<th>被偷，慢速散列</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>最常见的 10,000 个之一</td>
+<td>2 天</td>
+<td>不到百万分之一秒</td>
+<td>0.3 秒</td>
+</tr>
+<tr>
+<td>8 个随机小写字母</td>
+<td>120,000 年</td>
+<td>10 秒</td>
+<td>73 天</td>
+</tr>
+<tr>
+<td>从 7,776 个词中随机抽取 4 个</td>
+<td>20 亿年</td>
+<td>2 天</td>
+<td>3,500 年</td>
+</tr>
+<tr>
+<td>15 个随机小写字母</td>
+<td>长得多</td>
+<td>2,700 年</td>
+<td>16 亿年</td>
+</tr>
+</tbody>
+</table></div>
+<p>看第一行：不管怎样存放，都帮不了常见密码多少。看最后一行：长度胜过花招。不过，除第一行之外，其余各行都假定密码是随机抽取的。一个人想一个词，加上一个数字，再把 <code>a</code> 换成 <code>@</code>，这种做法早有成千上万的人用过，清单里都有。</p>
+<div class="widget-wrap"><div class="widget-label">动手试试</div><div class="widget" data-widget="password-time"></div><div class="widget-caption">
+<p>面对偷来的、用慢速散列的表，多少个随机小写字母能撑过一年？多少个词能撑过一年？再换成普通散列。（慢速散列需要九个字母或四个词，普通散列需要十三个字母或五个词。）</p>
+</div></div>
+<span class="section-anchor" id="reuse"></span>
+<div class="section-header"><span class="section-num">4</span><h2>一个长密码，用在两个地方</h2></div>
+<p>假设 Hal 选了 30 个随机字母，在自行车俱乐部和我们的咖啡馆都用它。如果俱乐部没有做任何散列就存了下来，小偷直接就能读到。那么在我们的登录页面上，第一次猜就猜中了。再长也防不住这种情况。拿偷来的密码到别的网站去试，叫做<strong>撞库</strong>，而且有程序在大规模地这样做。</p>
+<p>所以，最好的密码是谁也不用记住的密码：每个网站都不同，由<strong>密码管理器</strong>随机抽取。密码管理器是一种程序，用一个长密码把你的其他密码都保管起来，而且只在域名正确的页面上才会自动填写。那么我们该定什么规则呢？<a href="https://pages.nist.gov/800-63-4/sp800-63b.html" target="_blank" rel="noopener">美国标准机构 NIST</a> 几次修改了它的建议。2025 年的版本说：</p>
+<ul>
+<li>如果密码是唯一的证明，至少 15 个字符；如果还有第二因素，至少 8 个字符，</li>
+<li>把新密码与常见密码和已泄露密码的清单比对，</li>
+<li>不规定必须有数字和符号，也不要求每隔几个月更换，</li>
+<li>但只要有迹象表明密码已被他人掌握，就立刻更换。</li>
+</ul>
+<span class="section-anchor" id="second"></span>
+<div class="section-header"><span class="section-num">5</span><h2>有效期只有半分钟的验证码</h2></div>
+<p>第二因素要的是另一样东西，例如手机上的验证码。服务器和手机共享一把密钥，那是机主当初扫描一个二维码时存进手机的。两边都用密钥和时间算出一个散列，再从中取出六位数字。时间以 30 秒为一步。</p>
+<div class="box box-compute"><div class="box-label">动手计算<span class="box-title">由密钥和时钟得出六位数字</span></div>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="import hmac
+
+def code(key, seconds):
+    steps = (seconds//30).to_bytes(8, &quot;big&quot;)           # the time in steps of 30 s
+    digest = hmac.new(key, steps, &quot;sha1&quot;).digest()     # a hash with a secret key, see Module 3
+    start = digest[-1] &amp; 15                            # the last half byte says where to read
+    # Turn four bytes into a whole number and keep its last six digits.
+    return f&quot;{(int.from_bytes(digest[start:start + 4], 'big') &amp; 0x7fffffff) % 10**6:06}&quot;
+
+key = b&quot;a key for Ana only&quot;
+for seconds in (0, 29, 30, 59, 60):
+    print(f&quot;{seconds:3} s  {code(key, seconds)}&quot;)">复制</button></div><pre class="pycode-body"><code><span class="py-kw">import</span> hmac
+
+<span class="py-kw">def</span> <span class="py-def">code</span>(key, seconds):
+    steps = (seconds//<span class="py-num">30</span>).<span class="py-fn">to_bytes</span>(<span class="py-num">8</span>, <span class="py-str">&quot;big&quot;</span>)           <span class="py-com"># the time in steps of 30 s</span>
+    digest = hmac.<span class="py-fn">new</span>(key, steps, <span class="py-str">&quot;sha1&quot;</span>).<span class="py-fn">digest</span>()     <span class="py-com"># a hash with a secret key, see Module 3</span>
+    start = digest[-<span class="py-num">1</span>] &amp; <span class="py-num">15</span>                            <span class="py-com"># the last half byte says where to read</span>
+    <span class="py-com"># Turn four bytes into a whole number and keep its last six digits.</span>
+    <span class="py-kw">return</span> <span class="py-str">f&quot;{(int.from_bytes(digest[start:start + 4], 'big') &amp; 0x7fffffff) % 10**6:06}&quot;</span>
+
+key = <span class="py-str">b&quot;a key for Ana only&quot;</span>
+<span class="py-kw">for</span> seconds <span class="py-kw">in</span> (<span class="py-num">0</span>, <span class="py-num">29</span>, <span class="py-num">30</span>, <span class="py-num">59</span>, <span class="py-num">60</span>):
+    <span class="py-bi">print</span>(<span class="py-str">f&quot;{seconds:3} s  {code(key, seconds)}&quot;</span>)</code></pre></div>
+<div class="pyout"><div class="pyout-bar">输出</div><pre class="pyout-body"><code>  0 s  329696
+ 29 s  329696
+ 30 s  658046
+ 59 s  658046
+ 60 s  848016</code></pre></div>
+</div>
+<p>这就是 <a href="https://www.rfc-editor.org/rfc/rfc6238" target="_blank" rel="noopener">RFC 6238</a> 的方法，大多数验证码应用都用它。偷来或猜中的密码，现在就没什么用了，因为小偷还需要这半分钟的验证码。每个验证码，服务器应该只接受一次。另外，服务器必须能读出这些密钥，所以它们不能与密码放在同一张表里。</p>
+<p>它并不能挡住一切。假设 Ana 收到一条消息，里面的链接指向我们登录页面的仿冒品。这类假消息叫做<strong>网络钓鱼</strong>。Ana 输入了密码和验证码。仿冒页面在几秒钟之内把两者转给我们真正的页面，小偷就进来了。验证码证明 Ana 手里有手机，却不能证明 Ana 正在看哪个页面。<strong>通行密钥</strong>可以做到，<a href="module_03_ZH.html#names">模块 3</a> 会说明怎样做到。在咖啡馆用上它之前，有一条规则很管用：从自己的书签打开登录页面，绝不从消息里打开。</p>
+<span class="section-anchor" id="exercises"></span>
+<div class="section-header"><span class="section-num">6</span><h2>练习</h2></div>
+<div class="exercise" id="ex-2-1"><div class="ex-label"><span class="ex-num">练习 2.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">四位数字</span></div>
+<p>咖啡馆的钱箱上有一把密码锁，密码是四位随机数字。如果每 5 秒试一组，平均需要多久才能打开？银行卡的密码也是几位数字，为什么在那里就够用了？</p>
+<details class="solution"><summary>查看解答<span class="chk" title="课程测试脚本已验证本框中的一项计算">&#10003; 已检验</span></summary><div class="details-body">
+<p>一共有 10,000 组，试一半需要 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>5,000</mn><mo>⋅</mo><mn>5</mn><mo>=</mo><mn>25,000</mn></mrow><annotation encoding="application/x-tex">5{,}000\cdot5=25{,}000</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8389em;vertical-align:-0.1944em;"></span><span class="mord">5</span><span class="mord"><span class="mpunct">,</span></span><span class="mord">000</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">⋅</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">5</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.8389em;vertical-align:-0.1944em;"></span><span class="mord">25</span><span class="mord"><span class="mpunct">,</span></span><span class="mord">000</span></span></span></span> 秒，将近 7 小时。银行卡输错几次就会被锁住。如果密码是四位，允许试三次，猜中的机会是万分之三。数字本身并没有更强，只是有人在计数。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-2-2"><div class="ex-label"><span class="ex-num">练习 2.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">盐有多大用处</span></div>
+<p>一张表里有 1,000 名会员。小偷用 10,000 个常见词去试所有人。没有盐时要算多少次普通散列？有盐时呢？按每秒一百亿次，这两种情况各要多久？如果既有盐，又用慢速散列，又要多久？</p>
+<details class="solution"><summary>查看解答<span class="chk" title="课程测试脚本已验证本框中的一项计算">&#10003; 已检验</span></summary><div class="details-body">
+<p>没有盐时，算 10,000 次就够对付所有人，只要百万分之一秒。有盐时要算 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1,000</mn><mo>⋅</mo><mn>10,000</mn><mo>=</mo><mn>10</mn></mrow><annotation encoding="application/x-tex">1{,}000\cdot10{,}000=10</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8389em;vertical-align:-0.1944em;"></span><span class="mord">1</span><span class="mord"><span class="mpunct">,</span></span><span class="mord">000</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">⋅</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.8389em;vertical-align:-0.1944em;"></span><span class="mord">10</span><span class="mord"><span class="mpunct">,</span></span><span class="mord">000</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">10</span></span></span></span> 个百万，也就是一千万次，但仍然只要千分之一秒。用慢速散列，小偷每秒只能试大约 17,000 个词，需要 10 分钟。所以光有盐还不够。而且，再好的表也救不了密码本来就在清单上的会员。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-2-3"><div class="ex-label"><span class="ex-num">练习 2.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">修补一张旧表</span></div>
+<p>自行车俱乐部仍然有一张用普通散列的表，而且不知道会员的密码。会员一年才登录一次。想个办法，今晚就把整张表保护起来。之后登录时该怎样核对？</p>
+<details class="solution"><summary>查看解答<span class="chk" title="课程测试脚本已验证本框中的一项计算">&#10003; 已检验</span></summary><div class="details-body">
+<p>把旧的散列当作密码来对待。为每名会员抽取一份盐，对普通散列再算一次慢速散列，把盐和慢速散列存下来，并删除普通散列。登录时，先算出所输入内容的普通散列，再对它算慢速散列。有人登录成功时，服务器在那一刻知道了密码，可以改用新方式存放。每名会员还必须换一个新密码，而不只是密码已被猜出的那四个人。小偷手里有全部旧散列，还会在家里继续猜。新表挽回不了这一点。备份里的旧表也要同样处理。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-2-4"><div class="ex-label"><span class="ex-num">练习 2.4</span><span class="ex-stars" title="2">★★</span><span class="ex-title">猜验证码</span></div>
+<p>各处的时钟略有出入，所以我们的服务器接受当前半分钟的验证码，也接受前后各半分钟的验证码。有人已经有了密码，开始猜验证码。试五次，猜中的可能性有多大？如果允许每小时试 100 次，日夜不停，试上一年呢？</p>
+<details class="solution"><summary>查看解答<span class="chk" title="课程测试脚本已验证本框中的一项计算">&#10003; 已检验</span></summary><div class="details-body">
+<p>任何时刻，一百万个验证码中都有三个是对的。试五次，猜中的概率约为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>5</mn><mo>⋅</mo><mn>3</mn><mi mathvariant="normal">/</mi><msup><mn>10</mn><mn>6</mn></msup><mo>=</mo><mn>0.0015</mn><mi mathvariant="normal">%</mi><mo lspace="0em" rspace="0em"><mtext>。</mtext></mo></mrow><annotation encoding="application/x-tex">5\cdot3/10^6=0.0015\%\mathclose{\text{。}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">5</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">⋅</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1.0641em;vertical-align:-0.25em;"></span><span class="mord">3/1</span><span class="mord"><span class="mord">0</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">6</span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.8056em;vertical-align:-0.0556em;"></span><span class="mord">0.0015%</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">。</span></span></span></span></span></span>一年 8,760 小时，可以试 876,000 次，全部猜错的概率是 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><mn>3</mn><mi mathvariant="normal">/</mi><msup><mn>10</mn><mn>6</mn></msup><msup><mo stretchy="false">)</mo><mn>876,000</mn></msup><mo>≈</mo><mn>7</mn><mi mathvariant="normal">%</mi><mo lspace="0em" rspace="0em"><mtext>。</mtext></mo></mrow><annotation encoding="application/x-tex">(1-3/10^6)^{876{,}000}\approx7\%\mathclose{\text{。}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1.0641em;vertical-align:-0.25em;"></span><span class="mord">3/1</span><span class="mord"><span class="mord">0</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">6</span></span></span></span></span></span></span></span><span class="mclose"><span class="mclose">)</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">876</span><span class="mord mtight"><span class="mpunct mtight">,</span></span><span class="mord mtight">000</span></span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≈</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.8056em;vertical-align:-0.0556em;"></span><span class="mord">7%</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">。</span></span></span></span></span></span>所以小偷有 93% 的机会进来。只有在有人计数时，六位数字才够用。输错几次就应该锁住第二步，并通知账户的主人，因为能走到这一步的人，已经知道密码了。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-2-5"><div class="ex-label"><span class="ex-num">练习 2.5</span><span class="ex-stars" title="2">★★</span><span class="ex-title">墙上的五条规则</span></div>
+<p>咖啡馆墙上有张旧海报，上面说：密码必须含有数字和符号，最多 12 个字符，每 90 天必须更换，不准粘贴到页面里，不准告诉任何人。哪些规则应该去掉，为什么？</p>
+<details class="solution"><summary>查看解答</summary><div class="details-body">
+<p>只有最后一条应该留下。要求数字和符号，结果就是 <code>Sunshine1!</code>，它早就在清单上。最多 12 个字符，恰恰禁止了那些能撑得久的长密码。定期更换，结果就是 <code>Sunshine1!</code> 之后来个 <code>Sunshine2!</code>。不准粘贴，密码管理器就没法用了。新规则可以是：使用密码管理器，每个网站用不同的密码，加上第二因素，并且有理由时才更换。</p>
+</div></details>
+</div>
+<span class="section-anchor" id="quiz"></span>
+<div class="section-header"><span class="section-num">7</span><h2>自测</h2></div>
+<div class="quiz" data-n="3">
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">1</span><div>盐能防止什么？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">有人在登录页面上猜中常见密码</button></li><li><button type="button" class="quiz-opt" data-i="1">算好一份散列清单，就能一次对付所有会员</button></li><li><button type="button" class="quiz-opt" data-i="2">密码表被偷走</button></li></ol><div class="quiz-expl" hidden>盐就存在散列旁边，小偷看得到。但每名会员都得单独去攻。</div></div>
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">2</span><div>Hal 在自行车俱乐部和我们的咖啡馆用的是同一个密码，30 个随机字母。俱乐部没有做散列就存了它，后来又丢了。它在我们这里能撑多久？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">几十亿年</button></li><li><button type="button" class="quiz-opt" data-i="1">只要我们的散列够慢，就一直撑得住</button></li><li><button type="button" class="quiz-opt" data-i="2">猜一次</button></li></ol><div class="quiz-expl" hidden>长度能防猜测。但在别处能直接读到的密码，谁也不用去猜。</div></div>
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">3</span><div>Ana 在仿冒的登录页面上输入了密码和验证码。会发生什么？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">什么也不会发生，因为验证码保护了 Ana。</button></li><li><button type="button" class="quiz-opt" data-i="1">仿冒页面可以把两者转给真正的页面，在验证码过期之前登录。</button></li><li><button type="button" class="quiz-opt" data-i="2">仿冒页面只拿到了密码。</button></li></ol><div class="quiz-expl" hidden>验证码说明 Ana 手里有手机，却没有说明是哪个页面在要它。</div></div>
+<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">重新作答</button></div></div>
+</div><section class="done-box" data-lesson="2"><div class="done-q">学完这个模块了吗？</div><button type="button" class="done-btn" data-yes="已完成" data-no="标记为已完成" data-undo="标记为未完成">标记为已完成</button><div class="done-progress" data-label="已完成 {d} / {n} 个模块"></div></section><nav class="module-nav"><a class="mnav prev" href="module_01_ZH.html"><span class="mnav-label">上一模块</span><span class="mnav-title">究竟哪扇门是开着的？</span></a>
+  <a class="mnav next" href="module_03_ZH.html"><span class="mnav-label">下一模块</span><span class="mnav-title">这条消息是谁发的？</span></a></nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/zh/">教程</a></p></footer>
+  <script src="assets/widgets.js" defer></script><script src="assets/tutorial.js" defer></script>
+  </body></html>

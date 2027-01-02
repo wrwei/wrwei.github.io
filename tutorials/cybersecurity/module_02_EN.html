@@ -1,0 +1,253 @@
+<!doctype html>
+  <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>How long does a password last? · Cybersecurity Fundamentals</title>
+  <meta name="description" content="A bicycle club nearby has lost its table of passwords. Four of its six passwords could be read at once. Two of our volunteers are members there too.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"><link rel="stylesheet" href="assets/experiments.css"></head>
+  <body data-series="cybersecurity" data-lessons="7" data-lesson="2">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index.html">Cybersecurity Fundamentals</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">Module 2 of 7</button>
+  <div class="dropdown-menu"><a href="module_01_EN.html"><span class="dd-n">1</span>Which door is really open?<span class="dd-done" data-lesson="1"></span></a><a href="module_02_EN.html" class="active"><span class="dd-n">2</span>How long does a password last?<span class="dd-done" data-lesson="2"></span></a><a href="module_03_EN.html"><span class="dd-n">3</span>Who sent this message?<span class="dd-done" data-lesson="3"></span></a><a href="module_04_EN.html"><span class="dd-n">4</span>A name that turns into a command<span class="dd-done" data-lesson="4"></span></a><a href="module_05_EN.html"><span class="dd-n">5</span>Who may do what?<span class="dd-done" data-lesson="5"></span></a><a href="module_06_EN.html"><span class="dd-n">6</span>Which alarm is real?<span class="dd-done" data-lesson="6"></span></a><a href="module_07_EN.html"><span class="dd-n">7</span>Project — the café’s bad Monday<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_EN.html">Café sheet</a><a href="glossary_EN.html">Glossary</a><a href="mistakes_EN.html">Common mistakes</a></div></div><a class="lang-switch" href="module_02_ZH.html" hreflang="zh-CN">中文</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">On this page</div><nav><a href="#places"><span class="num">1</span><span class="side-t">Two places to guess</span></a><a href="#hash"><span class="num">2</span><span class="side-t">Never store the password</span></a><a href="#time"><span class="num">3</span><span class="side-t">How long is long enough?</span></a><a href="#reuse"><span class="num">4</span><span class="side-t">A long password used twice</span></a><a href="#second"><span class="num">5</span><span class="side-t">A code that lasts half a minute</span></a><a href="#exercises"><span class="num">6</span><span class="side-t">Exercises</span></a><a href="#quiz"><span class="num">7</span><span class="side-t">Check yourself</span></a></nav>
+  <div class="sidebar-label">Reference</div><div class="side-links"><a href="formulas_EN.html">Café sheet</a><a href="glossary_EN.html">Glossary</a><a href="mistakes_EN.html">Common mistakes</a><a href="cybersecurity-code.zip">Python examples (ZIP)</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">Cybersecurity Fundamentals · Ways in</div>
+  <h1 class="module-title"><span class="title-n">Module 2</span>How long does a password last?</h1>
+  <p class="module-lead">A bicycle club nearby has lost its table of passwords. Four of its six passwords could be read at once. Two of our volunteers are members there too.</p><div class="hero-chips"><span class="chip chip-time">85 min</span><span class="chip chip-needs">You need Module 1, <a href="../precalculus/module_07_EN.html#powers">powers</a>, Python dictionaries from <a href="../cs/module_03_EN.html">Computer Science Fundamentals, Module 3</a></span></div></div><section class="goals"><h2 class="goals-h">In this module you will</h2><ul><li>Tell guessing at the log-in page from guessing with a stolen table</li><li>Store passwords so that a stolen table gives away little</li><li>Say what a second factor stops, and what it does not</li></ul></section>
+  <div class="content"><span class="section-anchor" id="places"></span>
+<div class="section-header"><span class="section-num">1</span><h2>Two places to guess</h2></div>
+<p>Ana is one of our volunteers. Somebody who wants her password can guess in two places.</p>
+<p>At the <strong>log-in page</strong> every guess goes through our server. We can count the guesses and slow them down, say to 100 an hour for each account. Whoever guesses there needs patience.</p>
+<p>With a <strong>stolen table</strong> nobody counts. The thief has a copy of what the server uses to check passwords and tries guesses on a computer at home. A good graphics card tests <a href="https://hashcat.net/forum/post-56468.html" target="_blank" rel="noopener">about twenty billion</a> guesses a second if the table was made carelessly. In this lesson we calculate with ten billion.</p>
+<p>Between the two lies a factor of 360 billion. So the same password can be fine in the first place and worthless in the second.</p>
+<span class="section-anchor" id="hash"></span>
+<div class="section-header"><span class="section-num">2</span><h2>Never store the password</h2></div>
+<p>A server need not know the passwords. It can store a fingerprint of each one. A <strong>hash function</strong> such as SHA-256 turns any text into 256 bits. The same text always gives the same bits. A small change in the text changes about half of them, and nobody knows a practical way back from the bits to the text. At log-in the server calculates the hash of what was typed and compares it with the stored one.</p>
+<p>The bicycle club did exactly that, and still lost four passwords. How?</p>
+<div class="box box-compute"><div class="box-label">Compute it<span class="box-title">Read a stolen table</span></div>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="import hashlib
+
+def quick(password):
+    return hashlib.sha256(password.encode()).hexdigest()
+
+# All people and passwords are made up. The thief sees only the names and the hashes.
+stolen = {name: quick(password) for name, password in (
+    (&quot;Ana&quot;, &quot;sunshine1&quot;), (&quot;Kim&quot;, &quot;qwerty123&quot;), (&quot;Leo&quot;, &quot;sunshine1&quot;),
+    (&quot;Pia&quot;, &quot;T7#pLw9!xQ&quot;), (&quot;Hal&quot;, &quot;river candle moss orbit&quot;), (&quot;Tom&quot;, &quot;repaircafe&quot;))}
+for name, code in stolen.items():
+    print(f&quot;{name:5}{code[:16]}...&quot;)
+
+words = [&quot;123456&quot;, &quot;password&quot;, &quot;qwerty123&quot;, &quot;sunshine1&quot;, &quot;iloveyou&quot;, &quot;repaircafe&quot;]
+known = {quick(word): word for word in words}
+found = {name: known[code] for name, code in stolen.items() if code in known}
+print(len(words), &quot;hashes calculated, found:&quot;, found)">Copy</button></div><pre class="pycode-body"><code><span class="py-kw">import</span> hashlib
+
+<span class="py-kw">def</span> <span class="py-def">quick</span>(password):
+    <span class="py-kw">return</span> hashlib.<span class="py-fn">sha256</span>(password.<span class="py-fn">encode</span>()).<span class="py-fn">hexdigest</span>()
+
+<span class="py-com"># All people and passwords are made up. The thief sees only the names and the hashes.</span>
+stolen = {name: <span class="py-fn">quick</span>(password) <span class="py-kw">for</span> name, password <span class="py-kw">in</span> (
+    (<span class="py-str">&quot;Ana&quot;</span>, <span class="py-str">&quot;sunshine1&quot;</span>), (<span class="py-str">&quot;Kim&quot;</span>, <span class="py-str">&quot;qwerty123&quot;</span>), (<span class="py-str">&quot;Leo&quot;</span>, <span class="py-str">&quot;sunshine1&quot;</span>),
+    (<span class="py-str">&quot;Pia&quot;</span>, <span class="py-str">&quot;T7#pLw9!xQ&quot;</span>), (<span class="py-str">&quot;Hal&quot;</span>, <span class="py-str">&quot;river candle moss orbit&quot;</span>), (<span class="py-str">&quot;Tom&quot;</span>, <span class="py-str">&quot;repaircafe&quot;</span>))}
+<span class="py-kw">for</span> name, code <span class="py-kw">in</span> stolen.<span class="py-fn">items</span>():
+    <span class="py-bi">print</span>(<span class="py-str">f&quot;{name:5}{code[:16]}...&quot;</span>)
+
+words = [<span class="py-str">&quot;123456&quot;</span>, <span class="py-str">&quot;password&quot;</span>, <span class="py-str">&quot;qwerty123&quot;</span>, <span class="py-str">&quot;sunshine1&quot;</span>, <span class="py-str">&quot;iloveyou&quot;</span>, <span class="py-str">&quot;repaircafe&quot;</span>]
+known = {<span class="py-fn">quick</span>(word): word <span class="py-kw">for</span> word <span class="py-kw">in</span> words}
+found = {name: known[code] <span class="py-kw">for</span> name, code <span class="py-kw">in</span> stolen.<span class="py-fn">items</span>() <span class="py-kw">if</span> code <span class="py-kw">in</span> known}
+<span class="py-bi">print</span>(<span class="py-bi">len</span>(words), <span class="py-str">&quot;hashes calculated, found:&quot;</span>, found)</code></pre></div>
+<div class="pyout"><div class="pyout-bar">Output</div><pre class="pyout-body"><code>Ana  284fff3bd254b48c...
+Kim  daaad6e5604e8e17...
+Leo  284fff3bd254b48c...
+Pia  fd97acd213a1c32c...
+Hal  85ce02f0cf46d45e...
+Tom  f0e188d06408e873...
+6 hashes calculated, found: {'Ana': 'sunshine1', 'Kim': 'qwerty123', 'Leo': 'sunshine1', 'Tom': 'repaircafe'}</code></pre></div>
+<p>Nobody went back from a hash to a password. The thief went forwards, from a list of likely passwords to their hashes, and looked them up. Ana and Leo even have the same hash, so the table shows that they share a password.</p>
+<p>Two changes make this harder. First, give each person a <strong>salt</strong>. That is a random text stored beside the hash and mixed into it. Equal passwords then get different hashes, and a list prepared in advance is useless. Each word has to be tried again for every person. Second, use a hash that is <strong>slow on purpose</strong>. The function below repeats its work 600,000 times.</p>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="import secrets
+from hmac import compare_digest
+
+ROUNDS = 600_000
+
+def store(password):
+    salt = secrets.token_bytes(16)
+    return salt, ROUNDS, hashlib.pbkdf2_hmac(&quot;sha256&quot;, password.encode(), salt, ROUNDS)
+
+def check(password, entry):
+    salt, rounds, code = entry                  # keep the rounds too, they will grow over the years
+    # compare_digest takes equally long for every wrong hash, see Module 3
+    return compare_digest(code, hashlib.pbkdf2_hmac(&quot;sha256&quot;, password.encode(), salt, rounds))
+
+ana, leo = store(&quot;sunshine1&quot;), store(&quot;sunshine1&quot;)
+print(&quot;same password, same hash:&quot;, ana[2] == leo[2])
+print(&quot;right and wrong password:&quot;, check(&quot;sunshine1&quot;, ana), check(&quot;sunshine2&quot;, ana))
+print(f&quot;work for {len(words)} words and {len(stolen)} people&quot;)
+print(f&quot;  plain hash     {len(words):&gt;12,}&quot;)
+print(f&quot;  with salt      {len(words)*len(stolen):&gt;12,}&quot;)
+print(f&quot;  salt and slow  {len(words)*len(stolen)*ROUNDS:&gt;12,}&quot;)">Copy</button></div><pre class="pycode-body"><code><span class="py-kw">import</span> secrets
+<span class="py-kw">from</span> hmac <span class="py-kw">import</span> compare_digest
+
+ROUNDS = <span class="py-num">600_000</span>
+
+<span class="py-kw">def</span> <span class="py-def">store</span>(password):
+    salt = secrets.<span class="py-fn">token_bytes</span>(<span class="py-num">16</span>)
+    <span class="py-kw">return</span> salt, ROUNDS, hashlib.<span class="py-fn">pbkdf2_hmac</span>(<span class="py-str">&quot;sha256&quot;</span>, password.<span class="py-fn">encode</span>(), salt, ROUNDS)
+
+<span class="py-kw">def</span> <span class="py-def">check</span>(password, entry):
+    salt, rounds, code = entry                  <span class="py-com"># keep the rounds too, they will grow over the years</span>
+    <span class="py-com"># compare_digest takes equally long for every wrong hash, see Module 3</span>
+    <span class="py-kw">return</span> <span class="py-fn">compare_digest</span>(code, hashlib.<span class="py-fn">pbkdf2_hmac</span>(<span class="py-str">&quot;sha256&quot;</span>, password.<span class="py-fn">encode</span>(), salt, rounds))
+
+ana, leo = <span class="py-fn">store</span>(<span class="py-str">&quot;sunshine1&quot;</span>), <span class="py-fn">store</span>(<span class="py-str">&quot;sunshine1&quot;</span>)
+<span class="py-bi">print</span>(<span class="py-str">&quot;same password, same hash:&quot;</span>, ana[<span class="py-num">2</span>] == leo[<span class="py-num">2</span>])
+<span class="py-bi">print</span>(<span class="py-str">&quot;right and wrong password:&quot;</span>, <span class="py-fn">check</span>(<span class="py-str">&quot;sunshine1&quot;</span>, ana), <span class="py-fn">check</span>(<span class="py-str">&quot;sunshine2&quot;</span>, ana))
+<span class="py-bi">print</span>(<span class="py-str">f&quot;work for {len(words)} words and {len(stolen)} people&quot;</span>)
+<span class="py-bi">print</span>(<span class="py-str">f&quot;  plain hash     {len(words):&gt;12,}&quot;</span>)
+<span class="py-bi">print</span>(<span class="py-str">f&quot;  with salt      {len(words)*len(stolen):&gt;12,}&quot;</span>)
+<span class="py-bi">print</span>(<span class="py-str">f&quot;  salt and slow  {len(words)*len(stolen)*ROUNDS:&gt;12,}&quot;</span>)</code></pre></div>
+<div class="pyout"><div class="pyout-bar">Output</div><pre class="pyout-body"><code>same password, same hash: False
+right and wrong password: True False
+work for 6 words and 6 people
+  plain hash                6
+  with salt                36
+  salt and slow    21,600,000</code></pre></div>
+</div>
+<p>For one log-in the slow hash costs our server a fraction of a second. The thief pays that price for every single guess. The number 600,000 comes from <a href="https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html" target="_blank" rel="noopener">the OWASP advice on storing passwords</a>. Its first choice is a function called Argon2id, which also needs a lot of memory and is harder to speed up with graphics cards. Python’s standard library does not have it, but it has the second choice, <code>hashlib.scrypt</code>. In a real project use a tested library for log-ins, and do not write your own.</p>
+<span class="section-anchor" id="time"></span>
+<div class="section-header"><span class="section-num">3</span><h2>How long is long enough?</h2></div>
+<p>Suppose a password was drawn at random from <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi></mrow><annotation encoding="application/x-tex">N</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.109em;">N</span></span></span></span> possibilities. On average somebody finds it after half of them. At <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi></mrow><annotation encoding="application/x-tex">r</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.0278em;">r</span></span></span></span> guesses a second that takes <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi><mi mathvariant="normal">/</mi><mo stretchy="false">(</mo><mn>2</mn><mi>r</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">N/(2r)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.109em;">N</span><span class="mord">/</span><span class="mopen">(</span><span class="mord">2</span><span class="mord mathnormal" style="margin-right:0.0278em;">r</span><span class="mclose">)</span></span></span></span> seconds.</p>
+<div class="box box-example"><div class="box-label">Example 2.1<span class="box-title">Three ways to guess</span><span class="chk" title="The course test script verified a calculation in this box">&#10003; Checked</span></div>
+<p>Eight random small letters have <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mn>26</mn><mn>8</mn></msup><mo>≈</mo><mn>2.1</mn><mo>⋅</mo><msup><mn>10</mn><mn>11</mn></msup></mrow><annotation encoding="application/x-tex">26^8\approx2.1\cdot10^{11}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord">2</span><span class="mord"><span class="mord">6</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">8</span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≈</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">2.1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">⋅</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord">1</span><span class="mord"><span class="mord">0</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">11</span></span></span></span></span></span></span></span></span></span></span></span> possibilities. A stolen table with a plain hash gives them up after about 10 seconds. The slow hash allows only <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mn>10</mn><mn>10</mn></msup><mi mathvariant="normal">/</mi><mn>600,000</mn><mo>≈</mo><mn>17,000</mn></mrow><annotation encoding="application/x-tex">10^{10}/600{,}000\approx17{,}000</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1.0641em;vertical-align:-0.25em;"></span><span class="mord">1</span><span class="mord"><span class="mord">0</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">10</span></span></span></span></span></span></span></span></span><span class="mord">/600</span><span class="mord"><span class="mpunct">,</span></span><span class="mord">000</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≈</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.8389em;vertical-align:-0.1944em;"></span><span class="mord">17</span><span class="mord"><span class="mpunct">,</span></span><span class="mord">000</span></span></span></span> guesses a second, and the 10 seconds become 73 days. (Each round costs a little more than one plain hash, so the real times are longer still.) At the log-in page it would take 120,000 years.</p>
+</div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Password</th>
+<th>Log-in page</th>
+<th>Stolen, plain hash</th>
+<th>Stolen, slow hash</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>One of the 10,000 most common</td>
+<td>2 days</td>
+<td>less than a millionth of a second</td>
+<td>0.3 s</td>
+</tr>
+<tr>
+<td>8 random small letters</td>
+<td>120,000 years</td>
+<td>10 s</td>
+<td>73 days</td>
+</tr>
+<tr>
+<td>4 random words from a list of 7,776</td>
+<td>2 billion years</td>
+<td>2 days</td>
+<td>3,500 years</td>
+</tr>
+<tr>
+<td>15 random small letters</td>
+<td>far longer</td>
+<td>2,700 years</td>
+<td>1.6 billion years</td>
+</tr>
+</tbody>
+</table></div>
+<p>Look at the first row. No way of storing helps a common password much. Look at the last. Length beats tricks. But all rows except the first assume that chance chose the password. A person who thinks of a word, adds a digit and turns an <code>a</code> into an <code>@</code> does what thousands have done before, and the lists know it.</p>
+<div class="widget-wrap"><div class="widget-label">Try it</div><div class="widget" data-widget="password-time"></div><div class="widget-caption">
+<p>How many random small letters last a year against a stolen table with a slow hash? How many words do? Then change to the plain hash. (Nine letters or four words with the slow hash, and thirteen letters or five words with the plain one.)</p>
+</div></div>
+<span class="section-anchor" id="reuse"></span>
+<div class="section-header"><span class="section-num">4</span><h2>A long password used twice</h2></div>
+<p>Suppose Hal had chosen 30 random letters and used them both in the bicycle club and in our café. If the bicycle club had stored them without any hash, the thief could simply read them. Then the first guess at our log-in page would be right. No length protects against that. Trying stolen passwords at other sites is called <strong>credential stuffing</strong>, and programs do it at a large scale.</p>
+<p>So the best password is one that nobody has to remember, different for each site and drawn at random by a <strong>password manager</strong>. That is a program that keeps all your passwords behind one long one. It fills them in only on the page with the right name. What should our rules ask for? <a href="https://pages.nist.gov/800-63-4/sp800-63b.html" target="_blank" rel="noopener">The American standards institute NIST</a> changed its advice in several steps. Its version of 2025 says</p>
+<ul>
+<li>at least 15 characters if the password is the only proof, and at least 8 if there is a second factor,</li>
+<li>compare new passwords with a list of common and stolen ones,</li>
+<li>no rules about digits and symbols, and no change every few months,</li>
+<li>but a change at once when there are signs that somebody else has it.</li>
+</ul>
+<span class="section-anchor" id="second"></span>
+<div class="section-header"><span class="section-num">5</span><h2>A code that lasts half a minute</h2></div>
+<p>A second factor asks for something else, such as a code from a telephone. The server and the telephone share a secret key, which the telephone got when its owner scanned a square code once. Both calculate a hash of the key and the time and take six digits from it. The time counts in steps of 30 seconds.</p>
+<div class="box box-compute"><div class="box-label">Compute it<span class="box-title">Six digits from a key and a clock</span></div>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="import hmac
+
+def code(key, seconds):
+    steps = (seconds//30).to_bytes(8, &quot;big&quot;)           # the time in steps of 30 s
+    digest = hmac.new(key, steps, &quot;sha1&quot;).digest()     # a hash with a secret key, see Module 3
+    start = digest[-1] &amp; 15                            # the last half byte says where to read
+    # Turn four bytes into a whole number and keep its last six digits.
+    return f&quot;{(int.from_bytes(digest[start:start + 4], 'big') &amp; 0x7fffffff) % 10**6:06}&quot;
+
+key = b&quot;a key for Ana only&quot;
+for seconds in (0, 29, 30, 59, 60):
+    print(f&quot;{seconds:3} s  {code(key, seconds)}&quot;)">Copy</button></div><pre class="pycode-body"><code><span class="py-kw">import</span> hmac
+
+<span class="py-kw">def</span> <span class="py-def">code</span>(key, seconds):
+    steps = (seconds//<span class="py-num">30</span>).<span class="py-fn">to_bytes</span>(<span class="py-num">8</span>, <span class="py-str">&quot;big&quot;</span>)           <span class="py-com"># the time in steps of 30 s</span>
+    digest = hmac.<span class="py-fn">new</span>(key, steps, <span class="py-str">&quot;sha1&quot;</span>).<span class="py-fn">digest</span>()     <span class="py-com"># a hash with a secret key, see Module 3</span>
+    start = digest[-<span class="py-num">1</span>] &amp; <span class="py-num">15</span>                            <span class="py-com"># the last half byte says where to read</span>
+    <span class="py-com"># Turn four bytes into a whole number and keep its last six digits.</span>
+    <span class="py-kw">return</span> <span class="py-str">f&quot;{(int.from_bytes(digest[start:start + 4], 'big') &amp; 0x7fffffff) % 10**6:06}&quot;</span>
+
+key = <span class="py-str">b&quot;a key for Ana only&quot;</span>
+<span class="py-kw">for</span> seconds <span class="py-kw">in</span> (<span class="py-num">0</span>, <span class="py-num">29</span>, <span class="py-num">30</span>, <span class="py-num">59</span>, <span class="py-num">60</span>):
+    <span class="py-bi">print</span>(<span class="py-str">f&quot;{seconds:3} s  {code(key, seconds)}&quot;</span>)</code></pre></div>
+<div class="pyout"><div class="pyout-bar">Output</div><pre class="pyout-body"><code>  0 s  329696
+ 29 s  329696
+ 30 s  658046
+ 59 s  658046
+ 60 s  848016</code></pre></div>
+</div>
+<p>This is the method of <a href="https://www.rfc-editor.org/rfc/rfc6238" target="_blank" rel="noopener">RFC 6238</a>, and most code apps use it. A stolen or guessed password is now worth little. The thief would also need the code of this half minute. The server should accept each code only once. And it has to be able to read the secret keys, so they must not lie in the same table as the passwords.</p>
+<p>It does not stop everything. Suppose Ana gets a message with a link to a copy of our log-in page. Such fake messages are called <strong>phishing</strong>. She types her password and the code. The copy passes both on to our real page within seconds, and the thief is in. The code proves that Ana has her telephone. It does not prove which page she is looking at. <strong>Passkeys</strong> do, and <a href="module_03_EN.html#names">Module 3</a> shows how. Until the café has them, one rule helps. Open the log-in page from your own bookmark and never from a message.</p>
+<span class="section-anchor" id="exercises"></span>
+<div class="section-header"><span class="section-num">6</span><h2>Exercises</h2></div>
+<div class="exercise" id="ex-2-1"><div class="ex-label"><span class="ex-num">Exercise 2.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">Four digits</span></div>
+<p>The cash box of the café has a lock with four random digits. How long does somebody need on average who tries one combination every 5 seconds? A bank card also has four digits. Why is that enough there?</p>
+<details class="solution"><summary>Show solution<span class="chk" title="The course test script verified a calculation in this box">&#10003; Checked</span></summary><div class="details-body">
+<p>There are 10,000 combinations, and half of them take <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>5,000</mn><mo>⋅</mo><mn>5</mn><mo>=</mo><mn>25,000</mn></mrow><annotation encoding="application/x-tex">5{,}000\cdot5=25{,}000</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8389em;vertical-align:-0.1944em;"></span><span class="mord">5</span><span class="mord"><span class="mpunct">,</span></span><span class="mord">000</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">⋅</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">5</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.8389em;vertical-align:-0.1944em;"></span><span class="mord">25</span><span class="mord"><span class="mpunct">,</span></span><span class="mord">000</span></span></span></span> s, almost 7 hours. The card is blocked after a few wrong digits. With three tries the chance is 3 in 10,000. The digits are not stronger, but somebody counts.</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-2-2"><div class="ex-label"><span class="ex-num">Exercise 2.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">What a salt is worth</span></div>
+<p>A table has 1,000 members. The thief tries 10,000 common words on all of them. How many plain hashes does that take without a salt and with one? How long does each of the two cases take at ten billion a second? How long does it take with a salt and the slow hash?</p>
+<details class="solution"><summary>Show solution<span class="chk" title="The course test script verified a calculation in this box">&#10003; Checked</span></summary><div class="details-body">
+<p>Without a salt 10,000 hashes are enough for everybody, which takes a millionth of a second. With a salt it is <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1,000</mn><mo>⋅</mo><mn>10,000</mn><mo>=</mo><mn>10</mn></mrow><annotation encoding="application/x-tex">1{,}000\cdot10{,}000=10</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8389em;vertical-align:-0.1944em;"></span><span class="mord">1</span><span class="mord"><span class="mpunct">,</span></span><span class="mord">000</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">⋅</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.8389em;vertical-align:-0.1944em;"></span><span class="mord">10</span><span class="mord"><span class="mpunct">,</span></span><span class="mord">000</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">10</span></span></span></span> million, and that still takes only a thousandth of a second. With the slow hash the thief tests about 17,000 words a second and needs 10 minutes. So a salt alone is not enough. And even the best table does not save a member whose password is on the list.</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-2-3"><div class="ex-label"><span class="ex-num">Exercise 2.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">Repair an old table</span></div>
+<p>The bicycle club still has a table with plain hashes and does not know the passwords. Members log in only once a year. Find a way to protect the whole table tonight. What does the check at log-in look like afterwards?</p>
+<details class="solution"><summary>Show solution<span class="chk" title="The course test script verified a calculation in this box">&#10003; Checked</span></summary><div class="details-body">
+<p>Treat the old hash as if it were a password. For every member draw a salt, calculate the slow hash of the plain hash, store both and delete the plain hash. At log-in calculate the plain hash of what was typed and then the slow hash of that. When somebody logs in successfully, the server knows the password for a moment and can store it the new way. Every member must also choose a new password, and not only the four whose password is known. The thief has all the old hashes and goes on guessing at home. A new table cannot undo that. Old copies of the table in backups need the same care.</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-2-4"><div class="ex-label"><span class="ex-num">Exercise 2.4</span><span class="ex-stars" title="2">★★</span><span class="ex-title">Guess the code</span></div>
+<p>Clocks differ a little, so our server accepts the code of the current half minute and the ones just before and after it. Somebody has the password and guesses codes. How likely is success with five tries? What if 100 tries an hour are allowed, day and night, for a year?</p>
+<details class="solution"><summary>Show solution<span class="chk" title="The course test script verified a calculation in this box">&#10003; Checked</span></summary><div class="details-body">
+<p>Three of a million codes are right at any moment. Five tries succeed with about <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>5</mn><mo>⋅</mo><mn>3</mn><mi mathvariant="normal">/</mi><msup><mn>10</mn><mn>6</mn></msup><mo>=</mo><mn>0.0015</mn><mi mathvariant="normal">%</mi><mo lspace="0em" rspace="0em"><mtext>.</mtext></mo></mrow><annotation encoding="application/x-tex">5\cdot3/10^6=0.0015\%\mathclose{\text{.}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">5</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">⋅</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1.0641em;vertical-align:-0.25em;"></span><span class="mord">3/1</span><span class="mord"><span class="mord">0</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">6</span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.8056em;vertical-align:-0.0556em;"></span><span class="mord">0.0015%</span><span class="mclose"><span class="mord text"><span class="mord">.</span></span></span></span></span></span> In a year of 8,760 hours there are 876,000 tries, and the chance that all of them fail is <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><mn>3</mn><mi mathvariant="normal">/</mi><msup><mn>10</mn><mn>6</mn></msup><msup><mo stretchy="false">)</mo><mn>876,000</mn></msup><mo>≈</mo><mn>7</mn><mi mathvariant="normal">%</mi><mo lspace="0em" rspace="0em"><mtext>.</mtext></mo></mrow><annotation encoding="application/x-tex">(1-3/10^6)^{876{,}000}\approx7\%\mathclose{\text{.}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1.0641em;vertical-align:-0.25em;"></span><span class="mord">3/1</span><span class="mord"><span class="mord">0</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">6</span></span></span></span></span></span></span></span><span class="mclose"><span class="mclose">)</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">876</span><span class="mord mtight"><span class="mpunct mtight">,</span></span><span class="mord mtight">000</span></span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≈</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.8056em;vertical-align:-0.0556em;"></span><span class="mord">7%</span><span class="mclose"><span class="mord text"><span class="mord">.</span></span></span></span></span></span> So the thief gets in with 93%. Six digits are enough only if somebody counts. Lock the second step after a few wrong codes and tell the owner, because whoever gets that far already knows the password.</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-2-5"><div class="ex-label"><span class="ex-num">Exercise 2.5</span><span class="ex-stars" title="2">★★</span><span class="ex-title">Five rules on the wall</span></div>
+<p>An old poster in the café says that passwords need a digit and a symbol, may have at most 12 characters, must be changed every 90 days, may not be pasted into the page, and may not be told to anybody. Which rules should go, and why?</p>
+<details class="solution"><summary>Show solution</summary><div class="details-body">
+<p>Only the last one stays. Digits and symbols lead to <code>Sunshine1!</code>, which is on the lists. An upper limit of 12 characters forbids the long passwords that last. Regular changes lead to <code>Sunshine2!</code> after <code>Sunshine1!</code>. And without pasting nobody can use a password manager. New rules could be a manager, a different password for each site, a second factor, and a change when there is a reason.</p>
+</div></details>
+</div>
+<span class="section-anchor" id="quiz"></span>
+<div class="section-header"><span class="section-num">7</span><h2>Check yourself</h2></div>
+<div class="quiz" data-n="3">
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">1</span><div>What does a salt prevent?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">That somebody guesses a common password at the log-in page</button></li><li><button type="button" class="quiz-opt" data-i="1">That one calculated list of hashes fits all members at once</button></li><li><button type="button" class="quiz-opt" data-i="2">That the table is stolen</button></li></ol><div class="quiz-expl" hidden>The salt is stored beside the hash, and the thief sees it. But every member has to be attacked separately.</div></div>
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">2</span><div>Hal uses the same password of 30 random letters in the bicycle club and in our café. The club stored it without a hash and lost it. How long does it last here?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">Billions of years</button></li><li><button type="button" class="quiz-opt" data-i="1">As long as our hash is slow</button></li><li><button type="button" class="quiz-opt" data-i="2">One guess</button></li></ol><div class="quiz-expl" hidden>Length helps against guessing. Nobody has to guess a password that can be read elsewhere.</div></div>
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">3</span><div>Ana types her password and her code into a copy of the log-in page. What happens?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">Nothing, because the code protects her.</button></li><li><button type="button" class="quiz-opt" data-i="1">The copy can pass both on and log in before the code runs out.</button></li><li><button type="button" class="quiz-opt" data-i="2">The copy gets the password only.</button></li></ol><div class="quiz-expl" hidden>The code says that Ana has her telephone. It says nothing about the page that asks for it.</div></div>
+<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">Try again</button></div></div>
+</div><section class="done-box" data-lesson="2"><div class="done-q">Finished this module?</div><button type="button" class="done-btn" data-yes="Done" data-no="Mark as done" data-undo="Mark as not done">Mark as done</button><div class="done-progress" data-label="{d} of {n} modules done"></div></section><nav class="module-nav"><a class="mnav prev" href="module_01_EN.html"><span class="mnav-label">Previous</span><span class="mnav-title">Which door is really open?</span></a>
+  <a class="mnav next" href="module_03_EN.html"><span class="mnav-label">Next</span><span class="mnav-title">Who sent this message?</span></a></nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">Tutorials</a></p></footer>
+  <script src="assets/widgets.js" defer></script><script src="assets/tutorial.js" defer></script>
+  </body></html>

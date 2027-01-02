@@ -1,0 +1,183 @@
+<!doctype html>
+  <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Which change broke it? · Software Engineering</title>
+  <meta name="description" content="Last month the booking service accepted a rehearsal until midnight. Today it refuses. There have been 200 changes in between, and eight tests are enough to find the one that did it.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"><link rel="stylesheet" href="assets/experiments.css"></head>
+  <body data-series="software-engineering" data-lessons="12" data-lesson="8">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index.html">Software Engineering</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">Module 8 of 12</button>
+  <div class="dropdown-menu"><a href="module_01_EN.html"><span class="dd-n">1</span>Turn a request into acceptance criteria<span class="dd-done" data-lesson="1"></span></a><a href="module_02_EN.html"><span class="dd-n">2</span>Design the boundary that owns the invariant<span class="dd-done" data-lesson="2"></span></a><a href="module_03_EN.html"><span class="dd-n">3</span>Tests with an independent oracle<span class="dd-done" data-lesson="3"></span></a><a href="module_04_EN.html"><span class="dd-n">4</span>Change a data format while old clients still run<span class="dd-done" data-lesson="4"></span></a><a href="module_05_EN.html"><span class="dd-n">5</span>A retry is part of the interface<span class="dd-done" data-lesson="5"></span></a><a href="module_06_EN.html"><span class="dd-n">6</span>Release evidence and reliability budgets<span class="dd-done" data-lesson="6"></span></a><a href="module_07_EN.html"><span class="dd-n">7</span>Project — release a rehearsal-room booking service<span class="dd-done" data-lesson="7"></span></a><a href="module_08_EN.html" class="active"><span class="dd-n">8</span>Which change broke it?<span class="dd-done" data-lesson="8"></span></a><a href="module_09_EN.html"><span class="dd-n">9</span>Change the shape, keep the answers<span class="dd-done" data-lesson="9"></span></a><a href="module_10_EN.html"><span class="dd-n">10</span>Nine hundred lines, looks good<span class="dd-done" data-lesson="10"></span></a><a href="module_11_EN.html"><span class="dd-n">11</span>Forty packages you did not write<span class="dd-done" data-lesson="11"></span></a><a href="module_12_EN.html"><span class="dd-n">12</span>After a bad evening<span class="dd-done" data-lesson="12"></span></a><div class="dd-sep"></div><a href="formulas_EN.html">Decision rules and release measures</a><a href="glossary_EN.html">Glossary</a><a href="mistakes_EN.html">Common mistakes</a></div></div><a class="lang-switch" href="module_08_ZH.html" hreflang="zh-CN">中文</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">On this page</div><nav><a href="#reproduce"><span class="num">1</span><span class="side-t">First make it fail every time</span></a><a href="#bisect"><span class="num">2</span><span class="side-t">Halve the history</span></a><a href="#flaky"><span class="num">3</span><span class="side-t">When halving goes wrong</span></a><a href="#exercises"><span class="num">4</span><span class="side-t">Exercises</span></a><a href="#quiz"><span class="num">5</span><span class="side-t">Check yourself</span></a></nav>
+  <div class="sidebar-label">Reference</div><div class="side-links"><a href="formulas_EN.html">Decision rules and release measures</a><a href="glossary_EN.html">Glossary</a><a href="mistakes_EN.html">Common mistakes</a><a href="software-engineering-code.zip">Python examples (ZIP)</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">Software Engineering · Living with the code</div>
+  <h1 class="module-title"><span class="title-n">Module 8</span>Which change broke it?</h1>
+  <p class="module-lead">Last month the booking service accepted a rehearsal until midnight. Today it refuses. There have been 200 changes in between, and eight tests are enough to find the one that did it.</p><div class="hero-chips"><span class="chip chip-time">75 min</span><span class="chip chip-needs">You need Modules 1 and 3, <a href="../git/lesson_04_EN.html">commits</a>, <a href="../cs/module_05_EN.html#s2">binary search</a></span></div></div><section class="goals"><h2 class="goals-h">In this module you will</h2><ul><li>Turn a complaint into a small case that fails every time</li><li>Find the change that introduced a fault by halving</li><li>Say when halving gives a wrong answer, and how to protect it</li></ul></section>
+  <div class="content"><span class="section-anchor" id="reproduce"></span>
+<div class="section-header"><span class="section-num">1</span><h2>First make it fail every time</h2></div>
+<p>A club writes that the booking page “is broken again”. They sent a whole day of requests. Two came back as “busy”, which is fine, and one as “invalid”. You could start reading code now. But you would not know what to look for, and afterwards you would not know whether you had repaired it.</p>
+<p>So first <strong>reproduce</strong> the fault. Build a case that fails whenever you run it. Write down the input, what should have happened and what did happen. Then make the case smaller. Take something away and run it again. If it still fails, the part you removed had nothing to do with it. If it passes, put the part back and try the next one.</p>
+<div class="box box-compute"><div class="box-label">Compute it<span class="box-title">Shrink a complaint</span></div>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="def service(requests):
+    &quot;&quot;&quot;The current version. Returns the answer to each request of one day.&quot;&quot;&quot;
+    taken, answers = [], []
+    for start, end in requests:
+        if not 0 &lt;= start &lt; end &lt; 48:
+            answers.append(&quot;invalid&quot;)
+        elif any(max(start, a) &lt; min(end, b) for a, b in taken):
+            answers.append(&quot;busy&quot;)
+        else:
+            taken.append((start, end))
+            answers.append(&quot;accepted&quot;)
+    return answers
+
+def fails(requests):
+    &quot;&quot;&quot;Somebody gets &quot;invalid&quot; for a request that rule R1 from Module 1 allows.&quot;&quot;&quot;
+    return any(answer == &quot;invalid&quot; and 0 &lt;= start &lt; end &lt;= 48
+               for (start, end), answer in zip(requests, service(requests)))
+
+complaint = [(30, 34), (20, 24), (34, 38), (33, 35), (38, 42), (24, 30), (42, 48), (41, 43)]
+case, tries = complaint, 0
+for request in complaint:
+    smaller = [other for other in case if other != request]
+    tries += 1
+    if fails(smaller):
+        case = smaller
+print(f&quot;{len(complaint)} requests, {tries} tries, left: {case}&quot;)     # f&quot;{x}&quot; puts the value of x into a text
+print(&quot;expected: accepted   got:&quot;, service(case)[0])">Copy</button></div><pre class="pycode-body"><code><span class="py-kw">def</span> <span class="py-def">service</span>(requests):
+    <span class="py-str">&quot;&quot;&quot;The current version. Returns the answer to each request of one day.&quot;&quot;&quot;</span>
+    taken, answers = [], []
+    <span class="py-kw">for</span> start, end <span class="py-kw">in</span> requests:
+        <span class="py-kw">if</span> <span class="py-kw">not</span> <span class="py-num">0</span> &lt;= start &lt; end &lt; <span class="py-num">48</span>:
+            answers.<span class="py-fn">append</span>(<span class="py-str">&quot;invalid&quot;</span>)
+        <span class="py-kw">elif</span> <span class="py-bi">any</span>(<span class="py-bi">max</span>(start, a) &lt; <span class="py-bi">min</span>(end, b) <span class="py-kw">for</span> a, b <span class="py-kw">in</span> taken):
+            answers.<span class="py-fn">append</span>(<span class="py-str">&quot;busy&quot;</span>)
+        <span class="py-kw">else</span>:
+            taken.<span class="py-fn">append</span>((start, end))
+            answers.<span class="py-fn">append</span>(<span class="py-str">&quot;accepted&quot;</span>)
+    <span class="py-kw">return</span> answers
+
+<span class="py-kw">def</span> <span class="py-def">fails</span>(requests):
+    <span class="py-str">&quot;&quot;&quot;Somebody gets &quot;invalid&quot; for a request that rule R1 from Module 1 allows.&quot;&quot;&quot;</span>
+    <span class="py-kw">return</span> <span class="py-bi">any</span>(answer == <span class="py-str">&quot;invalid&quot;</span> <span class="py-kw">and</span> <span class="py-num">0</span> &lt;= start &lt; end &lt;= <span class="py-num">48</span>
+               <span class="py-kw">for</span> (start, end), answer <span class="py-kw">in</span> <span class="py-bi">zip</span>(requests, <span class="py-fn">service</span>(requests)))
+
+complaint = [(<span class="py-num">30</span>, <span class="py-num">34</span>), (<span class="py-num">20</span>, <span class="py-num">24</span>), (<span class="py-num">34</span>, <span class="py-num">38</span>), (<span class="py-num">33</span>, <span class="py-num">35</span>), (<span class="py-num">38</span>, <span class="py-num">42</span>), (<span class="py-num">24</span>, <span class="py-num">30</span>), (<span class="py-num">42</span>, <span class="py-num">48</span>), (<span class="py-num">41</span>, <span class="py-num">43</span>)]
+<span class="py-kw">case</span>, tries = complaint, <span class="py-num">0</span>
+<span class="py-kw">for</span> request <span class="py-kw">in</span> complaint:
+    smaller = [other <span class="py-kw">for</span> other <span class="py-kw">in</span> <span class="py-kw">case</span> <span class="py-kw">if</span> other != request]
+    tries += <span class="py-num">1</span>
+    <span class="py-kw">if</span> <span class="py-fn">fails</span>(smaller):
+        <span class="py-kw">case</span> = smaller
+<span class="py-bi">print</span>(<span class="py-str">f&quot;{len(complaint)} requests, {tries} tries, left: {case}&quot;</span>)     <span class="py-com"># f&quot;{x}&quot; puts the value of x into a text</span>
+<span class="py-bi">print</span>(<span class="py-str">&quot;expected: accepted   got:&quot;</span>, <span class="py-fn">service</span>(<span class="py-kw">case</span>)[<span class="py-num">0</span>])</code></pre></div>
+<div class="pyout"><div class="pyout-bar">Output</div><pre class="pyout-body"><code>8 requests, 8 tries, left: [(42, 48)]
+expected: accepted   got: invalid</code></pre></div>
+</div>
+<p>One request is left, and it points at the fault. A rehearsal that ends at boundary 48, at midnight, is refused. Rule R1 allows it. The other seven requests were noise.</p>
+<p>Keep this case as a test. It fails today. After the repair it must pass, and it stays in the collection so that the fault cannot come back unnoticed.</p>
+<span class="section-anchor" id="bisect"></span>
+<div class="section-header"><span class="section-num">2</span><h2>Halve the history</h2></div>
+<p>The comparison <code>end &lt; 48</code> looks wrong, and you could change it at once. But somebody wrote it for a reason. Perhaps the same change touched other places. So ask the history when the fault came in.</p>
+<p>Version 0 is from last month and accepts the request. Version 200 is from today and refuses it. Test the one in the middle. If version 100 is good, the fault came in later. If it is bad, it came in earlier or right there. Either way half of the versions are out of the question. This is a <a href="../cs/module_05_EN.html#s2">binary search</a>.</p>
+<div class="box box-example"><div class="box-label">Example 8.1<span class="box-title">How many tests?</span><span class="chk" title="The course test script verified a calculation in this box">&#10003; Checked</span></div>
+<p>Each test halves the number of changes that are still possible. From 200 it goes to at most 100, 50, 25, 13, 7, 4, 2 and 1. That makes 8 tests, because <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mn>2</mn><mn>7</mn></msup><mo>=</mo><mn>128</mn><mo>&lt;</mo><mn>200</mn><mo>≤</mo><mn>256</mn><mo>=</mo><msup><mn>2</mn><mn>8</mn></msup><mo lspace="0em" rspace="0em"><mtext>.</mtext></mo></mrow><annotation encoding="application/x-tex">2^7=128&lt;200\le256=2^8\mathclose{\text{.}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">7</span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6835em;vertical-align:-0.0391em;"></span><span class="mord">128</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">&lt;</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.7804em;vertical-align:-0.136em;"></span><span class="mord">200</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≤</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">256</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">8</span></span></span></span></span></span></span></span><span class="mclose"><span class="mord text"><span class="mord">.</span></span></span></span></span></span> For 100,000 changes 17 tests are enough.</p>
+</div>
+<div class="box box-compute"><div class="box-label">Compute it<span class="box-title">Find the first bad version</span></div>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="FIRST_BAD = 137                                 # known to this model and not to the search
+
+def accepts_midnight(version):
+    &quot;&quot;&quot;Build the version and run the small case. Here the model just knows the answer.&quot;&quot;&quot;
+    return version &lt; FIRST_BAD
+
+good, bad, tested = 0, 200, []
+while bad - good &gt; 1:
+    middle = (good + bad)//2
+    tested.append(middle)
+    if accepts_midnight(middle):
+        good = middle
+    else:
+        bad = middle
+print(&quot;tested:&quot;, tested)
+print(f&quot;version {good} is good, version {bad} is bad, {len(tested)} tests&quot;)">Copy</button></div><pre class="pycode-body"><code>FIRST_BAD = <span class="py-num">137</span>                                 <span class="py-com"># known to this model and not to the search</span>
+
+<span class="py-kw">def</span> <span class="py-def">accepts_midnight</span>(version):
+    <span class="py-str">&quot;&quot;&quot;Build the version and run the small case. Here the model just knows the answer.&quot;&quot;&quot;</span>
+    <span class="py-kw">return</span> version &lt; FIRST_BAD
+
+good, bad, tested = <span class="py-num">0</span>, <span class="py-num">200</span>, []
+<span class="py-kw">while</span> bad - good &gt; <span class="py-num">1</span>:
+    middle = (good + bad)//<span class="py-num">2</span>
+    tested.<span class="py-fn">append</span>(middle)
+    <span class="py-kw">if</span> <span class="py-fn">accepts_midnight</span>(middle):
+        good = middle
+    <span class="py-kw">else</span>:
+        bad = middle
+<span class="py-bi">print</span>(<span class="py-str">&quot;tested:&quot;</span>, tested)
+<span class="py-bi">print</span>(<span class="py-str">f&quot;version {good} is good, version {bad} is bad, {len(tested)} tests&quot;</span>)</code></pre></div>
+<div class="pyout"><div class="pyout-bar">Output</div><pre class="pyout-body"><code>tested: [100, 150, 125, 137, 131, 134, 135, 136]
+version 136 is good, version 137 is bad, 8 tests</code></pre></div>
+</div>
+<p>The loop keeps one promise all the time. <code>good</code> is a version that was tested and passed, and <code>bad</code> is one that was tested and failed. When they are neighbours, the change between them did it.</p>
+<p>Git does this work for you with <a href="https://git-scm.com/docs/git-bisect" target="_blank" rel="noopener"><code>git bisect</code></a>. Put the small case into a file <code>small_case.py</code> outside the project, because old versions do not contain it, and let it end with an error if the case fails. Begin it with <code>import sys</code> and <code>sys.path.insert(0, &quot;.&quot;)</code>, so that it imports the version in the current folder. Here <code>v1.0</code> stands for the good version.</p>
+<pre class="code"><code class="language-text">git bisect start
+git bisect bad
+git bisect good v1.0
+git bisect run python ../small_case.py
+git bisect reset
+</code></pre>
+<p>Now read that one change. It is titled “Reject bookings on the next day”. Somebody wanted to forbid bookings that run past midnight and wrote <code>&lt;</code> where <code>&lt;=</code> was meant. With that knowledge you can repair it without bringing the old problem back. Write a test for both, one request that ends at 48 and one that ends at 49.</p>
+<span class="section-anchor" id="flaky"></span>
+<div class="section-header"><span class="section-num">3</span><h2>When halving goes wrong</h2></div>
+<p>Halving relies on two things. There is one switch from good to bad, and every test tells the truth. Neither is certain.</p>
+<p>If a fault came in, was repaired and came back, the search still ends at a change that turned good into bad, but perhaps not at the first one. <a href="#ex-8-2">An exercise</a> shows this. A wrong test does more harm.</p>
+<p>Some versions cannot be tested at all, because they do not even start. Skip such a version and take its neighbour. And some faults show only now and then, for example when two requests arrive at the same moment. A test that sometimes fails although nothing has changed is called <strong>flaky</strong>. Then a bad version can pass by luck. The search takes it for good and throws away the earlier versions, where the fault came in. It ends at an innocent change, and nothing warns you.</p>
+<div class="box box-example"><div class="box-label">Example 8.2<span class="box-title">A fault that shows three times out of ten</span><span class="chk" title="The course test script verified a calculation in this box">&#10003; Checked</span></div>
+<p>Suppose a bad version fails only 30% of its runs. One run misses the fault with a probability of 70%. Run the case several times and call a version good only if all runs pass. If the runs are independent, a bad version still passes 13 runs with a probability of <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mn>0.7</mn><mn>13</mn></msup><mo>≈</mo><mn>1</mn><mi mathvariant="normal">%</mi><mo lspace="0em" rspace="0em"><mtext>.</mtext></mo></mrow><annotation encoding="application/x-tex">0.7^{13}\approx1\%\mathclose{\text{.}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord">0.</span><span class="mord"><span class="mord">7</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">13</span></span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≈</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.8056em;vertical-align:-0.0556em;"></span><span class="mord">1%</span><span class="mclose"><span class="mord text"><span class="mord">.</span></span></span></span></span></span> Each of the 8 tests can go wrong in this way, which adds up to about 8% at most. So the whole search is right with a probability of at least 92%.</p>
+</div>
+<p>All this holds only if a good version never fails. If your case can also fail because the network is down, more runs make things worse. Then look at the message, and count only the failure you are looking for.</p>
+<p>Before the search, run the newest version until you know how often it fails. After the search, check the result. Take the change out of today’s version and see whether the fault disappears. Run this check as many times as you ran each version in the search, because with a fault like this one pass proves nothing.</p>
+<div class="widget-wrap"><div class="widget-label">Try it</div><div class="widget" data-widget="bisect-history"></div><div class="widget-caption">
+<p>Where does the search end if the fault shows in every run? Lower the rate to 30% and leave one run for each test. Then raise the number of runs. How many do you need until the search is right nine times out of ten? (With version 137 nine runs are enough. Only the tests of bad versions can go wrong, and there are two of them on the way.)</p>
+</div></div>
+<span class="section-anchor" id="exercises"></span>
+<div class="section-header"><span class="section-num">4</span><h2>Exercises</h2></div>
+<div class="exercise" id="ex-8-1"><div class="ex-label"><span class="ex-num">Exercise 8.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">By hand</span></div>
+<p>There are 30 changes from a good version 0 to a bad version 30. The fault came in with version 11. Write down the versions that are tested, always taking the middle and rounding down. How many tests would a search from the front need?</p>
+<details class="solution"><summary>Show solution<span class="chk" title="The course test script verified a calculation in this box">&#10003; Checked</span></summary><div class="details-body">
+<p>The tests are 15 (bad), 7 (good), 11 (bad), 9 (good) and 10 (good). Then 10 is good and 11 is bad, after 5 tests. A search from the front tests versions 1 to 11 and needs 11.</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-8-2"><div class="ex-label"><span class="ex-num">Exercise 8.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">Two switches</span></div>
+<p>The fault came in with version 40, was repaired by accident in version 90 and came back in version 150. Version 0 is good and version 200 is bad. Where does the search end? Is the answer wrong?</p>
+<details class="solution"><summary>Show solution<span class="chk" title="The course test script verified a calculation in this box">&#10003; Checked</span></summary><div class="details-body">
+<p>Version 100 is good, 150 is bad, 125, 137, 143, 146, 148 and 149 are good. The search ends at version 150. That change did bring the fault back, so the answer is useful. But it does not tell you about version 40. The search always finds one place where good turns into bad, and not necessarily the first. Read the change, and ask whether the same mistake was there before.</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-8-3"><div class="ex-label"><span class="ex-num">Exercise 8.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">Two faults in one complaint</span></div>
+<p>Another complaint consists of the requests A, B, C and D. The case fails if A and B are both there. It also fails if C and D are both there. Apply the method of the first script. What is left? Is it the smallest possible case, and does it show both faults?</p>
+<details class="solution"><summary>Show solution<span class="chk" title="The course test script verified a calculation in this box">&#10003; Checked</span></summary><div class="details-body">
+<p>Without A the pair C, D still fails, so A goes. Without B the pair still fails, so B goes. Without C or D nothing fails, so both stay. C and D are left. This is as small as a case can get here, because no single request fails alone. It shows only one of the two faults. Repair that one, run the whole complaint again, and the other fault shows up.</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-8-4"><div class="ex-label"><span class="ex-num">Exercise 8.4</span><span class="ex-stars" title="2">★★</span><span class="ex-title">Ten versions that do not start</span></div>
+<p>The search has narrowed the history to versions 120 (good) to 140 (bad). Versions 125 to 134 do not start, because a file was missing for a while. What can the search still find out? What would help?</p>
+<details class="solution"><summary>Show solution<span class="chk" title="The course test script verified a calculation in this box">&#10003; Checked</span></summary><div class="details-body">
+<p>Testing 121 to 124 and 135 to 139 is possible. If 124 is good and 135 is bad, the fault came in with one of the versions 125 to 135, and no test can say which. Eleven changes are left to read, which is much better than 200. It helps to add the missing file to each of these versions for the test. And it helps the next person if every version in the history at least starts.</p>
+</div></details>
+</div>
+<span class="section-anchor" id="quiz"></span>
+<div class="section-header"><span class="section-num">5</span><h2>Check yourself</h2></div>
+<div class="quiz" data-n="3">
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">1</span><div>Why shrink a failing case before looking for the cause?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">The smallest case shows every fault in the program.</button></li><li><button type="button" class="quiz-opt" data-i="1">What is left points to the fault, and every later test becomes simpler.</button></li><li><button type="button" class="quiz-opt" data-i="2">Long cases are not allowed in a test suite.</button></li></ol><div class="quiz-expl" hidden>In the complaint one of eight requests mattered.</div></div>
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">2</span><div>A history has 1,000 changes. How many tests does halving need at most?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">10</button></li><li><button type="button" class="quiz-opt" data-i="1">500</button></li><li><button type="button" class="quiz-opt" data-i="2">32</button></li></ol><div class="quiz-expl" hidden><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mn>2</mn><mn>10</mn></msup><mo>=</mo><mn>1,024</mn></mrow><annotation encoding="application/x-tex">2^{10}=1{,}024</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">10</span></span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.8389em;vertical-align:-0.1944em;"></span><span class="mord">1</span><span class="mord"><span class="mpunct">,</span></span><span class="mord">024</span></span></span></span> is the first power of two that reaches 1,000.</div></div>
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">3</span><div>The fault shows in only one run out of ten. You test each version once. What can happen?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">The search takes longer but ends at the right change.</button></li><li><button type="button" class="quiz-opt" data-i="1">A bad version passes, and the search ends at the wrong change.</button></li><li><button type="button" class="quiz-opt" data-i="2">A good version fails, and the search stops.</button></li></ol><div class="quiz-expl" hidden>A lucky run sends the search into the wrong half. Repeat each test, or find a case that always fails.</div></div>
+<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">Try again</button></div></div>
+</div><section class="done-box" data-lesson="8"><div class="done-q">Finished this module?</div><button type="button" class="done-btn" data-yes="Done" data-no="Mark as done" data-undo="Mark as not done">Mark as done</button><div class="done-progress" data-label="{d} of {n} modules done"></div></section><nav class="module-nav"><a class="mnav prev" href="module_07_EN.html"><span class="mnav-label">Previous</span><span class="mnav-title">Project — release a rehearsal-room booking service</span></a>
+  <a class="mnav next" href="module_09_EN.html"><span class="mnav-label">Next</span><span class="mnav-title">Change the shape, keep the answers</span></a></nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">Tutorials</a></p></footer>
+  <script src="assets/widgets.js" defer></script><script src="assets/tutorial.js" defer></script>
+  </body></html>

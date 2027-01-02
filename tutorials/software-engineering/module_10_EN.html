@@ -1,0 +1,210 @@
+<!doctype html>
+  <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Nine hundred lines, looks good · Software Engineering</title>
+  <meta name="description" content="A change with 900 lines is approved after five minutes. A small change gets three questions, and the answers surprise its author. Learn to ask them.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"><link rel="stylesheet" href="assets/experiments.css"></head>
+  <body data-series="software-engineering" data-lessons="12" data-lesson="10">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index.html">Software Engineering</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">Module 10 of 12</button>
+  <div class="dropdown-menu"><a href="module_01_EN.html"><span class="dd-n">1</span>Turn a request into acceptance criteria<span class="dd-done" data-lesson="1"></span></a><a href="module_02_EN.html"><span class="dd-n">2</span>Design the boundary that owns the invariant<span class="dd-done" data-lesson="2"></span></a><a href="module_03_EN.html"><span class="dd-n">3</span>Tests with an independent oracle<span class="dd-done" data-lesson="3"></span></a><a href="module_04_EN.html"><span class="dd-n">4</span>Change a data format while old clients still run<span class="dd-done" data-lesson="4"></span></a><a href="module_05_EN.html"><span class="dd-n">5</span>A retry is part of the interface<span class="dd-done" data-lesson="5"></span></a><a href="module_06_EN.html"><span class="dd-n">6</span>Release evidence and reliability budgets<span class="dd-done" data-lesson="6"></span></a><a href="module_07_EN.html"><span class="dd-n">7</span>Project — release a rehearsal-room booking service<span class="dd-done" data-lesson="7"></span></a><a href="module_08_EN.html"><span class="dd-n">8</span>Which change broke it?<span class="dd-done" data-lesson="8"></span></a><a href="module_09_EN.html"><span class="dd-n">9</span>Change the shape, keep the answers<span class="dd-done" data-lesson="9"></span></a><a href="module_10_EN.html" class="active"><span class="dd-n">10</span>Nine hundred lines, looks good<span class="dd-done" data-lesson="10"></span></a><a href="module_11_EN.html"><span class="dd-n">11</span>Forty packages you did not write<span class="dd-done" data-lesson="11"></span></a><a href="module_12_EN.html"><span class="dd-n">12</span>After a bad evening<span class="dd-done" data-lesson="12"></span></a><div class="dd-sep"></div><a href="formulas_EN.html">Decision rules and release measures</a><a href="glossary_EN.html">Glossary</a><a href="mistakes_EN.html">Common mistakes</a></div></div><a class="lang-switch" href="module_10_ZH.html" hreflang="zh-CN">中文</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">On this page</div><nav><a href="#purpose"><span class="num">1</span><span class="side-t">What a second person is for</span></a><a href="#read"><span class="num">2</span><span class="side-t">Read a small change</span></a><a href="#words"><span class="num">3</span><span class="side-t">Write so that it helps</span></a><a href="#estimate"><span class="num">4</span><span class="side-t">How much have two people overlooked?</span></a><a href="#exercises"><span class="num">5</span><span class="side-t">Exercises</span></a><a href="#quiz"><span class="num">6</span><span class="side-t">Check yourself</span></a></nav>
+  <div class="sidebar-label">Reference</div><div class="side-links"><a href="formulas_EN.html">Decision rules and release measures</a><a href="glossary_EN.html">Glossary</a><a href="mistakes_EN.html">Common mistakes</a><a href="software-engineering-code.zip">Python examples (ZIP)</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">Software Engineering · Living with the code</div>
+  <h1 class="module-title"><span class="title-n">Module 10</span>Nine hundred lines, looks good</h1>
+  <p class="module-lead">A change with 900 lines is approved after five minutes. A small change gets three questions, and the answers surprise its author. Learn to ask them.</p><div class="hero-chips"><span class="chip chip-time">75 min</span><span class="chip chip-needs">You need Modules 3 and 9, <a href="../git/lesson_10_EN.html#what">pull requests</a></span></div></div><section class="goals"><h2 class="goals-h">In this module you will</h2><ul><li>Split a change so that somebody can really read it</li><li>Find what is missing in a change, and say so in a helpful way</li><li>Estimate how much two reviewers have overlooked, and when the estimate fails</li></ul></section>
+  <div class="content"><span class="section-anchor" id="purpose"></span>
+<div class="section-header"><span class="section-num">1</span><h2>What a second person is for</h2></div>
+<p>Before a change goes into the booking service, somebody else reads it. This is called <strong>code review</strong>. It finds mistakes, and it does something a test cannot do. It asks whether the change is a good idea, whether the next person will understand it, and what the author has forgotten. Afterwards two people know how this part works.</p>
+<p>None of that happens if the change is too large. Somebody renames 40 functions, moves three files, repairs a fault and adds cancelling, all at once. Nobody can hold that in their head, so the answer is “looks good”. Split it up. First the new names, which change no answer and can be checked by machine. Then the repair with its test. Then cancelling. Each part now has one question that can be answered. <a href="https://doi.org/10.1145/3183519.3183525" target="_blank" rel="noopener">A study of reviews at Google</a> also found that most changes there are small.</p>
+<span class="section-anchor" id="read"></span>
+<div class="section-header"><span class="section-num">2</span><h2>Read a small change</h2></div>
+<p>Here is the third part. The author writes “Clubs can now cancel a booking. Tests pass.” Read it as a reviewer. Take three minutes and write down your questions before you go on.</p>
+<div class="box box-compute"><div class="box-label">Compute it<span class="box-title">The change and its test</span></div>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="def cancel(bookings, number, club):
+    for booking in bookings:
+        if booking[&quot;number&quot;] == number:
+            bookings.remove(booking)
+            return &quot;cancelled&quot;
+    return &quot;cancelled&quot;
+
+def test_cancel():
+    bookings = [{&quot;number&quot;: 7, &quot;club&quot;: &quot;choir&quot;}, {&quot;number&quot;: 8, &quot;club&quot;: &quot;jazz&quot;}]
+    assert cancel(bookings, 7, &quot;choir&quot;) == &quot;cancelled&quot;
+    assert bookings == [{&quot;number&quot;: 8, &quot;club&quot;: &quot;jazz&quot;}]
+    return &quot;passes&quot;
+
+print(&quot;the author's test:&quot;, test_cancel())">Copy</button></div><pre class="pycode-body"><code><span class="py-kw">def</span> <span class="py-def">cancel</span>(bookings, number, club):
+    <span class="py-kw">for</span> booking <span class="py-kw">in</span> bookings:
+        <span class="py-kw">if</span> booking[<span class="py-str">&quot;number&quot;</span>] == number:
+            bookings.<span class="py-fn">remove</span>(booking)
+            <span class="py-kw">return</span> <span class="py-str">&quot;cancelled&quot;</span>
+    <span class="py-kw">return</span> <span class="py-str">&quot;cancelled&quot;</span>
+
+<span class="py-kw">def</span> <span class="py-def">test_cancel</span>():
+    bookings = [{<span class="py-str">&quot;number&quot;</span>: <span class="py-num">7</span>, <span class="py-str">&quot;club&quot;</span>: <span class="py-str">&quot;choir&quot;</span>}, {<span class="py-str">&quot;number&quot;</span>: <span class="py-num">8</span>, <span class="py-str">&quot;club&quot;</span>: <span class="py-str">&quot;jazz&quot;</span>}]
+    <span class="py-kw">assert</span> <span class="py-fn">cancel</span>(bookings, <span class="py-num">7</span>, <span class="py-str">&quot;choir&quot;</span>) == <span class="py-str">&quot;cancelled&quot;</span>
+    <span class="py-kw">assert</span> bookings == [{<span class="py-str">&quot;number&quot;</span>: <span class="py-num">8</span>, <span class="py-str">&quot;club&quot;</span>: <span class="py-str">&quot;jazz&quot;</span>}]
+    <span class="py-kw">return</span> <span class="py-str">&quot;passes&quot;</span>
+
+<span class="py-bi">print</span>(<span class="py-str">&quot;the author's test:&quot;</span>, <span class="py-fn">test_cancel</span>())</code></pre></div>
+<div class="pyout"><div class="pyout-bar">Output</div><pre class="pyout-body"><code>the author's test: passes</code></pre></div>
+<p>The code is tidy, and the test passes. Now turn your questions into calls.</p>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="def fresh():
+    return [{&quot;number&quot;: 7, &quot;club&quot;: &quot;choir&quot;}, {&quot;number&quot;: 8, &quot;club&quot;: &quot;jazz&quot;}]
+
+bookings = fresh()
+print(&quot;the choir cancels the booking of the jazz club:&quot;, cancel(bookings, 8, &quot;choir&quot;), bookings)
+bookings = fresh()
+print(&quot;nobody has number 9:&quot;, cancel(bookings, 9, &quot;choir&quot;), bookings)
+bookings = fresh()
+cancel(bookings, 7, &quot;choir&quot;)
+print(&quot;what is left of booking 7:&quot;, [booking for booking in bookings if booking[&quot;number&quot;] == 7])">Copy</button></div><pre class="pycode-body"><code><span class="py-kw">def</span> <span class="py-def">fresh</span>():
+    <span class="py-kw">return</span> [{<span class="py-str">&quot;number&quot;</span>: <span class="py-num">7</span>, <span class="py-str">&quot;club&quot;</span>: <span class="py-str">&quot;choir&quot;</span>}, {<span class="py-str">&quot;number&quot;</span>: <span class="py-num">8</span>, <span class="py-str">&quot;club&quot;</span>: <span class="py-str">&quot;jazz&quot;</span>}]
+
+bookings = <span class="py-fn">fresh</span>()
+<span class="py-bi">print</span>(<span class="py-str">&quot;the choir cancels the booking of the jazz club:&quot;</span>, <span class="py-fn">cancel</span>(bookings, <span class="py-num">8</span>, <span class="py-str">&quot;choir&quot;</span>), bookings)
+bookings = <span class="py-fn">fresh</span>()
+<span class="py-bi">print</span>(<span class="py-str">&quot;nobody has number 9:&quot;</span>, <span class="py-fn">cancel</span>(bookings, <span class="py-num">9</span>, <span class="py-str">&quot;choir&quot;</span>), bookings)
+bookings = <span class="py-fn">fresh</span>()
+<span class="py-fn">cancel</span>(bookings, <span class="py-num">7</span>, <span class="py-str">&quot;choir&quot;</span>)
+<span class="py-bi">print</span>(<span class="py-str">&quot;what is left of booking 7:&quot;</span>, [booking <span class="py-kw">for</span> booking <span class="py-kw">in</span> bookings <span class="py-kw">if</span> booking[<span class="py-str">&quot;number&quot;</span>] == <span class="py-num">7</span>])</code></pre></div>
+<div class="pyout"><div class="pyout-bar">Output</div><pre class="pyout-body"><code>the choir cancels the booking of the jazz club: cancelled [{'number': 7, 'club': 'choir'}]
+nobody has number 9: cancelled [{'number': 7, 'club': 'choir'}, {'number': 8, 'club': 'jazz'}]
+what is left of booking 7: []</code></pre></div>
+</div>
+<p>Three questions, three surprises.</p>
+<ul>
+<li><strong>Who may cancel?</strong> The function receives the club and never uses it. So every club can cancel every booking. <a href="../cybersecurity/module_05_EN.html#number">Cybersecurity Fundamentals, Module 5</a> is about this gap.</li>
+<li><strong>What if there is no such booking?</strong> The answer is “cancelled”, although nothing was. Somebody who mistypes the number stays away from the rehearsal and pays for the room.</li>
+<li><strong>What do we still know afterwards?</strong> The booking is gone without a trace. If the club asks tomorrow, nobody can say who cancelled it. And once a wrong number is answered with “unknown”, a club that <a href="module_05_EN.html#receipt">repeats its request</a> after a lost reply gets “unknown” too, because nothing was kept.</li>
+</ul>
+<p>Look at where these mistakes are. The first is a line that is missing. The other two are in lines that are there and look harmless, a second <code>return &quot;cancelled&quot;</code> and a <code>remove</code>. The author’s test passes because it never asks. So do not only ask whether each line is right. Ask what the change should do when something is missing, wrong, repeated or not allowed.</p>
+<span class="section-anchor" id="words"></span>
+<div class="section-header"><span class="section-num">3</span><h2>Write so that it helps</h2></div>
+<p>A comment in a review reaches somebody who has just finished a piece of work. What should that person do next? If the comment does not say, it does not help.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Instead of</th>
+<th>Write</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>“This is wrong.”</td>
+<td>“With number 9 this answers ‘cancelled’. Should it be ‘unknown’?”</td>
+</tr>
+<tr>
+<td>“Why didn’t you think of permissions?”</td>
+<td>“The choir can cancel booking 8 of the jazz club. I think we need to compare the clubs here.”</td>
+</tr>
+<tr>
+<td>“I would do this differently.”</td>
+<td>“Could this loop become a dictionary? Only if you like, it works as it is.”</td>
+</tr>
+</tbody>
+</table></div>
+<p>The good comments name a case, and they say whether something has to change or is only an idea. They are about the code and never about the person. And if everything is fine, say what you have checked. “I tried a wrong number and a foreign club” is worth more than “looks good”.</p>
+<p>Leave spaces, names and formatting to a program. Every remark about a space costs attention that the missing line needed.</p>
+<span class="section-anchor" id="estimate"></span>
+<div class="section-header"><span class="section-num">4</span><h2>How much have two people overlooked?</h2></div>
+<p>Two people review the same large change without talking to each other. Ana finds 12 faults and Ben finds 10. Eight of them are the same. Together they have found 14. Is that all?</p>
+<p>There is an old trick from biology. Somebody catches fish, marks them and lets them go. In the next catch the share of marked fish shows how many live in the lake. Here Ana has “marked” 12 faults. Ben found 10, and 8 of them were marked. So Ana seems to find eight tenths of all faults. If her 12 are eight tenths, there are 15 in all, and one is still hidden.</p>
+<div class="math-display"><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mfrac><mrow><mn>12</mn><mo>⋅</mo><mn>10</mn></mrow><mn>8</mn></mfrac><mo>=</mo><mn>15.</mn></mrow><annotation encoding="application/x-tex">\frac{12\cdot10}{8}=15 .
+</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:2.0074em;vertical-align:-0.686em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.3214em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">8</span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">12</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">⋅</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord">10</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.686em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">15.</span></span></span></span></span></div>
+<p>This is called <strong>capture–recapture</strong>, and it has been <a href="https://doi.org/10.1016/S0164-1212(03)00090-6" target="_blank" rel="noopener">studied for software since 1992</a>. It assumes that both work independently and that all faults are equally easy to find. Are they?</p>
+<div class="box box-compute"><div class="box-label">Compute it<span class="box-title">Twenty faults, and two reviewers who do not talk</span></div>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="import random
+
+random.seed(1)
+
+def one_review(chances):
+    &quot;&quot;&quot;The numbers of the faults that one person finds. Fault i is found with chances[i].&quot;&quot;&quot;
+    return {i for i in range(len(chances)) if random.random() &lt; chances[i]}
+
+kinds = {&quot;all equally hard&quot;: [0.55]*20, &quot;ten easy, ten hard&quot;: [0.9]*10 + [0.2]*10}
+print(&quot;20 faults              found   estimate&quot;)
+for name, chances in kinds.items():
+    found, estimates = [], []
+    for _ in range(10_000):
+        first, second = one_review(chances), one_review(chances)
+        both = len(first &amp; second)
+        if both &gt; 0:                            # without a common fault there is no estimate
+            found.append(len(first | second))
+            estimates.append(len(first)*len(second)/both)
+    # 6.1f prints a number six characters wide with one decimal.
+    print(f&quot;{name:22}{sum(found)/len(found):6.1f}{sum(estimates)/len(estimates):11.1f}&quot;)">Copy</button></div><pre class="pycode-body"><code><span class="py-kw">import</span> random
+
+random.<span class="py-fn">seed</span>(<span class="py-num">1</span>)
+
+<span class="py-kw">def</span> <span class="py-def">one_review</span>(chances):
+    <span class="py-str">&quot;&quot;&quot;The numbers of the faults that one person finds. Fault i is found with chances[i].&quot;&quot;&quot;</span>
+    <span class="py-kw">return</span> {i <span class="py-kw">for</span> i <span class="py-kw">in</span> <span class="py-bi">range</span>(<span class="py-bi">len</span>(chances)) <span class="py-kw">if</span> random.<span class="py-fn">random</span>() &lt; chances[i]}
+
+kinds = {<span class="py-str">&quot;all equally hard&quot;</span>: [<span class="py-num">0.55</span>]*<span class="py-num">20</span>, <span class="py-str">&quot;ten easy, ten hard&quot;</span>: [<span class="py-num">0.9</span>]*<span class="py-num">10</span> + [<span class="py-num">0.2</span>]*<span class="py-num">10</span>}
+<span class="py-bi">print</span>(<span class="py-str">&quot;20 faults              found   estimate&quot;</span>)
+<span class="py-kw">for</span> name, chances <span class="py-kw">in</span> kinds.<span class="py-fn">items</span>():
+    found, estimates = [], []
+    <span class="py-kw">for</span> _ <span class="py-kw">in</span> <span class="py-bi">range</span>(<span class="py-num">10_000</span>):
+        first, second = <span class="py-fn">one_review</span>(chances), <span class="py-fn">one_review</span>(chances)
+        both = <span class="py-bi">len</span>(first &amp; second)
+        <span class="py-kw">if</span> both &gt; <span class="py-num">0</span>:                            <span class="py-com"># without a common fault there is no estimate</span>
+            found.<span class="py-fn">append</span>(<span class="py-bi">len</span>(first | second))
+            estimates.<span class="py-fn">append</span>(<span class="py-bi">len</span>(first)*<span class="py-bi">len</span>(second)/both)
+    <span class="py-com"># 6.1f prints a number six characters wide with one decimal.</span>
+    <span class="py-bi">print</span>(<span class="py-str">f&quot;{name:22}{sum(found)/len(found):6.1f}{sum(estimates)/len(estimates):11.1f}&quot;</span>)</code></pre></div>
+<div class="pyout"><div class="pyout-bar">Output</div><pre class="pyout-body"><code>20 faults              found   estimate
+all equally hard        15.9       21.0
+ten easy, ten hard      13.5       14.3</code></pre></div>
+</div>
+<p>In both cases each reviewer finds 11 faults on average. If all are equally hard, the estimate is about right. With easy and hard ones it says 14, and there are 20. Both reviewers find the same easy faults, so their lists agree nicely, and the agreement looks like completeness. Six or seven faults stay hidden, and almost all of them are hard ones.</p>
+<p>If the same faults are hard for both, the estimate is usually too low. So a small number proves nothing. It means only that the easy faults are gone. A single estimate also depends on luck. Even with equally hard faults about half of all estimates say more than 20.</p>
+<div class="widget-wrap"><div class="widget-label">Try it</div><div class="widget" data-widget="two-reviewers"></div><div class="widget-caption">
+<p>Make the hard faults harder and watch the estimate. When does it claim that almost nothing is left although many faults are? What happens if both reviewers get better at hard faults?</p>
+</div></div>
+<p>Two people who look for different things find more than two who look for the same. Ask one to look for permissions and the other for repeated and missing input. But then do not use the formula. Their lists overlap little on purpose, and the estimate becomes far too high.</p>
+<span class="section-anchor" id="exercises"></span>
+<div class="section-header"><span class="section-num">5</span><h2>Exercises</h2></div>
+<div class="exercise" id="ex-10-1"><div class="ex-label"><span class="ex-num">Exercise 10.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">Say it better</span></div>
+<p>Rewrite these comments. (a) “Did you even test this?” (b) “Too complicated.” (c) “Please fix the names.”</p>
+<details class="solution"><summary>Show solution</summary><div class="details-body">
+<p>(a) “For a booking that ends at 48 I get ‘invalid’. Could you add that case to the test?” (b) “I needed three attempts to understand the loop over the days. Would a function called <code>first_free_slot</code> help?” (c) “I read <code>n</code> as a number of clubs, but it is a booking number. How about <code>number</code>?” Each new version names the place, says what happened to the reader and leaves the author something to do.</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-10-2"><div class="ex-label"><span class="ex-num">Exercise 10.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">Six and nine</span></div>
+<p>One reviewer finds 6 faults, another 9, and 3 of them are the same. Estimate how many there are and how many are still hidden. What does the formula say if they have no fault in common, and what do you conclude from that?</p>
+<details class="solution"><summary>Show solution<span class="chk" title="The course test script verified a calculation in this box">&#10003; Checked</span></summary><div class="details-body">
+<p>The estimate is <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>6</mn><mo>⋅</mo><mn>9</mn><mi mathvariant="normal">/</mi><mn>3</mn><mo>=</mo><mn>18</mn><mo lspace="0em" rspace="0em"><mtext>.</mtext></mo></mrow><annotation encoding="application/x-tex">6\cdot9/3=18\mathclose{\text{.}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">6</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">⋅</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">9/3</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">18</span><span class="mclose"><span class="mord text"><span class="mord">.</span></span></span></span></span></span> Together they found <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>6</mn><mo>+</mo><mn>9</mn><mo>−</mo><mn>3</mn><mo>=</mo><mn>12</mn><mo lspace="0em" rspace="0em"><mtext>,</mtext></mo></mrow><annotation encoding="application/x-tex">6+9-3=12\mathclose{\text{,}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">6</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">9</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">3</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.8389em;vertical-align:-0.1944em;"></span><span class="mord">12</span><span class="mclose"><span class="mord text"><span class="mord">,</span></span></span></span></span></span> so about 6 are hidden. Without a common fault the formula divides by zero and gives no number. Perhaps there are many faults, and each person found a small part. Perhaps the two looked for different things. Either way you cannot say that the review is complete.</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-10-3"><div class="ex-label"><span class="ex-num">Exercise 10.3</span><span class="ex-stars" title="2">★★</span><span class="ex-title">They had lunch together</span></div>
+<p>Ana and Ben talk about the change before they write down their lists. Ana mentions two faults that Ben had not seen, and he adds them. What happens to the estimate from the lesson? Does the software have fewer faults now?</p>
+<details class="solution"><summary>Show solution<span class="chk" title="The course test script verified a calculation in this box">&#10003; Checked</span></summary><div class="details-body">
+<p>Ben’s list grows to 12 and the common part to 10. The estimate falls from 15 to <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>12</mn><mo>⋅</mo><mn>12</mn><mi mathvariant="normal">/</mi><mn>10</mn><mo>=</mo><mn>14.4</mn><mo lspace="0em" rspace="0em"><mtext>,</mtext></mo></mrow><annotation encoding="application/x-tex">12\cdot12/10=14.4\mathclose{\text{,}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">12</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">⋅</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">12/10</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.8389em;vertical-align:-0.1944em;"></span><span class="mord">14.4</span><span class="mclose"><span class="mord text"><span class="mord">,</span></span></span></span></span></span> although nothing has been found that was not known before. Together they still have 14 faults. The software has not changed. The estimate lives on independence, so the lists have to be closed before anybody talks. Talking afterwards is a good idea.</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-10-4"><div class="ex-label"><span class="ex-num">Exercise 10.4</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">Review this</span></div>
+<p>A change adds a limit. No club may hold more than three bookings. Write down what you would ask.</p>
+<pre class="code"><code class="language-text">def may_book(bookings, club):
+    return len([b for b in bookings if b[&quot;club&quot;] == club]) &lt;= 3
+</code></pre>
+<details class="solution"><summary>Show solution<span class="chk" title="The course test script verified a calculation in this box">&#10003; Checked</span></summary><div class="details-body">
+<p>With three bookings the function says yes, and then there are four. It should be <code>&lt; 3</code>. That is a mistake in a line that is there. Now for what is missing. Do past bookings count? After a year no club could book any more. Are <code>&quot;Choir&quot;</code> and <code>&quot;choir&quot;</code> the same club? And two requests at the same moment both see two bookings, so the check has to happen <a href="module_02_EN.html#race">together with the insertion</a>. The test should have cases with two, three and four bookings.</p>
+</div></details>
+</div>
+<span class="section-anchor" id="quiz"></span>
+<div class="section-header"><span class="section-num">6</span><h2>Check yourself</h2></div>
+<div class="quiz" data-n="3">
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">1</span><div>A change contains 900 lines, among them new names, a repair and a new feature. What helps most?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">A reviewer with more time</button></li><li><button type="button" class="quiz-opt" data-i="1">Three separate changes</button></li><li><button type="button" class="quiz-opt" data-i="2">A longer description</button></li></ol><div class="quiz-expl" hidden>Each part then has one question that can be answered.</div></div>
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">2</span><div>The author’s test passes. What should a reviewer look for first?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">Spaces and names</button></li><li><button type="button" class="quiz-opt" data-i="1">Lines that look unusual</button></li><li><button type="button" class="quiz-opt" data-i="2">Cases that are missing, such as wrong, repeated or forbidden input</button></li></ol><div class="quiz-expl" hidden>No test of <code>cancel</code> asked about a wrong number, a foreign club or a repeated request.</div></div>
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">3</span><div>Two reviewers found almost the same faults. What can you conclude?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">Hardly any faults are left.</button></li><li><button type="button" class="quiz-opt" data-i="1">The faults that are easy for both are found. Hard ones may be left.</button></li><li><button type="button" class="quiz-opt" data-i="2">One of them copied from the other.</button></li></ol><div class="quiz-expl" hidden>The same faults may be easy for both people, and both may have the same blind spot.</div></div>
+<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">Try again</button></div></div>
+</div><section class="done-box" data-lesson="10"><div class="done-q">Finished this module?</div><button type="button" class="done-btn" data-yes="Done" data-no="Mark as done" data-undo="Mark as not done">Mark as done</button><div class="done-progress" data-label="{d} of {n} modules done"></div></section><nav class="module-nav"><a class="mnav prev" href="module_09_EN.html"><span class="mnav-label">Previous</span><span class="mnav-title">Change the shape, keep the answers</span></a>
+  <a class="mnav next" href="module_11_EN.html"><span class="mnav-label">Next</span><span class="mnav-title">Forty packages you did not write</span></a></nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">Tutorials</a></p></footer>
+  <script src="assets/widgets.js" defer></script><script src="assets/tutorial.js" defer></script>
+  </body></html>

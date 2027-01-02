@@ -1,0 +1,310 @@
+<!doctype html>
+  <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>这条消息是谁发的？ · 网络安全防御基础</title>
+  <meta name="description" content="一条消息告诉网站，17 号订单已经付款。这样的消息谁都能发。浏览器里的小锁图标，承诺的也比多数人以为的少。">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"><link rel="stylesheet" href="assets/experiments.css"></head>
+  <body data-series="cybersecurity" data-lessons="7" data-lesson="3">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/zh/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index_ZH.html">网络安全防御基础</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">模块 3 / 7</button>
+  <div class="dropdown-menu"><a href="module_01_ZH.html"><span class="dd-n">1</span>究竟哪扇门是开着的？<span class="dd-done" data-lesson="1"></span></a><a href="module_02_ZH.html"><span class="dd-n">2</span>一个密码能撑多久？<span class="dd-done" data-lesson="2"></span></a><a href="module_03_ZH.html" class="active"><span class="dd-n">3</span>这条消息是谁发的？<span class="dd-done" data-lesson="3"></span></a><a href="module_04_ZH.html"><span class="dd-n">4</span>一个名字，变成了命令<span class="dd-done" data-lesson="4"></span></a><a href="module_05_ZH.html"><span class="dd-n">5</span>谁可以做什么？<span class="dd-done" data-lesson="5"></span></a><a href="module_06_ZH.html"><span class="dd-n">6</span>哪个警报是真的？<span class="dd-done" data-lesson="6"></span></a><a href="module_07_ZH.html"><span class="dd-n">7</span>项目：咖啡馆倒霉的星期一<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_ZH.html">咖啡馆资料</a><a href="glossary_ZH.html">术语表</a><a href="mistakes_ZH.html">常见错误</a></div></div><a class="lang-switch" href="module_03_EN.html" hreflang="en">English</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">本页内容</div><nav><a href="#claim"><span class="num">1</span><span class="side-t">谁都能写的消息</span></a><a href="#mac"><span class="num">2</span><span class="side-t">有秘密，就不一样了</span></a><a href="#sign"><span class="num">3</span><span class="side-t">只有一方掌握的秘密</span></a><a href="#names"><span class="num">4</span><span class="side-t">这是谁的密钥？</span></a><a href="#exercises"><span class="num">5</span><span class="side-t">练习</span></a><a href="#quiz"><span class="num">6</span><span class="side-t">自测</span></a></nav>
+  <div class="sidebar-label">参考</div><div class="side-links"><a href="formulas_ZH.html">咖啡馆资料</a><a href="glossary_ZH.html">术语表</a><a href="mistakes_ZH.html">常见错误</a><a href="cybersecurity-code.zip">全部 Python 代码（ZIP）</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">网络安全防御基础 · 消息、数据与权限</div>
+  <h1 class="module-title"><span class="title-n">模块 3</span>这条消息是谁发的？</h1>
+  <p class="module-lead">一条消息告诉网站，17 号订单已经付款。这样的消息谁都能发。浏览器里的小锁图标，承诺的也比多数人以为的少。</p><div class="hero-chips"><span class="chip chip-time">95 分钟</span><span class="chip chip-needs">开始之前 <a href="module_02_ZH.html#hash">模块 2 中的散列</a>、<a href="../cs/module_11_ZH.html#s5">域名与 HTTPS</a></span></div></div><section class="goals"><h2 class="goals-h">在本模块中，你将</h2><ul><li>在校验和、消息认证码和签名之间作出选择</li><li>防止一条旧消息被用第二次</li><li>说明小锁图标承诺了什么，以及通行密钥为什么在仿冒页面上不起作用</li></ul></section>
+  <div class="content"><span class="section-anchor" id="claim"></span>
+<div class="section-header"><span class="section-num">1</span><h2>谁都能写的消息</h2></div>
+<p>访客现在可以在咖啡馆的网站上订购备件。钱通过一家支付服务来收。有人付款后，支付服务会给我们的网站发一条短消息，例如 <code>payment=803;order=17;paid=2.00</code>。然后志愿者就把备件交给对方。</p>
+<p>接收这些消息的地址，谁都能查到。那么，有人只付了两欧元，却发来 <code>payment=803;order=17;paid=20.00</code>，靠什么拦住呢？</p>
+<p>在消息旁边附上散列，似乎有用。文本如果意外变了，散列就不一样，网站会发现。这就是<strong>校验和</strong>，用来发现损坏很合适。可是攻击者是有意为之。改动文本的人，会把新的散列也一起算好。计算散列不需要任何秘密，所以谁都能算。</p>
+<span class="section-anchor" id="mac"></span>
+<div class="section-header"><span class="section-num">2</span><h2>有秘密，就不一样了</h2></div>
+<p>让支付服务和我们的网站共享一把密钥，并把它混进散列里。结果叫做<strong>消息认证码</strong>，简称 MAC。有密钥的人才算得出来，别人即使看过许多消息和它们的认证码也算不出来。常用的方法叫 <a href="https://www.rfc-editor.org/rfc/rfc2104" target="_blank" rel="noopener">HMAC</a>，Python 的标准库里就有。不要自创做法，例如把密钥放在文本前面，再一起算散列。用 SHA-256 这样做，别人即使不知道密钥，也能在消息末尾添加内容。</p>
+<p>还有一个缺口。攻击者截获一条真消息后，可以原封不动地再发一次，它的认证码仍然正确。要防止这种<strong>重放</strong>，网站必须记住哪些付款已经入账。</p>
+<p>脚本用四种方式保护消息，再拿四种可能收到的消息来试。每种方式会放过哪些？</p>
+<div class="box box-compute"><div class="box-label">动手计算<span class="box-title">保护一条消息的四种方式</span></div>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="import hashlib, hmac
+
+KEY = b&quot;known only to the payment service and to us&quot;
+
+def checksum(text):
+    return hashlib.sha256(text.encode()).hexdigest()
+
+def mac(text):
+    return hmac.new(KEY, text.encode(), &quot;sha256&quot;).hexdigest()
+
+def website(protection):
+    &quot;&quot;&quot;Return a function that decides whether the website believes a message.&quot;&quot;&quot;
+    counted = set()
+    def believes(text, code):
+        if protection == &quot;checksum&quot; and code != checksum(text):
+            return False
+        if &quot;MAC&quot; in protection and not hmac.compare_digest(code, mac(text)):
+            return False
+        if &quot;memory&quot; in protection:
+            payment = text.split(&quot;;&quot;)[0]
+            if payment in counted:
+                return False
+            counted.add(payment)
+        return True
+    return believes
+
+real, forged = &quot;payment=803;order=17;paid=2.00&quot;, &quot;payment=803;order=17;paid=20.00&quot;
+print(&quot;                  real  changed  changed, new hash  sent twice&quot;)
+for protection in (&quot;nothing&quot;, &quot;checksum&quot;, &quot;MAC&quot;, &quot;MAC and memory&quot;):
+    believes = website(protection)
+    code = checksum(real) if protection == &quot;checksum&quot; else mac(real)
+    tries = (real, code), (forged, code), (forged, checksum(forged)), (real, code)
+    answers = [&quot;yes&quot; if believes(*one) else &quot;no&quot; for one in tries]
+    print(f&quot;{protection:16}{answers[0]:&gt;6}{answers[1]:&gt;9}{answers[2]:&gt;19}{answers[3]:&gt;12}&quot;)">复制</button></div><pre class="pycode-body"><code><span class="py-kw">import</span> hashlib, hmac
+
+KEY = <span class="py-str">b&quot;known only to the payment service and to us&quot;</span>
+
+<span class="py-kw">def</span> <span class="py-def">checksum</span>(text):
+    <span class="py-kw">return</span> hashlib.<span class="py-fn">sha256</span>(text.<span class="py-fn">encode</span>()).<span class="py-fn">hexdigest</span>()
+
+<span class="py-kw">def</span> <span class="py-def">mac</span>(text):
+    <span class="py-kw">return</span> hmac.<span class="py-fn">new</span>(KEY, text.<span class="py-fn">encode</span>(), <span class="py-str">&quot;sha256&quot;</span>).<span class="py-fn">hexdigest</span>()
+
+<span class="py-kw">def</span> <span class="py-def">website</span>(protection):
+    <span class="py-str">&quot;&quot;&quot;Return a function that decides whether the website believes a message.&quot;&quot;&quot;</span>
+    counted = <span class="py-bi">set</span>()
+    <span class="py-kw">def</span> <span class="py-def">believes</span>(text, code):
+        <span class="py-kw">if</span> protection == <span class="py-str">&quot;checksum&quot;</span> <span class="py-kw">and</span> code != <span class="py-fn">checksum</span>(text):
+            <span class="py-kw">return</span> <span class="py-kw">False</span>
+        <span class="py-kw">if</span> <span class="py-str">&quot;MAC&quot;</span> <span class="py-kw">in</span> protection <span class="py-kw">and</span> <span class="py-kw">not</span> hmac.<span class="py-fn">compare_digest</span>(code, <span class="py-fn">mac</span>(text)):
+            <span class="py-kw">return</span> <span class="py-kw">False</span>
+        <span class="py-kw">if</span> <span class="py-str">&quot;memory&quot;</span> <span class="py-kw">in</span> protection:
+            payment = text.<span class="py-fn">split</span>(<span class="py-str">&quot;;&quot;</span>)[<span class="py-num">0</span>]
+            <span class="py-kw">if</span> payment <span class="py-kw">in</span> counted:
+                <span class="py-kw">return</span> <span class="py-kw">False</span>
+            counted.<span class="py-fn">add</span>(payment)
+        <span class="py-kw">return</span> <span class="py-kw">True</span>
+    <span class="py-kw">return</span> believes
+
+real, forged = <span class="py-str">&quot;payment=803;order=17;paid=2.00&quot;</span>, <span class="py-str">&quot;payment=803;order=17;paid=20.00&quot;</span>
+<span class="py-bi">print</span>(<span class="py-str">&quot;                  real  changed  changed, new hash  sent twice&quot;</span>)
+<span class="py-kw">for</span> protection <span class="py-kw">in</span> (<span class="py-str">&quot;nothing&quot;</span>, <span class="py-str">&quot;checksum&quot;</span>, <span class="py-str">&quot;MAC&quot;</span>, <span class="py-str">&quot;MAC and memory&quot;</span>):
+    believes = <span class="py-fn">website</span>(protection)
+    code = <span class="py-fn">checksum</span>(real) <span class="py-kw">if</span> protection == <span class="py-str">&quot;checksum&quot;</span> <span class="py-kw">else</span> <span class="py-fn">mac</span>(real)
+    tries = (real, code), (forged, code), (forged, <span class="py-fn">checksum</span>(forged)), (real, code)
+    answers = [<span class="py-str">&quot;yes&quot;</span> <span class="py-kw">if</span> <span class="py-fn">believes</span>(*one) <span class="py-kw">else</span> <span class="py-str">&quot;no&quot;</span> <span class="py-kw">for</span> one <span class="py-kw">in</span> tries]
+    <span class="py-bi">print</span>(<span class="py-str">f&quot;{protection:16}{answers[0]:&gt;6}{answers[1]:&gt;9}{answers[2]:&gt;19}{answers[3]:&gt;12}&quot;</span>)</code></pre></div>
+<div class="pyout"><div class="pyout-bar">输出</div><pre class="pyout-body"><code>                  real  changed  changed, new hash  sent twice
+nothing            yes      yes                yes         yes
+checksum           yes       no                yes         yes
+MAC                yes       no                 no         yes
+MAC and memory     yes       no                 no          no</code></pre></div>
+</div>
+<p>只有最后一行让真消息通过一次，其余全都拒绝。注意代码里的次序：网站先核对认证码，然后才记住编号。倒过来的话，攻击者可以发一条编号为 804 的假消息，之后真正的 804 号付款就会被拒绝。</p>
+<p>对于长度相同的任何错误认证码，函数 <code>compare_digest</code> 花的时间都一样长。普通的比较遇到第一个不同的字符就可能停下，于是所花的时间会泄露猜测对了多少。</p>
+<div class="widget-wrap"><div class="widget-label">动手试试</div><div class="widget" data-widget="who-sent-it"></div><div class="widget-caption">
+<p>选一种保护方式和一种攻击。校验和能挡住哪些攻击？哪一种只有记忆才能挡住？找出这里没有任何保护能挡住的那一种。（校验和只能挡住损坏。记忆能挡住重发的消息。密钥一旦被偷，哪种保护都没用。）</p>
+</div></div>
+<span class="section-anchor" id="sign"></span>
+<div class="section-header"><span class="section-num">3</span><h2>只有一方掌握的秘密</h2></div>
+<p>用消息认证码时，双方持有同一把密钥。这带来两个后果。发生争执时，支付服务可以说消息是我们自己写的。我们也有密钥，所以谁也无法证明相反的情况。另外，如果十名志愿者都要核对司库发来的通知，十个人就都需要密钥，于是每个人都能伪造这样的通知。</p>
+<p><strong>数字签名</strong>使用一对彼此对应的密钥。司库用私钥签名，所有人都能用公钥核对签名，而谁也不能用公钥来签名。</p>
+<p>这怎么做得到呢？有一种方法只需要散列函数，<a href="https://www.microsoft.com/en-us/research/publication/constructing-digital-signatures-one-way-function/" target="_blank" rel="noopener">Leslie Lamport 在 1979 年描述了它</a>。司库随机抽取 256 对很长的数，把它们保密，再把所有这些数的散列公布出去。要给一段文本签名，司库先算出它的散列，共 256 个比特。第 1 对数对应第 1 个比特，第 2 对对应第 2 个，依此类推。比特为 0，司库就亮出这一对的第一个数；为 1，就亮出第二个数。如果散列以 0 1 1 开头，亮出的就是第 1 对的第一个数，以及第 2 对和第 3 对的第二个数。任何人都能给亮出的数算散列，再与公布的散列比较。</p>
+<div class="box box-compute"><div class="box-label">动手计算<span class="box-title">用散列函数签名</span></div>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="import hashlib, random
+
+rng = random.Random(1)          # so that every run is the same; a real key needs the module secrets
+
+def sha(data):
+    return hashlib.sha256(data).digest()
+
+def new_keys():
+    private = [(rng.randbytes(32), rng.randbytes(32)) for _ in range(256)]
+    return private, [(sha(zero), sha(one)) for zero, one in private]
+
+def bits(text):
+    number = int.from_bytes(sha(text.encode()), &quot;big&quot;)
+    return [number &gt;&gt; i &amp; 1 for i in range(256)]            # the 256 bits of the hash
+
+def sign(private, text):
+    return [pair[bit] for pair, bit in zip(private, bits(text))]
+
+def check(public, text, signature):
+    return all(sha(part) == pair[bit]
+               for part, pair, bit in zip(signature, public, bits(text)))
+
+private, public = new_keys()
+note = &quot;Gifts go to account 1234&quot;
+signature = sign(private, note)
+changed = &quot;Gifts go to account 9999&quot;
+missing = sum(a != b for a, b in zip(bits(note), bits(changed)))
+print(&quot;note:&quot;, check(public, note, signature))
+print(&quot;changed note:&quot;, check(public, changed, signature))
+print(&quot;numbers the forger does not have:&quot;, missing)">复制</button></div><pre class="pycode-body"><code><span class="py-kw">import</span> hashlib, random
+
+rng = random.<span class="py-fn">Random</span>(<span class="py-num">1</span>)          <span class="py-com"># so that every run is the same; a real key needs the module secrets</span>
+
+<span class="py-kw">def</span> <span class="py-def">sha</span>(data):
+    <span class="py-kw">return</span> hashlib.<span class="py-fn">sha256</span>(data).<span class="py-fn">digest</span>()
+
+<span class="py-kw">def</span> <span class="py-def">new_keys</span>():
+    private = [(rng.<span class="py-fn">randbytes</span>(<span class="py-num">32</span>), rng.<span class="py-fn">randbytes</span>(<span class="py-num">32</span>)) <span class="py-kw">for</span> _ <span class="py-kw">in</span> <span class="py-bi">range</span>(<span class="py-num">256</span>)]
+    <span class="py-kw">return</span> private, [(<span class="py-fn">sha</span>(zero), <span class="py-fn">sha</span>(one)) <span class="py-kw">for</span> zero, one <span class="py-kw">in</span> private]
+
+<span class="py-kw">def</span> <span class="py-def">bits</span>(text):
+    number = int.<span class="py-fn">from_bytes</span>(<span class="py-fn">sha</span>(text.<span class="py-fn">encode</span>()), <span class="py-str">&quot;big&quot;</span>)
+    <span class="py-kw">return</span> [number &gt;&gt; i &amp; <span class="py-num">1</span> <span class="py-kw">for</span> i <span class="py-kw">in</span> <span class="py-bi">range</span>(<span class="py-num">256</span>)]            <span class="py-com"># the 256 bits of the hash</span>
+
+<span class="py-kw">def</span> <span class="py-def">sign</span>(private, text):
+    <span class="py-kw">return</span> [pair[bit] <span class="py-kw">for</span> pair, bit <span class="py-kw">in</span> <span class="py-bi">zip</span>(private, <span class="py-fn">bits</span>(text))]
+
+<span class="py-kw">def</span> <span class="py-def">check</span>(public, text, signature):
+    <span class="py-kw">return</span> <span class="py-bi">all</span>(<span class="py-fn">sha</span>(part) == pair[bit]
+               <span class="py-kw">for</span> part, pair, bit <span class="py-kw">in</span> <span class="py-bi">zip</span>(signature, public, <span class="py-fn">bits</span>(text)))
+
+private, public = <span class="py-fn">new_keys</span>()
+note = <span class="py-str">&quot;Gifts go to account 1234&quot;</span>
+signature = <span class="py-fn">sign</span>(private, note)
+changed = <span class="py-str">&quot;Gifts go to account 9999&quot;</span>
+missing = <span class="py-bi">sum</span>(a != b <span class="py-kw">for</span> a, b <span class="py-kw">in</span> <span class="py-bi">zip</span>(<span class="py-fn">bits</span>(note), <span class="py-fn">bits</span>(changed)))
+<span class="py-bi">print</span>(<span class="py-str">&quot;note:&quot;</span>, <span class="py-fn">check</span>(public, note, signature))
+<span class="py-bi">print</span>(<span class="py-str">&quot;changed note:&quot;</span>, <span class="py-fn">check</span>(public, changed, signature))
+<span class="py-bi">print</span>(<span class="py-str">&quot;numbers the forger does not have:&quot;</span>, missing)</code></pre></div>
+<div class="pyout"><div class="pyout-bar">输出</div><pre class="pyout-body"><code>note: True
+changed note: False
+numbers the forger does not have: 131</code></pre></div>
+</div>
+<p>改过的通知有不同的散列，大约一半的比特不一样。对其中每一个比特，伪造者都需要那一对里的另一个数，而司库从未把它亮出来。</p>
+<p>这样的密钥只能使用一次，<a href="#ex-3-3">有一道练习</a>会说明原因。日常使用的签名，密钥很短，可以签任意多次，它们依靠的是数论中的难题。对你这个使用者来说，规则是一样的：保管好私钥，公布公钥，先核对签名，再相信文本。</p>
+<span class="section-anchor" id="names"></span>
+<div class="section-header"><span class="section-num">4</span><h2>这是谁的密钥？</h2></div>
+<p>公钥只是一个数。谁说它属于咖啡馆？另一个签名说的。<strong>证书</strong>就是一份经过签名的声明，例如“这把公钥属于 repair-cafe.example”。浏览器自带一份机构名单，它接受这些机构的签名。这些机构会核实，申请证书的人确实控制着那个域名。</p>
+<p>打开我们的页面时，服务器要证明自己持有地址栏中那个域名的私钥。此后，途中的任何人都不能读取或改动你发送的内容。<strong>小锁图标</strong>代表的就是这些，这已经不少了。（有些浏览器现在显示的是别的图标。）但它并没有说明这个域名的主人是否诚实，也没有说明这是不是你想去的那个域名。谁都能注册 <code>repair-cafe-login.example</code>，几分钟之内就为它拿到有效的证书。</p>
+<p>假设 Ana 来到了那个页面。它也有小锁图标。Ana 输入密码和手机上的验证码，两者都被转给真正的页面，就像<a href="module_02_ZH.html#second">模块 2</a> 里那样。人不擅长核对域名，计算机却很擅长，这就是<strong>通行密钥</strong>的思路。Ana 的手机为每个网站各生成一对新密钥，并与网站的域名存在一起。登录时，网站发来一个随机数，浏览器加上地址栏中的域名，手机对两者一起签名。</p>
+<div class="box box-compute"><div class="box-label">动手计算<span class="box-title">通行密钥与域名不对的页面</span></div>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="import hashlib, random
+
+rng = random.Random(1)                          # a real key needs the module secrets
+
+def sha(data):                                  # from here to check: as in the box above
+    return hashlib.sha256(data).digest()
+
+def new_keys():
+    private = [(rng.randbytes(32), rng.randbytes(32)) for _ in range(256)]
+    return private, [(sha(zero), sha(one)) for zero, one in private]
+
+def bits(text):
+    number = int.from_bytes(sha(text.encode()), &quot;big&quot;)
+    return [number &gt;&gt; i &amp; 1 for i in range(256)]
+
+def sign(private, text):
+    return [pair[bit] for pair, bit in zip(private, bits(text))]
+
+def check(public, text, signature):
+    return all(sha(part) == pair[bit]
+               for part, pair, bit in zip(signature, public, bits(text)))
+
+REAL, FAKE = &quot;repair-cafe.example&quot;, &quot;repair-cafe-login.example&quot;
+private, public = new_keys()
+telephone = {REAL: private}                     # one private key for each name
+
+def answer(address_bar, number):
+    &quot;&quot;&quot;What the telephone sends for the page that the browser shows.&quot;&quot;&quot;
+    key = telephone.get(address_bar)
+    return sign(key, f&quot;{address_bar} {number}&quot;) if key else None
+
+def log_in(number, reply):
+    return reply is not None and check(public, f&quot;{REAL} {number}&quot;, reply)
+
+number = rng.randrange(10**12)                  # the real website asks with a random number
+print(&quot;on the real page:&quot;, log_in(number, answer(REAL, number)))
+print(&quot;fake page passes the number on:&quot;, log_in(number, answer(FAKE, number)))
+telephone[FAKE] = new_keys()[0]                 # Ana even makes a passkey for the fake page
+print(&quot;with a key for the fake page:&quot;, log_in(number, answer(FAKE, number)))">复制</button></div><pre class="pycode-body"><code><span class="py-kw">import</span> hashlib, random
+
+rng = random.<span class="py-fn">Random</span>(<span class="py-num">1</span>)                          <span class="py-com"># a real key needs the module secrets</span>
+
+<span class="py-kw">def</span> <span class="py-def">sha</span>(data):                                  <span class="py-com"># from here to check: as in the box above</span>
+    <span class="py-kw">return</span> hashlib.<span class="py-fn">sha256</span>(data).<span class="py-fn">digest</span>()
+
+<span class="py-kw">def</span> <span class="py-def">new_keys</span>():
+    private = [(rng.<span class="py-fn">randbytes</span>(<span class="py-num">32</span>), rng.<span class="py-fn">randbytes</span>(<span class="py-num">32</span>)) <span class="py-kw">for</span> _ <span class="py-kw">in</span> <span class="py-bi">range</span>(<span class="py-num">256</span>)]
+    <span class="py-kw">return</span> private, [(<span class="py-fn">sha</span>(zero), <span class="py-fn">sha</span>(one)) <span class="py-kw">for</span> zero, one <span class="py-kw">in</span> private]
+
+<span class="py-kw">def</span> <span class="py-def">bits</span>(text):
+    number = int.<span class="py-fn">from_bytes</span>(<span class="py-fn">sha</span>(text.<span class="py-fn">encode</span>()), <span class="py-str">&quot;big&quot;</span>)
+    <span class="py-kw">return</span> [number &gt;&gt; i &amp; <span class="py-num">1</span> <span class="py-kw">for</span> i <span class="py-kw">in</span> <span class="py-bi">range</span>(<span class="py-num">256</span>)]
+
+<span class="py-kw">def</span> <span class="py-def">sign</span>(private, text):
+    <span class="py-kw">return</span> [pair[bit] <span class="py-kw">for</span> pair, bit <span class="py-kw">in</span> <span class="py-bi">zip</span>(private, <span class="py-fn">bits</span>(text))]
+
+<span class="py-kw">def</span> <span class="py-def">check</span>(public, text, signature):
+    <span class="py-kw">return</span> <span class="py-bi">all</span>(<span class="py-fn">sha</span>(part) == pair[bit]
+               <span class="py-kw">for</span> part, pair, bit <span class="py-kw">in</span> <span class="py-bi">zip</span>(signature, public, <span class="py-fn">bits</span>(text)))
+
+REAL, FAKE = <span class="py-str">&quot;repair-cafe.example&quot;</span>, <span class="py-str">&quot;repair-cafe-login.example&quot;</span>
+private, public = <span class="py-fn">new_keys</span>()
+telephone = {REAL: private}                     <span class="py-com"># one private key for each name</span>
+
+<span class="py-kw">def</span> <span class="py-def">answer</span>(address_bar, number):
+    <span class="py-str">&quot;&quot;&quot;What the telephone sends for the page that the browser shows.&quot;&quot;&quot;</span>
+    key = telephone.<span class="py-fn">get</span>(address_bar)
+    <span class="py-kw">return</span> <span class="py-fn">sign</span>(key, <span class="py-str">f&quot;{address_bar} {number}&quot;</span>) <span class="py-kw">if</span> key <span class="py-kw">else</span> <span class="py-kw">None</span>
+
+<span class="py-kw">def</span> <span class="py-def">log_in</span>(number, reply):
+    <span class="py-kw">return</span> reply <span class="py-kw">is</span> <span class="py-kw">not</span> <span class="py-kw">None</span> <span class="py-kw">and</span> <span class="py-fn">check</span>(public, <span class="py-str">f&quot;{REAL} {number}&quot;</span>, reply)
+
+number = rng.<span class="py-fn">randrange</span>(<span class="py-num">10</span>**<span class="py-num">12</span>)                  <span class="py-com"># the real website asks with a random number</span>
+<span class="py-bi">print</span>(<span class="py-str">&quot;on the real page:&quot;</span>, <span class="py-fn">log_in</span>(number, <span class="py-fn">answer</span>(REAL, number)))
+<span class="py-bi">print</span>(<span class="py-str">&quot;fake page passes the number on:&quot;</span>, <span class="py-fn">log_in</span>(number, <span class="py-fn">answer</span>(FAKE, number)))
+telephone[FAKE] = <span class="py-fn">new_keys</span>()[<span class="py-num">0</span>]                 <span class="py-com"># Ana even makes a passkey for the fake page</span>
+<span class="py-bi">print</span>(<span class="py-str">&quot;with a key for the fake page:&quot;</span>, <span class="py-fn">log_in</span>(number, <span class="py-fn">answer</span>(FAKE, number)))</code></pre></div>
+<div class="pyout"><div class="pyout-bar">输出</div><pre class="pyout-body"><code>on the real page: True
+fake page passes the number on: False
+with a key for the fake page: False</code></pre></div>
+</div>
+<p>仿冒页面得不到任何能用的东西。要么手机里没有对应那个域名的密钥，要么它签的是错误的域名，用的是我们网站不认识的密钥。有了通行密钥，Ana 再累也不会犯这个错。不过，网站之后必须不再接受密码和验证码，否则仿冒页面只要改为索取这两样就行了。随机数则解决了重放问题，因为旧的回答对不上新的随机数。通行密钥背后的标准叫 <a href="https://www.w3.org/TR/webauthn/" target="_blank" rel="noopener">WebAuthn</a>。我们的脚本里，每把密钥只用了一次。真正的通行密钥用的是另一类密钥，需要多少次就能签多少次。</p>
+<span class="section-anchor" id="exercises"></span>
+<div class="section-header"><span class="section-num">5</span><h2>练习</h2></div>
+<div class="exercise" id="ex-3-1"><div class="ex-label"><span class="ex-num">练习 3.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">四件事，四种工具</span></div>
+<p>为每件事选一种工具，并说明理由。(a) 查明一个大文件在 U 盘上有没有损坏。(b) 保护支付服务与网站之间的消息。(c) 让所有访客都能核对司库的公告。(d) 存放志愿者的密码。</p>
+<details class="solution"><summary>查看解答</summary><div class="details-body">
+<p>(a) 校验和就够了，因为意外不会重新计算散列。(b) 用共享密钥的消息认证码，再加上对付款编号的记忆。只有这两方需要核对。(c) 签名。两百名访客都能核对它，却都无法伪造它。(d) 为每个人加盐的慢速散列，就像模块 2 那样。普通的校验和只会便宜了偷表的人。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-3-2"><div class="ex-label"><span class="ex-num">练习 3.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">短一点的认证码</span></div>
+<p>为了节省空间，有人只保留了认证码的前 32 位。攻击者每秒猜 100 次。平均多久就会有一条假消息通过？64 位够用吗？</p>
+<details class="solution"><summary>查看解答<span class="chk" title="课程测试脚本已验证本框中的一项计算">&#10003; 已检验</span></summary><div class="details-body">
+<p>一共有 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mn>2</mn><mn>32</mn></msup></mrow><annotation encoding="application/x-tex">2^{32}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">32</span></span></span></span></span></span></span></span></span></span></span></span> 种认证码，平均要试一半，需要 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mn>2</mn><mn>31</mn></msup><mi mathvariant="normal">/</mi><mn>100</mn><mo>≈</mo><mn>21</mn></mrow><annotation encoding="application/x-tex">2^{31}/100\approx21</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1.0641em;vertical-align:-0.25em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">31</span></span></span></span></span></span></span></span></span><span class="mord">/100</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≈</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">21</span></span></span></span> 个百万秒，也就是约两千一百万秒，大约 250 天。一个要运行多年的网站，不该依赖这个。64 位需要 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mn>2</mn><mn>63</mn></msup><mi mathvariant="normal">/</mi><mn>100</mn></mrow><annotation encoding="application/x-tex">2^{63}/100</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1.0641em;vertical-align:-0.25em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">63</span></span></span></span></span></span></span></span></span><span class="mord">/100</span></span></span></span> 秒，大约 29 亿年。这里每次猜测都要经过我们的网站，谁也不能在家里加快速度。标准仍然要求至少保留散列的一半，这里是 128 位，所以最好保持完整。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-3-3"><div class="ex-label"><span class="ex-num">练习 3.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">一把密钥，两份通知</span></div>
+<p>司库用第二个脚本中的同一把密钥，签了两份不同的通知。平均来说，512 个保密的数中已经亮出了多少个？有人能用它们为自己选定的第三段文本签名的可能性有多大？签了三份通知之后，如果伪造者每秒试一百亿种文本变体，情况又如何？</p>
+<details class="solution"><summary>查看解答<span class="chk" title="课程测试脚本已验证本框中的一项计算">&#10003; 已检验</span></summary><div class="details-body">
+<p>每一对中，第一份通知亮出一个数。第二份通知以 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mfrac><mn>1</mn><mn>2</mn></mfrac></mrow><annotation encoding="application/x-tex">\frac12</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1.1901em;vertical-align:-0.345em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.8451em;"><span style="top:-2.655em;"><span class="pstrut" style="height:3em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">2</span></span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.394em;"><span class="pstrut" style="height:3em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">1</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.345em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span></span></span></span> 的概率亮出另一个。所以平均有 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>256</mn><mo>+</mo><mn>128</mn><mo>=</mo><mn>384</mn></mrow><annotation encoding="application/x-tex">256+128=384</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">256</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">128</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">384</span></span></span></span> 个。对一段新文本来说，只有当两份通知亮出的都是另一个数时，这一对中需要的数才会缺失，概率为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mfrac><mn>1</mn><mn>4</mn></mfrac><mo lspace="0em" rspace="0em"><mtext>。</mtext></mo></mrow><annotation encoding="application/x-tex">\frac14\mathclose{\text{。}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1.1901em;vertical-align:-0.345em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.8451em;"><span style="top:-2.655em;"><span class="pstrut" style="height:3em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">4</span></span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.394em;"><span class="pstrut" style="height:3em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">1</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.345em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">。</span></span></span></span></span></span>所以 256 个全都齐备的概率是 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">(</mo><mn>3</mn><mi mathvariant="normal">/</mi><mn>4</mn><msup><mo stretchy="false">)</mo><mn>256</mn></msup><mo>≈</mo><msup><mn>10</mn><mrow><mo>−</mo><mn>32</mn></mrow></msup><mo lspace="0em" rspace="0em"><mtext>，</mtext></mo></mrow><annotation encoding="application/x-tex">(3/4)^{256}\approx10^{-32}\mathclose{\text{，}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1.0641em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord">3/4</span><span class="mclose"><span class="mclose">)</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">256</span></span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≈</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord">1</span><span class="mord"><span class="mord">0</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">−</span><span class="mord mtight">32</span></span></span></span></span></span></span></span></span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">，</span></span></span></span></span></span>毫无希望。签了三份通知之后，概率是 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">(</mo><mn>7</mn><mi mathvariant="normal">/</mi><mn>8</mn><msup><mo stretchy="false">)</mo><mn>256</mn></msup><mo>≈</mo><mn>1.4</mn><mo>⋅</mo><msup><mn>10</mn><mrow><mo>−</mo><mn>15</mn></mrow></msup><mo lspace="0em" rspace="0em"><mtext>，</mtext></mo></mrow><annotation encoding="application/x-tex">(7/8)^{256}\approx1.4\cdot10^{-15}\mathclose{\text{，}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1.0641em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord">7/8</span><span class="mclose"><span class="mclose">)</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">256</span></span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≈</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">1.4</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">⋅</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord">1</span><span class="mord"><span class="mord">0</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">−</span><span class="mord mtight">15</span></span></span></span></span></span></span></span></span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">，</span></span></span></span></span></span>所以大约需要 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>7</mn><mo>⋅</mo><msup><mn>10</mn><mn>14</mn></msup></mrow><annotation encoding="application/x-tex">7\cdot10^{14}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">7</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">⋅</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord">1</span><span class="mord"><span class="mord">0</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">14</span></span></span></span></span></span></span></span></span></span></span></span> 种变体，按每秒一百亿种计算，约需 20 小时。签了四份之后，只要不到一秒。所以这样的密钥只能用一次。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-3-4"><div class="ex-label"><span class="ex-num">练习 3.4</span><span class="ex-stars" title="2">★★</span><span class="ex-title">网站必须记多久？</span></div>
+<p>已入账付款的清单会不断增长。有人建议：每条消息都带上时间，网站拒绝超过五分钟的消息。这样网站可以忘记什么，又绝不能忘记什么？每分钟最多到达 40 条消息，清单会有多长？如果网站的时钟快了六分钟，会出什么问题？</p>
+<details class="solution"><summary>查看解答<span class="chk" title="课程测试脚本已验证本框中的一项计算">&#10003; 已检验</span></summary><div class="details-body">
+<p>超过五分钟的消息反正会被拒绝，来自未来的消息也必须拒绝。所以五分钟之后，网站可以忘记自己见过哪些消息，最多只需记住 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>5</mn><mo>⋅</mo><mn>40</mn><mo>=</mo><mn>200</mn></mrow><annotation encoding="application/x-tex">5\cdot40=200</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">5</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">⋅</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">40</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">200</span></span></span></span> 条。但它绝不能忘记哪些订单已经付款，这应该记在订单本身里。时间必须包含在受认证码保护的文本中，否则攻击者会写上新的时间。如果我们的时钟快了六分钟，每条真消息看起来都至少是六分钟之前的，都会被拒绝。所以要让时钟自动与时间服务器对准，并让支付服务带上新的时间重发，直到我们确认为止。如果第一条消息其实已经到了，那么订单早已标记为已付款，就不会重复计数。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-3-5"><div class="ex-label"><span class="ex-num">练习 3.5</span><span class="ex-stars" title="1">★</span><span class="ex-title">小锁图标说了什么</span></div>
+<p>Ben 收到一条带链接的消息，看到页面上有小锁图标，就断定这个页面是安全的。请纠正这句话。Ben 该看什么？比起用眼睛看，还有什么更有帮助？</p>
+<details class="solution"><summary>查看解答</summary><div class="details-body">
+<p>小锁图标的意思是，连接通向地址栏中那个域名的主人，途中没有人能偷看。它没有说明这位主人是谁。Ben 应该把域名与自己预期的那个逐个字母比较。更有帮助的是不依赖眼睛：从自己的书签打开页面；让密码管理器填写密码，它只在域名正确时才会填写；或者使用通行密钥。</p>
+</div></details>
+</div>
+<span class="section-anchor" id="quiz"></span>
+<div class="section-header"><span class="section-num">6</span><h2>自测</h2></div>
+<div class="quiz" data-n="3">
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">1</span><div>攻击者改动了一条消息，也改了旁边的 SHA-256 校验和。接收方会发现什么？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">什么也发现不了，因为谁都能算出吻合的校验和。</button></li><li><button type="button" class="quiz-opt" data-i="1">会发现改动，因为 SHA-256 无法伪造。</button></li><li><button type="button" class="quiz-opt" data-i="2">会发现改动，但前提是消息很长。</button></li></ol><div class="quiz-expl" hidden>校验和没有秘密，它发现的是意外。</div></div>
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">2</span><div>一份公告要让 200 名访客都能核对，为什么消息认证码不合适？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">它太慢。</button></li><li><button type="button" class="quiz-opt" data-i="1">它只能保护数字。</button></li><li><button type="button" class="quiz-opt" data-i="2">能核对它的人，也都能伪造它。</button></li></ol><div class="quiz-expl" hidden>核对认证码和制作认证码用的是同一把密钥。签名把两者分开了。</div></div>
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">3</span><div>一个页面显示小锁图标。你能知道什么？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">它的主人是诚实的。</button></li><li><button type="button" class="quiz-opt" data-i="1">连接通向地址栏中那个域名的主人。</button></li><li><button type="button" class="quiz-opt" data-i="2">页面上不会有虚假的内容。</button></li></ol><div class="quiz-expl" hidden>仿冒页面也可以为自己的域名拿到有效的证书。</div></div>
+<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">重新作答</button></div></div>
+</div><section class="done-box" data-lesson="3"><div class="done-q">学完这个模块了吗？</div><button type="button" class="done-btn" data-yes="已完成" data-no="标记为已完成" data-undo="标记为未完成">标记为已完成</button><div class="done-progress" data-label="已完成 {d} / {n} 个模块"></div></section><nav class="module-nav"><a class="mnav prev" href="module_02_ZH.html"><span class="mnav-label">上一模块</span><span class="mnav-title">一个密码能撑多久？</span></a>
+  <a class="mnav next" href="module_04_ZH.html"><span class="mnav-label">下一模块</span><span class="mnav-title">一个名字，变成了命令</span></a></nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/zh/">教程</a></p></footer>
+  <script src="assets/widgets.js" defer></script><script src="assets/tutorial.js" defer></script>
+  </body></html>

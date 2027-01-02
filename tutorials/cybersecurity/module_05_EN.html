@@ -1,0 +1,281 @@
+<!doctype html>
+  <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Who may do what? · Cybersecurity Fundamentals</title>
+  <meta name="description" content="Change one digit in the address of your booking, and you see the telephone number of a stranger. Nobody broke in. The page never asked whether you may.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"><link rel="stylesheet" href="assets/experiments.css"></head>
+  <body data-series="cybersecurity" data-lessons="7" data-lesson="5">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index.html">Cybersecurity Fundamentals</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">Module 5 of 7</button>
+  <div class="dropdown-menu"><a href="module_01_EN.html"><span class="dd-n">1</span>Which door is really open?<span class="dd-done" data-lesson="1"></span></a><a href="module_02_EN.html"><span class="dd-n">2</span>How long does a password last?<span class="dd-done" data-lesson="2"></span></a><a href="module_03_EN.html"><span class="dd-n">3</span>Who sent this message?<span class="dd-done" data-lesson="3"></span></a><a href="module_04_EN.html"><span class="dd-n">4</span>A name that turns into a command<span class="dd-done" data-lesson="4"></span></a><a href="module_05_EN.html" class="active"><span class="dd-n">5</span>Who may do what?<span class="dd-done" data-lesson="5"></span></a><a href="module_06_EN.html"><span class="dd-n">6</span>Which alarm is real?<span class="dd-done" data-lesson="6"></span></a><a href="module_07_EN.html"><span class="dd-n">7</span>Project — the café’s bad Monday<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_EN.html">Café sheet</a><a href="glossary_EN.html">Glossary</a><a href="mistakes_EN.html">Common mistakes</a></div></div><a class="lang-switch" href="module_05_ZH.html" hreflang="zh-CN">中文</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">On this page</div><nav><a href="#number"><span class="num">1</span><span class="side-t">Change 17 to 18</span></a><a href="#deny"><span class="num">2</span><span class="side-t">One rule that says no</span></a><a href="#reach"><span class="num">3</span><span class="side-t">How far does one account reach?</span></a><a href="#keys"><span class="num">4</span><span class="side-t">Shared secrets grow old</span></a><a href="#exercises"><span class="num">5</span><span class="side-t">Exercises</span></a><a href="#quiz"><span class="num">6</span><span class="side-t">Check yourself</span></a></nav>
+  <div class="sidebar-label">Reference</div><div class="side-links"><a href="formulas_EN.html">Café sheet</a><a href="glossary_EN.html">Glossary</a><a href="mistakes_EN.html">Common mistakes</a><a href="cybersecurity-code.zip">Python examples (ZIP)</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">Cybersecurity Fundamentals · Messages, data and permissions</div>
+  <h1 class="module-title"><span class="title-n">Module 5</span>Who may do what?</h1>
+  <p class="module-lead">Change one digit in the address of your booking, and you see the telephone number of a stranger. Nobody broke in. The page never asked whether you may.</p><div class="hero-chips"><span class="chip chip-time">85 min</span><span class="chip chip-needs">You need <a href="../cs/module_14_EN.html#s3">authentication and permission</a>, Python dictionaries and sets</span></div></div><section class="goals"><h2 class="goals-h">In this module you will</h2><ul><li>Check every request against one rule that says no by default</li><li>Test all combinations of people, actions and bookings</li><li>Work out how far somebody gets with one stolen account</li></ul></section>
+  <div class="content"><span class="section-anchor" id="number"></span>
+<div class="section-header"><span class="section-num">1</span><h2>Change 17 to 18</h2></div>
+<p>Mia books a place and gets a link, <code>repair-cafe.example/booking?id=17</code>. It shows her name, her telephone number and her broken lamp. Out of curiosity she changes the 17 to 18 and reads about Noah’s toaster.</p>
+<p>The page does ask visitors to log in. It knows that this is Mia. It just never asks whether booking 18 is hers. Logging in answers “Who are you?”, which is called <strong>authentication</strong>. “What may you do?” is a second question, called <strong>authorisation</strong>, and the server has to ask it for every single booking. This gap stands <a href="https://owasp.org/API-Security/editions/2023/en/0xa1-broken-object-level-authorization/" target="_blank" rel="noopener">in first place</a> on a well-known list of faults in web services.</p>
+<p>Two repairs look good and are not enough. Leaving out the link to booking 18 does not help, because Mia never used a link. Random numbers such as <code>id=8f3k…</code> are harder to guess, and they still turn up in forwarded messages and in the history of a shared laptop. The server has to check.</p>
+<span class="section-anchor" id="deny"></span>
+<div class="section-header"><span class="section-num">2</span><h2>One rule that says no</h2></div>
+<p>Besides the ten volunteers two coordinators organise the evenings. Write down who may do what. Anything that is not in the table is forbidden. This is called <strong>deny by default</strong>.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Role</th>
+<th>Read a booking</th>
+<th>Cancel it</th>
+<th>Export the list</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Visitor</td>
+<td>Only their own</td>
+<td>Only their own</td>
+<td>No</td>
+</tr>
+<tr>
+<td>Volunteer</td>
+<td>Only for today</td>
+<td>No</td>
+<td>No</td>
+</tr>
+<tr>
+<td>Coordinator</td>
+<td>Yes</td>
+<td>Yes</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>Anybody else</td>
+<td>No</td>
+<td>No</td>
+<td>No</td>
+</tr>
+</tbody>
+</table></div>
+<p>Put this table into one function, and let every page call it. With the rule in one place you can also test it completely. The café has 30 bookings, 12 of them for today. There are 30 visitors with one booking each, 10 volunteers, 2 coordinators and strangers, of whom one is enough for a test.</p>
+<div class="box box-example"><div class="box-label">Example 5.1<span class="box-title">How often should the answer be yes?</span><span class="chk" title="The course test script verified a calculation in this box">&#10003; Checked</span></div>
+<p>There are 43 people, 3 actions and 30 bookings, so <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>43</mn><mo>⋅</mo><mn>3</mn><mo>⋅</mo><mn>30</mn><mo>=</mo><mn>3,870</mn></mrow><annotation encoding="application/x-tex">43\cdot3\cdot30=3{,}870</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">43</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">⋅</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">3</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">⋅</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">30</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.8389em;vertical-align:-0.1944em;"></span><span class="mord">3</span><span class="mord"><span class="mpunct">,</span></span><span class="mord">870</span></span></span></span> possible requests. Each visitor may do two things with one booking, which makes 60. Each volunteer may read 12 bookings, which makes 120. The coordinators may do everything, which makes <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mo>⋅</mo><mn>3</mn><mo>⋅</mo><mn>30</mn><mo>=</mo><mn>180</mn><mo lspace="0em" rspace="0em"><mtext>.</mtext></mo></mrow><annotation encoding="application/x-tex">2\cdot3\cdot30=180\mathclose{\text{.}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">2</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">⋅</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">3</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">⋅</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">30</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">180</span><span class="mclose"><span class="mord text"><span class="mord">.</span></span></span></span></span></span> Together 360 answers should be yes and 3,510 no.</p>
+</div>
+<div class="box box-compute"><div class="box-label">Compute it<span class="box-title">Ask all 3,870 questions</span></div>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="people = ([{&quot;name&quot;: f&quot;visitor {i}&quot;, &quot;role&quot;: &quot;visitor&quot;} for i in range(30)]
+          + [{&quot;name&quot;: f&quot;volunteer {i}&quot;, &quot;role&quot;: &quot;volunteer&quot;} for i in range(10)]
+          + [{&quot;name&quot;: f&quot;coordinator {i}&quot;, &quot;role&quot;: &quot;coordinator&quot;} for i in range(2)]
+          + [{&quot;name&quot;: &quot;stranger&quot;, &quot;role&quot;: None}])
+bookings = [{&quot;id&quot;: i, &quot;visitor&quot;: f&quot;visitor {i}&quot;, &quot;today&quot;: i &lt; 12} for i in range(30)]
+ACTIONS = (&quot;read&quot;, &quot;cancel&quot;, &quot;export&quot;)
+
+def logged_in(person, action, booking):
+    return person[&quot;role&quot;] is not None           # what the website does now
+
+def may(person, action, booking):
+    &quot;&quot;&quot;Yes only if a line of the table allows it. Otherwise no.&quot;&quot;&quot;
+    if person[&quot;role&quot;] == &quot;coordinator&quot;:
+        return action in (&quot;read&quot;, &quot;cancel&quot;, &quot;export&quot;)
+    if person[&quot;role&quot;] == &quot;volunteer&quot;:
+        return action == &quot;read&quot; and booking[&quot;today&quot;]
+    if person[&quot;role&quot;] == &quot;visitor&quot;:
+        # A real website compares account numbers here, because two people can share a name.
+        return action in (&quot;read&quot;, &quot;cancel&quot;) and booking[&quot;visitor&quot;] == person[&quot;name&quot;]
+    return False
+
+for rule in (logged_in, may):
+    yes = {}
+    for person in people:
+        for action in ACTIONS:
+            for booking in bookings:
+                if rule(person, action, booking):
+                    yes[person[&quot;role&quot;]] = yes.get(person[&quot;role&quot;], 0) + 1
+    print(f&quot;{rule.__name__:10}{sum(yes.values()):5} times yes  {yes}&quot;)">Copy</button></div><pre class="pycode-body"><code>people = ([{<span class="py-str">&quot;name&quot;</span>: <span class="py-str">f&quot;visitor {i}&quot;</span>, <span class="py-str">&quot;role&quot;</span>: <span class="py-str">&quot;visitor&quot;</span>} <span class="py-kw">for</span> i <span class="py-kw">in</span> <span class="py-bi">range</span>(<span class="py-num">30</span>)]
+          + [{<span class="py-str">&quot;name&quot;</span>: <span class="py-str">f&quot;volunteer {i}&quot;</span>, <span class="py-str">&quot;role&quot;</span>: <span class="py-str">&quot;volunteer&quot;</span>} <span class="py-kw">for</span> i <span class="py-kw">in</span> <span class="py-bi">range</span>(<span class="py-num">10</span>)]
+          + [{<span class="py-str">&quot;name&quot;</span>: <span class="py-str">f&quot;coordinator {i}&quot;</span>, <span class="py-str">&quot;role&quot;</span>: <span class="py-str">&quot;coordinator&quot;</span>} <span class="py-kw">for</span> i <span class="py-kw">in</span> <span class="py-bi">range</span>(<span class="py-num">2</span>)]
+          + [{<span class="py-str">&quot;name&quot;</span>: <span class="py-str">&quot;stranger&quot;</span>, <span class="py-str">&quot;role&quot;</span>: <span class="py-kw">None</span>}])
+bookings = [{<span class="py-str">&quot;id&quot;</span>: i, <span class="py-str">&quot;visitor&quot;</span>: <span class="py-str">f&quot;visitor {i}&quot;</span>, <span class="py-str">&quot;today&quot;</span>: i &lt; <span class="py-num">12</span>} <span class="py-kw">for</span> i <span class="py-kw">in</span> <span class="py-bi">range</span>(<span class="py-num">30</span>)]
+ACTIONS = (<span class="py-str">&quot;read&quot;</span>, <span class="py-str">&quot;cancel&quot;</span>, <span class="py-str">&quot;export&quot;</span>)
+
+<span class="py-kw">def</span> <span class="py-def">logged_in</span>(person, action, booking):
+    <span class="py-kw">return</span> person[<span class="py-str">&quot;role&quot;</span>] <span class="py-kw">is</span> <span class="py-kw">not</span> <span class="py-kw">None</span>           <span class="py-com"># what the website does now</span>
+
+<span class="py-kw">def</span> <span class="py-def">may</span>(person, action, booking):
+    <span class="py-str">&quot;&quot;&quot;Yes only if a line of the table allows it. Otherwise no.&quot;&quot;&quot;</span>
+    <span class="py-kw">if</span> person[<span class="py-str">&quot;role&quot;</span>] == <span class="py-str">&quot;coordinator&quot;</span>:
+        <span class="py-kw">return</span> action <span class="py-kw">in</span> (<span class="py-str">&quot;read&quot;</span>, <span class="py-str">&quot;cancel&quot;</span>, <span class="py-str">&quot;export&quot;</span>)
+    <span class="py-kw">if</span> person[<span class="py-str">&quot;role&quot;</span>] == <span class="py-str">&quot;volunteer&quot;</span>:
+        <span class="py-kw">return</span> action == <span class="py-str">&quot;read&quot;</span> <span class="py-kw">and</span> booking[<span class="py-str">&quot;today&quot;</span>]
+    <span class="py-kw">if</span> person[<span class="py-str">&quot;role&quot;</span>] == <span class="py-str">&quot;visitor&quot;</span>:
+        <span class="py-com"># A real website compares account numbers here, because two people can share a name.</span>
+        <span class="py-kw">return</span> action <span class="py-kw">in</span> (<span class="py-str">&quot;read&quot;</span>, <span class="py-str">&quot;cancel&quot;</span>) <span class="py-kw">and</span> booking[<span class="py-str">&quot;visitor&quot;</span>] == person[<span class="py-str">&quot;name&quot;</span>]
+    <span class="py-kw">return</span> <span class="py-kw">False</span>
+
+<span class="py-kw">for</span> rule <span class="py-kw">in</span> (logged_in, may):
+    yes = {}
+    <span class="py-kw">for</span> person <span class="py-kw">in</span> people:
+        <span class="py-kw">for</span> action <span class="py-kw">in</span> ACTIONS:
+            <span class="py-kw">for</span> booking <span class="py-kw">in</span> bookings:
+                <span class="py-kw">if</span> <span class="py-fn">rule</span>(person, action, booking):
+                    yes[person[<span class="py-str">&quot;role&quot;</span>]] = yes.<span class="py-fn">get</span>(person[<span class="py-str">&quot;role&quot;</span>], <span class="py-num">0</span>) + <span class="py-num">1</span>
+    <span class="py-bi">print</span>(<span class="py-str">f&quot;{rule.__name__:10}{sum(yes.values()):5} times yes  {yes}&quot;</span>)</code></pre></div>
+<div class="pyout"><div class="pyout-bar">Output</div><pre class="pyout-body"><code>logged_in  3780 times yes  {'visitor': 2700, 'volunteer': 900, 'coordinator': 180}
+may         360 times yes  {'visitor': 60, 'volunteer': 120, 'coordinator': 180}</code></pre></div>
+</div>
+<p>The old page says yes 3,780 times instead of 360. The new function agrees with the count by hand, role by role. A test like this takes a fraction of a second. Run it whenever somebody touches the rule.</p>
+<p>Every line of the function names what is allowed, and the last one says no to everybody else. Suppose somebody adds a new action next month, say sending a letter to a visitor, and forgets the rule. Then everybody gets a no, and somebody complains the same day. With a list of things that are forbidden everybody would get a yes, and nobody would complain.</p>
+<span class="section-anchor" id="reach"></span>
+<div class="section-header"><span class="section-num">3</span><h2>How far does one account reach?</h2></div>
+<p>All ten volunteers can change the donation page. When the website was set up, it was easier to give everybody every right. None of them has ever misused it. But in Module 1 we asked what an attacker needs, and the answer was the password of any one of the ten.</p>
+<p>Ask of every account what it opens, and what that opens in turn. Volunteers can enter the admin page. The admin page shows the key of the server, a secret that opens all its files and the backups. The shared mailbox receives the links for new passwords. And the browser of the shared laptop remembers the password of the mailbox. The things that can be reached from a stolen account are its <strong>blast radius</strong>.</p>
+<div class="box box-compute"><div class="box-label">Compute it<span class="box-title">Everything that one stolen thing opens</span></div>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="OPENS = {
+    &quot;volunteer&quot;: [&quot;today's bookings&quot;, &quot;admin page&quot;],
+    &quot;coordinator&quot;: [&quot;today's bookings&quot;, &quot;admin page&quot;],
+    &quot;admin page&quot;: [&quot;all bookings&quot;, &quot;donation page&quot;, &quot;server key&quot;],
+    &quot;server key&quot;: [&quot;website files&quot;, &quot;backups&quot;],
+    &quot;mailbox&quot;: [&quot;letters&quot;, &quot;volunteer&quot;, &quot;coordinator&quot;],     # it receives links for new passwords
+    &quot;laptop&quot;: [&quot;mailbox&quot;]}                                  # its browser remembers the password
+GOODS = {&quot;today's bookings&quot;, &quot;all bookings&quot;, &quot;donation page&quot;, &quot;website files&quot;, &quot;backups&quot;, &quot;letters&quot;}
+
+def reach(start, opens):
+    found, waiting = {start}, [start]
+    while waiting:
+        for thing in opens.get(waiting.pop(), []):
+            if thing not in found:
+                found.add(thing)
+                waiting.append(thing)
+    return sorted(found &amp; GOODS)
+
+def without(opens, *pairs):
+    &quot;&quot;&quot;A copy in which some doors are closed.&quot;&quot;&quot;
+    return {here: [thing for thing in there if (here, thing) not in pairs]
+            for here, there in opens.items()}
+
+RIGHTS = [(&quot;volunteer&quot;, &quot;admin page&quot;)]
+RESETS = [(&quot;mailbox&quot;, &quot;volunteer&quot;), (&quot;mailbox&quot;, &quot;coordinator&quot;)]
+KEY = [(&quot;admin page&quot;, &quot;server key&quot;)]
+plans = {&quot;today&quot;: [], &quot;volunteers are no admins&quot;: RIGHTS, &quot;resets go to own mail&quot;: RESETS,
+         &quot;both&quot;: RIGHTS + RESETS, &quot;both, key kept apart&quot;: RIGHTS + RESETS + KEY}
+print(&quot;things reached from    volunteer  coordinator  laptop&quot;)
+for name, pairs in plans.items():
+    counts = [len(reach(start, without(OPENS, *pairs))) for start in (&quot;volunteer&quot;, &quot;coordinator&quot;, &quot;laptop&quot;)]
+    print(f&quot;{name:26}{counts[0]:6}{counts[1]:13}{counts[2]:8}&quot;)">Copy</button></div><pre class="pycode-body"><code>OPENS = {
+    <span class="py-str">&quot;volunteer&quot;</span>: [<span class="py-str">&quot;today's bookings&quot;</span>, <span class="py-str">&quot;admin page&quot;</span>],
+    <span class="py-str">&quot;coordinator&quot;</span>: [<span class="py-str">&quot;today's bookings&quot;</span>, <span class="py-str">&quot;admin page&quot;</span>],
+    <span class="py-str">&quot;admin page&quot;</span>: [<span class="py-str">&quot;all bookings&quot;</span>, <span class="py-str">&quot;donation page&quot;</span>, <span class="py-str">&quot;server key&quot;</span>],
+    <span class="py-str">&quot;server key&quot;</span>: [<span class="py-str">&quot;website files&quot;</span>, <span class="py-str">&quot;backups&quot;</span>],
+    <span class="py-str">&quot;mailbox&quot;</span>: [<span class="py-str">&quot;letters&quot;</span>, <span class="py-str">&quot;volunteer&quot;</span>, <span class="py-str">&quot;coordinator&quot;</span>],     <span class="py-com"># it receives links for new passwords</span>
+    <span class="py-str">&quot;laptop&quot;</span>: [<span class="py-str">&quot;mailbox&quot;</span>]}                                  <span class="py-com"># its browser remembers the password</span>
+GOODS = {<span class="py-str">&quot;today's bookings&quot;</span>, <span class="py-str">&quot;all bookings&quot;</span>, <span class="py-str">&quot;donation page&quot;</span>, <span class="py-str">&quot;website files&quot;</span>, <span class="py-str">&quot;backups&quot;</span>, <span class="py-str">&quot;letters&quot;</span>}
+
+<span class="py-kw">def</span> <span class="py-def">reach</span>(start, opens):
+    found, waiting = {start}, [start]
+    <span class="py-kw">while</span> waiting:
+        <span class="py-kw">for</span> thing <span class="py-kw">in</span> opens.<span class="py-fn">get</span>(waiting.<span class="py-fn">pop</span>(), []):
+            <span class="py-kw">if</span> thing <span class="py-kw">not</span> <span class="py-kw">in</span> found:
+                found.<span class="py-fn">add</span>(thing)
+                waiting.<span class="py-fn">append</span>(thing)
+    <span class="py-kw">return</span> <span class="py-bi">sorted</span>(found &amp; GOODS)
+
+<span class="py-kw">def</span> <span class="py-def">without</span>(opens, *pairs):
+    <span class="py-str">&quot;&quot;&quot;A copy in which some doors are closed.&quot;&quot;&quot;</span>
+    <span class="py-kw">return</span> {here: [thing <span class="py-kw">for</span> thing <span class="py-kw">in</span> there <span class="py-kw">if</span> (here, thing) <span class="py-kw">not</span> <span class="py-kw">in</span> pairs]
+            <span class="py-kw">for</span> here, there <span class="py-kw">in</span> opens.<span class="py-fn">items</span>()}
+
+RIGHTS = [(<span class="py-str">&quot;volunteer&quot;</span>, <span class="py-str">&quot;admin page&quot;</span>)]
+RESETS = [(<span class="py-str">&quot;mailbox&quot;</span>, <span class="py-str">&quot;volunteer&quot;</span>), (<span class="py-str">&quot;mailbox&quot;</span>, <span class="py-str">&quot;coordinator&quot;</span>)]
+KEY = [(<span class="py-str">&quot;admin page&quot;</span>, <span class="py-str">&quot;server key&quot;</span>)]
+plans = {<span class="py-str">&quot;today&quot;</span>: [], <span class="py-str">&quot;volunteers are no admins&quot;</span>: RIGHTS, <span class="py-str">&quot;resets go to own mail&quot;</span>: RESETS,
+         <span class="py-str">&quot;both&quot;</span>: RIGHTS + RESETS, <span class="py-str">&quot;both, key kept apart&quot;</span>: RIGHTS + RESETS + KEY}
+<span class="py-bi">print</span>(<span class="py-str">&quot;things reached from    volunteer  coordinator  laptop&quot;</span>)
+<span class="py-kw">for</span> name, pairs <span class="py-kw">in</span> plans.<span class="py-fn">items</span>():
+    counts = [<span class="py-bi">len</span>(<span class="py-fn">reach</span>(start, <span class="py-fn">without</span>(OPENS, *pairs))) <span class="py-kw">for</span> start <span class="py-kw">in</span> (<span class="py-str">&quot;volunteer&quot;</span>, <span class="py-str">&quot;coordinator&quot;</span>, <span class="py-str">&quot;laptop&quot;</span>)]
+    <span class="py-bi">print</span>(<span class="py-str">f&quot;{name:26}{counts[0]:6}{counts[1]:13}{counts[2]:8}&quot;</span>)</code></pre></div>
+<div class="pyout"><div class="pyout-bar">Output</div><pre class="pyout-body"><code>things reached from    volunteer  coordinator  laptop
+today                          5            5       6
+volunteers are no admins       1            5       6
+resets go to own mail          5            5       1
+both                           1            5       1
+both, key kept apart           1            3       1</code></pre></div>
+</div>
+<p>Today any volunteer’s password opens five of the six things, and the laptop opens all six. Taking away the rights of the volunteers reduces the first number to one. But the laptop still reaches everything, by way of the mailbox and a new password for a coordinator. Sending the links to each person’s own mail shuts that way, and leaves the first number at five. Only both changes together bring both numbers down to one. As in Module 1, judge the measures as a set.</p>
+<p>The principle is called <strong>least privilege</strong>. Everybody gets the rights that their work needs, and no more. It is not a sign of mistrust. It protects the volunteers too, because nobody has to wonder whether it was their account.</p>
+<div class="widget-wrap"><div class="widget-label">Try it</div><div class="widget" data-widget="blast-radius"></div><div class="widget-caption">
+<p>Steal the password of a volunteer. Which single change helps most? Then steal the laptop. Does the same change help there? What does a stolen coordinator account still reach after all three changes? (Closing the admin page to volunteers helps against the password, and sending the links to each person’s own mail helps against the laptop. The coordinator still reaches three things, because their work needs them.)</p>
+</div></div>
+<p>The coordinators remain a risk, and that is unavoidable. Somebody has to be able to change the donation page. So keep their number small, give them a second factor first, and let them do their daily work with an ordinary account.</p>
+<span class="section-anchor" id="keys"></span>
+<div class="section-header"><span class="section-num">4</span><h2>Shared secrets grow old</h2></div>
+<p>The mailbox has one password, and ten volunteers know it. So do six people who left the café long ago. A shared secret is known to everybody who was ever told, and nobody can take it back.</p>
+<p>Suppose three volunteers leave each year, and there are four shared passwords. After each departure all four have to be changed, and the nine others have to be told. With accounts for each person somebody switches off one account, and nobody else notices.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Three people leave in a year</th>
+<th>Changes</th>
+<th>Messages to others</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Four shared passwords</td>
+<td>12</td>
+<td>108</td>
+</tr>
+<tr>
+<td>A personal account for everybody</td>
+<td>3</td>
+<td>0</td>
+</tr>
+</tbody>
+</table></div>
+<p>So nobody will keep up with the first line. A personal account also answers the question who did something, and <a href="module_06_EN.html">the next module</a> will need that.</p>
+<p>Programs have secrets as well. The key of the payment service from <a href="module_03_EN.html#mac">Module 3</a> stood in the source code of the website, and the code is public on GitHub. Deleting the line does not help, because <a href="../git/lesson_11_EN.html#revert">the history keeps every version</a>. Treat such a key as stolen. Make a new one, switch off the old one, and keep the new one outside the repository, in a file or a setting on the server.</p>
+<span class="section-anchor" id="exercises"></span>
+<div class="section-header"><span class="section-num">5</span><h2>Exercises</h2></div>
+<div class="exercise" id="ex-5-1"><div class="ex-label"><span class="ex-num">Exercise 5.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">The missing button</span></div>
+<p>Only coordinators see a button for exporting the list. The button leads to <code>/export</code>. A volunteer types that address and gets the list. What is missing, and where does it belong?</p>
+<details class="solution"><summary>Show solution<span class="chk" title="The course test script verified a calculation in this box">&#10003; Checked</span></summary><div class="details-body">
+<p>Hiding a button is a matter of appearance. The check is missing on the server, in the code that answers <code>/export</code>. It has to call the same rule as all other pages, here with the action <code>export</code>. Hide the button all the same, because a button that always says no is annoying.</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-5-2"><div class="ex-label"><span class="ex-num">Exercise 5.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">Hard to guess</span></div>
+<p>Instead of checking, the café gives each of its 30 bookings a random number with six digits. Somebody tries 100 numbers an hour. How likely is it that at least one booking is found within ten days? Would random numbers with 30 digits solve the problem?</p>
+<details class="solution"><summary>Show solution<span class="chk" title="The course test script verified a calculation in this box">&#10003; Checked</span></summary><div class="details-body">
+<p>In ten days there are 24,000 tries. Each one hits a booking with the probability <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>30</mn><mi mathvariant="normal">/</mi><msup><mn>10</mn><mn>6</mn></msup><mo lspace="0em" rspace="0em"><mtext>.</mtext></mo></mrow><annotation encoding="application/x-tex">30/10^6\mathclose{\text{.}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1.0641em;vertical-align:-0.25em;"></span><span class="mord">30/1</span><span class="mord"><span class="mord">0</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">6</span></span></span></span></span></span></span></span><span class="mclose"><span class="mord text"><span class="mord">.</span></span></span></span></span></span> At least one hit has the probability <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>−</mo><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><mn>30</mn><mi mathvariant="normal">/</mi><msup><mn>10</mn><mn>6</mn></msup><msup><mo stretchy="false">)</mo><mn>24,000</mn></msup><mo>≈</mo><mn>51</mn><mi mathvariant="normal">%</mi><mo lspace="0em" rspace="0em"><mtext>.</mtext></mo></mrow><annotation encoding="application/x-tex">1-(1-30/10^6)^{24{,}000}\approx51\%\mathclose{\text{.}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1.0641em;vertical-align:-0.25em;"></span><span class="mord">30/1</span><span class="mord"><span class="mord">0</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">6</span></span></span></span></span></span></span></span><span class="mclose"><span class="mclose">)</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">24</span><span class="mord mtight"><span class="mpunct mtight">,</span></span><span class="mord mtight">000</span></span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≈</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.8056em;vertical-align:-0.0556em;"></span><span class="mord">51%</span><span class="mclose"><span class="mord text"><span class="mord">.</span></span></span></span></span></span> With 30 digits guessing is hopeless. But the number is part of a link. It stands in the history of browsers, in logs and in forwarded messages, and whoever has it gets in. Long random numbers are a good addition and no replacement for the check.</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-5-3"><div class="ex-label"><span class="ex-num">Exercise 5.3</span><span class="ex-stars" title="2">★★</span><span class="ex-title">Draw it by hand</span></div>
+<p>The café buys a tablet for the entrance. It stays logged in as a volunteer all day, and its browser remembers the password of the mailbox. Use the situation called “today” in the script. What does a stolen tablet reach? What does it reach after the two changes called “both”? Name one more change that would help.</p>
+<details class="solution"><summary>Show solution<span class="chk" title="The course test script verified a calculation in this box">&#10003; Checked</span></summary><div class="details-body">
+<p>Today it reaches all six things. The account opens five of them, and the mailbox opens everything. After both changes it reaches today’s bookings through the account and the letters through the mailbox. The tablet needs neither the mailbox nor the whole volunteer account. Give it an account of its own that can only show and tick off today’s bookings, and let it log out in the evening.</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-5-4"><div class="ex-label"><span class="ex-num">Exercise 5.4</span><span class="ex-stars" title="2">★★</span><span class="ex-title">The last day</span></div>
+<p>Dot leaves the café on good terms. She had a personal account, knew the password of the mailbox and once copied the key of the payment service to her own computer. List what has to be done today. Why is “we trust her” not an argument against it?</p>
+<details class="solution"><summary>Show solution</summary><div class="details-body">
+<p>Switch off her account and end its sessions. (A session is the time between logging in and logging out.) Change the password of the mailbox and tell the others, or better, use the occasion to give everybody access with their own account. Make a new key for the payment service and switch off the old one. This is not about Dot. Her computer may be stolen or sold, and then her old rights are in other hands. Without rights she cannot be suspected either.</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-5-5"><div class="ex-label"><span class="ex-num">Exercise 5.5</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">A tidier rule</span></div>
+<p>A volunteer replaces the whole rule by the line <code>return action not in FORBIDDEN[person[&quot;role&quot;]]</code>, with a table of what each role must not do, and says that nothing has changed. What does the test with its 3,870 questions say? Later the website learns the new action <code>delete</code>, and nobody touches the tables. How many of the 43 people may then delete bookings in each version? Write a test that would have caught this.</p>
+<details class="solution"><summary>Show solution<span class="chk" title="The course test script verified a calculation in this box">&#10003; Checked</span></summary><div class="details-body">
+<p>The new line never looks at the booking. Every visitor may now read and cancel all 30, and every volunteer may read all 30. Among the people with accounts the test counts 2,280 times yes instead of 360, and at the stranger the program stops with an error, because that role is not in the table. With the original function nobody may <code>delete</code>, because no line allows it. With the table of forbidden things all 42 people with an account may. The test should contain an action that does not exist. For every role and every booking <code>may(person, &quot;no such action&quot;, booking)</code> has to be no. That test fails on the new version from the first day on.</p>
+</div></details>
+</div>
+<span class="section-anchor" id="quiz"></span>
+<div class="section-header"><span class="section-num">6</span><h2>Check yourself</h2></div>
+<div class="quiz" data-n="3">
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">1</span><div>Mia is logged in and opens booking 18. What must the server check?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">Only that she is logged in</button></li><li><button type="button" class="quiz-opt" data-i="1">Whether Mia may read booking 18</button></li><li><button type="button" class="quiz-opt" data-i="2">Whether she came from a link on the website</button></li></ol><div class="quiz-expl" hidden>Logging in says who she is. The permission depends on the person, the action and the booking.</div></div>
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">2</span><div>What does “deny by default” mean?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">Every request is refused until somebody complains.</button></li><li><button type="button" class="quiz-opt" data-i="1">A request is refused unless a rule allows it.</button></li><li><button type="button" class="quiz-opt" data-i="2">Every user has to be approved twice.</button></li></ol><div class="quiz-expl" hidden>A forgotten rule then leads to a no, which is noticed, and not to a silent yes.</div></div>
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">3</span><div>A password stood in a public Git repository for an hour and was then deleted. What now?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">Nothing, because it is gone.</button></li><li><button type="button" class="quiz-opt" data-i="1">Delete the repository.</button></li><li><button type="button" class="quiz-opt" data-i="2">Make a new password and switch off the old one.</button></li></ol><div class="quiz-expl" hidden>The history and every copy still contain it. Programs search public repositories for such keys all the time.</div></div>
+<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">Try again</button></div></div>
+</div><section class="done-box" data-lesson="5"><div class="done-q">Finished this module?</div><button type="button" class="done-btn" data-yes="Done" data-no="Mark as done" data-undo="Mark as not done">Mark as done</button><div class="done-progress" data-label="{d} of {n} modules done"></div></section><nav class="module-nav"><a class="mnav prev" href="module_04_EN.html"><span class="mnav-label">Previous</span><span class="mnav-title">A name that turns into a command</span></a>
+  <a class="mnav next" href="module_06_EN.html"><span class="mnav-label">Next</span><span class="mnav-title">Which alarm is real?</span></a></nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">Tutorials</a></p></footer>
+  <script src="assets/widgets.js" defer></script><script src="assets/tutorial.js" defer></script>
+  </body></html>

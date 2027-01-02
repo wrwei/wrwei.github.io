@@ -5,13 +5,13 @@
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
   <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
-  <body data-series="software-engineering" data-lessons="7" class="reference">
+  <body data-series="software-engineering" data-lessons="12" class="reference">
   <div id="progress-bar"></div>
   <header id="topbar"><a class="brand" href="../../tutorials/zh/">Ran <span>Wei</span></a><span class="sep">/</span>
   <a class="crumb" href="index_ZH.html">软件工程</a>
   <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">参考</button>
-  <div class="dropdown-menu"><a href="module_01_ZH.html"><span class="dd-n">1</span>把需求变成验收条件<span class="dd-done" data-lesson="1"></span></a><a href="module_02_ZH.html"><span class="dd-n">2</span>由谁负责维护不变式<span class="dd-done" data-lesson="2"></span></a><a href="module_03_ZH.html"><span class="dd-n">3</span>用独立的判定依据测试<span class="dd-done" data-lesson="3"></span></a><a href="module_04_ZH.html"><span class="dd-n">4</span>旧客户端仍在运行时更改数据格式<span class="dd-done" data-lesson="4"></span></a><a href="module_05_ZH.html"><span class="dd-n">5</span>把重试纳入接口约定<span class="dd-done" data-lesson="5"></span></a><a href="module_06_ZH.html"><span class="dd-n">6</span>发布证据与可靠性预算<span class="dd-done" data-lesson="6"></span></a><a href="module_07_ZH.html"><span class="dd-n">7</span>项目：发布排练室预约服务<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_ZH.html">决策规则与发布指标</a><a href="glossary_ZH.html">术语表</a><a href="mistakes_ZH.html">常见错误</a></div></div><a class="lang-switch" href="mistakes_EN.html" hreflang="en">English</a></header><div id="layout">
-  <aside id="sidebar"><div class="sidebar-label">本页内容</div><nav><a href="#design"><span class="num">1</span><span class="side-t">策略与状态</span></a><a href="#delivery"><span class="num">2</span><span class="side-t">迁移与发布</span></a></nav>
+  <div class="dropdown-menu"><a href="module_01_ZH.html"><span class="dd-n">1</span>把需求变成验收条件<span class="dd-done" data-lesson="1"></span></a><a href="module_02_ZH.html"><span class="dd-n">2</span>由谁负责维护不变式<span class="dd-done" data-lesson="2"></span></a><a href="module_03_ZH.html"><span class="dd-n">3</span>用独立的判定依据测试<span class="dd-done" data-lesson="3"></span></a><a href="module_04_ZH.html"><span class="dd-n">4</span>旧客户端仍在运行时更改数据格式<span class="dd-done" data-lesson="4"></span></a><a href="module_05_ZH.html"><span class="dd-n">5</span>把重试纳入接口约定<span class="dd-done" data-lesson="5"></span></a><a href="module_06_ZH.html"><span class="dd-n">6</span>发布证据与可靠性预算<span class="dd-done" data-lesson="6"></span></a><a href="module_07_ZH.html"><span class="dd-n">7</span>项目：发布排练室预约服务<span class="dd-done" data-lesson="7"></span></a><a href="module_08_ZH.html"><span class="dd-n">8</span>是哪次改动弄坏的？<span class="dd-done" data-lesson="8"></span></a><a href="module_09_ZH.html"><span class="dd-n">9</span>改变写法，不改变答案<span class="dd-done" data-lesson="9"></span></a><a href="module_10_ZH.html"><span class="dd-n">10</span>九百行，看起来不错<span class="dd-done" data-lesson="10"></span></a><a href="module_11_ZH.html"><span class="dd-n">11</span>四十个不是你写的软件包<span class="dd-done" data-lesson="11"></span></a><a href="module_12_ZH.html"><span class="dd-n">12</span>糟糕的夜晚过后<span class="dd-done" data-lesson="12"></span></a><div class="dd-sep"></div><a href="formulas_ZH.html">决策规则与发布指标</a><a href="glossary_ZH.html">术语表</a><a href="mistakes_ZH.html">常见错误</a></div></div><a class="lang-switch" href="mistakes_EN.html" hreflang="en">English</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">本页内容</div><nav><a href="#design"><span class="num">1</span><span class="side-t">策略与状态</span></a><a href="#delivery"><span class="num">2</span><span class="side-t">迁移与发布</span></a><a href="#later"><span class="num">3</span><span class="side-t">长期维护</span></a></nav>
   <div class="sidebar-label">参考</div><div class="side-links"><a href="formulas_ZH.html">决策规则与发布指标</a><a href="glossary_ZH.html">术语表</a><a href="mistakes_ZH.html">常见错误</a><a href="software-engineering-code.zip">全部 Python 代码（ZIP）</a></div></aside>
   <main id="main"><div class="module-hero"><div class="series">软件工程 · 参考</div>
   <h1 class="module-title">常见错误</h1>
@@ -26,6 +26,14 @@
 <p><strong>对已经不含在预约内的结束边界再加一。</strong> 这样每重复迁移一次，预约就会延长一个时段。应始终根据最后一个占用时段 <code>last</code> 计算 <code>end</code>，发现不一致就报错。</p>
 <p><strong>超时后换用新标识。</strong> 新标识代表新尝试。若要确认上次请求的处理结果，请沿用<a href="module_05_ZH.html#receipt">保存的标识与参数</a>。</p>
 <p><strong>只统计收到的响应。</strong> 丢弃难以处理的请求可能让服务看似表现很好。应以发出的请求作为分母，按<a href="module_06_ZH.html#indicator">发布演练</a>的约定计入超时。</p>
+<span class="section-anchor" id="later"></span>
+<div class="section-header"><span class="section-num">3</span><h2>长期维护</h2></div>
+<p><strong>故障还不能每次复现，就开始搜索。</strong> 用一个时而失败的用例来对半分，<a href="module_08_ZH.html#flaky">可能停在一次无辜的改动上</a>。</p>
+<p><strong>重构时顺手修复。</strong> 1,772 种预约的价格会因此改变，<a href="module_09_ZH.html#decide">却没有任何人作过决定</a>。</p>
+<p><strong>只评审作者测试过的情形。</strong> <code>cancel</code> 的三个故障，都出现在<a href="module_10_ZH.html#read">没有人试过的情形里</a>。</p>
+<p><strong>把相同的清单当作完整的清单。</strong> 两位评审者找到的是<a href="module_10_ZH.html#estimate">同样那些容易的故障</a>。</p>
+<p><strong>在新服务器上按版本范围安装。</strong> 范围允许的版本，<a href="module_11_ZH.html#lock">可能没有人测试过</a>。</p>
+<p><strong>“下次更小心。”</strong> 一个月之后，没有人能检查<a href="module_12_ZH.html#actions">这件事做了没有</a>。</p>
 </div><nav class="module-nav"><a class="mnav prev" href="index_ZH.html"><span class="mnav-label">全部模块</span><span class="mnav-title">软件工程</span></a>
   </nav></main></div>
   <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/zh/">教程</a></p></footer>

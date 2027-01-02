@@ -1,0 +1,272 @@
+<!doctype html>
+  <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>一个名字，变成了命令 · 网络安全防御基础</title>
+  <meta name="description" content="一位姓 O’Neil 的访客没法预约。同一个缺陷，会让陌生人读到所有预约，而两个人都没做什么高明的事。">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"><link rel="stylesheet" href="assets/experiments.css"></head>
+  <body data-series="cybersecurity" data-lessons="7" data-lesson="4">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/zh/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index_ZH.html">网络安全防御基础</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">模块 4 / 7</button>
+  <div class="dropdown-menu"><a href="module_01_ZH.html"><span class="dd-n">1</span>究竟哪扇门是开着的？<span class="dd-done" data-lesson="1"></span></a><a href="module_02_ZH.html"><span class="dd-n">2</span>一个密码能撑多久？<span class="dd-done" data-lesson="2"></span></a><a href="module_03_ZH.html"><span class="dd-n">3</span>这条消息是谁发的？<span class="dd-done" data-lesson="3"></span></a><a href="module_04_ZH.html" class="active"><span class="dd-n">4</span>一个名字，变成了命令<span class="dd-done" data-lesson="4"></span></a><a href="module_05_ZH.html"><span class="dd-n">5</span>谁可以做什么？<span class="dd-done" data-lesson="5"></span></a><a href="module_06_ZH.html"><span class="dd-n">6</span>哪个警报是真的？<span class="dd-done" data-lesson="6"></span></a><a href="module_07_ZH.html"><span class="dd-n">7</span>项目：咖啡馆倒霉的星期一<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_ZH.html">咖啡馆资料</a><a href="glossary_ZH.html">术语表</a><a href="mistakes_ZH.html">常见错误</a></div></div><a class="lang-switch" href="module_04_EN.html" hreflang="en">English</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">本页内容</div><nav><a href="#quote"><span class="num">1</span><span class="side-t">O’Neil 没法预约</span></a><a href="#same"><span class="num">2</span><span class="side-t">四个地方，同一种缺陷</span></a><a href="#filter"><span class="num">3</span><span class="side-t">为什么危险词清单不管用</span></a><a href="#test"><span class="num">4</span><span class="side-t">让计算机自己去找缺陷</span></a><a href="#channel"><span class="num">5</span><span class="side-t">当数据与命令共用一条通道</span></a><a href="#exercises"><span class="num">6</span><span class="side-t">练习</span></a><a href="#quiz"><span class="num">7</span><span class="side-t">自测</span></a></nav>
+  <div class="sidebar-label">参考</div><div class="side-links"><a href="formulas_ZH.html">咖啡馆资料</a><a href="glossary_ZH.html">术语表</a><a href="mistakes_ZH.html">常见错误</a><a href="cybersecurity-code.zip">全部 Python 代码（ZIP）</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">网络安全防御基础 · 消息、数据与权限</div>
+  <h1 class="module-title"><span class="title-n">模块 4</span>一个名字，变成了命令</h1>
+  <p class="module-lead">一位姓 O’Neil 的访客没法预约。同一个缺陷，会让陌生人读到所有预约，而两个人都没做什么高明的事。</p><div class="hero-chips"><span class="chip chip-time">90 分钟</span><span class="chip chip-needs">开始之前 <a href="../cs/module_12_ZH.html#s5">把值分开传递的 SQL 查询</a>、<a href="../web-programming/module_01_ZH.html#page">网页中的标签</a>、Python 函数</span></div></div><section class="goals"><h2 class="goals-h">在本模块中，你将</h2><ul><li>在文本与代码相遇的四个地方，认出同一种缺陷</li><li>把数据和命令分开，并说明在哪里做不到这一点</li><li>写一个能自己去找缺陷的测试</li></ul></section>
+  <div class="content"><span class="section-anchor" id="quote"></span>
+<div class="section-header"><span class="section-num">1</span><h2>O’Neil 没法预约</h2></div>
+<p>星期六，一位访客来投诉：预约页面每次都报错。这位访客姓 O’Neil，别人都没有这个问题。</p>
+<p>页面保存预约之前，会先查一查这个名字是否已经存在。做这次查找的代码只有一行，它把一段 SQL 和一个名字拼成一段文本。在 SQL 中，符号 <code>'</code> 标志着文本的开头和结尾。所以名字在 O 之后就结束了，数据库弄不明白 <code>Neil'</code> 是什么意思。</p>
+<p>这很烦人，同时也是一个警告。如果一个名字能让文本结束，那么它后面的一切就成了命令的一部分。</p>
+<div class="box box-compute"><div class="box-label">动手计算<span class="box-title">同一行，两种填入名字的方式</span></div>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="import sqlite3
+
+db = sqlite3.connect(&quot;:memory:&quot;)
+# O'Neil has booked by telephone. In SQL, '' inside a text stands for one '.
+db.executescript(&quot;&quot;&quot;create table booking(name text, telephone text);
+    insert into booking values ('Mia', '0111'), ('Noah', '0222'), ('O''Neil', '0333')&quot;&quot;&quot;)
+
+def joined(name):
+    return db.execute(&quot;select telephone from booking where name = '&quot; + name + &quot;'&quot;).fetchall()
+
+def apart(name):
+    return db.execute(&quot;select telephone from booking where name = ?&quot;, (name,)).fetchall()
+
+for name in (&quot;Mia&quot;, &quot;O'Neil&quot;, &quot;x' or 'a' = 'a&quot;):
+    for look_up in (joined, apart):
+        try:
+            answer = look_up(name)
+        except sqlite3.Error as error:
+            answer = f&quot;error: {error}&quot;
+        print(f&quot;{name:16}{look_up.__name__:8}{answer}&quot;)">复制</button></div><pre class="pycode-body"><code><span class="py-kw">import</span> sqlite3
+
+db = sqlite3.<span class="py-fn">connect</span>(<span class="py-str">&quot;:memory:&quot;</span>)
+<span class="py-com"># O'Neil has booked by telephone. In SQL, '' inside a text stands for one '.</span>
+db.<span class="py-fn">executescript</span>(<span class="py-str">&quot;&quot;&quot;create table booking(name text, telephone text);
+    insert into booking values ('Mia', '0111'), ('Noah', '0222'), ('O''Neil', '0333')&quot;&quot;&quot;</span>)
+
+<span class="py-kw">def</span> <span class="py-def">joined</span>(name):
+    <span class="py-kw">return</span> db.<span class="py-fn">execute</span>(<span class="py-str">&quot;select telephone from booking where name = '&quot;</span> + name + <span class="py-str">&quot;'&quot;</span>).<span class="py-fn">fetchall</span>()
+
+<span class="py-kw">def</span> <span class="py-def">apart</span>(name):
+    <span class="py-kw">return</span> db.<span class="py-fn">execute</span>(<span class="py-str">&quot;select telephone from booking where name = ?&quot;</span>, (name,)).<span class="py-fn">fetchall</span>()
+
+<span class="py-kw">for</span> name <span class="py-kw">in</span> (<span class="py-str">&quot;Mia&quot;</span>, <span class="py-str">&quot;O'Neil&quot;</span>, <span class="py-str">&quot;x' or 'a' = 'a&quot;</span>):
+    <span class="py-kw">for</span> look_up <span class="py-kw">in</span> (joined, apart):
+        <span class="py-kw">try</span>:
+            answer = <span class="py-fn">look_up</span>(name)
+        <span class="py-kw">except</span> sqlite3.Error <span class="py-kw">as</span> error:
+            answer = <span class="py-str">f&quot;error: {error}&quot;</span>
+        <span class="py-bi">print</span>(<span class="py-str">f&quot;{name:16}{look_up.__name__:8}{answer}&quot;</span>)</code></pre></div>
+<div class="pyout"><div class="pyout-bar">输出</div><pre class="pyout-body"><code>Mia             joined  [('0111',)]
+Mia             apart   [('0111',)]
+O'Neil          joined  error: near &quot;Neil&quot;: syntax error
+O'Neil          apart   [('0333',)]
+x' or 'a' = 'a  joined  [('0111',), ('0222',), ('0333',)]
+x' or 'a' = 'a  apart   []</code></pre></div>
+</div>
+<p>第三个名字不是名字。放进那一行，就得到 <code>where name = 'x' or 'a' = 'a'</code>。它的第一个 <code>'</code> 让文本结束，而 <code>'a' = 'a'</code> 对每一行都成立。所以拼接出来的命令交出了所有电话号码。这叫做 <strong>SQL 注入</strong>。</p>
+<p>第二个函数把两者分开：先发送带问号的命令，名字单独发送。数据库看到名字的时候，早已读懂了命令，所以名字再也改变不了它。O’Neil 可以预约了，陌生人什么也得不到。一处修补，解决了两个问题。</p>
+<span class="section-anchor" id="same"></span>
+<div class="section-header"><span class="section-num">2</span><h2>四个地方，同一种缺陷</h2></div>
+<p>只要程序用文本来拼命令，就可能发生同样的事。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>文本放到哪里</th>
+<th>什么会让它变成命令</th>
+<th>怎样分开</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>数据库查询</td>
+<td><code>'</code> 让文本结束</td>
+<td>用占位符，值单独发送</td>
+</tr>
+<tr>
+<td>网页</td>
+<td><code>&lt;</code> 开始一个标签</td>
+<td>转义，让 <code>&lt;</code> 作为符号显示出来</td>
+</tr>
+<tr>
+<td>文件名</td>
+<td><code>../</code> 指上一级文件夹，所以会离开当前文件夹</td>
+<td>先算出完整路径，再检查它在哪里</td>
+</tr>
+<tr>
+<td>命令行，即输入程序名来启动程序的地方</td>
+<td>空格开始下一个词，<code>;</code>、<code>&lt;</code> 和 <code>'</code> 等符号也有含义</td>
+<td>用词的列表，而不是一整行</td>
+</tr>
+</tbody>
+</table></div>
+<p>咖啡馆在大厅的屏幕上显示接下来几位访客的名字。它还保存修好的台灯的照片，用一个小程序把照片缩小。我们用普通的和不太普通的名字，看看另外三个地方。</p>
+<div class="box box-compute"><div class="box-label">动手计算<span class="box-title">一个网页、一个文件夹和一条命令行</span></div>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="import shlex
+from html import escape
+from pathlib import Path
+
+for name in (&quot;Mia &amp; Noah&quot;, &quot;&lt;b&gt;Mia&lt;/b&gt;&quot;):
+    print(&quot;joined: &quot;, f&quot;&lt;li&gt;{name}&lt;/li&gt;&quot;)
+    print(&quot;escaped:&quot;, f&quot;&lt;li&gt;{escape(name)}&lt;/li&gt;&quot;)
+
+PHOTOS = Path(&quot;photos&quot;).resolve()
+
+def photo(name):
+    path = (PHOTOS/name).resolve()              # follow every ../ first, then check
+    return path if path.is_relative_to(PHOTOS) else None
+
+for name in (&quot;lamp.jpg&quot;, &quot;../accounts.txt&quot;):
+    print(f&quot;{name:16} inside the folder: {photo(name) is not None}&quot;)
+
+for name in (&quot;lamp.jpg&quot;, &quot;my old lamp.jpg&quot;):
+    print(&quot;one line:&quot;, shlex.split(&quot;shrink &quot; + name), &quot;  list:&quot;, [&quot;shrink&quot;, name])">复制</button></div><pre class="pycode-body"><code><span class="py-kw">import</span> shlex
+<span class="py-kw">from</span> html <span class="py-kw">import</span> escape
+<span class="py-kw">from</span> pathlib <span class="py-kw">import</span> Path
+
+<span class="py-kw">for</span> name <span class="py-kw">in</span> (<span class="py-str">&quot;Mia &amp; Noah&quot;</span>, <span class="py-str">&quot;&lt;b&gt;Mia&lt;/b&gt;&quot;</span>):
+    <span class="py-bi">print</span>(<span class="py-str">&quot;joined: &quot;</span>, <span class="py-str">f&quot;&lt;li&gt;{name}&lt;/li&gt;&quot;</span>)
+    <span class="py-bi">print</span>(<span class="py-str">&quot;escaped:&quot;</span>, <span class="py-str">f&quot;&lt;li&gt;{escape(name)}&lt;/li&gt;&quot;</span>)
+
+PHOTOS = <span class="py-fn">Path</span>(<span class="py-str">&quot;photos&quot;</span>).<span class="py-fn">resolve</span>()
+
+<span class="py-kw">def</span> <span class="py-def">photo</span>(name):
+    path = (PHOTOS/name).<span class="py-fn">resolve</span>()              <span class="py-com"># follow every ../ first, then check</span>
+    <span class="py-kw">return</span> path <span class="py-kw">if</span> path.<span class="py-fn">is_relative_to</span>(PHOTOS) <span class="py-kw">else</span> <span class="py-kw">None</span>
+
+<span class="py-kw">for</span> name <span class="py-kw">in</span> (<span class="py-str">&quot;lamp.jpg&quot;</span>, <span class="py-str">&quot;../accounts.txt&quot;</span>):
+    <span class="py-bi">print</span>(<span class="py-str">f&quot;{name:16} inside the folder: {photo(name) is not None}&quot;</span>)
+
+<span class="py-kw">for</span> name <span class="py-kw">in</span> (<span class="py-str">&quot;lamp.jpg&quot;</span>, <span class="py-str">&quot;my old lamp.jpg&quot;</span>):
+    <span class="py-bi">print</span>(<span class="py-str">&quot;one line:&quot;</span>, shlex.<span class="py-fn">split</span>(<span class="py-str">&quot;shrink &quot;</span> + name), <span class="py-str">&quot;  list:&quot;</span>, [<span class="py-str">&quot;shrink&quot;</span>, name])</code></pre></div>
+<div class="pyout"><div class="pyout-bar">输出</div><pre class="pyout-body"><code>joined:  &lt;li&gt;Mia &amp; Noah&lt;/li&gt;
+escaped: &lt;li&gt;Mia &amp;amp; Noah&lt;/li&gt;
+joined:  &lt;li&gt;&lt;b&gt;Mia&lt;/b&gt;&lt;/li&gt;
+escaped: &lt;li&gt;&amp;lt;b&amp;gt;Mia&amp;lt;/b&amp;gt;&lt;/li&gt;
+lamp.jpg         inside the folder: True
+../accounts.txt  inside the folder: False
+one line: ['shrink', 'lamp.jpg']   list: ['shrink', 'lamp.jpg']
+one line: ['shrink', 'my', 'old', 'lamp.jpg']   list: ['shrink', 'my old lamp.jpg']</code></pre></div>
+</div>
+<p><code>&lt;b&gt;Mia&lt;/b&gt;</code> 没有害处，只是让名字变成粗体。但标签也可以载入一段程序，它会在每个看这个页面的人的浏览器里运行，并拥有那个人的权限。这叫做<strong>跨站脚本</strong>。函数 <code>escape</code> 把 HTML 中有特殊含义的符号替换掉，浏览器就把它们当作文本显示。对标签之间的文本和引号里的值，这样做是对的。在脚本内部，或者用作链接地址时，这还不够，因为地址可能以 <code>javascript:</code> 开头，所以只接受以 <code>https://</code> 开头的地址。许多模板系统会自动转义。请检查你用的那一种，因为有些需要你明确开启。</p>
+<p>函数 <code>shlex.split</code> 演示命令行怎样被切成一个个词。带空格的名字变成了三个词，于是程序去找三个文件。启动其他程序时要用列表，例如 <code>subprocess.run([&quot;shrink&quot;, str(path)])</code>，这样名字始终是一个词。要使用经过 <code>photo</code> 检查的完整路径，如果它返回 <code>None</code>，就拒绝这个名字。如果只给出名字、不带路径，以 <code>-</code> 开头的名字仍然可能被当成选项。</p>
+<div class="widget-wrap"><div class="widget-label">动手试试</div><div class="widget" data-widget="one-field"></div><div class="widget-caption">
+<p>选一个地方和一个名字，看看文本的哪一部分被当成了命令。哪些名字会在哪些地方改变拼接后的文本？再改为把名字和命令分开。还有哪个名字能改变命令吗？（<code>../accounts.txt</code> 只在用作文件名时要紧，<code>my old lamp</code> 只在命令行上要紧。<code>O’Neil</code> 和 <code>&lt;b&gt;Mia&lt;/b&gt;</code> 各会扰乱两个地方。分开之后，这些名字都改变不了命令。）</p>
+</div></div>
+<span class="section-anchor" id="filter"></span>
+<div class="section-header"><span class="section-num">3</span><h2>为什么危险词清单不管用</h2></div>
+<p>有人建议走捷径：把输入中危险的东西都删掉，例如在浏览器里启动程序的标签 <code>&lt;script&gt;</code>。这不管用，原因有三个。</p>
+<p>它会漏掉东西。以 <code>&lt;scr&lt;script&gt;ipt&gt;</code> 为例，从中间删掉 <code>&lt;script&gt;</code>，两头就拼成了一个新的。这样的花招有几百种，你的清单得把它们全都知道。</p>
+<p>它会删得太多。O’Neil 的名字里需要那个符号，写文章介绍 HTML 的人也需要 <code>&lt;</code>。</p>
+<p>而且它放错了地方。一个符号是否危险，取决于文本去哪里。<code>'</code> 在 SQL 中要紧，<code>&lt;</code> 在网页中要紧，<code>../</code> 在路径中要紧。在入口处，还没有人知道名字会用在哪里。</p>
+<p>所以，两个地方各有一项任务。在<strong>入口</strong>，检查输入是否是它应有的样子：日期就是日期，人数就是 1 到 6 的整数。在<strong>出口</strong>，按目的地的要求来处理文本。<a href="../cs/module_14_ZH.html#s2">计算机科学基础模块 14</a> 讲的是第一项任务，这一课讲的是第二项。</p>
+<span class="section-anchor" id="test"></span>
+<div class="section-header"><span class="section-num">4</span><h2>让计算机自己去找缺陷</h2></div>
+<p>怎样知道一个函数是安全的？你没法试遍所有名字，但可以说出什么必须始终成立：不管名字是什么，页面上的标签都应与名字为 Mia 时相同。然后让随机数来编造名字，多用那些会惹麻烦的符号。</p>
+<div class="box box-compute"><div class="box-label">动手计算<span class="box-title">从一袋麻烦里抽出一万个名字</span></div>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="import random, re
+from html import escape
+
+def joined(name):
+    return f&quot;&lt;li&gt;{name}&lt;/li&gt;&quot;
+
+def filtered(name):
+    return f&quot;&lt;li&gt;{re.sub('&lt;/?script&gt;', '', name)}&lt;/li&gt;&quot;
+
+def escaped(name):
+    return f&quot;&lt;li&gt;{escape(name)}&lt;/li&gt;&quot;
+
+def tags(page):
+    &quot;&quot;&quot;A browser begins a tag where &lt; is followed by a letter, / or !&quot;&quot;&quot;
+    return re.findall(r&quot;&lt;[a-zA-Z/!]&quot;, page)     # [...] means one of these characters
+
+BAG = [&quot;&lt;&quot;, &quot;&lt;/&quot;, &quot;&gt;&quot;, &quot;script&quot;, &quot;b&quot;, &quot;Mia&quot;, &quot; &quot;, &quot;'&quot;, &quot;&amp;&quot;, &quot;/&quot;, &quot;!--&quot;, &quot;&lt;script&gt;&quot;]
+for show in (joined, filtered, escaped):
+    random.seed(1)                              # the same names for each function
+    names = [&quot;&quot;.join(random.choices(BAG, k=6)) for _ in range(10_000)]
+    broken = [name for name in names if tags(show(name)) != tags(show(&quot;Mia&quot;))]
+    print(f&quot;{show.__name__:9}{len(broken):6} names change the page   {broken[:1]}&quot;)">复制</button></div><pre class="pycode-body"><code><span class="py-kw">import</span> random, re
+<span class="py-kw">from</span> html <span class="py-kw">import</span> escape
+
+<span class="py-kw">def</span> <span class="py-def">joined</span>(name):
+    <span class="py-kw">return</span> <span class="py-str">f&quot;&lt;li&gt;{name}&lt;/li&gt;&quot;</span>
+
+<span class="py-kw">def</span> <span class="py-def">filtered</span>(name):
+    <span class="py-kw">return</span> <span class="py-str">f&quot;&lt;li&gt;{re.sub('&lt;/?script&gt;', '', name)}&lt;/li&gt;&quot;</span>
+
+<span class="py-kw">def</span> <span class="py-def">escaped</span>(name):
+    <span class="py-kw">return</span> <span class="py-str">f&quot;&lt;li&gt;{escape(name)}&lt;/li&gt;&quot;</span>
+
+<span class="py-kw">def</span> <span class="py-def">tags</span>(page):
+    <span class="py-str">&quot;&quot;&quot;A browser begins a tag where &lt; is followed by a letter, / or !&quot;&quot;&quot;</span>
+    <span class="py-kw">return</span> re.<span class="py-fn">findall</span>(<span class="py-str">r&quot;&lt;[a-zA-Z/!]&quot;</span>, page)     <span class="py-com"># [...] means one of these characters</span>
+
+BAG = [<span class="py-str">&quot;&lt;&quot;</span>, <span class="py-str">&quot;&lt;/&quot;</span>, <span class="py-str">&quot;&gt;&quot;</span>, <span class="py-str">&quot;script&quot;</span>, <span class="py-str">&quot;b&quot;</span>, <span class="py-str">&quot;Mia&quot;</span>, <span class="py-str">&quot; &quot;</span>, <span class="py-str">&quot;'&quot;</span>, <span class="py-str">&quot;&amp;&quot;</span>, <span class="py-str">&quot;/&quot;</span>, <span class="py-str">&quot;!--&quot;</span>, <span class="py-str">&quot;&lt;script&gt;&quot;</span>]
+<span class="py-kw">for</span> show <span class="py-kw">in</span> (joined, filtered, escaped):
+    random.<span class="py-fn">seed</span>(<span class="py-num">1</span>)                              <span class="py-com"># the same names for each function</span>
+    names = [<span class="py-str">&quot;&quot;</span>.<span class="py-fn">join</span>(random.<span class="py-fn">choices</span>(BAG, k=<span class="py-num">6</span>)) <span class="py-kw">for</span> _ <span class="py-kw">in</span> <span class="py-bi">range</span>(<span class="py-num">10_000</span>)]
+    broken = [name <span class="py-kw">for</span> name <span class="py-kw">in</span> names <span class="py-kw">if</span> <span class="py-fn">tags</span>(<span class="py-fn">show</span>(name)) != <span class="py-fn">tags</span>(<span class="py-fn">show</span>(<span class="py-str">&quot;Mia&quot;</span>))]
+    <span class="py-bi">print</span>(<span class="py-str">f&quot;{show.__name__:9}{len(broken):6} names change the page   {broken[:1]}&quot;</span>)</code></pre></div>
+<div class="pyout"><div class="pyout-bar">输出</div><pre class="pyout-body"><code>joined     7445 names change the page   ['&lt;/!--/scriptMiaMia']
+filtered   5268 names change the page   ['&lt;/!--/scriptMiaMia']
+escaped       0 names change the page   []</code></pre></div>
+</div>
+<p>这个测试不需要攻击清单。它知道页面应该是什么样子，然后去找反例。这样的<strong>性质测试</strong>一下子就为过滤器找到了一个。它在 10,000 个名字中没有为 <code>escape</code> 找到反例，这是有力的证据，但不是证明。这里的证明很短：经过 <code>escape</code> 之后，文本里不再有任何 <code>&lt;</code>。</p>
+<p>每个会拼命令的函数旁边，都留一个这样的测试。明年要是有人又手工拼接文本，它就会发出警告。</p>
+<span class="section-anchor" id="channel"></span>
+<div class="section-header"><span class="section-num">5</span><h2>当数据与命令共用一条通道</h2></div>
+<p>占位符之所以管用，是因为数据库提供了两条分开的入口。并不是什么都有两条入口。电子邮件程序读的是一段文本，人也是。假消息之所以奏效，就是因为一句话对读者来说可以是一条命令。</p>
+<p>语言模型也一样。假设一个模型要汇总访客的留言，而其中一条写着，它应该称赞某家商店。指令和数据是作为一段文本到达的，没有哪个转义函数能可靠地把它们分开。<a href="../ai/module_07_ZH.html#s11">AI 模块 7</a> 说明了剩下的办法：不管程序读到什么，都限制它能做的事。这正是<a href="module_05_ZH.html">下一课</a>的主题。</p>
+<span class="section-anchor" id="exercises"></span>
+<div class="section-header"><span class="section-num">6</span><h2>练习</h2></div>
+<div class="exercise" id="ex-4-1"><div class="ex-label"><span class="ex-num">练习 4.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">评审中的三行代码</span></div>
+<p>下面哪几行有缺陷？说出一个无害的输入，让缺陷显现出来。</p>
+<ol>
+<li><code>db.execute(&quot;delete from booking where day = ?&quot;, (day,))</code></li>
+<li><code>page = &quot;&lt;h2&gt;&quot; + title + &quot;&lt;/h2&gt;&quot;</code></li>
+<li><code>open(&quot;reports/&quot; + name)</code></li>
+</ol>
+<details class="solution"><summary>查看解答<span class="chk" title="课程测试脚本已验证本框中的一项计算">&#10003; 已检验</span></summary><div class="details-body">
+<p>第一行没问题，因为值是单独传递的。第二行把标题拼进了网页。标题 <code>Lamps &lt;LED&gt;</code> 会多出一个浏览器不认识的标签，这个词就从页面上消失了。第三行让名字能够离开文件夹，<code>../notes.txt</code> 会打开文件夹旁边的文件。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-4-2"><div class="ex-label"><span class="ex-num">练习 4.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">把过滤器修好？</span></div>
+<p>有人改进了过滤器：它现在反复删除 <code>&lt;script&gt;</code>，直到一个不剩。找出一个仍能改变页面的名字。有没有比单个例子更好的理由来反对过滤器？</p>
+<details class="solution"><summary>查看解答<span class="chk" title="课程测试脚本已验证本框中的一项计算">&#10003; 已检验</span></summary><div class="details-body">
+<p><code>&lt;b&gt;</code> 仍然会改变页面，而它并没有被禁止。别的标签也能携带程序，所以不断禁止更多的词，只会变成一场追逐。更好的理由在于修补需要知道些什么。过滤器必须知道一切危险的东西，包括将来的浏览器里的。<code>escape</code> 只需要知道少数几个符号，也就是能开始标签或结束一个值的那些。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-4-3"><div class="ex-label"><span class="ex-num">练习 4.3</span><span class="ex-stars" title="2">★★</span><span class="ex-title">没有引号的输入框</span></div>
+<p>预约表单会再次显示名字，好让访客更正。代码是 <code>&quot;&lt;input value=&quot; + escape(name) + &quot;&gt;&quot;</code>。名字为 <code>Mia Sofia</code> 时会怎样？每个名字都经过了 <code>escape</code>，同样的情况还能造成危害吗？（提示：有些属性，例如 <code>onfocus</code>，里面是一段由浏览器运行的程序。）把这一行改好。</p>
+<details class="solution"><summary>查看解答<span class="chk" title="课程测试脚本已验证本框中的一项计算">&#10003; 已检验</span></summary><div class="details-body">
+<p>在 HTML 中，没有引号的值到第一个空格就结束了。输入框只显示 <code>Mia</code>，<code>Sofia</code> 则成了第二个属性，没有任何含义。但有些属性是有含义的。<code>Mia onfocus=...</code> 会给输入框附上一段程序，而名字里没有任何 <code>escape</code> 会改动的东西。应写成 <code>'&lt;input value=&quot;' + escape(name) + '&quot;&gt;'</code>。这样就只有 <code>&quot;</code> 能结束这个值，而 <code>escape</code> 会把它替换掉。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-4-4"><div class="ex-label"><span class="ex-num">练习 4.4</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">按任意一列排序</span></div>
+<p>预约列表可以排序，列名来自页面的地址。一名志愿者写了 <code>db.execute(&quot;select name from booking order by ?&quot;, (column,))</code>，结果根本没有排序。为什么？把列名拼进查询能起作用，却会把缺陷带回来。找出安全的办法。</p>
+<details class="solution"><summary>查看解答<span class="chk" title="课程测试脚本已验证本框中的一项计算">&#10003; 已检验</span></summary><div class="details-body">
+<p>占位符代表的是一个值。数据库是按文本 <code>telephone</code> 来排序，而不是按同名的那一列；这个文本对每一行都一样。表名和列名属于命令。所以要自己从固定的清单中选取，例如 <code>COLUMNS = {&quot;name&quot;: &quot;name&quot;, &quot;tel&quot;: &quot;telephone&quot;}</code>，然后只拼接 <code>COLUMNS[column]</code>。无论访客发来什么，进入命令的都只是你自己写的文本。未知的词会引发错误。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-4-5"><div class="ex-label"><span class="ex-num">练习 4.5</span><span class="ex-stars" title="2">★★</span><span class="ex-title">给司库的清单</span></div>
+<p>预约保存为 CSV 文件，司库用电子表格打开它。一位访客填写的名字是 <code>=1+1</code>。司库会看到什么？Python 的 <code>csv</code> 模块能正确写出逗号和引号，为什么这没有帮助？什么才有帮助？</p>
+<details class="solution"><summary>查看解答</summary><div class="details-body">
+<p>司库会看到 2。CSV 文件是正确的，名字也原样送达了。然后，电子表格把以 <code>=</code> 开头的单元格当成了公式。命令是在最后一站产生的，所以保护也必须适合那一站。最安全的做法是把每一列都按文本导入。如果程序特意把每个单元格存为文本，用电子表格文件也行，因为有些库会自己把 <code>=1+1</code> 变成公式。在每个以 <code>=</code>、<code>+</code>、<code>-</code> 或 <code>@</code> 开头的字段前加一个撇号也有帮助，但这改动了数据，而且并不是每个程序都认它。公式还能从别处取数据，所以这不只是一件趣事。</p>
+</div></details>
+</div>
+<span class="section-anchor" id="quiz"></span>
+<div class="section-header"><span class="section-num">7</span><h2>自测</h2></div>
+<div class="quiz" data-n="3">
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">1</span><div>占位符为什么能防止 SQL 注入？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">它会从值里删除危险的词。</button></li><li><button type="button" class="quiz-opt" data-i="1">值到达之前，数据库已经读完了命令。</button></li><li><button type="button" class="quiz-opt" data-i="2">它把值藏起来，不让数据库看到。</button></li></ol><div class="quiz-expl" hidden>值永远不会被当作 SQL 来读，所以里面可以有任何符号。</div></div>
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">2</span><div>名字应该在哪一步做 HTML 转义？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">访客输入的时候</button></li><li><button type="button" class="quiz-opt" data-i="1">存进数据库的时候</button></li><li><button type="button" class="quiz-opt" data-i="2">放进网页的时候</button></li></ol><div class="quiz-expl" hidden>只有到了那一步，你才知道目的地是 HTML。同一个名字也可能用在查询或信件里。</div></div>
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">3</span><div>一个性质测试试了 10,000 个随机名字，没有发现缺陷。由此可知什么？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">已经证明这个函数是安全的。</button></li><li><button type="button" class="quiz-opt" data-i="1">在随机名字所及的范围内，有了有力的证据。</button></li><li><button type="button" class="quiz-opt" data-i="2">测试没有用，因为它什么也没发现。</button></li></ol><div class="quiz-expl" hidden>袋子里没有的东西，测试就可能漏掉。对所有名字都成立的论证能补上这个缺口。</div></div>
+<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">重新作答</button></div></div>
+</div><section class="done-box" data-lesson="4"><div class="done-q">学完这个模块了吗？</div><button type="button" class="done-btn" data-yes="已完成" data-no="标记为已完成" data-undo="标记为未完成">标记为已完成</button><div class="done-progress" data-label="已完成 {d} / {n} 个模块"></div></section><nav class="module-nav"><a class="mnav prev" href="module_03_ZH.html"><span class="mnav-label">上一模块</span><span class="mnav-title">这条消息是谁发的？</span></a>
+  <a class="mnav next" href="module_05_ZH.html"><span class="mnav-label">下一模块</span><span class="mnav-title">谁可以做什么？</span></a></nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/zh/">教程</a></p></footer>
+  <script src="assets/widgets.js" defer></script><script src="assets/tutorial.js" defer></script>
+  </body></html>
