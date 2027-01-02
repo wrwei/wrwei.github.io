@@ -1,0 +1,54 @@
+<!doctype html>
+  <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>常见错误 · 机器人学</title>
+  <meta name="description" content="下面每个程序，在草图上或第一次测试中看起来都没问题。请找出能暴露差别的那种情形。">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="robotics" data-lessons="7" class="reference">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/zh/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index_ZH.html">机器人学</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">参考</button>
+  <div class="dropdown-menu"><a href="module_01_ZH.html"><span class="dd-n">1</span>从这里看，花盆在哪里？<span class="dd-done" data-lesson="1"></span></a><a href="module_02_ZH.html"><span class="dd-n">2</span>百分之一变成五米<span class="dd-done" data-lesson="2"></span></a><a href="module_03_ZH.html"><span class="dd-n">3</span>两个答案，一张台子<span class="dd-done" data-lesson="3"></span></a><a href="module_04_ZH.html"><span class="dd-n">4</span>不能横着走，怎样回到线上<span class="dd-done" data-lesson="4"></span></a><a href="module_05_ZH.html"><span class="dd-n">5</span>这是两张台子中的哪一张？<span class="dd-done" data-lesson="5"></span></a><a href="module_06_ZH.html"><span class="dd-n">6</span>小车过得去吗？<span class="dd-done" data-lesson="6"></span></a><a href="module_07_ZH.html"><span class="dd-n">7</span>项目：浇三盆花，并说明凭什么相信它<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_ZH.html">小车参数与公式</a><a href="glossary_ZH.html">术语表</a><a href="mistakes_ZH.html">常见错误</a></div></div><a class="lang-switch" href="mistakes_EN.html" hreflang="en">English</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">本页内容</div><nav><a href="#places"><span class="num">1</span><span class="side-t">位置</span></a><a href="#wheels"><span class="num">2</span><span class="side-t">车轮</span></a><a href="#arm"><span class="num">3</span><span class="side-t">手臂</span></a><a href="#steering"><span class="num">4</span><span class="side-t">转向</span></a><a href="#belief"><span class="num">5</span><span class="side-t">信念</span></a><a href="#maps"><span class="num">6</span><span class="side-t">地图</span></a><a href="#evidence"><span class="num">7</span><span class="side-t">证据</span></a></nav>
+  <div class="sidebar-label">参考</div><div class="side-links"><a href="formulas_ZH.html">小车参数与公式</a><a href="glossary_ZH.html">术语表</a><a href="mistakes_ZH.html">常见错误</a><a href="robotics-code.zip">全部 Python 代码（ZIP）</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">机器人学 · 参考</div>
+  <h1 class="module-title">常见错误</h1>
+  <p class="module-lead">下面每个程序，在草图上或第一次测试中看起来都没问题。请找出能暴露差别的那种情形。</p></div>
+  <div class="content"><span class="section-anchor" id="places"></span>
+<div class="section-header"><span class="section-num">1</span><h2>位置</h2></div>
+<p><strong>把两个坐标系里的数直接相加。</strong> 小车在 (3, 1)，花盆在它前方 2 米，只有小车朝东时，花盆才在 (5, 1)。<a href="module_01_ZH.html#compose">先转，再移</a>。</p>
+<p><strong>把位姿按错误的次序串起来。</strong> 程序不会报错，花盆却落在 2 米之外。<a href="module_01_ZH.html#compose">把两个坐标系都写进名称</a>，检查相邻的名称是否一致。</p>
+<p><strong>把朝向当作普通的数求平均。</strong> 358°、2° 和 6° 的平均值是 122°。应该<a href="module_01_ZH.html#wrap">对箭头求平均</a>。</p>
+<span class="section-anchor" id="wheels"></span>
+<div class="section-header"><span class="section-num">2</span><h2>车轮</h2></div>
+<p><strong>只担心距离，忘了朝向。</strong> 两个车轮都偏大 1%，行驶 20 米后只差 20 厘米。只有一个车轮偏大 1%，就会偏出<a href="module_02_ZH.html#drift">将近 5 米</a>。</p>
+<p><strong>只朝一个方向走正方形。</strong> 两种误差可能互相抵消，让正方形的缺口只有大约一厘米。<a href="module_02_ZH.html#square">反方向也走一遍</a>。</p>
+<span class="section-anchor" id="arm"></span>
+<div class="section-header"><span class="section-num">3</span><h2>手臂</h2></div>
+<p><strong>只检查手。</strong> 两个答案中有一个会让<a href="module_03_ZH.html#inverse">肘陷进台面</a>。</p>
+<p><strong>只检查起点和终点。</strong> 在两个都没问题的位置之间，喷嘴会下沉 <a href="module_03_ZH.html#between">7 厘米</a>，撞上中间那盆花。</p>
+<p><strong>把花盆安排在够得着的最远处。</strong> 离完全伸直只差一厘米时，慢慢往回拉也要求肘每秒转 <a href="module_03_ZH.html#singular">98°</a>。应该移动小车。</p>
+<span class="section-anchor" id="steering"></span>
+<div class="section-header"><span class="section-num">4</span><h2>转向</h2></div>
+<p><strong>速度加倍，前视距离却不变。</strong> 同样的延迟，如今相当于两倍的路程，小车<a href="module_04_ZH.html#swing">可能会开始左右摇摆</a>。</p>
+<p><strong>用很长的前视距离来治摇摆。</strong> 这样一来，小车会<a href="module_04_ZH.html#corner">抄近路切过弯角</a>，撞上台子。</p>
+<span class="section-anchor" id="belief"></span>
+<div class="section-header"><span class="section-num">5</span><h2>信念</h2></div>
+<p><strong>把两组猜测的平均值当作答案。</strong> 一半猜测在 3 米处，一半在 7 米处，平均值是 5 米，而<a href="module_05_ZH.html#ex-5-3">那里连一个猜测也没有</a>。</p>
+<p><strong>把意见一致当作正确。</strong> 五百个猜测可以紧紧挨在一起，却<a href="module_05_ZH.html#kidnapped">整体偏了将近两米</a>。要问它们与最近一次测量吻合得多好。</p>
+<span class="section-anchor" id="maps"></span>
+<div class="section-header"><span class="section-num">6</span><h2>地图</h2></div>
+<p><strong>相信“没有路线”。</strong> 用 25 厘米的格子，一个畅通的缺口<a href="module_06_ZH.html#resolution">消失了</a>。报告目标到不了之前，先试试更小的格子。</p>
+<p><strong>只检查格子的中心。</strong> 在<a href="module_06_ZH.html#resolution">两个空闲的格子</a>之间，小车会蹭进台角将近 6 厘米。应该把台子再扩大一点。</p>
+<span class="section-anchor" id="evidence"></span>
+<div class="section-header"><span class="section-num">7</span><h2>证据</h2></div>
+<p><strong>忘了刹车起作用之前的那段时间。</strong> 速度为 0.8 米/秒时，它占了<a href="module_07_ZH.html#stop">停车距离的三分之一</a>。</p>
+<p><strong>相信一张没有失败的表。</strong> 谨慎的小车通过了全部四个夜晚，但在 <a href="module_07_ZH.html#replay">1,000 个普通夜晚中仍有 23 个失败</a>。</p>
+<p><strong>失败之后从零开始重新计数。</strong> 一直从头数起，直到出现一段没有失败的记录，等于扔掉了<a href="module_07_ZH.html#ex-7-3">最要紧的证据</a>。</p>
+</div><nav class="module-nav"><a class="mnav prev" href="index_ZH.html"><span class="mnav-label">全部模块</span><span class="mnav-title">机器人学</span></a>
+  </nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/zh/">教程</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

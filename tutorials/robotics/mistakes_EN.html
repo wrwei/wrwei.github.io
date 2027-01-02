@@ -1,0 +1,54 @@
+<!doctype html>
+  <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Common mistakes · Robotics</title>
+  <meta name="description" content="Each of these programs looks right in a sketch or in a first test. Look for the case that would show the difference.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="robotics" data-lessons="7" class="reference">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index.html">Robotics</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">Reference</button>
+  <div class="dropdown-menu"><a href="module_01_EN.html"><span class="dd-n">1</span>Where is the pot from here?<span class="dd-done" data-lesson="1"></span></a><a href="module_02_EN.html"><span class="dd-n">2</span>One per cent makes five metres<span class="dd-done" data-lesson="2"></span></a><a href="module_03_EN.html"><span class="dd-n">3</span>Two answers, one bench<span class="dd-done" data-lesson="3"></span></a><a href="module_04_EN.html"><span class="dd-n">4</span>Back to the line without a sideways step<span class="dd-done" data-lesson="4"></span></a><a href="module_05_EN.html"><span class="dd-n">5</span>Which of the two benches is this?<span class="dd-done" data-lesson="5"></span></a><a href="module_06_EN.html"><span class="dd-n">6</span>Will the cart fit?<span class="dd-done" data-lesson="6"></span></a><a href="module_07_EN.html"><span class="dd-n">7</span>Project — water three pots and defend the claim<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_EN.html">Cart sheet and formulas</a><a href="glossary_EN.html">Glossary</a><a href="mistakes_EN.html">Common mistakes</a></div></div><a class="lang-switch" href="mistakes_ZH.html" hreflang="zh-CN">中文</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">On this page</div><nav><a href="#places"><span class="num">1</span><span class="side-t">Places</span></a><a href="#wheels"><span class="num">2</span><span class="side-t">Wheels</span></a><a href="#arm"><span class="num">3</span><span class="side-t">Arm</span></a><a href="#steering"><span class="num">4</span><span class="side-t">Steering</span></a><a href="#belief"><span class="num">5</span><span class="side-t">Belief</span></a><a href="#maps"><span class="num">6</span><span class="side-t">Maps</span></a><a href="#evidence"><span class="num">7</span><span class="side-t">Evidence</span></a></nav>
+  <div class="sidebar-label">Reference</div><div class="side-links"><a href="formulas_EN.html">Cart sheet and formulas</a><a href="glossary_EN.html">Glossary</a><a href="mistakes_EN.html">Common mistakes</a><a href="robotics-code.zip">Python examples (ZIP)</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">Robotics · Reference</div>
+  <h1 class="module-title">Common mistakes</h1>
+  <p class="module-lead">Each of these programs looks right in a sketch or in a first test. Look for the case that would show the difference.</p></div>
+  <div class="content"><span class="section-anchor" id="places"></span>
+<div class="section-header"><span class="section-num">1</span><h2>Places</h2></div>
+<p><strong>Adding numbers from two frames.</strong> A pot 2 m ahead of a cart at (3, 1) is at (5, 1) only if the cart faces east. <a href="module_01_EN.html#compose">Turn first, then shift</a>.</p>
+<p><strong>Chaining poses in the wrong order.</strong> Nothing crashes, and the pot lands 2 m away. <a href="module_01_EN.html#compose">Write the two frames into each name</a> and check that neighbouring names match.</p>
+<p><strong>Averaging headings as plain numbers.</strong> 358°, 2° and 6° average to 122°. <a href="module_01_EN.html#wrap">Average the arrows</a>.</p>
+<span class="section-anchor" id="wheels"></span>
+<div class="section-header"><span class="section-num">2</span><h2>Wheels</h2></div>
+<p><strong>Worrying about the distance and forgetting the heading.</strong> One per cent more on both wheels costs 20 cm after 20 m. One per cent on a single wheel costs <a href="module_02_EN.html#drift">almost 5 m</a>.</p>
+<p><strong>Testing a square in one direction.</strong> Two errors can cancel and close it to about a centimetre. <a href="module_02_EN.html#square">Drive it the other way too</a>.</p>
+<span class="section-anchor" id="arm"></span>
+<div class="section-header"><span class="section-num">3</span><h2>Arm</h2></div>
+<p><strong>Checking only the hand.</strong> One of the two answers puts <a href="module_03_EN.html#inverse">the elbow inside the bench</a>.</p>
+<p><strong>Checking only the end points.</strong> Between two good positions the nozzle sinks by <a href="module_03_EN.html#between">7 cm</a> and hits the pot in the middle.</p>
+<p><strong>Planning to the last centimetre of reach.</strong> One centimetre short of full stretch the elbow already needs <a href="module_03_EN.html#singular">98° per second</a> for a slow pull. Move the cart instead.</p>
+<span class="section-anchor" id="steering"></span>
+<div class="section-header"><span class="section-num">4</span><h2>Steering</h2></div>
+<p><strong>Keeping the look-ahead distance when the speed doubles.</strong> The delay now costs twice the distance, and the cart <a href="module_04_EN.html#swing">may begin to swing</a>.</p>
+<p><strong>Curing the swing with a very long look-ahead distance.</strong> The cart then <a href="module_04_EN.html#corner">cuts the corner</a> and meets the bench.</p>
+<span class="section-anchor" id="belief"></span>
+<div class="section-header"><span class="section-num">5</span><h2>Belief</h2></div>
+<p><strong>Reporting the mean of two groups.</strong> Half the guesses at 3 m and half at 7 m average to 5 m, where <a href="module_05_EN.html#ex-5-3">no guess lies</a>.</p>
+<p><strong>Taking agreement for truth.</strong> Five hundred guesses can lie close together and <a href="module_05_EN.html#kidnapped">almost two metres off</a>. Ask how well they explain the last measurement.</p>
+<span class="section-anchor" id="maps"></span>
+<div class="section-header"><span class="section-num">6</span><h2>Maps</h2></div>
+<p><strong>Believing “no path”.</strong> On cells of 25 cm a free gap <a href="module_06_EN.html#resolution">disappeared</a>. Try smaller cells before you report that the goal cannot be reached.</p>
+<p><strong>Checking only the cell centres.</strong> The cart scrapes a corner by almost 6 cm between <a href="module_06_EN.html#resolution">two free cells</a>. Grow the benches a little more.</p>
+<span class="section-anchor" id="evidence"></span>
+<div class="section-header"><span class="section-num">7</span><h2>Evidence</h2></div>
+<p><strong>Forgetting the time before the brakes act.</strong> At 0.8 m/s it makes up <a href="module_07_EN.html#stop">a third of the stopping distance</a>.</p>
+<p><strong>Trusting one clean table.</strong> The careful cart passes all four nights and still fails <a href="module_07_EN.html#replay">23 of 1,000 ordinary ones</a>.</p>
+<p><strong>Counting again after a failure.</strong> Starting from zero until a clean stretch appears throws away <a href="module_07_EN.html#ex-7-3">the evidence that matters</a>.</p>
+</div><nav class="module-nav"><a class="mnav prev" href="index.html"><span class="mnav-label">All modules</span><span class="mnav-title">Robotics</span></a>
+  </nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">Tutorials</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

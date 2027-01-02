@@ -1,0 +1,346 @@
+<!doctype html>
+  <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>术语表 · 机器人学</title>
+  <meta name="description" content="跟着小车，从它在地图上的位置，一直走到“可以放心让它独自工作”这个结论。链接指向每组词首次出现的地方。">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="robotics" data-lessons="7" class="reference">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/zh/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index_ZH.html">机器人学</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">参考</button>
+  <div class="dropdown-menu"><a href="module_01_ZH.html"><span class="dd-n">1</span>从这里看，花盆在哪里？<span class="dd-done" data-lesson="1"></span></a><a href="module_02_ZH.html"><span class="dd-n">2</span>百分之一变成五米<span class="dd-done" data-lesson="2"></span></a><a href="module_03_ZH.html"><span class="dd-n">3</span>两个答案，一张台子<span class="dd-done" data-lesson="3"></span></a><a href="module_04_ZH.html"><span class="dd-n">4</span>不能横着走，怎样回到线上<span class="dd-done" data-lesson="4"></span></a><a href="module_05_ZH.html"><span class="dd-n">5</span>这是两张台子中的哪一张？<span class="dd-done" data-lesson="5"></span></a><a href="module_06_ZH.html"><span class="dd-n">6</span>小车过得去吗？<span class="dd-done" data-lesson="6"></span></a><a href="module_07_ZH.html"><span class="dd-n">7</span>项目：浇三盆花，并说明凭什么相信它<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_ZH.html">小车参数与公式</a><a href="glossary_ZH.html">术语表</a><a href="mistakes_ZH.html">常见错误</a></div></div><a class="lang-switch" href="glossary_EN.html" hreflang="en">English</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">本页内容</div><nav><a href="#places"><span class="num">1</span><span class="side-t">位置</span></a><a href="#wheels"><span class="num">2</span><span class="side-t">车轮</span></a><a href="#arm"><span class="num">3</span><span class="side-t">手臂</span></a><a href="#steering"><span class="num">4</span><span class="side-t">转向</span></a><a href="#belief"><span class="num">5</span><span class="side-t">信念</span></a><a href="#maps"><span class="num">6</span><span class="side-t">地图</span></a><a href="#evidence"><span class="num">7</span><span class="side-t">证据</span></a></nav>
+  <div class="sidebar-label">参考</div><div class="side-links"><a href="formulas_ZH.html">小车参数与公式</a><a href="glossary_ZH.html">术语表</a><a href="mistakes_ZH.html">常见错误</a><a href="robotics-code.zip">全部 Python 代码（ZIP）</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">机器人学 · 参考</div>
+  <h1 class="module-title">术语表</h1>
+  <p class="module-lead">跟着小车，从它在地图上的位置，一直走到“可以放心让它独自工作”这个结论。链接指向每组词首次出现的地方。</p></div>
+  <div class="content"><span class="section-anchor" id="places"></span>
+<div class="section-header"><span class="section-num">1</span><h2>位置</h2></div>
+<p>在<a href="module_01_ZH.html#frames">两个坐标系</a>中看小车和花盆。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>English</th>
+<th>中文</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Frame</td>
+<td>坐标系</td>
+<td>一个原点和两条互相垂直的轴，用来表示位置</td>
+</tr>
+<tr>
+<td>Heading</td>
+<td>朝向</td>
+<td>从正东到“正前方”的角度，逆时针为正</td>
+</tr>
+<tr>
+<td>Pose</td>
+<td>位姿</td>
+<td>位置加上朝向</td>
+</tr>
+<tr>
+<td>Chain of frames</td>
+<td>坐标系链</td>
+<td>依次作用的位姿，每一个都在前一个坐标系中给出</td>
+</tr>
+<tr>
+<td>Inverse pose</td>
+<td>逆位姿</td>
+<td>从另一侧看同一种关系，即从内层坐标系看到的外层坐标系</td>
+</tr>
+<tr>
+<td>Tag</td>
+<td>标签</td>
+<td>贴在已知位置的印刷图案，相机看到它就能推算自己在哪里</td>
+</tr>
+</tbody>
+</table></div>
+<span class="section-anchor" id="wheels"></span>
+<div class="section-header"><span class="section-num">2</span><h2>车轮</h2></div>
+<p>把<a href="module_02_ZH.html#arc">两段距离变成一段圆弧</a>。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>English</th>
+<th>中文</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Wheel encoder</td>
+<td>车轮编码器</td>
+<td>计量车轮转了多少的传感器</td>
+</tr>
+<tr>
+<td>Tick</td>
+<td>脉冲</td>
+<td>车轮编码器的一次计数，即它能察觉的最小转动</td>
+</tr>
+<tr>
+<td>Differential drive</td>
+<td>差速驱动</td>
+<td>同一轴线上的两个车轮各有自己的电机，靠速度差来转向</td>
+</tr>
+<tr>
+<td>Axle</td>
+<td>轮距</td>
+<td>在本课程中，指两个车轮之间的距离</td>
+</tr>
+<tr>
+<td>Odometry</td>
+<td>里程计</td>
+<td>把车轮的运动累加起来，推算位姿</td>
+</tr>
+<tr>
+<td>Drift</td>
+<td>漂移</td>
+<td>没有外界信息来纠正，因而不断增大的误差</td>
+</tr>
+<tr>
+<td>Slip</td>
+<td>打滑</td>
+<td>车轮走过的距离比它的转动所对应的短</td>
+</tr>
+<tr>
+<td>Calibration</td>
+<td>标定</td>
+<td>测出有规律的误差，让程序能够修正</td>
+</tr>
+</tbody>
+</table></div>
+<span class="section-anchor" id="arm"></span>
+<div class="section-header"><span class="section-num">3</span><h2>手臂</h2></div>
+<p>用<a href="module_03_ZH.html#inverse">两种姿势</a>够到一盆花。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>English</th>
+<th>中文</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Joint</td>
+<td>关节</td>
+<td>手臂的两部分能够相对转动的地方</td>
+</tr>
+<tr>
+<td>Link</td>
+<td>连杆</td>
+<td>两个关节之间的刚性部分</td>
+</tr>
+<tr>
+<td>Hand</td>
+<td>手</td>
+<td>手臂的末端，喷嘴就装在那里</td>
+</tr>
+<tr>
+<td>Forward kinematics</td>
+<td>正运动学</td>
+<td>由关节角求手的位置</td>
+</tr>
+<tr>
+<td>Inverse kinematics</td>
+<td>逆运动学</td>
+<td>由手的位置求关节角</td>
+</tr>
+<tr>
+<td>Singular position</td>
+<td>奇异位形</td>
+<td>手在某个方向上无法移动的姿势，关节转得再快也没用</td>
+</tr>
+</tbody>
+</table></div>
+<span class="section-anchor" id="steering"></span>
+<div class="section-header"><span class="section-num">4</span><h2>转向</h2></div>
+<p>盯住<a href="module_04_ZH.html#pursuit">路线前方的一点</a>。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>English</th>
+<th>中文</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Nonholonomic constraint</td>
+<td>非完整约束</td>
+<td>限制了能做的运动，却仍然能到达所有位姿的约束</td>
+</tr>
+<tr>
+<td>Pure pursuit</td>
+<td>纯追踪</td>
+<td>沿通向路线前方一点的圆弧行驶</td>
+</tr>
+<tr>
+<td>Look-ahead distance</td>
+<td>前视距离</td>
+<td>这一点在路线上比小车靠前多远</td>
+</tr>
+<tr>
+<td>Curvature</td>
+<td>曲率</td>
+<td>每行驶一米转过的弧度，等于半径的倒数</td>
+</tr>
+<tr>
+<td>Delay</td>
+<td>延迟</td>
+<td>从拍下画面到它影响车轮所用的时间</td>
+</tr>
+</tbody>
+</table></div>
+<span class="section-anchor" id="belief"></span>
+<div class="section-header"><span class="section-num">5</span><h2>信念</h2></div>
+<p><a href="module_05_ZH.html#belief">同时记住几个可能的位置</a>。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>English</th>
+<th>中文</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Belief</td>
+<td>信念</td>
+<td>小车可能处于的每个位置各有一个概率</td>
+</tr>
+<tr>
+<td>Prediction</td>
+<td>预测</td>
+<td>让信念随小车一起移动，信念会变得分散</td>
+</tr>
+<tr>
+<td>Correction</td>
+<td>校正</td>
+<td>用测量结果给信念加权，信念会变得集中</td>
+</tr>
+<tr>
+<td>Bayes filter</td>
+<td>贝叶斯滤波器</td>
+<td>每一步都重复预测与校正</td>
+</tr>
+<tr>
+<td>Particle</td>
+<td>粒子</td>
+<td>对完整位姿的一个猜测</td>
+</tr>
+<tr>
+<td>Particle filter</td>
+<td>粒子滤波器</td>
+<td>用许多猜测来存放信念的贝叶斯滤波器</td>
+</tr>
+<tr>
+<td>Weight</td>
+<td>权重</td>
+<td>表示一个猜测与测量结果吻合得多好；权重越大，越常被再次抽中</td>
+</tr>
+<tr>
+<td>Kidnapped robot problem</td>
+<td>机器人绑架问题</td>
+<td>机器人被人搬走却没有察觉，仍然相信原来的位置</td>
+</tr>
+</tbody>
+</table></div>
+<span class="section-anchor" id="maps"></span>
+<div class="section-header"><span class="section-num">6</span><h2>地图</h2></div>
+<p>把小车缩成<a href="module_06_ZH.html#grow">一个点</a>。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>English</th>
+<th>中文</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Configuration</td>
+<td>位形</td>
+<td>说明机器人处于什么状态的全部数值</td>
+</tr>
+<tr>
+<td>Configuration space</td>
+<td>位形空间</td>
+<td>所有位形的集合</td>
+</tr>
+<tr>
+<td>Cell</td>
+<td>格子</td>
+<td>划分地面的网格中的一个方格</td>
+</tr>
+<tr>
+<td>A*</td>
+<td>A*</td>
+<td>寻找最短路径的搜索，会加上对剩余路程的估计</td>
+</tr>
+<tr>
+<td>Resolution</td>
+<td>分辨率</td>
+<td>格子的大小，它决定网格能看见什么</td>
+</tr>
+<tr>
+<td>Replanning</td>
+<td>重新规划</td>
+<td>地图改变后，从当前位置再规划一次</td>
+</tr>
+</tbody>
+</table></div>
+<span class="section-anchor" id="evidence"></span>
+<div class="section-header"><span class="section-num">7</span><h2>证据</h2></div>
+<p>数一数<a href="module_07_ZH.html#runs">一个承诺背后有多少个夜晚</a>。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>English</th>
+<th>中文</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Reaction time</td>
+<td>反应时间</td>
+<td>从东西进入视野到刹车起作用的时间</td>
+</tr>
+<tr>
+<td>Stopping distance</td>
+<td>停车距离</td>
+<td>反应时间内和刹车过程中一共走过的路程</td>
+</tr>
+<tr>
+<td>Watchdog</td>
+<td>看门狗</td>
+<td>该出现的东西迟迟不来时，让小车停下的那部分程序</td>
+</tr>
+<tr>
+<td>Random error</td>
+<td>随机误差</td>
+<td>每次测量都不一样的误差</td>
+</tr>
+<tr>
+<td>Systematic error</td>
+<td>系统误差</td>
+<td>每次测量都一样的误差</td>
+</tr>
+<tr>
+<td>Rule of three</td>
+<td>三法则</td>
+<td>连续 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi></mrow><annotation encoding="application/x-tex">n</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">n</span></span></span></span> 次没有失败之后，不超过约 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3</mn><mi mathvariant="normal">/</mi><mi>n</mi></mrow><annotation encoding="application/x-tex">3/n</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">3/</span><span class="mord mathnormal">n</span></span></span></span> 的失败率都还说得通</td>
+</tr>
+</tbody>
+</table></div>
+</div><nav class="module-nav"><a class="mnav prev" href="index_ZH.html"><span class="mnav-label">全部模块</span><span class="mnav-title">机器人学</span></a>
+  </nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/zh/">教程</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>
